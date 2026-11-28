@@ -1,4 +1,4 @@
-"""V39 accessibility report: checks C1-C9 tied to the exact build hash.
+"""V39 accessibility report: checks C1-C10 tied to the exact build hash.
 
 Static checks read the shipped theme and sources. Browser checks come from
 tests/v39_a11y_browser.py (qa/v39/accessibility/browser.json); without that

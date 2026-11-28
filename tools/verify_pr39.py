@@ -96,7 +96,7 @@ assert len(results['checks']) == BROWSER_CHECKS and all(x['passed'] for x in res
 assert results['mode'] == 'http' and results['nativeHTTP'] is True and results['buildUnchanged'] is True
 assert results['clicksToFirstNote'] == 1
 browser_path = A11Y / 'browser.json'
-assert browser_path.exists(), 'Mesures navigateur C1–C8 absentes.'
+assert browser_path.exists(), 'Mesures navigateur C1–C10 absentes.'
 browser = json.loads(browser_path.read_text())
 assert browser['buildSha256'] == digest and browser['version'] == version and browser['failed'] == 0, browser
 environment = browser.get('environment') or {}

@@ -1,4 +1,4 @@
-"""V39: measured accessibility checks C1-C9 on the built DOM (not a WCAG audit)."""
+"""V39: measured accessibility checks C1-C10 on the built DOM (not a WCAG audit)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
