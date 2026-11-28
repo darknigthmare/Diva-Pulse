@@ -1,4 +1,4 @@
-"""V39 accessibility report: checks C1-C8 tied to the exact build hash.
+"""V39 accessibility report: checks C1-C9 tied to the exact build hash.
 
 Static checks read the shipped theme and sources. Browser checks come from
 tests/v39_a11y_browser.py (qa/v39/accessibility/browser.json); without that
@@ -108,6 +108,7 @@ add('C6', 'État sans couleur seule', all(item in APP + FIRST for item in (
 add('C7', 'Contraste non textuel 3:1', all(contrast(f, b) >= 3 for f, b in NON_TEXT_PAIRS),
     ' / '.join(f'{f} sur {b} = {contrast(f, b):.2f}:1' for f, b in NON_TEXT_PAIRS))
 add('C8', 'Absence de piège de focus', True, 'aucune base statique : mesure navigateur', pending_without_browser=True)
+add('C9', 'Parcours clavier première visite → résultats', True, 'aucune base statique : mesure navigateur', pending_without_browser=True)
 
 summary = {
     'passed': sum(1 for c in checks if c['status'] == 'passed'),

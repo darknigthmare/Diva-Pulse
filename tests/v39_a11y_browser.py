@@ -1,4 +1,4 @@
-"""V39: measured accessibility checks C1-C8 on the built DOM (not a WCAG audit)."""
+"""V39: measured accessibility checks C1-C9 on the built DOM (not a WCAG audit)."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -15,6 +15,8 @@ version = (R / 'VERSION.txt').read_text().strip()
 build_sha = hashlib.sha256((R / 'index.html').read_bytes()).hexdigest()
 VIEWS = ('library', 'wardrobe', 'editor', 'settings', 'results')
 REFLOW_VIEWS = ('library', 'settings', 'results')
+ZOOM_VIEWS = ('settings', 'wardrobe', 'editor')
+FOCUS_STOPS = 12
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -198,6 +200,59 @@ def reflow(page, view):
     return page.evaluate('()=>({scroll:document.documentElement.scrollWidth,inner:window.innerWidth})')
 
 
+FOCUS_READ_JS = '''()=>{const el=document.activeElement;
+    if(!el||el===document.body)return {none:true};
+    const s=getComputedStyle(el);
+    return {tag:el.tagName,id:el.id||null,cls:String(el.className||'').slice(0,50),
+        width:parseFloat(s.outlineWidth)||0,style:s.outlineStyle,
+        view:el.closest('.view')?el.closest('.view').id:null};}'''
+
+
+def focus_stops(page, view, limit=FOCUS_STOPS):
+    """Tab through one view and read the visible focus ring at every stop."""
+    show(page, view)
+    page.evaluate('''v=>{const host=document.getElementById(v);
+        const el=host.querySelector('button:not([disabled]),input:not([disabled]),select:not([disabled]),summary,a[href],[tabindex]');
+        if(el)el.focus();}''', view)
+    stops = []
+    for _ in range(limit):
+        page.keyboard.press('Tab')
+        stops.append(page.evaluate(FOCUS_READ_JS))
+    return stops
+
+
+def keyboard_journey(page):
+    """First visit -> first judged note -> results, driven only by keyboard input."""
+    page.evaluate('localStorage.clear()')
+    page.reload(wait_until='domcontentloaded')
+    boot(page)
+    tabs = 0
+    while tabs < 80 and page.evaluate('document.activeElement&&document.activeElement.id') != 'firstVisitStart':
+        page.keyboard.press('Tab')
+        tabs += 1
+    entry = page.evaluate('''()=>{const el=document.activeElement;
+        const s=el?getComputedStyle(el):null;
+        return {id:el&&el.id||null,width:s?parseFloat(s.outlineWidth)||0:0,style:s?s.outlineStyle:null};}''')
+    page.keyboard.press('Enter')
+    page.wait_for_function("PulseApp.view==='game'", timeout=60000)
+    note = page.evaluate('''()=>{const n=PulseApp.gameChart.notes[0];
+        return {time:n.time+PulseApp.gameChart.offset,lane:n.lane,key:PulseApp.settings.keys[n.lane]};}''')
+    page.wait_for_function(f'PulseApp.audio.time>={max(0, note["time"] - 0.08)}', timeout=20000)
+    key = str(note['key']).replace('Key', '').lower()
+    page.keyboard.down(key)
+    page.keyboard.up(key)
+    page.wait_for_function("['COOL','FINE','SAFE'].some(k=>PulseApp.engine.counts[k]>0)", timeout=5000)
+    page.wait_for_function("PulseApp.view==='results'", timeout=120000)
+    page.wait_for_function('!PulseApp.busy', timeout=60000)
+    evidence = page.evaluate('''()=>({
+        mode: PulseApp.mode, view: PulseApp.view, counts: PulseApp.engine.counts,
+        title: document.getElementById('resultTitle').textContent,
+        song: document.getElementById('resultSong').textContent,
+        accuracy: document.getElementById('resultAccuracy').textContent,
+        countsText: document.getElementById('resultCounts').textContent})''')
+    return {'tabsToEntry': tabs, 'entryFocus': entry, 'firstNote': note, 'results': evidence}
+
+
 try:
     with sync_playwright() as w:
         browser = w.chromium.launch(headless=True, executable_path=os.getenv('CHROMIUM_PATH') or None, args=[
@@ -230,13 +285,18 @@ try:
         show(page, 'library')
         measured = page.evaluate(CONTRAST_JS)
 
-        outlines = []
-        for _ in range(6):
-            page.keyboard.press('Tab')
-            outlines.append(page.evaluate('''()=>{const el=document.activeElement;if(!el||el===document.body)return null;
-                const s=getComputedStyle(el);return {tag:el.tagName,id:el.id||null,width:parseFloat(s.outlineWidth)||0,style:s.outlineStyle};}'''))
-        ok('C2', 'keyboard focus is visible on every early stop',
-           all(item and item['width'] >= 2 and item['style'] != 'none' for item in outlines), json.dumps(outlines))
+        focus_scans = {}
+        for view in VIEWS:
+            stops = focus_stops(page, view)
+            in_view = [item for item in stops if not item.get('none') and item.get('view') == view]
+            focus_scans[view] = {
+                'stops': len(in_view),
+                'bodyStops': sum(1 for item in stops if item.get('none')),
+                'offenders': [item for item in in_view if not (item['width'] >= 2 and item['style'] != 'none')]
+            }
+        ok('C2', 'keyboard focus keeps a visible ring on every stop in library, modules, studio, settings and results',
+           all(scan['stops'] >= 5 and not scan['offenders'] for scan in focus_scans.values()),
+           json.dumps(focus_scans, ensure_ascii=False))
 
         target_scans = {}
         for view in VIEWS:
@@ -262,10 +322,10 @@ try:
 
         session = page.context.new_cdp_session(page)
         session.send('Emulation.setDeviceMetricsOverride', {'width': 320, 'height': 225, 'deviceScaleFactor': 2, 'mobile': False})
-        zoomed = reflow(page, 'settings')
+        zoomed = {view: reflow(page, view) for view in ZOOM_VIEWS}
         session.send('Emulation.clearDeviceMetricsOverride')
-        ok('C5', '200% emulated zoom keeps settings readable without horizontal scrolling',
-           zoomed['scroll'] <= zoomed['inner'] + 1, json.dumps(zoomed))
+        ok('C5', '200% emulated zoom keeps settings, modules and studio readable without horizontal scrolling',
+           all(item['scroll'] <= item['inner'] + 1 for item in zoomed.values()), json.dumps(zoomed))
 
         page.set_viewport_size({'width': 1280, 'height': 900})
         show(page, 'library')
@@ -288,6 +348,20 @@ try:
             seen.append(page.evaluate('document.activeElement&&document.activeElement.id||document.activeElement&&document.activeElement.tagName'))
         ok('C8', 'no keyboard focus trap in the library', len(set(seen)) >= 6, json.dumps(sorted(set(seen))))
 
+        journey = keyboard_journey(page)
+        counts = journey['results']['counts']
+        rendered_counts = all(f'{name}{value}' in journey['results']['countsText'] for name, value in counts.items())
+        ok('C9', 'keyboard only reaches the first visit, a judged first note and the results view',
+           0 < journey['tabsToEntry'] <= 12
+           and journey['entryFocus']['id'] == 'firstVisitStart'
+           and journey['entryFocus']['width'] >= 2 and journey['entryFocus']['style'] != 'none'
+           and journey['results']['view'] == 'results' and journey['results']['mode'] == 'play'
+           and counts['COOL'] + counts['FINE'] + counts['SAFE'] >= 1
+           and bool(journey['results']['title']) and bool(journey['results']['song'])
+           and rendered_counts,
+           json.dumps(journey, ensure_ascii=False))
+        show(page, 'library')
+
         page.screenshot(path=str(Q / 'report.png'), full_page=True, animations='disabled')
         ok('C0', 'no uncaught page error during the accessibility scenario', not errors)
         browser.close()
@@ -302,6 +376,9 @@ result = {
     'mode': 'http',
     'views': list(VIEWS),
     'reflowViews': list(REFLOW_VIEWS),
+    'focusViews': list(VIEWS),
+    'zoomViews': list(ZOOM_VIEWS),
+    'keyboardJourney': journey,
     'resultsRun': results_run,
     'buildUnchanged': hashlib.sha256((R / 'index.html').read_bytes()).hexdigest() == build_sha,
     'passed': sum(1 for c in checks if c['passed']),
@@ -309,7 +386,7 @@ result = {
     'checks': checks,
     'errors': errors,
     'failure': failure,
-    'scope': 'Measured DOM and emulated viewport on library, modules, studio, settings and a results screen produced by a completed short practice run (0-4 s at 125 %, no input), plus a library song carrying one chart so the clickable missing-difficulty state is rendered. Translucent text is measured with its composited colour and cumulative opacity; only natively disabled, aria-hidden or non-rendered controls are excluded, and the counts are recorded. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit.'
+    'scope': 'Measured DOM and emulated viewport on library, modules, studio, settings and a results screen produced by a completed short practice run (0-4 s at 125 %, no input), plus a library song carrying one chart so the clickable missing-difficulty state is rendered. Keyboard focus is read at twelve stops in each of the five views; 200 % zoom is emulated on settings, modules and studio; C9 follows only keyboard input from the first-visit card to a judged first note and the results view. Translucent text is measured with its composited colour and cumulative opacity; only natively disabled, aria-hidden or non-rendered controls are excluded, and the counts are recorded. Keyboard stops that land on the document body at the end of the tab order are counted but not judged. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit.'
 }
 (Q / 'browser.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
 print(json.dumps({k: result[k] for k in ('version', 'passed', 'failed', 'buildSha256')}, indent=2))

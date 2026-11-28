@@ -14,6 +14,47 @@
     "settings",
     "results"
   ],
+  "focusViews": [
+    "library",
+    "wardrobe",
+    "editor",
+    "settings",
+    "results"
+  ],
+  "zoomViews": [
+    "settings",
+    "wardrobe",
+    "editor"
+  ],
+  "keyboardJourney": {
+    "tabsToEntry": 8,
+    "entryFocus": {
+      "id": "firstVisitStart",
+      "width": 2,
+      "style": "solid"
+    },
+    "firstNote": {
+      "time": 3.875,
+      "lane": 3,
+      "key": "KeyK"
+    },
+    "results": {
+      "mode": "play",
+      "view": "results",
+      "counts": {
+        "COOL": 0,
+        "FINE": 0,
+        "SAFE": 1,
+        "SAD": 0,
+        "MISS": 115,
+        "WRONG": 0
+      },
+      "title": "LIVE FAILED",
+      "song": "NEON PROMISE · NORMAL",
+      "accuracy": "0.34%",
+      "countsText": "COOL0FINE0SAFE1SAD0MISS115WRONG0"
+    }
+  },
   "resultsRun": {
     "mode": "practice",
     "view": "results",
@@ -34,7 +75,7 @@
     }
   },
   "buildUnchanged": true,
-  "passed": 9,
+  "passed": 10,
   "failed": 0,
   "checks": [
     {
@@ -45,9 +86,9 @@
     },
     {
       "id": "C2",
-      "name": "keyboard focus is visible on every early stop",
+      "name": "keyboard focus keeps a visible ring on every stop in library, modules, studio, settings and results",
       "passed": true,
-      "detail": "[{\"tag\": \"BUTTON\", \"id\": null, \"width\": 2, \"style\": \"solid\"}, {\"tag\": \"BUTTON\", \"id\": null, \"width\": 2, \"style\": \"solid\"}, {\"tag\": \"BUTTON\", \"id\": null, \"width\": 2, \"style\": \"solid\"}, {\"tag\": \"BUTTON\", \"id\": null, \"width\": 2, \"style\": \"solid\"}, {\"tag\": \"BUTTON\", \"id\": null, \"width\": 2, \"style\": \"solid\"}, {\"tag\": \"BUTTON\", \"id\": \"fullscreen\", \"width\": 2, \"style\": \"solid\"}]"
+      "detail": "{\"library\": {\"stops\": 12, \"bodyStops\": 0, \"offenders\": []}, \"wardrobe\": {\"stops\": 12, \"bodyStops\": 0, \"offenders\": []}, \"editor\": {\"stops\": 12, \"bodyStops\": 0, \"offenders\": []}, \"settings\": {\"stops\": 12, \"bodyStops\": 0, \"offenders\": []}, \"results\": {\"stops\": 10, \"bodyStops\": 2, \"offenders\": []}}"
     },
     {
       "id": "C3",
@@ -63,9 +104,9 @@
     },
     {
       "id": "C5",
-      "name": "200% emulated zoom keeps settings readable without horizontal scrolling",
+      "name": "200% emulated zoom keeps settings, modules and studio readable without horizontal scrolling",
       "passed": true,
-      "detail": "{\"scroll\": 320, \"inner\": 320}"
+      "detail": "{\"settings\": {\"scroll\": 320, \"inner\": 320}, \"wardrobe\": {\"scroll\": 320, \"inner\": 320}, \"editor\": {\"scroll\": 320, \"inner\": 320}}"
     },
     {
       "id": "C6",
@@ -83,7 +124,13 @@
       "id": "C8",
       "name": "no keyboard focus trap in the library",
       "passed": true,
-      "detail": "[\"BUTTON\", \"academyButton\", \"addAudio\", \"autoMapQuick\", \"autoShowQuick\", \"backupButton\", \"catalogButton\", \"favoriteSong\", \"filterFavorite\", \"firstVisitDetail\", \"firstVisitSkip\", \"firstVisitStart\", \"importChart\", \"libraryAudit\", \"listenPreview\", \"previewStage\", \"progressionButton\", \"searchSongs\", \"setlistsButton\", \"songManage\", \"sortSongs\"]"
+      "detail": "[\"BODY\", \"BUTTON\", \"academyButton\", \"addAudio\", \"autoMapQuick\", \"autoShowQuick\", \"backupButton\", \"catalogButton\", \"filterFavorite\", \"firstVisitDetail\", \"firstVisitSkip\", \"firstVisitStart\", \"fullscreen\", \"importChart\", \"libraryAudit\", \"listenPreview\", \"progressionButton\", \"searchSongs\", \"setlistsButton\", \"songManage\", \"sortSongs\"]"
+    },
+    {
+      "id": "C9",
+      "name": "keyboard only reaches the first visit, a judged first note and the results view",
+      "passed": true,
+      "detail": "{\"tabsToEntry\": 8, \"entryFocus\": {\"id\": \"firstVisitStart\", \"width\": 2, \"style\": \"solid\"}, \"firstNote\": {\"time\": 3.875, \"lane\": 3, \"key\": \"KeyK\"}, \"results\": {\"mode\": \"play\", \"view\": \"results\", \"counts\": {\"COOL\": 0, \"FINE\": 0, \"SAFE\": 1, \"SAD\": 0, \"MISS\": 115, \"WRONG\": 0}, \"title\": \"LIVE FAILED\", \"song\": \"NEON PROMISE · NORMAL\", \"accuracy\": \"0.34%\", \"countsText\": \"COOL0FINE0SAFE1SAD0MISS115WRONG0\"}}"
     },
     {
       "id": "C0",
@@ -94,5 +141,5 @@
   ],
   "errors": [],
   "failure": null,
-  "scope": "Measured DOM and emulated viewport on library, modules, studio, settings and a results screen produced by a completed short practice run (0-4 s at 125 %, no input), plus a library song carrying one chart so the clickable missing-difficulty state is rendered. Translucent text is measured with its composited colour and cumulative opacity; only natively disabled, aria-hidden or non-rendered controls are excluded, and the counts are recorded. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit."
+  "scope": "Measured DOM and emulated viewport on library, modules, studio, settings and a results screen produced by a completed short practice run (0-4 s at 125 %, no input), plus a library song carrying one chart so the clickable missing-difficulty state is rendered. Keyboard focus is read at twelve stops in each of the five views; 200 % zoom is emulated on settings, modules and studio; C9 follows only keyboard input from the first-visit card to a judged first note and the results view. Translucent text is measured with its composited colour and cumulative opacity; only natively disabled, aria-hidden or non-rendered controls are excluded, and the counts are recorded. Keyboard stops that land on the document body at the end of the tab order are counted but not judged. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit."
 }

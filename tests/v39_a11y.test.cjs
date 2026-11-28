@@ -90,6 +90,29 @@ test('V39 results view is measured after a completed short run, not filled by ha
   assert.ok(!/getElementById\('resultAccuracy'\)\.textContent\s*=/.test(script), 'results must come from the app, not be written by the test');
   assert.ok(!/getElementById\('resultCounts'\)\.innerHTML\s*=/.test(script), 'results must come from the app, not be written by the test');
 });
+test('V39 focus ring is measured on all five views', () => {
+  const script = fs.readFileSync(path.join(R, 'tests/v39_a11y_browser.py'), 'utf8');
+  assert.match(script, /FOCUS_STOPS = 12/);
+  assert.match(script, /for view in VIEWS:/);
+  assert.match(script, /stops = focus_stops\(page, view\)/);
+  assert.match(script, /scan\['stops'\] >= 5 and not scan\['offenders'\]/);
+  assert.match(script, /'focusViews': list\(VIEWS\)/);
+});
+test('V39 200% zoom is measured on settings, modules and studio', () => {
+  const script = fs.readFileSync(path.join(R, 'tests/v39_a11y_browser.py'), 'utf8');
+  assert.match(script, /ZOOM_VIEWS = \('settings', 'wardrobe', 'editor'\)/);
+  assert.match(script, /zoomed = \{view: reflow\(page, view\) for view in ZOOM_VIEWS\}/);
+  assert.match(script, /'zoomViews': list\(ZOOM_VIEWS\)/);
+});
+test('V39 keyboard-only journey reads the rendered results of a judged note', () => {
+  const script = fs.readFileSync(path.join(R, 'tests/v39_a11y_browser.py'), 'utf8');
+  assert.match(script, /page\.evaluate\('localStorage\.clear\(\)'\)/);
+  assert.match(script, /!= 'firstVisitStart'/);
+  assert.match(script, /page\.keyboard\.down\(key\)/);
+  assert.match(script, /\['COOL','FINE','SAFE'\]\.some/);
+  assert.match(script, /rendered_counts = all\(/);
+  assert.match(script, /journey\['results'\]\['countsText'\]/);
+});
 test('V39 active states carry a DOM attribute, not colour alone', () => {
   assert.match(app, /setAttribute\('aria-current', 'page'\)/);
   assert.match(app, /setAttribute\('aria-pressed', d === this\.difficulty\)/);

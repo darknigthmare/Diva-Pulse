@@ -1,7 +1,7 @@
 {
   "version": "39.0.0",
   "buildSha256": "19c9cbef52313524b0840ac5600497d22915286a870d557de7c5362860c4b6a6",
-  "commit": "0a67f9b6c8f8003f1969782bfc7a5c4e8d7c50e6",
+  "commit": "abf856dc608e1a7cc732e23f8adcab3cffd014c8",
   "kind": "rapport technique de mesures",
   "audit": false,
   "browserMeasured": true,
@@ -18,7 +18,7 @@
       "name": "Focus visible 2 px",
       "kind": "browser",
       "status": "passed",
-      "detail": "keyboard focus is visible on every early stop · [{\"tag\": \"BUTTON\", \"id\": null, \"width\": 2, \"style\": \"solid\"}, {\"tag\": \"BUTTON\", \"id\": null, \"width\": 2, \"style\": \"solid\"}, {\"tag\": \"BUTTON\", \"id\": null, \"width\": 2, \"style\": \"solid\"}, {\"tag\": \"BUTTON\", \"id\": null, \"width\": 2, \"style\": \"solid\"}, {\"tag\": \"BUTTON\", \"id\": null, \"width\": 2, \"style\": \"solid\"}, {\"tag\": \"BUTTON\", \"id\": \"fullscreen\", \"width\": 2, \"style\": \"solid\"}]"
+      "detail": "keyboard focus keeps a visible ring on every stop in library, modules, studio, settings and results · {\"library\": {\"stops\": 12, \"bodyStops\": 0, \"offenders\": []}, \"wardrobe\": {\"stops\": 12, \"bodyStops\": 0, \"offenders\": []}, \"editor\": {\"stops\": 12, \"bodyStops\": 0, \"offenders\": []}, \"settings\": {\"stops\": 12, \"bodyStops\": 0, \"offenders\": []}, \"results\": {\"stops\": 10, \"bodyStops\": 2, \"offenders\": []}}"
     },
     {
       "id": "C3",
@@ -39,7 +39,7 @@
       "name": "Zoom 200 %",
       "kind": "browser",
       "status": "passed",
-      "detail": "200% emulated zoom keeps settings readable without horizontal scrolling · {\"scroll\": 320, \"inner\": 320}"
+      "detail": "200% emulated zoom keeps settings, modules and studio readable without horizontal scrolling · {\"settings\": {\"scroll\": 320, \"inner\": 320}, \"wardrobe\": {\"scroll\": 320, \"inner\": 320}, \"editor\": {\"scroll\": 320, \"inner\": 320}}"
     },
     {
       "id": "C6",
@@ -60,14 +60,21 @@
       "name": "Absence de piège de focus",
       "kind": "browser",
       "status": "passed",
-      "detail": "no keyboard focus trap in the library · [\"BUTTON\", \"academyButton\", \"addAudio\", \"autoMapQuick\", \"autoShowQuick\", \"backupButton\", \"catalogButton\", \"favoriteSong\", \"filterFavorite\", \"firstVisitDetail\", \"firstVisitSkip\", \"firstVisitStart\", \"importChart\", \"libraryAudit\", \"listenPreview\", \"previewStage\", \"progressionButton\", \"searchSongs\", \"setlistsButton\", \"songManage\", \"sortSongs\"]"
+      "detail": "no keyboard focus trap in the library · [\"BODY\", \"BUTTON\", \"academyButton\", \"addAudio\", \"autoMapQuick\", \"autoShowQuick\", \"backupButton\", \"catalogButton\", \"filterFavorite\", \"firstVisitDetail\", \"firstVisitSkip\", \"firstVisitStart\", \"fullscreen\", \"importChart\", \"libraryAudit\", \"listenPreview\", \"progressionButton\", \"searchSongs\", \"setlistsButton\", \"songManage\", \"sortSongs\"]"
+    },
+    {
+      "id": "C9",
+      "name": "Parcours clavier première visite → résultats",
+      "kind": "browser",
+      "status": "passed",
+      "detail": "keyboard only reaches the first visit, a judged first note and the results view · {\"tabsToEntry\": 8, \"entryFocus\": {\"id\": \"firstVisitStart\", \"width\": 2, \"style\": \"solid\"}, \"firstNote\": {\"time\": 3.875, \"lane\": 3, \"key\": \"KeyK\"}, \"results\": {\"mode\": \"play\", \"view\": \"results\", \"counts\": {\"COOL\": 0, \"FINE\": 0, \"SAFE\": 1, \"SAD\": 0, \"MISS\": 115, \"WRONG\": 0}, \"title\": \"LIVE FAILED\", \"song\": \"NEON PROMISE · NORMAL\", \"accuracy\": \"0.34%\", \"countsText\": \"COOL0FINE0SAFE1SAD0MISS115WRONG0\"}}"
     }
   ],
   "summary": {
-    "passed": 8,
+    "passed": 9,
     "failed": 0,
     "pending": 0,
-    "total": 8
+    "total": 9
   },
   "scope": "Mesures DOM et viewport émulé : le canvas, les lecteurs d’écran, le daltonisme réel et les appareils physiques restent hors preuve. Aucune conformité WCAG n’est revendiquée."
 }
