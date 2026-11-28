@@ -13,7 +13,8 @@ failure = None
 results_run = None
 version = (R / 'VERSION.txt').read_text().strip()
 build_sha = hashlib.sha256((R / 'index.html').read_bytes()).hexdigest()
-VIEWS = ('library', 'settings', 'results')
+VIEWS = ('library', 'wardrobe', 'editor', 'settings', 'results')
+REFLOW_VIEWS = ('library', 'settings', 'results')
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -220,7 +221,7 @@ try:
             not item['disabled'] and item['ratio'] >= 4.5 for item in missing_state['missing'])
         results_ok = (results_run['view'] == 'results' and results_run['mode'] == 'practice'
                       and bool(results_run['song']) and bool(results_run['title']) and bool(results_run['counts']))
-        ok('C1', 'text contrast reaches 4.5:1 in library, settings and a finished practice run, including clickable missing difficulties',
+        ok('C1', 'text contrast reaches 4.5:1 in library, modules, studio, settings and a finished practice run, including clickable missing difficulties',
            all(scan['checked'] > 0 for scan in contrast_scans.values()) and not offenders and missing_ok and results_ok,
            json.dumps({'checked': {v: s['checked'] for v, s in contrast_scans.items()},
                        'excluded': {v: s['excluded'] for v, s in contrast_scans.items()},
@@ -250,12 +251,12 @@ try:
         primaries += page.evaluate('''()=>['retryButton'].map(id=>{
             const el=document.getElementById(id);if(!el)return {id,ok:false};const r=el.getBoundingClientRect();
             return {id,w:Math.round(r.width),h:Math.round(r.height),ok:Math.round(r.height)>=44&&Math.round(r.width)>=44};})''')
-        ok('C3', 'targets reach 24px and primary actions 44px in every measured view',
+        ok('C3', 'targets reach 24px and primary actions 44px in library, modules, studio, settings and results',
            all(scan['checked'] > 0 for scan in target_scans.values()) and not small and all(item['ok'] for item in primaries),
            json.dumps({'checked': {v: s['checked'] for v, s in target_scans.items()}, 'small': small, 'primaries': primaries}, ensure_ascii=False))
 
         page.set_viewport_size({'width': 320, 'height': 800})
-        narrow = {view: reflow(page, view) for view in VIEWS}
+        narrow = {view: reflow(page, view) for view in REFLOW_VIEWS}
         ok('C4', 'no horizontal scrolling at 320px on library, settings and results',
            all(item['scroll'] <= item['inner'] + 1 for item in narrow.values()), json.dumps(narrow))
 
@@ -300,6 +301,7 @@ result = {
     'buildSha256': build_sha,
     'mode': 'http',
     'views': list(VIEWS),
+    'reflowViews': list(REFLOW_VIEWS),
     'resultsRun': results_run,
     'buildUnchanged': hashlib.sha256((R / 'index.html').read_bytes()).hexdigest() == build_sha,
     'passed': sum(1 for c in checks if c['passed']),
@@ -307,7 +309,7 @@ result = {
     'checks': checks,
     'errors': errors,
     'failure': failure,
-    'scope': 'Measured DOM and emulated viewport on library, settings and a results screen produced by a completed short practice run (0-4 s at 125 %, no input), plus a library song carrying one chart so the clickable missing-difficulty state is rendered. Translucent text is measured with its composited colour and cumulative opacity; only natively disabled, aria-hidden or non-rendered controls are excluded, and the counts are recorded. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit.'
+    'scope': 'Measured DOM and emulated viewport on library, modules, studio, settings and a results screen produced by a completed short practice run (0-4 s at 125 %, no input), plus a library song carrying one chart so the clickable missing-difficulty state is rendered. Translucent text is measured with its composited colour and cumulative opacity; only natively disabled, aria-hidden or non-rendered controls are excluded, and the counts are recorded. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit.'
 }
 (Q / 'browser.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
 print(json.dumps({k: result[k] for k in ('version', 'passed', 'failed', 'buildSha256')}, indent=2))

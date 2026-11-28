@@ -20,13 +20,13 @@ La carte ne recouvre jamais la bibliothèque : les cartes de morceaux et `LANCER
 
 ## Mesures d'accessibilité (`UX-08`)
 
-`tests/v39_a11y.test.cjs` vérifie statiquement les jetons de thème, le focus, les tailles de cible et les règles de reflow. `tests/v39_a11y_browser.py` mesure le DOM construit des vues **bibliothèque, réglages et résultats** et écrit `qa/v39/accessibility/browser.json`. L'écran de résultats n'est pas fabriqué à la main : le test lance une partie courte d'entraînement (`practice` 0–4 s à 125 %, sans entrée) et attend que le moteur la termine. Le DOM mesuré est celui que l'application produit elle-même (`LIVE FINISHED`, partition, précision, décompte des jugements, graphique de timing) ; la preuve de cette exécution est recopiée dans le détail de C1 (`resultsRun`) et à la racine de `browser.json`.
+`tests/v39_a11y.test.cjs` vérifie statiquement les jetons de thème, le focus, les tailles de cible et les règles de reflow. `tests/v39_a11y_browser.py` mesure le DOM construit des vues **bibliothèque, modules, studio, réglages et résultats** et écrit `qa/v39/accessibility/browser.json`. L'écran de résultats n'est pas fabriqué à la main : le test lance une partie courte d'entraînement (`practice` 0–4 s à 125 %, sans entrée) et attend que le moteur la termine. Le DOM mesuré est celui que l'application produit elle-même (`LIVE FINISHED`, partition, précision, décompte des jugements, graphique de timing) ; la preuve de cette exécution est recopiée dans le détail de C1 (`resultsRun`) et à la racine de `browser.json`.
 
 | ID | Contrôle | Seuil |
 | --- | --- | --- |
-| C1 | Contraste du texte, trois vues (résultats issus d'une partie terminée) et difficulté absente cliquable | 4,5:1 |
+| C1 | Contraste du texte, cinq vues (résultats issus d'une partie terminée) et difficulté absente cliquable | 4,5:1 |
 | C2 | Focus clavier visible | contour 2 px |
-| C3 | Cibles interactives, trois vues (résultats issus d'une partie terminée) | 24 px ; 44 px pour les actions principales |
+| C3 | Cibles interactives, cinq vues (résultats issus d'une partie terminée) | 24 px ; 44 px pour les actions principales |
 | C4 | Reflow | aucun défilement horizontal à 320 px (bibliothèque, réglages, résultats) |
 | C5 | Zoom | 200 % sans défilement horizontal |
 | C6 | États actifs | attribut DOM (`aria-current`, `aria-pressed`, `role=progressbar`), pas la couleur seule |
@@ -34,6 +34,8 @@ La carte ne recouvre jamais la bibliothèque : les cartes de morceaux et `LANCER
 | C8 | Ordre de focus | aucun piège détecté sur 30 tabulations |
 
 Le balayage C1 ne saute plus un texte translucide : il compose la couleur du texte et celle des fonds avec l'opacité cumulée des ancêtres. Seuls les contrôles réellement désactivés (`disabled`), `aria-hidden` ou non rendus sont exclus, et leurs nombres sont écrits dans `browser.json` (`excluded`). Les boutons de difficulté absente restent cliquables : ils gardent un texte à 9,3:1 (bordure pointillée, sans opacité de groupe) et sont mesurés sur un morceau de bibliothèque ne portant qu'une partition `EASY`, injecté dans le DOM puis retiré. Le même état est vérifié statiquement dans `tests/v39_a11y.test.cjs`.
+
+C1 et C3 couvrent les cinq vues ; C4 reste limité à la bibliothèque, aux réglages et aux résultats. Les écarts mesurés dans les nouvelles vues ont été corrigés dans `src/style.css` plutôt qu'exemptés : les `summary` (modules et studio) et le bouton « Modifier » des lignes d'événement atteignent maintenant 24 px.
 
 Les règles `@media (max-width:720px)` réorganisent la bibliothèque, les réglages, l'éditeur et les résultats. Aucun `overflow-x:hidden` n'est utilisé pour masquer un débordement.
 
@@ -52,7 +54,7 @@ Les règles `@media (max-width:720px)` réorganisent la bibliothèque, les régl
 - `tests/v39_browser_test.py` : première visite, un clic, saut, rejeu, stockage hostile.
 - `tests/v39_a11y_browser.py` : mesures C1–C8, dont un écran de résultats produit par une partie courte terminée.
 
-Les résultats navigateur ont été exécutés localement le 28 novembre 2026 avec Chromium headless 143 (Playwright 1.57), sur le build `d7fcc69…` : 16 contrôles de première visite et 9 mesures C1–C8, toutes réussies, avec les journaux et captures sous `qa/v39/`. La CI de la PR les rejoue sur le commit publié ; les preuves locales ne remplacent ni un appareil physique ni une session humaine.
+Les résultats navigateur ont été exécutés localement le 28 novembre 2026 avec Chromium headless 143 (Playwright 1.57), sur le build `19c9cbef…` : 16 contrôles de première visite et 9 mesures C1–C8, toutes réussies, avec les journaux et captures sous `qa/v39/`. La CI de la PR les rejoue sur le commit publié ; les preuves locales ne remplacent ni un appareil physique ni une session humaine.
 
 ## Limites
 
