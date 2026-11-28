@@ -51,7 +51,7 @@ Les règles `@media (max-width:720px)` réorganisent la bibliothèque, les régl
 
 ## Rapport par build (`UX-09`)
 
-`python3 tools/a11y_report.py` écrit `qa/v39/accessibility/report.json` avec la version, le `buildSha256` de `index.html` et le commit. Les contrôles statiques sont toujours évalués ; C1–C10 passent en `browser` quand la mesure navigateur du même build est présente, sinon C4, C5, C8, C9 et C10 restent `pending`.
+`python3 tools/a11y_report.py` écrit `qa/v39/accessibility/report.json` avec la version, le `buildSha256` de `index.html` et le commit. Le rapport ne relaie que les mesures navigateur : C1–C10 passent en `passed` quand `browser.json` du même build est présent, sinon les dix contrôles restent `pending`. Les vérifications statiques de thème restent dans `tests/v39_a11y.test.cjs` (`npm test`) et ne sont pas recopiées dans le rapport, où elles n'auraient été qu'une copie plus faible.
 
 `python3 tools/verify_pr39.py` refuse un rapport absent, produit sur un autre build, ou contenant une mesure en échec. Il exige aussi la preuve navigateur `qa/v39/results.json` et la triple cohérence classeur/JSON/CSV.
 

@@ -262,17 +262,18 @@ def keyboard_journey(page):
         return {id:el&&el.id||null,width:s?parseFloat(s.outlineWidth)||0:0,style:s?s.outlineStyle:null};}''')
     page.keyboard.press('Enter')
     page.wait_for_function("PulseApp.view==='game'", timeout=60000)
-    notes = page.evaluate('''()=>PulseApp.gameChart.notes.slice(0,3).map(n=>({time:n.time+PulseApp.gameChart.offset,
+    notes = page.evaluate('''()=>PulseApp.gameChart.notes.slice(0,4).map(n=>({time:n.time+PulseApp.gameChart.offset,
         lane:n.lane,key:PulseApp.settings.keys[n.lane]}))''')
     note = notes[0]
     for candidate in notes:
         note = candidate
-        page.wait_for_function(f'PulseApp.audio.time>={max(0, note["time"] - 0.15)}', timeout=20000)
         key = str(note['key']).replace('Key', '').lower()
-        page.keyboard.down(key)
-        page.keyboard.up(key)
+        for offset in (-0.12, -0.02):
+            page.wait_for_function(f'PulseApp.audio.time>={max(0, note["time"] + offset)}', timeout=20000)
+            page.keyboard.down(key)
+            page.keyboard.up(key)
         try:
-            page.wait_for_function("['COOL','FINE','SAFE'].some(k=>PulseApp.engine.counts[k]>0)", timeout=2500)
+            page.wait_for_function("['COOL','FINE','SAFE'].some(k=>PulseApp.engine.counts[k]>0)", timeout=1500)
             break
         except PlaywrightTimeout:
             continue
@@ -346,12 +347,10 @@ def scene_batch(page, selectors, extra_colours=()):
     page.evaluate('()=>{const s=PulseApp.stage;if(s&&typeof s.render==="function"&&!window.__v39stage){window.__v39stage=s.render;s.render=()=>{};}}')
     page.wait_for_timeout(200)
     visible = Image.open(io.BytesIO(page.screenshot())).convert('RGB')
-    for s in metas:
-        page.evaluate('sel=>{document.querySelector(sel).classList.add("v39-hide-glyphs");}', s)
+    page.evaluate('sels=>sels.forEach(sel=>document.querySelector(sel)?.classList.add("v39-hide-glyphs"))', list(metas))
     page.wait_for_timeout(80)
     hidden = Image.open(io.BytesIO(page.screenshot())).convert('RGB')
-    for s in metas:
-        page.evaluate('sel=>{document.querySelector(sel).classList.remove("v39-hide-glyphs");}', s)
+    page.evaluate('sels=>sels.forEach(sel=>document.querySelector(sel)?.classList.remove("v39-hide-glyphs"))', list(metas))
     page.evaluate('()=>{const s=PulseApp.stage;if(s&&window.__v39stage){s.render=window.__v39stage;delete window.__v39stage;}}')
     if transporting:
         page.evaluate('()=>PulseApp.audio.resume()')
@@ -374,7 +373,8 @@ def scene_batch(page, selectors, extra_colours=()):
             if max(abs(vis[i][j] - bg[j]) for j in range(3)) > 15 and coverage >= .72:
                 core.append(bg)
         results = []
-        for colour in [primary] + [_rgba(c) for c in extra_colours]:
+        colours = [primary] + [c for c in map(_rgba, extra_colours) if c[:3] != primary[:3]]
+        for colour in colours:
             stats = _scene_stats(core, colour, m['opacity'])
             stats.update({'colour': m['color'] if not results else '#%02x%02x%02x' % tuple(int(v) for v in colour[:3]),
                           'large': large, 'need': need, 'text': m['text'], 'diffPixels': diff_pixels,
@@ -524,7 +524,8 @@ try:
         scene = scene_contrast(page)
         sampled = [(group, item) for group, batch in scene.items() for results in batch.values() for item in results]
         ok('C10', 'text over the 3D stage and the HUD keeps its contrast on the sampled pixel behind the glyphs',
-           all(item['pixels'] > 0 and item['passed'] for _, item in sampled),
+           set(scene) == {'library', 'combo', 'judgment', 'game'} and all(scene.values())
+           and all(item['pixels'] > 0 and item['passed'] for _, item in sampled),
            json.dumps(scene, ensure_ascii=False))
 
         journey = keyboard_journey(page)

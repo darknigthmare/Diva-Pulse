@@ -62,17 +62,17 @@
       "mode": "play",
       "view": "results",
       "counts": {
-        "COOL": 1,
+        "COOL": 0,
         "FINE": 0,
-        "SAFE": 0,
-        "SAD": 0,
-        "MISS": 115,
+        "SAFE": 1,
+        "SAD": 1,
+        "MISS": 114,
         "WRONG": 0
       },
       "title": "LIVE FAILED",
       "song": "NEON PROMISE · NORMAL",
-      "accuracy": "0.86%",
-      "countsText": "COOL1FINE0SAFE0SAD0MISS115WRONG0"
+      "accuracy": "0.43%",
+      "countsText": "COOL0FINE0SAFE1SAD1MISS114WRONG0"
     }
   },
   "sceneContrast": {
@@ -155,7 +155,7 @@
         {
           "pixels": 554,
           "min": 13.84,
-          "p05": 13.99,
+          "p05": 13.96,
           "median": 16.09,
           "colour": "rgb(145, 255, 237)",
           "large": true,
@@ -166,20 +166,8 @@
         },
         {
           "pixels": 554,
-          "min": 13.84,
-          "p05": 13.99,
-          "median": 16.09,
-          "colour": "#91ffed",
-          "large": true,
-          "need": 3.0,
-          "text": "COOL",
-          "diffPixels": 718,
-          "passed": true
-        },
-        {
-          "pixels": 554,
           "min": 8.62,
-          "p05": 8.72,
+          "p05": 8.69,
           "median": 10.02,
           "colour": "#ffa1b8",
           "large": true,
@@ -207,9 +195,9 @@
       ],
       "#gameTitle": [
         {
-          "pixels": 753,
+          "pixels": 754,
           "min": 13.28,
-          "p05": 13.33,
+          "p05": 13.3,
           "median": 17.57,
           "colour": "rgb(238, 244, 255)",
           "large": false,
@@ -229,13 +217,13 @@
           "large": false,
           "need": 4.5,
           "text": "NORMAL",
-          "diffPixels": 176,
+          "diffPixels": 174,
           "passed": true
         }
       ],
       "#gameScore": [
         {
-          "pixels": 1230,
+          "pixels": 1226,
           "min": 13.3,
           "p05": 13.3,
           "median": 17.57,
@@ -352,13 +340,13 @@
       "id": "C10",
       "name": "text over the 3D stage and the HUD keeps its contrast on the sampled pixel behind the glyphs",
       "passed": true,
-      "detail": "{\"library\": {\".stage-label .eyebrow\": [{\"pixels\": 174, \"min\": 5.89, \"p05\": 5.89, \"median\": 11.37, \"colour\": \"rgb(185, 201, 216)\", \"large\": false, \"need\": 4.5, \"text\": \"LIVE PREVIEW / 3D\", \"diffPixels\": 352, \"passed\": true}], \".stage-label > div:nth-child(2)\": [{\"pixels\": 634, \"min\": 9.03, \"p05\": 9.03, \"median\": 17.43, \"colour\": \"rgb(238, 244, 255)\", \"large\": false, \"need\": 4.5, \"text\": \"NEON ARENA\", \"diffPixels\": 884, \"passed\": true}], \".stage-label small\": [{\"pixels\": 147, \"min\": 6.49, \"p05\": 6.49, \"median\": 12.54, \"colour\": \"rgb(195, 211, 221)\", \"large\": false, \"need\": 4.5, \"text\": \"MIKU • SILHOUETTES DE TRAVAIL\", \"diffPixels\": 482, \"passed\": true}], \"#previewStage\": [{\"pixels\": 259, \"min\": 6.49, \"p05\": 6.49, \"median\": 12.54, \"colour\": \"rgb(195, 211, 221)\", \"large\": false, \"need\": 4.5, \"text\": \"Personnaliser la scène ↗\", \"diffPixels\": 437, \"passed\": true}]}, \"combo\": {\"#combo\": [{\"pixels\": 446, \"min\": 18.18, \"p05\": 18.18, \"median\": 18.51, \"colour\": \"rgb(239, 251, 255)\", \"large\": true, \"need\": 3.0, \"text\": \"2COMBO\", \"diffPixels\": 629, \"passed\": true}]}, \"judgment\": {\"#judgment\": [{\"pixels\": 554, \"min\": 13.84, \"p05\": 13.99, \"median\": 16.09, \"colour\": \"rgb(145, 255, 237)\", \"large\": true, \"need\": 3.0, \"text\": \"COOL\", \"diffPixels\": 718, \"passed\": true}, {\"pixels\": 554, \"min\": 13.84, \"p05\": 13.99, \"median\": 16.09, \"colour\": \"#91ffed\", \"large\": true, \"need\": 3.0, \"text\": \"COOL\", \"diffPixels\": 718, \"passed\": true}, {\"pixels\": 554, \"min\": 8.62, \"p05\": 8.72, \"median\": 10.02, \"colour\": \"#ffa1b8\", \"large\": true, \"need\": 3.0, \"text\": \"COOL\", \"diffPixels\": 718, \"passed\": true}]}, \"game\": {\"#gameModeLabel\": [{\"pixels\": 313, \"min\": 10.92, \"p05\": 10.92, \"median\": 10.92, \"colour\": \"rgb(112, 240, 220)\", \"large\": false, \"need\": 4.5, \"text\": \"PRACTICE / RECORDS OFF · STANDARD\", \"diffPixels\": 716, \"passed\": true}], \"#gameTitle\": [{\"pixels\": 753, \"min\": 13.28, \"p05\": 13.33, \"median\": 17.57, \"colour\": \"rgb(238, 244, 255)\", \"large\": false, \"need\": 4.5, \"text\": \"NEON PROMISE\", \"diffPixels\": 1120, \"passed\": true}], \"#gameDifficulty\": [{\"pixels\": 84, \"min\": 9.21, \"p05\": 9.21, \"median\": 12.17, \"colour\": \"rgb(194, 206, 222)\", \"large\": false, \"need\": 4.5, \"text\": \"NORMAL\", \"diffPixels\": 176, \"passed\": true}], \"#gameScore\": [{\"pixels\": 1230, \"min\": 13.3, \"p05\": 13.3, \"median\": 17.57, \"colour\": \"rgb(238, 244, 255)\", \"large\": true, \"need\": 3.0, \"text\": \"00003000\", \"diffPixels\": 1700, \"passed\": true}], \"#gameAccuracy\": [{\"pixels\": 102, \"min\": 14.03, \"p05\": 14.03, \"median\": 14.09, \"colour\": \"rgb(112, 240, 220)\", \"large\": false, \"need\": 4.5, \"text\": \"100.00%\", \"diffPixels\": 210, \"passed\": true}], \"#gameClock\": [{\"pixels\": 44, \"min\": 10.46, \"p05\": 10.46, \"median\": 10.46, \"colour\": \"rgb(169, 195, 213)\", \"large\": false, \"need\": 4.5, \"text\": \"00:01\", \"diffPixels\": 109, \"passed\": true}]}}"
+      "detail": "{\"library\": {\".stage-label .eyebrow\": [{\"pixels\": 174, \"min\": 5.89, \"p05\": 5.89, \"median\": 11.37, \"colour\": \"rgb(185, 201, 216)\", \"large\": false, \"need\": 4.5, \"text\": \"LIVE PREVIEW / 3D\", \"diffPixels\": 352, \"passed\": true}], \".stage-label > div:nth-child(2)\": [{\"pixels\": 634, \"min\": 9.03, \"p05\": 9.03, \"median\": 17.43, \"colour\": \"rgb(238, 244, 255)\", \"large\": false, \"need\": 4.5, \"text\": \"NEON ARENA\", \"diffPixels\": 884, \"passed\": true}], \".stage-label small\": [{\"pixels\": 147, \"min\": 6.49, \"p05\": 6.49, \"median\": 12.54, \"colour\": \"rgb(195, 211, 221)\", \"large\": false, \"need\": 4.5, \"text\": \"MIKU • SILHOUETTES DE TRAVAIL\", \"diffPixels\": 482, \"passed\": true}], \"#previewStage\": [{\"pixels\": 259, \"min\": 6.49, \"p05\": 6.49, \"median\": 12.54, \"colour\": \"rgb(195, 211, 221)\", \"large\": false, \"need\": 4.5, \"text\": \"Personnaliser la scène ↗\", \"diffPixels\": 437, \"passed\": true}]}, \"combo\": {\"#combo\": [{\"pixels\": 446, \"min\": 18.18, \"p05\": 18.18, \"median\": 18.51, \"colour\": \"rgb(239, 251, 255)\", \"large\": true, \"need\": 3.0, \"text\": \"2COMBO\", \"diffPixels\": 629, \"passed\": true}]}, \"judgment\": {\"#judgment\": [{\"pixels\": 554, \"min\": 13.84, \"p05\": 13.96, \"median\": 16.09, \"colour\": \"rgb(145, 255, 237)\", \"large\": true, \"need\": 3.0, \"text\": \"COOL\", \"diffPixels\": 718, \"passed\": true}, {\"pixels\": 554, \"min\": 8.62, \"p05\": 8.69, \"median\": 10.02, \"colour\": \"#ffa1b8\", \"large\": true, \"need\": 3.0, \"text\": \"COOL\", \"diffPixels\": 718, \"passed\": true}]}, \"game\": {\"#gameModeLabel\": [{\"pixels\": 313, \"min\": 10.92, \"p05\": 10.92, \"median\": 10.92, \"colour\": \"rgb(112, 240, 220)\", \"large\": false, \"need\": 4.5, \"text\": \"PRACTICE / RECORDS OFF · STANDARD\", \"diffPixels\": 716, \"passed\": true}], \"#gameTitle\": [{\"pixels\": 754, \"min\": 13.28, \"p05\": 13.3, \"median\": 17.57, \"colour\": \"rgb(238, 244, 255)\", \"large\": false, \"need\": 4.5, \"text\": \"NEON PROMISE\", \"diffPixels\": 1120, \"passed\": true}], \"#gameDifficulty\": [{\"pixels\": 84, \"min\": 9.21, \"p05\": 9.21, \"median\": 12.17, \"colour\": \"rgb(194, 206, 222)\", \"large\": false, \"need\": 4.5, \"text\": \"NORMAL\", \"diffPixels\": 174, \"passed\": true}], \"#gameScore\": [{\"pixels\": 1226, \"min\": 13.3, \"p05\": 13.3, \"median\": 17.57, \"colour\": \"rgb(238, 244, 255)\", \"large\": true, \"need\": 3.0, \"text\": \"00003000\", \"diffPixels\": 1700, \"passed\": true}], \"#gameAccuracy\": [{\"pixels\": 102, \"min\": 14.03, \"p05\": 14.03, \"median\": 14.09, \"colour\": \"rgb(112, 240, 220)\", \"large\": false, \"need\": 4.5, \"text\": \"100.00%\", \"diffPixels\": 210, \"passed\": true}], \"#gameClock\": [{\"pixels\": 44, \"min\": 10.46, \"p05\": 10.46, \"median\": 10.46, \"colour\": \"rgb(169, 195, 213)\", \"large\": false, \"need\": 4.5, \"text\": \"00:01\", \"diffPixels\": 109, \"passed\": true}]}}"
     },
     {
       "id": "C9",
       "name": "keyboard only reaches the first visit, a judged first note and the results view",
       "passed": true,
-      "detail": "{\"tabsToEntry\": 8, \"entryFocus\": {\"id\": \"firstVisitStart\", \"width\": 2, \"style\": \"solid\"}, \"firstNote\": {\"time\": 3.875, \"lane\": 3, \"key\": \"KeyK\"}, \"results\": {\"mode\": \"play\", \"view\": \"results\", \"counts\": {\"COOL\": 1, \"FINE\": 0, \"SAFE\": 0, \"SAD\": 0, \"MISS\": 115, \"WRONG\": 0}, \"title\": \"LIVE FAILED\", \"song\": \"NEON PROMISE · NORMAL\", \"accuracy\": \"0.86%\", \"countsText\": \"COOL1FINE0SAFE0SAD0MISS115WRONG0\"}}"
+      "detail": "{\"tabsToEntry\": 8, \"entryFocus\": {\"id\": \"firstVisitStart\", \"width\": 2, \"style\": \"solid\"}, \"firstNote\": {\"time\": 3.875, \"lane\": 3, \"key\": \"KeyK\"}, \"results\": {\"mode\": \"play\", \"view\": \"results\", \"counts\": {\"COOL\": 0, \"FINE\": 0, \"SAFE\": 1, \"SAD\": 1, \"MISS\": 114, \"WRONG\": 0}, \"title\": \"LIVE FAILED\", \"song\": \"NEON PROMISE · NORMAL\", \"accuracy\": \"0.43%\", \"countsText\": \"COOL0FINE0SAFE1SAD1MISS114WRONG0\"}}"
     },
     {
       "id": "C0",
