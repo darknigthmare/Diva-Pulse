@@ -25,6 +25,19 @@ Le [lot V37](V37_PRISES_RECUPERATION.md) applique les notions de données faisan
 
 Le [lot V38](V38_FINITION_JOYABLE.md) applique `input-systems` et `game-ui-ux` à la progression locale et aux états d’erreur, `procedural-gen` à deux démos synthétisées supplémentaires, et `save-systems` à la provenance et à l’académie. La [bible V1](BIBLE_DIVA_PULSE_V1.md) fixe la cible produit et le reste à produire ; l’[inventaire de provenance](PROVENANCE_CONTENUS.md) consigne les empreintes et les écarts. Le suivi courant est [BACKLOG_V38.json](../planning/BACKLOG_V38.json).
 
+## Cinquième application — V39
+
+Le [lot V39](V39_PREMIERE_VISITE_ACCESSIBILITE.md) applique `game-ui-ux` à la carte de première visite et aux mesures C1–C10, `input-systems` au parcours clavier C9, `game-feel` à la lisibilité du HUD et du feedback, et `audio-design` à la mesure C10 du texte posé sur la scène. La sélection reste figée à la révision `19d93f97…` et ne change aucun statut : le suivi courant est [BACKLOG_V39.json](../planning/BACKLOG_V39.json), où `GAME-12`, `UX-08`, `UX-09` et `QA-13` restent **Partiel** tant que les cinq sessions `QA-07`, la relecture indépendante du protocole et le rejeu CI ne sont pas consignés.
+
+| Fiche | Fichiers concernés | IDs du suivi | Adaptation retenue |
+| --- | --- | --- | --- |
+| `game-ui-ux` | `src/first-visit.js`, `src/style.css`, `src/template.html`, `src/app.js` ; `tests/v39_a11y.test.cjs`, `tests/v39_a11y_browser.py` ; `tools/a11y_report.py`, `qa/v39/accessibility/report.json` | `GAME-12`, `UX-08`, `UX-09` ; `UX-01`, `UX-02`, `UX-04` restent ouverts | Toutes les mesures de mise en page (contrastes, focus, cibles, reflow, zoom) sont faites dans un **viewport émulé** (320 px, zoom 200 %) sur le DOM réellement construit : un viewport ou SwiftShader ne vaut ni appareil physique, ni lecteur d'écran, ni daltonisme réel. La carte de première visite est non bloquante et sautable ; les cibles 24 px / actions 44 px et les états actifs par attribut DOM sont vérifiés, pas seulement par la couleur. |
+| `input-systems` | `src/app.js`, `src/core.js` ; `tests/v39_a11y_browser.py` (C9) | `GAME-07`, `QA-03`, `UX-02` (À valider) | Le parcours C9 suit le clavier réel, sans clic ni remplissage par le test. Les **timestamps et les fenêtres de jugement sont préservés** : aucun buffer de saut, coyote time ni quantification n'est ajouté aux entrées musicales ; la mesure ne fait que lire les jugements produits par le moteur. |
+| `game-feel` | `src/style.css` (HUD, `#judgment`, `#combo`), `src/first-visit.js` ; `tests/v39_a11y_browser.py` (C10) | `UX-03`, `UX-05`, `PER-01` | Les scrims et l'éclaircissement des textes secondaires ne touchent que la présentation : aucun changement de score, de replay, de partition ni de mouvement réduit. Le **gel de scène et la pause du transport n'existent que pendant la paire de captures C10**, puis sont restaurés ; hors mesure, la scène et l'horloge musicale continuent normalement. |
+| `audio-design` | `src/services.js` (lu, non modifié), `src/enhancements.js` (lu) ; `tests/v39_a11y_browser.py` (C10) | `GAME-04`, `PER-01`, `SFX-01` | C10 s'appuie sur le transport existant pour figer l'image mesurée, sans réagencer le morceau ni décaler les frappes ; les conversions de temps, les offsets et la chronologie de la partition restent la référence. Aucun échantillon ni mixage n'est modifié. |
+
+Ces adaptations gardent la même portée que les lots précédents : les preuves navigateur sont liées au `buildSha256` et au commit, les mesures émulées restent séparées des validations matérielles, et une fiche appliquée ne termine aucune ligne du suivi.
+
 ## Le contrat technique du projet
 
 | Domaine | Sources à lire avant modification | Contrat |
