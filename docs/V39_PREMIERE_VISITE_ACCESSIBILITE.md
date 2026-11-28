@@ -50,6 +50,10 @@ Les règles `@media (max-width:720px)` réorganisent la bibliothèque, les régl
 
 `python3 tools/verify_pr39.py` refuse un rapport absent, produit sur un autre build, ou contenant une mesure en échec. Il exige aussi la preuve navigateur `qa/v39/results.json` et la triple cohérence classeur/JSON/CSV.
 
+## Preuve auto-descriptive
+
+`qa/v39/accessibility/browser.json` embarque un bloc `environment` : OS et noyau (`platform`), version de Python, version de Playwright lue dans les métadonnées du paquet, version de Chromium (`browser.version`), `navigator.userAgent`, chemin de l'exécutable, commande exacte relancée et variables d'environnement utiles (`PLAYWRIGHT_BROWSERS_PATH`, `LD_LIBRARY_PATH`, `FONTCONFIG_FILE`, `XDG_CACHE_HOME`, plus `CHROMIUM_PATH` s'il est défini). Le champ `reproduce` résume l'installation hors dépôt : venv, `playwright install chromium --only-shell`, extraction `dpkg-deb -x` des bibliothèques dans `/tmp/syslibs`, polices DejaVu via `FONTCONFIG_FILE` minimal, et rappel de l'exécution sous `xvfb-run` en CI. `tools/verify_pr39.py` refuse désormais une preuve dont ces champs manquent. Ces chemins `/tmp` ne survivent pas à l'archivage : recréer l'environnement avant de rejouer la mesure.
+
 ## Preuves
 
 - `python3 build.py` : deux sorties identiques, sans CDN.

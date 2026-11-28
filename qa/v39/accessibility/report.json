@@ -1,7 +1,7 @@
 {
   "version": "39.0.0",
   "buildSha256": "19c9cbef52313524b0840ac5600497d22915286a870d557de7c5362860c4b6a6",
-  "commit": "abf856dc608e1a7cc732e23f8adcab3cffd014c8",
+  "commit": "45d61620994d1c501d300e0568520acbe6f4d16c",
   "kind": "rapport technique de mesures",
   "audit": false,
   "browserMeasured": true,
@@ -67,7 +67,7 @@
       "name": "Parcours clavier première visite → résultats",
       "kind": "browser",
       "status": "passed",
-      "detail": "keyboard only reaches the first visit, a judged first note and the results view · {\"tabsToEntry\": 8, \"entryFocus\": {\"id\": \"firstVisitStart\", \"width\": 2, \"style\": \"solid\"}, \"firstNote\": {\"time\": 3.875, \"lane\": 3, \"key\": \"KeyK\"}, \"results\": {\"mode\": \"play\", \"view\": \"results\", \"counts\": {\"COOL\": 0, \"FINE\": 0, \"SAFE\": 1, \"SAD\": 0, \"MISS\": 115, \"WRONG\": 0}, \"title\": \"LIVE FAILED\", \"song\": \"NEON PROMISE · NORMAL\", \"accuracy\": \"0.34%\", \"countsText\": \"COOL0FINE0SAFE1SAD0MISS115WRONG0\"}}"
+      "detail": "keyboard only reaches the first visit, a judged first note and the results view · {\"tabsToEntry\": 8, \"entryFocus\": {\"id\": \"firstVisitStart\", \"width\": 2, \"style\": \"solid\"}, \"firstNote\": {\"time\": 3.875, \"lane\": 3, \"key\": \"KeyK\"}, \"results\": {\"mode\": \"play\", \"view\": \"results\", \"counts\": {\"COOL\": 0, \"FINE\": 1, \"SAFE\": 0, \"SAD\": 0, \"MISS\": 115, \"WRONG\": 0}, \"title\": \"LIVE FAILED\", \"song\": \"NEON PROMISE · NORMAL\", \"accuracy\": \"0.65%\", \"countsText\": \"COOL0FINE1SAFE0SAD0MISS115WRONG0\"}}"
     }
   ],
   "summary": {

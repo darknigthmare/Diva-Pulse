@@ -99,6 +99,12 @@ browser_path = A11Y / 'browser.json'
 assert browser_path.exists(), 'Mesures navigateur C1–C8 absentes.'
 browser = json.loads(browser_path.read_text())
 assert browser['buildSha256'] == digest and browser['version'] == version and browser['failed'] == 0, browser
+environment = browser.get('environment') or {}
+assert environment.get('os') and environment.get('python') and environment.get('playwright'), environment
+browser_info = environment.get('browser') or {}
+assert browser_info.get('version') and browser_info.get('userAgent'), browser_info
+assert 'v39_a11y_browser.py' in environment.get('command', ''), environment.get('command')
+assert isinstance(browser.get('reproduce'), str) and len(browser['reproduce']) > 120, browser.get('reproduce')
 measured = {item['id']: item for item in browser['checks']}
 assert all(measured.get(f'C{i}', {}).get('passed') for i in range(1, 9)), sorted(measured)
 text = (Q / 'logic.tap').read_text()

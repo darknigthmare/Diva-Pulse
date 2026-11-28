@@ -3,7 +3,8 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
-import threading, json, hashlib, os, traceback
+import threading, json, hashlib, os, traceback, platform, sys, shlex
+from importlib.metadata import version as package_version, PackageNotFoundError
 R = Path(__file__).resolve().parents[1]
 Q = R / 'qa/v39/accessibility'
 Q.mkdir(parents=True, exist_ok=True)
@@ -11,6 +12,24 @@ checks = []
 errors = []
 failure = None
 results_run = None
+browser_version = None
+user_agent = None
+executable = None
+def driver_version():
+    try:
+        return package_version('playwright')
+    except PackageNotFoundError:
+        return 'unknown'
+
+
+COMMAND = ' '.join(shlex.quote(part) for part in [sys.executable, *sys.argv])
+ENV_KEYS = ('CHROMIUM_PATH', 'PLAYWRIGHT_BROWSERS_PATH', 'LD_LIBRARY_PATH', 'FONTCONFIG_FILE', 'FONTCONFIG_PATH', 'XDG_CACHE_HOME')
+REPRODUCE = ('Dépendances locales : python3 -m venv /tmp/pwenv ; /tmp/pwenv/bin/pip install playwright==1.57.0 ; '
+             'PLAYWRIGHT_BROWSERS_PATH=/tmp/pw /tmp/pwenv/bin/python -m playwright install chromium --only-shell. '
+             'Sur Ubuntu 24.04 sans root, les bibliothèques système sont extraites avec dpkg-deb -x dans /tmp/syslibs '
+             'et exposées par LD_LIBRARY_PATH ; DejaVu est fourni via un FONTCONFIG_FILE minimal pointant le même dossier. '
+             'CHROMIUM_PATH ne sert qu\'à imposer un Chromium système ; sinon Playwright utilise le shell installé. '
+             'En CI, la même commande est lancée sous xvfb-run avec le paquet playwright épinglé.')
 version = (R / 'VERSION.txt').read_text().strip()
 build_sha = hashlib.sha256((R / 'index.html').read_bytes()).hexdigest()
 VIEWS = ('library', 'wardrobe', 'editor', 'settings', 'results')
@@ -259,10 +278,13 @@ try:
             '--no-sandbox', '--disable-dev-shm-usage', '--no-proxy-server',
             '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
             '--autoplay-policy=no-user-gesture-required'])
+        browser_version = browser.version
+        executable = browser.browser_type.executable_path
         page = browser.new_page(viewport={'width': 1280, 'height': 900})
         page.set_default_timeout(20000)
         page.on('pageerror', lambda e: errors.append(str(e)))
         boot(page)
+        user_agent = page.evaluate('()=>navigator.userAgent')
         results_run = complete_short_run(page)
 
         contrast_scans = {}
@@ -374,6 +396,21 @@ result = {
     'version': version,
     'buildSha256': build_sha,
     'mode': 'http',
+    'environment': {
+        'os': platform.platform(),
+        'kernel': f'{platform.system()} {platform.release()} {platform.machine()}',
+        'python': platform.python_version(),
+        'playwright': driver_version(),
+        'browser': {
+            'name': 'Chromium',
+            'version': browser_version,
+            'userAgent': user_agent,
+            'executablePath': executable,
+        },
+        'command': COMMAND,
+        'variables': {key: os.getenv(key) for key in ENV_KEYS if os.getenv(key)},
+    },
+    'reproduce': REPRODUCE,
     'views': list(VIEWS),
     'reflowViews': list(REFLOW_VIEWS),
     'focusViews': list(VIEWS),
