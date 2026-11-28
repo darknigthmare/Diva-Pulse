@@ -33,6 +33,7 @@ La carte ne recouvre jamais la bibliothèque : les cartes de morceaux et `LANCER
 | C7 | Surfaces non textuelles | 3:1 |
 | C8 | Ordre de focus | aucun piège détecté sur 30 tabulations |
 | C9 | Parcours clavier première visite → première note → résultats | clavier seul ; note jugée ; résultat produit par l'application |
+| C10 | Contraste du texte posé sur la scène 3D (libellés de scène et HUD) | pixel composite derrière les glyphes : 4,5:1 (3:1 pour le grand texte) |
 
 Le balayage C1 ne saute plus un texte translucide : il compose la couleur du texte et celle des fonds avec l'opacité cumulée des ancêtres. Seuls les contrôles réellement désactivés (`disabled`), `aria-hidden` ou non rendus sont exclus, et leurs nombres sont écrits dans `browser.json` (`excluded`). Les boutons de difficulté absente restent cliquables : ils gardent un texte à 9,3:1 (bordure pointillée, sans opacité de groupe) et sont mesurés sur un morceau de bibliothèque ne portant qu'une partition `EASY`, injecté dans le DOM puis retiré. Le même état est vérifié statiquement dans `tests/v39_a11y.test.cjs`.
 
@@ -42,11 +43,15 @@ C2 est étendu aux cinq vues : le test place le focus sur le premier contrôle d
 
 C9 suit un parcours entièrement clavier, sans clic ni remplissage par le test : stockage vidé, huit tabulations jusqu'à `JOUER MA PREMIÈRE NOTE`, Entrée, appui sur la touche de la première note dans sa fenêtre de jugement, puis attente de la fin de partie produite par le moteur. Le résultat obtenu est un jugement positif sur la première note (`SAFE` sur ce run, la fenêtre variant de quelques millisecondes) ; l'écran de résultats affiche le mode `play` et ses décomptes, qui concordent avec ceux du moteur (`countsText`). Aucun écart clavier n'a été relevé : la carte, la touche de jeu et l'écran de résultats sont atteignables sans souris.
 
+C10 mesure le texte qui repose sur le rendu 3D, là où le balayage CSS ne voyait qu'un fond transparent. La méthode prend deux captures du même écran, l'une avec le texte visible et l'autre avec les glyphes masqués par la peinture seule (`color` et `-webkit-text-fill-color` transparents, `text-shadow` coupée) : le fond propre de l'élément — les nouveaux scrims — reste donc dans l'image de référence, contrairement à `visibility:hidden` qui l'aurait effacé. Le rendu de la scène est gelé entre les deux prises pour que le décor ne bouge pas, et le transport audio est mis en pause pendant la paire. La différence entre les deux images donne les pixels réellement couverts par les glyphes, à condition que le pixel aille vers la couleur du texte (un `text-shadow` sombre ne compte plus comme glyphe) ; le contraste est calculé pour chacun avec la couleur et l'opacité du texte composées sur le pixel de fond échantillonné. Le libellé de scène est mesuré dans la bibliothèque, le HUD en partie, le jugement après une note jugée (son horodatage est épinglé le temps de la capture pour qu'il ne s'efface pas) et le combo après deux notes réussies en entraînement à 50 %. Les états transitoires sont obtenus en appuyant sur le moteur à l'instant exact de la note (`engine.press` / `engine.release`), ce qui rend la mesure déterministe ; le chemin clavier réel reste prouvé par C9.
+
+Les écarts étaient réels avant correction. Dans la bibliothèque, les glyphes descendaient à 1,03:1 (`small`), 1,10:1 (lien), 1,17:1 (`NEON ARENA`) et 1,35:1 (`eyebrow`) sur les zones claires de la scène. Dans le HUD, le titre tombait à 4,1:1 et l'horloge à 2,46:1. Quatre corrections ont été apportées au thème plutôt qu'exemptées : fond sombre à 0,76 derrière `.stage-label` avec textes secondaires éclaircis (`#b9c9d8`, `#c3d3dd`), fond à 0,75 derrière `.hud-song` et `.hud-center`, fond à 0,75 derrière `.game-bottom`, fond à 0,70 derrière `#judgment` et `#combo` (qui n'avaient qu'une ombre portée). Après reconstruction, les minima mesurés sont 5,89 / 9,03 / 6,49 / 6,49 dans la bibliothèque, 10,92 / 13,28 / 9,21 / 13,30 / 14,03 / 10,46 dans le HUD, 8,62 pour le jugement rose et 13,84 pour la variante mint, et 18,18 pour le combo.
+
 Les règles `@media (max-width:720px)` réorganisent la bibliothèque, les réglages, l'éditeur et les résultats. Aucun `overflow-x:hidden` n'est utilisé pour masquer un débordement.
 
 ## Rapport par build (`UX-09`)
 
-`python3 tools/a11y_report.py` écrit `qa/v39/accessibility/report.json` avec la version, le `buildSha256` de `index.html` et le commit. Les contrôles statiques sont toujours évalués ; C1–C9 passent en `browser` quand la mesure navigateur du même build est présente, sinon C4, C5, C8 et C9 restent `pending`.
+`python3 tools/a11y_report.py` écrit `qa/v39/accessibility/report.json` avec la version, le `buildSha256` de `index.html` et le commit. Les contrôles statiques sont toujours évalués ; C1–C10 passent en `browser` quand la mesure navigateur du même build est présente, sinon C4, C5, C8, C9 et C10 restent `pending`.
 
 `python3 tools/verify_pr39.py` refuse un rapport absent, produit sur un autre build, ou contenant une mesure en échec. Il exige aussi la preuve navigateur `qa/v39/results.json` et la triple cohérence classeur/JSON/CSV.
 
@@ -57,13 +62,13 @@ Les règles `@media (max-width:720px)` réorganisent la bibliothèque, les régl
 ## Preuves
 
 - `python3 build.py` : deux sorties identiques, sans CDN.
-- `npm test` : 1 428 tests logiques, dont 7 pour la première visite et 12 pour les contrôles statiques d'accessibilité (dont C2 cinq vues, C5 trois vues et parcours clavier C9).
+- `npm test` : 1 429 tests logiques, dont 7 pour la première visite et 13 pour les contrôles statiques d'accessibilité (dont C2 cinq vues, C5 trois vues, parcours clavier C9 et échantillonnage C10).
 - `python3 tests/launcher_test.py` : 10 contrôles.
 - `python3 tools/verify_release.py` : build déterministe et empreinte.
 - `tests/v39_browser_test.py` : première visite, un clic, saut, rejeu, stockage hostile.
-- `tests/v39_a11y_browser.py` : mesures C0–C9, dont un écran de résultats produit par une partie courte terminée et un parcours clavier complet.
+- `tests/v39_a11y_browser.py` : mesures C0–C10, dont un écran de résultats produit par une partie courte terminée, un parcours clavier complet et l'échantillonnage pixel du texte sur la scène 3D.
 
-Les résultats navigateur ont été exécutés localement le 28 novembre 2026 avec Chromium headless 143 (Playwright 1.57), sur le build `19c9cbef…` : 16 contrôles de première visite et 10 contrôles d'accessibilité (C0 et C1–C9), tous réussis, avec les journaux et captures sous `qa/v39/`. La CI de la PR les rejoue sur le commit publié ; les preuves locales ne remplacent ni un appareil physique ni une session humaine.
+Les résultats navigateur ont été exécutés localement le 28 novembre 2026 avec Chromium headless 143 (Playwright 1.57), sur le build `ea48a3c2…` : 16 contrôles de première visite et 11 contrôles d'accessibilité (C0 et C1–C10), tous réussis, avec les journaux et captures sous `qa/v39/`. La CI de la PR les rejoue sur le commit publié ; les preuves locales ne remplacent ni un appareil physique ni une session humaine.
 
 ## Limites
 
@@ -72,6 +77,8 @@ Les résultats navigateur ont été exécutés localement le 28 novembre 2026 av
 - Le canvas de jeu, les lecteurs d'écran, le daltonisme réel et les appareils physiques restent hors preuve (`UX-04` partiel).
 - C9 prouve le chemin clavier, pas une partie réussie : la vie tombe à zéro pendant l'attente des notes non jouées et l'écran affiche `LIVE FAILED`. C2 ne juge que les arrêts rendus dans la vue ; `browser.json` conserve le nombre d'arrêts sur le document.
 - C2 et C5 mesurent l'état par défaut des vues, pas un état modal, un panneau replié ni une fenêtre redimensionnée en cours de partie.
+- C10 mesure une capture figée d'une scène de démonstration (bibliothèque) et d'un entraînement du morceau intégré, à l'échelle 1 ; une autre scène, un autre morceau, une autre caméra ou un appareil physique peuvent présenter d'autres pixels derrière le texte. Le rendu de la scène est gelé le temps de la paire de captures et l'horodatage du jugement est épinglé : c'est une mesure de présentation, pas une preuve de jouabilité.
+- Les captures pixel dépendent de Pillow (`requirements-test.txt`) ; un environnement sans Pillow fait échouer la mesure au lieu de la contourner.
 - `GAME-12` reste **Partiel** : cinq sessions humaines `QA-07` doivent mesurer la compréhension et le temps `ready` → première note ; un test navigateur ne mesure pas la compréhension.
 - `QA-13` reste **Partiel** : le protocole, le formulaire et la grille sont écrits, leur relecture indépendante reste à faire avant la première session ; aucune session n'est tenue.
 - La latence acoustique, les codecs et la matrice réelle des anciennes bibliothèques conservent leurs travaux restants.

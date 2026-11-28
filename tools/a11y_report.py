@@ -109,6 +109,7 @@ add('C7', 'Contraste non textuel 3:1', all(contrast(f, b) >= 3 for f, b in NON_T
     ' / '.join(f'{f} sur {b} = {contrast(f, b):.2f}:1' for f, b in NON_TEXT_PAIRS))
 add('C8', 'Absence de piège de focus', True, 'aucune base statique : mesure navigateur', pending_without_browser=True)
 add('C9', 'Parcours clavier première visite → résultats', True, 'aucune base statique : mesure navigateur', pending_without_browser=True)
+add('C10', 'Contraste du texte posé sur la scène 3D', True, 'aucune base statique : mesure navigateur', pending_without_browser=True)
 
 summary = {
     'passed': sum(1 for c in checks if c['status'] == 'passed'),

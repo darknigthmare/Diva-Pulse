@@ -1,2 +1,2 @@
-Build OK: 949,407 bytes — all code inline, zero CDN dependency
-{"version": "39.0.0", "buildBytes": 949407, "sha256": "19c9cbef52313524b0840ac5600497d22915286a870d557de7c5362860c4b6a6", "standaloneIdentical": true, "deterministicBuild": true}
+Build OK: 950,109 bytes — all code inline, zero CDN dependency
+{"version": "39.0.0", "buildBytes": 950109, "sha256": "ea48a3c2fd45845fb7bc0977244e8d2b2f8ecc1e44ff926b0c78b71e6bcdf7ec", "standaloneIdentical": true, "deterministicBuild": true}

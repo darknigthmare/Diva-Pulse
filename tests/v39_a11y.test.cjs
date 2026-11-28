@@ -113,6 +113,21 @@ test('V39 keyboard-only journey reads the rendered results of a judged note', ()
   assert.match(script, /rendered_counts = all\(/);
   assert.match(script, /journey\['results'\]\['countsText'\]/);
 });
+test('V39 text over the 3D scene is sampled on the pixel behind the glyphs', () => {
+  const script = fs.readFileSync(path.join(R, 'tests/v39_a11y_browser.py'), 'utf8');
+  assert.match(script, /SCENE_TARGETS = \{/);
+  assert.match(script, /\.stage-label small/);
+  assert.match(script, /'#gameTitle'/);
+  assert.match(script, /window\.__v39stage/);
+  assert.match(script, /v39-hide-glyphs/);
+  assert.match(script, /coverage >= \.72/);
+  assert.match(script, /ok\('C10'/);
+  assert.match(css, /\.stage-label\{[^}]*background:rgba\(9,15,30,\.76\)/);
+  assert.match(css, /\.hud-song,\.hud-center\{[^}]*background:rgba\(9,15,30,\.75\)/);
+  assert.match(css, /#judgment\{[^}]*background:rgba\(9,15,30,\.70\)/);
+  assert.match(css, /#combo\{[^}]*background:rgba\(9,15,30,\.70\)/);
+  assert.match(css, /\.game-bottom\{[^}]*background:rgba\(9,15,30,\.75\)/);
+});
 test('V39 active states carry a DOM attribute, not colour alone', () => {
   assert.match(app, /setAttribute\('aria-current', 'page'\)/);
   assert.match(app, /setAttribute\('aria-pressed', d === this\.difficulty\)/);

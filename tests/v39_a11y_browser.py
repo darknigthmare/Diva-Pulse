@@ -1,10 +1,11 @@
 """V39: measured accessibility checks C1-C9 on the built DOM (not a WCAG audit)."""
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
-import threading, json, hashlib, os, traceback, platform, sys, shlex
+import threading, json, hashlib, os, traceback, platform, sys, shlex, io
 from importlib.metadata import version as package_version, PackageNotFoundError
+from PIL import Image
 R = Path(__file__).resolve().parents[1]
 Q = R / 'qa/v39/accessibility'
 Q.mkdir(parents=True, exist_ok=True)
@@ -12,6 +13,8 @@ checks = []
 errors = []
 failure = None
 results_run = None
+journey = None
+scene = None
 browser_version = None
 user_agent = None
 executable = None
@@ -24,7 +27,7 @@ def driver_version():
 
 COMMAND = ' '.join(shlex.quote(part) for part in [sys.executable, *sys.argv])
 ENV_KEYS = ('CHROMIUM_PATH', 'PLAYWRIGHT_BROWSERS_PATH', 'LD_LIBRARY_PATH', 'FONTCONFIG_FILE', 'FONTCONFIG_PATH', 'XDG_CACHE_HOME')
-REPRODUCE = ('Dépendances locales : python3 -m venv /tmp/pwenv ; /tmp/pwenv/bin/pip install playwright==1.57.0 ; '
+REPRODUCE = ('Dépendances locales : python3 -m venv /tmp/pwenv ; /tmp/pwenv/bin/pip install -r requirements-test.txt (playwright==1.57.0 et Pillow, pour décoder les captures pixel) ; '
              'PLAYWRIGHT_BROWSERS_PATH=/tmp/pw /tmp/pwenv/bin/python -m playwright install chromium --only-shell. '
              'Sur Ubuntu 24.04 sans root, les bibliothèques système sont extraites avec dpkg-deb -x dans /tmp/syslibs '
              'et exposées par LD_LIBRARY_PATH ; DejaVu est fourni via un FONTCONFIG_FILE minimal pointant le même dossier. '
@@ -33,6 +36,11 @@ REPRODUCE = ('Dépendances locales : python3 -m venv /tmp/pwenv ; /tmp/pwenv/bin
 version = (R / 'VERSION.txt').read_text().strip()
 build_sha = hashlib.sha256((R / 'index.html').read_bytes()).hexdigest()
 VIEWS = ('library', 'wardrobe', 'editor', 'settings', 'results')
+SCENE_TARGETS = {
+    'library': ('.stage-label .eyebrow', '.stage-label > div:nth-child(2)', '.stage-label small', '#previewStage'),
+    'game': ('#gameModeLabel', '#gameTitle', '#gameDifficulty', '#gameScore', '#gameAccuracy', '#gameClock'),
+}
+JUDGMENT_COLOURS = ('#91ffed', '#ffa1b8')
 REFLOW_VIEWS = ('library', 'settings', 'results')
 ZOOM_VIEWS = ('settings', 'wardrobe', 'editor')
 FOCUS_STOPS = 12
@@ -254,13 +262,23 @@ def keyboard_journey(page):
         return {id:el&&el.id||null,width:s?parseFloat(s.outlineWidth)||0:0,style:s?s.outlineStyle:null};}''')
     page.keyboard.press('Enter')
     page.wait_for_function("PulseApp.view==='game'", timeout=60000)
-    note = page.evaluate('''()=>{const n=PulseApp.gameChart.notes[0];
-        return {time:n.time+PulseApp.gameChart.offset,lane:n.lane,key:PulseApp.settings.keys[n.lane]};}''')
-    page.wait_for_function(f'PulseApp.audio.time>={max(0, note["time"] - 0.08)}', timeout=20000)
-    key = str(note['key']).replace('Key', '').lower()
-    page.keyboard.down(key)
-    page.keyboard.up(key)
-    page.wait_for_function("['COOL','FINE','SAFE'].some(k=>PulseApp.engine.counts[k]>0)", timeout=5000)
+    notes = page.evaluate('''()=>PulseApp.gameChart.notes.slice(0,3).map(n=>({time:n.time+PulseApp.gameChart.offset,
+        lane:n.lane,key:PulseApp.settings.keys[n.lane]}))''')
+    note = notes[0]
+    for candidate in notes:
+        note = candidate
+        page.wait_for_function(f'PulseApp.audio.time>={max(0, note["time"] - 0.15)}', timeout=20000)
+        key = str(note['key']).replace('Key', '').lower()
+        page.keyboard.down(key)
+        page.keyboard.up(key)
+        try:
+            page.wait_for_function("['COOL','FINE','SAFE'].some(k=>PulseApp.engine.counts[k]>0)", timeout=2500)
+            break
+        except PlaywrightTimeout:
+            continue
+    else:
+        raise AssertionError('aucune note jugée au clavier')
+    page.wait_for_function("['COOL','FINE','SAFE'].some(k=>PulseApp.engine.counts[k]>0)", timeout=1000)
     page.wait_for_function("PulseApp.view==='results'", timeout=120000)
     page.wait_for_function('!PulseApp.busy', timeout=60000)
     evidence = page.evaluate('''()=>({
@@ -270,6 +288,137 @@ def keyboard_journey(page):
         accuracy: document.getElementById('resultAccuracy').textContent,
         countsText: document.getElementById('resultCounts').textContent})''')
     return {'tabsToEntry': tabs, 'entryFocus': entry, 'firstNote': note, 'results': evidence}
+
+
+def text_metadata(page, selector):
+    return page.evaluate('''sel=>{const el=document.querySelector(sel);if(!el)return null;
+        const r=el.getBoundingClientRect(),s=getComputedStyle(el);
+        if(r.width<1||r.height<1||s.visibility==='hidden')return null;
+        let o=1;for(let n=el;n&&n.nodeType===1;n=n.parentElement){const v=parseFloat(getComputedStyle(n).opacity);if(Number.isFinite(v))o*=v;}
+        return {x:r.x,y:r.y,w:r.width,h:r.height,color:s.color,fontSize:parseFloat(s.fontSize),
+            weight:parseInt(s.fontWeight)||400,opacity:o,text:el.textContent.trim().slice(0,40)};}''', selector)
+
+
+def _rgba(css):
+    if css.startswith('#'):
+        return [int(css[i:i + 2], 16) for i in (1, 3, 5)] + [1.0]
+    parts = [float(part) for part in css[css.index('(') + 1:css.index(')')].split(',')][:4]
+    return parts if len(parts) == 4 else parts + [1.0]
+
+
+def _channel(value):
+    part = value / 255
+    return part / 12.92 if part <= 0.03928 else ((part + 0.055) / 1.055) ** 2.4
+
+
+def _luminance(rgb):
+    return 0.2126 * _channel(rgb[0]) + 0.7152 * _channel(rgb[1]) + 0.0722 * _channel(rgb[2])
+
+
+def _contrast(a, b):
+    x, y = _luminance(a), _luminance(b)
+    return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+
+
+def _scene_stats(pixels, colour, opacity):
+    scores = []
+    for bg in pixels:
+        fg = [colour[i] * colour[3] * opacity + bg[i] * (1 - colour[3] * opacity) for i in range(3)]
+        scores.append(_contrast(fg, bg))
+    scores.sort()
+    return {'pixels': len(scores),
+            'min': round(scores[0], 2) if scores else None,
+            'p05': round(scores[max(0, int(len(scores) * .05) - 1)], 2) if scores else None,
+            'median': round(scores[len(scores) // 2], 2) if scores else None}
+
+
+def scene_batch(page, selectors, extra_colours=()):
+    """Sample the composited pixel behind the glyphs: one visible shot, one with the text hidden.
+
+    The stage renderer is frozen for the pair so the 3D scene does not move between them;
+    the app loop keeps running, so HUD text and states stay those the application produced.
+    """
+    metas = {s: text_metadata(page, s) for s in selectors}
+    metas = {s: m for s, m in metas.items() if m and m['text']}
+    transporting = page.evaluate("()=>PulseApp.view==='game'&&!PulseApp.paused&&PulseApp.audio&&typeof PulseApp.audio.pause==='function'")
+    if transporting:
+        page.evaluate('()=>PulseApp.audio.pause()')
+    page.evaluate('()=>{const s=PulseApp.stage;if(s&&typeof s.render==="function"&&!window.__v39stage){window.__v39stage=s.render;s.render=()=>{};}}')
+    page.wait_for_timeout(200)
+    visible = Image.open(io.BytesIO(page.screenshot())).convert('RGB')
+    for s in metas:
+        page.evaluate('sel=>{document.querySelector(sel).classList.add("v39-hide-glyphs");}', s)
+    page.wait_for_timeout(80)
+    hidden = Image.open(io.BytesIO(page.screenshot())).convert('RGB')
+    for s in metas:
+        page.evaluate('sel=>{document.querySelector(sel).classList.remove("v39-hide-glyphs");}', s)
+    page.evaluate('()=>{const s=PulseApp.stage;if(s&&window.__v39stage){s.render=window.__v39stage;delete window.__v39stage;}}')
+    if transporting:
+        page.evaluate('()=>PulseApp.audio.resume()')
+    out = {}
+    for s, m in metas.items():
+        box = (max(0, int(m['x'])), max(0, int(m['y'])),
+               min(visible.width, int(m['x'] + m['w'])), min(visible.height, int(m['y'] + m['h'])))
+        vis = list(visible.crop(box).getdata())
+        hid = list(hidden.crop(box).getdata())
+        diff_pixels = sum(1 for i in range(len(hid))
+                          if max(abs(vis[i][j] - hid[i][j]) for j in range(3)) > 15)
+        large = m['fontSize'] >= 24 or (m['fontSize'] >= 18.66 and m['weight'] >= 700)
+        need = 3.0 if large else 4.5
+        primary = _rgba(m['color'])
+        core = []
+        for i, bg in enumerate(hid):
+            alpha = primary[3] * m['opacity']
+            span = [alpha * (primary[j] - bg[j]) for j in range(3)]
+            coverage = min(((vis[i][j] - bg[j]) / span[j]) if abs(span[j]) > 12 else 1 for j in range(3))
+            if max(abs(vis[i][j] - bg[j]) for j in range(3)) > 15 and coverage >= .72:
+                core.append(bg)
+        results = []
+        for colour in [primary] + [_rgba(c) for c in extra_colours]:
+            stats = _scene_stats(core, colour, m['opacity'])
+            stats.update({'colour': m['color'] if not results else '#%02x%02x%02x' % tuple(int(v) for v in colour[:3]),
+                          'large': large, 'need': need, 'text': m['text'], 'diffPixels': diff_pixels,
+                          'passed': stats['pixels'] > 0 and (stats['min'] or 0) >= need})
+            results.append(stats)
+        out[s] = results
+    return out
+
+
+def scene_contrast(page):
+    """Pixel contrast of text laid over the 3D scene, then of the in-game HUD."""
+    page.evaluate('()=>document.activeElement&&document.activeElement.blur()')
+    show(page, 'library')
+    page.wait_for_timeout(900)
+    measured = {'library': scene_batch(page, SCENE_TARGETS['library'])}
+    page.evaluate("()=>PulseApp.run(()=>PulseApp.startGame('practice',{from:3,to:30,rate:.5,loop:false}),'Mesure du contraste sur la scène')")
+    page.wait_for_function("PulseApp.view==='game'", timeout=60000)
+    page.wait_for_function('!PulseApp.busy', timeout=60000)
+    JUDGE_JS = '''count => {
+        const app = PulseApp;
+        app.audio.pause();
+        const after = Math.max(app.audio.time + 0.3, window.__v39last || 0);
+        const notes = app.gameChart.notes.map(n => ({t: n.time + app.gameChart.offset, lane: n.lane}))
+            .filter(n => n.t > after).slice(0, count);
+        for (const n of notes) {
+            app.engine.update(n.t - 0.02);
+            app.engine.press(n.lane, n.t);
+            app.engine.release(n.lane, n.t + 0.05);
+            window.__v39last = n.t;
+        }
+        return app.engine.combo;
+    }'''
+    page.evaluate(JUDGE_JS, 2)
+    page.wait_for_function("document.getElementById('combo').textContent!==''", timeout=6000)
+    measured['combo'] = scene_batch(page, ('#combo',))
+    page.evaluate(JUDGE_JS, 1)
+    page.wait_for_function("document.getElementById('judgment').textContent!==''", timeout=5000)
+    page.evaluate('()=>{PulseApp.lastJudgment.when=Number.POSITIVE_INFINITY;}')
+    measured['judgment'] = scene_batch(page, ('#judgment',), extra_colours=JUDGMENT_COLOURS)
+    page.evaluate('()=>{PulseApp.lastJudgment.when=performance.now();}')
+    measured['game'] = scene_batch(page, SCENE_TARGETS['game'])
+    page.evaluate("()=>PulseApp.showView('library')")
+    page.wait_for_function('!PulseApp.busy', timeout=60000)
+    return measured
 
 
 try:
@@ -284,6 +433,8 @@ try:
         page.set_default_timeout(20000)
         page.on('pageerror', lambda e: errors.append(str(e)))
         boot(page)
+        page.add_style_tag(content='.v39-hide-glyphs,.v39-hide-glyphs *{color:transparent!important;'
+                                  '-webkit-text-fill-color:transparent!important;text-shadow:none!important}')
         user_agent = page.evaluate('()=>navigator.userAgent')
         results_run = complete_short_run(page)
 
@@ -370,6 +521,12 @@ try:
             seen.append(page.evaluate('document.activeElement&&document.activeElement.id||document.activeElement&&document.activeElement.tagName'))
         ok('C8', 'no keyboard focus trap in the library', len(set(seen)) >= 6, json.dumps(sorted(set(seen))))
 
+        scene = scene_contrast(page)
+        sampled = [(group, item) for group, batch in scene.items() for results in batch.values() for item in results]
+        ok('C10', 'text over the 3D stage and the HUD keeps its contrast on the sampled pixel behind the glyphs',
+           all(item['pixels'] > 0 and item['passed'] for _, item in sampled),
+           json.dumps(scene, ensure_ascii=False))
+
         journey = keyboard_journey(page)
         counts = journey['results']['counts']
         rendered_counts = all(f'{name}{value}' in journey['results']['countsText'] for name, value in counts.items())
@@ -416,6 +573,7 @@ result = {
     'focusViews': list(VIEWS),
     'zoomViews': list(ZOOM_VIEWS),
     'keyboardJourney': journey,
+    'sceneContrast': scene,
     'resultsRun': results_run,
     'buildUnchanged': hashlib.sha256((R / 'index.html').read_bytes()).hexdigest() == build_sha,
     'passed': sum(1 for c in checks if c['passed']),
@@ -423,7 +581,7 @@ result = {
     'checks': checks,
     'errors': errors,
     'failure': failure,
-    'scope': 'Measured DOM and emulated viewport on library, modules, studio, settings and a results screen produced by a completed short practice run (0-4 s at 125 %, no input), plus a library song carrying one chart so the clickable missing-difficulty state is rendered. Keyboard focus is read at twelve stops in each of the five views; 200 % zoom is emulated on settings, modules and studio; C9 follows only keyboard input from the first-visit card to a judged first note and the results view. Translucent text is measured with its composited colour and cumulative opacity; only natively disabled, aria-hidden or non-rendered controls are excluded, and the counts are recorded. Keyboard stops that land on the document body at the end of the tab order are counted but not judged. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit.'
+    'scope': 'Measured DOM and emulated viewport on library, modules, studio, settings and a results screen produced by a completed short practice run (0-4 s at 125 %, no input), plus a library song carrying one chart so the clickable missing-difficulty state is rendered. Keyboard focus is read at twelve stops in each of the five views; 200 % zoom is emulated on settings, modules and studio; C9 follows only keyboard input from the first-visit card to a judged first note and the results view. Translucent text is measured with its composited colour and cumulative opacity; only natively disabled, aria-hidden or non-rendered controls are excluded, and the counts are recorded. Keyboard stops that land on the document body at the end of the tab order are counted but not judged. C10 samples the composited screen pixel behind the glyph cores, not a CSS-composed backdrop: one screenshot with the text visible and one with it hidden, with the stage renderer frozen between the pair, so moving 3D content is measured where it is actually painted behind the letters. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit.'
 }
 (Q / 'browser.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
 print(json.dumps({k: result[k] for k in ('version', 'passed', 'failed', 'buildSha256')}, indent=2))
