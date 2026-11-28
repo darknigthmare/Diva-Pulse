@@ -10,6 +10,7 @@ Q.mkdir(parents=True, exist_ok=True)
 checks = []
 errors = []
 failure = None
+results_run = None
 version = (R / 'VERSION.txt').read_text().strip()
 build_sha = hashlib.sha256((R / 'index.html').read_bytes()).hexdigest()
 VIEWS = ('library', 'settings', 'results')
@@ -174,15 +175,21 @@ def boot(page):
 def show(page, view):
     page.evaluate('v=>PulseApp.showView(v)', view)
     page.wait_for_function('!PulseApp.busy', timeout=60000)
-    if view == 'results':
-        page.evaluate('''() => {
-            document.getElementById('resultSong').textContent = 'NEON PROMISE · NORMAL';
-            document.getElementById('resultAccuracy').textContent = '96.42%';
-            document.getElementById('resultCombo').textContent = '184 notes · 12 HOLD';
-            document.getElementById('timingSummary').textContent = 'Timing régulier, 2 frappes tardives.';
-            document.getElementById('resultCounts').innerHTML = ['PERFECT','GREAT','GOOD','BAD','MISS','HOLD'].map((n, i) => `<div><span>${n}</span><strong>${[120,40,12,4,2,6][i]}</strong></div>`).join('');
-        }''')
-        page.wait_for_timeout(50)
+
+
+def complete_short_run(page):
+    """Finish a real short practice take so the results view is produced by the app itself."""
+    page.evaluate("()=>PulseApp.run(()=>PulseApp.startGame('practice',{from:0,to:4,rate:1.25,loop:false}),'Mesure accessibilité : partie courte')")
+    page.wait_for_function("PulseApp.view==='results'", timeout=60000)
+    page.wait_for_function('!PulseApp.busy', timeout=60000)
+    return page.evaluate('''()=>({
+        mode: PulseApp.mode, view: PulseApp.view,
+        title: document.getElementById('resultTitle').textContent,
+        song: document.getElementById('resultSong').textContent,
+        accuracy: document.getElementById('resultAccuracy').textContent,
+        counts: document.getElementById('resultCounts').textContent,
+        practice: PulseApp.practice
+    })''')
 
 
 def reflow(page, view):
@@ -200,6 +207,7 @@ try:
         page.set_default_timeout(20000)
         page.on('pageerror', lambda e: errors.append(str(e)))
         boot(page)
+        results_run = complete_short_run(page)
 
         contrast_scans = {}
         for view in VIEWS:
@@ -210,11 +218,13 @@ try:
         missing_state = page.evaluate(MISSING_STATE_JS)
         missing_ok = bool(missing_state['missing']) and all(
             not item['disabled'] and item['ratio'] >= 4.5 for item in missing_state['missing'])
-        ok('C1', 'text contrast reaches 4.5:1 in library, settings and results, including clickable missing difficulties',
-           all(scan['checked'] > 0 for scan in contrast_scans.values()) and not offenders and missing_ok,
+        results_ok = (results_run['view'] == 'results' and results_run['mode'] == 'practice'
+                      and bool(results_run['song']) and bool(results_run['title']) and bool(results_run['counts']))
+        ok('C1', 'text contrast reaches 4.5:1 in library, settings and a finished practice run, including clickable missing difficulties',
+           all(scan['checked'] > 0 for scan in contrast_scans.values()) and not offenders and missing_ok and results_ok,
            json.dumps({'checked': {v: s['checked'] for v, s in contrast_scans.items()},
                        'excluded': {v: s['excluded'] for v, s in contrast_scans.items()},
-                       'missingDifficulties': missing_state, 'offenders': offenders}, ensure_ascii=False))
+                       'missingDifficulties': missing_state, 'resultsRun': results_run, 'offenders': offenders}, ensure_ascii=False))
 
         show(page, 'library')
         measured = page.evaluate(CONTRAST_JS)
@@ -290,13 +300,14 @@ result = {
     'buildSha256': build_sha,
     'mode': 'http',
     'views': list(VIEWS),
+    'resultsRun': results_run,
     'buildUnchanged': hashlib.sha256((R / 'index.html').read_bytes()).hexdigest() == build_sha,
     'passed': sum(1 for c in checks if c['passed']),
     'failed': sum(1 for c in checks if not c['passed']),
     'checks': checks,
     'errors': errors,
     'failure': failure,
-    'scope': 'Measured DOM and emulated viewport on library, settings and a results screen filled with representative values, plus a library song carrying one chart so the clickable missing-difficulty state is rendered. Translucent text is measured with its composited colour and cumulative opacity; only natively disabled, aria-hidden or non-rendered controls are excluded, and the counts are recorded. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit.'
+    'scope': 'Measured DOM and emulated viewport on library, settings and a results screen produced by a completed short practice run (0-4 s at 125 %, no input), plus a library song carrying one chart so the clickable missing-difficulty state is rendered. Translucent text is measured with its composited colour and cumulative opacity; only natively disabled, aria-hidden or non-rendered controls are excluded, and the counts are recorded. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit.'
 }
 (Q / 'browser.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
 print(json.dumps({k: result[k] for k in ('version', 'passed', 'failed', 'buildSha256')}, indent=2))

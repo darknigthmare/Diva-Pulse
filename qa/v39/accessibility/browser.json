@@ -7,15 +7,34 @@
     "settings",
     "results"
   ],
+  "resultsRun": {
+    "mode": "practice",
+    "view": "results",
+    "title": "LIVE FINISHED",
+    "song": "NEON PROMISE · NORMAL",
+    "accuracy": "0.00%",
+    "counts": "COOL0FINE0SAFE0SAD0MISS1WRONG0",
+    "practice": {
+      "from": 0,
+      "to": 4,
+      "rate": 1.25,
+      "loop": false,
+      "preservePitch": false,
+      "countClicks": true,
+      "target": 95,
+      "step": 0.05,
+      "adaptive": false
+    }
+  },
   "buildUnchanged": true,
   "passed": 9,
   "failed": 0,
   "checks": [
     {
       "id": "C1",
-      "name": "text contrast reaches 4.5:1 in library, settings and results, including clickable missing difficulties",
+      "name": "text contrast reaches 4.5:1 in library, settings and a finished practice run, including clickable missing difficulties",
       "passed": true,
-      "detail": "{\"checked\": {\"library\": 103, \"settings\": 160, \"results\": 25}, \"excluded\": {\"library\": {\"disabled\": 0, \"hidden\": 13, \"invisible\": 0}, \"settings\": {\"disabled\": 1, \"hidden\": 38, \"invisible\": 0}, \"results\": {\"disabled\": 0, \"hidden\": 1, \"invisible\": 0}}, \"missingDifficulties\": {\"labels\": [\"EASY\", \"NORMAL\", \"HARD\", \"EXTREME\", \"EX EXTREME\"], \"missing\": [{\"label\": \"NORMAL\", \"disabled\": false, \"opacity\": 1, \"ratio\": 9.3, \"fontSize\": 8}, {\"label\": \"HARD\", \"disabled\": false, \"opacity\": 1, \"ratio\": 9.3, \"fontSize\": 8}, {\"label\": \"EXTREME\", \"disabled\": false, \"opacity\": 1, \"ratio\": 9.3, \"fontSize\": 8}, {\"label\": \"EX EXTREME\", \"disabled\": false, \"opacity\": 1, \"ratio\": 9.3, \"fontSize\": 8}]}, \"offenders\": []}"
+      "detail": "{\"checked\": {\"library\": 103, \"settings\": 160, \"results\": 34}, \"excluded\": {\"library\": {\"disabled\": 0, \"hidden\": 13, \"invisible\": 0}, \"settings\": {\"disabled\": 1, \"hidden\": 38, \"invisible\": 0}, \"results\": {\"disabled\": 0, \"hidden\": 4, \"invisible\": 0}}, \"missingDifficulties\": {\"labels\": [\"EASY\", \"NORMAL\", \"HARD\", \"EXTREME\", \"EX EXTREME\"], \"missing\": [{\"label\": \"NORMAL\", \"disabled\": false, \"opacity\": 1, \"ratio\": 9.3, \"fontSize\": 8}, {\"label\": \"HARD\", \"disabled\": false, \"opacity\": 1, \"ratio\": 9.3, \"fontSize\": 8}, {\"label\": \"EXTREME\", \"disabled\": false, \"opacity\": 1, \"ratio\": 9.3, \"fontSize\": 8}, {\"label\": \"EX EXTREME\", \"disabled\": false, \"opacity\": 1, \"ratio\": 9.3, \"fontSize\": 8}]}, \"resultsRun\": {\"mode\": \"practice\", \"view\": \"results\", \"title\": \"LIVE FINISHED\", \"song\": \"NEON PROMISE · NORMAL\", \"accuracy\": \"0.00%\", \"counts\": \"COOL0FINE0SAFE0SAD0MISS1WRONG0\", \"practice\": {\"from\": 0, \"to\": 4, \"rate\": 1.25, \"loop\": false, \"preservePitch\": false, \"countClicks\": true, \"target\": 95, \"step\": 0.05, \"adaptive\": false}}, \"offenders\": []}"
     },
     {
       "id": "C2",
@@ -27,7 +46,7 @@
       "id": "C3",
       "name": "targets reach 24px and primary actions 44px in every measured view",
       "passed": true,
-      "detail": "{\"checked\": {\"library\": 37, \"settings\": 72, \"results\": 6}, \"small\": [], \"primaries\": [{\"id\": \"playButton\", \"w\": 482, \"h\": 53, \"ok\": true}, {\"id\": \"firstVisitStart\", \"w\": 242, \"h\": 44, \"ok\": true}, {\"id\": \"retryButton\", \"w\": 217, \"h\": 44, \"ok\": true}]}"
+      "detail": "{\"checked\": {\"library\": 37, \"settings\": 72, \"results\": 4}, \"small\": [], \"primaries\": [{\"id\": \"playButton\", \"w\": 482, \"h\": 53, \"ok\": true}, {\"id\": \"firstVisitStart\", \"w\": 242, \"h\": 44, \"ok\": true}, {\"id\": \"retryButton\", \"w\": 217, \"h\": 44, \"ok\": true}]}"
     },
     {
       "id": "C4",
@@ -68,5 +87,5 @@
   ],
   "errors": [],
   "failure": null,
-  "scope": "Measured DOM and emulated viewport on library, settings and a results screen filled with representative values, plus a library song carrying one chart so the clickable missing-difficulty state is rendered. Translucent text is measured with its composited colour and cumulative opacity; only natively disabled, aria-hidden or non-rendered controls are excluded, and the counts are recorded. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit."
+  "scope": "Measured DOM and emulated viewport on library, settings and a results screen produced by a completed short practice run (0-4 s at 125 %, no input), plus a library song carrying one chart so the clickable missing-difficulty state is rendered. Translucent text is measured with its composited colour and cumulative opacity; only natively disabled, aria-hidden or non-rendered controls are excluded, and the counts are recorded. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit."
 }

@@ -20,13 +20,13 @@ La carte ne recouvre jamais la bibliothèque : les cartes de morceaux et `LANCER
 
 ## Mesures d'accessibilité (`UX-08`)
 
-`tests/v39_a11y.test.cjs` vérifie statiquement les jetons de thème, le focus, les tailles de cible et les règles de reflow. `tests/v39_a11y_browser.py` mesure le DOM construit des vues **bibliothèque, réglages et résultats** et écrit `qa/v39/accessibility/browser.json`. L'écran de résultats est rempli avec des valeurs représentatives dans le même DOM, pas par une partie complète jouée.
+`tests/v39_a11y.test.cjs` vérifie statiquement les jetons de thème, le focus, les tailles de cible et les règles de reflow. `tests/v39_a11y_browser.py` mesure le DOM construit des vues **bibliothèque, réglages et résultats** et écrit `qa/v39/accessibility/browser.json`. L'écran de résultats n'est pas fabriqué à la main : le test lance une partie courte d'entraînement (`practice` 0–4 s à 125 %, sans entrée) et attend que le moteur la termine. Le DOM mesuré est celui que l'application produit elle-même (`LIVE FINISHED`, partition, précision, décompte des jugements, graphique de timing) ; la preuve de cette exécution est recopiée dans le détail de C1 (`resultsRun`) et à la racine de `browser.json`.
 
 | ID | Contrôle | Seuil |
 | --- | --- | --- |
-| C1 | Contraste du texte, trois vues et difficulté absente cliquable | 4,5:1 |
+| C1 | Contraste du texte, trois vues (résultats issus d'une partie terminée) et difficulté absente cliquable | 4,5:1 |
 | C2 | Focus clavier visible | contour 2 px |
-| C3 | Cibles interactives, trois vues | 24 px ; 44 px pour les actions principales |
+| C3 | Cibles interactives, trois vues (résultats issus d'une partie terminée) | 24 px ; 44 px pour les actions principales |
 | C4 | Reflow | aucun défilement horizontal à 320 px (bibliothèque, réglages, résultats) |
 | C5 | Zoom | 200 % sans défilement horizontal |
 | C6 | États actifs | attribut DOM (`aria-current`, `aria-pressed`, `role=progressbar`), pas la couleur seule |
@@ -46,17 +46,18 @@ Les règles `@media (max-width:720px)` réorganisent la bibliothèque, les régl
 ## Preuves
 
 - `python3 build.py` : deux sorties identiques, sans CDN.
-- `npm test` : 1 424 tests logiques, dont 7 pour la première visite et 8 pour les contrôles statiques d'accessibilité.
+- `npm test` : 1 425 tests logiques, dont 7 pour la première visite et 9 pour les contrôles statiques d'accessibilité.
 - `python3 tests/launcher_test.py` : 10 contrôles.
 - `python3 tools/verify_release.py` : build déterministe et empreinte.
 - `tests/v39_browser_test.py` : première visite, un clic, saut, rejeu, stockage hostile.
-- `tests/v39_a11y_browser.py` : mesures C1–C8.
+- `tests/v39_a11y_browser.py` : mesures C1–C8, dont un écran de résultats produit par une partie courte terminée.
 
 Les résultats navigateur ont été exécutés localement le 28 novembre 2026 avec Chromium headless 143 (Playwright 1.57), sur le build `d7fcc69…` : 16 contrôles de première visite et 9 mesures C1–C8, toutes réussies, avec les journaux et captures sous `qa/v39/`. La CI de la PR les rejoue sur le commit publié ; les preuves locales ne remplacent ni un appareil physique ni une session humaine.
 
 ## Limites
 
 - Aucune conformité WCAG n'est revendiquée : le rapport est un relevé technique, pas un audit.
+- L'écran de résultats mesuré vient d'une partie courte d'entraînement terminée **sans aucune frappe** (une note manquée, 0,00 %) : il prouve la mise en page réelle de cet écran, pas celle d'une partie longue, d'un plein combo ou d'un rang élevé.
 - Le canvas de jeu, les lecteurs d'écran, le daltonisme réel et les appareils physiques restent hors preuve (`UX-04` partiel).
 - `GAME-12` reste **Partiel** : cinq sessions humaines `QA-07` doivent mesurer la compréhension et le temps `ready` → première note ; un test navigateur ne mesure pas la compréhension.
 - `QA-13` reste **Partiel** : le protocole, le formulaire et la grille sont écrits, leur relecture indépendante reste à faire avant la première session ; aucune session n'est tenue.

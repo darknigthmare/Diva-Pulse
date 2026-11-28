@@ -81,6 +81,13 @@ test('V39 clickable missing difficulty stays legible without group opacity', () 
   assert.match(script, /el\.matches\(':disabled'\)/);
   assert.ok(!/parseFloat\(s\.opacity\) > 0\.99/.test(script), 'contrast must not skip translucent text');
 });
+test('V39 results view is measured after a completed short run, not filled by hand', () => {
+  const script = fs.readFileSync(path.join(R, 'tests/v39_a11y_browser.py'), 'utf8');
+  assert.match(script, /startGame\('practice',\{from:0,to:4,rate:1\.25,loop:false\}\)/);
+  assert.match(script, /PulseApp\.view==='results'/);
+  assert.ok(!/getElementById\('resultAccuracy'\)\.textContent\s*=/.test(script), 'results must come from the app, not be written by the test');
+  assert.ok(!/getElementById\('resultCounts'\)\.innerHTML\s*=/.test(script), 'results must come from the app, not be written by the test');
+});
 test('V39 active states carry a DOM attribute, not colour alone', () => {
   assert.match(app, /setAttribute\('aria-current', 'page'\)/);
   assert.match(app, /setAttribute\('aria-pressed', d === this\.difficulty\)/);
