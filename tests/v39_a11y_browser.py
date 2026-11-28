@@ -35,40 +35,68 @@ COLOUR_JS = r'''
     return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
   };
   const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
-  const background = el => {
-    let node = el;
-    while (node && node.nodeType === 1) {
-      const c = parse(getComputedStyle(node).backgroundColor);
-      if (c && c.a > 0.5) return c;
-      node = node.parentElement;
+  const over = (top, bottom) => ({
+    r: top.r * top.a + bottom.r * (1 - top.a),
+    g: top.g * top.a + bottom.g * (1 - top.a),
+    b: top.b * top.a + bottom.b * (1 - top.a),
+    a: 1
+  });
+  const PAGE = {r: 9, g: 15, b: 30, a: 1};
+  const opacityOf = el => {
+    let value = 1;
+    for (let node = el; node && node.nodeType === 1; node = node.parentElement) {
+      const o = parseFloat(getComputedStyle(node).opacity);
+      if (Number.isFinite(o)) value *= o;
     }
-    return {r: 9, g: 15, b: 30, a: 1};
+    return value;
+  };
+  const backdrop = el => {
+    const layers = [];
+    for (let node = el.parentElement; node && node.nodeType === 1; node = node.parentElement) {
+      const s = getComputedStyle(node), c = parse(s.backgroundColor), o = parseFloat(s.opacity);
+      if (c && c.a > 0) layers.push({...c, a: c.a * (Number.isFinite(o) ? o : 1)});
+    }
+    let out = PAGE;
+    for (let i = layers.length - 1; i >= 0; i--) out = over(layers[i], out);
+    return out;
+  };
+  const surfaces = el => {
+    const s = getComputedStyle(el), fg = parse(s.color), bg = parse(s.backgroundColor);
+    const alpha = opacityOf(el), under = backdrop(el);
+    const base = bg && bg.a > 0 ? over(bg, under) : under;
+    const text = fg ? over({...fg, a: fg.a}, base) : null;
+    return {
+      fg: text ? over({...text, a: alpha}, under) : null,
+      bg: bg && bg.a > 0 ? over({...base, a: alpha}, under) : under,
+      alpha, raw: fg
+    };
   };
 '''
 
 TEXT_SCAN_JS = r'''(view) => {
   %s
   const active = document.getElementById(view);
-  if (!active) return {view, checked: 0, offenders: []};
-  const visible = el => {
+  if (!active) return {view, checked: 0, excluded: {disabled: 0, hidden: 0, invisible: 0}, offenders: []};
+  const rendered = el => {
     const r = el.getBoundingClientRect(), s = getComputedStyle(el);
-    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none' && parseFloat(s.opacity) > 0.99;
+    return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none';
   };
   const ownText = el => [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
-  const offenders = [];
+  const offenders = [], excluded = {disabled: 0, hidden: 0, invisible: 0};
   let checked = 0;
   for (const el of active.querySelectorAll('*')) {
-    if (!visible(el) || !ownText(el)) continue;
-    if (el.closest('[disabled],button:disabled,input:disabled,select:disabled,[aria-hidden="true"]')) continue;
-    const s = getComputedStyle(el), fg = parse(s.color);
-    if (!fg || fg.a < 0.99) continue;
+    if (!ownText(el)) continue;
+    if (!rendered(el) || el.closest('[aria-hidden="true"]')) { excluded.hidden++; continue; }
+    if (el.matches(':disabled') || el.closest('[disabled]')) { excluded.disabled++; continue; }
+    const s = getComputedStyle(el), m = surfaces(el);
+    if (!m.fg || !m.raw || m.raw.a === 0 || m.alpha === 0) { excluded.invisible++; continue; }
     const size = parseFloat(s.fontSize), weight = parseInt(s.fontWeight) || 400;
     const large = size >= 24 || (size >= 18.66 && weight >= 700);
-    const r = ratio(fg, background(el));
+    const r = ratio(m.fg, m.bg);
     checked++;
-    if (r < (large ? 3 : 4.5)) offenders.push({tag: el.tagName, id: el.id || null, cls: String(el.className || '').slice(0, 60), ratio: Number(r.toFixed(2)), size});
+    if (r < (large ? 3 : 4.5)) offenders.push({tag: el.tagName, id: el.id || null, cls: String(el.className || '').slice(0, 60), ratio: Number(r.toFixed(2)), size, opacity: Number(m.alpha.toFixed(2))});
   }
-  return {view, checked, offenders: offenders.slice(0, 20)};
+  return {view, checked, excluded, offenders: offenders.slice(0, 20)};
 }''' % COLOUR_JS
 
 TARGET_SCAN_JS = r'''(view) => {
@@ -86,6 +114,32 @@ TARGET_SCAN_JS = r'''(view) => {
   return {view, checked, small: small.slice(0, 20)};
 }'''
 
+MISSING_STATE_JS = r'''() => {
+  %s
+  const app = window.PulseApp;
+  const previous = {song: app.song, difficulty: app.difficulty, chart: app.selectedChartId};
+  const sample = {...previous.song, id: 'v39-missing-state', title: 'V39 MISSING STATE', builtin: false,
+    charts: previous.song.charts.filter(c => c.difficulty === 'EASY')};
+  app.songs.push(sample);
+  app.song = sample;
+  app.difficulty = 'EASY';
+  app.selectedChartId = sample.charts[0].id;
+  app.renderLibrary();
+  const buttons = [...document.querySelectorAll('#difficultyTabs button')];
+  const missing = buttons.filter(b => b.classList.contains('missing')).map(b => {
+    const s = getComputedStyle(b), m = surfaces(b);
+    return {label: b.textContent, disabled: b.disabled, opacity: Number(m.alpha.toFixed(2)),
+      ratio: Number(ratio(m.fg, m.bg).toFixed(2)), fontSize: parseFloat(s.fontSize)};
+  });
+  const labels = buttons.map(b => b.textContent);
+  app.songs.pop();
+  app.song = previous.song;
+  app.difficulty = previous.difficulty;
+  app.selectedChartId = previous.chart;
+  app.renderLibrary();
+  return {labels, missing};
+}''' % COLOUR_JS
+
 CONTRAST_JS = r'''() => {
   %s
   const targets = ['#firstVisitTitle', '.first-visit-card p', '.first-visit-rules', '#selectedTitle', '#playButton', '#progressionCard p'];
@@ -93,8 +147,8 @@ CONTRAST_JS = r'''() => {
   for (const selector of targets) {
     const el = document.querySelector(selector);
     if (!el) continue;
-    const style = getComputedStyle(el), fg = parse(style.color), bg = background(el);
-    out.push({selector, ratio: Number(ratio(fg, bg).toFixed(2)), fontSize: parseFloat(style.fontSize), color: style.color});
+    const style = getComputedStyle(el), m = surfaces(el);
+    out.push({selector, ratio: Number(ratio(m.fg, m.bg).toFixed(2)), fontSize: parseFloat(style.fontSize), color: style.color});
   }
   const primary = document.querySelector('#playButton');
   const primaryStyle = primary ? getComputedStyle(primary) : null;
@@ -152,9 +206,15 @@ try:
             show(page, view)
             contrast_scans[view] = page.evaluate(TEXT_SCAN_JS, view)
         offenders = [dict(item, view=view) for view, scan in contrast_scans.items() for item in scan['offenders']]
-        ok('C1', 'text contrast reaches 4.5:1 in library, settings and results',
-           all(scan['checked'] > 0 for scan in contrast_scans.values()) and not offenders,
-           json.dumps({'checked': {v: s['checked'] for v, s in contrast_scans.items()}, 'offenders': offenders}, ensure_ascii=False))
+        show(page, 'library')
+        missing_state = page.evaluate(MISSING_STATE_JS)
+        missing_ok = bool(missing_state['missing']) and all(
+            not item['disabled'] and item['ratio'] >= 4.5 for item in missing_state['missing'])
+        ok('C1', 'text contrast reaches 4.5:1 in library, settings and results, including clickable missing difficulties',
+           all(scan['checked'] > 0 for scan in contrast_scans.values()) and not offenders and missing_ok,
+           json.dumps({'checked': {v: s['checked'] for v, s in contrast_scans.items()},
+                       'excluded': {v: s['excluded'] for v, s in contrast_scans.items()},
+                       'missingDifficulties': missing_state, 'offenders': offenders}, ensure_ascii=False))
 
         show(page, 'library')
         measured = page.evaluate(CONTRAST_JS)
@@ -236,7 +296,7 @@ result = {
     'checks': checks,
     'errors': errors,
     'failure': failure,
-    'scope': 'Measured DOM and emulated viewport on library, settings and a results screen filled with representative values. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit.'
+    'scope': 'Measured DOM and emulated viewport on library, settings and a results screen filled with representative values, plus a library song carrying one chart so the clickable missing-difficulty state is rendered. Translucent text is measured with its composited colour and cumulative opacity; only natively disabled, aria-hidden or non-rendered controls are excluded, and the counts are recorded. Canvas internals, screen readers, real colour-vision deficiencies and physical devices are out of scope. Not a WCAG conformance audit.'
 }
 (Q / 'browser.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
 print(json.dumps({k: result[k] for k in ('version', 'passed', 'failed', 'buildSha256')}, indent=2))

@@ -40,7 +40,8 @@ test('V39 text pairs declared by the theme reach 4.5:1', () => {
     [token('pink'), token('bg')],
     ['#c3d3dd', '#0d2226'],
     ['#9df7e7', '#0d2226'],
-    ['#b7f7ec', '#0d2226']
+    ['#b7f7ec', '#0d2226'],
+    ['#a9b6c9', '#121d30']
   ];
   for (const [foreground, background] of pairs) {
     const ratio = contrast(foreground, background);
@@ -71,6 +72,14 @@ test('V39 reflow rules cover narrow viewports without hiding overflow', () => {
     assert.ok(css.includes(selector), selector);
   }
   assert.ok(!/overflow-x:\s*hidden/.test(css), 'overflow must not be hidden to fake reflow');
+});
+test('V39 clickable missing difficulty stays legible without group opacity', () => {
+  assert.match(css, /\.difficulty-tabs button\.missing:not\(\.active\)\{color:#a9b6c9;border-style:dashed;background:transparent\}/);
+  assert.ok(!/\.difficulty-tabs button\.missing\{opacity/.test(css), 'missing difficulties must not be hidden from contrast by opacity');
+  const script = fs.readFileSync(path.join(R, 'tests/v39_a11y_browser.py'), 'utf8');
+  assert.match(script, /const opacityOf = el =>/);
+  assert.match(script, /el\.matches\(':disabled'\)/);
+  assert.ok(!/parseFloat\(s\.opacity\) > 0\.99/.test(script), 'contrast must not skip translucent text');
 });
 test('V39 active states carry a DOM attribute, not colour alone', () => {
   assert.match(app, /setAttribute\('aria-current', 'page'\)/);

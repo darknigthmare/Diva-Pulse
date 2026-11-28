@@ -58,6 +58,7 @@ TEXT_PAIRS = [
     ('#c3d3dd', '#0d2226'),
     ('#9df7e7', '#0d2226'),
     ('#b7f7ec', '#0d2226'),
+    ('#a9b6c9', '#121d30'),
 ]
 NON_TEXT_PAIRS = [(colour('accent'), colour('bg')), (colour('accent'), colour('panel'))]
 

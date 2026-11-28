@@ -24,7 +24,7 @@ La carte ne recouvre jamais la bibliothèque : les cartes de morceaux et `LANCER
 
 | ID | Contrôle | Seuil |
 | --- | --- | --- |
-| C1 | Contraste du texte, trois vues | 4,5:1 |
+| C1 | Contraste du texte, trois vues et difficulté absente cliquable | 4,5:1 |
 | C2 | Focus clavier visible | contour 2 px |
 | C3 | Cibles interactives, trois vues | 24 px ; 44 px pour les actions principales |
 | C4 | Reflow | aucun défilement horizontal à 320 px (bibliothèque, réglages, résultats) |
@@ -32,6 +32,8 @@ La carte ne recouvre jamais la bibliothèque : les cartes de morceaux et `LANCER
 | C6 | États actifs | attribut DOM (`aria-current`, `aria-pressed`, `role=progressbar`), pas la couleur seule |
 | C7 | Surfaces non textuelles | 3:1 |
 | C8 | Ordre de focus | aucun piège détecté sur 30 tabulations |
+
+Le balayage C1 ne saute plus un texte translucide : il compose la couleur du texte et celle des fonds avec l'opacité cumulée des ancêtres. Seuls les contrôles réellement désactivés (`disabled`), `aria-hidden` ou non rendus sont exclus, et leurs nombres sont écrits dans `browser.json` (`excluded`). Les boutons de difficulté absente restent cliquables : ils gardent un texte à 9,3:1 (bordure pointillée, sans opacité de groupe) et sont mesurés sur un morceau de bibliothèque ne portant qu'une partition `EASY`, injecté dans le DOM puis retiré. Le même état est vérifié statiquement dans `tests/v39_a11y.test.cjs`.
 
 Les règles `@media (max-width:720px)` réorganisent la bibliothèque, les réglages, l'éditeur et les résultats. Aucun `overflow-x:hidden` n'est utilisé pour masquer un débordement.
 
@@ -44,13 +46,13 @@ Les règles `@media (max-width:720px)` réorganisent la bibliothèque, les régl
 ## Preuves
 
 - `python3 build.py` : deux sorties identiques, sans CDN.
-- `npm test` : 1 423 tests logiques, dont 7 pour la première visite et 7 pour les contrôles statiques d'accessibilité.
+- `npm test` : 1 424 tests logiques, dont 7 pour la première visite et 8 pour les contrôles statiques d'accessibilité.
 - `python3 tests/launcher_test.py` : 10 contrôles.
 - `python3 tools/verify_release.py` : build déterministe et empreinte.
 - `tests/v39_browser_test.py` : première visite, un clic, saut, rejeu, stockage hostile.
 - `tests/v39_a11y_browser.py` : mesures C1–C8.
 
-Les résultats navigateur ont été exécutés localement le 21 novembre 2026 avec Chromium headless 159 (Playwright), sur le build `2d03838…` : 16 contrôles de première visite et 9 mesures C1–C8, toutes réussies, avec les journaux et captures sous `qa/v39/`. La CI de la PR les rejoue sur le commit publié ; les preuves locales ne remplacent ni un appareil physique ni une session humaine.
+Les résultats navigateur ont été exécutés localement le 28 novembre 2026 avec Chromium headless 143 (Playwright 1.57), sur le build `d7fcc69…` : 16 contrôles de première visite et 9 mesures C1–C8, toutes réussies, avec les journaux et captures sous `qa/v39/`. La CI de la PR les rejoue sur le commit publié ; les preuves locales ne remplacent ni un appareil physique ni une session humaine.
 
 ## Limites
 
