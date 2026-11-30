@@ -1,0 +1,30 @@
+{
+  "version": "39.0.0",
+  "buildSha256": "ea48a3c2fd45845fb7bc0977244e8d2b2f8ecc1e44ff926b0c78b71e6bcdf7ec",
+  "logicTests": 1429,
+  "launcherChecks": 10,
+  "firstVisitChecks": 16,
+  "accessibilityChecks": [
+    {"id": "C1", "label": "Contraste texte 4,5:1"},
+    {"id": "C2", "label": "Focus visible 2 px"},
+    {"id": "C3", "label": "Cibles 24 px / actions 44 px"},
+    {"id": "C4", "label": "Reflow 320 px"},
+    {"id": "C5", "label": "Zoom 200 %"},
+    {"id": "C6", "label": "État sans couleur seule"},
+    {"id": "C7", "label": "Contraste non textuel 3:1"},
+    {"id": "C8", "label": "Absence de piège de focus"},
+    {"id": "C9", "label": "Parcours clavier première visite → résultats"},
+    {"id": "C10", "label": "Contraste du texte posé sur la scène 3D"}
+  ],
+  "partialIds": ["GAME-12", "UX-08", "UX-09", "QA-13"],
+  "independentReview": "QA-13",
+  "humanSessions": {"id": "QA-07", "count": 5, "word": "cinq"},
+  "sample": "cinq vues, parcours clavier et texte posé sur la scène 3D",
+  "gate": "verify_pr39.py",
+  "report": "qa/v39/accessibility/report.json",
+  "receipt": "qa/v39/verified.json",
+  "lines": {
+    "A25": "Validation V39 sur le build courant {build} : {logic} tests logiques, {launcher} contrôles lanceur, {firstVisit} contrôles de première visite et {a11yCount} mesures {a11yRange} ({sample}), exécutés localement avec Chromium headless ; la CI les rejoue. La gate {gate} exige le rapport {report} lié au hash du build et la concordance classeur/JSON/CSV. Empreintes et limites : {receipt}.",
+    "A29": "SUITE V39 : preuve navigateur en CI, mesures {a11yRange} consignées, relecture indépendante de {review} puis {sessions} sessions {sessionsId}. {partialList} restent Partiel tant que ces preuves ne sont pas exécutées."
+  }
+}

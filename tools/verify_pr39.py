@@ -8,8 +8,12 @@ import csv
 import hashlib
 import json
 import re
+import sys
 import zipfile
 import xml.etree.ElementTree as ET
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import build_backlog_v39
 
 R = Path(__file__).resolve().parents[1]
 Q = R / 'qa/v39'
@@ -17,7 +21,7 @@ A11Y = Q / 'accessibility'
 W = R / 'planning/DIVA_PULSE_MANQUANTS_V39.xlsx'
 W38 = R / 'planning/DIVA_PULSE_MANQUANTS_V38.xlsx'
 W37 = R / 'planning/DIVA_PULSE_MANQUANTS_V37.xlsx'
-WORKBOOK = 'a4bbf502cc5ee6c444d04e188583edeb41fb9047163de74368113d9acff85ee2'
+WORKBOOK = 'afcb782df4e35af396c3353b5a0172207999ef660a6ca3c57d258c8bde65a621'
 WORKBOOK_V38 = '6714d9fbad344e096d0df0589e1cb1f872c692b5dc821fabd9cd0b62f11e06e7'
 WORKBOOK_V37 = 'a1177f899a208a88fd18e70946b4f7ed97fdca4acb9f2c30f225e85fc73766ea'
 BUILD_SHA = 'ea48a3c2fd45845fb7bc0977244e8d2b2f8ecc1e44ff926b0c78b71e6bcdf7ec'
@@ -25,6 +29,12 @@ LOGIC_COUNT = 1429
 BROWSER_CHECKS = 16
 A11Y_CHECKS = 10
 COUNTS = {'Fait': 52, 'Partiel': 34, 'À faire': 34, 'À valider': 23}
+
+backlog = json.loads((R / 'planning/BACKLOG_V39.json').read_text())
+synth_source, synth_lines = build_backlog_v39.synthese(backlog)
+assert synth_source['logicTests'] == LOGIC_COUNT, synth_source['logicTests']
+assert synth_source['firstVisitChecks'] == BROWSER_CHECKS, synth_source['firstVisitChecks']
+assert len(synth_source['accessibilityChecks']) == A11Y_CHECKS, synth_source['accessibilityChecks']
 
 assert hashlib.sha256(W37.read_bytes()).hexdigest() == WORKBOOK_V37, 'Historical V37 workbook changed'
 assert hashlib.sha256(W38.read_bytes()).hexdigest() == WORKBOOK_V38, 'Historical V38 workbook changed'
@@ -55,7 +65,9 @@ with zipfile.ZipFile(W) as z:
     assert len({row[0] for row in rows}) == 143 and all(row[0] and row[4] for row in rows)
     counts = dict(Counter(row[3] for row in rows))
     assert counts == COUNTS, counts
-backlog = json.loads((R / 'planning/BACKLOG_V39.json').read_text())
+    synthesis = cells('xl/worksheets/sheet1.xml')
+    for cell, text in synth_lines.items():
+        assert synthesis.get(cell) == text, f'Synthèse {cell} différente de planning/SYNTHESE_V39.json'
 assert backlog['rows'] == rows and backlog['statusCounts'] == counts
 assert backlog['version'] == '39.0.0'
 assert backlog['base'] == '2513453f6b07ef9c4b1cee2a04b22cc3171e61eb'

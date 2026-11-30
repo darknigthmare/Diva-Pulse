@@ -11,7 +11,7 @@ Lancer `LANCER_WINDOWS.bat` sous Windows ou `LANCER_MAC_LINUX.command` sous macO
 `main` a intégré la V37 via la [PR #2](https://github.com/darknigthmare/Diva-Pulse/pull/2). La V38 (boucle joueur, bible et provenance) reste sur la branche `feat/v38-bible-finition` ; la V39 y ajoute la première visite et des mesures d'accessibilité rattachées au build.
 
 - Première visite non bloquante : quatre glyphes, HOLD et CHAIN expliqués, saut persistant, rejeu depuis l'aide, **un clic** jusqu'à la première note.
-- Mesures C1–C10 : contrastes texte et non textuels, focus visible sur cinq vues, cibles 24/44 px, reflow 320 px, zoom 200 % (réglages, modules, studio), états actifs sans couleur seule, absence de piège de focus, parcours clavier première visite → première note → résultats, contraste du texte posé sur la scène 3D échantillonné sur le pixel réel derrière les glyphes.
+- Mesures C1–C10 : contrastes texte et non textuels, focus visible sur cinq vues, cibles 24/44 px, reflow 320 px, zoom 200 % (réglages, modules, studio), états actifs sans couleur seule, absence de piège de focus, parcours clavier première visite → première note → résultats et pratique lente multi-notes avec écran rempli revérifié en contraste et cibles, contraste du texte posé sur la scène 3D échantillonné sur le pixel réel derrière les glyphes, avec borne analytique sur fond blanc et stress en décor clair.
 - Rapport `qa/v39/accessibility/report.json` lié au `buildSha256` ; la gate V39 refuse un rapport absent, périmé ou en échec.
 - [Guide V39 et limites](docs/V39_PREMIERE_VISITE_ACCESSIBILITE.md) · [protocole QA-07](docs/QA07_PROTOCOLE_V39.md) · [bible du jeu V1](docs/BIBLE_DIVA_PULSE_V1.md) · [provenance](docs/PROVENANCE_CONTENUS.md).
 

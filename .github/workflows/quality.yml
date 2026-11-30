@@ -33,6 +33,7 @@ jobs:
           mkdir -p qa/v34 qa/v35 qa/v36 qa/v37 qa/v38 qa/v39/accessibility
           printf 'Review head: %s\nChecked-out commit: %s\n' "$REVIEW_HEAD" "$(git rev-parse HEAD)" > qa/v39/commit.txt
           python3 tools/verify_release.py | tee qa/v39/release-check.txt
+          python3 tools/build_backlog_v39.py --check
           git diff --exit-code -- index.html DIVA_PULSE_JOUER.html
           npm test | tee qa/v39/logic.tap
           python3 tests/launcher_test.py | tee qa/v39/launcher.txt
