@@ -112,6 +112,10 @@ test('V39 keyboard-only journey reads the rendered results of a judged note', ()
   assert.match(script, /\['COOL','FINE','SAFE'\]\.some/);
   assert.match(script, /rendered_counts = all\(/);
   assert.match(script, /journey\['results'\]\['countsText'\]/);
+  assert.match(script, /def keyboard_success\(page\)/);
+  assert.match(script, /keyboardSuccess': filled/);
+  assert.match(script, /filled\['layoutContrast'\]\['checked'\]/);
+  assert.match(script, /filled\['layoutTargets'\]\['small'\]/);
 });
 test('V39 text over the 3D scene is sampled on the pixel behind the glyphs', () => {
   const script = fs.readFileSync(path.join(R, 'tests/v39_a11y_browser.py'), 'utf8');
@@ -121,6 +125,10 @@ test('V39 text over the 3D scene is sampled on the pixel behind the glyphs', () 
   assert.match(script, /window\.__v39stage/);
   assert.match(script, /v39-hide-glyphs/);
   assert.match(script, /coverage >= \.72/);
+  assert.match(script, /white_scrims/);
+  assert.match(script, /item\['white'\]/);
+  assert.match(script, /v39-stress/);
+  assert.match(script, /sceneStress/);
   assert.match(script, /ok\('C10'/);
   assert.match(css, /\.stage-label\{[^}]*background:rgba\(9,15,30,\.76\)/);
   assert.match(css, /\.hud-song,\.hud-center\{[^}]*background:rgba\(9,15,30,\.75\)/);

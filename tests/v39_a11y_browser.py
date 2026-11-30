@@ -3,7 +3,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeout
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
-import threading, json, hashlib, os, traceback, platform, sys, shlex, io
+import threading, json, hashlib, os, traceback, platform, sys, shlex, re, io
 from importlib.metadata import version as package_version, PackageNotFoundError
 from PIL import Image
 R = Path(__file__).resolve().parents[1]
@@ -14,7 +14,9 @@ errors = []
 failure = None
 results_run = None
 journey = None
+filled = None
 scene = None
+stress = None
 browser_version = None
 user_agent = None
 executable = None
@@ -262,18 +264,22 @@ def keyboard_journey(page):
         return {id:el&&el.id||null,width:s?parseFloat(s.outlineWidth)||0:0,style:s?s.outlineStyle:null};}''')
     page.keyboard.press('Enter')
     page.wait_for_function("PulseApp.view==='game'", timeout=60000)
-    notes = page.evaluate('''()=>PulseApp.gameChart.notes.slice(0,4).map(n=>({time:n.time+PulseApp.gameChart.offset,
+    notes = page.evaluate('''()=>PulseApp.gameChart.notes.slice(0,5).map(n=>({time:n.time+PulseApp.gameChart.offset,
         lane:n.lane,key:PulseApp.settings.keys[n.lane]}))''')
     note = notes[0]
+    HIT = "['COOL','FINE','SAFE'].some(k=>PulseApp.engine.counts[k]>0)"
+    # The driver adds latency to every call, so wait for the note window with a coarse
+    # timer, then poll the transport until the note is in reach before pressing once.
     for candidate in notes:
         note = candidate
         key = str(note['key']).replace('Key', '').lower()
-        for offset in (-0.12, -0.02):
-            page.wait_for_function(f'PulseApp.audio.time>={max(0, note["time"] + offset)}', timeout=20000)
-            page.keyboard.down(key)
-            page.keyboard.up(key)
+        page.wait_for_function(f'PulseApp.audio.time>={max(0, note["time"] - 0.4)}', timeout=20000)
+        while page.evaluate('PulseApp.audio.time') < note['time'] - 0.02:
+            pass
+        page.keyboard.down(key)
+        page.keyboard.up(key)
         try:
-            page.wait_for_function("['COOL','FINE','SAFE'].some(k=>PulseApp.engine.counts[k]>0)", timeout=1500)
+            page.wait_for_function(HIT, timeout=1200)
             break
         except PlaywrightTimeout:
             continue
@@ -289,6 +295,47 @@ def keyboard_journey(page):
         accuracy: document.getElementById('resultAccuracy').textContent,
         countsText: document.getElementById('resultCounts').textContent})''')
     return {'tabsToEntry': tabs, 'entryFocus': entry, 'firstNote': note, 'results': evidence}
+
+
+def keyboard_success(page):
+    """Second keyboard run: slow practice, several notes hit, then a filled results screen."""
+    show(page, 'library')
+    page.evaluate("()=>PulseApp.run(()=>PulseApp.startGame('practice',{from:3.2,to:7.2,rate:.5,loop:false}),'C9 : pratique lente au clavier')")
+    page.wait_for_function("PulseApp.view==='game'", timeout=60000)
+    page.wait_for_function('!PulseApp.busy', timeout=60000)
+    notes = page.evaluate('''()=>PulseApp.gameChart.notes.map(n=>({t:n.time+PulseApp.gameChart.offset,lane:n.lane}))
+        .filter(n=>n.t>3.2&&n.t<7.2)''')
+    for note in notes:
+        key = str(page.evaluate('(l)=>PulseApp.settings.keys[l]', note['lane'])).replace('Key', '').lower()
+        page.wait_for_function(f'PulseApp.audio.time>={note["t"] - 0.4}', timeout=20000)
+        while page.evaluate('PulseApp.audio.time') < note['t'] - 0.02:
+            pass
+        page.keyboard.down(key)
+        page.keyboard.up(key)
+    page.wait_for_function("PulseApp.view==='results'", timeout=120000)
+    page.wait_for_function('!PulseApp.busy', timeout=60000)
+    evidence = page.evaluate('''()=>({
+        mode: PulseApp.mode, view: PulseApp.view, counts: PulseApp.engine.counts,
+        title: document.getElementById('resultTitle').textContent,
+        song: document.getElementById('resultSong').textContent,
+        accuracy: document.getElementById('resultAccuracy').textContent,
+        combo: document.getElementById('resultCombo').textContent})''')
+    num = re.search(r'([\d\u202f\u00a0\s]+)\s*points', evidence['combo'])
+    max_combo = re.search(r'combo maximal (\d+)', evidence['combo'])
+    evidence.update({
+        'notes': len(notes),
+        'positive': sum(evidence['counts'][k] for k in ('COOL', 'FINE', 'SAFE')),
+        'score': int(re.sub(r'\D', '', num.group(1))) if num else 0,
+        'maxCombo': int(max_combo.group(1)) if max_combo else 0,
+        'accuracyValue': float(evidence['accuracy'].replace('%', '').replace(',', '.')) if '%' in evidence['accuracy'] else 0.0,
+        'layoutContrast': page.evaluate(TEXT_SCAN_JS, 'results'),
+        'layoutTargets': page.evaluate(TARGET_SCAN_JS, 'results'),
+    })
+    primary = page.evaluate('''()=>{const el=document.getElementById('retryButton');if(!el)return null;
+        const r=el.getBoundingClientRect();return {w:Math.round(r.width),h:Math.round(r.height)};}''')
+    evidence['primaryRetry'] = bool(primary and primary['w'] >= 44 and primary['h'] >= 44)
+    show(page, 'library')
+    return evidence
 
 
 def text_metadata(page, selector):
@@ -321,6 +368,25 @@ def _contrast(a, b):
     return (max(x, y) + 0.05) / (min(x, y) + 0.05)
 
 
+WHITE_JS = r'''sels => {
+  %s
+  const out = {};
+  for (const sel of sels) {
+    const el = document.querySelector(sel);
+    if (!el) continue;
+    const layers = [];
+    for (let n = el; n && n.nodeType === 1 && n !== document.body && n !== document.documentElement; n = n.parentElement) {
+      const s = getComputedStyle(n), c = parse(s.backgroundColor);
+      if (c && c.a > 0) layers.push(c);
+    }
+    let bg = {r: 255, g: 255, b: 255, a: 1};
+    for (let i = layers.length - 1; i >= 0; i--) bg = over(layers[i], bg);
+    out[sel] = [bg.r, bg.g, bg.b];
+  }
+  return out;
+}''' % COLOUR_JS
+
+
 def _scene_stats(pixels, colour, opacity):
     scores = []
     for bg in pixels:
@@ -341,6 +407,7 @@ def scene_batch(page, selectors, extra_colours=()):
     """
     metas = {s: text_metadata(page, s) for s in selectors}
     metas = {s: m for s, m in metas.items() if m and m['text']}
+    white_scrims = page.evaluate(WHITE_JS, list(metas)) if metas else {}
     transporting = page.evaluate("()=>PulseApp.view==='game'&&!PulseApp.paused&&PulseApp.audio&&typeof PulseApp.audio.pause==='function'")
     if transporting:
         page.evaluate('()=>PulseApp.audio.pause()')
@@ -374,11 +441,16 @@ def scene_batch(page, selectors, extra_colours=()):
                 core.append(bg)
         results = []
         colours = [primary] + [c for c in map(_rgba, extra_colours) if c[:3] != primary[:3]]
+        scrim = white_scrims.get(s)
         for colour in colours:
             stats = _scene_stats(core, colour, m['opacity'])
+            alpha = colour[3] * m['opacity']
+            worst = ([colour[i] * alpha + scrim[i] * (1 - alpha) for i in range(3)] if scrim else None)
             stats.update({'colour': m['color'] if not results else '#%02x%02x%02x' % tuple(int(v) for v in colour[:3]),
                           'large': large, 'need': need, 'text': m['text'], 'diffPixels': diff_pixels,
-                          'passed': stats['pixels'] > 0 and (stats['min'] or 0) >= need})
+                          'white': round(_contrast(worst, scrim), 2) if worst else None,
+                          'passed': stats['pixels'] > 0 and (stats['min'] or 0) >= need
+                          and bool(worst) and _contrast(worst, scrim) >= need})
             results.append(stats)
         out[s] = results
     return out
@@ -416,9 +488,16 @@ def scene_contrast(page):
     measured['judgment'] = scene_batch(page, ('#judgment',), extra_colours=JUDGMENT_COLOURS)
     page.evaluate('()=>{PulseApp.lastJudgment.when=performance.now();}')
     measured['game'] = scene_batch(page, SCENE_TARGETS['game'])
+    page.evaluate("()=>document.documentElement.classList.add('v39-stress')")
+    page.wait_for_timeout(250)
+    filtered = page.evaluate("()=>[...document.querySelectorAll('canvas')].some(c=>getComputedStyle(c).filter!=='none')")
+    stress = {'game': scene_batch(page, SCENE_TARGETS['game'])}
     page.evaluate("()=>PulseApp.showView('library')")
     page.wait_for_function('!PulseApp.busy', timeout=60000)
-    return measured
+    page.wait_for_timeout(600)
+    stress['library'] = scene_batch(page, SCENE_TARGETS['library'])
+    page.evaluate("()=>document.documentElement.classList.remove('v39-stress')")
+    return measured, stress, filtered
 
 
 try:
@@ -435,6 +514,8 @@ try:
         boot(page)
         page.add_style_tag(content='.v39-hide-glyphs,.v39-hide-glyphs *{color:transparent!important;'
                                   '-webkit-text-fill-color:transparent!important;text-shadow:none!important}')
+        page.add_style_tag(content='.v39-stress canvas{filter:grayscale(1) invert(1) brightness(1.7) '
+                                  'saturate(0)!important}')
         user_agent = page.evaluate('()=>navigator.userAgent')
         results_run = complete_short_run(page)
 
@@ -521,25 +602,37 @@ try:
             seen.append(page.evaluate('document.activeElement&&document.activeElement.id||document.activeElement&&document.activeElement.tagName'))
         ok('C8', 'no keyboard focus trap in the library', len(set(seen)) >= 6, json.dumps(sorted(set(seen))))
 
-        scene = scene_contrast(page)
+        scene, stress, filtered = scene_contrast(page)
         sampled = [(group, item) for group, batch in scene.items() for results in batch.values() for item in results]
-        ok('C10', 'text over the 3D stage and the HUD keeps its contrast on the sampled pixel behind the glyphs',
+        stressed = [(group, item) for group, batch in stress.items() for results in batch.values() for item in results]
+        ok('C10', 'text over the 3D stage and the HUD keeps its contrast on the sampled pixel behind the glyphs, including a bright-backdrop stress and a white worst case',
            set(scene) == {'library', 'combo', 'judgment', 'game'} and all(scene.values())
-           and all(item['pixels'] > 0 and item['passed'] for _, item in sampled),
-           json.dumps(scene, ensure_ascii=False))
+           and all(item['pixels'] > 0 and item['passed'] for _, item in sampled)
+           and all(item['white'] is not None and item['white'] >= item['need'] for _, item in sampled)
+           and filtered
+           and set(stress) == {'library', 'game'} and all(stress.values())
+           and all(item['pixels'] > 0 and item['passed'] for _, item in stressed),
+           json.dumps({'scene': scene, 'stress': stress}, ensure_ascii=False))
 
         journey = keyboard_journey(page)
+        filled = keyboard_success(page)
         counts = journey['results']['counts']
         rendered_counts = all(f'{name}{value}' in journey['results']['countsText'] for name, value in counts.items())
-        ok('C9', 'keyboard only reaches the first visit, a judged first note and the results view',
+        ok('C9', 'keyboard reaches the first visit and a slow practice results screen with score, combo and contrast/targets intact',
            0 < journey['tabsToEntry'] <= 12
            and journey['entryFocus']['id'] == 'firstVisitStart'
            and journey['entryFocus']['width'] >= 2 and journey['entryFocus']['style'] != 'none'
            and journey['results']['view'] == 'results' and journey['results']['mode'] == 'play'
            and counts['COOL'] + counts['FINE'] + counts['SAFE'] >= 1
            and bool(journey['results']['title']) and bool(journey['results']['song'])
-           and rendered_counts,
-           json.dumps(journey, ensure_ascii=False))
+           and rendered_counts
+           and filled['view'] == 'results' and filled['mode'] == 'practice'
+           and filled['positive'] >= 4 and filled['maxCombo'] >= 3
+           and filled['score'] > 0 and filled['accuracyValue'] > 0
+           and filled['layoutContrast']['checked'] > 0 and not filled['layoutContrast']['offenders']
+           and filled['layoutTargets']['checked'] > 0 and not filled['layoutTargets']['small']
+           and filled['primaryRetry'],
+           json.dumps({'first': journey, 'filled': filled}, ensure_ascii=False))
         show(page, 'library')
 
         page.screenshot(path=str(Q / 'report.png'), full_page=True, animations='disabled')
@@ -574,6 +667,8 @@ result = {
     'focusViews': list(VIEWS),
     'zoomViews': list(ZOOM_VIEWS),
     'keyboardJourney': journey,
+    'keyboardSuccess': filled,
+    'sceneStress': stress,
     'sceneContrast': scene,
     'resultsRun': results_run,
     'buildUnchanged': hashlib.sha256((R / 'index.html').read_bytes()).hexdigest() == build_sha,
