@@ -391,13 +391,79 @@ void main() {
             this.reset();
         }
         reset() {
-            this.level = this.slow = this.fast = 0;
-            this.previous = null;
+            this.level = 0;
+            this.startTake();
         }
-        observe(now, live, adaptive) {
+        startTake(opening = []) {
+            this.hold = null;
+            this.playedMs = 0;
+            this.suspend();
+            this.opening = opening;
+            const last = opening.at(-1);
+            if (!last) return;
+            if (last.pending || last.ms >= 80) this.level = 2;
+            else if (last.ms >= 45) this.level = Math.max(1,this.level);
+            if (last.tier === 2 && last.ms >= 160 && opening.length > 1 && opening[0].ms >= 160) {
+                this.hold = {afterMs:0,stallMs:last.ms,stalls:2};
+            }
+        }
+        suspend() {
+            this.slow = this.fast = 0;
+            this.previous = this.drawTier = null;
+            this.drawAge = 0;
+            this.pressure = this.healthy = this.stalls = 0;
+        }
+        // Only a new, interactive 3D submission can incur a strike. A delayed
+        // fence with a smooth HUD is harmless. There is no driver wait here.
+        submitted(tier) {
+            this.drawTier = tier;
+            this.drawAge = 0;
+        }
+        protect(elapsed) {
+            this.playedMs += elapsed;
+            if (elapsed < 65) {
+                if (++this.healthy >= 12) {
+                    this.pressure = this.stalls = 0;
+                }
+                if (++this.drawAge >= 12) this.drawTier = null;
+                return;
+            }
+            this.healthy = 0;
+            if (this.drawTier === null || this.hold) return;
+            const tier = this.drawTier;
+            this.drawTier = null;
+            if (tier < 2) {
+                // A long stall on an active page may exceed the interval
+                // sampler's one-second cutoff. Recover as usual after 90 frames.
+                if (elapsed >= 100) {
+                    this.level = elapsed >= 200 ? 2 : tier + 1;
+                    this.slow = this.fast = 0;
+                }
+                return;
+            }
+            this.pressure += elapsed >= 120 ? 2 : 1;
+            this.stalls++;
+            if (this.pressure >= 4) {
+                this.hold = {afterMs: Math.round(this.playedMs),
+                    stallMs: Math.round(elapsed), stalls: this.stalls};
+            }
+        }
+        observe(now, live, adaptive, interactive = false) {
             if (!adaptive) this.level = 0;
             const elapsed = now - this.previous;
-            const gap = this.previous === null || live !== this.live || elapsed <= 0 || elapsed > 1000;
+            const jump = this.previous === null || live !== this.live || elapsed <= 0;
+            if (jump || !adaptive) this.drawTier = null;
+            else if (!live && this.drawTier !== null) {
+                // In the library a second-long display gap after a draw is
+                // real pressure too. Keep the menu animated at the lower tier.
+                if (elapsed >= 100) {
+                    this.level = Math.max(this.level,elapsed >= 200 ? 2 : 1);
+                    this.drawTier = null;
+                    this.slow = this.fast = 0;
+                } else if (++this.drawAge >= 12) this.drawTier = null;
+            } else if (live && interactive) this.protect(elapsed);
+            else this.drawTier = null;
+            const gap = jump || elapsed > 1000;
             this.live = live;
             this.previous = now;
             if (gap) {
@@ -467,6 +533,7 @@ void main() {
                 this.available=false;
                 this.contextGeneration++;
                 this.frameGate?.clear();
+                this.budget.startTake();
                 // The driver invalidates every handle. Release CPU simulations
                 // without sending any of these names to a future context.
                 this.clearDirector();
@@ -1152,7 +1219,36 @@ void main() {
             const distance=Math.max(.35,height*1.52);
             return {target,eye:target.map((v,k)=>v+front[k]*distance)};
         }
-        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0 } = {}) {
+        async prepareOpening(time,bpm,beat,active) {
+            if (!this.available || !this.adaptiveRendering || this.directorPreview!==undefined ||
+                this.directorClock || !this.gl.fenceSync) return [];
+            const generation=this.contextGeneration,token=this.opening={};
+            const ready=()=>this.opening===token && active() && this.available &&
+                this.contextGeneration===generation && this.adaptiveRendering;
+            const frames=[];
+            const width=document.documentElement.clientWidth,height=root.innerHeight;
+            try {
+                this.frameGate?.clear();
+                // Unknown hardware starts with a compact opening. Confirm a
+                // severe miss with a second low-detail draw, never a busy loop.
+                let tier=this.budget.count<8?2:this.budget.level;
+                for(let i=0;i<2;i++) {
+                    const sample=await Resources.openingFrame(this.gl,()=>{
+                        const before=this.frame;
+                        this.render(time,bpm,{beat,energy:.5,opening:{width,height,tier}});
+                        return before!==this.frame;
+                    },ready);
+                    if(!sample || !ready())break;
+                    frames.push({...sample,tier:Math.max(tier,this.forcedTier)});
+                    if(sample.pending || sample.ms<160)break;
+                    tier=2;
+                }
+                return ready()?frames:[];
+            } finally {
+                if(this.opening===token)this.opening=null;
+            }
+        }
+        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0, opening=null } = {}) {
             if (!this.available)
                 return;
             // V31: sample the audition clock at render time, not from an older UI timer.
@@ -1161,14 +1257,15 @@ void main() {
             if(this.directorPreview!==undefined){time=this.directorPreview;menu=false;preview=true;if(!directorClock)beat=time*bpm/60;}
             else if(menu&&this.autoShowPlan&&this.autoShowPlan.mode!=='off'){const duration=this.autoShowPlan.duration;time=((time%duration)+duration)%duration;beat=root.PulseAutoShow.beatAt(this.autoShowPlan,time);}
             const plan=this.directorPreview!==undefined?null:this.autoShowPlan, A=root.PulseAutoShow;
+            const surfaceW=opening?.width||this.canvas.clientWidth,surfaceH=opening?.height||this.canvas.clientHeight;
             const show=plan&&(!menu||preview)?A.sample(plan,time,{
-                reduceMotion:this.reduceMotion,aspect:dynamics?720/320:(this.canvas.clientWidth||960)/(this.canvas.clientHeight||540),
+                reduceMotion:this.reduceMotion,aspect:dynamics?720/320:(surfaceW||960)/(surfaceH||540),
                 config:this.director?.config,skipCamera:this.reduceMotion||plan.overrides.camera,
                 castPositions:plan.overrides.formations&&!this.director?this.rigs?.map(r=>[r.baseX*(this.spacing||1),0,r.baseZ]):null
             }):null;
             this.lastAutoShowSample=show;
             if(show){energy=show.section?.energy??energy;if(!this.reduceMotion&&!plan.overrides.stage&&show.stage&&show.stage!==this.stageId)this.setStage(show.stage);}
-            const gl = this.gl, w = dynamics?720:portrait?640:this.directorPreview!==undefined?960:this.canvas.clientWidth, h = dynamics?320:portrait?280:this.directorPreview!==undefined?432:this.canvas.clientHeight;
+            const gl = this.gl, w = dynamics?720:portrait?640:this.directorPreview!==undefined?960:surfaceW, h = dynamics?320:portrait?280:this.directorPreview!==undefined?432:surfaceH;
             if (!w || !h)
                 return;
             const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
@@ -1178,7 +1275,7 @@ void main() {
             const pressure=Resources.pressure(metrics,limits);
             this.resourceWarning=pressure.message;
             this.forcedTier=adaptive?pressure.minimum:0;
-            const level = adaptive ? Math.max(this.budget.level,this.forcedTier) : 0;
+            const level = adaptive ? Math.max(opening?.tier??this.budget.level,this.forcedTier) : 0;
             const lod=adaptive?Math.max(level,this.touchDisplay?1:0):0;
             this.lod=lod;
             this.trianglesSubmitted=this.trianglesSaved=0;

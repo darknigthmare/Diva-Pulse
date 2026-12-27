@@ -16,6 +16,18 @@ Le rapport `diva-pulse.session` version 1 ne contient ni le titre, ni les fichie
 - **audio** contient la différence entre les compteurs exposés par le navigateur au début et à la fin de la partie. Une valeur nulle au sens JSON (`null`) signifie que la mesure manque. **contextInterruptions** compte séparément les suspensions et interruptions du contexte. Un résultat nul sur ce dernier indicateur ne garantit pas une sortie sonore continue.
 - **peakModelAndEffectBytes** estime les buffers des modèles, leurs textures, les cartes d’ombres et le post-traitement. Les allocations du pilote, le compositeur, les buffers audio et l’espace de travail transitoire du décodeur ne sont pas inclus.
 
+## Préserver la partie quand le décor est trop lent
+
+En qualité Haute ou supérieure, une scène adaptative prépare une image à la taille du jeu avant le décompte. Sur un appareil encore inconnu, ce premier essai utilise le plus petit palier. Une barrière WebGL est interrogée sans attente bloquante entre les tâches du navigateur. La mesure comprend l’envoi, l’attente dans la file et le réveil de JavaScript. Cette durée sert à décider du prochain dessin. Elle ne donne pas le temps exact du GPU.
+
+- Le champ `opening` récapitule les essais. Si la barrière reste en attente après une seconde, le jeu passe au palier 2. Le compteur `pending` signale alors une limite inférieure. Une seule image lente ne suffit jamais à figer le décor.
+- Deux mesures d’au moins 160 ms, dont la seconde au palier 2, conservent la dernière image 3D pendant cette prise. Après le décompte, des retards sur des dessins distincts peuvent aussi déclencher le repli au palier 2. Deux blocages de 120 ms ou quatre de 65 ms suffisent. Douze intervalles sous 65 ms effacent cette pression. Une longue interruption d’onglet ou une pause ne crée pas de pénalité.
+- Le champ `sceneHold` vaut `null` en l’absence de repli. Sinon `afterMs` mesure les millisecondes actives écoulées depuis le début de la prise, décompte compris. Zéro indique une décision avant la lecture. `stallMs` décrit le dernier intervalle incriminé et `stalls` le nombre de retards cumulés.
+- Les commandes, les jugements, le HUD et les vidéos gardent leur fonctionnement. Le mode PV et le choix d’une qualité fixe restent disponibles. La prochaine prise refait la mesure. La bibliothèque peut descendre d’un palier sans s’immobiliser.
+- Quand le décor est fixe ou au palier minimal, les six symboles du HUD moderne utilisent une planche de 18 motifs calculée à la densité du canevas. Une nouvelle taille ou un changement de contraste régénère la planche. Les effets animés continuent de suivre l’horloge et la présentation V37 conserve ses tracés vectoriels.
+
+Le contrôle `python3 tests/opening_frame.py` interrompt réellement une préparation, puis impose les délais de deux images WebGL et vérifie le transport, le relevé et la reprise. `python3 tests/note_tiles.py` compare 324 tracés et leur couverture sur des centres alignés. L’alignement d’un motif mis en cache peut arrondir sa position d’un demi-pixel de canevas au maximum.
+
 ## Choix du niveau de détail
 
 | Profil | Déclencheur | Textures | Côté maximum | Géométrie | Triangles | Corps |

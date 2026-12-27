@@ -1493,7 +1493,7 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
 <label class="check"><input type="checkbox" id="deckReflections"> Reflets du sol</label>
 </details>
 <label class="check"><input type="checkbox" id="adaptiveRendering" aria-describedby="adaptiveHint"> Adapter le rendu 3D à la fluidité</label>
-<small id="adaptiveHint">Si la scène ralentit, le jeu réduit les rayons, les ombres et la résolution du décor. Les notes et le son conservent leurs réglages. Décoche pour garder la qualité choisie.</small>
+<small id="adaptiveHint">En qualité Haute avec éclairage cinéma, le jeu réduit les effets et la résolution. Si les blocages persistent, il garde la dernière image 3D jusqu’à la fin du morceau. Les notes, le son et les clips vidéo continuent. Décoche pour garder la qualité choisie.</small>
 <p id="renderReport" class="muted"></p>
 <details id="sessionPanel">
 <summary>Mesurer une partie sur cet appareil</summary>
@@ -7658,6 +7658,34 @@ root.PulseStagePost=StagePost;
             'Géométrie GPU '+mb(m.geometryBytes)+' Mio · textures '+mb(m.textureBytes)+
             ' Mio · tableaux CPU suivis '+mb(m.cpuArrays)+' Mio.';
     }
+    // Time an actual opening frame before scheduling the count-in. Measuring
+    // JavaScript submission alone misses work still queued by the compositor.
+    async function openingFrame(gl,draw,active,now=()=>performance.now(),
+                                next=()=>new Promise(resolve=>setTimeout(resolve,8))){
+        const valid=()=>active()&&!gl.isContextLost?.();
+        if(!valid()||!gl.fenceSync||!gl.clientWaitSync)return null;
+        const start=now();
+        if(!draw()||!valid())return null;
+        const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+        if(!fence)return null;
+        try{
+            gl.flush();
+            // Always return control to the browser. WebGL never signals a
+            // fresh sync object while this task is still on the stack.
+            for(let attempt=0;attempt<125;attempt++){
+                await next();
+                if(!valid())return null;
+                const state=gl.clientWaitSync(fence,0,0);
+                if(state===gl.WAIT_FAILED)return null;
+                const ms=Math.round(now()-start);
+                if(state!==gl.TIMEOUT_EXPIRED)return {ms,pending:false};
+                if(ms>=1000)return {ms,pending:true};
+            }
+            return {ms:Math.round(now()-start),pending:true};
+        }finally{
+            if(!gl.isContextLost?.())gl.deleteSync(fence);
+        }
+    }
     // Never block the audio and input loop on a previous 3D frame. A lost
     // context invalidates pending fences, so the owner replaces this gate.
     class FrameGate{
@@ -7690,7 +7718,7 @@ root.PulseStagePost=StagePost;
             this.token=null;
         }
     }
-    const api={FrameGate,profile,mipBytes,fit,rasterHeader,bitmap,resample,pressure,forecast,countGeos,census,lower,describe};
+    const api={FrameGate,openingFrame,profile,mipBytes,fit,rasterHeader,bitmap,resample,pressure,forecast,countGeos,census,lower,describe};
     root.PulseResources=api;
     if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis==='undefined'?window:globalThis);
@@ -9110,13 +9138,79 @@ void main() {
             this.reset();
         }
         reset() {
-            this.level = this.slow = this.fast = 0;
-            this.previous = null;
+            this.level = 0;
+            this.startTake();
         }
-        observe(now, live, adaptive) {
+        startTake(opening = []) {
+            this.hold = null;
+            this.playedMs = 0;
+            this.suspend();
+            this.opening = opening;
+            const last = opening.at(-1);
+            if (!last) return;
+            if (last.pending || last.ms >= 80) this.level = 2;
+            else if (last.ms >= 45) this.level = Math.max(1,this.level);
+            if (last.tier === 2 && last.ms >= 160 && opening.length > 1 && opening[0].ms >= 160) {
+                this.hold = {afterMs:0,stallMs:last.ms,stalls:2};
+            }
+        }
+        suspend() {
+            this.slow = this.fast = 0;
+            this.previous = this.drawTier = null;
+            this.drawAge = 0;
+            this.pressure = this.healthy = this.stalls = 0;
+        }
+        // Only a new, interactive 3D submission can incur a strike. A delayed
+        // fence with a smooth HUD is harmless. There is no driver wait here.
+        submitted(tier) {
+            this.drawTier = tier;
+            this.drawAge = 0;
+        }
+        protect(elapsed) {
+            this.playedMs += elapsed;
+            if (elapsed < 65) {
+                if (++this.healthy >= 12) {
+                    this.pressure = this.stalls = 0;
+                }
+                if (++this.drawAge >= 12) this.drawTier = null;
+                return;
+            }
+            this.healthy = 0;
+            if (this.drawTier === null || this.hold) return;
+            const tier = this.drawTier;
+            this.drawTier = null;
+            if (tier < 2) {
+                // A long stall on an active page may exceed the interval
+                // sampler's one-second cutoff. Recover as usual after 90 frames.
+                if (elapsed >= 100) {
+                    this.level = elapsed >= 200 ? 2 : tier + 1;
+                    this.slow = this.fast = 0;
+                }
+                return;
+            }
+            this.pressure += elapsed >= 120 ? 2 : 1;
+            this.stalls++;
+            if (this.pressure >= 4) {
+                this.hold = {afterMs: Math.round(this.playedMs),
+                    stallMs: Math.round(elapsed), stalls: this.stalls};
+            }
+        }
+        observe(now, live, adaptive, interactive = false) {
             if (!adaptive) this.level = 0;
             const elapsed = now - this.previous;
-            const gap = this.previous === null || live !== this.live || elapsed <= 0 || elapsed > 1000;
+            const jump = this.previous === null || live !== this.live || elapsed <= 0;
+            if (jump || !adaptive) this.drawTier = null;
+            else if (!live && this.drawTier !== null) {
+                // In the library a second-long display gap after a draw is
+                // real pressure too. Keep the menu animated at the lower tier.
+                if (elapsed >= 100) {
+                    this.level = Math.max(this.level,elapsed >= 200 ? 2 : 1);
+                    this.drawTier = null;
+                    this.slow = this.fast = 0;
+                } else if (++this.drawAge >= 12) this.drawTier = null;
+            } else if (live && interactive) this.protect(elapsed);
+            else this.drawTier = null;
+            const gap = jump || elapsed > 1000;
             this.live = live;
             this.previous = now;
             if (gap) {
@@ -9186,6 +9280,7 @@ void main() {
                 this.available=false;
                 this.contextGeneration++;
                 this.frameGate?.clear();
+                this.budget.startTake();
                 // The driver invalidates every handle. Release CPU simulations
                 // without sending any of these names to a future context.
                 this.clearDirector();
@@ -9871,7 +9966,36 @@ void main() {
             const distance=Math.max(.35,height*1.52);
             return {target,eye:target.map((v,k)=>v+front[k]*distance)};
         }
-        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0 } = {}) {
+        async prepareOpening(time,bpm,beat,active) {
+            if (!this.available || !this.adaptiveRendering || this.directorPreview!==undefined ||
+                this.directorClock || !this.gl.fenceSync) return [];
+            const generation=this.contextGeneration,token=this.opening={};
+            const ready=()=>this.opening===token && active() && this.available &&
+                this.contextGeneration===generation && this.adaptiveRendering;
+            const frames=[];
+            const width=document.documentElement.clientWidth,height=root.innerHeight;
+            try {
+                this.frameGate?.clear();
+                // Unknown hardware starts with a compact opening. Confirm a
+                // severe miss with a second low-detail draw, never a busy loop.
+                let tier=this.budget.count<8?2:this.budget.level;
+                for(let i=0;i<2;i++) {
+                    const sample=await Resources.openingFrame(this.gl,()=>{
+                        const before=this.frame;
+                        this.render(time,bpm,{beat,energy:.5,opening:{width,height,tier}});
+                        return before!==this.frame;
+                    },ready);
+                    if(!sample || !ready())break;
+                    frames.push({...sample,tier:Math.max(tier,this.forcedTier)});
+                    if(sample.pending || sample.ms<160)break;
+                    tier=2;
+                }
+                return ready()?frames:[];
+            } finally {
+                if(this.opening===token)this.opening=null;
+            }
+        }
+        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0, opening=null } = {}) {
             if (!this.available)
                 return;
             // V31: sample the audition clock at render time, not from an older UI timer.
@@ -9880,14 +10004,15 @@ void main() {
             if(this.directorPreview!==undefined){time=this.directorPreview;menu=false;preview=true;if(!directorClock)beat=time*bpm/60;}
             else if(menu&&this.autoShowPlan&&this.autoShowPlan.mode!=='off'){const duration=this.autoShowPlan.duration;time=((time%duration)+duration)%duration;beat=root.PulseAutoShow.beatAt(this.autoShowPlan,time);}
             const plan=this.directorPreview!==undefined?null:this.autoShowPlan, A=root.PulseAutoShow;
+            const surfaceW=opening?.width||this.canvas.clientWidth,surfaceH=opening?.height||this.canvas.clientHeight;
             const show=plan&&(!menu||preview)?A.sample(plan,time,{
-                reduceMotion:this.reduceMotion,aspect:dynamics?720/320:(this.canvas.clientWidth||960)/(this.canvas.clientHeight||540),
+                reduceMotion:this.reduceMotion,aspect:dynamics?720/320:(surfaceW||960)/(surfaceH||540),
                 config:this.director?.config,skipCamera:this.reduceMotion||plan.overrides.camera,
                 castPositions:plan.overrides.formations&&!this.director?this.rigs?.map(r=>[r.baseX*(this.spacing||1),0,r.baseZ]):null
             }):null;
             this.lastAutoShowSample=show;
             if(show){energy=show.section?.energy??energy;if(!this.reduceMotion&&!plan.overrides.stage&&show.stage&&show.stage!==this.stageId)this.setStage(show.stage);}
-            const gl = this.gl, w = dynamics?720:portrait?640:this.directorPreview!==undefined?960:this.canvas.clientWidth, h = dynamics?320:portrait?280:this.directorPreview!==undefined?432:this.canvas.clientHeight;
+            const gl = this.gl, w = dynamics?720:portrait?640:this.directorPreview!==undefined?960:surfaceW, h = dynamics?320:portrait?280:this.directorPreview!==undefined?432:surfaceH;
             if (!w || !h)
                 return;
             const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
@@ -9897,7 +10022,7 @@ void main() {
             const pressure=Resources.pressure(metrics,limits);
             this.resourceWarning=pressure.message;
             this.forcedTier=adaptive?pressure.minimum:0;
-            const level = adaptive ? Math.max(this.budget.level,this.forcedTier) : 0;
+            const level = adaptive ? Math.max(opening?.tier??this.budget.level,this.forcedTier) : 0;
             const lod=adaptive?Math.max(level,this.touchDisplay?1:0):0;
             this.lod=lod;
             this.trianglesSubmitted=this.trianglesSaved=0;
@@ -22887,6 +23012,8 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.tiers=[0,0,0];this.peakBytes=0;this.draws=0;this.lodSavings=0;
             this.previous=this.previousScene=null;
             this.frame=app.stage.frame;
+            this.sceneHold=app.stage.budget?.hold||null;
+            this.opening=app.stage.budget?.opening||[];
             this.skipped=app.stage.frameGate?.skipped||0;
             this.inputs=new Set();
             this.onPad=()=>this.disconnects++;
@@ -22907,6 +23034,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             if(this.previous!==null)this.display.add(ts-this.previous);
             this.previous=ts;
             const s=app.stage;
+            if(s.budget?.hold&&!this.sceneHold)this.sceneHold={...s.budget.hold};
             if(!s.available||this.frame===s.frame)return;
             this.frame=s.frame;
             if(this.previousScene!==null)this.sceneInterval.add(ts-this.previousScene);
@@ -22942,6 +23070,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 audio,displayMs:this.display.summary(),sceneMs:this.sceneInterval.summary(),
                 animationMs:this.animation.summary(),submissionMs:this.submit.summary(),
                 skippedSceneFrames:Math.max(0,(app.stage.frameGate?.skipped||0)-this.skipped),
+                sceneHold:this.sceneHold,opening:this.opening,
                 levels:this.tiers,peakModelAndEffectBytes:this.peakBytes,maxDrawCalls:this.draws,
                 trianglesSaved:this.lodSavings,models:app.stage.available?app.stage.resources().models:0};
         }
@@ -22960,6 +23089,8 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             output.textContent=d.total?
                 d.total+' intervalles affichés · médiane / p95 / p99 en ms sur les '+d.window+' derniers · '+values+
                 '. Scène 3D p95 · '+(scene.p95??'—')+' ms. Images par palier · '+last.levels.join(' / ')+
+                (last.sceneHold?.afterMs===0?'. Décor fixé avant le décompte':
+                    last.sceneHold?'. Décor fixé après '+(last.sceneHold.afterMs/1000).toFixed(1)+' s de jeu':'')+
                 '. Pauses · '+last.pauses+'. Interruptions du contexte audio · '+last.contextInterruptions+
                 (audio==null?'. Sous-alimentations audio non mesurables ici.':'. Incidents audio signalés · '+audio+'.'):
                 'Partie trop courte pour mesurer la cadence.';
@@ -24082,6 +24213,48 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
     }
     root.PulseAlbum={install};
 })(globalThis);
+</script><script>/* PER-01. Rasterize the static symbols once at the actual canvas density.
+ * The countdown arcs, paths and transient fades remain time driven. */
+(function(root){
+    'use strict';
+    function atlas(app,radius,ratio,contrast,colors){
+        const previous=app.noteAtlas;
+        if(previous && previous.radius===radius && previous.ratio===ratio &&
+            previous.contrast===contrast)return previous;
+        const half=Math.ceil((radius+12)*ratio),tile=half*2;
+        if(!(half>0&&half<=136))return null;
+        const image=previous?.image||document.createElement('canvas');
+        image.width=6*tile;
+        image.height=3*tile;
+        const ctx=image.getContext('2d',{willReadFrequently:true});
+        if(!ctx)return null;
+        ctx.setTransform(ratio,0,0,ratio,0,0);
+        const size=tile/ratio;
+        for(let lane=0;lane<6;lane++){
+            const x=size*(lane+.5);
+            // Row 0 has the target including its dark outline. Rows 1 and
+            // 2 are the fully visible and initial moving symbols.
+            app.drawGlyph(ctx,lane,x,size*.5,radius,colors[lane],contrast?1:.5,contrast);
+            if(contrast){
+                ctx.beginPath();
+                ctx.arc(x,size*.5,radius+7,0,Math.PI*2);
+                ctx.strokeStyle='#071323';
+                ctx.lineWidth=5;
+                ctx.stroke();
+            }
+            app.drawGlyph(ctx,lane,x,size*1.5,radius,colors[lane],1,contrast);
+            app.drawGlyph(ctx,lane,x,size*2.5,radius,colors[lane],.15,contrast);
+        }
+        app.noteAtlas={image,radius,ratio,contrast,draw(target,lane,x,y,row){
+            // Align one source pixel with one backing pixel, even at 1.5x.
+            const left=(Math.round(x*ratio)-half)/ratio;
+            const top=(Math.round(y*ratio)-half)/ratio;
+            target.drawImage(image,lane*tile,row*tile,tile,tile,left,top,size,size);
+        }};
+        return app.noteAtlas;
+    }
+    root.PulseNoteTiles={atlas};
+})(globalThis);
 </script><script>(function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
@@ -24659,6 +24832,11 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             if (!current() || this.audio.ctx?.state !== 'running') return false;
             await this.prepareVideo(plain, () => current() && this.audio.ctx?.state === 'running');
             if (!current() || this.audio.ctx?.state !== 'running') return false;
+            const begin = mode === 'practice' ? (practice?.from || 0) : 0;
+            const opening = plain || mode === 'pv' || !this.stage?.adaptiveRendering ? [] : await this.stage.prepareOpening(
+                begin,C.tempoAt(chart,begin-chart.offset),C.timeToBeat(chart,begin-chart.offset),
+                () => current() && this.audio.ctx?.state === 'running');
+            if (!current() || this.audio.ctx?.state !== 'running') return false;
             this.lastMode = mode; this.mode = mode;
             this.practice = mode === 'practice' ? (practice || { from: 0, to: song.duration, rate: 1, loop: false }) : null;
             this.paused = false; this.finishing = false; this.clearSources(); this.bursts = []; this.lastJudgment = null; this.frozenStageRendered = false;
@@ -24674,6 +24852,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.audio.play(this.buffer, from - 1.7, this.practice?.rate || 1);
             $('pvVideo').playbackRate = this.practice?.rate || 1;
             this.plainGame = plain;
+            this.stage?.budget?.startTake(opening);
             this.view = 'game'; $('app').className = plain ? 'mode-game plain-game' : 'mode-game';
             this.runMeter?.begin();
             document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'game'));
@@ -24782,7 +24961,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             $('resumeGame').setAttribute('aria-describedby', notice.id);
         }
         pause() { if (this.view !== 'game' || this.paused || this.finishing)
-            return; this.paused = true; this.runMeter?.pause(); this.audio.pause(); $('pvVideo').pause(); this.clearSources(); this.engine?.clearInputs(); this.openModal(`<div class="eyebrow">LIVE PAUSED</div><h2>ON GARDE LE TEMPO.</h2><p>${esc(this.song.title)} · ${this.formatTime(this.audio.time)}</p><div class="buttons"><button id="resumeGame" class="primary">REPRENDRE</button><button id="restartGame">RECOMMENCER</button><button id="leaveGame">QUITTER</button></div>`); $('resumeGame').onclick = () => this.resume(); $('restartGame').onclick = () => { this.closeModal(); this.run(() => this.startGame(this.mode, this.practice), 'Reprise du morceau…'); }; $('leaveGame').onclick = () => { this.closeModal(); this.showView('library'); }; }
+            return; this.paused = true; this.stage?.budget?.suspend(); this.runMeter?.pause(); this.audio.pause(); $('pvVideo').pause(); this.clearSources(); this.engine?.clearInputs(); this.openModal(`<div class="eyebrow">LIVE PAUSED</div><h2>ON GARDE LE TEMPO.</h2><p>${esc(this.song.title)} · ${this.formatTime(this.audio.time)}</p><div class="buttons"><button id="resumeGame" class="primary">REPRENDRE</button><button id="restartGame">RECOMMENCER</button><button id="leaveGame">QUITTER</button></div>`); $('resumeGame').onclick = () => this.resume(); $('restartGame').onclick = () => { this.closeModal(); this.run(() => this.startGame(this.mode, this.practice), 'Reprise du morceau…'); }; $('leaveGame').onclick = () => { this.closeModal(); this.showView('library'); }; }
         async resume() { if (!this.paused || this.view !== 'game' || this.finishing)
             return; const chart = this.gameChart, epoch=this.liveEpoch34?.(); await this.audio.init();
             if (!this.paused || this.view !== 'game' || this.finishing || this.gameChart !== chart || document.hidden || this.audio.ctx?.state!=='running' || this.liveEpoch34?.()!==epoch) return;
@@ -24919,14 +25098,17 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 const isGame = this.view === 'game', time = isGame ? this.audio.time : this.view === 'editor' ? this.editor.cursor : (ts - this.boot) / 1000, activeChart=isGame?this.gameChart:this.chart,bpm=activeChart?C.tempoAt(activeChart,time-activeChart.offset):this.song?.bpm||120;
                 // A covered library needs no new stage frame during album synthesis.
                 const covered=this.view==='library'&&(this.busy||this.album?.open);
-                const liveScene = !covered && !this.actingDesk && !this.physicsPreview && !this.stage.directorClock && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
+                const liveScene = !covered && !this.stage.opening && !this.actingDesk && !this.physicsPreview && !this.stage.directorClock && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
                     && (!isGame || !this.plainGame && (this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered));
                 // Measure display callbacks independently of the 3D refresh cap.
                 // Audio, input, judgments and the 2D layer still run on every frame.
                 const budget = this.stage.budget;
-                if (!liveScene || document.hidden || this.busy || (isGame && this.paused) || this.stage.directorPreview !== undefined)
-                    budget.previous = null;
-                else budget.observe(ts, isGame, this.stage.adaptiveRendering);
+                const interactive = isGame && this.mode !== 'pv' && this.stage.adaptiveRendering;
+                const resting = document.hidden || this.busy || (isGame && this.paused);
+                if (!liveScene || resting || this.stage.directorPreview !== undefined)
+                    budget.suspend();
+                else if (!interactive || !budget.hold)
+                    budget.observe(ts, isGame, this.stage.adaptiveRendering, interactive);
                 if (isGame && !this.finishing) {
                     if (!this.paused) {
                         const eTime = time - this.settings.inputOffset / 1000 * this.audio.rate;
@@ -24957,15 +25139,21 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 const touchCap = isGame && this.stage.adaptiveRendering && this.stage.touchDisplay;
                 // Judge and draw the HUD first. Only the 3D layer can wait for the GPU.
                 const gate=this.stage.frameGate;
-                const adaptiveGame=isGame&&this.stage.adaptiveRendering&&!this.paused&&!this.finishing;
-                if(!adaptiveGame)gate?.clear();
-                if (liveScene && (!isGame||this.view==='game'&&!this.finishing) && ts - this.lastStageFrame > (touchCap ? 32 : isGame ? 15 : 30)
-                    && (!gate||gate.begin(ts,adaptiveGame))) {
+                const skip3D=interactive&&(resting||budget.hold);
+                const paced=liveScene&&this.stage.adaptiveRendering&&!skip3D&&!resting&&
+                    this.stage.directorPreview===undefined&&(!isGame||!this.finishing);
+                const interval=touchCap?32:isGame?15:paced&&budget.level===2?65:30;
+                if(!paced)gate?.clear();
+                if (liveScene && !skip3D && (!isGame||this.view==='game'&&!this.finishing) && ts - this.lastStageFrame > interval
+                    && (!gate||gate.begin(ts,paced))) {
                     const previousFrame=this.stage.frame;
                     this.stage.render(time, bpm, { menu: this.view === 'library' || this.view === 'wardrobe', preview: this.view === 'wardrobe', pv: this.mode === 'pv', energy: isGame ? .5 : .2,
                         audienceLog:isGame?this.engine?.log:null,combo:isGame?this.engine?.combo:0,
                         beat:activeChart?C.timeToBeat(activeChart,time-activeChart.offset):time*bpm/60 });
-                    if(adaptiveGame&&this.stage.frame!==previousFrame)gate?.end(ts);
+                    if(paced&&this.stage.frame!==previousFrame){
+                        gate?.end(ts);
+                        if(interactive||!isGame)budget.submitted(Math.max(budget.level,this.stage.forcedTier||0));
+                    }
                     this.lastStageFrame = ts;
                     this.frozenStageRendered = isGame;
                 }
@@ -25086,10 +25274,14 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 }
             }
             const contrast = this.settings.contrastNotes && !this.referenceHud?.active;
+            const compact = this.stage?.adaptiveRendering && !this.referenceHud?.active &&
+                (this.stage.budget.hold || this.stage.budget.level === 2 || this.plainGame);
+            const tiles = compact && visible.length ? root.PulseNoteTiles.atlas(this,rad,ratio,contrast,colors) : null;
             for (const { n, x, y, p } of visible) {
                 const col = colors[n.lane];
-                this.drawGlyph(ctx, n.lane, x, y, rad, col, contrast ? 1 : .5, contrast);
-                if (contrast) {
+                if (tiles) tiles.draw(ctx,n.lane,x,y,0);
+                else this.drawGlyph(ctx, n.lane, x, y, rad, col, contrast ? 1 : .5, contrast);
+                if (contrast && !tiles) {
                     ctx.beginPath();
                     ctx.arc(x, y, rad + 7, 0, Math.PI * 2);
                     ctx.strokeStyle = '#071323';
@@ -25111,7 +25303,10 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                     ctx.moveTo(x, y);
                     ctx.lineTo(nx, ny);
                     ctx.stroke();
-                    this.drawGlyph(ctx, n.lane, nx, ny, rad, col, C.clamp(p * 3, .15, 1), contrast);
+                    const alpha=C.clamp(p * 3, .15, 1);
+                    if (tiles && (alpha===1 || alpha===.15))
+                        tiles.draw(ctx,n.lane,nx,ny,alpha===1?1:2);
+                    else this.drawGlyph(ctx, n.lane, nx, ny, rad, col, alpha, contrast);
                 }
                 if (n.type === 'hold' || n.type === 'chain') {
                     const label = n.type === 'hold' ? 'HOLD' : 'CHAIN';
@@ -25150,11 +25345,15 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.drawFeedback33?.(ctx,rect,rad,ts,time-this.settings.inputOffset/1000*this.audio.rate);
             this.drawLiveHud?.(ts);
             const from = this.practice?.from || 0;
-            $('countdown').textContent = time < from ? String(Math.ceil(from - time)) : time < from + .30 ? 'GO!' : '';
-            $('gameClock').textContent = this.formatTime(time);
+            const count = time < from ? String(Math.ceil(from - time)) : time < from + .30 ? 'GO!' : '';
+            const clock = this.formatTime(time);
+            const lyric = (this.song.lyrics || []).findLast(l => l.time <= time)?.text || '';
+            // Replacing identical text nodes needlessly invalidates layout on
+            // every frame and can also retrigger screen reader announcements.
+            if ($('countdown').textContent !== count) $('countdown').textContent = count;
+            if ($('gameClock').textContent !== clock) $('gameClock').textContent = clock;
+            if ($('lyrics').textContent !== lyric) $('lyrics').textContent = lyric;
             $('gameProgress').style.width = (C.clamp(time / (this.song.duration || 1), 0, 1) * 100) + '%';
-            const line = (this.song.lyrics || []).findLast(l => l.time <= time);
-            $('lyrics').textContent = line?.text || '';
         }
         scoreKey(chart,{songId=this.song.id,profile=this.view==='game'?(this.engine?.profile||'standard'):(this.settings.judgmentProfile||'standard')}={}) { return songId+'/'+chart.id+'/'+C.chartSignature(chart)+'/rules4'+(profile==='standard'?'':'/profile-'+profile); }
         async finish() {

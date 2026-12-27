@@ -41,6 +41,8 @@
             this.tiers=[0,0,0];this.peakBytes=0;this.draws=0;this.lodSavings=0;
             this.previous=this.previousScene=null;
             this.frame=app.stage.frame;
+            this.sceneHold=app.stage.budget?.hold||null;
+            this.opening=app.stage.budget?.opening||[];
             this.skipped=app.stage.frameGate?.skipped||0;
             this.inputs=new Set();
             this.onPad=()=>this.disconnects++;
@@ -61,6 +63,7 @@
             if(this.previous!==null)this.display.add(ts-this.previous);
             this.previous=ts;
             const s=app.stage;
+            if(s.budget?.hold&&!this.sceneHold)this.sceneHold={...s.budget.hold};
             if(!s.available||this.frame===s.frame)return;
             this.frame=s.frame;
             if(this.previousScene!==null)this.sceneInterval.add(ts-this.previousScene);
@@ -96,6 +99,7 @@
                 audio,displayMs:this.display.summary(),sceneMs:this.sceneInterval.summary(),
                 animationMs:this.animation.summary(),submissionMs:this.submit.summary(),
                 skippedSceneFrames:Math.max(0,(app.stage.frameGate?.skipped||0)-this.skipped),
+                sceneHold:this.sceneHold,opening:this.opening,
                 levels:this.tiers,peakModelAndEffectBytes:this.peakBytes,maxDrawCalls:this.draws,
                 trianglesSaved:this.lodSavings,models:app.stage.available?app.stage.resources().models:0};
         }
@@ -114,6 +118,8 @@
             output.textContent=d.total?
                 d.total+' intervalles affichés · médiane / p95 / p99 en ms sur les '+d.window+' derniers · '+values+
                 '. Scène 3D p95 · '+(scene.p95??'—')+' ms. Images par palier · '+last.levels.join(' / ')+
+                (last.sceneHold?.afterMs===0?'. Décor fixé avant le décompte':
+                    last.sceneHold?'. Décor fixé après '+(last.sceneHold.afterMs/1000).toFixed(1)+' s de jeu':'')+
                 '. Pauses · '+last.pauses+'. Interruptions du contexte audio · '+last.contextInterruptions+
                 (audio==null?'. Sous-alimentations audio non mesurables ici.':'. Incidents audio signalés · '+audio+'.'):
                 'Partie trop courte pour mesurer la cadence.';

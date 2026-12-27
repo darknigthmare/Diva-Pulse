@@ -43,6 +43,9 @@ def check(p,url):
         a.settings.hitSound=false;a.applySettings();
         await a.startGame('practice',{from:0,to:10,rate:1,loop:false,countClicks:false});
         a.audio.pause();
+        // Simulate a healthy opening independently of the host's GPU speed.
+        const b=a.stage.budget;
+        b.reset();
         const original=window.requestAnimationFrame, render=a.stage.render, hud=a.drawLiveHud;
         const stamp=performance.now(),gate=a.stage.frameGate;
         let draws=0,frames=0;
@@ -77,6 +80,30 @@ def check(p,url):
             }
             if(draws!==30||frames!==119||a.engine.score!==2000||limit.skipped<56||a.frameError)
                 throw Error('Stalled GPU blocked game '+[draws,frames,a.engine.score,limit.skipped]);
+            // Separately simulate presentation stalls on three distinct
+            // submitted frames. A frozen 3D layer still serves every note.
+            limit.clear();
+            b.reset();
+            const oldFrame=a.stage.frame;
+            a.stage.render=()=>{draws++;a.stage.frame++};
+            const start=stamp+2500;
+            a.gameChart=PulseCore.validateChart({id:'recovery',title:'Recovery',notes:[
+              {id:'1',time:4,lane:0},{id:'2',time:4.5,lane:1},{id:'3',time:7,lane:2}]});
+            a.engine=new PulseCore.JudgeEngine(a.gameChart);
+            for(const step of [0,1400,2700,3900]){
+                a.audio.pausedAt=step/1000;
+                a.frame(start+step);
+            }
+            const held=draws;
+            for(let i=1;i<=60;i++){
+                a.audio.pausedAt=3.9+i/60;
+                if(i===6||i===36){a.pressSource('check',i===6?0:1);a.releaseSource('check');}
+                a.frame(start+3900+i*1000/60);
+            }
+            if(held!==33||draws!==held||!b.hold||frames!==183||a.engine.score!==2000||
+               document.getElementById('gameScore').textContent!=='00002000'||a.frameError)
+                throw Error('Slow presentation blocked game '+JSON.stringify([held,draws,b.hold,frames,a.engine.score]));
+            a.stage.frame=oldFrame;
             return first;
         }finally{
             window.requestAnimationFrame=original;
@@ -88,6 +115,7 @@ def check(p,url):
     assert not errors,errors
     print('PASS 60 HUD updates, 30 scene requests and two judged notes at simulated 60 Hz')
     print('PASS Stalled GPU skips only the 3D layer, 59 more HUD frames and two judgments')
+    print('PASS Three simulated stalls on distinct submissions keep the next 60 HUD callbacks and two COOL notes')
 
 
 if __name__=='__main__':

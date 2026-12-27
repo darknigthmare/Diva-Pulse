@@ -200,6 +200,34 @@
             'Géométrie GPU '+mb(m.geometryBytes)+' Mio · textures '+mb(m.textureBytes)+
             ' Mio · tableaux CPU suivis '+mb(m.cpuArrays)+' Mio.';
     }
+    // Time an actual opening frame before scheduling the count-in. Measuring
+    // JavaScript submission alone misses work still queued by the compositor.
+    async function openingFrame(gl,draw,active,now=()=>performance.now(),
+                                next=()=>new Promise(resolve=>setTimeout(resolve,8))){
+        const valid=()=>active()&&!gl.isContextLost?.();
+        if(!valid()||!gl.fenceSync||!gl.clientWaitSync)return null;
+        const start=now();
+        if(!draw()||!valid())return null;
+        const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+        if(!fence)return null;
+        try{
+            gl.flush();
+            // Always return control to the browser. WebGL never signals a
+            // fresh sync object while this task is still on the stack.
+            for(let attempt=0;attempt<125;attempt++){
+                await next();
+                if(!valid())return null;
+                const state=gl.clientWaitSync(fence,0,0);
+                if(state===gl.WAIT_FAILED)return null;
+                const ms=Math.round(now()-start);
+                if(state!==gl.TIMEOUT_EXPIRED)return {ms,pending:false};
+                if(ms>=1000)return {ms,pending:true};
+            }
+            return {ms:Math.round(now()-start),pending:true};
+        }finally{
+            if(!gl.isContextLost?.())gl.deleteSync(fence);
+        }
+    }
     // Never block the audio and input loop on a previous 3D frame. A lost
     // context invalidates pending fences, so the owner replaces this gate.
     class FrameGate{
@@ -232,7 +260,7 @@
             this.token=null;
         }
     }
-    const api={FrameGate,profile,mipBytes,fit,rasterHeader,bitmap,resample,pressure,forecast,countGeos,census,lower,describe};
+    const api={FrameGate,openingFrame,profile,mipBytes,fit,rasterHeader,bitmap,resample,pressure,forecast,countGeos,census,lower,describe};
     root.PulseResources=api;
     if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis==='undefined'?window:globalThis);

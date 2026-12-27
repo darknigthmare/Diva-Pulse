@@ -575,6 +575,11 @@
             if (!current() || this.audio.ctx?.state !== 'running') return false;
             await this.prepareVideo(plain, () => current() && this.audio.ctx?.state === 'running');
             if (!current() || this.audio.ctx?.state !== 'running') return false;
+            const begin = mode === 'practice' ? (practice?.from || 0) : 0;
+            const opening = plain || mode === 'pv' || !this.stage?.adaptiveRendering ? [] : await this.stage.prepareOpening(
+                begin,C.tempoAt(chart,begin-chart.offset),C.timeToBeat(chart,begin-chart.offset),
+                () => current() && this.audio.ctx?.state === 'running');
+            if (!current() || this.audio.ctx?.state !== 'running') return false;
             this.lastMode = mode; this.mode = mode;
             this.practice = mode === 'practice' ? (practice || { from: 0, to: song.duration, rate: 1, loop: false }) : null;
             this.paused = false; this.finishing = false; this.clearSources(); this.bursts = []; this.lastJudgment = null; this.frozenStageRendered = false;
@@ -590,6 +595,7 @@
             this.audio.play(this.buffer, from - 1.7, this.practice?.rate || 1);
             $('pvVideo').playbackRate = this.practice?.rate || 1;
             this.plainGame = plain;
+            this.stage?.budget?.startTake(opening);
             this.view = 'game'; $('app').className = plain ? 'mode-game plain-game' : 'mode-game';
             this.runMeter?.begin();
             document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'game'));
@@ -698,7 +704,7 @@
             $('resumeGame').setAttribute('aria-describedby', notice.id);
         }
         pause() { if (this.view !== 'game' || this.paused || this.finishing)
-            return; this.paused = true; this.runMeter?.pause(); this.audio.pause(); $('pvVideo').pause(); this.clearSources(); this.engine?.clearInputs(); this.openModal(`<div class="eyebrow">LIVE PAUSED</div><h2>ON GARDE LE TEMPO.</h2><p>${esc(this.song.title)} · ${this.formatTime(this.audio.time)}</p><div class="buttons"><button id="resumeGame" class="primary">REPRENDRE</button><button id="restartGame">RECOMMENCER</button><button id="leaveGame">QUITTER</button></div>`); $('resumeGame').onclick = () => this.resume(); $('restartGame').onclick = () => { this.closeModal(); this.run(() => this.startGame(this.mode, this.practice), 'Reprise du morceau…'); }; $('leaveGame').onclick = () => { this.closeModal(); this.showView('library'); }; }
+            return; this.paused = true; this.stage?.budget?.suspend(); this.runMeter?.pause(); this.audio.pause(); $('pvVideo').pause(); this.clearSources(); this.engine?.clearInputs(); this.openModal(`<div class="eyebrow">LIVE PAUSED</div><h2>ON GARDE LE TEMPO.</h2><p>${esc(this.song.title)} · ${this.formatTime(this.audio.time)}</p><div class="buttons"><button id="resumeGame" class="primary">REPRENDRE</button><button id="restartGame">RECOMMENCER</button><button id="leaveGame">QUITTER</button></div>`); $('resumeGame').onclick = () => this.resume(); $('restartGame').onclick = () => { this.closeModal(); this.run(() => this.startGame(this.mode, this.practice), 'Reprise du morceau…'); }; $('leaveGame').onclick = () => { this.closeModal(); this.showView('library'); }; }
         async resume() { if (!this.paused || this.view !== 'game' || this.finishing)
             return; const chart = this.gameChart, epoch=this.liveEpoch34?.(); await this.audio.init();
             if (!this.paused || this.view !== 'game' || this.finishing || this.gameChart !== chart || document.hidden || this.audio.ctx?.state!=='running' || this.liveEpoch34?.()!==epoch) return;
@@ -835,14 +841,17 @@
                 const isGame = this.view === 'game', time = isGame ? this.audio.time : this.view === 'editor' ? this.editor.cursor : (ts - this.boot) / 1000, activeChart=isGame?this.gameChart:this.chart,bpm=activeChart?C.tempoAt(activeChart,time-activeChart.offset):this.song?.bpm||120;
                 // A covered library needs no new stage frame during album synthesis.
                 const covered=this.view==='library'&&(this.busy||this.album?.open);
-                const liveScene = !covered && !this.actingDesk && !this.physicsPreview && !this.stage.directorClock && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
+                const liveScene = !covered && !this.stage.opening && !this.actingDesk && !this.physicsPreview && !this.stage.directorClock && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
                     && (!isGame || !this.plainGame && (this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered));
                 // Measure display callbacks independently of the 3D refresh cap.
                 // Audio, input, judgments and the 2D layer still run on every frame.
                 const budget = this.stage.budget;
-                if (!liveScene || document.hidden || this.busy || (isGame && this.paused) || this.stage.directorPreview !== undefined)
-                    budget.previous = null;
-                else budget.observe(ts, isGame, this.stage.adaptiveRendering);
+                const interactive = isGame && this.mode !== 'pv' && this.stage.adaptiveRendering;
+                const resting = document.hidden || this.busy || (isGame && this.paused);
+                if (!liveScene || resting || this.stage.directorPreview !== undefined)
+                    budget.suspend();
+                else if (!interactive || !budget.hold)
+                    budget.observe(ts, isGame, this.stage.adaptiveRendering, interactive);
                 if (isGame && !this.finishing) {
                     if (!this.paused) {
                         const eTime = time - this.settings.inputOffset / 1000 * this.audio.rate;
@@ -873,15 +882,21 @@
                 const touchCap = isGame && this.stage.adaptiveRendering && this.stage.touchDisplay;
                 // Judge and draw the HUD first. Only the 3D layer can wait for the GPU.
                 const gate=this.stage.frameGate;
-                const adaptiveGame=isGame&&this.stage.adaptiveRendering&&!this.paused&&!this.finishing;
-                if(!adaptiveGame)gate?.clear();
-                if (liveScene && (!isGame||this.view==='game'&&!this.finishing) && ts - this.lastStageFrame > (touchCap ? 32 : isGame ? 15 : 30)
-                    && (!gate||gate.begin(ts,adaptiveGame))) {
+                const skip3D=interactive&&(resting||budget.hold);
+                const paced=liveScene&&this.stage.adaptiveRendering&&!skip3D&&!resting&&
+                    this.stage.directorPreview===undefined&&(!isGame||!this.finishing);
+                const interval=touchCap?32:isGame?15:paced&&budget.level===2?65:30;
+                if(!paced)gate?.clear();
+                if (liveScene && !skip3D && (!isGame||this.view==='game'&&!this.finishing) && ts - this.lastStageFrame > interval
+                    && (!gate||gate.begin(ts,paced))) {
                     const previousFrame=this.stage.frame;
                     this.stage.render(time, bpm, { menu: this.view === 'library' || this.view === 'wardrobe', preview: this.view === 'wardrobe', pv: this.mode === 'pv', energy: isGame ? .5 : .2,
                         audienceLog:isGame?this.engine?.log:null,combo:isGame?this.engine?.combo:0,
                         beat:activeChart?C.timeToBeat(activeChart,time-activeChart.offset):time*bpm/60 });
-                    if(adaptiveGame&&this.stage.frame!==previousFrame)gate?.end(ts);
+                    if(paced&&this.stage.frame!==previousFrame){
+                        gate?.end(ts);
+                        if(interactive||!isGame)budget.submitted(Math.max(budget.level,this.stage.forcedTier||0));
+                    }
                     this.lastStageFrame = ts;
                     this.frozenStageRendered = isGame;
                 }
@@ -1002,10 +1017,14 @@
                 }
             }
             const contrast = this.settings.contrastNotes && !this.referenceHud?.active;
+            const compact = this.stage?.adaptiveRendering && !this.referenceHud?.active &&
+                (this.stage.budget.hold || this.stage.budget.level === 2 || this.plainGame);
+            const tiles = compact && visible.length ? root.PulseNoteTiles.atlas(this,rad,ratio,contrast,colors) : null;
             for (const { n, x, y, p } of visible) {
                 const col = colors[n.lane];
-                this.drawGlyph(ctx, n.lane, x, y, rad, col, contrast ? 1 : .5, contrast);
-                if (contrast) {
+                if (tiles) tiles.draw(ctx,n.lane,x,y,0);
+                else this.drawGlyph(ctx, n.lane, x, y, rad, col, contrast ? 1 : .5, contrast);
+                if (contrast && !tiles) {
                     ctx.beginPath();
                     ctx.arc(x, y, rad + 7, 0, Math.PI * 2);
                     ctx.strokeStyle = '#071323';
@@ -1027,7 +1046,10 @@
                     ctx.moveTo(x, y);
                     ctx.lineTo(nx, ny);
                     ctx.stroke();
-                    this.drawGlyph(ctx, n.lane, nx, ny, rad, col, C.clamp(p * 3, .15, 1), contrast);
+                    const alpha=C.clamp(p * 3, .15, 1);
+                    if (tiles && (alpha===1 || alpha===.15))
+                        tiles.draw(ctx,n.lane,nx,ny,alpha===1?1:2);
+                    else this.drawGlyph(ctx, n.lane, nx, ny, rad, col, alpha, contrast);
                 }
                 if (n.type === 'hold' || n.type === 'chain') {
                     const label = n.type === 'hold' ? 'HOLD' : 'CHAIN';
@@ -1066,11 +1088,15 @@
             this.drawFeedback33?.(ctx,rect,rad,ts,time-this.settings.inputOffset/1000*this.audio.rate);
             this.drawLiveHud?.(ts);
             const from = this.practice?.from || 0;
-            $('countdown').textContent = time < from ? String(Math.ceil(from - time)) : time < from + .30 ? 'GO!' : '';
-            $('gameClock').textContent = this.formatTime(time);
+            const count = time < from ? String(Math.ceil(from - time)) : time < from + .30 ? 'GO!' : '';
+            const clock = this.formatTime(time);
+            const lyric = (this.song.lyrics || []).findLast(l => l.time <= time)?.text || '';
+            // Replacing identical text nodes needlessly invalidates layout on
+            // every frame and can also retrigger screen reader announcements.
+            if ($('countdown').textContent !== count) $('countdown').textContent = count;
+            if ($('gameClock').textContent !== clock) $('gameClock').textContent = clock;
+            if ($('lyrics').textContent !== lyric) $('lyrics').textContent = lyric;
             $('gameProgress').style.width = (C.clamp(time / (this.song.duration || 1), 0, 1) * 100) + '%';
-            const line = (this.song.lyrics || []).findLast(l => l.time <= time);
-            $('lyrics').textContent = line?.text || '';
         }
         scoreKey(chart,{songId=this.song.id,profile=this.view==='game'?(this.engine?.profile||'standard'):(this.settings.judgmentProfile||'standard')}={}) { return songId+'/'+chart.id+'/'+C.chartSignature(chart)+'/rules4'+(profile==='standard'?'':'/profile-'+profile); }
         async finish() {

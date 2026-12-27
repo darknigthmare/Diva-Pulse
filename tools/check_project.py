@@ -16,7 +16,7 @@ PROJECT = {
         "parade", "dynamics_cadence", "acting_desk", "lumi", "ensemble", "album",
     ),
     "play": (
-        "surface_book", "hdr_stage", "house", "camera_stage", "session_report", "room_audio", "hud_layout", "take_report",
+        "surface_book", "hdr_stage", "house", "camera_stage", "session_report", "opening_frame", "note_tiles", "room_audio", "hud_layout", "take_report",
         "controls_live", "records_delivery", "calibration", "academy_workshop",
         "notes_contrast", "still_stage", "mobile_views",
     ),

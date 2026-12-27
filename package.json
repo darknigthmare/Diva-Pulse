@@ -32,6 +32,7 @@
     "test:project": "node --test --test-reporter=tap tests/project/*.cjs && node tests/choreography_matrix.cjs && python3 tools/check_project.py",
     "test:endurance": "python3 tests/long_session.py",
     "test:capacity": "python3 tests/archive_capacity.py",
+    "test:cadence": "python3 tests/frame_recovery.py",
     "test:quartet": "python3 tests/quartet.py",
     "test:engines": "python3 tests/other_engines.py",
     "test:matrix": "python3 tools/check_project.py matrix",
