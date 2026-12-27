@@ -47,6 +47,35 @@
         if(!bytes?.length)return linear.slice();
         return Array.from({length:4},(_,j)=>bytes[camera?4*channel+[0,2,1,3][j]:channel+4*j]);
     }
+    // Restrict an incoming cubic to a time window. Solve for the two
+    // parameters, then use endpoint derivatives to reconstruct its handles.
+    function curveSection(bytes,from,to){
+        if(from===0&&to===1)return bytes;
+        if(from<0||to>1||!(to>from))throw Error('Fenêtre de courbe invalide.');
+        const [x,y,u,v]=bytes.map(n=>Math.max(0,Math.min(1,n/127)));
+        if(x===y&&u===v)return linear.slice();
+        const point=(a,b,t)=>3*t*(1-t)*((1-t)*a+t*b)+t*t*t;
+        const tangent=(a,b,t)=>a*(1-t)**2+2*(b-a)*t*(1-t)+(1-b)*t*t;
+        function solve(k){
+            if(k===0||k===1)return k;
+            let lo=0,hi=1;
+            for(let i=0;i<36;i++){
+                const mid=(lo+hi)/2;
+                if(point(x,u,mid)<k)lo=mid;else hi=mid;
+            }
+            return hi;
+        }
+        const start=solve(from),end=solve(to);
+        const byte=n=>Math.max(0,Math.min(127,Math.round(127*n)));
+        function handles(a,b){
+            const range=point(a,b,end)-point(a,b,start);
+            if(range<1e-12)return [20,107];
+            const scale=(end-start)/range;
+            return [byte(scale*tangent(a,b,start)),byte(1-scale*tangent(a,b,end))];
+        }
+        const ax=handles(x,u),ay=handles(y,v);
+        return [ax[0],ay[0],ax[1],ay[1]];
+    }
     function setCurve(key,channel,values,camera=false) {
         curve(key,channel,camera);
         if(values.length!==4||!values.every(x=>Number.isInteger(x)&&x>=0&&x<=127))throw Error('Courbe VMD hors des limites 0–127.');
@@ -122,7 +151,7 @@
         return buffer;
     }
 
-    const api={sjis,boneBytes,cameraBytes,curve,setCurve,writeVmd};
+    const api={sjis,boneBytes,cameraBytes,curve,curveSection,setCurve,writeVmd};
     root.PulseMotionCodec=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

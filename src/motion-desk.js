@@ -52,7 +52,7 @@
         '<label>Ancrage<select id="mdAnchor"></select></label><label>Parent<select id="mdParent"></select></label></div>'+
         '<div class="md-fields" id="mdOffsets"></div><label class="check"><input type="checkbox" id="mdShowProp"> Visible</label>'+
         '<div class="buttons"><button id="mdPin">Inscrire l’attache</button><button id="mdUnpin">Supprimer cette clé</button></div></details>'+
-        '<details id="mdFeet"><summary>Appuis et trajectoire de la racine</summary>'+
+        '<details id="mdFeet"><summary>Appuis et correction des pieds</summary>'+
         '<p>Les appuis proposés viennent des pistes IK. Choisis au plus 450 images. Le verrouillage compense les déplacements de la racine dans le repère du modèle. La formation Director reste indépendante.</p>'+
         '<div class="md-row"><label>Appuis détectés<select id="mdDetected"></select></label>'+
         '<label>Pied<select id="mdFoot"></select></label><label>Début<input type="number" min="0" step="1" id="mdA" value="0"></label>'+
@@ -80,11 +80,8 @@
         '<div class="md-sample"><span id="mdAtFrame"></span><button id="mdShowPose">Voir la pose</button></div></div>'+
         '<details><summary>Autres corrections</summary>'+
         '<p>Si le modèle cible ne possède pas le même contrôleur, recible le geste ou fige la position locale de la piste seule. Le pied peut alors suivre les mouvements de la racine.</p>'+
-        '<div class="buttons"><button id="mdLocalFoot">Figer la piste locale</button><button id="mdStill">Danser sur place</button>'+
-        '<button id="mdLoop">Refermer la trajectoire</button></div>'+
-        '<div class="md-row"><label>Raccord final (images)<input type="number" id="mdSeamFrames" step="1" value="8" min="2" max="60"></label>'+
-        '<button id="mdSeam">Raccorder les os et le visage au début</button></div>'+
-        '<p>Le raccord remplace les clés finales de la danse. La caméra, la visibilité et les interrupteurs IK restent indépendants.</p></details></details>'+
+        '<div class="buttons"><button id="mdLocalFoot">Figer la piste locale</button></div></details></details>'+
+        root.PulseRoutePanel.markup+
         '<div class="md-row"><label>Danseur Director<select id="mdSlot"></select></label>'+
         '<label class="check"><input type="checkbox" id="mdActivate"> Remplacer la référence à la motion choisie sur cette piste</label></div>'+
         '<p>Les originaux restent dans le pack. Une copie de caméra devient prioritaire pour la lecture VMD. Les clés Director manuelles restent prioritaires.</p>'+
@@ -172,6 +169,9 @@
             bind('mdLeave',()=>{if(session?.dirty&&$('mdLeave').textContent==='Fermer'){cancel({preventDefault(){}});return;}app.closeModal();});
 
             const sampler=Object.create(root.PulseStage.Stage.prototype);
+            const route=root.PulseRoutePanel.mount({
+                read:()=>({model,session,frame}),bind,choose,sampler,refresh,seek,protect
+            });
             function setMotion(motion=session.current){
                 clearReading();$('mdPlantReset').hidden=true;
                 previewMotion=M.compileMotions([motion]);
@@ -268,6 +268,7 @@
                 $('mdSeek').max=last;$('mdSeek').value=frame;$('mdFrame').value=frame;
                 $('mdClock').textContent=(frame/30).toFixed(2)+' s';
                 if(measurement)locateSample();
+                route.cursor(frame);
             }
             function seek(value){
                 stop();frame=Math.max(0,Math.min(216000,Math.round(Number(value)||0)));
@@ -500,7 +501,7 @@
                 for(const id of ['mdModel','mdSource','mdScene','mdLoad'])$(id).disabled=session.dirty;
                 $('mdLeave').textContent='Fermer';
                 last=Math.max(last,frame);
-                select(kind,name);syncTools();preview();
+                select(kind,name);syncTools();route.sync();preview();
                 message(text);
             }
             function watchContext(local,file){
@@ -775,12 +776,6 @@
                 const selected=contact();
                 session.apply(E.lockContact(session.current,selected,sampler,false));
                 kind='bones';name=selected.name;frame=selected.from;refresh('Position locale figée. Vérifie le mouvement de la racine.');
-            });
-            for(const [id,mode] of [['mdStill','stationary'],['mdLoop','loop']])
-                bind(id,()=>{session.apply(E.rootMotion(session.current,mode,sampler));refresh('Trajectoire modifiée dans le brouillon.');});
-            bind('mdSeam',()=>{
-                session.apply(E.closePose(session.current,$('mdSeamFrames').valueAsNumber,sampler));
-                refresh('Raccord appliqué au brouillon. Vérifie la fin de la boucle.');
             });
             bind('mdSave',publish);
             bind('mdExport',()=>{

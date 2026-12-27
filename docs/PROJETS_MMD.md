@@ -137,8 +137,8 @@ Dans **Auto Show**, déplie **Répétition · déplacements et soliste**. Choisi
 Sur une proposition automatique, change le soliste ou le geste d’un interprète puis enregistre le spectacle. Les pistes ainsi modifiées se verrouillent. Déverrouille-les lors d’une génération ultérieure si tu veux de nouvelles propositions. Les pistes manuelles gardent la priorité. Pour les VMD, utilise Director et l’atelier.
 
 - Les formations générées placent le soliste au centre et réservent des couloirs aux changements de place. Le cadrage automatique tient compte des dimensions de l’écran et des positions, y compris les déplacements sur les arcs en mode calme. L’enveloppe de cadrage correspond à des silhouettes debout de taille usuelle. Une coiffe géante, une translation interne au VMD ou un bras très déployé peut la dépasser.
-- La commande **Raccorder les os et le visage au début** remplace les dernières images choisies par un fondu vers la pose initiale. La courbe d’arrivée est subdivisée avec la précision des coordonnées VMD sur 7 bits. Vérifie aussi les changements discrets de visibilité et d’IK. Ils sont conservés tels quels. Une caméra dans un fichier séparé possède sa propre durée. La musique fournit son horloge dans Director.
-- Un glisser sur la chronologie ou sur une poignée peut être interrompu avec Échap. Une perte de capture, la sortie de la fenêtre active ou l’arrivée d’un second pointeur annulent le déplacement. Une validation physique au doigt, au stylet et avec un lecteur d’écran reste à mener.
+- La commande **Raccorder les poses** remplace les dernières images choisies par un fondu vers la pose initiale. La courbe d’arrivée est subdivisée avec la précision des coordonnées VMD sur 7 bits. Vérifie aussi les changements discrets de visibilité et d’IK. Ils sont conservés tels quels. Une caméra dans un fichier séparé possède sa propre durée. La musique fournit son horloge dans Director.
+- Un glisser sur la chronologie ou sur une poignée peut être interrompu avec Échap. Une perte de capture, la sortie de la fenêtre active ou l’arrivée d’un second pointeur annulent le déplacement. Le parcours avec Orca est détaillé dans [Accessibilité](ACCESSIBILITE.md). La validation sur appareil physique au doigt et au stylet reste à mener.
 
 Les scénarios de DIR-05, DIR-12 à DIR-14, ANI-04, ANI-05 et ANI-09 à ANI-12 s’exécutent avec `npm run test:project`. Le test de cadrage projette les enveloppes aux formats 9:21, carré et 21:9 sur trois séquences. Les essais tactiles injectent les événements dans Chromium sur un écran émulé de 390 × 844. Les 32 combinaisons de protections traversent IndexedDB. Le cas avec les cinq pistes protégées vérifie aussi l’archive.
 
@@ -271,7 +271,7 @@ Sur ces 960 mesures, l’écart à la meilleure distance permise reste inférieu
 
 ## Corriger un appui dans l’atelier VMD
 
-1. Dans **Appuis et trajectoire de la racine**, choisis une proposition ou indique un pied, une image de début et une image de fin. Les bornes sont incluses. L’outil accepte jusqu’à 450 images par opération. Les propositions reposent sur la vitesse et la hauteur locales du contrôleur.
+1. Dans **Appuis et correction des pieds**, choisis une proposition ou indique un pied, une image de début et une image de fin. Les bornes sont incluses. L’outil accepte jusqu’à 450 images par opération. Les propositions reposent sur la vitesse et la hauteur locales du contrôleur.
 2. Coche **Les deux pieds** pour une pose immobile. **Garder l’angle de la cheville** maintient l’orientation de la première image. **Ajuster le bassin** cherche la plus petite correction verticale permise pour atteindre les pieds. La correction est plafonnée à 0,35 unité MMD sur chaque image.
 3. Choisis **Essayer et mesurer**. La courbe donne, pour chaque image, la plus grande distance entre une cheville et son objectif fixé au début de la plage. La ligne pointillée décrit la source. La ligne continue décrit le résultat. Utilise les flèches du curseur puis **Voir la pose** pour examiner un instant. Le bouton **Revenir au brouillon** retire l’essai.
 4. Si le relevé indique un appui partiel, examine la première image signalée. Raccourcis la plage, rapproche la racine ou modifie la hauteur du centre. Une commande manuelle qui désactive l’IK interrompt toute l’opération. L’autre choix, **Figer la piste locale**, agit uniquement sur les translations du contrôleur.
@@ -295,3 +295,27 @@ La copie conserve jusqu’à 128 repères, chacun avec un nom de 48 caractères 
 | Points de semelle | 0,00000149 | 0,004142 |
 
 Les bornes indiquées sont arrondies vers le haut, en unités MMD. Les deux points de contrôle de la semelle servent de repères de rotation. Ils ne mesurent pas la déformation de chaque sommet de la chaussure. Le lecteur nanoem indiqué plus haut a aussi lu les six fichiers jusqu’au dernier octet, sans erreur de format. Le test de l’atelier dans Chromium vérifie la commande IK désactivée à l’image 38, l’essai, l’annulation, le rétablissement des cinq pistes du double appui et l’enregistrement de la copie.
+
+## Séparer la danse et le déplacement
+
+Dans **Atelier de mouvement → Trajectoire et boucle de danse**, choisis le point à suivre. Le centre tient compte de ses parents. La racine seule permet de voir ce qui relève du déplacement global. Le dessin vu du dessus suit les coordonnées X et Z dans le repère du modèle, à partir de la première image. Un carreau a la même taille sur les deux axes. Les flèches du curseur déplacent aussi la pose et la tête de lecture du studio.
+
+- **Exporter le tracé** enregistre un fichier `.pulsetrajectory.json` avec une paire X et Z par image à 30 Hz. L’image finale de l’acteur fait partie du tracé. Une caméra plus longue ne prolonge pas ce fichier.
+- **Comparer un tracé** affiche le repère en pointillé. Le nom de l’os et l’image finale doivent correspondre. **Appliquer le tracé** remplace les déplacements relatifs en conservant la position initiale.
+- **Danser sur place** stabilise le point suivi. **Refermer le tracé** retire progressivement la dérive horizontale. Les racines IK indépendantes reçoivent le même décalage. L’outil préserve la hauteur, le rythme et la rotation aux images entières. Vérifie les appuis sur le tracé final.
+- **Raccorder les poses** rapproche le corps et le visage de la pose initiale sur les 2 à 60 dernières images. **Boucler le tracé et les poses** combine les deux opérations et vérifie aussi la visibilité et les interrupteurs IK à l’avant-dernière et à la dernière image. Corrige les interrupteurs divergents sur la piste **Visibilité et IK** pour activer le raccord complet.
+
+Une opération se retire par **Annuler**. **Enregistrer une copie** inscrit les nouvelles clés dans une motion VMD ordinaire. Le placement Director, les accessoires, la caméra et la partition restent séparés. Une chaîne qui dépend d’un héritage, d’une contrainte IK, d’un morph d’os ou d’un parent externe exige de choisir un autre point. Le contrôle porte sur les poses et les positions de raccord. Il ne garantit pas la continuité des vitesses ni celle de la simulation physique.
+
+### Mesures du tracé
+
+`PULSE_TRAVEL_DIR=/tmp node --test tests/project/trajectory.cjs` produit le [relevé de trajectoire](validation/travel.json), trois tracés et douze VMD pour Vela, Kilo et Aube. Les douze exports ont aussi été relus intégralement par nanoem. Les 2 796 mesures comparent les déplacements à une rotation géométrique autour de l’axe vertical à 120 Hz. Elles incluent la fermeture complète jusqu’au début du fondu, puis une vérification séparée de la pose à chaque extrémité.
+
+| Après export et lecture VMD | Plus grand écart mesuré |
+|---|---:|
+| Position horizontale aux images entières | 0,00000016 unité MMD |
+| Position horizontale entre les images | 0,00120 unité MMD |
+| Hauteur | 0,000274 unité MMD |
+| Rotation verticale | 0,000074 radian |
+
+Les arrondis proviennent des nombres VMD sur 32 bits et des tangentes sur sept bits. Les glissements entre images dépendent aussi de la vitesse de rotation du parent. Le contrôle dans Chromium (`python3 tests/travel_desk.py`) compare le JSON au brouillon et le VMD téléchargé à la copie relue depuis IndexedDB.

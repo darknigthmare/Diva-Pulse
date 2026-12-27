@@ -1264,6 +1264,37 @@ button.career-badge,#careerButton.career-badge{
 #mdMeasureFrame{display:block;width:100%;min-height:32px;margin:0 0 5px;padding:0;accent-color:#6bf1ce}
 #mdAtFrame{overflow-wrap:anywhere;line-height:1.55}
 
+/* Overhead VMD path, in the same model coordinates as the foot inspector. */
+#mdTravel .md-route-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px 28px}
+#mdTravel .md-route-grid>section{min-width:0}
+#mdTravel [hidden]{display:none}
+#mdRouteMeasure{margin-top:10px;padding:12px;border:1px solid #335064;border-radius:12px;background:#0a1826;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.6}
+#mdRouteMap{display:block;width:100%;margin:8px 0;background:#0c1e30;border-radius:8px;cursor:crosshair}
+#mdRouteMap :is(path,circle,rect){fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+#mdRouteMap #mdRouteGrid{stroke:#22364d;stroke-width:1}
+#mdRouteMap #mdRouteAxes{stroke:#4a6680;stroke-width:1}
+#mdRouteOther{stroke:#ffb47c;stroke-dasharray:6 4}
+#mdRoutePath{stroke:#5befcf}
+#mdRouteStart,#mdRouteEnd{stroke:#fff}
+#mdRouteMap #mdRouteDot{stroke:#f3f8ff;fill:#1679ac}
+.md-route-legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;color:#b1c6dc}
+#mdRouteMeasure .md-route-legend:first-child{justify-content:start;column-gap:18px;color:#5befcf}
+#mdRouteMeasure .md-route-legend:first-child span::before{content:"";display:inline-block;width:19px;border-top:2px solid currentColor;vertical-align:middle;margin-right:6px}
+#mdRouteMeasure .md-route-legend #mdRouteRef::before{border-top-style:dashed}
+#mdRouteRef{color:#ffb47c}
+#mdRouteSeek{display:block;min-height:36px;margin:6px 0;padding:0;accent-color:#5befcf}
+#mdRouteAt,#mdRouteTotal{overflow-wrap:anywhere}
+#mdRouteTotal{color:#98f1dc}
+#mdRouteShow{margin-top:10px}
+#modal :is(#mdRouteMessage,#mdRouteWarning):not(:empty),#mdRouteMatch{padding:10px 12px;border-radius:10px;background:#0c303e;color:#b9faea;font-size:14px;margin:12px 0;overflow-wrap:anywhere}
+#modal :is(#mdRouteMessage,#mdRouteWarning).path-alert:not(:empty){background:#402a2b;color:#ffd2af}
+#modal.motion-modal #mdRouteMatch .buttons{margin:0}
+#modal.motion-modal #mdRouteInfo{color:#ffd2af;margin:0 0 8px}
+@media(max-width:770px){
+ #mdTravel .md-route-grid{grid-template-columns:minmax(0,1fr)}
+ #mdRouteMeasure{padding:9px}
+}
+
 .auto-show-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #385358;background:linear-gradient(120deg,#122329,#131d32);border-radius:10px;margin:10px 0}.auto-show-card p{font-size:12px;margin:4px 0;color:#bacbd1}.auto-show-card button{flex-shrink:0;font-size:11px}.auto-show-options{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:16px 0}.auto-show-locks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;padding:14px;background:#111d2c;border-radius:10px}.auto-show-sections{max-height:240px;overflow:auto;font-size:13px}.auto-show-summary{margin-top:16px;padding:14px;border-left:3px solid #72e0cb;background:#101d28}.automap-importbar{flex-wrap:wrap}.auto-show-settings{margin-top:16px}
 @media(max-width:700px){.auto-show-card{align-items:stretch;flex-direction:column}.auto-show-options,.auto-show-locks{grid-template-columns:1fr}.auto-show-card button{white-space:normal}.auto-show-summary p{overflow-wrap:anywhere}}
 
@@ -14774,6 +14805,35 @@ root.PulseAutoShowApp=install;
         if(!bytes?.length)return linear.slice();
         return Array.from({length:4},(_,j)=>bytes[camera?4*channel+[0,2,1,3][j]:channel+4*j]);
     }
+    // Restrict an incoming cubic to a time window. Solve for the two
+    // parameters, then use endpoint derivatives to reconstruct its handles.
+    function curveSection(bytes,from,to){
+        if(from===0&&to===1)return bytes;
+        if(from<0||to>1||!(to>from))throw Error('Fenêtre de courbe invalide.');
+        const [x,y,u,v]=bytes.map(n=>Math.max(0,Math.min(1,n/127)));
+        if(x===y&&u===v)return linear.slice();
+        const point=(a,b,t)=>3*t*(1-t)*((1-t)*a+t*b)+t*t*t;
+        const tangent=(a,b,t)=>a*(1-t)**2+2*(b-a)*t*(1-t)+(1-b)*t*t;
+        function solve(k){
+            if(k===0||k===1)return k;
+            let lo=0,hi=1;
+            for(let i=0;i<36;i++){
+                const mid=(lo+hi)/2;
+                if(point(x,u,mid)<k)lo=mid;else hi=mid;
+            }
+            return hi;
+        }
+        const start=solve(from),end=solve(to);
+        const byte=n=>Math.max(0,Math.min(127,Math.round(127*n)));
+        function handles(a,b){
+            const range=point(a,b,end)-point(a,b,start);
+            if(range<1e-12)return [20,107];
+            const scale=(end-start)/range;
+            return [byte(scale*tangent(a,b,start)),byte(1-scale*tangent(a,b,end))];
+        }
+        const ax=handles(x,u),ay=handles(y,v);
+        return [ax[0],ay[0],ax[1],ay[1]];
+    }
     function setCurve(key,channel,values,camera=false) {
         curve(key,channel,camera);
         if(values.length!==4||!values.every(x=>Number.isInteger(x)&&x>=0&&x<=127))throw Error('Courbe VMD hors des limites 0–127.');
@@ -14849,7 +14909,7 @@ root.PulseAutoShowApp=install;
         return buffer;
     }
 
-    const api={sjis,boneBytes,cameraBytes,curve,setCurve,writeVmd};
+    const api={sjis,boneBytes,cameraBytes,curve,curveSection,setCurve,writeVmd};
     root.PulseMotionCodec=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
@@ -16220,6 +16280,194 @@ function attachDefault(song,source){
 }
 root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!=='undefined')module.exports=root.PulseMMDAudit;
 })(globalThis);
+</script><script>/* Actor travel in model units. All samples are indexed by native 30 Hz
+ * motion frames, independently of the song, camera and Director formation. */
+(function(root){
+    'use strict';
+    const R=root.PulseRigMap||(typeof require==='function'&&require('./rig-map.js'));
+    const M=root.PulseMMD||(typeof require==='function'&&require('./mmd-core.js'));
+    const S=root.PulseSkeleton||(typeof require==='function'&&require('./skeleton.js'));
+    const C=root.PulseMotionCodec||(typeof require==='function'&&require('./motion-codec.js'));
+    const zero=[0,0,0],rest={pos:zero,rot:[0,0,0,1]};
+    const roles=['center','groove','root','pelvis'];
+    const role=b=>R.role(b.name)||R.role(b.nameEn);
+    const validEnd=n=>Number.isSafeInteger(n)&&n>=1&&n<=216000;
+    const validPair=p=>Array.isArray(p)&&p.length===2&&p.every(x=>Number.isFinite(x)&&Math.abs(x)<100000);
+    const pairDistance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+    const round=n=>Math.round(n*1e8)/1e8;
+    const title='Diva Pulse / trajectory';
+    const add=(a,b)=>a.map((v,i)=>v+b[i]);
+    const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+    function validate(value){
+        const {format,version,space,fps,anchor,frames,points}=value||{};
+        if(format!==title||version!==1||fps!==30||space!=='model-xz'||
+            typeof anchor!=='string'||!anchor.trim()||anchor.length>128||!validEnd(frames)||
+            !Array.isArray(points)||points.length!==frames+1||!points.every(validPair)||
+            points[0][0]!==0||points[0][1]!==0)
+            throw Error('Trajectoire invalide. Choisis un export compatible à 30 images/s.');
+        return {format,version,space,fps,anchor,frames,points};
+    }
+    function anchors(model){
+        const list=model.bones.filter(b=>roles.includes(role(b)));
+        list.sort((a,b)=>roles.indexOf(role(a))-roles.indexOf(role(b)));
+        return list.length?list:model.bones.filter(b=>b.parent<0);
+    }
+    function chain(bones,index){
+        const ids=[];
+        while(index>=0){
+            if(ids.length>=bones.length||!bones[index])throw Error('Hiérarchie de la racine invalide.');
+            ids.push(index);
+            index=bones[index].parent;
+        }
+        return ids.reverse();
+    }
+    function timeline(motion){
+        let end=motion.displayTracks.at(-1)?.frame||0;
+        for(const group of [motion.boneTracks,motion.morphTracks])
+            for(const keys of group.values())end=Math.max(end,keys.at(-1)?.frame||0);
+        if(!validEnd(end))throw Error('Choisis une danse de 1 à 216 000 images.');
+        return end;
+    }
+    function receiver(model,anchor,motion,frames,sampler){
+        const {bones}=model;
+        const id=bones.indexOf(anchor),path=chain(bones,id);
+        const affected=new Set(path);
+        if(path.length*(frames+1)>1500000)
+            throw Error('La chaîne de déplacement est trop longue pour cette durée.');
+        const segments=path.map(i=>{
+            const b=bones[i];
+            if(b.grant||b.fixedAxis||b.externalParentKey!=null)
+                throw Error('La trajectoire de cet os dépend d’un héritage, d’un axe fixe ou d’un parent externe.');
+            if(motion.boneTracks.has(b.name)&&bones.some(t=>t!==b&&t.name===b.name))
+                throw Error('Plusieurs os portent le nom '+b.name+'. Précise le squelette source.');
+            return {base:sub(b.pos,bones[b.parent]?.pos||zero),keys:motion.boneTracks.get(b.name)};
+        });
+        if(bones.some(b=>b.ik?.links.some(k=>affected.has(k.bone)))||
+           (model.morphs||[]).some(m=>m.type===2&&m.items.some(t=>affected.has(t.index))))
+            throw Error('Cet ancrage dépend d’une chaîne IK ou d’un morph d’os. Choisis sa racine.');
+        if(!segments.some(s=>s.keys?.length)&&[...motion.boneTracks.keys()].some(n=>
+            roles.includes(R.role(n))&&!bones.some(b=>b.name===n)))
+            throw Error('Recible le VMD sur les os du modèle avant de mesurer sa trajectoire.');
+        return frame=>{
+            let p=zero,q=rest.rot;
+            for(const {base,keys} of segments){
+                const k=keys?sampler._mmdSample(keys,frame,'bone'):rest;
+                p=add(p,S.rotate(q,add(base,k.pos)));
+                q=S.multiply(q,k.rot);
+            }
+            return p;
+        };
+    }
+    function measure(state,model,sampler,name){
+        const choices=anchors(model);
+        const anchor=name?choices.find(b=>b.name===name):choices[0];
+        if(!anchor||!anchor.name||choices.some(b=>b!==anchor&&b.name===anchor.name))
+            throw Error('Choisis un centre ou une racine sans homonyme.');
+        const motion=M.compileMotions([state]),frames=timeline(motion);
+        const read=receiver(model,anchor,motion,frames,sampler);
+        const points=[],p0=read(0);
+        for(let i=0;i<=frames;i++){
+            const p=read(i);
+            points.push([round(p[0]-p0[0]),round(p[2]-p0[2])]);
+        }
+        return validate({format:title,version:1,space:'model-xz',fps:30,anchor:anchor.name,frames,points});
+    }
+    function summary(route){
+        const {points}=validate(route);
+        let distance=0;
+        for(let i=1;i<points.length;i++)distance+=pairDistance(points[i],points[i-1]);
+        return {distance,gap:pairDistance(points[0],points.at(-1))};
+    }
+    function target(source,mode,other){
+        const {frames,points}=validate(source);
+        const [dx,dz]=points[frames];
+        if(mode==='restore'){
+            const replacement=validate(other);
+            if(frames!==replacement.frames||source.anchor!==replacement.anchor)
+                throw Error('La durée et l’os de référence doivent correspondre à la trajectoire importée.');
+            return replacement;
+        }
+        if(!['stationary','loop'].includes(mode))throw Error('Mode de déplacement inconnu.');
+        return {...source,points:points.map(([x,z],i)=>{
+            if(mode==='stationary'||i===frames)return [0,0];
+            return [round(x-dx*i/frames),round(z-dz*i/frames)];
+        })};
+    }
+
+    // Move the highest common model roots just once. A foot IK parented to
+    // the centre follows it, while a separate IK tree needs the same offset.
+    function controllers(model,anchorName){
+        const {bones}=model;
+        const ids=new Set();
+        for(const [i,b] of bones.entries()){
+            if(b.name===anchorName||/\.(footIK|toeIK)$/.test(role(b)||''))ids.add(chain(bones,i)[0]);
+        }
+        const names=[];
+        if(ids.size>32)throw Error('Trop de racines IK distinctes pour cette danse.');
+        for(const id of ids){
+            const b=bones[id];
+            if(!b.name||bones.some(t=>t!==b&&t.name===b.name)||b.grant||b.externalParentKey!=null)
+                throw Error('Racine ambiguë ou liée à un parent externe.');
+            if(model.kind==='pmx'&&!(b.flags&4))throw Error('Le PMX interdit la translation de '+b.name+'.');
+            if(C.sjis(b.name).length>15)throw Error('Nom de racine trop long pour une piste VMD · '+b.name);
+            names.push(b.name);
+        }
+        return names;
+    }
+    function apply(state,model,sampler,mode,{anchor,route}={}){
+        const source=measure(state,model,sampler,anchor);
+        const desired=target(source,mode,route);
+        const names=controllers(model,source.anchor),chosen=new Set(names);
+        const bones=state.bones.filter(k=>!chosen.has(k.name));
+        const count=source.frames+1;
+        if(!names.length||bones.length+names.length*count>250000)
+            throw Error('La correction dépasserait 250 000 clés. Raccourcis la danse.');
+        const tracks=M.compileMotions([state]).boneTracks;
+        let change=0;
+        for(const name of names){
+            const keys=tracks.get(name);
+            let segment=1;
+            for(let frame=0;frame<count;frame++){
+                const ref=keys?sampler._mmdSample(keys,frame,'bone'):rest;
+                const from=source.points[frame],to=desired.points[frame];
+                const pos=[ref.pos[0]+to[0]-from[0],ref.pos[1],ref.pos[2]+to[1]-from[1]];
+                if(!pos.every(n=>Number.isFinite(n)&&Math.abs(n)<100000))
+                    throw Error('Déplacement VMD hors limites à l’image '+frame+'.');
+                change=Math.max(change,pairDistance(from,to));
+                const k={name,frame,pos,rot:ref.rot.slice()};
+                // The horizontal channels contain the new path. Keep the
+                // original timing of the vertical and rotational channels.
+                if(keys&&frame>keys[0].frame){
+                    while(segment<keys.length&&keys[segment].frame<frame)segment++;
+                    const a=keys[segment-1],b=keys[segment];
+                    if(b?.interp){
+                        const len=b.frame-a.frame,offset=frame-a.frame;
+                        const part=i=>C.curveSection(C.curve(b,i),(offset-1)/len,offset/len);
+                        const y=part(1),r=part(3),linear=[20,20,107,107];
+                        if(y[0]!==y[1]||y[2]!==y[3]||r[0]!==r[1]||r[2]!==r[3])
+                            k.interp=C.boneBytes([linear,y,linear,r]);
+                    }
+                }
+                bones.push(k);
+            }
+        }
+        if(change<1e-7)return state;
+        return {...state,bones};
+    }
+    function switchGap(state){
+        const motion=M.compileMotions([state]),end=timeline(motion);
+        const mismatch=(keys,key)=>{
+            const on=f=>M.keyAt(keys,f)?.[key]!==false;
+            // A looping player wraps at end. A one-shot player shows end too.
+            return on(0)!==on(end-1)||on(0)!==on(end);
+        };
+        const altered=[...motion.ikTracks].filter(([,keys])=>mismatch(keys,'enabled')).map(([name])=>name);
+        return {visibility:mismatch(motion.displayTracks,'visible'),altered};
+    }
+    const api={validate,anchors,measure,summary,apply,switchGap};
+    root.PulseMotionRoute=api;
+    if(typeof module!=='undefined')module.exports=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
 </script><script>/* VMD editor transactions. All indexes are in 30 Hz source frames. No
  * operation changes a song, chart, timer, replay or stored source file. */
 (function(root){
@@ -16342,7 +16590,11 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
         return {...state,bones:keys};
     }
 
-    function rootMotion(state,mode,sampler){
+    function rootMotion(state,mode,sampler,model,options){
+        if(model){
+            const route=root.PulseMotionRoute||(typeof require==='function'&&require('./motion-route.js'));
+            return route.apply(state,model,sampler,mode,options);
+        }
         if(!['stationary','loop'].includes(mode))throw Error('Mode de déplacement inconnu.');
         const list=names(state,'bones'),moving=n=>{
             const keys=track(state,'bones',n);
@@ -16351,8 +16603,8 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
         const rootName=['root','center','groove'].map(r=>list.find(n=>Rig.role(n)===r&&moving(n))).find(Boolean);
         if(!rootName)throw Error('Aucun déplacement horizontal de la racine.');
         const keys=track(state,'bones',rootName),a=keys[0],b=keys.at(-1);
-        const root=Rig.role(rootName)==='root';
-        const applies=key=>key.name===rootName||(!root&&/\.(footIK|toeIK)$/.test(Rig.role(key.name)||''));
+        const isRoot=Rig.role(rootName)==='root';
+        const applies=key=>key.name===rootName||(!isRoot&&/\.(footIK|toeIK)$/.test(Rig.role(key.name)||''));
         const bones=state.bones.map(k=>{
             if(!applies(k))return k;
             const f=Math.max(0,Math.min(1,(k.frame-a.frame)/(b.frame-a.frame)));
@@ -16367,21 +16619,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
     // Split the incoming Bézier at the first new frame so the lead-in keeps
     // its original timing, up to VMD's 7-bit control point quantization.
     function prefixCurve(bytes,fraction){
-        const [x,y,u,v]=bytes.map(a=>a/127);
-        if(fraction>=1||fraction<=0)return bytes;
-        const split=(a,b,t)=>{
-            const r=t*a,s=a+t*(b-a),q=b+t*(1-b);
-            const second=r+t*(s-r);
-            return [r,second,second+t*(s+t*(q-s)-second)];
-        };
-        let lo=0,hi=1;
-        for(let i=0;i<36;i++){
-            const mid=(lo+hi)/2;
-            if(split(x,u,mid)[2]<fraction)lo=mid;else hi=mid;
-        }
-        const ax=split(x,u,hi),ay=split(y,v,hi);
-        const byte=(p,i)=>Math.max(0,Math.min(127,Math.round(p[i]*127/(p[2]||1))));
-        return [byte(ax,0),byte(ay,0),byte(ax,1),byte(ay,1)];
+        return fraction>=1||fraction<=0?bytes:Codec.curveSection(bytes,0,fraction);
     }
     function closePose(state,frames,sampler){
         const tracks=M.compileMotions([state]);
@@ -16752,6 +16990,215 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
     root.PulseFootPlant=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
+</script><script>/* A read-only overhead projection shares its cursor with the full VMD
+ * inspector. Only the explicit correction buttons add a history entry. */
+(function(root){
+    'use strict';
+    const T=root.PulseMotionRoute,E=root.PulseMotionEdit;
+    const $=id=>document.getElementById(id);
+    const number=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:4});
+    const fmt=n=>number.format(Math.abs(n)<.00005?0:n);
+    const markup=`
+        <details id="mdTravel">
+          <summary>Trajectoire et boucle de danse</summary>
+          <div class="md-route-grid">
+            <section>
+              <label>Point suivi<select id="mdRouteAnchor"></select></label>
+              <div id="mdRouteMeasure" hidden>
+                <div class="md-route-legend"><span>Brouillon</span><span id="mdRouteRef" hidden>Repère</span></div>
+                <svg id="mdRouteMap" viewBox="0 0 540 240" aria-hidden="true">
+                  <path id="mdRouteGrid"/><path id="mdRouteAxes"/>
+                  <path id="mdRouteOther"/><path id="mdRoutePath"/>
+                  <circle id="mdRouteStart" r="7"/><rect id="mdRouteEnd" width="10" height="10"/>
+                  <circle id="mdRouteDot" r="6"/>
+                </svg>
+                <div class="md-route-legend"><span>+X →　+Z ↓</span><span id="mdRouteScale"></span></div>
+                <input type="range" min="0" step="1" id="mdRouteSeek" aria-label="Image de la trajectoire">
+                <div id="mdRouteAt"></div>
+                <div id="mdRouteTotal"></div>
+                <button id="mdRouteShow">Voir la pose</button>
+              </div>
+            </section>
+            <section>
+              <strong>Déplacement du modèle</strong>
+              <p>Les distances partent de la première image, en unités MMD. La position sur scène et la caméra restent indépendantes.</p>
+              <div class="buttons"><button id="mdRouteExport">Exporter le tracé</button>
+                <button id="mdRoutePick">Comparer un tracé…</button>
+                <input hidden type="file" id="mdRouteFile" accept=".json,application/json" aria-label="Fichier de trajectoire">
+              </div>
+              <div id="mdRouteMatch" hidden>
+                <p id="mdRouteInfo"></p>
+                <div class="buttons"><button id="mdRouteApply">Appliquer le tracé</button>
+                  <button id="mdRouteClear">Retirer le repère</button></div>
+              </div>
+              <div class="buttons"><button id="mdStill">Danser sur place</button><button id="mdLoop">Refermer le tracé</button></div>
+              <p>« Sur place » maintient le point suivi. « Refermer » répartit l’écart final sur toute la danse. Vérifie les appuis après la correction.</p>
+            </section>
+          </div>
+          <div id="mdRouteWarning" class="path-alert" role="status"></div>
+          <div id="mdRouteMessage" role="status"></div>
+          <div class="md-row">
+            <label>Raccord final (images)<input type="number" id="mdSeamFrames" step="1" value="8" min="2" max="60"></label>
+            <button id="mdSeam">Raccorder les poses</button>
+            <button id="mdLoopAll" class="primary">Boucler le tracé et les poses</button>
+          </div>
+          <p>Le raccord rapproche les os et le visage de la pose de départ. Le tracé se ferme d’abord en mode complet. Les commutateurs IK et la visibilité restent inchangés.</p>
+        </details>`;
+    function projection(routes){
+        let x0=0,x1=0,z0=0,z1=0;
+        for(const r of routes)for(const [x,z] of r.points){
+            x0=Math.min(x,x0);x1=Math.max(x,x1);
+            z0=Math.min(z,z0);z1=Math.max(z,z1);
+        }
+        const scale=Math.min(490/(x1-x0),194/(z1-z0),500);
+        const point=([x,z])=>[270+(x-(x1+x0)/2)*scale,120+(z-(z1+z0)/2)*scale];
+        const line=({points,frames})=>{
+            const every=Math.max(1,Math.ceil(frames/1200)),path=[];
+            for(let i=0;i<frames;i+=every)path.push(point(points[i]).map(c=>c.toFixed(2)).join(' '));
+            path.push(point(points[frames]).map(c=>c.toFixed(2)).join(' '));
+            return 'M'+path.join('L');
+        };
+        // Choose a readable decimal grid with the same scale on both axes.
+        const base=10**Math.floor(Math.log10(42/scale));
+        const spacing=base*[1,2,5,10].find(v=>v*base*scale>=41.99);
+        const [x,z]=point([0,0]),step=spacing*scale;
+        let grid='';
+        for(let i=x%step;i<=540;i+=step)grid+='M'+i+' 0V240';
+        for(let i=z%step;i<=240;i+=step)grid+='M0 '+i+'H540';
+        return {point,line,grid,spacing,axes:'M'+x+' 0V240M0 '+z+'H540'};
+    }
+    function mount({read,bind,choose,sampler,refresh,seek,protect}){
+        let session,active,reference,transform,caption,revision=0;
+        const panel=$('mdTravel');
+        const anchor=()=>$('mdRouteAnchor').value;
+        const status=(text,error=false)=>{
+            $('mdRouteMessage').textContent=text;
+            $('mdRouteMessage').classList.toggle('path-alert',error);
+        };
+        const position=(id,[x,y])=>{
+            const dot=$(id);
+            dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+        };
+        function cursor(frame){
+            if(!panel.open||!active||!transform)return;
+            const i=Math.min(active.frames,frame),p=active.points[i];
+            const desc='Image '+i+' / '+active.frames+' · X '+fmt(p[0])+' · Z '+fmt(p[1]);
+            $('mdRouteAt').textContent=desc+(frame!==i?' · fin de la danse':'');
+            $('mdRouteSeek').value=i;
+            $('mdRouteSeek').setAttribute('aria-valuetext',desc);
+            position('mdRouteDot',transform.point(p));
+        }
+        const summary=r=>{
+            const {distance,gap}=T.summary(r);
+            return 'Parcours '+fmt(distance)+' · écart final '+fmt(gap);
+        };
+        function plot(){
+            const compare=reference&&reference.frames===active.frames&&reference.anchor===active.anchor;
+            transform=projection(compare?[active,reference]:[active]);
+            const {point,line,grid,axes,spacing}=transform;
+            $('mdRouteGrid').setAttribute('d',grid);
+            $('mdRouteAxes').setAttribute('d',axes);
+            $('mdRouteScale').textContent='1 carreau = '+fmt(spacing);
+            $('mdRouteOther').setAttribute('d',compare?line(reference):'');
+            $('mdRoutePath').setAttribute('d',line(active));
+            position('mdRouteStart',point([0,0]));
+            const [x,z]=point(active.points.at(-1));
+            $('mdRouteEnd').setAttribute('x',x-5);$('mdRouteEnd').setAttribute('y',z-5);
+            $('mdRouteSeek').max=active.frames;
+            $('mdRouteTotal').textContent=summary(active);
+            $('mdRouteRef').hidden=!compare;
+            $('mdRouteMatch').hidden=!reference;
+            $('mdRouteApply').disabled=!compare;
+            $('mdRouteInfo').textContent=!reference?'':compare?caption+' · '+summary(reference):
+                'Repère incompatible · vérifie la durée et le point suivi.';
+            cursor(read().frame);
+        }
+        function sync(){
+            const data=read();
+            if(!data.session)return;
+            revision++;
+            if(session!==data.session){
+                session=data.session;reference=null;
+                choose($('mdRouteAnchor'),T.anchors(data.model).map(b=>[b.name,b.name]));
+            }
+            active=null;transform=null;
+            if(!panel.open)return;
+            let warn='';
+            try{
+                active=T.measure(session.current,data.model,sampler,anchor());
+                const gap=T.switchGap(session.current);
+                if(gap.visibility||gap.altered.length)
+                    warn='Boucle complète indisponible. Harmonise '+[gap.visibility?'la visibilité':'',gap.altered.length?'les IK ('+gap.altered.join(', ')+')':''].filter(Boolean).join(' et ')+' au début et à la fin.';
+                plot();
+            }catch(e){active=null;warn=e.message;}
+            $('mdRouteWarning').textContent=warn;
+            status('');
+            $('mdRouteMeasure').hidden=!active;
+            $('mdLoopAll').disabled=!!warn;
+            if(!active)$('mdRouteMatch').hidden=true;
+            for(const id of ['mdRouteExport','mdRoutePick','mdStill','mdLoop'])$(id).disabled=!active;
+        }
+        function guarded(id,fn,event){
+            bind(id,async()=>{
+                try{await fn();}catch(e){if(panel.isConnected)status(e.message,true);}
+            },event);
+        }
+        function edit(mode,seam){
+            const {model}=read(),start=session.current,prior=active;
+            let result=start;
+            if(mode)result=E.rootMotion(result,mode,sampler,model,{anchor:anchor(),route:reference});
+            if(seam)result=E.closePose(result,$('mdSeamFrames').valueAsNumber,sampler);
+            if(result===start){status('Le point suivi est déjà à la position demandée.');return;}
+            session.apply(result);
+            if(prior&&!reference){reference=prior;caption='Avant correction';}
+            refresh('Brouillon modifié. Vérifie la boucle ou annule la correction.');
+        }
+        panel.ontoggle=sync;
+        guarded('mdRouteAnchor',()=>{reference=null;sync();},'onchange');
+        guarded('mdRouteSeek',()=>seek($('mdRouteSeek').valueAsNumber),'oninput');
+        guarded('mdRouteShow',()=>$('mdStage').scrollIntoView({block:'center'}));
+        guarded('mdStill',()=>edit('stationary',false));
+        guarded('mdLoop',()=>edit('loop',false));
+        guarded('mdLoopAll',()=>edit('loop',true));
+        guarded('mdSeam',()=>edit(null,true));
+        guarded('mdRouteApply',()=>edit('restore',false));
+        guarded('mdRouteClear',()=>{reference=null;sync();});
+        guarded('mdRouteExport',()=>{
+            root.PulseServices.download(JSON.stringify(active),'Diva-Pulse.pulsetrajectory.json');
+            status('Tracé exporté · '+active.anchor+' · '+(active.frames+1)+' positions.');
+        });
+        guarded('mdRoutePick',()=>$('mdRouteFile').click());
+        guarded('mdRouteFile',async()=>{
+            const input=$('mdRouteFile'),file=input.files[0],ticket=++revision;
+            if(!file)return;
+            input.value='';
+            if(file.size>12*1024*1024)throw Error('Le tracé dépasse 12 Mio.');
+            const text=await file.text();
+            if(revision!==ticket)return;
+            protect();
+            let route;
+            try{route=T.validate(JSON.parse(text));}
+            catch{throw Error('Tracé invalide. Choisis un fichier .pulsetrajectory.json exporté ici.');}
+            if(route.frames!==active.frames||route.anchor!==active.anchor)
+                throw Error('Ce tracé attend '+route.anchor+' et une fin à l’image '+route.frames+'.');
+            reference=route;caption='Tracé importé';
+            plot();status('Comparaison prête. Le brouillon reste intact jusqu’à « Appliquer le tracé ».');
+        },'onchange');
+        $('mdRouteMap').onclick=e=>{
+            const matrix=e.currentTarget.getScreenCTM();
+            if(!active||!matrix)return;
+            const hit=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
+            let best=Infinity,at=0;
+            for(const [i,p] of active.points.entries()){
+                const [x,z]=transform.point(p),d=(hit.x-x)**2+(hit.y-z)**2;
+                if(d<best){best=d;at=i;}
+            }
+            seek(at);
+        };
+        return {cursor,sync};
+    }
+    root.PulseRoutePanel={markup,mount};
+})(globalThis);
 </script><script>/* Local VMD workspace. The renderer and draft are disposable. Publication
  * goes through the same quota, ownership and atomic preflight as VMD imports. */
 (function(root){
@@ -16806,7 +17253,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
         '<label>Ancrage<select id="mdAnchor"></select></label><label>Parent<select id="mdParent"></select></label></div>'+
         '<div class="md-fields" id="mdOffsets"></div><label class="check"><input type="checkbox" id="mdShowProp"> Visible</label>'+
         '<div class="buttons"><button id="mdPin">Inscrire l’attache</button><button id="mdUnpin">Supprimer cette clé</button></div></details>'+
-        '<details id="mdFeet"><summary>Appuis et trajectoire de la racine</summary>'+
+        '<details id="mdFeet"><summary>Appuis et correction des pieds</summary>'+
         '<p>Les appuis proposés viennent des pistes IK. Choisis au plus 450 images. Le verrouillage compense les déplacements de la racine dans le repère du modèle. La formation Director reste indépendante.</p>'+
         '<div class="md-row"><label>Appuis détectés<select id="mdDetected"></select></label>'+
         '<label>Pied<select id="mdFoot"></select></label><label>Début<input type="number" min="0" step="1" id="mdA" value="0"></label>'+
@@ -16834,11 +17281,8 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
         '<div class="md-sample"><span id="mdAtFrame"></span><button id="mdShowPose">Voir la pose</button></div></div>'+
         '<details><summary>Autres corrections</summary>'+
         '<p>Si le modèle cible ne possède pas le même contrôleur, recible le geste ou fige la position locale de la piste seule. Le pied peut alors suivre les mouvements de la racine.</p>'+
-        '<div class="buttons"><button id="mdLocalFoot">Figer la piste locale</button><button id="mdStill">Danser sur place</button>'+
-        '<button id="mdLoop">Refermer la trajectoire</button></div>'+
-        '<div class="md-row"><label>Raccord final (images)<input type="number" id="mdSeamFrames" step="1" value="8" min="2" max="60"></label>'+
-        '<button id="mdSeam">Raccorder les os et le visage au début</button></div>'+
-        '<p>Le raccord remplace les clés finales de la danse. La caméra, la visibilité et les interrupteurs IK restent indépendants.</p></details></details>'+
+        '<div class="buttons"><button id="mdLocalFoot">Figer la piste locale</button></div></details></details>'+
+        root.PulseRoutePanel.markup+
         '<div class="md-row"><label>Danseur Director<select id="mdSlot"></select></label>'+
         '<label class="check"><input type="checkbox" id="mdActivate"> Remplacer la référence à la motion choisie sur cette piste</label></div>'+
         '<p>Les originaux restent dans le pack. Une copie de caméra devient prioritaire pour la lecture VMD. Les clés Director manuelles restent prioritaires.</p>'+
@@ -16926,6 +17370,9 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
             bind('mdLeave',()=>{if(session?.dirty&&$('mdLeave').textContent==='Fermer'){cancel({preventDefault(){}});return;}app.closeModal();});
 
             const sampler=Object.create(root.PulseStage.Stage.prototype);
+            const route=root.PulseRoutePanel.mount({
+                read:()=>({model,session,frame}),bind,choose,sampler,refresh,seek,protect
+            });
             function setMotion(motion=session.current){
                 clearReading();$('mdPlantReset').hidden=true;
                 previewMotion=M.compileMotions([motion]);
@@ -17022,6 +17469,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
                 $('mdSeek').max=last;$('mdSeek').value=frame;$('mdFrame').value=frame;
                 $('mdClock').textContent=(frame/30).toFixed(2)+' s';
                 if(measurement)locateSample();
+                route.cursor(frame);
             }
             function seek(value){
                 stop();frame=Math.max(0,Math.min(216000,Math.round(Number(value)||0)));
@@ -17254,7 +17702,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
                 for(const id of ['mdModel','mdSource','mdScene','mdLoad'])$(id).disabled=session.dirty;
                 $('mdLeave').textContent='Fermer';
                 last=Math.max(last,frame);
-                select(kind,name);syncTools();preview();
+                select(kind,name);syncTools();route.sync();preview();
                 message(text);
             }
             function watchContext(local,file){
@@ -17529,12 +17977,6 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
                 const selected=contact();
                 session.apply(E.lockContact(session.current,selected,sampler,false));
                 kind='bones';name=selected.name;frame=selected.from;refresh('Position locale figée. Vérifie le mouvement de la racine.');
-            });
-            for(const [id,mode] of [['mdStill','stationary'],['mdLoop','loop']])
-                bind(id,()=>{session.apply(E.rootMotion(session.current,mode,sampler));refresh('Trajectoire modifiée dans le brouillon.');});
-            bind('mdSeam',()=>{
-                session.apply(E.closePose(session.current,$('mdSeamFrames').valueAsNumber,sampler));
-                refresh('Raccord appliqué au brouillon. Vérifie la fin de la boucle.');
             });
             bind('mdSave',publish);
             bind('mdExport',()=>{

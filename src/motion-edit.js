@@ -120,7 +120,11 @@
         return {...state,bones:keys};
     }
 
-    function rootMotion(state,mode,sampler){
+    function rootMotion(state,mode,sampler,model,options){
+        if(model){
+            const route=root.PulseMotionRoute||(typeof require==='function'&&require('./motion-route.js'));
+            return route.apply(state,model,sampler,mode,options);
+        }
         if(!['stationary','loop'].includes(mode))throw Error('Mode de déplacement inconnu.');
         const list=names(state,'bones'),moving=n=>{
             const keys=track(state,'bones',n);
@@ -129,8 +133,8 @@
         const rootName=['root','center','groove'].map(r=>list.find(n=>Rig.role(n)===r&&moving(n))).find(Boolean);
         if(!rootName)throw Error('Aucun déplacement horizontal de la racine.');
         const keys=track(state,'bones',rootName),a=keys[0],b=keys.at(-1);
-        const root=Rig.role(rootName)==='root';
-        const applies=key=>key.name===rootName||(!root&&/\.(footIK|toeIK)$/.test(Rig.role(key.name)||''));
+        const isRoot=Rig.role(rootName)==='root';
+        const applies=key=>key.name===rootName||(!isRoot&&/\.(footIK|toeIK)$/.test(Rig.role(key.name)||''));
         const bones=state.bones.map(k=>{
             if(!applies(k))return k;
             const f=Math.max(0,Math.min(1,(k.frame-a.frame)/(b.frame-a.frame)));
@@ -145,21 +149,7 @@
     // Split the incoming Bézier at the first new frame so the lead-in keeps
     // its original timing, up to VMD's 7-bit control point quantization.
     function prefixCurve(bytes,fraction){
-        const [x,y,u,v]=bytes.map(a=>a/127);
-        if(fraction>=1||fraction<=0)return bytes;
-        const split=(a,b,t)=>{
-            const r=t*a,s=a+t*(b-a),q=b+t*(1-b);
-            const second=r+t*(s-r);
-            return [r,second,second+t*(s+t*(q-s)-second)];
-        };
-        let lo=0,hi=1;
-        for(let i=0;i<36;i++){
-            const mid=(lo+hi)/2;
-            if(split(x,u,mid)[2]<fraction)lo=mid;else hi=mid;
-        }
-        const ax=split(x,u,hi),ay=split(y,v,hi);
-        const byte=(p,i)=>Math.max(0,Math.min(127,Math.round(p[i]*127/(p[2]||1))));
-        return [byte(ax,0),byte(ay,0),byte(ax,1),byte(ay,1)];
+        return fraction>=1||fraction<=0?bytes:Codec.curveSection(bytes,0,fraction);
     }
     function closePose(state,frames,sampler){
         const tracks=M.compileMotions([state]);

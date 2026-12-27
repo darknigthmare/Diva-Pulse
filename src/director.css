@@ -149,3 +149,34 @@
 #mdMeasure.is-outside #mdMark{opacity:.35}
 #mdMeasureFrame{display:block;width:100%;min-height:32px;margin:0 0 5px;padding:0;accent-color:#6bf1ce}
 #mdAtFrame{overflow-wrap:anywhere;line-height:1.55}
+
+/* Overhead VMD path, in the same model coordinates as the foot inspector. */
+#mdTravel .md-route-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px 28px}
+#mdTravel .md-route-grid>section{min-width:0}
+#mdTravel [hidden]{display:none}
+#mdRouteMeasure{margin-top:10px;padding:12px;border:1px solid #335064;border-radius:12px;background:#0a1826;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.6}
+#mdRouteMap{display:block;width:100%;margin:8px 0;background:#0c1e30;border-radius:8px;cursor:crosshair}
+#mdRouteMap :is(path,circle,rect){fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+#mdRouteMap #mdRouteGrid{stroke:#22364d;stroke-width:1}
+#mdRouteMap #mdRouteAxes{stroke:#4a6680;stroke-width:1}
+#mdRouteOther{stroke:#ffb47c;stroke-dasharray:6 4}
+#mdRoutePath{stroke:#5befcf}
+#mdRouteStart,#mdRouteEnd{stroke:#fff}
+#mdRouteMap #mdRouteDot{stroke:#f3f8ff;fill:#1679ac}
+.md-route-legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;color:#b1c6dc}
+#mdRouteMeasure .md-route-legend:first-child{justify-content:start;column-gap:18px;color:#5befcf}
+#mdRouteMeasure .md-route-legend:first-child span::before{content:"";display:inline-block;width:19px;border-top:2px solid currentColor;vertical-align:middle;margin-right:6px}
+#mdRouteMeasure .md-route-legend #mdRouteRef::before{border-top-style:dashed}
+#mdRouteRef{color:#ffb47c}
+#mdRouteSeek{display:block;min-height:36px;margin:6px 0;padding:0;accent-color:#5befcf}
+#mdRouteAt,#mdRouteTotal{overflow-wrap:anywhere}
+#mdRouteTotal{color:#98f1dc}
+#mdRouteShow{margin-top:10px}
+#modal :is(#mdRouteMessage,#mdRouteWarning):not(:empty),#mdRouteMatch{padding:10px 12px;border-radius:10px;background:#0c303e;color:#b9faea;font-size:14px;margin:12px 0;overflow-wrap:anywhere}
+#modal :is(#mdRouteMessage,#mdRouteWarning).path-alert:not(:empty){background:#402a2b;color:#ffd2af}
+#modal.motion-modal #mdRouteMatch .buttons{margin:0}
+#modal.motion-modal #mdRouteInfo{color:#ffd2af;margin:0 0 8px}
+@media(max-width:770px){
+ #mdTravel .md-route-grid{grid-template-columns:minmax(0,1fr)}
+ #mdRouteMeasure{padding:9px}
+}

@@ -11,7 +11,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = {
     "creation": (
-        "mapping_worker", "score_studio", "music_listen", "pulse_studio", "control_profiles", "vmd_sampling", "orbit_stage", "relay_stage", "pack_report", "director_paths", "motion_desk",
+        "mapping_worker", "score_studio", "music_listen", "pulse_studio", "control_profiles", "vmd_sampling", "orbit_stage", "relay_stage", "pack_report", "director_paths", "motion_desk", "travel_desk",
         "tempo_motion", "rehearsal", "director_gestures", "twist_gpu", "dynamics_reference",
         "parade", "acting_desk", "lumi", "ensemble", "album",
     ),
