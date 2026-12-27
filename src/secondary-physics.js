@@ -545,7 +545,7 @@ function separateLayers(layer,other,stats){
 class World{
  constructor(data,bones,settings={}){
   this.settings=normalize(settings);this.data=data||{bodies:[],joints:[]};this.report=inspect(data);if(!this.report.canSimulate)throw Error('Aucun corps dynamique simulable, ou budget dépassé.');
-  this.bones=bones;this.h=1/60;this.maxStepsPerUpdate=12;this.maxBacklog=1;this.frames=[];this.stats={steps:0,resets:0,reason:'initial',contacts:0,stepsThisFrame:0,backlogSeconds:0,maxBacklogSeconds:0,catchUpFrames:0,overloadResets:0};this.disposed=false;this.inputTime=null;this.simTime=null;
+  this.bones=bones;this.h=1/60;this.maxStepsPerUpdate=12;this.maxBacklog=1;this.frames=[];this.stats={steps:0,sampledSteps:0,poseFallbacks:0,resets:0,reason:'initial',contacts:0,stepsThisFrame:0,backlogSeconds:0,maxBacklogSeconds:0,catchUpFrames:0,overloadResets:0};this.disposed=false;this.inputTime=null;this.simTime=null;
   this.items=this.data.bodies.map(b=>({info:b,bind:{p:[...b.position],q:S.fromEuler(b.rotation)},offset:{p:sub(b.position,b.bone>=0?bones[b.bone].pos:[0,0,0]),q:S.fromEuler(b.rotation)},radius:radius(b),invMass:b.mode&&b.mass>0?1/b.mass:0,inertia:inverseInertia(b),positionMass:b.mode===1&&b.mass>0?1/b.mass:0,p:[...b.position],q:S.fromEuler(b.rotation),v:[0,0,0],w:[0,0,0]}));
   for(const b of this.items){
    const gain=Math.sqrt(1-this.settings.damping);
@@ -574,8 +574,11 @@ class World{
   for(const layer of this.cloths)for(const other of this.cloths)
    if(collisionAllowed(layer.data,other.data))this.layerPairs.push([layer,other]);
  }
- targets(local){
-  const {world,order}=hierarchy(this.bones,local);this.order=order;
+ continuous(targets,previous){
+  return targets.every((t,i)=>length(sub(t.p,previous[i].p))<=Math.max(5,(this.items[i]?.radius||0)*12));
+ }
+ targets(local,{world,order}=hierarchy(this.bones,local)){
+  this.order=order;
   const list=this.items.map(b=>b.info.bone>=0?compose(world[b.info.bone],b.offset):b.bind);
   for(const i of this.clothJoints.keys())list.push(world[i]);
   return list;
@@ -587,7 +590,7 @@ class World{
  }
  reset(time,targets,reason='reset'){
   this.resetClothStats();
-  this.items.forEach((b,i)=>{b.p=[...targets[i].p];b.q=[...targets[i].q];b.v=[0,0,0];b.w=[0,0,0];});this.inputTime=time;this.simTime=time;this.previousTargets=targets;this.frames=[{time,targets}];this.stats.resets++;this.stats.reason=reason;this.stats.contacts=0;this.stats.stepsThisFrame=0;this.stats.backlogSeconds=0;
+  this.items.forEach((b,i)=>{b.p=[...targets[i].p];b.q=[...targets[i].q];b.v=[0,0,0];b.w=[0,0,0];});this.inputTime=time;this.simTime=time;this.epoch=time;this.tickIndex=0;this.lastStepTargets=this.previousTargets=targets;this.frames=[{time,targets}];this.stats.resets++;this.stats.reason=reason;this.stats.contacts=0;this.stats.stepsThisFrame=0;this.stats.backlogSeconds=0;
   for(const layer of this.cloths)layer.reset(targets,this.items);
  }
  joint(j){
@@ -711,13 +714,13 @@ class World{
   }
   this.stats.steps++;
  }
- update(time,local){
+ update(time,local,sampleAt=null){
   if(this.disposed)throw Error('Simulation fermée.');if(!Number.isFinite(time))throw Error('Horloge physique invalide.');
-  const targets=this.targets(local),delta=this.inputTime===null?0:time-this.inputTime;
+  const animation=hierarchy(this.bones,local),targets=this.targets(local,animation),delta=this.inputTime===null?0:time-this.inputTime;
   this.stats.stepsThisFrame=0;
   if(this.inputTime===null||delta< -1e-8||delta>this.maxBacklog+1e-8){
    this.reset(time,targets,this.inputTime===null?'initial':delta<0?'retour / boucle':'saut temporel');
-  }else if(targets.some((t,i)=>length(sub(t.p,this.previousTargets[i].p))>Math.max(5,(this.items[i]?.radius||0)*12))){
+  }else if(!this.continuous(targets,this.previousTargets)){
    this.reset(time,targets,'déplacement discontinu');
   }else if(delta>1e-8){
    // Keep the poses bracketing simulation time, not just the two latest render frames.
@@ -728,11 +731,32 @@ class World{
     this.reset(time,targets,this.frames.length>128?'surcharge de poses en attente':'surcharge : retard supérieur à 1 s');
    }else{
     while(this.simTime+this.h<=time+1e-8&&this.stats.stepsThisFrame<this.maxStepsPerUpdate){
-     const next=this.simTime+this.h;
+     const next=this.epoch+(++this.tickIndex)*this.h;
      while(this.frames.length>2&&this.frames[1].time<=next+1e-8)this.frames.shift();
      const first=this.frames[0],last=this.frames[1]||first;
-     const alpha=last.time>first.time?clamp((next-first.time)/(last.time-first.time),0,1):1;
-     this.tick(first.targets.map((v,i)=>mix(v,last.targets[i],alpha)));
+     const current=Math.abs(next-last.time)<=1e-8?last:Math.abs(next-first.time)<=1e-8?first:null;
+     let stepTargets=current?.targets;
+     if(!stepTargets&&sampleAt){
+      const pose=sampleAt(next);
+      if(pose){
+       stepTargets=this.targets(pose);
+       this.stats.sampledSteps++;
+      }else this.stats.poseFallbacks++;
+     }
+     if(!stepTargets){
+      const alpha=last.time>first.time?clamp((next-first.time)/(last.time-first.time),0,1):1;
+      stepTargets=first.targets.map((v,i)=>mix(v,last.targets[i],alpha));
+     }
+     // Two similar rendered endpoints can hide a teleport inside the clip.
+     // Reset at the visible time, without applying the spurious impulse.
+     if(sampleAt&&!this.continuous(stepTargets,this.lastStepTargets)){
+      const completed=this.stats.stepsThisFrame;
+      this.reset(time,targets,'déplacement discontinu entre deux images');
+      this.stats.stepsThisFrame=completed;
+      break;
+     }
+     this.tick(stepTargets);
+     this.lastStepTargets=stepTargets;
      this.simTime=next;this.stats.stepsThisFrame++;
     }
     this.inputTime=time;this.previousTargets=targets;
@@ -741,7 +765,7 @@ class World{
     if(this.stats.backlogSeconds>=this.h-1e-8)this.stats.catchUpFrames++;
    }
   }
-  const output=local.map(t=>({p:[...t.p],q:[...t.q]})),animated=hierarchy(this.bones,local).world,physical=new Map();
+  const output=local.map(t=>({p:[...t.p],q:[...t.q]})),animated=animation.world,physical=new Map();
   for(const b of this.items){if(!b.invMass||b.info.bone<0||physical.has(b.info.bone))continue;let t=compose(b,inverse(b.offset));if(b.info.mode===2)t.p=[...animated[b.info.bone].p];physical.set(b.info.bone,mix(animated[b.info.bone],t,this.settings.strength));}
   const evaluated=[];for(const i of this.order){const parent=this.bones[i].parent,base=parent>=0?evaluated[parent]:{p:[0,0,0],q:[0,0,0,1]};if(physical.has(i)){evaluated[i]=physical.get(i);output[i]=compose(inverse(base),evaluated[i]);}else evaluated[i]=compose(base,output[i]);}
   // Undo the final skinning pose, including any bones driven by rigid bodies.
@@ -751,7 +775,7 @@ class World{
   }
   return output;
  }
- dispose(){this.items.length=0;this.joints.length=0;this.springs.length=0;this.pivots.length=0;this.cloth=null;this.cloths.length=0;this.layerPairs.length=0;this.edges.length=0;this.edgeWork=null;this.edgeBodies.length=0;this.clothJoints.clear();this.previousTargets=null;this.frames.length=0;this.disposed=true;}
+ dispose(){this.items.length=0;this.joints.length=0;this.springs.length=0;this.pivots.length=0;this.cloth=null;this.cloths.length=0;this.layerPairs.length=0;this.edges.length=0;this.edgeWork=null;this.edgeBodies.length=0;this.clothJoints.clear();this.lastStepTargets=this.previousTargets=null;this.frames.length=0;this.disposed=true;}
 }
 root.PulseSecondaryPhysics={World,normalize,inspect,projectSphere,collisionAllowed,hierarchy,math:{inverseInertia,response,add,sub,mul,rotate,compose,inverse,mix,rotationVector,rotationFromVector}};
 if(typeof module!=='undefined')module.exports=root.PulseSecondaryPhysics;

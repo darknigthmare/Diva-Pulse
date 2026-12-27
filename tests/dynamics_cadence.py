@@ -61,6 +61,7 @@ MEASURE="""()=>{
             row.peakDelay=Math.max(row.peakDelay,w.stats.backlogSeconds);
         }
         row.steps=w.stats.steps;row.resets=w.stats.resets;
+        row.sampled=w.stats.sampledSteps;row.fallback=w.stats.poseFallbacks;
         row.rms=n?Math.sqrt(sum2/n):0;
         row.tail=w.stats.backlogSeconds;
         return {row,states};
@@ -129,9 +130,10 @@ with project() as p:
     check('Render stalls catch up with at most 12 steps per draw and a bounded queue',
           all(r['peakSteps']<=12 and r['peakQueue']<=128 and r['peakDelay']<=1 for r in rows)
           and .62<rows[-1]['peakDelay']<.65)
-    check('Real-time motion changes stay bounded relative to 60 Hz and no contact work is dropped',
-          all(r['rms']<.035 and r['maxDiff']<.4 for r in rows[:-1])
-          and rows[-1]['rms']<.25 and all(r['budgets']==0 for r in rows))
+    check('Intermediate VMD poses match 60 Hz even after a stalled draw and respect all collision budgets',
+          all(r['rms']<1e-9 and r['maxDiff']<1e-8 and r['edges']==rows[0]['edges'] and not r['budgets']
+              and not r['fallback'] for r in rows)
+          and all(r['sampled']>0 for r in rows[1:]) and rows[0]['sampled']==0)
     check('A repeated variable cadence returns the exact same numerical report',result['exact'])
     check('Pause retains all velocities and queued poses. Resume drains part of the old delay',
           result['held'] and marks[1]['steps']==12 and .44<marks[1]['delay']<marks[0]['delay'])

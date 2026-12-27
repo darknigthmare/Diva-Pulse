@@ -184,6 +184,24 @@ L’atelier utilise une seule horloge silencieuse. En pause, le canevas conserve
 
 `python3 tests/dynamics_preview.py` utilise le [costume Défilé](../examples/couture/Defile.zip), les événements natifs de gel et de reprise du cache de navigation de Chromium et une perte du contexte par l’extension WebGL. Il contrôle l’image, les vitesses, la file d’attente, les positions des 144 sommets et les réglages, puis teste l’abandon et la reprise du brouillon. Une suspension conserve la pose exacte. Une perte du contexte redessine la pose au curseur avec des vitesses initiales nulles.
 
+### Cadence variable et rattrapage
+
+Le temps des notes et la cadence d’affichage restent distincts. Entre deux dessins, le solveur peut relire les clés VMD au temps exact de chaque pas physique. Il tient compte des fondus, des changements de tempo, des phases de boucle, des morphs d’os et des IK avant simulation. Ces poses intermédiaires ne soumettent aucune image au GPU. Elles partagent un budget par image et par modèle de 4 096 corrections IK et 32 768 transformations de la hiérarchie. Une pose indisponible ou trop coûteuse utilise l’interpolation entre les deux poses voisines. Le diagnostic compte ces replis. Si une discontinuité de position est détectée entre deux images pourtant semblables, la simulation repart de la pose affichée.
+
+Dans [le relevé de Défilé](validation/dynamics-cadence.json), les six séries atteignent 120 pas de simulation en deux secondes. On compare chaque coordonnée des neuf corps et des 144 points des tissus à la lecture à 60 Hz du même solveur, en unités du modèle.
+
+| Intervalles d’affichage simulés | Écart maximal avant | Écart maximal après | Poses intermédiaires relues |
+|---|---:|---:|---:|
+| 30 Hz | 0,0965 | 1,56 × 10⁻¹³ | 60 |
+| 59,94 Hz | 0,0329 | 9,44 × 10⁻¹⁴ | 119 |
+| 144 Hz | 0,3636 | 1,87 × 10⁻¹³ | 96 |
+| Alternance de 12 à 240 Hz | 0,0931 | 9,44 × 10⁻¹⁴ | 118 |
+| Première image retardée de 840 ms | 1,6286 | 9,44 × 10⁻¹⁴ | 119 |
+
+Aucune série ne dépasse le budget de contacts ou n’emploie l’interpolation de secours. Les 2 076 contacts d’arêtes sont retrouvés à chaque cadence. Le retard de 640 ms après les douze premiers pas reste constant pendant 72 demandes en pause. Il descend à 460 ms lors de la reprise du scénario de surcharge. Au-delà d’une seconde de retard ou de 128 poses en file, le solveur explique la remise à zéro. Les mesures portent sur les instants simulés. Le débit réel d’un appareil se mesure séparément.
+
+Pour reproduire, lance `python3 tests/dynamics_cadence.py` et `node --test tests/project/pose-sampling.cjs`. Le premier suit la chorégraphie importée et ses collisions. Le second contrôle aussi des sauts invisibles entre les images, des transitions, des boucles et le repli en l’absence de pose utilisable.
+
 ### Référence de mouvement et budgets
 
 Le solveur local utilise Verlet en vitesse, les inerties des sphères, boîtes et capsules et la projection des contraintes de position et de vitesse. L’impulsion des ressorts se répartit sur deux demi-pas, indépendamment du nombre d’itérations. Les axes très raides utilisent une intégration implicite. La dynamique reste facultative. Ce modèle omet le terme gyroscopique et ne cherche pas à reproduire tous les comportements de Bullet.
@@ -207,7 +225,7 @@ Sur Node 22.24 dans le cloud, les 60 pas de `node tests/v27_benchmark.cjs` donne
 | 64 | 32 | 1,92 ms | 4,41 ms |
 | 128 | 64 | 2,56 ms | 5,83 ms |
 
-Pour MMD-02, `python3 tests/parade.py` charge le ZIP dans le jeu, joue les deux premières secondes du VMD et vérifie la pause et le retour. Sous Chromium et SwiftShader, 120 pas ont donné 3 371 résolutions de contact dont 2 076 sur les arêtes, un rapport longueur/repos maximal de 1,113 et aucun dépassement des plafonds. Le pic atteint 130 balayages d’arêtes sur 256. Une même paire peut être corrigée plusieurs fois. L’animation avec la mise à jour des tampons a pris 25,8 ms en médiane et 89,4 ms au 95e centile dans cet essai. Les variations de charge du cloud limitent la portée de cette mesure. Les essais de lecture réelle sur téléphone restent distincts.
+Pour MMD-02, `python3 tests/parade.py` charge le ZIP dans le jeu, joue les deux premières secondes du VMD et vérifie la pause et le retour. Sous Chromium et SwiftShader, 120 pas ont donné 3 385 résolutions de contact dont 2 076 sur les arêtes, un rapport longueur/repos maximal de 1,113 et aucun dépassement des plafonds. Le pic atteint 130 balayages d’arêtes sur 256. Une même paire peut être corrigée plusieurs fois. Sur la construction `dc377fea985e`, l’animation avec la mise à jour des tampons a pris 16,1 ms en médiane et 66,1 ms au 95e centile dans cet essai. Les variations de charge du cloud limitent la portée de cette mesure. Les essais de lecture réelle sur téléphone restent distincts.
 
 - Chaque modèle accepte 128 corps et 256 articulations rigides. Le calcul des tissus est limité à 32 corps, quatre nappes disjointes, 192 sommets et 384 triangles en tout. Une nappe a au maximum 96 sommets, 192 triangles, 16 os et 384 liens de flexion de portée 2 à 4. Les nappes hors limites conservent le skinning et un diagnostic. Les câbles souples PMX, clusters et ancrages de proximité restent à part.
 - Les collisions utilisent les masques réciproques. Une intersection des intervalles balayés sur trois axes restreint les tests entre arêtes. Un plan séparateur rejette les arêtes trop éloignées pour se rencontrer pendant ce pas et réserve les balayages aux rapprochements possibles. Les bords voisins de la même nappe sont exclus. Les capsules peuvent toucher une autre capsule, une sphère, une boîte orientée ou une arête de vêtement. Les arêtes des vêtements utilisent les sphères et capsules directement. Les boîtes de décor utilisent les sommets du tissu. Le balayage interpole linéairement les extrémités, avec une approximation en cas de rotation rapide.

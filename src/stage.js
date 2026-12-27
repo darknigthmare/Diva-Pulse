@@ -1697,21 +1697,105 @@ void main() {
         _mmdBezier(x1,y1,x2,y2,t){return root.PulsePath.cubic(x1,y1,x2,y2,t);}
         _mmdCurve(bytes,channel,t,kind='bone'){if(!bytes?.length)return t;let a;if(kind==='camera'){const o=channel*4;a=[bytes[o],bytes[o+2],bytes[o+1],bytes[o+3]]}else{a=[bytes[channel],bytes[channel+4],bytes[channel+8],bytes[channel+12]]}if(a.some(v=>!Number.isFinite(v)))return t;return this._mmdBezier(a[0]/127,a[1]/127,a[2]/127,a[3]/127,t)}
         _mmdSample(arr,frame,kind='bone'){if(!arr?.length)return null;if(frame<=arr[0].frame)return arr[0];if(frame>=arr[arr.length-1].frame)return arr[arr.length-1];let lo=0,hi=arr.length-1;while(lo+1<hi){let mid=(lo+hi)>>1;if(arr[mid].frame<=frame)lo=mid;else hi=mid}const a=arr[lo],b=arr[hi],t=C.clamp((frame-a.frame)/(b.frame-a.frame||1),0,1);if(kind==='morph')return {weight:a.weight+(b.weight-a.weight)*t};if(kind==='camera'){const tx=this._mmdCurve(b.interp,0,t,'camera'),ty=this._mmdCurve(b.interp,1,t,'camera'),tz=this._mmdCurve(b.interp,2,t,'camera'),tr=this._mmdCurve(b.interp,3,t,'camera'),td=this._mmdCurve(b.interp,4,t,'camera'),tf=this._mmdCurve(b.interp,5,t,'camera');return {pos:a.pos.map((x,i)=>x+(b.pos[i]-x)*[tx,ty,tz][i]),rot:a.rot.map((x,i)=>x+(b.rot[i]-x)*tr),distance:a.distance+(b.distance-a.distance)*td,fov:a.fov+(b.fov-a.fov)*tf,perspective:a.perspective};}const tx=this._mmdCurve(b.interp,0,t),ty=this._mmdCurve(b.interp,1,t),tz=this._mmdCurve(b.interp,2,t),tr=this._mmdCurve(b.interp,3,t);return {pos:a.pos.map((x,i)=>x+(b.pos[i]-x)*[tx,ty,tz][i]),rot:slerp(a.rot,b.rot,tr)}}
-        _mmdPose(m,motion,frame){
+        _mmdPose(m,motion,frame,expressions=true){
             const pose={transforms:m.bones.map(b=>({p:[...b.baseP],q:[...b.baseQ]})),morphs:new Map()};
             const indexes=m.boneIndexes||(m.boneIndexes=new Map(m.bones.map((b,i)=>[b.name,i])));
             for(const e of m.pose?.entries||[]){const i=indexes.get(e.name);if(i!==undefined)pose.transforms[i]={p:m.bones[i].baseP.map((v,j)=>v+e.pos[j]),q:[...e.rot]};}
             for(const [name,track] of motion.boneTracks){const i=indexes.get(name);if(i===undefined)continue;const k=this._mmdSample(track,frame,'bone');if(k)pose.transforms[i]={p:m.bones[i].baseP.map((v,j)=>v+k.pos[j]),q:[...k.rot]};}
+            if(!expressions)return pose;
             for(const e of m.pose?.morphs||[])pose.morphs.set(e.name,C.clamp(e.weight,0,1));
             for(const [name,track] of motion.morphTracks){const k=this._mmdSample(track,frame,'morph');if(k)pose.morphs.set(name,C.clamp(k.weight,0,1));}
             return pose;
         }
-        animateMMD(m,time,samples=null){
+        // Physics can ask for the pose between two draws. Use the same VMD,
+        // fades, bone morphs and early IK as the displayed frame, but never
+        // upload a vertex, advance the camera or overwrite the current rig.
+        _animatedPose(m,time,samples,work=null){
             const D=root.PulseDirector;
             const motion=samples?.current?.motion||m;
             const local=samples?.current?.local??Math.max(0,(time-(m.offsetMs||0)/1000)*(m.rate||1));
             const loop=samples?.current?.loop??m.loop,frame=D.motionFrame(motion,local,loop);
-            const keyAt=root.PulseMMD?.keyAt;
+            const facial=!work||m.jointMorphs;
+            const pose=this._mmdPose(m,motion,frame,facial),bones=pose.transforms;
+            if(samples?.previous&&samples.alpha<1){
+                const prev=samples.previous,a=samples.alpha;
+                const old=this._mmdPose(m,prev.motion,D.motionFrame(prev.motion,prev.local,prev.loop),facial);
+                for(let i=0;i<bones.length;i++){
+                    const p=bones[i],o=old.transforms[i];
+                    p.p=p.p.map((v,k)=>o.p[k]+(v-o.p[k])*a);
+                    p.q=slerp(o.q,p.q,a);
+                }
+                for(const name of new Set([...pose.morphs.keys(),...old.morphs.keys()]))
+                    pose.morphs.set(name,(old.morphs.get(name)||0)*(1-a)+(pose.morphs.get(name)||0)*a);
+            }
+            for(let i=0;i<bones.length;i++)bones[i].baseP=m.bones[i].baseP;
+            let weights;
+            if(facial){
+                const actor=work?Object.create(m):m;
+                root.PulseFace?.apply(actor,pose,this.faceTrack,time,{current:motion,previous:samples?.previous?.motion,
+                    slot:m.directorSlot??0,lead:samples?.lead??this.faceLead??0,reduceMotion:this.reduceMotion});
+                weights=root.PulseMMDSurface.expand(m,pose.morphs);
+                for(const [morph,weight] of weights)if(morph.type===2)for(const it of morph.items){
+                    const b=bones[it.index];
+                    if(!b)continue;
+                    b.p=b.p.map((v,i)=>v+it.translation[i]*weight);
+                    b.q=norm(qmul(b.q,slerp([0,0,0,1],it.rotation,weight)));
+                }
+            }
+            const skeleton=root.PulseSkeleton;
+            const plan=m.appendPlan||=skeleton.compile(m.pmx.bones);
+            const enabled=i=>m.useIK!==false&&root.PulseMMD?.keyAt?.(motion.ikTracks?.get(m.bones[i].name),frame)?.enabled!==false;
+            const stats=skeleton.solve(m.pmx.bones,bones,plan,{enabled,stats:work});
+            return {motion,frame,local,loop,bones,weights,enabled,stats,plan};
+        }
+        _motionSamples(state,at,config){
+            const {current,previous}=state;
+            const sample=(clip,t,regular)=>{
+                if(clip.sourceBpm&&config.rhythm)
+                    return {motion:clip.motion,...root.PulseMotionSync.sourceTime(clip,t,config.rhythm)};
+                let local=regular;
+                if(clip.musicalClock&&clip.motion?.procedural&&this.autoShowPlan){
+                    const beat=t=>root.PulseAutoShow.beatAt(this.autoShowPlan,t);
+                    local=Math.max(0,(beat(t)-Math.floor(beat(clip.start)+1e-7))*.5)+clip.motionStart;
+                }
+                return {motion:clip.motion,loop:clip.loop,local};
+            };
+            return {current:sample(current,at,state.local),alpha:state.alpha,
+                previous:previous?sample(previous,previous.end,state.previousLocal):null};
+        }
+        _physicsSampler(m,samples){
+            // A single shared IK work allowance for all additional steps of
+            // this render. A complex rig retains the bounded endpoint blend.
+            const work={steps:0,transforms:0,limited:false,chains:[]};
+            const slot=m.directorSlot,cast=this.director;
+            m.jointMorphs??=m.pmx.morphs?.some(morph=>morph.type===2)||false;
+            if(samples&&cast?.models[slot]!==m)return null;
+            return time=>{
+                if(work.limited)return null;
+                let sample=null;
+                if(samples){
+                    const state=root.PulseDirector.clipState(m.directorClips||[],time);
+                    if(!state)return null;
+                    const forms=cast.config.formations||[];
+                    let i=forms.length-1;
+                    while(i>0&&forms[i].time>time)i--;
+                    const active=forms[i];
+                    if(active?.visible?.[slot]===false)return null;
+                    sample=this._motionSamples(state,time,cast.config);
+                    sample.lead=active?.lead;
+                    if(m.jointMorphs&&this.faceTrack&&this.autoShowPlan&&!this.autoShowPlan.overrides.formations){
+                        const show=root.PulseAutoShow.sample(this.autoShowPlan,time,{skipCamera:true});
+                        if(show?.form?.positions?.length===cast.config.count)sample.lead=show.form.lead;
+                    }
+                }
+                const body=this._animatedPose(m,time,sample,work);
+                if(work.limited||root.PulseMMD?.keyAt?.(body.motion.displayTracks,body.frame)?.visible===false)return null;
+                return body.bones;
+            };
+        }
+        animateMMD(m,time,samples=null){
+            const D=root.PulseDirector,keyAt=root.PulseMMD?.keyAt;
+            const {motion,frame,local,loop,bones,weights,enabled,stats,plan}=this._animatedPose(m,time,samples);
             if(!samples)m.root.hidden=false;
             m.root.hidden ||= keyAt?.(motion.displayTracks,frame)?.visible===false;
             const sceneFrame=this.reduceMotion?0:D.sceneFrame(motion,samples?time:local,loop,frame);
@@ -1720,15 +1804,6 @@ void main() {
             m.sampledMotion=motion===m?null:motion;
             m.sampledFrame=frame;
             m.sampledScene=sceneFrame;
-            const pose=this._mmdPose(m,motion,frame);
-            if(samples?.previous&&samples.alpha<1){
-                const prev=samples.previous,old=this._mmdPose(m,prev.motion,D.motionFrame(prev.motion,prev.local,prev.loop)),a=samples.alpha;
-                for(let i=0;i<pose.transforms.length;i++){const p=pose.transforms[i],o=old.transforms[i];p.p=p.p.map((v,k)=>o.p[k]+(v-o.p[k])*a);p.q=slerp(o.q,p.q,a);}
-                for(const name of new Set([...pose.morphs.keys(),...old.morphs.keys()]))pose.morphs.set(name,(old.morphs.get(name)||0)*(1-a)+(pose.morphs.get(name)||0)*a);
-            }
-            root.PulseFace?.apply(m,pose,this.faceTrack,time,{current:motion,previous:samples?.previous?.motion,slot:m.directorSlot??0,lead:this.faceLead??0,reduceMotion:this.reduceMotion});
-            for(let i=0;i<m.bones.length;i++){m.bones[i].p=pose.transforms[i].p;m.bones[i].q=pose.transforms[i].q;}
-            const weights=root.PulseMMDSurface.expand(m,pose.morphs);
             m.activeExpressions=0;
             let work=null;
             m.morphReach=0;
@@ -1747,7 +1822,6 @@ void main() {
                         if(squared>m.morphReach*m.morphReach)m.morphReach=Math.sqrt(squared);
                     }
                 }
-                if(morph.type===2)for(const it of morph.items){const b=m.bones[it.index];if(!b)continue;b.p=b.p.map((v,i)=>v+it.translation[i]*weight);b.q=norm(qmul(b.q,slerp([0,0,0,1],it.rotation,weight)));}
             }
             if(work||m.vertexMorphed)for(const buffer of new Set(m.geos.map(g=>g.positionBuffer))){this.gl.bindBuffer(this.gl.ARRAY_BUFFER,buffer);this.gl.bufferSubData(this.gl.ARRAY_BUFFER,0,work||m.pmx.positions);}
             m.vertexMorphed=!!work;
@@ -1762,19 +1836,20 @@ void main() {
             m.subUVMorphed=!!surface.subUV;
             if(surface.materials||m.materialMorphed)m.parts.forEach((p,i)=>{p.surface=surface.materials?.[i]||root.PulseMMDSurface.baseMaterial(m.pmx.materials[i]);p.color=[...p.surface.diffuse];});
             m.materialMorphed=!!surface.materials;
-            const skeleton=root.PulseSkeleton;
-            const plan=m.appendPlan||=skeleton.compile(m.pmx.bones);
-            const enabled=i=>m.useIK!==false&&keyAt?.(motion.ikTracks?.get(m.bones[i].name),frame)?.enabled!==false;
-            const stats=skeleton.solve(m.pmx.bones,m.bones,plan,{enabled});
+            let animated=bones;
             const settings=this.secondarySettings;
             if(settings?.enabled&&!m.root.hidden&&root.PulseSecondaryPhysics){
                 const key=JSON.stringify(settings);if(m.secondaryKey!==key){m.secondaryWorld?.dispose();m.secondaryWorld=null;m.secondaryError=null;m.secondaryKey=key;}
                 if(!m.secondaryError)try{
                     if(!m.secondaryWorld&&root.PulseSecondaryPhysics.inspect(m.pmx.physics).canSimulate)m.secondaryWorld=new root.PulseSecondaryPhysics.World(m.pmx.physics,m.pmx.bones,settings);
-                    if(m.secondaryWorld){const result=m.secondaryWorld.update(time,m.bones.map(b=>({p:b.p,q:b.q})));for(let i=0;i<m.bones.length;i++){m.bones[i].p=result[i].p;m.bones[i].q=result[i].q;}}
+                    if(m.secondaryWorld)animated=m.secondaryWorld.update(time,bones,this._physicsSampler(m,samples));
                 }catch(e){m.secondaryWorld?.dispose();m.secondaryWorld=null;m.secondaryError=e.message;}
             }else if(m.secondaryWorld){m.secondaryWorld.dispose();m.secondaryWorld=null;m.secondaryKey=null;}
-            m.ikStats=skeleton.solve(m.pmx.bones,m.bones,plan,{enabled,after:true,stats});
+            for(let i=0;i<m.bones.length;i++){
+                m.bones[i].p=animated[i].p;
+                m.bones[i].q=animated[i].q;
+            }
+            m.ikStats=root.PulseSkeleton.solve(m.pmx.bones,m.bones,plan,{enabled,after:true,stats});
             world(m.root);
             const physics=m.secondaryWorld;
             if (m.clothActive || physics?.cloth) {
@@ -1849,9 +1924,9 @@ void main() {
                 m.root.s=m.baseScale.map(v=>v*f);m.root.q=rot;
                 const base=point(trs([0,0,0],rot,[f,f,f]),m.basePosition);m.root.p=base.map((v,k)=>v+p[k]);world(m.root);
                 m.sceneLight=m.sceneShadow=null;m.root.hidden=!state||active?.visible?.[i]===false;m.activeCamera=null;if(m.root.hidden&&m.secondaryWorld){m.secondaryWorld.dispose();m.secondaryWorld=null;}
-                if(state){const c=state.current,previous=state.previous;m.useCamera=config.useCamera!==false&&c.camera;
-                    const musical=(clip,t,regular)=>clip.musicalClock&&clip.motion?.procedural&&this.autoShowPlan?Math.max(0,(root.PulseAutoShow.beatAt(this.autoShowPlan,t)-Math.floor(root.PulseAutoShow.beatAt(this.autoShowPlan,clip.start)+1e-7))*.5)+clip.motionStart:regular;
-                    const sync=(clip,at,regular)=>clip.sourceBpm&&config.rhythm?root.PulseMotionSync.sourceTime(clip,at,config.rhythm):{local:musical(clip,at,regular),loop:clip.loop};this.animateMMD(m,time,{current:{motion:c.motion,...sync(c,time,state.local)},previous:previous?{motion:previous.motion,...sync(previous,previous.end,state.previousLocal)}:null,alpha:state.alpha});
+                if(state){
+                    m.useCamera=config.useCamera!==false&&state.current.camera;
+                    this.animateMMD(m,time,this._motionSamples(state,time,config));
                     if(m.activeCamera&&!m.root.hidden)cam=m.activeCamera;
                 }
             }

@@ -51,6 +51,8 @@ function install(app){
   if(m.error)return first+m.error;
   if(!s)return first+(m.canSimulate?'dynamique désactivée':'sans données simulables');
   const details=[s.steps+' pas',s.resets+(s.resets>1?' remises à zéro':' remise à zéro'), 'retard '+Math.round((s.backlogSeconds||0)*1000)+' ms',s.reason];
+  if(s.sampledSteps)details.push(s.sampledSteps+' poses intermédiaires');
+  if(s.poseFallbacks)details.push(s.poseFallbacks+' interpolations de secours');
   if(s.strandImpacts)details.push(s.strandImpacts+' impacts de mèches');
   if(m.clothLayers){
    details.push(s.layerContacts+' contacts entre couches',s.selfContacts+' dans les plis',
