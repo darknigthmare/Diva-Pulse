@@ -83,6 +83,13 @@ function withRig(motion,rigs){
   const source=rigs.find(r=>r[k]?.length);
   if(source)result[k]=source[k];
  }
+ // An independent camera must neither lengthen a dance nor restart on
+ // every clip cut. Combined older VMD files still have a single timeline.
+ if(motion.boneTracks&&result.cameraTracks&&rigs.some(r=>r.cameraTracks?.length||r.lightTracks?.length||r.shadowTracks?.length)){
+  const end=tracks=>tracks.reduce((n,list)=>Math.max(n,list?.at(-1)?.frame||0),0);
+  result.sceneFrames=end([result.cameraTracks,result.lightTracks,result.shadowTracks]);
+  result.actorFrames=end([...motion.boneTracks.values(),...motion.morphTracks.values(),motion.displayTracks]);
+ }
  delete result._maxFrame;
  return result;
 }

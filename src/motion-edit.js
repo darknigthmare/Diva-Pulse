@@ -142,6 +142,67 @@
         return {...state,bones};
     }
 
+    // Split the incoming Bézier at the first new frame so the lead-in keeps
+    // its original timing, up to VMD's 7-bit control point quantization.
+    function prefixCurve(bytes,fraction){
+        const [x,y,u,v]=bytes.map(a=>a/127);
+        if(fraction>=1||fraction<=0)return bytes;
+        const split=(a,b,t)=>{
+            const r=t*a,s=a+t*(b-a),q=b+t*(1-b);
+            const second=r+t*(s-r);
+            return [r,second,second+t*(s+t*(q-s)-second)];
+        };
+        let lo=0,hi=1;
+        for(let i=0;i<36;i++){
+            const mid=(lo+hi)/2;
+            if(split(x,u,mid)[2]<fraction)lo=mid;else hi=mid;
+        }
+        const ax=split(x,u,hi),ay=split(y,v,hi);
+        const byte=(p,i)=>Math.max(0,Math.min(127,Math.round(p[i]*127/(p[2]||1))));
+        return [byte(ax,0),byte(ay,0),byte(ax,1),byte(ay,1)];
+    }
+    function closePose(state,frames,sampler){
+        const tracks=M.compileMotions([state]);
+        const end=[tracks.displayTracks,...tracks.boneTracks.values(),...tracks.morphTracks.values()]
+            .reduce((n,keys)=>Math.max(n,keys.at(-1)?.frame||0),0);
+        if(!Number.isInteger(frames)||frames<2||frames>60||frames>=end)
+            throw Error('Raccord de 2 à 60 images, plus court que la danse.');
+        const start=end-frames,out={...state};
+        const blend=(a,b,t)=>a+(b-a)*t;
+        for(const [kind,map] of [['bones',tracks.boneTracks],['morphs',tracks.morphTracks]]){
+            if(!map.size)continue;
+            const list=[];
+            for(const [name,keys] of map){
+                const first=keys[0];
+                if(keys.length===1){list.push(first);continue;}
+                let last,after;
+                for(const k of keys){
+                    if(k.frame<start){list.push(k);last=k;}
+                    else if(!after)after=k;
+                }
+                if(list.length+frames+1>250000)throw Error('Raccord trop dense. Réduis le nombre d’images.');
+                for(let frame=start;frame<=end;frame++){
+                    const u=(frame-start)/frames,t=u*u*(3-2*u);
+                    if(kind==='morphs'){
+                        const k=sampler._mmdSample(keys,frame,'morph');
+                        list.push({name,frame,weight:blend(k.weight,first.weight,t)});
+                        continue;
+                    }
+                    const pose=sampler._mmdSample(keys,frame,'bone');
+                    const k={name,frame,pos:pose.pos.map((v,i)=>blend(v,first.pos[i],t)),
+                        rot:root.PulseStage.math.slerp(pose.rot,first.rot,t)};
+                    if(frame===start&&after?.interp&&last){
+                        const f=(frame-last.frame)/(after.frame-last.frame);
+                        k.interp=Codec.boneBytes([0,1,2,3].map(i=>prefixCurve(Codec.curve(after,i),f)));
+                    }
+                    list.push(k);
+                }
+            }
+            out[kind]=list;
+        }
+        return out;
+    }
+
     class Session {
         constructor(motion){
             this.base=motion;this.current=motion;
@@ -164,7 +225,7 @@
         back(){if(this.undo.length){this.redo.push(this.current);this.current=this.undo.pop();}}
         forward(){if(this.redo.length){this.undo.push(this.current);this.current=this.redo.pop();}}
     }
-    const api={Session,channels,empty,initial,at,track,split,names,change,detectContacts,lockContact,rootMotion};
+    const api={Session,channels,empty,initial,at,track,split,names,change,detectContacts,lockContact,rootMotion,closePose};
     root.PulseMotionEdit=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

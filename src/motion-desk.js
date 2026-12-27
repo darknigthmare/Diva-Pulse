@@ -58,7 +58,10 @@
         '<label>Pied<select id="mdFoot"></select></label><label>Début<input type="number" min="0" step="1" id="mdA" value="0"></label>'+
         '<label>Fin<input type="number" min="1" step="1" id="mdB" value="15"></label></div>'+
         '<div class="buttons"><button id="mdPlant">Fixer le pied</button><button id="mdStill">Danser sur place</button>'+
-        '<button id="mdLoop">Refermer la trajectoire</button></div></details>'+
+        '<button id="mdLoop">Refermer la trajectoire</button></div>'+
+        '<div class="md-row"><label>Raccord final (images)<input type="number" id="mdSeamFrames" step="1" value="8" min="2" max="60"></label>'+
+        '<button id="mdSeam">Raccorder les os et le visage au début</button></div>'+
+        '<p>Le raccord remplace les clés finales de la danse. La caméra, la visibilité et les interrupteurs IK restent indépendants.</p></details>'+
         '<div class="md-row"><label>Danseur Director<select id="mdSlot"></select></label>'+
         '<label class="check"><input type="checkbox" id="mdActivate"> Remplacer la référence à la motion choisie sur cette piste</label></div>'+
         '<p>Les originaux restent dans le pack. Une copie de caméra devient prioritaire pour la lecture VMD. Les clés Director manuelles restent prioritaires.</p>'+
@@ -602,6 +605,10 @@
             });
             for(const [id,mode] of [['mdStill','stationary'],['mdLoop','loop']])
                 bind(id,()=>{session.apply(E.rootMotion(session.current,mode,sampler));refresh('Trajectoire modifiée dans le brouillon.');});
+            bind('mdSeam',()=>{
+                session.apply(E.closePose(session.current,$('mdSeamFrames').valueAsNumber,sampler));
+                refresh('Raccord appliqué au brouillon. Vérifie la fin de la boucle.');
+            });
             bind('mdSave',publish);
             bind('mdExport',()=>{
                 const part=['bones','morphs','displays'].includes(kind)?'actor':'scene';

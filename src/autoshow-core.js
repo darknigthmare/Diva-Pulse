@@ -5,6 +5,7 @@
 (function(root){
 'use strict';
 const C=root.PulseCore, D=root.PulseDirector, V=root.PulseV10Core;
+const Framing=root.PulseFraming||(typeof require==='function'&&require('./stage-framing.js'));
 const TRACKS=['stage','choreography','formations','camera','lighting'];
 const STAGES=['arena','rooftop','sakura','orbital'];
 const STYLES=['pose','step','wave','clap','reach','idol','spin'];
@@ -74,8 +75,8 @@ function motionFeatures(parsed){
  return {boneNames:[...tracks.keys()].slice(0,4096),morphNames:[...new Set((parsed.morphs||[]).map(m=>m.name))].slice(0,10000),energy:clamp(count?total/count/1.8:.15,.05,1),duration:num(parsed.duration),measured:true};
 }
 function chooseMotion(files,model,energy,seed,slot,section){
- const names=new Set(model?.info?.boneNames||[]),morphNames=new Set(model?.info?.morphNames||[]);
- const candidates=files.filter(f=>{const features=f.info?.motionFeatures,fNames=features?.boneNames;if(!features)return true;return (fNames||[]).some(n=>names.has(n))||(features.morphNames||[]).some(n=>morphNames.has(n));});
+ const names=new Set(model?.info?.boneNames||[]),rig=model?.info?.rig&&root.PulseRigMap?.describe(model.info.rig),morphNames=new Set(model?.info?.morphNames||[]);
+ const candidates=files.filter(f=>{const features=f.info?.motionFeatures,fNames=features?.boneNames;if(!features)return true;return (fNames||[]).some(n=>names.has(n)||rig?.resolve(n))||(features.morphNames||[]).some(n=>morphNames.has(n));});
  return candidates.map(f=>({f,score:Math.abs(num(f.info?.motionFeatures?.energy,.5)-energy)+((C.hashText(seed+':'+slot+':'+section+':'+f.name)%1000)/1000)*.17})).sort((a,b)=>a.score-b.score)[0]?.f||null;
 }
 function sourceKey(song){const s=song.scene||{},a=song.analysis;return hash([song.audioHash||song.demoId||song.id,song.duration,a?.bpm,a?.phase,a?.energy,a?.tempoWindows,a?.silent,!a&&[referenceChart(song).bpm,referenceChart(song).tempoMap,referenceChart(song).gridOffset,referenceChart(song).offset,referenceChart(song).meterMap,referenceChart(song).sections,referenceChart(song).notes],s.cast,(s.mmd?.files||[]).map(f=>[f.id,f.name,f.info?.duration,f.info?.motionFeatures,...(f.info?.sync?[f.info.sync]:[])]),s.mmdDirector?.count]);}
@@ -117,8 +118,9 @@ function generate(song,{seed=0,mood='balanced'}={}){
   const sec=sections[i],energy=sec.energy,lead=sec.role==='chorus'||sec.role==='outro'?0:i%count;
   const visible=Array.from({length:count},(_,j)=>!['intro','break','silence'].includes(sec.role)||j===lead);
   const kind=sec.role==='chorus'?'diamond':sec.role==='build'?'duo-front':['intro','break','silence'].includes(sec.role)?'solo':i%2?'arc':'line';
-  const positions=count===1?[[0,0,0]]:V.formationPositions(kind,count,1.55);if(kind==='solo'&&lead){[positions[0],positions[lead]]=[positions[lead],positions[0]];}
-  plan.formations.push({time:sec.from,end:sec.to,kind,lead,visible,positions,role:sec.role});
+  const layout=Framing.formation(plan.formations.at(-1),{kind,count,lead,visible,energy,mirror:!!(C.hashText(token)&1)});
+  const positions=layout.positions;
+  plan.formations.push({time:sec.from,end:sec.to,kind,lead,visible,...layout,role:sec.role});
   if(i===0||mood!=='calm'&&sec.from-lastStage>=24&&['chorus','break'].includes(sec.role)){stage=sec.role==='chorus'?'arena':sec.role==='break'?'sakura':baseStage;plan.stageTrack.push({time:sec.from,stage});lastStage=sec.from;}
   for(let j=0;j<count;j++)plan.danceTracks[j].push(dancePhrase(plan,token,sec,i,j,lead));
   const spread=Math.max(0,...positions.filter((_,j)=>visible[j]).map(p=>Math.abs(p[0]))),solo=visible.filter(Boolean).length===1;
@@ -182,6 +184,36 @@ function prepare(song,{enabled=true,regenerate=false,seed,mood,unlock=[]}={}){
  }
  plan={...plan,locks,overrides,snapshots:current};s.autoShow=validate(plan);return {...song,scene:s};
 }
+// An explicit edit protects only the affected tracks. An imported Director
+// or a hand-authored scene is never rewritten from this view.
+function editPhrase(plan,index,{lead,dancer,style}={}){
+ const p=validate(plan),f=p.formations[index];
+ if(p.mode==='off'||!f||!Number.isInteger(index))throw Error('Phrase absente ou spectacle désactivé.');
+ if(lead!==undefined&&lead!==f.lead){
+  if(p.overrides.formations)throw Error('Les formations manuelles ont la priorité.');
+  if(!Number.isInteger(lead)||lead<0||lead>=p.count)throw Error('Soliste absent.');
+  const mirror=p.count===2?f.positions.some(v=>v[0]>0):p.count===4&&f.positions.some(v=>v[0]<-2);
+  [f.visible[f.lead],f.visible[lead]]=[f.visible[lead],f.visible[f.lead]];
+  f.lead=lead;
+  // Reroute subsequent entrances without changing their lead or timing.
+  for(let i=index;i<p.formations.length;i++){
+   const key=p.formations[i];
+   delete key.path;
+   Object.assign(key,Framing.formation(p.formations[i-1],{...key,count:p.count,mirror,energy:p.sections[i]?.energy}));
+  }
+  if(p.director)p.director.formations=clone(p.formations);
+  p.locks.formations=true;
+ }
+ if(style!==undefined){
+  if(p.overrides.choreography)throw Error('La chorégraphie manuelle a la priorité.');
+  const d=p.danceTracks[dancer]?.[index],clip=p.director?.slots[dancer]?.clips[index];
+  if(!d||!Number.isInteger(dancer)||!STYLES.includes(style))throw Error('Danse ou danseur absent.');
+  if(clip?.motionAssetId)throw Error('Modifie cette motion VMD dans Director.');
+  if(clip)clip.proceduralStyle=style;
+  d.style=style;p.locks.choreography=true;
+ }
+ return validate(p);
+}
 function effectiveDirector(scene){
  const p=scene?.autoShow;if(!p||p.mode==='off')return scene?.mmdDirector||null;
  if(!scene.mmdDirector&&p.overrides.choreography)return null;
@@ -194,11 +226,28 @@ function effectiveDirector(scene){
  if(!p.overrides.formations&&d.count===p.count)d.formations=clone(p.formations);
  return D.normalizeDirector(d);
 }
-function sample(p,time,{reduceMotion=false,aspect=16/9}={}){
- if(!p||p.mode==='off')return null;time=clamp(num(time),0,p.duration);
+function sample(p,time,{reduceMotion=false,aspect=16/9,config,skipCamera=false,castPositions}={}){
+ if(!p||p.mode==='off')return null;
+ time=clamp(num(time),0,p.duration);
  const t=reduceMotion?0:time,form=at(p.formations,time),positions=V.formationAt(p.formations,time,p.count,1.55),section=at(p.sections,time,'from');
- let cam=D.sampleTrack(p.cameraTrack,t);if(cam&&reduceMotion){const extent=Math.max(0,...p.formations.flatMap(f=>f.positions.map(x=>Math.abs(x[0]))));cam={...cam,yaw:0,pitch:12,target:[0,1.5,0],distance:Math.max(9,(extent+1.5)/(Math.tan(cam.fov*Math.PI/360)*Math.max(.35,aspect))+1)};}if(cam){cam=clone(cam);const spread=Math.max(0,...positions.filter((_,i)=>form?.visible?.[i]!==false).map(v=>Math.abs(v[0]-cam.target[0])));cam.distance=Math.max(cam.distance,(spread+1.5)/(Math.tan(cam.fov*Math.PI/360)*Math.max(.35,aspect))+1);}
- return {time,beat:beatAt(p,time),stage:at(p.stageTrack,time)?.stage,form,positions,section,camera:D.cameraPose(cam),light:D.sampleTrack(p.lightTrack,t,'light'),dances:p.danceTracks.map(track=>at(track,Math.min(time,p.duration-1e-7),'start'))};
+ let camera=null;
+ if(!skipCamera&&p.cameraTrack.length){
+  const cam=D.sampleTrack(p.cameraTrack,t);
+  const subjects=[];
+  const include=(point,i)=>subjects.push({point,scale:config?.slots?.[i]?.scale||1});
+  if(reduceMotion){
+   Framing.bounds(config?.formations?.length?config.formations:p.formations,include);
+   cam.target=[0,1.5,0];cam.distance=Math.max(cam.distance,9);
+  }else if(p.overrides.formations){
+   const points=config?V.formationAt(config.formations,time,config.count,config.spacing):castPositions||positions;
+   points.forEach(include);
+  }else {
+   positions.forEach((point,i)=>{if(form?.visible?.[i]!==false)include(point,i);});
+  }
+  camera=Framing.fit(cam,subjects,aspect,reduceMotion);
+ }
+ return {time,beat:beatAt(p,time),stage:at(p.stageTrack,time)?.stage,form,positions,section,camera,
+  light:D.sampleTrack(p.lightTrack,t,'light'),dances:p.danceTracks.map(track=>at(track,Math.min(time,p.duration-1e-7),'start'))};
 }
 const aliases={head:['頭','head'],torso:['上半身','upperbody','spine','chest'],armL:['左腕','leftarm','arml','armleft'],armR:['右腕','rightarm','armr','armright'],elbowL:['左ひじ','leftelbow','elbowl','forearml'],elbowR:['右ひじ','rightelbow','elbowr','forearmr']};
 function proceduralMotion(bones,style='step',energy=.5){
@@ -219,6 +268,6 @@ function proceduralMotion(bones,style='step',energy=.5){
 }
 function references(scene){const p=scene?.autoShow;if(!p?.director)return [];return D.assetReferences({mmdDirector:p.director});}
 function remapPlan(scene,map){const p=scene?.autoShow;if(!p)return scene;const s=clone(scene);if(p.director){const d=clone(p.director);for(const slot of d.slots){for(const key of ['modelAssetId','motionAssetId'])if(slot[key]){if(!map.has(slot[key]))throw Error('Média du spectacle automatique absent.');slot[key]=map.get(slot[key]);}for(const c of slot.clips)if(c.motionAssetId){if(!map.has(c.motionAssetId))throw Error('Motion automatique absente.');c.motionAssetId=map.get(c.motionAssetId);}}s.autoShow.director=d;}s.autoShow.snapshots=snapshots(s);return s;}
-root.PulseAutoShow={TRACKS,STAGES,STYLES,generate,prepare,validate,snapshots,legacyLocks,trackProtection,referenceChart,rhythmFor,sectionsFor,sourceKey,effectiveDirector,sample,beatAt,at,motionFeatures,proceduralMotion,references,remapPlan};
+root.PulseAutoShow={TRACKS,STAGES,STYLES,generate,prepare,validate,editPhrase,snapshots,legacyLocks,trackProtection,referenceChart,rhythmFor,sectionsFor,sourceKey,effectiveDirector,sample,beatAt,at,motionFeatures,proceduralMotion,references,remapPlan};
 if(typeof module!=='undefined')module.exports=root.PulseAutoShow;
 })(globalThis);

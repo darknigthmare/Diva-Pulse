@@ -903,8 +903,11 @@ void main() {
             const min=[0,0,0],max=[0,0,0],include=p=>{if(!p)return;for(let i=0;i<3;i++)if(Number.isFinite(p[i])){min[i]=Math.min(min[i],p[i]);max[i]=Math.max(max[i],p[i]);}};
             for(const r of this.rigs||[])include([r.baseX*(this.spacing||1),0,r.baseZ]);
             if(config)for(const p of root.PulseV10Core.positions(config.count,config.spacing))include(p);
-            for(const f of config?.formations||[])for(const p of f.positions||[])include(p);
-            for(const f of plan?.formations||[])for(const p of f.positions||[])include(p);
+            for(const forms of [config?.formations,plan?.formations]){
+                if(!forms)continue;
+                if(root.PulseFraming)root.PulseFraming.bounds(forms,include);
+                else for(const f of forms)for(const p of f.positions||[])include(p);
+            }
             const scale=Math.max(1,this.modelScale||1,...(config?.slots||[]).map(s=>s.scale||1)),fov=.64,margin=1.5*scale;
             const target=[(min[0]+max[0])/2,(min[1]+max[1]+3.2*scale)/2,(min[2]+max[2])/2];
             const depth=(max[2]-min[2])/2+margin;
@@ -977,7 +980,11 @@ void main() {
             if(this.directorPreview!==undefined){time=this.directorPreview;menu=false;preview=true;if(!directorClock)beat=time*bpm/60;}
             else if(menu&&this.autoShowPlan&&this.autoShowPlan.mode!=='off'){const duration=this.autoShowPlan.duration;time=((time%duration)+duration)%duration;beat=root.PulseAutoShow.beatAt(this.autoShowPlan,time);}
             const plan=this.directorPreview!==undefined?null:this.autoShowPlan, A=root.PulseAutoShow;
-            const show=plan&&(!menu||preview)?A.sample(plan,time,{reduceMotion:this.reduceMotion,aspect:(this.canvas.clientWidth||960)/(this.canvas.clientHeight||540)}):null;
+            const show=plan&&(!menu||preview)?A.sample(plan,time,{
+                reduceMotion:this.reduceMotion,aspect:(this.canvas.clientWidth||960)/(this.canvas.clientHeight||540),
+                config:this.director?.config,skipCamera:this.reduceMotion||plan.overrides.camera,
+                castPositions:plan.overrides.formations&&!this.director?this.rigs?.map(r=>[r.baseX*(this.spacing||1),0,r.baseZ]):null
+            }):null;
             this.lastAutoShowSample=show;
             if(show){energy=show.section?.energy??energy;if(!this.reduceMotion&&!plan.overrides.stage&&show.stage&&show.stage!==this.stageId)this.setStage(show.stage);}
             const gl = this.gl, w = this.directorPreview!==undefined?960:this.canvas.clientWidth, h = this.directorPreview!==undefined?432:this.canvas.clientHeight;
@@ -1325,7 +1332,7 @@ void main() {
             const keyAt=root.PulseMMD?.keyAt;
             if(!samples)m.root.hidden=false;
             m.root.hidden ||= keyAt?.(motion.displayTracks,frame)?.visible===false;
-            const sceneFrame=this.reduceMotion?0:frame;
+            const sceneFrame=this.reduceMotion?0:D.sceneFrame(motion,samples?time:local,loop,frame);
             m.sceneLight=keyAt?.(motion.lightTracks,sceneFrame,true);
             m.sceneShadow=keyAt?.(motion.shadowTracks,sceneFrame);
             const pose=this._mmdPose(m,motion,frame);
@@ -1396,7 +1403,7 @@ void main() {
                 m.clothActive=!!deform;
             }
             m.activeCamera=null;
-            if(m.useCamera&&motion.cameraTracks.length){const c=this._mmdSample(motion.cameraTracks,frame,'camera');if(c){
+            if(m.useCamera&&motion.cameraTracks.length){const c=this._mmdSample(motion.cameraTracks,sceneFrame,'camera');if(c){
                 m.activeCamera=mmdCameraPose(m.root.world,c);
             }}
         }

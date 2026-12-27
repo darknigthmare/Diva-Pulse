@@ -61,8 +61,13 @@ function clipState(clips,time){
 function motionFrame(motion,local,loop){
  // Compile and cache once, never flatten every bone track per render frame.
  if(motion._maxFrame===undefined){let max=0;for(const list of [...motion.boneTracks.values(),...motion.morphTracks.values(),motion.cameraTracks||[],motion.lightTracks||[],motion.shadowTracks||[],motion.displayTracks||[]])for(const k of list)max=Math.max(max,k.frame);motion._maxFrame=max;}
- const duration=motion._maxFrame/30;
+ const duration=(motion.actorFrames??motion._maxFrame)/30;
  return (loop&&duration>0?(Math.max(0,local)%duration):Math.max(0,local))*30;
+}
+function sceneFrame(motion,seconds,loop,fallback){
+ if(motion.sceneFrames===undefined)return fallback;
+ const f=Math.max(0,seconds)*30;
+ return loop&&motion.sceneFrames?f%motion.sceneFrames:f;
 }
 function sampleTrack(track,time,kind='camera'){
  if(!track?.length)return null;
@@ -90,8 +95,13 @@ function autoShow(song,chart,director,motions=[]){
  d.cuts=autoCuts(song,chart);
  d.cameraTrack=sections.slice(0,512).map((s,i)=>({time:s.from,yaw:(i%2?1:-1)*(s.role==='chorus'?24:10),pitch:s.role==='solo'?4:12,distance:s.role==='solo'?5.4:8,fov:s.role==='chorus'?46:40,target:[0,1.6,0],easing:'smooth'}));
  d.lightTrack=sections.slice(0,512).map(s=>({time:s.from,intensity:s.role==='chorus'?1.25:s.role==='break'?.65:1,color:s.role==='chorus'?[1,.85,.93]:[.82,.94,1],easing:'smooth'}));
- // A rotating lead must actually receive the central slot of a solo formation.
- d.formations=(d.formations||[]).map(f=>{if(f.kind==='solo'&&f.lead>0){const p=f.positions;[p[0],p[f.lead]]=[p[f.lead],p[0]];}return f;});
+ const framing=root.PulseFraming||(typeof require==='function'&&require('./stage-framing.js'));
+ const forms=[];
+ for(const f of d.formations||[]){
+  const layout=framing.formation(forms.at(-1),{...f,count:d.count});
+  forms.push({...f,...layout});
+ }
+ d.formations=forms;
  return normalizeDirector(d);
 }
 function assetReferences(scene){
@@ -107,7 +117,7 @@ function remapScene(scene,idMap){
  if(s.mmdDirector){s.mmdDirector=normalizeDirector(s.mmdDirector);for(const slot of s.mmdDirector.slots){slot.modelAssetId=lookup(slot.modelAssetId);slot.motionAssetId=lookup(slot.motionAssetId);for(const c of slot.clips)c.motionAssetId=lookup(c.motionAssetId);}}
  return s;
 }
-root.PulseDirector={normalizeClip,normalizeTrack,normalizeDirector,clipState,motionFrame,sampleTrack,cameraPose,autoShow,autoCuts,assetReferences,remapScene};
+root.PulseDirector={normalizeClip,normalizeTrack,normalizeDirector,clipState,motionFrame,sceneFrame,sampleTrack,cameraPose,autoShow,autoCuts,assetReferences,remapScene};
 Object.assign(legacy,{normalizeClip,normalizeDirector,autoShow,autoCuts});
 if(typeof module!=='undefined')module.exports=root.PulseDirector;
 })(typeof window!=='undefined'?window:globalThis);

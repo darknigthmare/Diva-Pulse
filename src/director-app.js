@@ -207,6 +207,7 @@ function install(app){
  function options(files,value,empty){return '<option value="">'+empty+'</option>'+files.map(f=>`<option value="${esc(f.id)}" ${value===f.id?'selected':''}>${esc(f.name)}</option>`).join('');}
  function field(label,value,scope,extra=''){return `<label>${label}<input type="number" step=".01" value="${value}" ${scope} ${extra}></label>`;}
  function renderDirector(){
+  root.PulseHandles.cancel();
   if(!session)return;
   const focused=document.activeElement,focusSelector=focused?.closest('.path-plot')?{
     panel:focused.closest('[data-path-id]')?.dataset.pathId,
@@ -225,28 +226,46 @@ function install(app){
   }
   function bindBlock(block,key,time,strip){
    block.dataset.eventKey=key;block.setAttribute('aria-pressed',String(session.selection.has(key)));
-   block.setAttribute('aria-label',`${key} · ${time.toFixed(2)} secondes. Entrée : sélectionner.`);
+   const [kind,row,item]=key.split(':');
+   const label=kind==='clip'?'Danseur '+(+row+1)+', clip '+(+item+1):
+    ({camera:'Caméra',light:'Lumière',formation:'Formation'}[kind]||kind)+' '+(+row+1);
+   block.setAttribute('aria-label',label+' · '+time.toFixed(2)+' secondes');
+   block.setAttribute('aria-description','Entrée ou espace pour ajouter ou retirer de la sélection. Échap pour annuler un déplacement.');
    const toggle=()=>{session.selection.has(key)?session.selection.delete(key):session.selection.add(key);refreshSelection();};
    block.onclick=e=>{if(e.detail===0)toggle();};
    block.onpointerdown=e=>{
     if(e.button!==0||!e.isPrimary||app.busy)return;
     if(e.ctrlKey||e.metaKey||e.shiftKey){toggle();e.preventDefault();return;}
+    const previous=new Set(session.selection);
     pauseAudition();if(!session.selection.has(key))session.selection=new Set([key]);refreshSelection();
     const current=session,keys=picked(),from=e.clientX,width=strip.getBoundingClientRect().width;
     if(!width)return;
     const blocks=[...$('dOverview').querySelectorAll('[data-event-key]')].filter(b=>keys.includes(b.dataset.eventKey));
     const starts=blocks.map(b=>Number.parseFloat(b.style.left));let target=time,moved=false;
-    block.setPointerCapture(e.pointerId);
-    const cancel=()=>{block.onpointermove=null;block.onpointerup=null;block.onpointercancel=null;block.onlostpointercapture=null;blocks.forEach((b,i)=>{b.style.left=starts[i]+'%';b.classList.remove('drag-invalid');});};
-    block.onpointermove=ev=>{
-     if(ev.pointerId!==e.pointerId||session!==current)return;
-     moved=moved||Math.abs(ev.clientX-from)>3;if(!moved)return;
-     target=time+(ev.clientX-from)/width*d.duration;
-     try{E.drag(current.draft,keys,key,target,app.chart||{},current.snap);const delta=E.dragDelta(current.draft,keys,key,target,app.chart||{},current.snap);blocks.forEach((b,i)=>{b.style.left=starts[i]+delta/d.duration*100+'%';b.classList.remove('drag-invalid');});$('directorMessage').textContent='Déplacement du groupe · relâcher pour appliquer, Échap pour annuler.';}
-     catch(error){blocks.forEach(b=>b.classList.add('drag-invalid'));reportError(error);}
-    };
-    block.onpointercancel=cancel;block.onlostpointercapture=cancel;
-    block.onpointerup=ev=>{if(ev.pointerId!==e.pointerId)return;cancel();if(block.hasPointerCapture(e.pointerId))block.releasePointerCapture(e.pointerId);if(moved&&session===current)batch(next=>E.drag(next,keys,key,target,app.chart||{},current.snap));};
+    const restore=()=>blocks.forEach((b,i)=>{b.style.left=starts[i]+'%';b.classList.remove('drag-invalid');});
+    root.PulseHandles.gesture(block,e,{
+     move(ev){
+      if(session!==current)return;
+      moved=moved||Math.abs(ev.clientX-from)>3;if(!moved)return;
+      target=time+(ev.clientX-from)/width*d.duration;
+      try{
+       E.drag(current.draft,keys,key,target,app.chart||{},current.snap);
+       const delta=E.dragDelta(current.draft,keys,key,target,app.chart||{},current.snap);
+       blocks.forEach((b,i)=>{b.style.left=starts[i]+delta/d.duration*100+'%';b.classList.remove('drag-invalid');});
+       $('directorMessage').textContent='Déplacement du groupe · relâcher pour appliquer, Échap pour annuler.';
+      }catch(error){blocks.forEach(b=>b.classList.add('drag-invalid'));reportError(error);}
+     },
+     reset(){
+      restore();
+      if(session!==current||!block.isConnected)return;
+      current.selection=previous;refreshSelection();
+      $('directorMessage').textContent='Déplacement annulé. Sélection conservée.';
+     },
+     commit(){
+      restore();
+      if(moved&&session===current)batch(next=>E.drag(next,keys,key,target,app.chart||{},current.snap));
+     }
+    });
    };
   }
   for(const [kind,title,rows] of [['camera','CAM',d.cameraTrack],['light','LUM',d.lightTrack],['formation','POS',d.formations]]){

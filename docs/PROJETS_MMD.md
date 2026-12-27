@@ -82,3 +82,15 @@ node --test tests/project/paths.cjs tests/project/rig.cjs
 python3 tests/director_paths.py
 python3 tests/motion_desk.py
 ```
+
+## Répéter un spectacle
+
+Dans **Auto Show**, déplie **Répétition · déplacements et soliste**. Choisis la phrase puis parcours son entrée avec le curseur. Le plan du dessus place le public en bas. Le cercle blanc repère le soliste. La distance affichée sépare les centres des danseurs visibles à l’instant choisi.
+
+Sur une proposition automatique, change le soliste ou le geste d’un interprète puis enregistre le spectacle. Les pistes ainsi modifiées se verrouillent. Déverrouille-les lors d’une génération ultérieure si tu veux de nouvelles propositions. Les pistes manuelles gardent la priorité. Pour les VMD, utilise Director et l’atelier.
+
+- Les formations générées placent le soliste au centre et réservent des couloirs aux changements de place. Le cadrage automatique tient compte des dimensions de l’écran et des positions, y compris les déplacements sur les arcs en mode calme. L’enveloppe de cadrage correspond à des silhouettes debout de taille usuelle. Une coiffe géante, une translation interne au VMD ou un bras très déployé peut la dépasser.
+- La commande **Raccorder les os et le visage au début** remplace les dernières images choisies par un fondu vers la pose initiale. La courbe d’arrivée est subdivisée avec la précision des coordonnées VMD sur 7 bits. Vérifie aussi les changements discrets de visibilité et d’IK. Ils sont conservés tels quels. Une caméra dans un fichier séparé possède sa propre durée. La musique fournit son horloge dans Director.
+- Un glisser sur la chronologie ou sur une poignée peut être interrompu avec Échap. Une perte de capture, la sortie de la fenêtre active ou l’arrivée d’un second pointeur annulent le déplacement. Une validation physique au doigt, au stylet et avec un lecteur d’écran reste à mener.
+
+Les scénarios de DIR-05, DIR-12 à DIR-14, ANI-04, ANI-05 et ANI-09 à ANI-12 s’exécutent avec `npm run test:project`. Le test de cadrage projette les enveloppes aux formats 9:21, carré et 21:9 sur trois séquences. Les essais tactiles injectent les événements dans Chromium sur un écran émulé de 390 × 844. Les 32 combinaisons de protections traversent IndexedDB. Le cas avec les cinq pistes protégées vérifie aussi l’archive.

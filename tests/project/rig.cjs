@@ -118,3 +118,41 @@ test('The import report distinguishes exact names, unique aliases and collisions
     assert.equal(bad.compatibleMotions[0].aliases,0);
     assert.ok(bad.warnings.some(w=>w.includes('même os')));
 });
+
+test('Baked seams match the first pose, leave scene controls alone and subdivide incoming VMD curves',()=>{
+    const end={...motion('左腕',60,4,.4),rot:S.fromEuler([0,1.8,0])};
+    for(let i=0;i<4;i++)C.setCurve(end,i,[18,96,55,120]);
+    const raw={...E.empty('Vela'),bones:[motion('左腕',0),end,motion('右腕',20,2),motion('右腕',30,1)],
+        morphs:[{name:'あ',frame:0,weight:.1},{name:'あ',frame:40,weight:1}],
+        displays:[{frame:39,visible:true,ik:[{name:'左足ＩＫ',enabled:true}]}],
+        cameras:[{...E.initial('cameras','',112),fov:36}]};
+    const copy=structuredClone(raw);
+    assert.throws(()=>E.closePose(raw,60,sampler));
+    const s=new E.Session(raw);
+    s.apply(E.closePose(raw,12,sampler));
+    assert.deepEqual(raw,copy);
+    assert.equal(s.current.displays,raw.displays);
+    assert.equal(s.current.cameras,raw.cameras);
+    const roundtrip=M.parseVmd(C.writeVmd(E.split(s.current).actor),{full:true});
+    const compiled=M.compileMotions([roundtrip]);
+    for(const keys of compiled.boneTracks.values()){
+        assert.deepEqual(keys.at(-1).pos,keys[0].pos);
+        near(Math.abs(keys.at(-1).rot.reduce((n,r,i)=>n+r*keys[0].rot[i],0)),1);
+    }
+    const a=compiled.boneTracks.get('左腕');
+    for(let frame=0;frame<=48;frame+=.125){
+        const reference=sampler._mmdSample(raw.bones.slice(0,2),frame);
+        assert.ok(Math.abs(sampler._mmdSample(a,frame).pos[0]-reference.pos[0])<.025);
+    }
+    near(compiled.morphTracks.get('あ').at(-1).weight,.1);
+    s.back();assert.equal(s.current,raw);
+});
+test('A longer scene VMD cannot change the dance period or jump to frame zero on every clip cut',()=>{
+    const actor={...E.empty(),bones:[motion('センター',0),motion('センター',30,1)]};
+    const scene={...E.empty(),cameras:[E.initial('cameras','',240)]};
+    const combined=M.compileMotions([actor,scene].map(m=>M.parseVmd(C.writeVmd(m),{full:true})));
+    near(D.motionFrame(combined,5.25,true),7.5);
+    near(D.sceneFrame(combined,5.25,true,7.5),157.5);
+    near(D.sceneFrame(combined,9,true,0),30);
+    near(D.sceneFrame({cameraTracks:[]},9,false,96),96);
+});

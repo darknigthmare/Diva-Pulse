@@ -12,6 +12,41 @@
         if(tag==='button')el.type='button';
         return el;
     };
+    // A drag is a single transaction across the entire editor. Pointer
+    // capture is advisory on some touch devices. Clean up from the window
+    // even if the element disappears or a second contact begins.
+    let pending=null;
+    function gesture(el,start,{move,commit,reset}){
+        if(pending||start.button!==0||!start.isPrimary)return;
+        const id=start.pointerId;
+        const controller=new AbortController(),options={capture:true,signal:controller.signal};
+        const same=e=>e.pointerId===id;
+        function end(apply){
+            if(pending!==cancel)return;
+            pending=null;
+            controller.abort();
+            if(el.hasPointerCapture(id))el.releasePointerCapture(id);
+            if(apply&&el.isConnected&&!document.hidden)commit();
+            else reset();
+        }
+        const cancel=()=>end(false);
+        try{el.setPointerCapture(id);}catch{reset();return;}
+        pending=cancel;
+        window.addEventListener('pointerdown',e=>{
+            if(!same(e)){cancel();e.stopImmediatePropagation();e.preventDefault();}
+        },options);
+        window.addEventListener('pointermove',e=>{if(same(e))move(e);},options);
+        window.addEventListener('pointerup',e=>{if(same(e))end(true);},options);
+        window.addEventListener('pointercancel',e=>{if(same(e))cancel();},options);
+        el.addEventListener('lostpointercapture',e=>{if(same(e))cancel();},options);
+        window.addEventListener('keydown',e=>{
+            if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();cancel();}
+        },options);
+        window.addEventListener('blur',cancel,{signal:controller.signal});
+        window.addEventListener('pagehide',cancel,options);
+        document.addEventListener('visibilitychange',cancel,options);
+        el.closest('dialog')?.addEventListener('close',cancel,options);
+    }
     function plot(width,height,label){
         const host=make('div','path-plot'),canvas=make('canvas');
         host.style.aspectRatio=width+'/'+height;
@@ -25,37 +60,16 @@
             const button=make('button','path-handle',tag);
             button.setAttribute('aria-label',label);button.style.setProperty('--line',color);
             host.append(button);
-            let active=null;
-            function cleanup(){
-                window.removeEventListener('blur',cancel);
-                document.removeEventListener('visibilitychange',cancel);
-                active=null;
-            }
-            function cancel(ev){
-                if(active===null||(ev?.pointerId!==undefined&&ev.pointerId!==active))return;
-                cleanup();reset();
-            }
-            button.onpointerdown=e=>{
-                if(e.button!==0||!e.isPrimary||active!==null)return;
-                button.setPointerCapture(e.pointerId);
-                active=e.pointerId;
-                window.addEventListener('blur',cancel);
-                document.addEventListener('visibilitychange',cancel);
-            };
-            button.onpointermove=e=>{
-                if(e.pointerId!==active)return;
-                const r=canvas.getBoundingClientRect();
-                move((e.clientX-r.left)*width/r.width,(e.clientY-r.top)*height/r.height);
-            };
-            button.onpointerup=e=>{
-                if(e.pointerId!==active)return;
-                cleanup();commit();
-            };
-            button.onpointercancel=button.onlostpointercapture=cancel;
+            button.onpointerdown=e=>gesture(button,e,{
+                move(ev){
+                    const r=canvas.getBoundingClientRect();
+                    if(r.width&&r.height)move((ev.clientX-r.left)*width/r.width,(ev.clientY-r.top)*height/r.height);
+                },
+                commit,reset
+            });
             button.onkeydown=e=>{
-                if(e.key==='Escape'&&active!==null){e.preventDefault();cancel();return;}
                 const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]}[e.key];
-                if(!delta||active!==null)return;
+                if(!delta||pending)return;
                 e.preventDefault();e.stopPropagation();
                 nudge(...delta,e.shiftKey);commit();
             };
@@ -154,7 +168,7 @@
                 (x,y)=>update(...from(x,y)),
                 ()=>mutate(d=>{d.formations[index].positions[i]=active.positions[i].slice();}),
                 ()=>{active.positions[i]=p.slice();draw();},
-                (dx,dy,fast)=>update(p[0]+dx*(fast?.25:.05),p[axis()]-dy*(fast?.25:.05)));
+                (dx,dy,fast)=>update(p[0]+dx*(fast ? .25 : .05),p[axis()]-dy*(fast ? .25 : .05)));
         });
         function draw(){
             ctx.clearRect(0,0,520,260);
@@ -197,5 +211,5 @@
         panel.append(host,tools);parent.append(panel);draw();
     }
     let projectionMode='floor';
-    root.PulseHandles={curveEditor,formation};
+    root.PulseHandles={curveEditor,formation,gesture,cancel:()=>pending?.()};
 })(globalThis);

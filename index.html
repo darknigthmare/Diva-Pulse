@@ -600,6 +600,15 @@ button.career-badge,#careerButton.career-badge{
 .auto-show-options>label{margin:0;min-width:0}
 @media(max-width:700px){#modal.auto-show-modal .dialog{padding:24px 18px}.auto-show-locks{padding:12px}.auto-show-options{gap:14px}#modal.auto-show-modal .buttons button{flex-basis:100%;letter-spacing:0}}
 
+.as-rehearsal{margin:16px 0;padding:14px;border:1px solid #33516b;border-radius:12px;background:#0e1c2d}
+.as-rehearsal summary{color:#7aeee1;font-weight:650;cursor:pointer}
+.as-rehearsal canvas{display:block;width:100%;margin:12px 0 6px;border-radius:10px}
+.as-rehearsal output{display:block;color:#a6f5ea;font-size:.9rem;margin:0 0 14px}
+.as-rehearsal input[type=range]{accent-color:#7aeee1;margin:0;min-height:36px;width:100%}
+.as-rehearsal label{display:grid;gap:4px;min-width:0;margin-top:12px}
+.as-rehearsal select{width:100%;min-width:0}
+.as-rehearsal .muted{margin-bottom:0}
+
 .mmd-import-guide{margin-top:20px;padding:18px;border:1px solid #7eaac64d;border-radius:12px;background:#0b1729}.mmd-import-guide label{display:grid;gap:6px}.mmd-import-modal{width:min(1100px,94vw);max-width:1100px}.mmd-model-audits{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}.mmd-model-audit{padding:16px;border:1px solid #7da4c466;border-radius:12px;background:#102136;min-width:0}.mmd-model-audit.blocked{border-color:#e7888877}.mmd-model-audit strong,.mmd-model-audit p{overflow-wrap:anywhere}.mmd-model-audit details{margin-top:10px}.mmd-model-audit details p{font-size:.85rem;line-height:1.5}.mmd-alert{color:#ffbd9b}.mmd-report{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;max-height:55vh;overflow:auto}#miCanvas{width:100%;height:auto;aspect-ratio:16/9;border:1px solid #518198;border-radius:12px;margin-top:16px}#miCanvas[hidden]{display:none}#miCount{font-weight:700;color:#a7f7e0}.mmd-import-modal .buttons{flex-wrap:wrap;gap:8px}.mmd-import-modal .check{align-items:flex-start}#miMessage{min-height:1.5em}@media(max-width:600px){.mmd-import-modal{padding:18px}.mmd-model-audits{grid-template-columns:1fr}.mmd-import-modal h2{font-size:1.6rem}.mmd-import-guide .buttons{display:grid;grid-template-columns:1fr}}
 /* Match the actual dialog content, not only its transparent outer shell. */
 dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
@@ -1906,6 +1915,13 @@ function withRig(motion,rigs){
  for(const k of ['cameraTracks','lightTracks','shadowTracks']){
   const source=rigs.find(r=>r[k]?.length);
   if(source)result[k]=source[k];
+ }
+ // An independent camera must neither lengthen a dance nor restart on
+ // every clip cut. Combined older VMD files still have a single timeline.
+ if(motion.boneTracks&&result.cameraTracks&&rigs.some(r=>r.cameraTracks?.length||r.lightTracks?.length||r.shadowTracks?.length)){
+  const end=tracks=>tracks.reduce((n,list)=>Math.max(n,list?.at(-1)?.frame||0),0);
+  result.sceneFrames=end([result.cameraTracks,result.lightTracks,result.shadowTracks]);
+  result.actorFrames=end([...motion.boneTracks.values(),...motion.morphTracks.values(),motion.displayTracks]);
  }
  delete result._maxFrame;
  return result;
@@ -4168,6 +4184,92 @@ root.PulseStagePost=StagePost;
     root.PulsePath=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
+</script><script>/* Blocking and projection for generated shows only. All distances in stage units.
+ * The saved keys are the source of truth. No dependence on previous frames. */
+(function(root){
+    'use strict';
+    const Path=root.PulsePath||(typeof require==='function'&&require('./stage-path.js'));
+    const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+    const gap=1.09;
+    const inset=.06;
+    const dot=(v,w)=>v[0]*w[0]+v[1]*w[1]+v[2]*w[2];
+    // Move the next lead to the centre, preserving each wing's order where
+    // possible. A third dancer may shift by one place during a wide swap.
+    function formation(previous,{kind,count,lead,visible,energy=.5,mirror=false}){
+        if(count===1)return {positions:[[0,0,0]]};
+        const space=kind==='diamond'?1.32:kind==='duo-front'?1.28:kind==='arc'?1.38:1.42;
+        const depth=kind==='diamond' ? .84 : kind==='arc' ? .62 : kind==='duo-front' ? .38 : kind==='solo' ? .75 : .05;
+        const side=mirror?-1:1;
+        const marks=[[0,0,depth*.7],[-space*side,0,-depth*.38],[space*side,0,-depth*.38],
+            [space*1.98*side,0,-depth*.9-.06*energy]];
+        const order=previous?previous.positions.map((_,i)=>i).sort((a,b)=>Math.abs(previous.positions[a][0])-Math.abs(previous.positions[b][0])||
+            (previous.positions[a][0]-previous.positions[b][0])*side):Array.from({length:count},(_,i)=>i);
+        const slot=order.indexOf(lead);
+        // For the outer wing, advance the adjacent dancer one place.
+        // This leaves a single passing lane and avoids circling a stationary body.
+        if(slot===3)[order[0],order[2],order[3]]=[order[3],order[0],order[2]];
+        else [order[0],order[slot]]=[order[slot],order[0]];
+        const positions=Array(count);
+        order.forEach((id,i)=>positions[id]=marks[i]);
+        const key={positions,visible};
+        if(!previous||!Path.crossings(previous,key,gap).length)return {positions};
+        // Most exchanges can use a short arc in front and behind the group.
+        // Test the entire route, including the stationary dancers between them.
+        for(const z of [1.18,1.52,1.85,1.99,2.08])for(const direction of [1,-1]){
+            const offsets=positions.map((_,i)=>[0,0,i===lead?direction*z:i===order[Math.min(slot,2)]?-direction*z*(slot===3 ? .6 : 1):0]);
+            const path={version:1,offsets};
+            if(!Path.crossings(previous,{...key,path},gap+.01).length)return {positions,path};
+        }
+        return {positions,path:Path.avoid(previous,key,gap)};
+    }
+
+    // Half-space inequalities of the perspective frustum. For each envelope
+    // corner, move the eye along its viewing axis until both inequalities hold.
+    function fit(key,subjects,aspect,calm=false){
+        if(!key)return null;
+        const target=key.target.slice();
+        const yaw=(calm?0:clamp(key.yaw,-24,24))*Math.PI/180;
+        const pitch=(calm?10:clamp(key.pitch,6,26))*Math.PI/180;
+        const sn=Math.sin(yaw),cs=Math.cos(yaw),sp=Math.sin(pitch),cp=Math.cos(pitch);
+        const right=[cs,0,-sn],up=[-sn*sp,cp,-cs*sp],back=[sn*cp,sp,cs*cp];
+        const tanV=Math.tan(key.fov*Math.PI/360)*(1-inset);
+        const tanH=tanV*Math.max(.1,aspect);
+        let distance=key.distance;
+        // Stationary scenery in all four venues is outside the open front
+        // half-space. Keep the entire camera trajectory above and in front of it.
+        target[1]=Math.max(.35,target[1]);
+        distance=Math.max(distance,(4-target[2])/back[2],(1.25-target[1])/back[1]);
+        for(const {point,scale=1} of subjects){
+            for(const x of [-.99,.99])for(const y of [-.12,3.54])for(const z of [-.52,.52]){
+                const v=[point[0]+x*scale-target[0],point[1]+y*scale-target[1],point[2]+z*scale-target[2]];
+                const front=dot(v,back);
+                distance=Math.max(distance,front+Math.abs(dot(v,right))/tanH,front+Math.abs(dot(v,up))/tanV);
+            }
+        }
+        return {eye:target.map((v,i)=>v+back[i]*distance),target,fov:key.fov*Math.PI/180};
+    }
+    function bounds(forms,include){
+        for(let i=0;i<forms.length;i++){
+            const b=forms[i],a=forms[i-1];
+            for(let j=0;j<b.positions.length;j++){
+                include(b.positions[j],j);
+                const offset=b.path?.offsets[j],p=a?.positions[j],q=b.positions[j];
+                if(!offset||!p)continue;
+                // Exact extrema of the curve, including paths that rise or
+                // swing outside both endpoint rectangles, for a stable calm view.
+                for(let k=0;k<3;k++){
+                    if(!offset[k])continue;
+                    const t=.5+(q[k]-p[k])/(8*offset[k]);
+                    if(t>0&&t<1)include(Path.at(a,b,j,t),j);
+                }
+            }
+        }
+    }
+
+    const api={formation,fit,bounds,gap};
+    root.PulseFraming=api;
+    if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
 </script><script>/* Visual controls also have numeric and keyboard equivalents. The draft is
  * committed once, after pointerup, never on a cancelled or interrupted drag. */
 (function(root){
@@ -4182,6 +4284,41 @@ root.PulseStagePost=StagePost;
         if(tag==='button')el.type='button';
         return el;
     };
+    // A drag is a single transaction across the entire editor. Pointer
+    // capture is advisory on some touch devices. Clean up from the window
+    // even if the element disappears or a second contact begins.
+    let pending=null;
+    function gesture(el,start,{move,commit,reset}){
+        if(pending||start.button!==0||!start.isPrimary)return;
+        const id=start.pointerId;
+        const controller=new AbortController(),options={capture:true,signal:controller.signal};
+        const same=e=>e.pointerId===id;
+        function end(apply){
+            if(pending!==cancel)return;
+            pending=null;
+            controller.abort();
+            if(el.hasPointerCapture(id))el.releasePointerCapture(id);
+            if(apply&&el.isConnected&&!document.hidden)commit();
+            else reset();
+        }
+        const cancel=()=>end(false);
+        try{el.setPointerCapture(id);}catch{reset();return;}
+        pending=cancel;
+        window.addEventListener('pointerdown',e=>{
+            if(!same(e)){cancel();e.stopImmediatePropagation();e.preventDefault();}
+        },options);
+        window.addEventListener('pointermove',e=>{if(same(e))move(e);},options);
+        window.addEventListener('pointerup',e=>{if(same(e))end(true);},options);
+        window.addEventListener('pointercancel',e=>{if(same(e))cancel();},options);
+        el.addEventListener('lostpointercapture',e=>{if(same(e))cancel();},options);
+        window.addEventListener('keydown',e=>{
+            if(e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();cancel();}
+        },options);
+        window.addEventListener('blur',cancel,{signal:controller.signal});
+        window.addEventListener('pagehide',cancel,options);
+        document.addEventListener('visibilitychange',cancel,options);
+        el.closest('dialog')?.addEventListener('close',cancel,options);
+    }
     function plot(width,height,label){
         const host=make('div','path-plot'),canvas=make('canvas');
         host.style.aspectRatio=width+'/'+height;
@@ -4195,37 +4332,16 @@ root.PulseStagePost=StagePost;
             const button=make('button','path-handle',tag);
             button.setAttribute('aria-label',label);button.style.setProperty('--line',color);
             host.append(button);
-            let active=null;
-            function cleanup(){
-                window.removeEventListener('blur',cancel);
-                document.removeEventListener('visibilitychange',cancel);
-                active=null;
-            }
-            function cancel(ev){
-                if(active===null||(ev?.pointerId!==undefined&&ev.pointerId!==active))return;
-                cleanup();reset();
-            }
-            button.onpointerdown=e=>{
-                if(e.button!==0||!e.isPrimary||active!==null)return;
-                button.setPointerCapture(e.pointerId);
-                active=e.pointerId;
-                window.addEventListener('blur',cancel);
-                document.addEventListener('visibilitychange',cancel);
-            };
-            button.onpointermove=e=>{
-                if(e.pointerId!==active)return;
-                const r=canvas.getBoundingClientRect();
-                move((e.clientX-r.left)*width/r.width,(e.clientY-r.top)*height/r.height);
-            };
-            button.onpointerup=e=>{
-                if(e.pointerId!==active)return;
-                cleanup();commit();
-            };
-            button.onpointercancel=button.onlostpointercapture=cancel;
+            button.onpointerdown=e=>gesture(button,e,{
+                move(ev){
+                    const r=canvas.getBoundingClientRect();
+                    if(r.width&&r.height)move((ev.clientX-r.left)*width/r.width,(ev.clientY-r.top)*height/r.height);
+                },
+                commit,reset
+            });
             button.onkeydown=e=>{
-                if(e.key==='Escape'&&active!==null){e.preventDefault();cancel();return;}
                 const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]}[e.key];
-                if(!delta||active!==null)return;
+                if(!delta||pending)return;
                 e.preventDefault();e.stopPropagation();
                 nudge(...delta,e.shiftKey);commit();
             };
@@ -4324,7 +4440,7 @@ root.PulseStagePost=StagePost;
                 (x,y)=>update(...from(x,y)),
                 ()=>mutate(d=>{d.formations[index].positions[i]=active.positions[i].slice();}),
                 ()=>{active.positions[i]=p.slice();draw();},
-                (dx,dy,fast)=>update(p[0]+dx*(fast?.25:.05),p[axis()]-dy*(fast?.25:.05)));
+                (dx,dy,fast)=>update(p[0]+dx*(fast ? .25 : .05),p[axis()]-dy*(fast ? .25 : .05)));
         });
         function draw(){
             ctx.clearRect(0,0,520,260);
@@ -4367,7 +4483,7 @@ root.PulseStagePost=StagePost;
         panel.append(host,tools);parent.append(panel);draw();
     }
     let projectionMode='floor';
-    root.PulseHandles={curveEditor,formation};
+    root.PulseHandles={curveEditor,formation,gesture,cancel:()=>pending?.()};
 })(globalThis);
 </script><script>/* Dependency-free WebGL2 stage, hierarchical character rigs, embedded GLB 2 loader. */
 (function (root) {
@@ -5274,8 +5390,11 @@ void main() {
             const min=[0,0,0],max=[0,0,0],include=p=>{if(!p)return;for(let i=0;i<3;i++)if(Number.isFinite(p[i])){min[i]=Math.min(min[i],p[i]);max[i]=Math.max(max[i],p[i]);}};
             for(const r of this.rigs||[])include([r.baseX*(this.spacing||1),0,r.baseZ]);
             if(config)for(const p of root.PulseV10Core.positions(config.count,config.spacing))include(p);
-            for(const f of config?.formations||[])for(const p of f.positions||[])include(p);
-            for(const f of plan?.formations||[])for(const p of f.positions||[])include(p);
+            for(const forms of [config?.formations,plan?.formations]){
+                if(!forms)continue;
+                if(root.PulseFraming)root.PulseFraming.bounds(forms,include);
+                else for(const f of forms)for(const p of f.positions||[])include(p);
+            }
             const scale=Math.max(1,this.modelScale||1,...(config?.slots||[]).map(s=>s.scale||1)),fov=.64,margin=1.5*scale;
             const target=[(min[0]+max[0])/2,(min[1]+max[1]+3.2*scale)/2,(min[2]+max[2])/2];
             const depth=(max[2]-min[2])/2+margin;
@@ -5348,7 +5467,11 @@ void main() {
             if(this.directorPreview!==undefined){time=this.directorPreview;menu=false;preview=true;if(!directorClock)beat=time*bpm/60;}
             else if(menu&&this.autoShowPlan&&this.autoShowPlan.mode!=='off'){const duration=this.autoShowPlan.duration;time=((time%duration)+duration)%duration;beat=root.PulseAutoShow.beatAt(this.autoShowPlan,time);}
             const plan=this.directorPreview!==undefined?null:this.autoShowPlan, A=root.PulseAutoShow;
-            const show=plan&&(!menu||preview)?A.sample(plan,time,{reduceMotion:this.reduceMotion,aspect:(this.canvas.clientWidth||960)/(this.canvas.clientHeight||540)}):null;
+            const show=plan&&(!menu||preview)?A.sample(plan,time,{
+                reduceMotion:this.reduceMotion,aspect:(this.canvas.clientWidth||960)/(this.canvas.clientHeight||540),
+                config:this.director?.config,skipCamera:this.reduceMotion||plan.overrides.camera,
+                castPositions:plan.overrides.formations&&!this.director?this.rigs?.map(r=>[r.baseX*(this.spacing||1),0,r.baseZ]):null
+            }):null;
             this.lastAutoShowSample=show;
             if(show){energy=show.section?.energy??energy;if(!this.reduceMotion&&!plan.overrides.stage&&show.stage&&show.stage!==this.stageId)this.setStage(show.stage);}
             const gl = this.gl, w = this.directorPreview!==undefined?960:this.canvas.clientWidth, h = this.directorPreview!==undefined?432:this.canvas.clientHeight;
@@ -5696,7 +5819,7 @@ void main() {
             const keyAt=root.PulseMMD?.keyAt;
             if(!samples)m.root.hidden=false;
             m.root.hidden ||= keyAt?.(motion.displayTracks,frame)?.visible===false;
-            const sceneFrame=this.reduceMotion?0:frame;
+            const sceneFrame=this.reduceMotion?0:D.sceneFrame(motion,samples?time:local,loop,frame);
             m.sceneLight=keyAt?.(motion.lightTracks,sceneFrame,true);
             m.sceneShadow=keyAt?.(motion.shadowTracks,sceneFrame);
             const pose=this._mmdPose(m,motion,frame);
@@ -5767,7 +5890,7 @@ void main() {
                 m.clothActive=!!deform;
             }
             m.activeCamera=null;
-            if(m.useCamera&&motion.cameraTracks.length){const c=this._mmdSample(motion.cameraTracks,frame,'camera');if(c){
+            if(m.useCamera&&motion.cameraTracks.length){const c=this._mmdSample(motion.cameraTracks,sceneFrame,'camera');if(c){
                 m.activeCamera=mmdCameraPose(m.root.world,c);
             }}
         }
@@ -8142,7 +8265,7 @@ function positions(count,spacing=1.5){if(count<=1)return [[0,0,0]];const start=-
 function formationPositions(kind,count,spacing=1.5){const line=positions(count,spacing);if(kind==='solo')return Array.from({length:count},(_,i)=>i===0?[0,0,0]:[(i%2?1:-1)*spacing*(1+Math.floor((i-1)/2)),0,.9+Math.floor((i-1)/2)*.25]);if(kind==='duo-front')return Array.from({length:count},(_,i)=>i<2?[(i?1:-1)*spacing*.48,0,0]:[(i%2?1:-1)*spacing*(.75+Math.floor((i-2)/2)*.6),0,.8]);if(kind==='arc')return line.map((p,i)=>[p[0],0,Math.abs(i-(count-1)/2)*.38]);if(kind==='diamond'&&count>=3){const pts=[[0,0,-.35],[-spacing*.72,0,.35],[spacing*.72,0,.35],[0,0,1.05]];return Array.from({length:count},(_,i)=>pts[i]||line[i]);}return line;}
 function formationKind(section,index=0){const role=section?.role||'verse';return ({intro:'line',verse:index%2?'arc':'line',build:'duo-front',chorus:'diamond',solo:'solo',break:'arc',outro:'line'})[role]||'line';}
 function autoFormations(song,chart,director){const d=normalizeDirector({...director,duration:+song?.duration||60}),sections=musicalSections(song,chart);return sections.map((sec,i)=>{const kind=formationKind(sec,i),lead=(sec.role==='solo'?i%d.count:(sec.role==='chorus'?i%d.count:0)),visible=Array.from({length:d.count},(_,j)=>sec.role==='intro'?j===lead:sec.role==='solo'?j===lead:true);return {time:sec.from,end:sec.to,kind,positions:formationPositions(kind,d.count,d.spacing),role:sec.role||'phrase',lead,visible};});}
-function formationAt(formations,time,count,spacing){if(!formations?.length)return positions(count,spacing);let a=formations[0],b=null;for(let i=0;i<formations.length;i++){if(formations[i].time<=time)a=formations[i];if(formations[i].time>time){b=formations[i];break;}}if(!b)return a.positions;const transition=Math.min(.8,Math.max(.25,(b.time-a.time)*.08)),start=b.time-transition;if(time<=start)return a.positions;const t=clamp((time-start)/transition,0,1),smooth=t*t*(3-2*t);if(b.path)return Array.from({length:count},(_,i)=>(root.PulsePath||require('./stage-path.js')).at(a,b,i,smooth));return Array.from({length:count},(_,i)=>{const p=a.positions[i]||[0,0,0],q=b.positions[i]||p;return p.map((v,j)=>v+(q[j]-v)*smooth);});}
+function formationAt(formations,time,count,spacing){if(!formations?.length)return positions(count,spacing);let a=formations[0],b=null;for(let i=0;i<formations.length;i++){if(formations[i].time<=time)a=formations[i];if(formations[i].time>time){b=formations[i];break;}}if(!b)return a.positions;const transition=Math.min(.8,Math.max(.25,(b.time-a.time)*.08)),start=Math.max(a.time,b.time-transition);if(time<=start)return a.positions;const t=clamp((time-start)/(b.time-start),0,1),smooth=t*t*(3-2*t);if(b.path)return Array.from({length:count},(_,i)=>(root.PulsePath||require('./stage-path.js')).at(a,b,i,smooth));return Array.from({length:count},(_,i)=>{const p=a.positions[i]||[0,0,0],q=b.positions[i]||p;return p.map((v,j)=>v+(q[j]-v)*smooth);});}
 function musicalSections(song,chart){const duration=Math.max(1,+song?.duration||60),raw=(chart?.sections||[]).filter(s=>Number.isFinite(+s.from)&&Number.isFinite(+s.to)&&+s.to>+s.from).map(s=>({label:s.label||'Section',role:s.role||'phrase',energy:Number.isFinite(+s.energy)?+s.energy:null,density:Number.isFinite(+s.density)?+s.density:null,confidence:Number.isFinite(+s.confidence)?+s.confidence:null,from:clamp(+s.from,0,duration),to:clamp(+s.to,0,duration)})).filter(s=>s.to>s.from+.05).sort((a,b)=>a.from-b.from);if(raw.length)return raw;const bpm=Math.max(20,+chart?.bpm||+song?.bpm||120),phrase=8*60/bpm,out=[];for(let t=0,i=0;t<duration;t+=phrase,i++)out.push({label:`Phrase ${i+1}`,from:+t.toFixed(3),to:+Math.min(duration,t+phrase).toFixed(3)});return out;}
 function autoShow(song,chart,director,motionIds=[]){const d=normalizeDirector({...director,duration:+song?.duration||60}),sections=musicalSections(song,chart),motions=motionIds.filter(Boolean);d.slots=d.slots.map((s,si)=>({...s,clips:sections.map((sec,j)=>({start:sec.from,end:sec.to,motionAssetId:motions.length?motions[(j+si+({intro:0,verse:1,build:2,chorus:3,solo:4,break:0,outro:Math.max(0,motions.length-1)}[sec.role]||0))%motions.length]:s.motionAssetId,rate:s.rate,motionStart:0,loop:true,camera:d.useCamera&&si===0&&j%2===0}))}));d.cuts=autoCuts(song,chart);d.formations=autoFormations(song,chart,d);return d;}
 function activeClip(clips,time){if(!Array.isArray(clips)||!clips.length)return null;return clips.find(c=>time>=c.start&&time<c.end)||null;}
@@ -8212,8 +8335,13 @@ function clipState(clips,time){
 function motionFrame(motion,local,loop){
  // Compile and cache once, never flatten every bone track per render frame.
  if(motion._maxFrame===undefined){let max=0;for(const list of [...motion.boneTracks.values(),...motion.morphTracks.values(),motion.cameraTracks||[],motion.lightTracks||[],motion.shadowTracks||[],motion.displayTracks||[]])for(const k of list)max=Math.max(max,k.frame);motion._maxFrame=max;}
- const duration=motion._maxFrame/30;
+ const duration=(motion.actorFrames??motion._maxFrame)/30;
  return (loop&&duration>0?(Math.max(0,local)%duration):Math.max(0,local))*30;
+}
+function sceneFrame(motion,seconds,loop,fallback){
+ if(motion.sceneFrames===undefined)return fallback;
+ const f=Math.max(0,seconds)*30;
+ return loop&&motion.sceneFrames?f%motion.sceneFrames:f;
 }
 function sampleTrack(track,time,kind='camera'){
  if(!track?.length)return null;
@@ -8241,8 +8369,13 @@ function autoShow(song,chart,director,motions=[]){
  d.cuts=autoCuts(song,chart);
  d.cameraTrack=sections.slice(0,512).map((s,i)=>({time:s.from,yaw:(i%2?1:-1)*(s.role==='chorus'?24:10),pitch:s.role==='solo'?4:12,distance:s.role==='solo'?5.4:8,fov:s.role==='chorus'?46:40,target:[0,1.6,0],easing:'smooth'}));
  d.lightTrack=sections.slice(0,512).map(s=>({time:s.from,intensity:s.role==='chorus'?1.25:s.role==='break'?.65:1,color:s.role==='chorus'?[1,.85,.93]:[.82,.94,1],easing:'smooth'}));
- // A rotating lead must actually receive the central slot of a solo formation.
- d.formations=(d.formations||[]).map(f=>{if(f.kind==='solo'&&f.lead>0){const p=f.positions;[p[0],p[f.lead]]=[p[f.lead],p[0]];}return f;});
+ const framing=root.PulseFraming||(typeof require==='function'&&require('./stage-framing.js'));
+ const forms=[];
+ for(const f of d.formations||[]){
+  const layout=framing.formation(forms.at(-1),{...f,count:d.count});
+  forms.push({...f,...layout});
+ }
+ d.formations=forms;
  return normalizeDirector(d);
 }
 function assetReferences(scene){
@@ -8258,7 +8391,7 @@ function remapScene(scene,idMap){
  if(s.mmdDirector){s.mmdDirector=normalizeDirector(s.mmdDirector);for(const slot of s.mmdDirector.slots){slot.modelAssetId=lookup(slot.modelAssetId);slot.motionAssetId=lookup(slot.motionAssetId);for(const c of slot.clips)c.motionAssetId=lookup(c.motionAssetId);}}
  return s;
 }
-root.PulseDirector={normalizeClip,normalizeTrack,normalizeDirector,clipState,motionFrame,sampleTrack,cameraPose,autoShow,autoCuts,assetReferences,remapScene};
+root.PulseDirector={normalizeClip,normalizeTrack,normalizeDirector,clipState,motionFrame,sceneFrame,sampleTrack,cameraPose,autoShow,autoCuts,assetReferences,remapScene};
 Object.assign(legacy,{normalizeClip,normalizeDirector,autoShow,autoCuts});
 if(typeof module!=='undefined')module.exports=root.PulseDirector;
 })(typeof window!=='undefined'?window:globalThis);
@@ -8829,6 +8962,7 @@ function install(app){
  function options(files,value,empty){return '<option value="">'+empty+'</option>'+files.map(f=>`<option value="${esc(f.id)}" ${value===f.id?'selected':''}>${esc(f.name)}</option>`).join('');}
  function field(label,value,scope,extra=''){return `<label>${label}<input type="number" step=".01" value="${value}" ${scope} ${extra}></label>`;}
  function renderDirector(){
+  root.PulseHandles.cancel();
   if(!session)return;
   const focused=document.activeElement,focusSelector=focused?.closest('.path-plot')?{
     panel:focused.closest('[data-path-id]')?.dataset.pathId,
@@ -8847,28 +8981,46 @@ function install(app){
   }
   function bindBlock(block,key,time,strip){
    block.dataset.eventKey=key;block.setAttribute('aria-pressed',String(session.selection.has(key)));
-   block.setAttribute('aria-label',`${key} · ${time.toFixed(2)} secondes. Entrée : sélectionner.`);
+   const [kind,row,item]=key.split(':');
+   const label=kind==='clip'?'Danseur '+(+row+1)+', clip '+(+item+1):
+    ({camera:'Caméra',light:'Lumière',formation:'Formation'}[kind]||kind)+' '+(+row+1);
+   block.setAttribute('aria-label',label+' · '+time.toFixed(2)+' secondes');
+   block.setAttribute('aria-description','Entrée ou espace pour ajouter ou retirer de la sélection. Échap pour annuler un déplacement.');
    const toggle=()=>{session.selection.has(key)?session.selection.delete(key):session.selection.add(key);refreshSelection();};
    block.onclick=e=>{if(e.detail===0)toggle();};
    block.onpointerdown=e=>{
     if(e.button!==0||!e.isPrimary||app.busy)return;
     if(e.ctrlKey||e.metaKey||e.shiftKey){toggle();e.preventDefault();return;}
+    const previous=new Set(session.selection);
     pauseAudition();if(!session.selection.has(key))session.selection=new Set([key]);refreshSelection();
     const current=session,keys=picked(),from=e.clientX,width=strip.getBoundingClientRect().width;
     if(!width)return;
     const blocks=[...$('dOverview').querySelectorAll('[data-event-key]')].filter(b=>keys.includes(b.dataset.eventKey));
     const starts=blocks.map(b=>Number.parseFloat(b.style.left));let target=time,moved=false;
-    block.setPointerCapture(e.pointerId);
-    const cancel=()=>{block.onpointermove=null;block.onpointerup=null;block.onpointercancel=null;block.onlostpointercapture=null;blocks.forEach((b,i)=>{b.style.left=starts[i]+'%';b.classList.remove('drag-invalid');});};
-    block.onpointermove=ev=>{
-     if(ev.pointerId!==e.pointerId||session!==current)return;
-     moved=moved||Math.abs(ev.clientX-from)>3;if(!moved)return;
-     target=time+(ev.clientX-from)/width*d.duration;
-     try{E.drag(current.draft,keys,key,target,app.chart||{},current.snap);const delta=E.dragDelta(current.draft,keys,key,target,app.chart||{},current.snap);blocks.forEach((b,i)=>{b.style.left=starts[i]+delta/d.duration*100+'%';b.classList.remove('drag-invalid');});$('directorMessage').textContent='Déplacement du groupe · relâcher pour appliquer, Échap pour annuler.';}
-     catch(error){blocks.forEach(b=>b.classList.add('drag-invalid'));reportError(error);}
-    };
-    block.onpointercancel=cancel;block.onlostpointercapture=cancel;
-    block.onpointerup=ev=>{if(ev.pointerId!==e.pointerId)return;cancel();if(block.hasPointerCapture(e.pointerId))block.releasePointerCapture(e.pointerId);if(moved&&session===current)batch(next=>E.drag(next,keys,key,target,app.chart||{},current.snap));};
+    const restore=()=>blocks.forEach((b,i)=>{b.style.left=starts[i]+'%';b.classList.remove('drag-invalid');});
+    root.PulseHandles.gesture(block,e,{
+     move(ev){
+      if(session!==current)return;
+      moved=moved||Math.abs(ev.clientX-from)>3;if(!moved)return;
+      target=time+(ev.clientX-from)/width*d.duration;
+      try{
+       E.drag(current.draft,keys,key,target,app.chart||{},current.snap);
+       const delta=E.dragDelta(current.draft,keys,key,target,app.chart||{},current.snap);
+       blocks.forEach((b,i)=>{b.style.left=starts[i]+delta/d.duration*100+'%';b.classList.remove('drag-invalid');});
+       $('directorMessage').textContent='Déplacement du groupe · relâcher pour appliquer, Échap pour annuler.';
+      }catch(error){blocks.forEach(b=>b.classList.add('drag-invalid'));reportError(error);}
+     },
+     reset(){
+      restore();
+      if(session!==current||!block.isConnected)return;
+      current.selection=previous;refreshSelection();
+      $('directorMessage').textContent='Déplacement annulé. Sélection conservée.';
+     },
+     commit(){
+      restore();
+      if(moved&&session===current)batch(next=>E.drag(next,keys,key,target,app.chart||{},current.snap));
+     }
+    });
    };
   }
   for(const [kind,title,rows] of [['camera','CAM',d.cameraTrack],['light','LUM',d.lightTrack],['formation','POS',d.formations]]){
@@ -9036,6 +9188,7 @@ root.PulseV19=install;
 (function(root){
 'use strict';
 const C=root.PulseCore, D=root.PulseDirector, V=root.PulseV10Core;
+const Framing=root.PulseFraming||(typeof require==='function'&&require('./stage-framing.js'));
 const TRACKS=['stage','choreography','formations','camera','lighting'];
 const STAGES=['arena','rooftop','sakura','orbital'];
 const STYLES=['pose','step','wave','clap','reach','idol','spin'];
@@ -9105,8 +9258,8 @@ function motionFeatures(parsed){
  return {boneNames:[...tracks.keys()].slice(0,4096),morphNames:[...new Set((parsed.morphs||[]).map(m=>m.name))].slice(0,10000),energy:clamp(count?total/count/1.8:.15,.05,1),duration:num(parsed.duration),measured:true};
 }
 function chooseMotion(files,model,energy,seed,slot,section){
- const names=new Set(model?.info?.boneNames||[]),morphNames=new Set(model?.info?.morphNames||[]);
- const candidates=files.filter(f=>{const features=f.info?.motionFeatures,fNames=features?.boneNames;if(!features)return true;return (fNames||[]).some(n=>names.has(n))||(features.morphNames||[]).some(n=>morphNames.has(n));});
+ const names=new Set(model?.info?.boneNames||[]),rig=model?.info?.rig&&root.PulseRigMap?.describe(model.info.rig),morphNames=new Set(model?.info?.morphNames||[]);
+ const candidates=files.filter(f=>{const features=f.info?.motionFeatures,fNames=features?.boneNames;if(!features)return true;return (fNames||[]).some(n=>names.has(n)||rig?.resolve(n))||(features.morphNames||[]).some(n=>morphNames.has(n));});
  return candidates.map(f=>({f,score:Math.abs(num(f.info?.motionFeatures?.energy,.5)-energy)+((C.hashText(seed+':'+slot+':'+section+':'+f.name)%1000)/1000)*.17})).sort((a,b)=>a.score-b.score)[0]?.f||null;
 }
 function sourceKey(song){const s=song.scene||{},a=song.analysis;return hash([song.audioHash||song.demoId||song.id,song.duration,a?.bpm,a?.phase,a?.energy,a?.tempoWindows,a?.silent,!a&&[referenceChart(song).bpm,referenceChart(song).tempoMap,referenceChart(song).gridOffset,referenceChart(song).offset,referenceChart(song).meterMap,referenceChart(song).sections,referenceChart(song).notes],s.cast,(s.mmd?.files||[]).map(f=>[f.id,f.name,f.info?.duration,f.info?.motionFeatures,...(f.info?.sync?[f.info.sync]:[])]),s.mmdDirector?.count]);}
@@ -9148,8 +9301,9 @@ function generate(song,{seed=0,mood='balanced'}={}){
   const sec=sections[i],energy=sec.energy,lead=sec.role==='chorus'||sec.role==='outro'?0:i%count;
   const visible=Array.from({length:count},(_,j)=>!['intro','break','silence'].includes(sec.role)||j===lead);
   const kind=sec.role==='chorus'?'diamond':sec.role==='build'?'duo-front':['intro','break','silence'].includes(sec.role)?'solo':i%2?'arc':'line';
-  const positions=count===1?[[0,0,0]]:V.formationPositions(kind,count,1.55);if(kind==='solo'&&lead){[positions[0],positions[lead]]=[positions[lead],positions[0]];}
-  plan.formations.push({time:sec.from,end:sec.to,kind,lead,visible,positions,role:sec.role});
+  const layout=Framing.formation(plan.formations.at(-1),{kind,count,lead,visible,energy,mirror:!!(C.hashText(token)&1)});
+  const positions=layout.positions;
+  plan.formations.push({time:sec.from,end:sec.to,kind,lead,visible,...layout,role:sec.role});
   if(i===0||mood!=='calm'&&sec.from-lastStage>=24&&['chorus','break'].includes(sec.role)){stage=sec.role==='chorus'?'arena':sec.role==='break'?'sakura':baseStage;plan.stageTrack.push({time:sec.from,stage});lastStage=sec.from;}
   for(let j=0;j<count;j++)plan.danceTracks[j].push(dancePhrase(plan,token,sec,i,j,lead));
   const spread=Math.max(0,...positions.filter((_,j)=>visible[j]).map(p=>Math.abs(p[0]))),solo=visible.filter(Boolean).length===1;
@@ -9213,6 +9367,36 @@ function prepare(song,{enabled=true,regenerate=false,seed,mood,unlock=[]}={}){
  }
  plan={...plan,locks,overrides,snapshots:current};s.autoShow=validate(plan);return {...song,scene:s};
 }
+// An explicit edit protects only the affected tracks. An imported Director
+// or a hand-authored scene is never rewritten from this view.
+function editPhrase(plan,index,{lead,dancer,style}={}){
+ const p=validate(plan),f=p.formations[index];
+ if(p.mode==='off'||!f||!Number.isInteger(index))throw Error('Phrase absente ou spectacle désactivé.');
+ if(lead!==undefined&&lead!==f.lead){
+  if(p.overrides.formations)throw Error('Les formations manuelles ont la priorité.');
+  if(!Number.isInteger(lead)||lead<0||lead>=p.count)throw Error('Soliste absent.');
+  const mirror=p.count===2?f.positions.some(v=>v[0]>0):p.count===4&&f.positions.some(v=>v[0]<-2);
+  [f.visible[f.lead],f.visible[lead]]=[f.visible[lead],f.visible[f.lead]];
+  f.lead=lead;
+  // Reroute subsequent entrances without changing their lead or timing.
+  for(let i=index;i<p.formations.length;i++){
+   const key=p.formations[i];
+   delete key.path;
+   Object.assign(key,Framing.formation(p.formations[i-1],{...key,count:p.count,mirror,energy:p.sections[i]?.energy}));
+  }
+  if(p.director)p.director.formations=clone(p.formations);
+  p.locks.formations=true;
+ }
+ if(style!==undefined){
+  if(p.overrides.choreography)throw Error('La chorégraphie manuelle a la priorité.');
+  const d=p.danceTracks[dancer]?.[index],clip=p.director?.slots[dancer]?.clips[index];
+  if(!d||!Number.isInteger(dancer)||!STYLES.includes(style))throw Error('Danse ou danseur absent.');
+  if(clip?.motionAssetId)throw Error('Modifie cette motion VMD dans Director.');
+  if(clip)clip.proceduralStyle=style;
+  d.style=style;p.locks.choreography=true;
+ }
+ return validate(p);
+}
 function effectiveDirector(scene){
  const p=scene?.autoShow;if(!p||p.mode==='off')return scene?.mmdDirector||null;
  if(!scene.mmdDirector&&p.overrides.choreography)return null;
@@ -9225,11 +9409,28 @@ function effectiveDirector(scene){
  if(!p.overrides.formations&&d.count===p.count)d.formations=clone(p.formations);
  return D.normalizeDirector(d);
 }
-function sample(p,time,{reduceMotion=false,aspect=16/9}={}){
- if(!p||p.mode==='off')return null;time=clamp(num(time),0,p.duration);
+function sample(p,time,{reduceMotion=false,aspect=16/9,config,skipCamera=false,castPositions}={}){
+ if(!p||p.mode==='off')return null;
+ time=clamp(num(time),0,p.duration);
  const t=reduceMotion?0:time,form=at(p.formations,time),positions=V.formationAt(p.formations,time,p.count,1.55),section=at(p.sections,time,'from');
- let cam=D.sampleTrack(p.cameraTrack,t);if(cam&&reduceMotion){const extent=Math.max(0,...p.formations.flatMap(f=>f.positions.map(x=>Math.abs(x[0]))));cam={...cam,yaw:0,pitch:12,target:[0,1.5,0],distance:Math.max(9,(extent+1.5)/(Math.tan(cam.fov*Math.PI/360)*Math.max(.35,aspect))+1)};}if(cam){cam=clone(cam);const spread=Math.max(0,...positions.filter((_,i)=>form?.visible?.[i]!==false).map(v=>Math.abs(v[0]-cam.target[0])));cam.distance=Math.max(cam.distance,(spread+1.5)/(Math.tan(cam.fov*Math.PI/360)*Math.max(.35,aspect))+1);}
- return {time,beat:beatAt(p,time),stage:at(p.stageTrack,time)?.stage,form,positions,section,camera:D.cameraPose(cam),light:D.sampleTrack(p.lightTrack,t,'light'),dances:p.danceTracks.map(track=>at(track,Math.min(time,p.duration-1e-7),'start'))};
+ let camera=null;
+ if(!skipCamera&&p.cameraTrack.length){
+  const cam=D.sampleTrack(p.cameraTrack,t);
+  const subjects=[];
+  const include=(point,i)=>subjects.push({point,scale:config?.slots?.[i]?.scale||1});
+  if(reduceMotion){
+   Framing.bounds(config?.formations?.length?config.formations:p.formations,include);
+   cam.target=[0,1.5,0];cam.distance=Math.max(cam.distance,9);
+  }else if(p.overrides.formations){
+   const points=config?V.formationAt(config.formations,time,config.count,config.spacing):castPositions||positions;
+   points.forEach(include);
+  }else {
+   positions.forEach((point,i)=>{if(form?.visible?.[i]!==false)include(point,i);});
+  }
+  camera=Framing.fit(cam,subjects,aspect,reduceMotion);
+ }
+ return {time,beat:beatAt(p,time),stage:at(p.stageTrack,time)?.stage,form,positions,section,camera,
+  light:D.sampleTrack(p.lightTrack,t,'light'),dances:p.danceTracks.map(track=>at(track,Math.min(time,p.duration-1e-7),'start'))};
 }
 const aliases={head:['頭','head'],torso:['上半身','upperbody','spine','chest'],armL:['左腕','leftarm','arml','armleft'],armR:['右腕','rightarm','armr','armright'],elbowL:['左ひじ','leftelbow','elbowl','forearml'],elbowR:['右ひじ','rightelbow','elbowr','forearmr']};
 function proceduralMotion(bones,style='step',energy=.5){
@@ -9250,8 +9451,123 @@ function proceduralMotion(bones,style='step',energy=.5){
 }
 function references(scene){const p=scene?.autoShow;if(!p?.director)return [];return D.assetReferences({mmdDirector:p.director});}
 function remapPlan(scene,map){const p=scene?.autoShow;if(!p)return scene;const s=clone(scene);if(p.director){const d=clone(p.director);for(const slot of d.slots){for(const key of ['modelAssetId','motionAssetId'])if(slot[key]){if(!map.has(slot[key]))throw Error('Média du spectacle automatique absent.');slot[key]=map.get(slot[key]);}for(const c of slot.clips)if(c.motionAssetId){if(!map.has(c.motionAssetId))throw Error('Motion automatique absente.');c.motionAssetId=map.get(c.motionAssetId);}}s.autoShow.director=d;}s.autoShow.snapshots=snapshots(s);return s;}
-root.PulseAutoShow={TRACKS,STAGES,STYLES,generate,prepare,validate,snapshots,legacyLocks,trackProtection,referenceChart,rhythmFor,sectionsFor,sourceKey,effectiveDirector,sample,beatAt,at,motionFeatures,proceduralMotion,references,remapPlan};
+root.PulseAutoShow={TRACKS,STAGES,STYLES,generate,prepare,validate,editPhrase,snapshots,legacyLocks,trackProtection,referenceChart,rhythmFor,sectionsFor,sourceKey,effectiveDirector,sample,beatAt,at,motionFeatures,proceduralMotion,references,remapPlan};
 if(typeof module!=='undefined')module.exports=root.PulseAutoShow;
+})(globalThis);
+</script><script>/* A seekable stage chart. Edits live only in the open Auto Show form. */
+(function(root){
+    'use strict';
+    const A=root.PulseAutoShow,Path=root.PulsePath;
+    const byId=id=>document.getElementById(id);
+    const colors=['#68ede0','#ffcb86','#c9afff','#ffa0bc'];
+    const actions={step:'Pas',clap:'Frappé',reach:'Élan',wave:'Salut',pose:'Pose',idol:'Pop',spin:'Tour'};
+    function mount(plan,protection,manual){
+        if(!plan||plan.mode==='off'||!plan.formations.length)return ()=>plan;
+        let draft=plan;
+        const panel=document.createElement('details');
+        panel.className='as-rehearsal';
+        panel.innerHTML='<summary>Répétition · déplacements et soliste</summary>'+
+            '<label>Phrase<select id="asPhrase"></select></label>'+
+            '<canvas id="asFloor" width="720" height="266" aria-label="Vue du dessus, public en bas"></canvas>'+
+            '<label>Instant de la transition<input type="range" id="asTravel" min="0" max="100" step="1" value="100"></label>'+
+            '<output id="asPosition" aria-live="polite"></output><div class="auto-show-options">'+
+            '<label>Soliste<select id="asLead"></select></label>'+
+            '<label>Interprète<select id="asDancer"></select></label>'+
+            '<label>Geste<select id="asStyle"></select></label></div>'+
+            '<p class="muted" id="asPhraseNote"></p>';
+        document.querySelector('#modal .auto-show-summary').before(panel);
+        const phrase=byId('asPhrase'),travel=byId('asTravel'),lead=byId('asLead'),dancer=byId('asDancer'),style=byId('asStyle');
+        const ctx=byId('asFloor').getContext('2d');
+        for(const [i,key] of plan.formations.entries()){
+            const name=plan.sections[i]?.label||('Phrase '+(i+1));
+            phrase.append(new Option(key.time.toFixed(2)+' s · '+name,i));
+        }
+        for(let i=0;i<plan.count;i++){
+            lead.append(new Option('D'+(i+1),i));
+            dancer.append(new Option('D'+(i+1),i));
+        }
+        const hasManual=protection.overrides.formations;
+        const forms=()=>hasManual&&manual?.formations?.length?manual.formations:draft.formations;
+        const index=()=>Number(phrase.value);
+        const pose=()=>{
+            const f=draft.formations[index()];
+            return A.at(forms(),f.time)||f;
+        };
+        function draw(){
+            const f=pose(),previous=forms()[forms().indexOf(f)-1],u=previous?Number(travel.value)/100:1;
+            const t=u*u*(3-2*u);
+            const sx=Math.max(3.9,...f.positions.map(p=>Math.abs(p[0])+.7)),sz=Math.max(2.6,...f.positions.map(p=>Math.abs(p[2])+.6));
+            const xy=([x,,z])=>[360+326*x/sx,124+102*z/sz];
+            ctx.fillStyle='#081321';ctx.fillRect(0,0,720,266);
+            const line=(a,b,color,width)=>{
+                ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();
+                ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();
+            };
+            for(let x=-3;x<=3;x++)line(xy([x,0,-sz]),xy([x,0,sz]),x?'#192c40':'#33596b',1.5);
+            for(let z=-2;z<=2;z++)line(xy([-sx,0,z]),xy([sx,0,z]),'#192c40',1.5);
+            const active=t===1?f:previous;
+            const points=f.positions.map((p,i)=>{
+                if(!previous)return p;
+                for(let j=0;j<32;j++)
+                    line(xy(Path.at(previous,f,i,j/32)),xy(Path.at(previous,f,i,(j+1)/32)),colors[i]+'99',3);
+                return Path.at(previous,f,i,t);
+            });
+            ctx.textAlign='center';ctx.textBaseline='middle';
+            ctx.font='bold 14px sans-serif';ctx.fillStyle='#abbed4';
+            ctx.fillText('P U B L I C',360,249);
+            let min=Infinity;
+            const names=[];
+            for(const [i,p] of points.entries()){
+                if(active.visible[i]===false)continue;
+                names.push('D'+(i+1));
+                for(let j=0;j<i;j++)if(active.visible[j]!==false)
+                    min=Math.min(min,Math.hypot(p[0]-points[j][0],p[2]-points[j][2]));
+                const [x,y]=xy(p);
+                ctx.beginPath();ctx.arc(x,y,19,0,2*Math.PI);
+                ctx.fillStyle=colors[i];ctx.fill();
+                ctx.fillStyle='#0a1a2a';ctx.font='bold 17px sans-serif';ctx.fillText('D'+(i+1),x,y);
+                if(i===active.lead){
+                    ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,24,0,2*Math.PI);ctx.stroke();
+                }
+            }
+            travel.disabled=!previous;
+            const text=names.length?'D'+(active.lead+1)+' en tête · '+names.join(', '):'Plateau vide';
+            byId('asPosition').textContent=text+(Number.isFinite(min)?' · écart entre centres '+min.toFixed(2):'')+
+                (previous&&Path.crossings(previous,f).length?' · croisement à vérifier':'');
+        }
+        function fields(){
+            const i=index(),j=Number(dancer.value),f=pose();
+            lead.value=f.lead;lead.disabled=!!hasManual||plan.count<2;
+            const clip=draft.director?.slots[j]?.clips[i],gesture=draft.danceTracks[j]?.[i];
+            const fixed=protection.overrides.choreography||manual||clip?.motionAssetId||!gesture;
+            style.disabled=!!fixed;style.replaceChildren();
+            if(fixed)style.append(new Option(clip?.motionAssetId?'Motion VMD':'Piste manuelle',''));
+            else for(const key of A.STYLES)style.append(new Option(actions[key],key,false,key===gesture.style));
+            byId('asPhraseNote').textContent=(hasManual?'Formations manuelles prioritaires. ':'')+
+                (fixed?'Pour modifier la motion, utilise Director. ':'')+
+                'Un changement protège la piste concernée. Utilise « Enregistrer » pour le conserver.';
+            draw();
+        }
+        function apply(track,change){
+            try{
+                draft=A.editPhrase(draft,index(),change);
+                const lock=byId('asLock-'+track);
+                lock.checked=true;lock.disabled=true;
+                travel.value=100;
+                byId('asMessage').textContent='Modifications en attente. Enregistre le spectacle pour les appliquer.';
+            }catch(e){byId('asMessage').textContent=e.message;}
+            fields();
+        }
+        lead.onchange=()=>apply('formations',{lead:Number(lead.value)});
+        style.onchange=()=>apply('choreography',{style:style.value,dancer:Number(dancer.value)});
+        dancer.onchange=fields;
+        phrase.onchange=()=>{travel.value=100;fields();};
+        travel.oninput=draw;
+        panel.ontoggle=()=>{if(panel.open)fields();};
+        fields();
+        return ()=>draft;
+    }
+    root.PulseRehearsal={mount};
 })(globalThis);
 </script><script>/* V20 automatic show lifecycle. Changes are staged, then committed atomically. */
 (function(root){
@@ -9302,11 +9618,12 @@ function install(app){
   const song=this.song,p=song.scene.autoShow,protection=A.trackProtection(song);
   this.openModal(`<div class="eyebrow">AUTO SHOW / ${esc(song.title)}</div><h2>LE SPECTACLE SUIT TA MUSIQUE.</h2><p>Proposition déterministe et locale. Le travail manuel n’est jamais remplacé par une simple réimportation. Déverrouiller une piste autorise explicitement l’auto à la reprendre ; ses anciennes valeurs manuelles restent dans la scène.</p><div class="auto-show-options"><label>État<select id="asMode"><option value="auto">Automatique · compléter les pistes libres</option><option value="manual">Figé · ne plus régénérer</option><option value="off">Désactivé · utiliser la scène manuelle</option></select></label><label>Ambiance<select id="asMood"><option value="balanced">Équilibrée</option><option value="calm">Calme · scène stable</option><option value="concert">Concert</option></select></label><label>Variante / graine<input id="asSeed" type="number" step="1" min="0" max="2147483647" value="${p?.seed||0}"></label></div><div class="auto-show-locks">${A.TRACKS.map(k=>`<label class="check"><input id="asLock-${k}" type="checkbox" ${protection.locks[k]?'checked':''}> Protéger ${labels[k].toLowerCase()}${protection.overrides[k]?' · réglage manuel prioritaire':''}</label>`).join('')}</div><div class="buttons"><button id="asApply" class="primary">Enregistrer / générer les pistes libres</button><button id="asAnalyze">Réexaminer l’audio & les motions</button><button id="asWatch">Voir le PV avec la musique</button><button id="asExport">Exporter le plan & diagnostic</button></div><p class="muted">Sur les personnages intégrés, la danse suit les phrases musicales. Le rendu cinéma ajoute regards et clignements quand la chorégraphie et les formations sont automatiques. Une piste visage enregistrée garde la priorité. L’option Réduire les mouvements stabilise aussi la caméra automatique. Les fichiers VMD ne sont pas transformés en chorégraphies officielles de la chanson.</p><div class="auto-show-summary">${p?`<p>${p.count} personnage(s), ${p.cameraTrack.length} clés caméra, ${p.lightTrack.length} clés lumière. ${song.analysis?'Analyse audio disponible.':'Grille disponible, analyse audio non effectuée.'}</p><p>${p.warnings.map(esc).join(' ')}</p><details><summary>Voir les ${p.sections.length} phrases</summary><div class="auto-show-sections">${p.sections.map((s,i)=>`<p><strong>${s.from.toFixed(2)}–${s.to.toFixed(2)} s</strong> ${esc(s.label)} · énergie ${Math.round(s.energy*100)} % · ${esc(p.danceTracks[0]?.[i]?.style||'pose')}</p>`).join('')}</div></details>`:'La proposition sera créée sans modifier la partition.'}</div><p id="asMessage" role="status"></p>`);
   $('modal').classList.add('auto-show-modal');
+  const proposal=root.PulseRehearsal.mount(p,protection,song.scene.mmdDirector);
   $('asMode').value=p?.mode||'auto';$('asMood').value=p?.mood||'balanced';
   $('asApply').onclick=()=>this.run(async()=>{
    if(this.song.id!==song.id)throw Error('Le morceau a changé.');
    const seed=Number($('asSeed').value);if(!Number.isInteger(seed)||seed<0||seed>2147483647)throw Error('La graine doit être un entier positif.');
-   const mode=$('asMode').value,mood=$('asMood').value,old=song.scene.autoShow||A.prepare(song,{seed,mood}).scene.autoShow;
+   const mode=$('asMode').value,mood=$('asMood').value,old=proposal()||A.prepare(song,{seed,mood}).scene.autoShow;
    const locks=Object.fromEntries(A.TRACKS.map(k=>[k,$('asLock-'+k).checked])),unlock=A.TRACKS.filter(k=>protection.locks[k]&&!locks[k]);
    let candidate={...song,scene:{...song.scene,autoShow:{...structuredClone(old),mode:mode==='auto'?'auto':'manual',locks}}};
    candidate=A.prepare(candidate,{enabled:true,regenerate:mode==='auto',seed,mood,unlock:mode==='auto'?unlock:[]});candidate.scene.autoShow.mode=mode;
@@ -10549,6 +10866,67 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
         return {...state,bones};
     }
 
+    // Split the incoming Bézier at the first new frame so the lead-in keeps
+    // its original timing, up to VMD's 7-bit control point quantization.
+    function prefixCurve(bytes,fraction){
+        const [x,y,u,v]=bytes.map(a=>a/127);
+        if(fraction>=1||fraction<=0)return bytes;
+        const split=(a,b,t)=>{
+            const r=t*a,s=a+t*(b-a),q=b+t*(1-b);
+            const second=r+t*(s-r);
+            return [r,second,second+t*(s+t*(q-s)-second)];
+        };
+        let lo=0,hi=1;
+        for(let i=0;i<36;i++){
+            const mid=(lo+hi)/2;
+            if(split(x,u,mid)[2]<fraction)lo=mid;else hi=mid;
+        }
+        const ax=split(x,u,hi),ay=split(y,v,hi);
+        const byte=(p,i)=>Math.max(0,Math.min(127,Math.round(p[i]*127/(p[2]||1))));
+        return [byte(ax,0),byte(ay,0),byte(ax,1),byte(ay,1)];
+    }
+    function closePose(state,frames,sampler){
+        const tracks=M.compileMotions([state]);
+        const end=[tracks.displayTracks,...tracks.boneTracks.values(),...tracks.morphTracks.values()]
+            .reduce((n,keys)=>Math.max(n,keys.at(-1)?.frame||0),0);
+        if(!Number.isInteger(frames)||frames<2||frames>60||frames>=end)
+            throw Error('Raccord de 2 à 60 images, plus court que la danse.');
+        const start=end-frames,out={...state};
+        const blend=(a,b,t)=>a+(b-a)*t;
+        for(const [kind,map] of [['bones',tracks.boneTracks],['morphs',tracks.morphTracks]]){
+            if(!map.size)continue;
+            const list=[];
+            for(const [name,keys] of map){
+                const first=keys[0];
+                if(keys.length===1){list.push(first);continue;}
+                let last,after;
+                for(const k of keys){
+                    if(k.frame<start){list.push(k);last=k;}
+                    else if(!after)after=k;
+                }
+                if(list.length+frames+1>250000)throw Error('Raccord trop dense. Réduis le nombre d’images.');
+                for(let frame=start;frame<=end;frame++){
+                    const u=(frame-start)/frames,t=u*u*(3-2*u);
+                    if(kind==='morphs'){
+                        const k=sampler._mmdSample(keys,frame,'morph');
+                        list.push({name,frame,weight:blend(k.weight,first.weight,t)});
+                        continue;
+                    }
+                    const pose=sampler._mmdSample(keys,frame,'bone');
+                    const k={name,frame,pos:pose.pos.map((v,i)=>blend(v,first.pos[i],t)),
+                        rot:root.PulseStage.math.slerp(pose.rot,first.rot,t)};
+                    if(frame===start&&after?.interp&&last){
+                        const f=(frame-last.frame)/(after.frame-last.frame);
+                        k.interp=Codec.boneBytes([0,1,2,3].map(i=>prefixCurve(Codec.curve(after,i),f)));
+                    }
+                    list.push(k);
+                }
+            }
+            out[kind]=list;
+        }
+        return out;
+    }
+
     class Session {
         constructor(motion){
             this.base=motion;this.current=motion;
@@ -10571,7 +10949,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
         back(){if(this.undo.length){this.redo.push(this.current);this.current=this.undo.pop();}}
         forward(){if(this.redo.length){this.undo.push(this.current);this.current=this.redo.pop();}}
     }
-    const api={Session,channels,empty,initial,at,track,split,names,change,detectContacts,lockContact,rootMotion};
+    const api={Session,channels,empty,initial,at,track,split,names,change,detectContacts,lockContact,rootMotion,closePose};
     root.PulseMotionEdit=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
@@ -10635,7 +11013,10 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
         '<label>Pied<select id="mdFoot"></select></label><label>Début<input type="number" min="0" step="1" id="mdA" value="0"></label>'+
         '<label>Fin<input type="number" min="1" step="1" id="mdB" value="15"></label></div>'+
         '<div class="buttons"><button id="mdPlant">Fixer le pied</button><button id="mdStill">Danser sur place</button>'+
-        '<button id="mdLoop">Refermer la trajectoire</button></div></details>'+
+        '<button id="mdLoop">Refermer la trajectoire</button></div>'+
+        '<div class="md-row"><label>Raccord final (images)<input type="number" id="mdSeamFrames" step="1" value="8" min="2" max="60"></label>'+
+        '<button id="mdSeam">Raccorder les os et le visage au début</button></div>'+
+        '<p>Le raccord remplace les clés finales de la danse. La caméra, la visibilité et les interrupteurs IK restent indépendants.</p></details>'+
         '<div class="md-row"><label>Danseur Director<select id="mdSlot"></select></label>'+
         '<label class="check"><input type="checkbox" id="mdActivate"> Remplacer la référence à la motion choisie sur cette piste</label></div>'+
         '<p>Les originaux restent dans le pack. Une copie de caméra devient prioritaire pour la lecture VMD. Les clés Director manuelles restent prioritaires.</p>'+
@@ -11179,6 +11560,10 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
             });
             for(const [id,mode] of [['mdStill','stationary'],['mdLoop','loop']])
                 bind(id,()=>{session.apply(E.rootMotion(session.current,mode,sampler));refresh('Trajectoire modifiée dans le brouillon.');});
+            bind('mdSeam',()=>{
+                session.apply(E.closePose(session.current,$('mdSeamFrames').valueAsNumber,sampler));
+                refresh('Raccord appliqué au brouillon. Vérifie la fin de la boucle.');
+            });
             bind('mdSave',publish);
             bind('mdExport',()=>{
                 const part=['bones','morphs','displays'].includes(kind)?'actor':'scene';
@@ -11622,7 +12007,7 @@ function install(app){
    const row=rows.querySelector(`[data-sync="${i}"]`),button=document.createElement('button'),out=document.createElement('div');button.type='button';button.textContent='Analyser les cycles de cette motion';button.dataset.analyzeMotion=String(i);out.className='motion24-proposals';out.setAttribute('role','status');row.append(button,out);
    button.onclick=()=>app.run(async()=>{
     if(app.song.id!==owner)throw Error('Le morceau a changé.');const asset=await app.store.get('assets',f.id);if(!asset?.blob)throw Error('VMD manquant.');const motion=root.PulseMMD.parseVmd(await asset.blob.arrayBuffer(),{full:true});await new Promise(r=>setTimeout(r,0));const result=root.PulseMotionAnalysis.analyze(motion);if(app.song.id!==owner||!row.isConnected)return;app.lastMotionProposal={assetId:f.id,...result};out.replaceChildren();
-    const text=document.createElement('p');text.textContent=result.candidates.length?`Cycle estimé : ${result.periodSeconds.toFixed(3)} s · répétitivité ${Math.round(result.confidence*100)} %. Choisir son interprétation, puis vérifier le premier temps.`:result.reason;out.append(text);
+    const text=document.createElement('p');text.textContent=result.candidates.length?`Cycle estimé : ${result.periodSeconds.toFixed(3)} s · répétitivité ${Math.round(result.confidence*100)} %. Plusieurs tempos peuvent correspondre au même cycle. Choisis à l’oreille, puis vérifie le premier temps.`:result.reason;out.append(text);
     for(const proposal of result.candidates){const b=document.createElement('button');b.type='button';b.textContent=proposal.bpm+' BPM · '+proposal.beatsPerCycle+' temps/cycle';b.dataset.proposedBpm=String(proposal.bpm);b.onclick=()=>{row.querySelector('[data-key="bpm"]').value=proposal.bpm;const message=document.createElement('p');message.textContent='Valeur préparée, NON enregistrée. Vérifie le premier temps et clique sur Enregistrer le calage pour appliquer.';out.append(message);};out.append(b);}
     const warning=document.createElement('p');warning.textContent=result.warnings.join(' ');out.append(warning);
    },'Recherche de cycles, sans changer la chorégraphie…');

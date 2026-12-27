@@ -8,3 +8,12 @@
 .auto-show-locks .check input{flex:0 0 18px;width:18px;height:18px;min-height:18px;margin:0}
 .auto-show-options>label{margin:0;min-width:0}
 @media(max-width:700px){#modal.auto-show-modal .dialog{padding:24px 18px}.auto-show-locks{padding:12px}.auto-show-options{gap:14px}#modal.auto-show-modal .buttons button{flex-basis:100%;letter-spacing:0}}
+
+.as-rehearsal{margin:16px 0;padding:14px;border:1px solid #33516b;border-radius:12px;background:#0e1c2d}
+.as-rehearsal summary{color:#7aeee1;font-weight:650;cursor:pointer}
+.as-rehearsal canvas{display:block;width:100%;margin:12px 0 6px;border-radius:10px}
+.as-rehearsal output{display:block;color:#a6f5ea;font-size:.9rem;margin:0 0 14px}
+.as-rehearsal input[type=range]{accent-color:#7aeee1;margin:0;min-height:36px;width:100%}
+.as-rehearsal label{display:grid;gap:4px;min-width:0;margin-top:12px}
+.as-rehearsal select{width:100%;min-width:0}
+.as-rehearsal .muted{margin-bottom:0}
