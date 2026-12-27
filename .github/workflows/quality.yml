@@ -63,6 +63,19 @@ jobs:
           xvfb-run -a python3 tests/v32_transactions_test.py | tee qa/v34/transactions-run.log
       - name: Check current evidence and exact Excel against the backlog
         run: python3 tools/verify_pr37.py
+      - name: Read the original V37 scene and sound reference
+        uses: actions/checkout@v4
+        with:
+          ref: ea1c815af3d90c9640e043f7765bce2d3aecc1f5
+          persist-credentials: false
+          path: .v37-reference
+          sparse-checkout: /index.html
+          sparse-checkout-cone-mode: false
+      - name: Compare V37 rendering, live feedback and guided lessons
+        env:
+          PULSE_V37_REFERENCE: .v37-reference/index.html
+          PULSE_QA_DIR: qa/v37/scene
+        run: npm run test:browser:scene | tee qa/v37/scene-run.log
       - name: Preserve commit-linked evidence
         if: always()
         uses: actions/upload-artifact@v4
