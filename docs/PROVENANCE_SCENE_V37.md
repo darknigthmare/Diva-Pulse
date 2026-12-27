@@ -12,6 +12,8 @@ Ces ajouts ont été codés pour Diva Pulse avec l’assistance de Codex. Aucun 
 | Éclairage, ombres, brume et contours MMD | [stage.js](../src/stage.js) calcule les effets en WebGL 2 sur les quatre décors existants ou les modèles importés. La couleur et la largeur des contours dépendent aussi du matériau du modèle. |
 | Étincelles, jauges et aide au jeu | Tracés Canvas dans `src/feedback33.js` et interface HTML/CSS dans `src/template.html`, `src/style.css`, `src/live-feedback34.js`, `src/academy.js` et `src/v5.css`. |
 | Octaèdres PMX et PMD | [mmd_contours.py](../tests/mmd_contours.py) construit en mémoire six sommets et huit triangles par modèle, avec une texture TGA blanche d’un pixel. Ces objets servent à tester les contours et les masques. La validation sur des modèles réels autorisés reste ouverte dans MMD-14. |
+| Plans et tissu PMX 2.1 | [mmd_materials.cjs](../tests/mmd_materials.cjs) produit en mémoire des triangles, des matériaux colorés et des épingles pour les essais de transparence et de physique. |
+| Silence du Studio | [keyboard_studio.py](../tests/keyboard_studio.py) produit six secondes de zéros en PCM mono 16 bits à 22 050 Hz. |
 
 ### Empreintes SHA-256 de référence
 
@@ -37,7 +39,7 @@ JS
 | PMX de test, `bytes(pmx())` | `acca814d336dc6b7024a6cb48bf99704cd52d0ccf336ea3d396571e00dc4b327` |
 | PMD de test, `bytes(pmd(False))` | `2521999b277956abbe026581ea72e9cdfe32edecbf5c01f5c9a9067d4f235147` |
 | Texture de test `w.tga`, tableau `white` de 21 octets | `9f0cd413b33e5ff8248acf66fce2bfeb13e30edc9ba238b9873827e665b60fe3` |
-| Source du rendu, `sha256sum src/stage.js` | `cb3bed82e0ef07d47e45b37a2f8cedc74a582b39c9bc7960654d7dba2f6151e7` |
+| Source du rendu, `sha256sum src/stage.js` | `0f97b6096b8b38e1b74f7eeee19a5e14f1044e907ff5999605948ea7613c7ecd` |
 
 ## Contenus préexistants et droits à vérifier
 

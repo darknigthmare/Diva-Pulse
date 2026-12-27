@@ -42,8 +42,110 @@ function mergeAcademyProgress(current={},incoming={}) {
  return out;
 }
 Object.assign(C,{LESSONS,academyChart,academyAudio,lessonPassed,mergeAcademyProgress});
+
+// A V37 record only changes when its score increases, including HOLD points.
+// Score thresholds keep an earned medal even if the new accuracy is lower.
+function installLiveGoals(app,$){
+ const metals=['Objectif','Bronze','Argent','Or'];
+ const profiles={standard:'Standard',precision:'Précision',accessible:'Accessible'};
+ const points=n=>n.toLocaleString('fr-FR')+' pts';
+ function goal(song,chart,profile){
+  // Avoid hashing an entire chart until this song, variant and profile have a record.
+  let id;
+  const record=app.scores.find(r=>r.songId===song.id&&r.chartId===chart.id&&r.judgmentProfile===profile&&
+   r.id===(id??=app.scoreKey(chart,{songId:song.id,profile})));
+  // A negative chart offset can place notes before the first playable instant.
+  const total=record?.total;
+  const valid=record?.rulesVersion===4&&record.cleared===true&&!record.failed&&!record.noFail&&
+   (!record.mode||record.mode==='play')&&Number.isSafeInteger(total)&&total>0&&total<=chart.notes.length&&
+   Number.isSafeInteger(record.score)&&record.score>=600*total&&
+   Number.isFinite(record.accuracy)&&record.accuracy>=60&&record.accuracy<=100;
+  const score=valid?record.score:0;
+  const tier=!valid?0:score>=950*total?3:score>=800*total?2:1;
+  const target=tier===1?800*total:tier===2?950*total:0;
+  const hint=tier===0?'Termine le live avec au moins 60 % de précision.':tier===3?'Défi accompli. Choisis une autre partition.':
+   `${metals[tier+1]} à ${points(target)} · encore ${points(target-score)}`;
+  return {tier,hint,score};
+ }
+ function button(id){
+  const b=document.createElement('button');
+  b.id=id;b.className='live-goal';b.setAttribute('aria-haspopup','dialog');
+  b.innerHTML='<strong></strong><span></span><b>Parcours</b>';
+  return b;
+ }
+ function show(b,song,chart,profile,completion){
+  const {tier,hint,score}=goal(song,chart,profile);
+  const refused=completion?.result.cleared&&completion.result.score>score&&!completion.newRecord;
+  const paused=!completion&&app.settings.noFail;
+  b.dataset.tier=tier;
+  b.querySelector('strong').textContent=metals[tier];
+  b.querySelector('span').textContent=refused?'Record non enregistré. Progression inchangée.':
+   paused?'Progression en pause en mode sans échec.':
+   (completion?.newRecord?'Nouveau record · ':completion&&tier?'Record conservé · ':'')+hint;
+  b.onclick=()=>openPath(song,chart,profile);
+ }
+ function openPath(song,selected,profile){
+  if(song.id!==app.song.id)return;
+  const charts=app.song.charts.filter(c=>c.notes.length)
+   .sort((a,b)=>C.DIFFICULTIES.indexOf(a.difficulty)-C.DIFFICULTIES.indexOf(b.difficulty));
+  const entries=charts.map(chart=>({chart,...goal(song,chart,profile)}));
+  const gold=entries.filter(row=>row.tier===3).length;
+  const title=gold===entries.length&&gold?'TOUT EN OR':gold?'TÊTE D’AFFICHE':entries.some(row=>row.tier)?'ARTISTE LIVE':'PREMIÈRE SCÈNE';
+  app.openModal(`<div class="eyebrow">PARCOURS · ${profiles[profile]} · ${gold}/${entries.length} EN OR</div>
+   <h2>${title}</h2><h3 id="pathSong"></h3>
+   <p>Bronze dès 60 % de précision avec de la vie restante. Vise 800 points par note en moyenne pour l’argent et 950 pour l’or, bonus HOLD inclus. Chaque variante et chaque profil ont leur propre record.</p>
+   <div id="pathCharts" role="group" aria-label="Choisir la prochaine partition"></div>
+   <p>Autoplay, replay, entraînement et mode sans échec ne donnent aucune médaille.
+   ${app.store.persistent?'Les records sont enregistrés dans ce navigateur.':'Stockage temporaire. Exporte avant de fermer.'}
+   Pour retrouver ton parcours, importe le .pulsebundle en conservant les records.</p>
+   <button id="pathExport">Exporter ma bibliothèque</button>`);
+  $('pathSong').textContent=song.title;
+  const list=$('pathCharts');
+  entries.forEach(({chart,tier,hint,score},i)=>{
+   const row=document.createElement('button');
+   row.dataset.tier=tier;
+   row.innerHTML='<strong></strong><b></b><span></span>';
+   row.querySelector('strong').textContent=`${i+1} · ${chart.difficulty} · ${chart.notes.length} notes`;
+   row.querySelector('b').textContent=tier?metals[tier]+' · '+points(score):'À découvrir';
+   row.querySelector('span').textContent=chart.title+' · '+hint;
+   if(chart.id===selected.id)row.setAttribute('aria-current','true');
+   row.onclick=()=>app.run(async()=>{
+    app.closeModal();
+    app.difficulty=chart.difficulty;
+    app.selectedChartId=chart.id;
+    await app.showView('library');
+    $('playButton').focus();
+    $('playButton').scrollIntoView({block:'center'});
+   },'Sélection de la partition…');
+   list.append(row);
+  });
+  $('pathExport').onclick=()=>{app.closeModal();app.run(()=>app.exportBundle(),'Export de la bibliothèque…');};
+  (list.querySelector('[aria-current]')||list.firstChild||$('pathExport')).focus();
+ }
+ const entry=button('liveGoal');
+ $('practiceButton').parentElement.after(entry);
+ const render=app.renderLibrary.bind(app);
+ app.renderLibrary=function(){
+  render();
+  const chart=this.chart;
+  entry.hidden=!chart?.notes.length;
+  if(!entry.hidden)show(entry,this.song,chart,this.settings.judgmentProfile||'standard');
+ };
+ // The result container is reset by the existing finish chain on each take.
+ const finishLive=app.finish.bind(app);
+ app.finish=async function(){
+  const completion=await finishLive();
+  if(completion?.eligible&&completion.current()){
+   const result=button('resultGoal');
+   show(result,completion.song,completion.chart,completion.profile,completion);
+   $('performanceStats').append(result);
+  }
+  return completion;
+ };
+}
 function install(app){
  const $=id=>document.getElementById(id),S=PulseServices;
+ installLiveGoals(app,$);
  app.v5State={id:'v5-state',academy:{}};app.activeLesson=null;
  $('catalogButton').parentElement.insertAdjacentHTML('beforeend','<button id="academyButton" class="academy-entry">◇ Académie · 6 leçons</button>');
  const init=app.init.bind(app);app.init=async()=>{await init();const saved=await app.store.get('settings','v5-state');if(saved)try{app.v5State.academy=mergeAcademyProgress({},saved.academy||{});}catch(e){app.toast('Progression conservée sur disque mais non chargée : '+e.message,true);}document.documentElement.dataset.academyReady='true';};

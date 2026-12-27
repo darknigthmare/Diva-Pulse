@@ -2,6 +2,7 @@
 (function (root) {
     'use strict';
     const VERSION = '37.0.0';
+    const LANE_NAMES = ['Triangle', 'Carré', 'Croix', 'Cercle', 'Glissé gauche', 'Glissé droit'];
     const LANES = ['△', '□', '×', '○', '‹', '›'];
     const DIFFICULTIES = ['EASY', 'NORMAL', 'HARD', 'EXTREME', 'EX EXTREME'];
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -536,7 +537,7 @@
             out[i] = out[i] / peak * .85;
         return { samples: out, sampleRate, duration };
     }
-    const api = { VERSION, JUDGMENT_PROFILES, judgmentProfile, LANES, DIFFICULTIES, clamp, finite, uid, rng, hashText, validateChart, chartSignature, chartStats, judge, JudgeEngine, DSC_ARITIES, parseDSC, parseCSV, toCSV, snapTime, tempoAt, History, analyzePCM, generateChart, DEMOS, demoChart, synthDemo };
+    const api = { VERSION, JUDGMENT_PROFILES, judgmentProfile, LANES, LANE_NAMES, DIFFICULTIES, clamp, finite, uid, rng, hashText, validateChart, chartSignature, chartStats, judge, JudgeEngine, DSC_ARITIES, parseDSC, parseCSV, toCSV, snapTime, tempoAt, History, analyzePCM, generateChart, DEMOS, demoChart, synthDemo };
     root.PulseCore = api;
     if (typeof module !== 'undefined')
         module.exports = api;

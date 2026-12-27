@@ -6,6 +6,49 @@ class EditorV3 extends Base {
   constructor(app){super(app);this.selection=new Set();this.clipboard=[];this.metronome=false;this.nextClick=0;this.bindV3();}
   bindV3(){
     const on=(id,fn)=>$(id).addEventListener('click',()=>{try{const p=fn();p?.catch?.(e=>this.app.toast(e.message,true));}catch(e){this.app.toast(e.message,true);}});
+    C.LANE_NAMES.forEach((name,i)=>$('entryLane').add(new Option(C.LANES[i]+' · '+name,i)));
+    const report=text=>$('entryReport').textContent=text;
+    const ready=()=>{
+      if(this.chart&&!this.listening&&!this.recording&&!this.drag)return true;
+      report('Arrête la lecture ou la prise avant de modifier la partition.');
+      return false;
+    };
+    const reveal=n=>{
+      this.cursor=Math.max(0,n.time+this.chart.offset);
+      this.start=Math.max(0,this.cursor-this.zoom/3);
+      $('timelineScroll').value=this.start;
+      this.select([n]);
+    };
+    const move=step=>{
+      if(!ready())return;
+      const list=this.chart.notes;
+      if(!list.length)return report('Partition vide. Indique un temps et une touche pour ajouter une note.');
+      const i=list.findIndex(n=>n.id===this.selected);
+      reveal(list[i<0?(step>0?0:list.length-1):(i+step+list.length)%list.length]);
+    };
+    on('entryPrev',()=>move(-1));
+    on('entryNext',()=>move(1));
+    on('entryEdit',()=>{
+      if(!ready())return;
+      if(!this.note)return report('Sélectionne d’abord une note avec Précédente ou Suivante.');
+      $('noteTime').focus();
+    });
+    on('entryAdd',()=>{
+      if(!ready()||!$('entryTime').reportValidity())return;
+      const time=this.snap($('entryTime').valueAsNumber),lane=+$('entryLane').value;
+      const existing=this.chart.notes.find(n=>n.lane===lane&&Math.abs(n.time-time)<1e-7);
+      if(existing){
+        reveal(existing);
+        report('Note déjà présente à cet emplacement. La note existante est sélectionnée.');
+        return;
+      }
+      const before=structuredClone(this.chart);
+      const n=this.createNote(time,lane);
+      if(this.commit(before))reveal(this.chart.notes.find(item=>item.id===n.id));
+    });
+    $('entryTime').addEventListener('keydown',e=>{
+      if(e.key==='Enter'&&!e.repeat){e.preventDefault();$('entryAdd').click();}
+    });
     const replace=(id,fn)=>{const el=$(id),fresh=el.cloneNode(true);el.replaceWith(fresh);on(id,fn);};
     replace('quantizeButton',()=>this.transform('quantize',{grid:this.grid}));
     replace('mirrorButton',()=>this.transform('mirror'));
@@ -26,7 +69,7 @@ class EditorV3 extends Base {
     on('autoPV',()=>this.autoPV());
     for(const [id,key] of [['pvBlend','blend'],['videoOffset','videoOffset']])$(id).addEventListener('change',async()=>{if(id==='pvBlend')this.app.song.scene.blend=C.clamp(+$('pvBlend').value,0,3);else this.app.song.videoOffset=C.clamp(+$('videoOffset').value,-30,30);await this.app.saveSong();this.app.stage.blend=this.app.song.scene.blend;});
   }
-  load(chart){super.load(chart);this.selection?.clear();this.renderTempo();}
+  load(chart){super.load(chart);this.selection?.clear();this.renderTempo();$('entryReport').textContent='';$('entryTime').value=0;}
   async open(){const wanted=this.app.chart;if(this.chart&&this.ownerId===this.app.song.id&&wanted&&wanted.id!==this.originalId&&wanted.id!==this.chart.id){await this.autosave();this.load(wanted);}await super.open();this.renderTempo();$('pvBlend').value=this.app.song.scene.blend??.5;$('videoOffset').value=this.app.song.videoOffset||0;}
   fill(){super.fill();this.renderTempo();}
   get selectedNotes(){const set=this.selection||new Set(this.selected?[this.selected]:[]);return this.chart?.notes.filter(n=>set.has(n.id))||[];}
@@ -40,12 +83,29 @@ class EditorV3 extends Base {
   paste(at=this.cursor-this.chart.offset){if(!this.clipboard.length)return this.app.toast('Sélectionne puis copie des notes.',true);const before=structuredClone(this.chart);try{const result=C.pasteNotes(this.chart,this.clipboard,Math.max(0,this.snap(at)));this.chart=result.chart;this.selection=new Set(result.ids);this.selected=result.ids[0];this.commit(before);}catch(e){this.app.toast(e.message,true);}}
   duplicate(){const ns=this.selectedNotes.length?this.selectedNotes:this.note?[this.note]:[];if(!ns.length)return;this.clipboard=structuredClone(ns);const last=Math.max(...ns.map(n=>n.time)),step=4/(this.grid||8),beat=C.timeToBeat(this.chart,last);const at=C.beatToTime(this.chart,(Math.floor(beat/step+1e-7)+1)*step);this.paste(at);}
   remove(){if(this.ids().length){this.transform('delete');this.select([]);}}
-  renderFields(){super.renderFields();const n=this.note;if(n){$('noteAngle').value=n.angle??0;$('noteDistance').value=n.distance??.65;}}
+  renderFields(){
+    super.renderFields();
+    const n=this.note;
+    if(n){$('noteAngle').value=n.angle??0;$('noteDistance').value=n.distance??.65;}
+    if(this.drag)return;
+    const report=$('entryReport');
+    if(!n){report.textContent='';return;}
+    $('entryTime').value=n.time.toFixed(3);
+    $('entryLane').value=n.lane;
+    const position=this.chart.notes.indexOf(n)+1;
+    const text=`Note ${position} sur ${this.chart.notes.length} · ${C.LANE_NAMES[n.lane]} · ${n.type} · ${n.time.toLocaleString('fr-FR')} s`;
+    if(report.textContent!==text)report.textContent=text;
+  }
   setTempo(time,bpm){if(!Number.isFinite(time)||time<0||time>7200||!Number.isFinite(bpm)||bpm<20||bpm>400)return this.app.toast('Temps ≥ 0 et BPM entre 20 et 400 attendus.',true);const before=structuredClone(this.chart);this.chart.tempoMap=this.chart.tempoMap.filter(m=>Math.abs(m.time-time)>1e-7);this.chart.tempoMap.push({time,bpm});if(time===0)this.chart.bpm=bpm;if(this.commit(before))$('editorBpm').value=this.chart.bpm;}
   renderTempo(){if(!this.chart||!$('tempoList'))return;const el=$('tempoList');el.replaceChildren();$('gridOrigin').value=this.chart.gridOffset||0;
     for(const m of this.chart.tempoMap){const row=document.createElement('div');row.className='tempo-row';const label=document.createElement('button');label.textContent=`${m.time.toFixed(3)} s  /  ${m.bpm.toFixed(2)} BPM`;label.onclick=()=>{$('tempoTime').value=m.time;$('tempoBpm').value=m.bpm;this.cursor=m.time+this.chart.offset;this.start=Math.max(0,this.cursor-1);this.draw();};row.append(label);
       if(m.time>0){const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Supprimer le tempo à '+m.time+' secondes');del.onclick=()=>{const before=structuredClone(this.chart);this.chart.tempoMap=this.chart.tempoMap.filter(x=>x.time!==m.time);this.commit(before);};row.append(del);}el.append(row);
     }
+  }
+  createNote(time,lane){
+    const note={id:C.uid(),time,lane,type:lane>3?'slide':'tap',duration:0,x:.2+this.chart.notes.length%7*.09,y:.42,approach:1.6};
+    this.chart.notes.push(note);
+    return note;
   }
   pointerDown(e){if(!this.chart||this.recording)return;const p=this.canvasPoint(e);if(p.x<43)return;const time=this.start+(p.x-43)/(p.w-43)*this.zoom;
     if(p.y<72){this.cursor=C.clamp(time,0,this.app.song.duration||600);if(this.listening)this.app.audio.seek(this.cursor);$('eventTime').value=this.cursor.toFixed(3);this.resetClick();this.draw();return;}
@@ -54,7 +114,7 @@ class EditorV3 extends Base {
     const before=structuredClone(this.chart);
     if(existing){if(e.shiftKey){if(this.selection.has(existing.id))this.selection.delete(existing.id);else this.selection.add(existing.id);this.selected=this.selection.has(existing.id)?existing.id:[...this.selection][0]||null;this.renderFields();this.draw();this.status();return;}
       if(!this.selection.has(existing.id))this.selection=new Set([existing.id]);this.selected=existing.id;
-    }else{const n={id:C.uid(),time:this.snap(time-this.chart.offset),lane,type:lane>3?'slide':'tap',duration:0,x:.2+this.chart.notes.length%7*.09,y:.42,approach:1.6};this.chart.notes.push(n);this.selected=n.id;this.selection=new Set([n.id]);}
+    }else{const n=this.createNote(this.snap(time-this.chart.offset),lane);this.selected=n.id;this.selection=new Set([n.id]);}
     this.drag={before,downX:p.x,downY:p.y,originalTime:this.note.time,originalLane:this.note.lane,originals:structuredClone(this.selectedNotes),moved:false};e.target.setPointerCapture(e.pointerId);this.renderFields();this.draw();this.status();
   }
   pointerMove(e){if(!this.drag)return;const p=this.canvasPoint(e),d=this.drag;

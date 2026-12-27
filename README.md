@@ -10,7 +10,9 @@ Lancer `LANCER_WINDOWS.bat` sous Windows ou `LANCER_MAC_LINUX.command` sous macO
 
 Dans **Réglages → Affichage & accessibilité**, le **Rendu cinéma** ajoute les ombres et la brume dès la qualité Équilibrée. Choisir Haute pour les rayons volumétriques ou décocher l’option pour retrouver l’éclairage classique. Les sons de frappe se testent séparément dans les réglages. L’Académie propose un essai guidé à 75 % avant chaque leçon.
 
-[Rendu, HUD, sons et comparaisons V37](docs/SCENE_ET_RETOURS_V37.md) · [Provenance des contenus](docs/PROVENANCE_SCENE_V37.md)
+**Parcours** affiche les objectifs et médailles par partition et profil. Dans le Studio, **Édition au clavier** permet d’ajouter et de modifier des notes sans souris.
+
+[Fluidité, MMD, Auto Show, progression et clavier](docs/PERFORMANCES_ET_PARCOURS_V37.md) · [Rendu, HUD, sons et comparaisons V37](docs/SCENE_ET_RETOURS_V37.md) · [Provenance des contenus](docs/PROVENANCE_SCENE_V37.md)
 
 ## Version V37
 

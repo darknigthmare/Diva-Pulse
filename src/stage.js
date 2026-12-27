@@ -214,6 +214,8 @@ void main() {
     float alpha = uColor.a*tex.a;
     if (alpha < (uDepthPass ? .5 : .02)) discard;
     if (uDepthPass) { frag=vec4(0.); return; }
+    // MMD mixed textures contribute each pixel to just one pass.
+    if ((uMaterial==5 && alpha<.98) || (uMaterial==6 && alpha>=.98)) discard;
     if (uMaterial==4) {
         if (tex.a<.98) discard;
         frag=uColor;
@@ -263,9 +265,50 @@ void main() {
     frag=vec4(color,alpha);
 }
 `;
+    // Measure scene presentation intervals, never audio time. Require sustained
+    // pressure before dropping a tier and longer headroom before restoring one.
+    class SceneBudget {
+        constructor() {
+            this.intervals = new Float32Array(120);
+            this.count = this.index = 0;
+            this.reset();
+        }
+        reset() {
+            this.level = this.slow = this.fast = 0;
+            this.previous = null;
+        }
+        observe(now, live, adaptive) {
+            if (!adaptive) this.level = 0;
+            const elapsed = now - this.previous;
+            const gap = this.previous === null || live !== this.live || elapsed <= 0 || elapsed > 1000;
+            this.live = live;
+            this.previous = now;
+            if (gap) {
+                this.slow = this.fast = 0;
+                return;
+            }
+            this.intervals[this.index] = elapsed;
+            this.index = (this.index + 1) % this.intervals.length;
+            this.count = Math.min(this.intervals.length, this.count + 1);
+            if (!adaptive) return;
+            this.slow = elapsed > (live ? 38 : 55) ? this.slow + 1 : Math.max(0, this.slow - 1);
+            this.fast = elapsed < (live ? 24 : 40) ? this.fast + 1 : 0;
+            if (this.slow >= 8 || this.fast >= 90) {
+                this.level = Math.max(0, Math.min(2, this.level + (this.slow >= 8 ? 1 : -1)));
+                this.slow = this.fast = 0;
+            }
+        }
+        percentiles() {
+            if (!this.count) return null;
+            const sorted = this.intervals.slice(0, this.count).sort();
+            return [50, 95, 99].map(p => Math.round(sorted[Math.ceil(this.count * p / 100) - 1]));
+        }
+    }
+
     class Stage {
         constructor(canvas) {
             this.canvas = canvas;
+            this.budget = new SceneBudget();
             this.gl = canvas.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
             this.available = !!this.gl;
             this.geos = new Map();
@@ -343,18 +386,20 @@ void main() {
             let head = add(torso, node('head', [0, .91, .01]));
             m(head, 'sphere', skin, [0, 0, .02], [.56, .66, .52]);
             m(head, 'sphere', hair, [0, .105, -.055], [.61, .58, .53]);
+            const eyes = [];
             for (const side of [-1, 1]) {
                 m(head, 'sphere', skin, [side * .279, -.01, 0], [.08, .14, .07]);
-                m(head, 'sphere', '#fffaff', [side * .113, .005, .246], [.155, .135, .045]);
-                m(head, 'sphere', a.accent, [side * .108, .004, .271], [.071, .107, .023]);
-                m(head, 'sphere', '#142438', [side * .109, .01, .284], [.032, .079, .012]);
-                m(head, 'sphere', '#ffffff', [side * .094, .038, .293], [.023, .028, .008]);
+                const white=m(head, 'sphere', '#fffaff', [side * .113, .005, .246], [.155, .135, .045]);
+                const iris=m(head, 'sphere', a.accent, [side * .108, .004, .271], [.071, .107, .023]);
+                const pupil=m(head, 'sphere', '#142438', [side * .109, .01, .284], [.032, .079, .012]);
+                const glint=m(head, 'sphere', '#ffffff', [side * .094, .038, .293], [.023, .028, .008]);
                 let lash = m(head, 'sphere', '#403142', [side * .115, .067, .261], [.175, .028, .025]);
                 lash.q = quatEuler(0, 0, -side * .08);
-                m(head, 'sphere', '#f9a2ad', [side * .18, -.097, .236], [.091, .025, .015]);
+                const cheek=m(head, 'sphere', '#f9a2ad', [side * .18, -.097, .236], [.091, .025, .015]);
+                eyes.push({white,iris,pupil,glint,lash,cheek,side});
             }
             m(head, 'sphere', '#ffeede', [0, -.06, .286], [.038, .045, .037]);
-            m(head, 'sphere', '#965965', [0, -.14, .259], [.081, .014, .012]);
+            const mouth=m(head, 'sphere', '#965965', [0, -.14, .259], [.081, .014, .012]);
             for (let i = 0; i < 7; i++) {
                 let fringe = m(head, 'cone', hair, [(i - 3) * .068, .139, .22], [.16, .34 + (i % 3) * .04, .115]);
                 fringe.q = quatEuler(0, 0, Math.PI + (i - 3) * .06);
@@ -444,7 +489,7 @@ void main() {
                 m(head, 'cylinder', dark, [0, .46, 0], [.48, .23, .40]);
                 m(head, 'cylinder', accent, [0, .385, 0], [.49, .04, .41], .2);
             }
-            r.parts = { body, torso, head, arms, legs, tails };r.baseX=r.p[0];
+            r.parts = { body, torso, head, arms, legs, tails, eyes, mouth };r.baseX=r.p[0];
             r.avatar = a;
             return r;
         }
@@ -672,6 +717,55 @@ void main() {
             tails.forEach((n, i) => n.q = quatEuler(Math.sin(phase / 2 + i) * .12 * amount, 0, Math.sin(phase / 2 + i) * .08 * amount));
             r.q = quatEuler(0, style === 'spin' && !this.reduceMotion ? beat * Math.PI / 8 : Math.sin(phase / 8) * .08, 0);
         }
+        animateFace(r, time, slot, lead, show) {
+            if (!root.PulseFace || (!this.faceTrack && !show && !r.faceActive)) return;
+            const {open,blink,smile,gaze}=root.PulseFace.expression(this.faceTrack,time,{
+                slot,lead,show,seed:this.autoShowPlan?.seed,reduceMotion:this.reduceMotion
+            });
+            // Rebuild every transform from the neutral pose, including when
+            // returning to a manual scene after scrubbing through a blink.
+            r.faceActive=!!(show||this.faceTrack);
+            const {eyes,mouth}=r.parts, lid=1-.98*blink, shift=.015*gaze;
+            mouth.s[0]=.081+.035*smile-.016*open;
+            mouth.s[1]=.014+.072*open;
+            mouth.p[1]=-.14+.012*smile-.018*open;
+            for(const {white,iris,pupil,glint,lash,cheek,side} of eyes){
+                white.s[1]=.135*lid; iris.s[1]=.107*lid; pupil.s[1]=.079*lid; glint.s[1]=.028*lid;
+                iris.p[0]=side*.108+shift; pupil.p[0]=side*.109+shift; glint.p[0]=side*.094+shift;
+                glint.p[1]=.038*lid; pupil.p[1]=.01*lid; lash.p[1]=.067-.062*blink;
+                cheek.p[1]=-.097+.019*smile;
+            }
+        }
+        animatePhrase(r, slot, show, track) {
+            const clip=show.dances[slot],elapsed=show.time-clip.start;
+            const pose=c=>{
+                const beat=show.beat+c.phase;
+                this.animateRig(r,beat,60,slot,c.style,c.style==='pose'?.35:.4+.6*c.energy);
+                if(c.style!=='clap'||!this.cinematicLighting||this.reduceMotion)return;
+                // Two equal 0.45-unit arm segments bend in a plane tilted
+                // towards the chest. Palm centres meet one diameter apart.
+                const reach=.075-.36+(.28+.26*c.energy)*Math.sin(beat*Math.PI)**2;
+                const bend=Math.acos(Math.hypot(reach,.59)/.9);
+                const yaw=Math.atan2(reach,.59)+bend;
+                r.parts.arms.forEach((arm,j)=>{
+                    const side=j?1:-1;
+                    arm.q=qmul(quatEuler(.35,0,0),qmul(quatEuler(0,side*yaw,0),quatEuler(-Math.PI/2,0,0)));
+                    arm.elbow.q=quatEuler(0,0,-side*2*bend);
+                });
+            };
+            const prev=elapsed<clip.transition?track[track.indexOf(clip)-1]:null;
+            if(!prev||Math.abs(prev.end-clip.start)>1e-6)return pose(clip);
+            // Continue the outgoing gesture on its own phase and amplitude.
+            // Sampling both poses at the same beat also supports backwards seeks.
+            const {body,torso,head,arms,legs,tails}=r.parts;
+            const nodes=[r,body,torso,head,...arms.flatMap(n=>[n,n.elbow]),...legs.flatMap(n=>[n,n.knee]),...tails];
+            pose(prev);
+            const rotations=nodes.map(n=>n.q),height=body.p[1];
+            pose(clip);
+            const t=C.clamp(elapsed/clip.transition,0,1),mix=t*t*(3-2*t);
+            body.p[1]=height+(body.p[1]-height)*mix;
+            nodes.forEach((n,j)=>{n.q=slerp(rotations[j],n.q,mix);});
+        }
         reducedCamera(aspect) {
             // A presentation-only, time-independent view of every declared formation.
             // Cache by the layout objects replaced by applyScene; never sample a moving
@@ -690,6 +784,12 @@ void main() {
             const distance=Math.max(9,((max[0]-min[0])/2+margin)/(Math.tan(fov/2)*Math.max(.1,aspect)),((max[1]-min[1]+3.2*scale)/2+.5*scale)/Math.tan(fov/2))+depth;
             const pose={eye:[target[0],target[1],target[2]+distance],target,fov,far:Math.max(150,distance+depth+10)};
             this.reducedCameraCache={key,pose};return pose;
+        }
+        diagnostics() {
+            if (!this.available) return null;
+            return { width: this.canvas.width, height: this.canvas.height, draws: this.drawCalls || 0,
+                shadowSize: this.shadow?.size || 0, shadowUnavailable: this.shadowUnavailable,
+                level: this.budget.level, frames: this.budget.count, percentiles: this.budget.percentiles() };
         }
         shadowTarget(size) {
             const gl = this.gl;
@@ -738,7 +838,17 @@ void main() {
             const gl = this.gl, w = this.directorPreview!==undefined?960:this.canvas.clientWidth, h = this.directorPreview!==undefined?432:this.canvas.clientHeight;
             if (!w || !h)
                 return;
-            const ratio = Math.min(root.devicePixelRatio || 1, this.quality);
+            const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
+            const adaptive = cinema && this.adaptiveRendering && this.directorPreview === undefined;
+            const level = adaptive ? this.budget.level : 0;
+            let ratio = Math.min(root.devicePixelRatio || 1, this.quality);
+            if (adaptive) {
+                // Only change the 3D framebuffer. Notes, controls and projection
+                // continue to use CSS dimensions, independent of resolution.
+                const pixels = level === 2 ? 640*360 : level === 1 ? 960*540
+                    : this.quality >= 2 ? 2560*1440 : 1920*1080;
+                ratio = Math.min(ratio * (level === 2 ? .6 : level === 1 ? .8 : 1), Math.sqrt(pixels / (w*h)));
+            }
             if (this.canvas.width !== Math.round(w * ratio) || this.canvas.height !== Math.round(h * ratio)) {
                 this.canvas.width = Math.round(w * ratio);
                 this.canvas.height = Math.round(h * ratio);
@@ -779,7 +889,6 @@ void main() {
             const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
             const viewMatrix=lookAt(this.eye,this.target),vp=mul(perspective(activeMmdCam?activeMmdCam.fov:.64,w/h,.1,calmCamera?.far??150),viewMatrix);
             let preset = STAGES.find(x => x.id === this.stageId);
-            const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
             const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight);
             gl.uniform3fv(this.u.LightColor,light?.color || (cinema ? FILL[preset.id] : FILL.arena));
             gl.uniform1f(this.u.LightIntensity,light?.intensity??1);
@@ -799,13 +908,9 @@ void main() {
                   const autoDance=show&&!plan.overrides.choreography?show.dances[i]:null;
                   const form=show&&!plan.overrides.formations?show.form:null,pos=form?show.positions[i]:null;
                   r.hidden=form?.visible?.[i]===false;r.p[0]=pos?pos[0]:r.baseX*(this.spacing||1);r.p[2]=pos?pos[2]:r.baseZ;
-                  const musicBeat=autoDance?show.beat+autoDance.phase:beat,style=autoDance?.style||(menu&&!preview?'pose':dance),strength=autoDance?.style==='pose'?.35:autoDance?.energy!==undefined?.4+.6*autoDance.energy:1;
-                  const track=autoDance?plan.danceTracks[i]:[],idx=track.indexOf(autoDance),prev=track[idx-1],elapsed=show?show.time-autoDance?.start:99;
-                  const nodes=[r,r.parts.body,r.parts.torso,r.parts.head,...r.parts.arms.flatMap(n=>[n,n.elbow]),...r.parts.legs.flatMap(n=>[n,n.knee]),...r.parts.tails];
-                  let oldPose=null;
-                  if(prev&&elapsed<autoDance.transition){this.animateRig(r,musicBeat*60/bpm,bpm,i,prev.style,.4+.6*prev.energy);oldPose=nodes.map(n=>({p:[...n.p],q:[...n.q]}));}
-                  this.animateRig(r,musicBeat*60/bpm,bpm,i,style,strength);
-                  if(oldPose){let a=C.clamp(elapsed/autoDance.transition,0,1);a=a*a*(3-2*a);nodes.forEach((n,j)=>{n.p=n.p.map((v,k)=>oldPose[j].p[k]+(v-oldPose[j].p[k])*a);n.q=slerp(oldPose[j].q,n.q,a);});}
+                  if(autoDance)this.animatePhrase(r,i,show,plan.danceTracks[i]);
+                  else this.animateRig(r,beat*60/bpm,bpm,i,menu&&!preview?'pose':dance);
+                  this.animateFace(r,time,i,form?.lead??0,autoDance&&form&&this.cinematicLighting&&!this.reducedEffects?show:null);
                 });
                 world(this.performers);
             }
@@ -818,14 +923,14 @@ void main() {
             if(this.director?.models?.length)this.director.models.forEach(m=>collect(m.root)); else collect(this.custom ? this.custom.root : this.performers);
             this.edgeDraws = 0;
             this.paletteUploads=0;const palettes=new Map();let lastPalette=null;
-            const draw = (n, matrix, depth) => {
+            const draw = (n, matrix, depth, layer=0) => {
                 gl.bindVertexArray(n.geo.vao);
                 gl.uniformMatrix4fv(this.u.MVP, false, mul(matrix, n.world));
                 gl.uniform4fv(this.u.Color, n.color || [1, 1, 1, 1]);
                 gl.uniform1i(this.u.Texture, !!n.texture);
                 if (n.texture) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, n.texture); }
                 if (!depth) {
-                    gl.uniform1i(this.u.Material, n.material || 0);
+                    gl.uniform1i(this.u.Material, layer || n.material || 0);
                     gl.uniform4fv(this.u.TexMul,n.surface?.textureMul||[1,1,1,1]);
                     gl.uniform4fv(this.u.TexAdd,n.surface?.textureAdd||[0,0,0,0]);
                     gl.uniform4fv(this.u.SphereMul,n.surface?.sphereMul||[1,1,1,1]);
@@ -834,7 +939,7 @@ void main() {
                     gl.uniform1i(this.u.Sphere, !!n.sphereTexture);
                     gl.uniform1i(this.u.SphereMode, n.sphereMode||0);
                     if(n.sphereTexture){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,n.sphereTexture);}
-                    gl.depthMask((n.color?.[3] ?? 1) >= .98);
+                    gl.depthMask(layer !== 6 && (n.color?.[3] ?? 1) >= .98);
                 }
                 gl.uniform1i(this.u.Skinned, !!n.skin);
                 if (n.skin) {
@@ -846,7 +951,7 @@ void main() {
                 }
                 gl.drawElements(gl.TRIANGLES, n.geo.count, gl.UNSIGNED_INT, 0);
                 const edge = n.surface?.edge;
-                if (!depth && cinema && edge && n.color[3] >= .98 && n.geo.count) {
+                if (!depth && layer !== 6 && cinema && edge && n.color[3] >= .98 && n.geo.count) {
                     // The PMX/PMD Z reflection reverses winding. Keep CCW back faces
                     // and reuse the part's VAO, texture and current bone palette.
                     gl.enable(gl.CULL_FACE);
@@ -866,7 +971,8 @@ void main() {
                     }
                 }
             };
-            const shadow = this.shadowTarget(cinema && this.lights && list.length > firstActor ? (this.quality >= 2 ? 1024 : 512) : 0);
+            const shadowSize = (this.quality >= 2 ? 1024 : 512) >> level;
+            const shadow = this.shadowTarget(cinema && level < 2 && this.lights && list.length > firstActor ? shadowSize : 0);
             this.shadowDraws = 0;
             if (shadow) {
                 // Both passes share the animated geometry, palette cache and alpha cutouts.
@@ -893,17 +999,39 @@ void main() {
             }
             gl.uniformMatrix4fv(this.u.View, false, viewMatrix);
             gl.uniform1i(this.u.Cinema, !!cinema);
-            gl.uniform1i(this.u.Shafts, !!shadow && this.quality >= 2);
+            gl.uniform1i(this.u.Shafts, !!shadow && level === 0 && this.quality >= 2);
             gl.uniform1f(this.u.Texel, shadow ? 1/shadow.size : 0);
             list.sort((a, b) => (b.color?.[3] ?? 1) - (a.color?.[3] ?? 1));
             this.drawInstances(vp, list);
+            const layers=[];
+            let extraDraws=0;
             for (const n of list) {
+                if (n.surface && (n.color[3]<.98 || n.alphaTexture)) {
+                    n.viewDepth=root.PulseMMDSurface.viewDepth(n,viewMatrix);
+                    layers.push(n);
+                    if (n.color[3]<.98) continue;
+                    extraDraws++;
+                }
                 gl.uniformMatrix4fv(this.u.Model, false, n.world);
-                draw(n, vp, false);
+                draw(n, vp, false, n.alphaTexture ? 5 : 0);
+            }
+            if(layers.length){
+                layers.sort((a,b)=>a.viewDepth-b.viewDepth);
+                // Straight-alpha colour, source-over coverage for the transparent canvas.
+                gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);
+                try {
+                    for (const n of layers) {
+                        gl.uniformMatrix4fv(this.u.Model, false, n.world);
+                        draw(n, vp, false, 6);
+                    }
+                } finally {
+                    gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+                    gl.depthMask(true);
+                }
             }
             gl.depthMask(true);
             gl.bindVertexArray(null);
-            this.drawCalls = list.length + this.instanceDraws + this.shadowDraws + this.edgeDraws;
+            this.drawCalls = list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
         }
 
         async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false) {
@@ -918,14 +1046,47 @@ void main() {
             const bones=pmx.bones.map((b,i)=>{const parent=b.parent>=0?pmx.bones[b.parent]:null;const base=parent?b.pos.map((x,k)=>x-parent.pos[k]):b.pos;const n=node(b.name,base);n.baseP=[...base];n.baseQ=[0,0,0,1];n.mmdIndex=i;return n});
             for(let i=0;i<bones.length;i++){const pi=pmx.bones[i].parent;if(pi>=0&&pi<bones.length)add(bones[pi],bones[i]);else add(boneRoot,bones[i]);}
             world(modelRoot);const inverse=bones.map(b=>inv(b.world));
-            const normalizePath=x=>String(x||'').replace(/\\/g,'/').replace(/^\.\//,'').toLowerCase();
-            const texMap=new Map(textureFiles.map(f=>[normalizePath(f.name),f]));
             async function bitmapOf(blob){if(root.createImageBitmap)return createImageBitmap(blob);return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(blob);im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(Error('Texture MMD illisible.'))};im.src=u})}
             async function tgaOf(blob){return root.PulseMMDCompat.parseTGA(await blob.arrayBuffer());}
-            const gl=this.gl, textures=[], warnings=[...compatibilityWarnings];
-            for(const path of pmx.textures){const resolved=root.PulseMMDCompat.resolveTexture(textureFiles,name,path);if(resolved.warning)warnings.push(resolved.warning);const file=resolved.file;if(!file){textures.push(null);continue}let tex=null;try{const blob=file.blob||file,isTGA=/\.tga$/i.test(path),image=isTGA?await tgaOf(blob):await bitmapOf(blob);/* No texture binding may span an await: live rendering can change the active unit and bind the float bone palette. */tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);if(isTGA){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,image.width,image.height,0,gl.RGBA,gl.UNSIGNED_BYTE,image.data)}else{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);image.close?.()}gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.generateMipmap(gl.TEXTURE_2D);textures.push(tex)}catch(e){if(tex)gl.deleteTexture(tex);textures.push(null);warnings.push('Texture non chargée : '+path+' ('+e.message+')')}}
+            const gl=this.gl, textures=[], warnings=[...compatibilityWarnings], opaque=new Set();
+            for(const path of pmx.textures){
+                const resolved=root.PulseMMDCompat.resolveTexture(textureFiles,name,path);
+                if(resolved.warning)warnings.push(resolved.warning);
+                const file=resolved.file;
+                if(!file){textures.push(null);continue;}
+                let tex=null;
+                try {
+                    const blob=file.blob||file,isTGA=/\.tga$/i.test(path);
+                    const image=isTGA?await tgaOf(blob):await bitmapOf(blob);
+                    // Finish decoding before binding. Live rendering also uses the texture units.
+                    tex=gl.createTexture();
+                    gl.activeTexture(gl.TEXTURE0);
+                    gl.bindTexture(gl.TEXTURE_2D,tex);
+                    if(isTGA){
+                        gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,image.width,image.height,0,gl.RGBA,gl.UNSIGNED_BYTE,image.data);
+                        if(!image.hasAlpha)opaque.add(tex);
+                    }else{
+                        try{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);}
+                        finally{image.close?.();}
+                    }
+                    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+                    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+                    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+                    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+                    gl.generateMipmap(gl.TEXTURE_2D);
+                    textures.push(tex);
+                }catch(e){
+                    if(tex)gl.deleteTexture(tex);
+                    textures.push(null);
+                    warnings.push('Texture non chargée : '+path+' ('+e.message+')');
+                }
+            }
             if(!this.available||generation!==(this.contextGeneration||0)){textures.filter(Boolean).forEach(t=>gl.deleteTexture(t));throw Error('Chargement MMD annulé : contexte graphique renouvelé.');}
             const shared=this.upload({positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)});const geos=[shared],parts=[],skin={joints:bones,inverse};for(const mat of pmx.materials){const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount),data=this.uploadMMDPart(shared,sub);data.basePositions=pmx.positions;geos.push(data);const part=add(modelRoot,node('mmd-material'));part.geo=data;part.color=[...mat.diffuse];part.surface=root.PulseMMDSurface.baseMaterial(mat);part.texture=textures[mat.texture]||null;part.sphereTexture=(mat.sphereMode===1||mat.sphereMode===2)?(textures[mat.sphere]||null):null;part.sphereMode=part.sphereTexture?mat.sphereMode:0;part.glow=0;part.skin=skin;parts.push(part)}
+            for(const p of parts){
+                p.alphaTexture=!!p.texture&&!opaque.has(p.texture);
+                p.depthSamples=root.PulseMMDSurface.depthSamples(pmx,p.geo.indices);
+            }
             const motions=motionBuffers.map((b,i)=>root.PulseMMD.parseVmd(b,{full:true}));
             const boneTracks=new Map(),morphTracks=new Map(),cameraTracks=[];for(const m of motions){for(const k of m.bones){if(!boneTracks.has(k.name))boneTracks.set(k.name,[]);boneTracks.get(k.name).push(k)}for(const k of m.morphs){if(!morphTracks.has(k.name))morphTracks.set(k.name,[]);morphTracks.get(k.name).push(k)}cameraTracks.push(...m.cameras)}for(const arr of [...boneTracks.values(),...morphTracks.values()])arr.sort((a,b)=>a.frame-b.frame);cameraTracks.sort((a,b)=>a.frame-b.frame);
             const pose=poseText?root.PulseMMD.parseVpd(poseText,{full:true}):null;
@@ -999,6 +1160,18 @@ void main() {
                     if(m.secondaryWorld){const result=m.secondaryWorld.update(time,m.bones.map(b=>({p:b.p,q:b.q})));for(let i=0;i<m.bones.length;i++){m.bones[i].p=result[i].p;m.bones[i].q=result[i].q;}world(m.root);}
                 }catch(e){m.secondaryWorld?.dispose();m.secondaryWorld=null;m.secondaryError=e.message;}
             }else if(m.secondaryWorld){m.secondaryWorld.dispose();m.secondaryWorld=null;m.secondaryKey=null;}
+            const physics=m.secondaryWorld,cloth=physics?.cloth;
+            if (m.clothActive || cloth) {
+                const {first,end}=m.pmx.physics.cloth,geometry=m.geos[0],gl=this.gl;
+                const source=work||m.pmx.positions;
+                const deform=cloth?.moved&&physics.settings.strength>0;
+                if(deform)cloth.deform(source,m.pmx.normals,physics.previousTargets.at(-1),physics.settings.strength);
+                gl.bindBuffer(gl.ARRAY_BUFFER,geometry.positionBuffer);
+                gl.bufferSubData(gl.ARRAY_BUFFER,first*4,deform?cloth.positions:source.subarray(first,end));
+                gl.bindBuffer(gl.ARRAY_BUFFER,geometry.attributes[1].buffer);
+                gl.bufferSubData(gl.ARRAY_BUFFER,first*4,deform?cloth.normals:m.pmx.normals.subarray(first,end));
+                m.clothActive=!!deform;
+            }
             m.activeCamera=null;
             if(m.useCamera&&motion.cameraTracks.length){const c=this._mmdSample(motion.cameraTracks,frame,'camera');if(c){
                 const cx=Math.cos(c.rot[0]),sx=Math.sin(c.rot[0]),cy=Math.cos(c.rot[1]),sy=Math.sin(c.rot[1]),dir=[-sy*cx,sx,-cy*cx];
@@ -1211,7 +1384,7 @@ void main() {
         } this.custom.textures.forEach(t => this.gl.deleteTexture(t)); this.custom = null; }
         screenshot() { return this.canvas.toDataURL('image/png'); }
     }
-    root.PulseStage = { Stage, AVATARS, STAGES, math: { I, mul, trs, inv, lookAt, perspective, quatEuler, point, slerp }, geometry };
+    root.PulseStage = { Stage, SceneBudget, AVATARS, STAGES, math: { I, mul, trs, inv, lookAt, perspective, quatEuler, point, slerp }, geometry };
     if (typeof module !== 'undefined')
         module.exports = root.PulseStage;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

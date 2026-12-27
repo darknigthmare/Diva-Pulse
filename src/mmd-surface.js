@@ -64,5 +64,34 @@ function evaluate(model,weights){
  if(accum)materials=accum.map((a,i)=>({edge:edge(model.materials[i],a),diffuse:model.materials[i].diffuse.map((v,k)=>v*a.dm[k]+a.da[k]),textureMul:a.tm,textureAdd:a.ta,sphereMul:a.sm,sphereAdd:a.sa}));
  return {uv,materials};
 }
-root.PulseMMDSurface={validate,evaluate,baseMaterial};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
+// Approximate the material centre with at most eight sampled triangles.
+// Accumulate once in bone space so animated layers sort without CPU skinning.
+function depthSamples(model,indices){
+ const samples=new Map(),count=Math.min(8,indices.length/3);
+ for(let t=0;t<count;t++){
+  const start=Math.floor((t+.5)*(indices.length/3)/count)*3;
+  for(let corner=0;corner<3;corner++){
+   const vertex=indices[start+corner];
+   for(let j=vertex*4;j<vertex*4+4;j++){
+    const weight=model.weights[j]/(count*3);
+    if(!weight)continue;
+    const bone=model.joints[j],bind=model.bones[bone].pos;
+    if(!samples.has(bone))samples.set(bone,[0,0,0,0]);
+    const point=samples.get(bone);
+    for(let k=0;k<3;k++)point[k]+=weight*(model.positions[3*vertex+k]-bind[k]);
+    point[3]+=weight;
+   }
+  }
+ }
+ return [...samples];
+}
+function viewDepth(part,view){
+ let z=0;
+ for(const [bone,p] of part.depthSamples){
+  const m=part.skin.joints[bone].world;
+  for(let k=0;k<16;k+=4)z+=p[k/4]*(view[2]*m[k]+view[6]*m[k+1]+view[10]*m[k+2]+view[14]*m[k+3]);
+ }
+ return z;
+}
+root.PulseMMDSurface={validate,evaluate,baseMaterial,depthSamples,viewDepth};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
 })(typeof window!=='undefined'?window:globalThis);

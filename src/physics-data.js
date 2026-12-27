@@ -38,6 +38,43 @@ function readJoint(r,{pmd=false,rigidSize=2,bodies=[]}={}){
  if([...springPosition,...springRotation].some(x=>x<0||x>10000000))throw Error('Raideur d’articulation hors limite.');
  return {name,nameEn,type,a,b,position:p,rotation:rot,linear,angular,springPosition,springRotation};
 }
+// PMX 2.1 shape 0, pinned triangle sheet. Leave other meshes on the original skin.
+function readCloth(r,info,out){
+ const {materialIndexSize,vertexIndexSize,rigidSize,materials,positions,indices,joints,weightTypes}=info;
+ const vertex=()=>vertexIndexSize===1?r.u():vertexIndexSize===2?r.u16():r.u32();
+ const name=r.string();r.string();
+ const shape=r.u(),material=r.index(materialIndexSize),group=r.u(),mask=r.u16();
+ r.u();r.i();r.i(); // flags, link distance and clusters
+ const mass=r.f(),margin=r.f();r.i();
+ const config=Array.from({length:18},()=>r.f());
+ for(let i=0;i<4;i++)r.i();
+ const stiffness=r.f();r.f();r.f();
+ const anchors=r.count(350000,rigidSize+vertexIndexSize+1);
+ r.skip(anchors*(rigidSize+vertexIndexSize+1));
+ const pinCount=r.count(350000,vertexIndexSize),mat=materials[material];
+ if(!mat||shape>1||group>15||mass<0||margin<0)throw Error('Paramètres du corps souple PMX invalides.');
+ if(mat.indexStart<0||mat.indexCount<0||mat.indexCount%3||mat.indexStart+mat.indexCount>indices.length)
+  throw Error('Indices du tissu PMX hors limite.');
+ if(out.cloth||shape!==0||anchors||!pinCount||pinCount>96||!mass||mat.indexCount>576||out.bodies.length>16){
+  r.skip(pinCount*vertexIndexSize);return;
+ }
+ const pins=new Set();
+ for(let i=0;i<pinCount;i++){
+  const index=vertex();
+  if(index>=positions.length/3)throw Error('Épingle PMX liée à un sommet absent.');
+  pins.add(index);
+ }
+ const triangles=indices.slice(mat.indexStart,mat.indexStart+mat.indexCount);
+ const vertices=new Set(triangles),bone=joints[4*triangles[0]];
+ if(vertices.size>96||vertices.size<=pins.size||[...pins].some(i=>!vertices.has(i)))return;
+ const first=Math.min(...vertices)*3,end=(Math.max(...vertices)+1)*3;
+ if(end-first>3072)return;
+ if([...vertices].some(i=>weightTypes[i]!==0||joints[i*4]!==bone)||!info.bones[bone])return;
+ const origin=info.bones[bone].pos;
+ const points=[...vertices].map(index=>({index,pinned:pins.has(index),
+  bind:origin.map((v,k)=>positions[index*3+k]-v)}));
+ out.cloth={name,bone,points,triangles,group,mask,margin,damping:config[1],stiffness,first,end};
+}
 function readPmx(buffer,offset,info){
  const r=reader(buffer,offset,info.enc),out={bodies:[],joints:[],softBodies:0,trailingBytes:0,warnings:[],format:'pmx'};
  // Old diagnostic models were permitted to end directly after morphs. Keep that compatibility.
@@ -47,7 +84,12 @@ function readPmx(buffer,offset,info){
  const nb=r.count(MAX_BODIES,62);for(let i=0;i<nb;i++)out.bodies.push(readBody(r,{boneSize:info.boneSize,bones:info.bones}));
  if(!r.left){if(nb)out.warnings.push('Table d’articulations absente.');return out;}
  const nj=r.count(MAX_JOINTS,107);for(let i=0;i<nj;i++)out.joints.push(readJoint(r,{rigidSize:info.rigidSize,bodies:out.bodies}));
- if(info.version>2.05&&r.left){out.softBodies=r.count(4096);if(out.softBodies)out.warnings.push('Corps souples PMX 2.1 non simulés.');}
+ if(info.version>2.05&&r.left){
+  out.softBodies=r.count(4096,120);
+  for(let i=0;i<out.softBodies;i++)readCloth(r,info,out);
+  if(out.cloth)out.warnings.push('Tissu expérimental épinglé, contraintes de distance et collisions ponctuelles. Clusters, aérodynamique et auto-collisions ignorés.');
+  if(out.softBodies>(out.cloth?1:0))out.warnings.push('Corps souple hors périmètre conservé sans simulation. Un tissu triangulé épinglé, 96 sommets dans une plage de 1 024, 192 triangles, un os BDEF1, 16 corps rigides, sans ancre rigide.');
+ }
  out.trailingBytes=r.left;
  if(out.joints.some(j=>j.type!==0))out.warnings.push('Seules les articulations ressort 6 axes (type 0) sont utilisées par la dynamique secondaire.');
  return out;

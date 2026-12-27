@@ -126,6 +126,35 @@ def check(page, url):
     assert cases['skinParts'] > 0 and cases['transmission'] > 100 and cases['shadow'] > 500, cases
     print('PASS Skin transmission, depth shadows, resource lifetime and fallback', cases)
 
+    levels = page.evaluate('''() => {
+        const s=probe, g=s.gl, b=s.budget, rows=[];
+        let now=0;
+        s.adaptiveRendering=true;
+        const sample=(n,ms)=>{
+            for(let i=0;i<n;++i)b.observe(now+=ms,true,true);
+            s.render(2.2,120,{preview:true});
+            const d=s.diagnostics();
+            if(g.getError() || s.canvas.clientWidth!==960 || s.canvas.clientHeight!==540)
+                throw Error('Adaptive rendering changed the viewport or failed a pass');
+            rows.push([d.level,d.width,d.height,d.shadowSize,!!g.getUniform(s.program,s.u.Shafts)]);
+        };
+        sample(1,16);
+        const large=s.shadow;
+        sample(8,50);
+        if(g.isTexture(large.texture))throw Error('Large shadow still live');
+        const small=s.shadow;
+        sample(8,50);
+        if(g.isFramebuffer(small.framebuffer)||s.shadowDraws)throw Error('Depth pass still active');
+        sample(90,16);
+        sample(90,16);
+        s.adaptiveRendering=false;
+        return rows;
+    }''')
+    full = [0,960,540,1024,True]
+    light = [1,768,432,512,False]
+    assert levels == [full, light, [2,576,324,0,False], light, full], levels
+    print('PASS 3D resolution, shadow releases, ray suppression, recovery and fixed CSS size')
+
     def pictures():
         return page.evaluate('''async () => {
             const s=probe, frames={};

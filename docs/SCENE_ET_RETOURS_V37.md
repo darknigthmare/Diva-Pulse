@@ -2,6 +2,8 @@
 
 La référence est [Diva Pulse V37 sur main, ea1c815](https://github.com/darknigthmare/Diva-Pulse/commit/ea1c815af3d90c9640e043f7765bce2d3aecc1f5). Le jeu reste autonome. Aucun modèle, son enregistré ni service en ligne supplémentaire n’est requis.
 
+Les valeurs ci-dessous décrivent la qualité fixe. Le [rendu adaptatif](PERFORMANCES_ET_PARCOURS_V37.md) peut alléger le décor quand les images ralentissent. Ce guide complémentaire décrit aussi les nouveaux parcours de jeu et de montage.
+
 ## Choisir le rendu
 
 Dans **Réglages → Affichage & accessibilité**, le **Rendu cinéma** est coché par défaut. Les lumières de Director et d’Auto Show restent prioritaires sur la couleur d’appoint du décor.
@@ -48,7 +50,7 @@ Sur Sakura, l’économie du décor ne compense pas tous les dessins supplément
 - Le [HUD](../src/live-feedback34.js) distingue précision, score avec bonus HOLD, combo et vie. L’alerte « VIE ! » apparaît sous 60 points sur 255. L’indicateur de timing utilise l’écart signé du moteur et la fenêtre du profil actif. Les chaînes automatiques, MISS, WRONG et l’autoplay n’affichent pas de précision de frappe trompeuse.
 - **Son à tester** permet d’écouter frappe, maintien, glissé, chaîne et combo. Le maintien ajoute un bruit grave et la chaîne un clic bref aux bonnes frappes. Tous les 25 coups de combo, le son est accéléré de 18 % dans la même voix et le halo devient doré. Le plafond est de 12 voix et 96 tampons. Voir la [provenance](PROVENANCE_SCENE_V37.md).
 - Les six leçons de l’[Académie](../src/academy.js) proposent un essai à 75 % sur les secondes 2 à 8 de la partition, soit huit secondes jouées hors décompte. Les indications tiennent compte des touches assignées. Un bilan propose de reprendre ou de jouer à vitesse normale. Seules les leçons complètes peuvent rapporter une médaille. L’export de bibliothèque inclut la progression.
-- Les contours PMX/PMD suivent les masques par sommet et les morphs de couleur, d’opacité et de largeur. La projection est plafonnée à cinq pixels CSS. Le rendu exige des triangles opaques avec normales et orientation cohérentes. Les surfaces translucides et effets MME arbitraires restent hors périmètre.
+- Les contours PMX/PMD suivent les masques par sommet et les morphs de couleur, d’opacité et de largeur. La projection est plafonnée à cinq pixels CSS. Le rendu exige des triangles opaques avec normales et orientation cohérentes. Les surfaces translucides sont triées séparément et restent sans contour. Les effets MME arbitraires restent hors périmètre.
 
 ## Reproduire les contrôles
 

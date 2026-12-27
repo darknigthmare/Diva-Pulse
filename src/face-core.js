@@ -49,6 +49,30 @@ function touches(model,motion,target){
  for(const name of motion.morphTracks.keys())if(follows(model.morphByName.get(name),new Set()))return true;return false;
 }
 function blinkValue(time,seed,slot){if(time<0)return 0;const period=3.4+((seed+slot*17)%13)*.11,phase=((time+slot*.7)%period+period)%period;const x=(phase-1.7)/.075;return Math.abs(x)<1?(1-Math.abs(x)):0;}
+// Built-in rigs have geometry instead of named PMX morphs. An authored face
+// track (including 'off') takes full ownership. Energy never invents speech.
+function expression(track,time,{show,slot=0,lead=0,seed=0,reduceMotion=false}={}){
+ const pose={open:0,blink:0,smile:0,gaze:0};
+ if(!Number.isFinite(time)||time<0)return pose;
+ if(track){
+  if(track.mode==='off'||time>=track.duration)return pose;
+  if(slot===(track.slot<0?lead:track.slot))pose.open=sample(track,time);
+  if(track.blink&&!reduceMotion)pose.blink=blinkValue(time,track.seed,slot);
+  return pose;
+ }
+ const section=show?.section;
+ if(!section||reduceMotion||time>=section.to)return pose;
+ const u=Math.max(0,Math.min(1,(time-section.from)*4,(section.to-time)*4));
+ const fade=u*u*(3-2*u);
+ const energy=show.dances[slot]?.energy??section.energy;
+ const accent=.5+.5*Math.cos(show.beat*Math.PI);
+ const target=show.positions[lead]?.[0]??0,x=show.positions[slot]?.[0]??0;
+ // Fade at both ends of a phrase so a lead change never snaps the gaze.
+ pose.gaze=fade*(slot===lead?.45*Math.sin(show.beat*Math.PI/4):Math.tanh(target-x));
+ pose.smile=fade*energy*(section.role==='chorus'?.85+.15*accent:section.role==='silence'?0:.35+.18*accent);
+ pose.blink=fade*blinkValue(time,Math.abs(seed),slot);
+ return pose;
+}
 function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0}={}){
  if(!plan||plan.mode==='off')return;
  const mouth=pick(model,plan.mouth,MOUTH),blink=pick(model,'auto',BLINK),selected=slot===(plan.slot<0?lead:plan.slot),motions=[current,previous];
@@ -59,5 +83,5 @@ function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0}={
  if(plan.blink&&blink&&!blinkBlocked)pose.morphs.set(blink.name,time>=plan.duration?0:blinkValue(time,plan.seed,slot));
  model.faceDiagnostic={mouth:mouth?.name||null,missing:!mouth,selected,blocked:!!blocked,open:mouth?(pose.morphs.get(mouth.name)||0):0,blink:blink?.name||null};
 }
-return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue};
+return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression};
 });

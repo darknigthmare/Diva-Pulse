@@ -1,6 +1,6 @@
 /* V27 secondary dynamics: bounded, model-local position based dynamics.
- * This is NOT Bullet. Dynamic shapes use bounding spheres; kinematic boxes/capsules
- * are projected analytically. Joint rotation weights use scalar mass, not inertia tensors.
+ * This is NOT Bullet. Boxes interacting with dynamic capsules still use a conservative
+ * sphere for the capsule. Joint rotation weights use scalar mass, not inertia tensors.
  * Physics is deliberately opt-in. V28 queues sampled targets across slow frames.
  * A bounded catch-up budget preserves momentum; explicit seeks still reset history.
  */
@@ -36,6 +36,24 @@ function projectSphere(point,r,shape,pose){
  }
  return {normal:rotate(pose.q,normal),depth};
 }
+// Long hair strands are capsules. Narrow phase uses the closest points of
+// their world-space centre lines. Spheres are zero-length segments.
+function strandContact(a,b){
+ const axis=o=>rotate(o.q,[0,o.info.shape===2?o.info.size[1]:0,0]);
+ const u=axis(a),v=axis(b),offset=sub(sub(a.p,mul(u,.5)),sub(b.p,mul(v,.5)));
+ const uu=dot(u,u),uv=dot(u,v),vv=dot(v,v),ur=dot(u,offset),vr=dot(v,offset);
+ const det=uu*vv-uv*uv;
+ let s=det>1e-12?clamp((uv*vr-vv*ur)/det,0,1):0;
+ const t=vv>1e-12?clamp((uv*s+vr)/vv,0,1):0;
+ if(uu>1e-12)s=clamp((uv*t-ur)/uu,0,1);
+ const delta=sub(add(offset,mul(u,s)),mul(v,t)),d=length(delta);
+ const depth=a.info.size[0]+b.info.size[0]-d;
+ if(depth<=0)return null;
+ if(d>1e-9)return {normal:mul(delta,1/d),depth};
+ let normal=cross(u,v);
+ if(length(normal)<1e-9)normal=rotate(a.info.shape===2?a.q:b.q,[1,0,0]);
+ return {normal:mul(normal,1/length(normal)),depth};
+}
 function hierarchy(bones,local){
  const result=Array(bones.length),seen=new Uint8Array(bones.length),order=[];
  function visit(i){if(seen[i]===2)return result[i];if(seen[i]===1)throw Error('Cycle de squelette physique.');seen[i]=1;const a={p:[...local[i].p],q:S.normal(local[i].q)},parent=bones[i].parent;result[i]=parent>=0?compose(visit(parent),a):a;seen[i]=2;order.push(i);return result[i];}
@@ -45,13 +63,100 @@ function inspect(data){
  const bodies=data?.bodies||[],joints=data?.joints||[],warnings=[...(data?.warnings||[])];
  const dynamic=bodies.filter(b=>b.mode!==0&&b.mass>0).length;
  if(bodies.length>128||joints.length>256)warnings.push('Limite de simulation : 128 corps / 256 articulations par modèle. Le modèle reste affichable sans dynamique.');
- if(bodies.some(b=>b.mode!==0&&b.shape!==0))warnings.push('Les corps dynamiques boîte/capsule utilisent une enveloppe sphérique conservatrice.');
+ if(bodies.some(b=>b.shape===1))warnings.push('Boîtes dynamiques et capsules dynamiques contre les boîtes utilisent une enveloppe sphérique conservatrice.');
  if(bodies.some(b=>b.mode!==0&&b.mass===0))warnings.push('Un corps dynamique de masse nulle reste fixe.');
  if(joints.some(j=>j.type!==0||j.a<0||j.b<0||j.a===j.b))warnings.push('Articulations non standard, fixes au monde ou auto-liées ignorées.');
- if(data?.softBodies)warnings.push('Les corps souples ne sont pas simulés.');
  const counts=new Map();for(const b of bodies)if(b.mode&&b.mass>0&&b.bone>=0)counts.set(b.bone,(counts.get(b.bone)||0)+1);
  if([...counts.values()].some(n=>n>1))warnings.push('Plusieurs corps pilotent le même os : seul le premier est réinjecté dans le squelette.');
- return {bodies:bodies.length,dynamic,kinematic:bodies.length-dynamic,joints:joints.length,supportedJoints:joints.filter(j=>j.type===0&&j.a>=0&&j.b>=0&&j.a!==j.b).length,softBodies:data?.softBodies||0,canSimulate:dynamic>0&&bodies.length<=128&&joints.length<=256,warnings:[...new Set(warnings)]};
+ const clothVertices=data?.cloth?.points.length||0;
+ return {bodies:bodies.length,dynamic,kinematic:bodies.length-dynamic,joints:joints.length,supportedJoints:joints.filter(j=>j.type===0&&j.a>=0&&j.b>=0&&j.a!==j.b).length,softBodies:data?.softBodies||0,clothVertices,canSimulate:(dynamic>0||clothVertices>0)&&bodies.length<=128&&joints.length<=256,warnings:[...new Set(warnings)]};
+}
+class Cloth{
+ constructor(data){
+  this.data=data;
+  this.positions=new Float32Array(data.end-data.first);
+  this.normals=new Float32Array(this.positions.length);
+  this.points=data.points.map(p=>({...p}));
+  const indexed=new Map(this.points.map(p=>[p.index,p])),seen=new Set();
+  this.links=[];
+  const t=data.triangles;
+  for(let i=0;i<t.length;i+=3)for(let k=0;k<3;k++){
+   const a=indexed.get(t[i+k]),b=indexed.get(t[i+(k+1)%3]);
+   const key=Math.min(a.index,b.index)*350000+Math.max(a.index,b.index);
+   if(seen.has(key)||a===b||a.pinned&&b.pinned)continue;
+   seen.add(key);
+   this.links.push({a,b,rest:length(sub(b.bind,a.bind))});
+  }
+ }
+ reset(pose){
+  this.moved=false;
+  for(const p of this.points){
+   p.p=add(pose.p,rotate(pose.q,p.bind));p.v=[0,0,0];
+  }
+ }
+ tick(world,pose){
+  this.moved=true;
+  const {h,items,settings}=world;
+  const damping=(1-settings.damping)*(1-clamp(this.data.damping,0,1));
+  const stiffness=clamp(this.data.stiffness,0,1);
+  for(const p of this.points){
+   if(p.pinned){p.p=add(pose.p,rotate(pose.q,p.bind));continue;}
+   p.old=p.p;
+   p.v[1]-=settings.gravity*h;
+   p.p=add(p.p,mul(p.v,h));
+  }
+  for(let pass=0;pass<settings.iterations;pass++){
+   for(const {a,b,rest} of this.links){
+    const delta=sub(b.p,a.p),dist=length(delta);
+    if(dist<1e-8)continue;
+    const correction=mul(delta,stiffness*(1-rest/dist)*(a.pinned||b.pinned?1:.5));
+    if(!a.pinned)a.p=add(a.p,correction);
+    if(!b.pinned)b.p=sub(b.p,correction);
+   }
+   for(const p of this.points){
+    if(p.pinned)continue;
+    if(settings.collisions)for(const body of items){
+     if(!collisionAllowed(this.data,body.info))continue;
+     const hit=projectSphere(p.p,this.data.margin,body.info,body);
+     if(hit){p.p=add(p.p,mul(hit.normal,hit.depth));world.stats.contacts++;}
+    }
+    if(settings.ground&&p.p[1]<this.data.margin){p.p[1]=this.data.margin;world.stats.contacts++;}
+   }
+  }
+  for(const p of this.points)if(!p.pinned){
+   if(p.p.some(x=>!Number.isFinite(x)||Math.abs(x)>1000000))throw Error('Déformation du tissu hors limite.');
+   p.v=bounded(mul(sub(p.p,p.old),damping/h),30);
+  }
+ }
+ // Undo the animation transform before GPU skinning. Keep existing morph offsets.
+ deform(source,normals,pose,strength){
+  const {first,end,triangles}=this.data;
+  this.positions.set(source.subarray(first,end));
+  this.normals.set(normals.subarray(first,end));
+  const inverseRotation=qi(pose.q);
+  for(const p of this.points){
+   this.normals.fill(0,p.index*3-first,p.index*3-first+3);
+   if(p.pinned)continue;
+   const local=rotate(inverseRotation,sub(p.p,pose.p));
+   for(let k=0;k<3;k++)this.positions[p.index*3-first+k]+=(local[k]-p.bind[k])*strength;
+  }
+  // PMX conversion reflects Z. Preserve the source winding even as the sheet flips.
+  for(let i=0;i<triangles.length;i+=3){
+   const face=(positions,offset)=>{
+    const vertex=k=>{const j=3*triangles[i+k]-offset;return positions.subarray(j,j+3);};
+    const a=vertex(0);
+    return cross(sub(vertex(1),a),sub(vertex(2),a));
+   };
+   const normal=face(this.positions,first),base=3*triangles[i];
+   const sign=dot(face(source,0),normals.subarray(base,base+3))<0?-1:1;
+   for(let k=0;k<3;k++)for(let axis=0;axis<3;axis++)this.normals[3*triangles[i+k]-first+axis]+=sign*normal[axis];
+  }
+  for(const p of this.points){
+   const i=3*p.index-first,normal=this.normals.subarray(i,i+3),d=length(normal);
+   if(d>1e-8)normal.set(mul(normal,1/d));
+   else normal.set(normals.subarray(i+first,i+first+3));
+  }
+ }
 }
 class World{
  constructor(data,bones,settings={}){
@@ -59,9 +164,16 @@ class World{
   this.bones=bones;this.h=1/60;this.maxStepsPerUpdate=12;this.maxBacklog=1;this.frames=[];this.stats={steps:0,resets:0,reason:'initial',contacts:0,stepsThisFrame:0,backlogSeconds:0,maxBacklogSeconds:0,catchUpFrames:0,overloadResets:0};this.disposed=false;this.inputTime=null;this.simTime=null;
   this.items=this.data.bodies.map(b=>({info:b,bind:{p:[...b.position],q:S.fromEuler(b.rotation)},offset:{p:sub(b.position,b.bone>=0?bones[b.bone].pos:[0,0,0]),q:S.fromEuler(b.rotation)},radius:radius(b),invMass:b.mode&&b.mass>0?1/b.mass:0,invAngular:b.mode&&b.mass>0?1/(b.mass*Math.max(.01,.4*radius(b)**2)):0,positionMass:b.mode===1&&b.mass>0?1/b.mass:0,p:[...b.position],q:S.fromEuler(b.rotation),v:[0,0,0],w:[0,0,0]}));
   this.joints=this.data.joints.filter(j=>j.type===0&&j.a>=0&&j.b>=0&&j.a!==j.b).map(j=>{const pose={p:j.position,q:S.fromEuler(j.rotation)};return {...j,frameA:compose(inverse(this.items[j.a].bind),pose),frameB:compose(inverse(this.items[j.b].bind),pose)};});
+  this.cloth=data.cloth?new Cloth(data.cloth):null;
  }
- targets(local){const {world,order}=hierarchy(this.bones,local);this.order=order;return this.items.map(b=>b.info.bone>=0?compose(world[b.info.bone],b.offset):b.bind);}
+ targets(local){
+  const {world,order}=hierarchy(this.bones,local);this.order=order;
+  const list=this.items.map(b=>b.info.bone>=0?compose(world[b.info.bone],b.offset):b.bind);
+  if(this.cloth)list.push(world[this.data.cloth.bone]);
+  return list;
+ }
  reset(time,targets,reason='reset'){
+  this.cloth?.reset(targets[this.items.length]);
   this.items.forEach((b,i)=>{b.p=[...targets[i].p];b.q=[...targets[i].q];b.v=[0,0,0];b.w=[0,0,0];});this.inputTime=time;this.simTime=time;this.previousTargets=targets;this.frames=[{time,targets}];this.stats.resets++;this.stats.reason=reason;this.stats.contacts=0;this.stats.stepsThisFrame=0;this.stats.backlogSeconds=0;
  }
  joint(j){
@@ -80,7 +192,10 @@ class World{
  collide(){
   for(let i=0;i<this.items.length;i++){
    const a=this.items[i];if(!a.positionMass)continue;
-   if(this.settings.ground&&a.p[1]<a.radius){a.p[1]=a.radius;a.contact=[0,1,0];this.stats.contacts++;}
+   if(this.settings.ground){
+    const height=a.info.shape===2?a.info.size[0]+Math.abs(rotate(a.q,[0,a.info.size[1]/2,0])[1]):a.radius;
+    if(a.p[1]<height){a.p[1]=height;a.contact=[0,1,0];this.stats.contacts++;}
+   }
    if(!this.settings.collisions)continue;
    for(let j=0;j<this.items.length;j++){
     if(i===j)continue;const b=this.items[j];if(!collisionAllowed(a.info,b.info))continue;
@@ -89,7 +204,8 @@ class World{
     const rr=a.radius+b.radius,dx=a.p[0]-b.p[0],dy=a.p[1]-b.p[1],dz=a.p[2]-b.p[2];
     if(dx*dx+dy*dy+dz*dz>=rr*rr)continue;
     let hit;
-    if(!b.positionMass)hit=projectSphere(a.p,a.radius,b.info,b);
+    if((a.info.shape===2&&b.info.shape!==1)||(b.info.shape===2&&a.info.shape===0))hit=strandContact(a,b);
+    else if(!b.positionMass)hit=projectSphere(a.p,a.radius,b.info,b);
     else{const delta=sub(a.p,b.p),d=length(delta),gap=a.radius+b.radius-d;if(gap>0)hit={normal:d>1e-9?mul(delta,1/d):[1,0,0],depth:gap};}
     if(!hit)continue;const total=a.positionMass+b.positionMass;a.p=add(a.p,mul(hit.normal,hit.depth*a.positionMass/total));if(b.positionMass)b.p=sub(b.p,mul(hit.normal,hit.depth*b.positionMass/total));a.contact=hit.normal;b.contact=mul(hit.normal,-1);this.stats.contacts++;
    }
@@ -110,6 +226,7 @@ class World{
    if(b.contact){const speed=dot(b.v,b.contact);if(speed<0)b.v=sub(b.v,mul(b.contact,(1+b.info.restitution)*speed));const n=mul(b.contact,dot(b.v,b.contact));b.v=add(n,mul(sub(b.v,n),1-clamp(b.info.friction*.03,0,.8)));}
    if([...b.p,...b.q,...b.v,...b.w].some(x=>!Number.isFinite(x)||Math.abs(x)>1000000))throw Error('Dynamique arrêtée : sortie non finie ou hors limite.');
   }
+  this.cloth?.tick(this,targets[this.items.length]);
   this.stats.steps++;
  }
  update(time,local){
@@ -118,7 +235,7 @@ class World{
   this.stats.stepsThisFrame=0;
   if(this.inputTime===null||delta< -1e-8||delta>this.maxBacklog+1e-8){
    this.reset(time,targets,this.inputTime===null?'initial':delta<0?'retour / boucle':'saut temporel');
-  }else if(targets.some((t,i)=>length(sub(t.p,this.previousTargets[i].p))>Math.max(5,this.items[i].radius*12))){
+  }else if(targets.some((t,i)=>length(sub(t.p,this.previousTargets[i].p))>Math.max(5,(this.items[i]?.radius||0)*12))){
    this.reset(time,targets,'déplacement discontinu');
   }else if(delta>1e-8){
    // Keep the poses bracketing simulation time, not just the two latest render frames.
@@ -146,7 +263,7 @@ class World{
   const evaluated=[];for(const i of this.order){const parent=this.bones[i].parent,base=parent>=0?evaluated[parent]:{p:[0,0,0],q:[0,0,0,1]};if(physical.has(i)){evaluated[i]=physical.get(i);output[i]=compose(inverse(base),evaluated[i]);}else evaluated[i]=compose(base,output[i]);}
   return output;
  }
- dispose(){this.items.length=0;this.joints.length=0;this.previousTargets=null;this.frames.length=0;this.disposed=true;}
+ dispose(){this.items.length=0;this.joints.length=0;this.cloth=null;this.previousTargets=null;this.frames.length=0;this.disposed=true;}
 }
 root.PulseSecondaryPhysics={World,normalize,inspect,projectSphere,collisionAllowed,hierarchy,math:{add,sub,mul,rotate,compose,inverse,mix,rotationVector,rotationFromVector}};
 if(typeof module!=='undefined')module.exports=root.PulseSecondaryPhysics;

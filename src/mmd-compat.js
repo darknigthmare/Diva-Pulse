@@ -18,9 +18,9 @@ function parseTGA(input){
  if(indexed&&!palette.size)throw Error('Palette TGA absente.');
  const data=new Uint8Array(pixels*4);
  function readPixel(){if(indexed){need(depth/8);const index=depth===8?b[o]:d.getUint16(o,true);o+=depth/8;const c=palette.get(index);if(!c)throw Error('Index TGA hors palette.');return c;}if(gray){need(depth/8);const v=b[o],a=depth===16?b[o+1]:255;o+=depth/8;return [v,v,v,a];}return color(depth,!!(desc&15));}
- let i=0;function put(c){const x=i%width,y=Math.floor(i/width),xx=desc&16?width-1-x:x,yy=desc&32?y:height-1-y;data.set(c,(yy*width+xx)*4);i++;}
+ let i=0,hasAlpha=false;function put(c){const x=i%width,y=Math.floor(i/width),xx=desc&16?width-1-x:x,yy=desc&32?y:height-1-y;data.set(c,(yy*width+xx)*4);if(c[3]!==255)hasAlpha=true;i++;}
  while(i<pixels){let count=1,repeat=false;if(rle){need(1);const p=b[o++];count=(p&127)+1;repeat=!!(p&128);}if(i+count>pixels)throw Error('Paquet RLE TGA au-delà de l’image.');if(repeat){const c=readPixel();for(let k=0;k<count;k++)put(c);}else for(let k=0;k<count;k++)put(readPixel());}
- return {width,height,data};
+ return {width,height,data,hasAlpha};
 }
 function pathKey(x){
  const s=String(x||'').replace(/\\/g,'/');if(/^[a-z]+:|^\/\//i.test(s))throw Error('Chemin de texture externe interdit.');
@@ -51,7 +51,8 @@ function validateModel(m){
  (root.PulseMMDSurface||(typeof require==='function'?require('./mmd-surface.js'):null))?.validate(m);const warnings=[];if(m.weightTypes?.some(t=>t===3||t===4))warnings.push('SDEF/QDEF actifs pour transformations rigides ; fidélité complète sur modèles complexes non certifiée.');
  if(m.morphs?.some(x=>![0,1,2,3,8].includes(x.type)))warnings.push('Morphs UV supplémentaires/flip/impulsion non appliqués.');if(m.morphs?.some(x=>x.type===8))warnings.push('Morphs matériau partiels : diffuse RGBA et teintes texture/sphère actives ; specular, ambient et toon non appliqués.');
  if(m.materials.some(mat=>mat.flags&0x10))warnings.push('Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.');
- warnings.push('Physique Bullet et soft bodies non intégrés ; toon simplifié.');
+ warnings.push('Dynamique secondaire expérimentale, sans Bullet. Toon simplifié.');
+ if(m.physics?.softBodies)warnings.push(...m.physics.warnings);
  return warnings;
 }
 root.PulseMMDCompat={parseTGA,pathKey,resolveTexture,validateModel};

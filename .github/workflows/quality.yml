@@ -76,6 +76,10 @@ jobs:
           PULSE_V37_REFERENCE: .v37-reference/index.html
           PULSE_QA_DIR: qa/v37/scene
         run: npm run test:browser:scene | tee qa/v37/scene-run.log
+      - name: Check adaptive rendering, MMD, Auto Show, progression and keyboard access
+        env:
+          PULSE_QA_DIR: qa/v37/scene
+        run: npm run test:live | tee qa/v37/live-run.log
       - name: Preserve commit-linked evidence
         if: always()
         uses: actions/upload-artifact@v4

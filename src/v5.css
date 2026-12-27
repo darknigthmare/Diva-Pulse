@@ -18,3 +18,29 @@
 .academy-result .academy-actions{margin-top:14px}
 #performanceStats .academy-result small{font-size:12px;letter-spacing:normal}
 #academyAdvice{color:#8adccc;line-height:1.5}
+
+/* Live goals follow the score of the selected chart and judgment profile. */
+.live-goal,#pathCharts button{
+ display:flex;align-items:center;gap:8px 12px;min-width:0;width:100%;min-height:44px;
+ padding:9px 12px;text-align:left;background:#10273a;border:1px solid #376078;
+ border-radius:8px;white-space:normal;font-size:12px;line-height:1.45;color:#d9e7f4
+}
+#liveGoal{margin:10px 0}
+#resultGoal{grid-column:1/-1}
+.live-goal strong,#performanceStats .live-goal strong,#pathCharts b{font-size:12px;font-weight:800;color:var(--medal,#8deada)}
+.live-goal span{flex:1;font-weight:500;overflow-wrap:anywhere}
+.live-goal b{color:#8deada}
+.live-goal:hover,#pathCharts button:hover{border-color:#8deada;background:#1a374e}
+.live-goal[data-tier="1"],#pathCharts [data-tier="1"]{--medal:#ffb98e}
+.live-goal[data-tier="2"],#pathCharts [data-tier="2"]{--medal:#d3dffd}
+.live-goal[data-tier="3"],#pathCharts [data-tier="3"]{--medal:#ffda8c}
+.live-goal:not([data-tier="0"]),#pathCharts button:not([data-tier="0"]){border-left:3px solid var(--medal)}
+#pathSong{overflow-wrap:anywhere}
+#pathCharts{display:grid;gap:8px;margin:12px 0 18px}
+#pathCharts button{flex-wrap:wrap;justify-content:space-between}
+#pathCharts button[aria-current]{background:#194248;border-color:#8deada}
+#pathCharts span{flex-basis:100%;font-weight:500;overflow-wrap:anywhere}
+@media(max-width:480px){
+ .live-goal{flex-wrap:wrap;justify-content:space-between}
+ .live-goal span{order:1;flex-basis:100%}
+}

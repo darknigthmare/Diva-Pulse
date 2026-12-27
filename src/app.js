@@ -1,7 +1,7 @@
 (function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
-    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
+    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, adaptiveRendering: true, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
     const sceneDefault = stage => ({ cast: ['miku'], costumes: ['classic', 'classic', 'classic'], stage: stage || 'arena', camera: 'auto', dance: 'idol', events: [], modelAsset: null, blend:.5,lights:true,spacing:1,modelRotation:0,modelScale:1 });
     function cleanScene(raw, fallback = 'arena') { if(raw?.secondaryPhysics27)raw={...raw,secondaryPhysics27:root.PulseSecondaryPhysics.normalize(raw.secondaryPhysics27)}; if(raw?.faceTrack)raw={...raw,faceTrack:root.PulseFace.validate(raw.faceTrack)}; const s = { ...sceneDefault(fallback), ...(raw || {}) }, ids = P.AVATARS.map(x => x.id), stages = P.STAGES.map(x => x.id), cameras = ['auto', 'front', 'close', 'wide', 'orbit', 'high'], dances = ['idol', 'step', 'wave', 'clap', 'reach', 'spin', 'pose']; s.cast = Array.isArray(s.cast) ? s.cast.filter(x => ids.includes(x)).slice(0, 3) : ['miku']; if (!s.cast.length)
         s.cast = ['miku']; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
@@ -52,8 +52,20 @@
         }
         fillStatic() { for (const id of ['editorDifficulty'])
             for (const d of C.DIFFICULTIES)
-                $(id).add(new Option(d, d)); C.LANES.forEach((n, i) => $('noteLane').add(new Option(`${n} · ${i}`, i))); for (const s of P.STAGES)
-            $('eventStage').add(new Option(s.name, s.id)); const touch = $('touchControls'); C.LANES.forEach((n, lane) => { let b = document.createElement('button'); b.textContent = n; b.style.color = colors[lane]; b.dataset.lane = lane; b.setAttribute('aria-label', `Touche ${n}`); b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); this.pressSource(`touch-${e.pointerId}`, lane,e.timeStamp); }); const release = e => { e.preventDefault(); this.releaseSource(`touch-${e.pointerId}`,e.timeStamp); }; b.addEventListener('pointerup', release); b.addEventListener('pointercancel', release); touch.append(b); }); }
+                $(id).add(new Option(d, d)); C.LANES.forEach((n, i) => $('noteLane').add(new Option(`${n} · ${C.LANE_NAMES[i]}`, i))); for (const s of P.STAGES)
+            $('eventStage').add(new Option(s.name, s.id)); const touch = $('touchControls'); C.LANES.forEach((n, lane) => { let b = document.createElement('button'); b.textContent = n; b.style.color = colors[lane]; b.dataset.lane = lane; b.setAttribute('aria-label', C.LANE_NAMES[lane]); b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); this.pressSource(`touch-${e.pointerId}`, lane,e.timeStamp); }); const release = e => { e.preventDefault(); this.releaseSource(`touch-${e.pointerId}`,e.timeStamp); }; b.addEventListener('pointerup', release); b.addEventListener('pointercancel', release); touch.append(b); }); }
+        async savePreferences(changes = {}) {
+            // Display controls and bindings share one record. Merge only after
+            // the preceding transaction settles, including a rejected write.
+            const save = async () => {
+                await this.store.put('settings', {...this.settings, ...changes});
+                Object.assign(this.settings, changes);
+            };
+            const pending = this.preferenceWrite ? this.preferenceWrite.then(save, save) : save();
+            this.preferenceWrite = pending;
+            try { await pending; }
+            finally { if (this.preferenceWrite === pending) this.preferenceWrite = null; }
+        }
         bind() {
             const on = (id, event, fn) => $(id).addEventListener(event, e => { try {
                 const p = fn(e);
@@ -62,7 +74,16 @@
             catch (err) {
                 this.toast(err.message, true);
             } });
-            document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => this.showView(b.dataset.view).catch(e => this.toast(e.message, true))));
+            document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', async event => {
+                const view = b.dataset.view;
+                try {
+                    await this.showView(view);
+                    if (event.detail === 0 && this.view === view && !$('modal').open) {
+                        const heading = $(view).querySelector('h1,h2');
+                        if (heading) { heading.tabIndex = -1; heading.focus({preventScroll:true}); }
+                    }
+                } catch (e) { this.toast(e.message, true); }
+            }));
             on('fullscreen', 'click', async () => { try {
                 if (document.fullscreenElement)
                     await document.exitFullscreen();
@@ -111,23 +132,14 @@
             on('importLyrics', 'click', () => $('lyricsInput').click());
             on('lyricsInput', 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 await this.importLyrics(f); });
-            // Both toggles persist the entire settings record. Snapshot after the
-            // previous commit, even if it failed, so a quick second click is safe.
-            let displayWrite;
-            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
+            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'adaptiveRendering', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
-                    if (id === 'reduceMotion' || id === 'cinematicLighting') {
+                    if (['reduceMotion', 'cinematicLighting', 'adaptiveRendering'].includes(id)) {
                         const value = el.checked, disabled = el.disabled; el.disabled = true;
-                        const save = async () => {
-                            await this.store.put('settings', { ...this.settings, [id]: value });
-                            this.settings[id] = value;
+                        try {
+                            await this.savePreferences({[id]: value});
                             this.applySettings();
-                        };
-                        const pending = displayWrite ? displayWrite.then(save, save) : save();
-                        displayWrite = pending;
-                        try { await pending; }
-                        finally {
-                            if (displayWrite === pending) displayWrite = null;
+                        } finally {
                             el.checked = this.settings[id] === true;
                             el.disabled = disabled;
                         }
@@ -135,11 +147,10 @@
                     }
                     this.settings[id] = el.type === 'checkbox' ? el.checked : Number(el.value);
                     this.applySettings();
-                    if (displayWrite) await displayWrite.catch(() => {});
-                    await this.store.put('settings', this.settings);
+                    await this.savePreferences();
                 });
             on('calibrateButton', 'click', () => this.startCalibration());
-            on('resetBindings', 'click', async () => { this.settings.keys = [...DEFAULTS.keys]; await this.store.put('settings', this.settings); this.renderSettings(); });
+            on('resetBindings', 'click', async () => { await this.savePreferences({keys:[...DEFAULTS.keys]}); this.renderSettings(); });
             for (const id of ['backupButton', 'exportLibrary'])
                 on(id, 'click', () => this.run(() => this.exportBackup(), 'Création de la sauvegarde…'));
             on('restoreLibrary', 'click', () => $('backupInput').click());
@@ -189,8 +200,14 @@
             $('busy').hidden = true;
             $('cancelAnalysis').hidden = true;
         } }
-        openModal(html) { if ($('modal').open)
-            $('modal').close(); $('modalContent').innerHTML = `<div class="dialog">${html}</div>`; $('modal').showModal(); }
+        openModal(html) {
+            const modal = $('modal');
+            if (modal.open) modal.close();
+            $('modalContent').innerHTML = `<div class="dialog">${html}</div>`;
+            const title = $('modalContent').querySelector('h1,h2,h3');
+            modal.setAttribute('aria-label', title?.textContent.trim() || 'Diva Pulse');
+            modal.showModal();
+        }
         closeModal() { if (this.calibration) {
             this.calibration.oscillators.forEach(o => { try {
                 o.stop();
@@ -205,7 +222,12 @@
             $('pvVideo').pause();
             $('pvVideo').hidden = true;
             this.clearSources();
-        } this.view = view; $('app').className = 'mode-' + view; document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === view)); document.querySelectorAll('.nav').forEach(n => n.classList.toggle('active', n.dataset.view === view)); if (view === 'library') {
+        } this.view = view; $('app').className = 'mode-' + view; document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === view)); document.querySelectorAll('.nav').forEach(n => {
+            const current = n.dataset.view === view;
+            n.classList.toggle('active', current);
+            if (current) n.setAttribute('aria-current','page');
+            else n.removeAttribute('aria-current');
+        }); if (view === 'library') {
             await this.applyScene();
             this.renderLibrary();
         } if (view === 'wardrobe') {
@@ -223,13 +245,22 @@
             return; let list = $('songList'); list.replaceChildren(); const q = $('searchSongs').value.trim().toLowerCase(), filtered = this.songs.filter(s => (!this.favoriteFilter || s.favorite) && (s.title + ' ' + s.artist).toLowerCase().includes(q)); for (const s of filtered) {
             const index = this.songs.indexOf(s), b = document.createElement('button');
             b.className = 'song-card' + (s.id === this.song.id ? ' active' : ''); b.dataset.songId=s.id;
-            b.setAttribute('role', 'listitem');
+            b.setAttribute('aria-pressed', s.id === this.song.id);
             b.setAttribute('aria-label', s.title);
             b.innerHTML = `<span class="song-art" style="--art:${/^#[a-f0-9]{6}$/i.test(s.accent || '') ? s.accent : '#70f0dc'}">${['◇', '◎', '✳'][index % 3]}</span><span class="song-card-text"><strong>${esc(s.title)}</strong><small>${s.builtin ? 'ORIGINAL' : s.charts.some(c => c.source === 'dsc') ? 'DSC IMPORTÉ' : 'BIBLIOTHÈQUE LOCALE'} · ${Math.round(s.bpm || 120)} BPM · ${this.formatTime(s.duration)}</small></span><span class="song-number">${s.favorite ? '♥' : String(index + 1).padStart(2, '0')}</span>`;
-            b.onclick = () => this.run(() => this.selectSong(s.id), 'Chargement du morceau…');
+            b.onclick = event => this.run(async () => {
+                await this.selectSong(s.id);
+                if (event.detail === 0 && this.view === 'library' && document.activeElement === document.body)
+                    list.querySelector('[aria-pressed="true"]')?.focus();
+            }, 'Chargement du morceau…');
             list.append(b);
         } if (!filtered.length)
-            list.innerHTML = '<div class="empty-list">Aucun morceau ne correspond à cette recherche.</div>'; $('songCount').textContent = String(this.songs.length).padStart(2, '0'); const s = this.song, c = this.chart, stats = c ? C.chartStats(c) : null, best = c ? this.scores.find(r => r.id === this.scoreKey(c)) : null; $('selectedTitle').textContent = s.title; $('selectedArtist').textContent = s.artist || 'Musique importée'; $('songBpm').textContent = Math.round(c?.bpm || s.bpm || 120); $('songDuration').textContent = this.formatTime(s.duration); $('noteCount').textContent = stats?.notes ?? '—'; $('bestAccuracy').textContent = best ? best.accuracy.toFixed(2) + '%' : '—'; $('favoriteSong').textContent = s.favorite ? '♥' : '♡'; $('songSource').textContent = c?.source === 'dsc' ? 'DSC / TIMINGS IMPORTÉS' : c?.source === 'generated' ? 'PARTITION GÉNÉRÉE' : s.builtin ? 'INSTRUMENTAL ORIGINAL' : 'MUSIQUE LOCALE'; const tabs = $('difficultyTabs'); tabs.replaceChildren(); C.DIFFICULTIES.forEach(d => { const b = document.createElement('button'); b.textContent = d; b.className = (d === this.difficulty ? 'active ' : '') + (!s.charts.some(c => c.difficulty === d) ? 'missing' : ''); b.setAttribute('aria-pressed', d === this.difficulty); b.onclick = () => { this.difficulty = d; this.selectedChartId = s.charts.find(c => c.difficulty === d)?.id || null; this.renderLibrary(); }; tabs.append(b); }); const variants = s.charts.filter(c => c.difficulty === this.difficulty), sel = $('chartVariant'); sel.replaceChildren(); variants.forEach((c, i) => sel.add(new Option(`${i + 1}. ${c.source.toUpperCase()} · ${c.notes.length} notes · ${c.title}`, c.id))); sel.value = c?.id || ''; sel.hidden = variants.length <= 1; $('chartInfo').textContent = c ? `${stats.chords} accords · ${stats.holds} HOLD · ${stats.slides} slides${c.source === 'dsc' ? ' · trajectoires et scoring non garantis 1:1' : ''}` : 'Aucune partition à ce niveau. Importe-la, génère-la ou écris-la dans le studio.'; for (const id of ['playButton', 'autoButton', 'practiceButton'])
+            list.innerHTML = '<div class="empty-list">Aucun morceau ne correspond à cette recherche.</div>'; $('songCount').textContent = String(this.songs.length).padStart(2, '0'); const s = this.song, c = this.chart, stats = c ? C.chartStats(c) : null, best = c ? this.scores.find(r => r.id === this.scoreKey(c)) : null; $('selectedTitle').textContent = s.title; $('selectedArtist').textContent = s.artist || 'Musique importée'; $('songBpm').textContent = Math.round(c?.bpm || s.bpm || 120); $('songDuration').textContent = this.formatTime(s.duration); $('noteCount').textContent = stats?.notes ?? '—'; $('bestAccuracy').textContent = best ? best.accuracy.toFixed(2) + '%' : '—'; $('favoriteSong').textContent = s.favorite ? '♥' : '♡'; $('favoriteSong').setAttribute('aria-pressed', !!s.favorite); $('songSource').textContent = c?.source === 'dsc' ? 'DSC / TIMINGS IMPORTÉS' : c?.source === 'generated' ? 'PARTITION GÉNÉRÉE' : s.builtin ? 'INSTRUMENTAL ORIGINAL' : 'MUSIQUE LOCALE'; const tabs = $('difficultyTabs'); tabs.replaceChildren(); C.DIFFICULTIES.forEach(d => { const b = document.createElement('button'); b.textContent = d; b.className = (d === this.difficulty ? 'active ' : '') + (!s.charts.some(c => c.difficulty === d) ? 'missing' : ''); b.setAttribute('aria-pressed', d === this.difficulty); b.onclick = event => {
+            this.difficulty = d;
+            this.selectedChartId = s.charts.find(c => c.difficulty === d)?.id || null;
+            this.renderLibrary();
+            if (event.detail === 0) tabs.querySelector('[aria-pressed="true"]')?.focus();
+        }; tabs.append(b); }); const variants = s.charts.filter(c => c.difficulty === this.difficulty), sel = $('chartVariant'); sel.replaceChildren(); variants.forEach((c, i) => sel.add(new Option(`${i + 1}. ${c.source.toUpperCase()} · ${c.notes.length} notes · ${c.title}`, c.id))); sel.value = c?.id || ''; sel.hidden = variants.length <= 1; $('chartInfo').textContent = c ? `${stats.chords} accords · ${stats.holds} HOLD · ${stats.slides} slides${c.source === 'dsc' ? ' · trajectoires et scoring non garantis 1:1' : ''}` : 'Aucune partition à ce niveau. Importe-la, génère-la ou écris-la dans le studio.'; for (const id of ['playButton', 'autoButton', 'practiceButton'])
             $(id).disabled = !c?.notes.length; $('stageName').textContent = P.STAGES.find(x => x.id === s.scene.stage)?.name || 'SCÈNE'; $('castLabel').textContent = this.stage.custom ? this.stage.custom.name : s.scene.cast.map(id => P.AVATARS.find(a => a.id === id)?.name).join(' + ') + ' • SILHOUETTES DE TRAVAIL'; }
         async applyScene() { if (!this.song)
             return; const scene = this.song.scene; this.stage.setStage(scene.stage); this.stage.setCast(scene.cast, scene.costumes); this.stage.cameraMode = scene.camera; this.stage.dance = scene.dance; this.stage.events = scene.events;
@@ -259,10 +290,18 @@
             stages.append(b);
         } $('sceneCamera').value = s.camera; $('sceneDance').value = s.dance; let clips = $('modelClips'); clips.replaceChildren(); this.stage.custom?.clips?.forEach((c, i) => clips.add(new Option(c.name, i))); clips.hidden = !this.stage.custom?.clips?.length; clips.value = this.stage.custom?.clipIndex || 0; $('modelInfo').textContent = this.stage.custom ? `${this.stage.custom.name} · ${this.stage.custom.triangles.toLocaleString('fr-FR')} triangles · ${this.stage.custom.clips.length} animations` : 'Aucun modèle externe associé.'; }
         applySettings() { const s = this.settings; s.musicVolume = C.clamp(C.finite(s.musicVolume, .65), 0, 1); s.sfxVolume = C.clamp(C.finite(s.sfxVolume, .18), 0, .6); s.inputOffset = C.clamp(C.finite(s.inputOffset), -500, 500); s.visualOffset = C.clamp(C.finite(s.visualOffset), -500, 500); this.audio.setVolume(s.musicVolume); this.audio.sfxVolume = s.sfxVolume; s.graphicsQuality = C.clamp(C.finite(s.graphicsQuality, 1.5), 0, 2); s.approachSpeed = C.clamp(C.finite(s.approachSpeed, 1), .5, 2); this.stage.quality = Math.max(1, s.graphicsQuality);
+            const adapt = s.adaptiveRendering !== false && s.cinematicLighting !== false && !s.reducedEffects && s.graphicsQuality > 1;
+            if (this.stage.adaptiveRendering !== adapt) this.stage.budget.reset();
+            this.stage.adaptiveRendering = adapt;
             this.stage.cinematicLighting = s.cinematicLighting !== false;
             this.stage.reducedEffects = !!s.reducedEffects;
             this.stage.reduceMotion = s.reduceMotion; $('musicVolumeOut').textContent = Math.round(s.musicVolume * 100) + ' %'; $('touchControls').hidden = !s.showTouch || this.mode === 'pv'; }
-        renderSettings() { for (const key of Object.keys(DEFAULTS)) {
+        renderSettings() {
+            const report = this.stage.diagnostics();
+            $('renderReport').textContent = !report ? 'WebGL 2 indisponible. Affichage de secours actif.' :
+                report.percentiles ? `Dernière scène 3D · ${report.width} × ${report.height} · ${report.draws} appels de dessin. Sur ${report.frames} intervalles, médiane ${report.percentiles[0]} ms, p95 ${report.percentiles[1]} ms, p99 ${report.percentiles[2]} ms.` :
+                'Les mesures apparaîtront après quelques images en 3D.';
+            for (const key of Object.keys(DEFAULTS)) {
             let el = $(key);
             if (!el)
                 continue;
@@ -270,7 +309,7 @@
                 el.checked = !!this.settings[key];
             else
                 el.value = this.settings[key];
-        } $('musicVolumeOut').textContent = Math.round(this.settings.musicVolume * 100) + ' %'; let el = $('keyBindings'); el.replaceChildren(); C.LANES.forEach((n, i) => { let row = document.createElement('div'); row.className = 'binding'; let label = document.createElement('span'); label.textContent = n; let b = document.createElement('button'); b.textContent = this.settings.keys[i].replace('Key', ''); b.setAttribute('aria-label', 'Réassigner ' + n); b.onclick = () => { this.remapping = i; b.textContent = '…'; this.toast('Appuie sur la nouvelle touche. Échap pour annuler.'); }; row.append(label, b); el.append(row); }); $('storageInfo').textContent = this.store.persistent ? 'Sauvegarde IndexedDB active. Effacer les données du navigateur supprime la bibliothèque : exporter régulièrement un .pulsepack.' : 'Mode temporaire : le navigateur ne permet pas la sauvegarde persistante.'; const clears = this.scores.length, fc = this.scores.filter(s => s.fullCombo).length, mean = clears ? this.scores.reduce((s, r) => s + r.accuracy, 0) / clears : 0; $('globalStats').innerHTML = `<div>${clears}<small>PARTITIONS TERMINÉES</small></div><div>${fc}<small>FULL COMBO</small></div><div>${mean.toFixed(1)}%<small>PRÉCISION MOYENNE</small></div>`; }
+        } $('musicVolumeOut').textContent = Math.round(this.settings.musicVolume * 100) + ' %'; let el = $('keyBindings'); el.replaceChildren(); C.LANES.forEach((n, i) => { let row = document.createElement('div'); row.className = 'binding'; let label = document.createElement('span'); label.textContent = n; let b = document.createElement('button'); b.textContent = this.settings.keys[i].replace('Key', ''); b.setAttribute('aria-label', `Réassigner ${C.LANE_NAMES[i]}, touche ${b.textContent}`); b.onclick = () => { this.remapping = i; b.textContent = '…'; this.toast('Appuie sur la nouvelle touche. Échap pour annuler.'); }; row.append(label, b); el.append(row); }); $('storageInfo').textContent = this.store.persistent ? 'Sauvegarde IndexedDB active. Effacer les données du navigateur supprime la bibliothèque : exporter régulièrement un .pulsepack.' : 'Mode temporaire : le navigateur ne permet pas la sauvegarde persistante.'; const clears = this.scores.length, fc = this.scores.filter(s => s.fullCombo).length, mean = clears ? this.scores.reduce((s, r) => s + r.accuracy, 0) / clears : 0; $('globalStats').innerHTML = `<div>${clears}<small>PARTITIONS TERMINÉES</small></div><div>${fc}<small>FULL COMBO</small></div><div>${mean.toFixed(1)}%<small>PRÉCISION MOYENNE</small></div>`; }
         async prepareAudio() { await this.audio.init(); if (this.bufferId === this.song.id && this.buffer)
             return this.buffer; if (this.buffers.has(this.song.id)) {
             this.buffer = this.buffers.get(this.song.id);
@@ -414,16 +453,36 @@
             this.clearSources(); this.audio.resume(); this.paused = false; this.closeModal(); }
         keyDown(e) {
             if (this.remapping !== undefined) {
-                e.preventDefault();
-                if (e.code !== 'Escape' && !['ControlLeft', 'ControlRight', 'ShiftLeft', 'ShiftRight', 'AltLeft', 'AltRight', 'MetaLeft', 'MetaRight'].includes(e.code)) {
-                    let i = this.remapping, j = this.settings.keys.indexOf(e.code), old = this.settings.keys[i];
-                    this.settings.keys[i] = e.code;
-                    if (j >= 0 && j !== i)
-                        this.settings.keys[j] = old;
-                    this.store.put('settings', this.settings).catch(e=>{this.renderSettings();this.toast(e.message,true);});
-                }
+                if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.key === 'Shift') return;
+                const i = this.remapping;
                 this.remapping = undefined;
-                this.renderSettings();
+                if (e.code !== 'Tab') e.preventDefault();
+                const refresh = () => {
+                    const focused = $('keyBindings').contains(document.activeElement);
+                    this.renderSettings();
+                    if (focused) $('keyBindings').querySelectorAll('button')[i]?.focus();
+                };
+                if (e.code === 'Escape' || e.code === 'Tab') {
+                    refresh();
+                    this.toast('Réassignation annulée.');
+                    return;
+                }
+                const keys = [...this.settings.keys], other = keys.indexOf(e.code);
+                if (other >= 0) keys[other] = keys[i];
+                keys[i] = e.code;
+                const warnings = root.PulseQuality.preferences({keys, chords:this.settings.chords}).warnings;
+                if (warnings.length) {
+                    refresh();
+                    this.toast(warnings.includes('keys') ? 'Touche réservée. Choisis une autre touche.' :
+                        'Cette touche déclenche déjà un accord. Modifie l’accord avant de la réassigner.', true);
+                    return;
+                }
+                this.run(async () => {
+                    try {
+                        await this.savePreferences({keys});
+                        this.toast(C.LANE_NAMES[i] + ' · touche ' + e.code.replace('Key', ''));
+                    } finally { refresh(); }
+                }, 'Enregistrement des commandes…');
                 return;
             }
             if (this.calibration && (e.code === 'Space' || e.code === 'Enter')) {
@@ -432,6 +491,9 @@
                     this.calibrationTap(e.timeStamp);
                 return;
             }
+            // Allow Space to activate the focused native control instead of
+            // starting a song or toggling the editor transport underneath it.
+            if (e.code === 'Space' && e.target.closest?.('button,summary,a[href]')) return;
             const editing = ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName);
             if (editing && e.code !== 'Escape')
                 return;
@@ -513,11 +575,14 @@
             if (!navigator.getGamepads)
                 return;
             const pad = [...navigator.getGamepads()].find(Boolean);
+            const label = pad ? pad.id.slice(0, 55) : 'Aucune manette détectée';
+            const status = $('gamepadStatus');
+            if (status.textContent !== label) status.textContent = label;
             if (!pad) {
-                $('gamepadStatus').textContent = 'Aucune manette détectée';for(const key of [...this.heldSources.keys()])if(key.startsWith('pad-'))this.releaseSource(key);this.padPrevious.clear();
+                for(const key of this.padPrevious)this.releaseSource(key);
+                this.padPrevious.clear();
                 return;
             }
-            $('gamepadStatus').textContent = pad.id.slice(0, 55);
             const active = new Set();
             if ((this.view === 'game' && !this.paused) || (this.view === 'editor' && this.editor.recording)) {
                 for (const [button, lane] of [[3, 0], [2, 1], [0, 2], [1, 3], [12, 0], [14, 1], [13, 2], [15, 3], [4, 4], [5, 5]])
@@ -550,6 +615,11 @@
                 this.gamepads();
                 const isGame = this.view === 'game', time = isGame ? this.audio.time : this.view === 'editor' ? this.editor.cursor : (ts - this.boot) / 1000, activeChart=isGame?this.gameChart:this.chart,bpm=activeChart?C.tempoAt(activeChart,time-activeChart.offset):this.song?.bpm||120;
                 if (this.stage.available && (!isGame || this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered) && ['library', 'wardrobe', 'game', 'results'].includes(this.view) && ts - this.lastStageFrame > (isGame ? 15 : 30)) {
+                    const budget = this.stage.budget;
+                    if (document.hidden || this.busy || (isGame && this.paused) || this.stage.directorPreview !== undefined)
+                        budget.previous = null;
+                    else
+                        budget.observe(ts, isGame, this.stage.adaptiveRendering);
                     this.stage.render(time, bpm, { menu: this.view === 'library' || this.view === 'wardrobe', preview: this.view === 'wardrobe', pv: this.mode === 'pv', energy: isGame ? .5 : .2,beat:activeChart?C.timeToBeat(activeChart,time-activeChart.offset):time*bpm/60 });
                     this.lastStageFrame = ts;
                     this.frozenStageRendered = isGame;
@@ -778,6 +848,7 @@
             $('resultCounts').innerHTML = Object.entries(r.counts).map(([k, v]) => `<div><span>${k}</span><strong>${v}</strong></div>`).join('');
             $('timingSummary').textContent = `Décalage moyen : ${r.meanError > 0 ? '+' : ''}${r.meanError.toFixed(1)} ms. Négatif = en avance ; positif = en retard. Barème DIVA PULSE, non identique à SEGA.`;
             this.drawTiming(r.errors);
+            $('resultTitle').focus?.({preventScroll:true});
             window.scrollTo(0, 0);
             return completion;
         }
@@ -796,7 +867,7 @@
             o.stop(at + .07);
             o.onended = () => { o.disconnect(); g.disconnect(); };
             oscillators.push(o);
-        } this.calibration = { start, oscillators, taps: [], indices: new Set() }; $('calTap').onclick = e => this.calibrationTap(e.timeStamp); $('calSave').onclick = () => this.run(async () => { const taps = [...this.calibration.taps].sort((a, b) => a - b); this.settings.inputOffset = Math.round(taps[Math.floor(taps.length / 2)]); await this.store.put('settings', this.settings); this.closeModal(); this.renderSettings(); this.toast(`Compensation de saisie : ${this.settings.inputOffset} ms.`); }, 'Enregistrement de la calibration…'); }
+        } this.calibration = { start, oscillators, taps: [], indices: new Set() }; $('calTap').onclick = e => this.calibrationTap(e.timeStamp); $('calSave').onclick = () => this.run(async () => { const taps = [...this.calibration.taps].sort((a, b) => a - b); await this.savePreferences({inputOffset: Math.round(taps[Math.floor(taps.length / 2)])}); this.closeModal(); this.renderSettings(); this.toast(`Compensation de saisie : ${this.settings.inputOffset} ms.`); }, 'Enregistrement de la calibration…'); }
         calibrationTap(stamp) { const c = this.calibration; if (!c)
             return; const dt = (this.audio.contextAt?this.audio.contextAt(stamp):this.audio.ctx.currentTime) - c.start, index = Math.round(dt / .5); if (index < 2 || index > 39 || c.indices.has(index))
             return; const delta = (dt - index * .5) * 1000; c.indices.add(index); c.taps.push(delta); this.updateCalibration(); }
