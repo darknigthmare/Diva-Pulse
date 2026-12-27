@@ -226,11 +226,16 @@ class Robot:
         for i, (name, parent, p) in enumerate(self.bones):
             if pmx:
                 out.text(name)
-                out.text('')
+                out.text(getattr(self, 'aliases', {}).get(name, ''))
+                local = getattr(self, 'axes', {}).get(name)
                 flags = 0x1e if i in (0, 1) else 0x1a
+                if local:
+                    flags |= 0x800
                 if i in self.ik:
                     flags |= 0x24
                 out.pack('3fhiH3f', *p, parent, int(i in self.ik), flags, 0., .3, 0.)
+                if local:
+                    out.pack('6f', *local)
                 if i in self.ik:
                     target, knee, thigh = self.ik[i]
                     out.pack('hifi', target, 12, .5, 2)

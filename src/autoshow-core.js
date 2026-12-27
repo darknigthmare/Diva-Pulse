@@ -72,7 +72,12 @@ function boneKey(n){return String(n||'').normalize('NFKC').toLowerCase().replace
 function motionFeatures(parsed){
  const tracks=new Map();for(const k of parsed.bones||[]){if(!tracks.has(k.name))tracks.set(k.name,[]);tracks.get(k.name).push(k);}
  let total=0,count=0;for(const arr of tracks.values()){arr.sort((a,b)=>a.frame-b.frame);for(let i=1;i<arr.length;i++){const a=arr[i-1],b=arr[i],dt=(b.frame-a.frame)/30;if(dt<=0)continue;const dot=Math.abs(a.rot.reduce((n,x,j)=>n+x*b.rot[j],0));const speed=2*Math.acos(clamp(dot,0,1))/dt;if(Number.isFinite(speed)){total+=Math.min(speed,10);count++;}}}
- return {boneNames:[...tracks.keys()].slice(0,4096),morphNames:[...new Set((parsed.morphs||[]).map(m=>m.name))].slice(0,10000),energy:clamp(count?total/count/1.8:.15,.05,1),duration:num(parsed.duration),measured:true};
+ const morphs=new Set((parsed.morphs||[]).map(m=>m.name)),toggles=new Set();
+ for(const entry of parsed.displays||[])for(const ik of entry.ik||[])toggles.add(ik.name);
+ return {boneNames:[...tracks.keys()].slice(0,4096),morphNames:[...morphs].slice(0,10000),
+  ...(toggles.size?{ikNames:[...toggles].slice(0,4096)}:{}),
+  ...(toggles.size>4096||tracks.size>4096||morphs.size>10000?{truncated:true}:{}),
+  energy:clamp(count?total/count/1.8:.15,.05,1),duration:num(parsed.duration),measured:true};
 }
 function chooseMotion(files,model,energy,seed,slot,section){
  const names=new Set(model?.info?.boneNames||[]),rig=model?.info?.rig&&root.PulseRigMap?.describe(model.info.rig),morphNames=new Set(model?.info?.morphNames||[]);

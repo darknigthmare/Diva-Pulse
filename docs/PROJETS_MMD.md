@@ -1,5 +1,15 @@
 # Projets MMD dans Diva Pulse
 
+## Essayer le duo Relais hors ligne
+
+Dans le panneau MMD d’un morceau, sélectionne **Essayer le duo**. Le jeu ouvre un aperçu de Vela et Aube avec un seul VMD. L’archive est intégrée aux deux fichiers HTML. **Télécharger le ZIP** extrait cette même archive. Tu peux examiner la distribution et les mouvements, puis annuler sans remplacer le pack actuel.
+
+Le [fichier Relais.zip](../examples/relais/Relais.zip) contient deux PMX 2.1, une texture, un VMD et le [manifeste de provenance](../examples/relais/ORIGINE.json). La chorégraphie dure huit secondes et répète un cycle de deux secondes. L’analyse conserve les trois interprétations de 60, 120 et 240 BPM jusqu’à ton choix. Aube est tournée de 28° au repos. Son corps mesure 72 % de celui de Vela et ses bras 103 % de ceux de Vela en unités de fichier.
+
+Pour tes propres fichiers, sélectionne deux à quatre modèles et un VMD dans le contrôle d’import, puis coche **Jouer la même danse sur les modèles choisis**. Si le nom source est ambigu, choisis le modèle de référence. Le contrôle vérifie les os, les commandes IK, les expressions et les doublons. Une correspondance manquante bloque cette distribution. Tu peux toujours décocher l’option pour retravailler les associations dans l’atelier. Les projets PMM et les accessoires déjà mis en scène gardent leur distribution d’origine.
+
+**Aligner les orientations de repos** règle séparément la rotation horizontale de chaque emplacement Director. Quand les repères du squelette sont insuffisants, le contrôle mentionne « axe inconnu » et garde la rotation d’origine. La prévisualisation et la lecture utilisent les mêmes associations. La validation ajoute un clip en boucle par danseur. Les clips partagent les mêmes octets VMD. Les deux pistes Director peuvent ensuite être modifiées indépendamment.
+
 ## Essayer la scène Orbite
 
 1. Choisir un morceau dans la bibliothèque. Ouvrir les outils MMD.
@@ -67,6 +77,14 @@ Les noms et alias japonais et anglais, y compris les formes normalisées de plus
 Le VMD contient des clés relatives. Pour adapter les longueurs et orientations, sélectionne aussi le squelette source dans le pack. L’atelier compare les membres au repos et ajuste les positions et rotations. Une correction par os est possible. Vérifie le résultat sur le modèle de destination puis applique-le au brouillon. Sans squelette source, seuls les noms sont rapprochés. Une chaîne d’os supplémentaire ou une convention d’axes inconnue peut nécessiter un réglage manuel.
 
 Dans Director, un collage entre deux modèles différents exige deux profils de repos, une association injective des pistes osseuses et la présence de chaque morph utilisé. Pour les anciens packs dépourvus de profils, réimporte les modèles ou enregistre une copie avec l’atelier. L’outil de contact immobilise une cible IK sur un intervalle choisi et compense une partie du déplacement du bassin. Contrôle les appuis à la lecture. La détection utilise les clés du pied et ne connaît pas la géométrie des décors. Les modes sur place et boucle agissent sur les pistes de déplacement.
+
+Un seul axe longitudinal ne suffit pas à définir la direction d’un corps. Le reciblage cherche la tête, le bassin et une paire gauche/droite parmi les hanches, les épaules, les bras ou les chevilles. La rotation entre ces repères corrige d’abord l’orientation générale. Pour les autres os, deux repères PMX explicites priment. À défaut, l’outil affine la direction avec le segment au repos. Les translations de la racine et des contrôleurs IK utilisent l’échelle du corps. Les membres utilisent leurs propres longueurs disponibles.
+
+Le [relevé de Relais](validation/relay.json) compare 19 repères de chaque pose à une transformation indépendante fondée sur les dimensions du générateur. Sur 961 poses à 120 Hz, les erreurs maximales de position du corps, des bras et des pieds restent chacune sous 0,000002 unité, à la lecture et après export puis réimport VMD. L’essai couvre les mouvements du duo et les axes qui lui sont propres. Une anatomie, des contraintes et des conventions de noms différentes demandent leur propre contrôle. Le lecteur nanoem accepte aussi le PMX d’Aube et les deux VMD de 588 clés osseuses.
+
+Pour reproduire, lance `python3 tools/relay.py --dest /tmp/relais`, `PULSE_IK_DIR=/tmp node --test tests/project/relay.cjs` et `python3 tests/relay_stage.py`. Le dernier parcours vérifie aussi le choix des orientations, l’aperçu en ligne et sans connexion, puis l’identité de l’image après rechargement.
+
+Le [relevé Firefox et WebKitGTK](validation/standalone.json) porte sur les deux moteurs de bureau sous Linux. Pour le reproduire, lance `python3 tests/other_engines.py` dans une session graphique avec Firefox ESR et WebKitWebDriver. Chaque moteur charge Orbite sur une origine locale, joue 58 notes en simulation puis vérifie la même image après retour arrière et rechargement. Il ouvre ensuite le HTML directement depuis le disque et essaie Relais avant d’annuler. Sous Chromium géré, la navigation `file:` est désactivée sur la machine de contrôle. Le test Chromium isole le HTML sur une nouvelle origine sans autre fichier, bloque les requêtes annexes et coupe la connexion avant l’essai. Ces trois essais ne couvrent pas les permissions d’un téléphone.
 
 ### Courbes, formations et accessoires
 

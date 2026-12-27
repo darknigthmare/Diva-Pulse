@@ -3,6 +3,7 @@
 const C=root.PulseCore,M=root.PulseMMD,K=root.PulseMMDCompat,P=root.PulseMMDPackage,A=root.PulseMMDAudit,$=id=>document.getElementById(id),MB=1024*1024;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function install(app){
+ const shared=root.PulseSharedMotion;
  const wrap=(name,fn)=>{const old=app[name].bind(app);app[name]=(...args)=>fn(old,...args);};
  let active=null,preview=null,animation=null,fence=null;
  function disposePreview(){
@@ -210,7 +211,7 @@ function install(app){
   for(const e of candidates){
    checkpoint();
    opts.progress?.(++done,candidates.length,'Contrôle des modèles');
-   try{const m=e.kind==='pmx'?M.parsePmx(await e.blob.arrayBuffer(),{full:true}):M.parsePmd(await e.blob.arrayBuffer(),{full:true});const report=A.auditModel(m,e.name,entries);e.info={...e.info,kind:e.kind,name:m.name,version:m.version,rig:!report.blockers.length&&e.role==='model'?root.PulseRigMap.profile(m):undefined,boneNames:report.boneNames,morphNames:report.morphNames,warnings:report.warnings,compatibility:report};
+   try{const m=e.kind==='pmx'?M.parsePmx(await e.blob.arrayBuffer(),{full:true}):M.parsePmd(await e.blob.arrayBuffer(),{full:true});const report=A.auditModel(m,e.name,entries);e.info={...e.info,kind:e.kind,name:m.name,version:m.version,rig:!report.blockers.length&&e.role==='model'?root.PulseRigMap.profile(m):undefined,boneNames:report.boneNames,ikNames:m.bones.filter(b=>b.ik).map(b=>b.name),morphNames:report.morphNames,warnings:report.warnings,compatibility:report};
     if(e.role==='accessory'){
      root.PulseMMDProject.attachment(e.info.attachment);
      if(report.blockers.length)throw Error(report.blockers.join(' '));
@@ -235,7 +236,7 @@ function install(app){
   }
   return {entries,report,songId:sourceSong.id,sceneVersion};
  };
- app.commitMMDImport=async function(plan,{models,allowMissing=false,confirmAppend=false,nativeEffects=true}={}){
+ app.commitMMDImport=async function(plan,{models,allowMissing=false,confirmAppend=false,nativeEffects=true,ensemble=null}={}){
   if(plan.append||supplements.has(plan))return commitSupplement(plan,confirmAppend===true);
   if(this.song?.id!==plan.songId||JSON.stringify(this.song.scene)!==plan.sceneVersion)throw Error('Le morceau ou la scène a changé : relancer le contrôle avant import.');
   models||=plan.report.models.filter(m=>!m.blockers.length).slice(0,4).map(m=>m.name);
@@ -247,6 +248,10 @@ function install(app){
   const scene=structuredClone(this.song.scene);scene.mmd=project;delete scene.mmdDirector;delete scene.mmdInheritedFrom;
   if(scene.autoShow){scene.autoShow.director=null;scene.autoShow.basis='mmd-pack-replaced';scene.autoShow.locks.choreography=false;scene.autoShow.overrides.choreography=false;}
   root.PulseMMDProject.setup(scene,plan.report.project,this.song.duration);
+  if(ensemble){
+   if(shared.manual(plan.report.project))throw Error('Conserve la distribution du projet ou choisis un pack sans mise en scène.');
+   shared.setup(scene,ensemble,this.song.duration);
+  }
   if(!nativeEffects)project.nativeEffects=[];
   const song=this.song,candidate={...song,scene},ops=entries.map(e=>['assets',{id:e.id,name:e.name,blob:e.blob,kind:'mmd-'+e.role}]);ops.push(['songs',candidate]);
   await this.store.atomic(ops);Object.assign(song,candidate);this.modelLoaded=null;
@@ -257,6 +262,13 @@ function install(app){
  app.importMMDFiles=async function(files,opts={}){return this.commitMMDImport(await this.prepareMMDImport(files,opts),opts);};
  function chosen(){return [...$('modal').querySelectorAll('[data-import-model]:checked')].map(e=>e.value);}
  function updateButton(){if(!active)return;const models=active.report.models.filter(m=>chosen().includes(m.name)),bad=!models.length||models.length>4||models.some(m=>m.blockers.length)||[...models,...(active.report.accessories||[])].some(m=>m.missingTextures)&&!$('miMissing').checked;$('miCommit').disabled=bad;$('miPreview').disabled=models.length!==1||!app.stage.available;$('miCount').textContent=models.length+' modèle(s) choisi(s) / 4 maximum';
+  $('miMissing').parentElement.hidden=![...models,...(active.report.accessories||[])].some(m=>m.missingTextures);
+  const compatible=shared.update(active,models.map(m=>m.name)),together=!!shared.read();
+  $('miPreview').textContent=together?'Tester la troupe en 3D sans enregistrer':'Tester un modèle en 3D sans enregistrer';
+  if(together){
+   $('miCommit').disabled=bad||!compatible;
+   $('miPreview').disabled=!compatible||!app.stage.available;
+  }
   const estimate=root.PulseResources.forecast([...models,...(active.report.accessories||[])],app.stage.resourceLimits());
   const info=$('miBudget');
   info.textContent=estimate.triangles.toLocaleString('fr')+' triangles · jusqu’à '+(estimate.geometryBytes/1048576).toFixed(1)+
@@ -313,15 +325,34 @@ function install(app){
    if(app.analysisAbort===controller)app.analysisAbort=null;
   }
   if(plan.append)return showSupplement(plan);
-  app.openModal(`<div class="eyebrow">MMD / CONTRÔLE AVANT IMPORT</div><h2>TON MODÈLE, AVANT LA SCÈNE.</h2><p id="miBudget" role="status"></p><p>Un PMX/PMD contient le modèle. Les textures doivent l’accompagner ; les VMD sont des animations séparées. Aucun fichier de ce pack n’est encore enregistré.</p><p class="muted">${esc(plan.report.notice)}</p>${plan.report.project?.effects.length?'<label class="check"><input type="checkbox" id="miEffects" checked> Activer les équivalents natifs avec les détails de concert.</label>':''}${!app.stage.available?'<p class="mmd-alert">WebGL2 indisponible : édition et sauvegarde possibles, mais pas de personnages 3D ici.</p>':''}<div class="mmd-model-audits">${plan.report.models.map((m,i)=>`<article class="mmd-model-audit ${m.status}"><label class="check"><input type="checkbox" data-import-model value="${esc(m.name)}" ${!m.blockers.length&&i<4?'checked':''} ${m.blockers.length?'disabled':''}><strong>${esc(m.name)}</strong></label><p>${m.blockers.length?'REFUSÉ':m.status==='partial'?'IMPORTABLE AVEC LIMITES':'STRUCTURE IMPORTABLE · à vérifier visuellement'}</p>${m.stats?`<p>${m.stats.vertices.toLocaleString('fr')} sommets · ${m.stats.triangles.toLocaleString('fr')} triangles · ${m.stats.bones} os · ${m.stats.materials} matériaux<br>${m.stats.grants} héritages dont ${m.stats.local} en repère modèle · ${m.stats.fixed} axes fixes · ${m.stats.axes} repères locaux · ${m.stats.late} os après physique<br>Danse auto : ${m.stats.proceduralBones} os reconnus. Textures à compléter : ${m.missingTextures}.${m.physics?.bodies||m.physics?.softBodies?'<br>'+m.physics.bodies+' corps, '+m.physics.joints+' articulations, '+m.physics.clothLayers+'/'+m.physics.softBodies+' nappes, '+m.physics.clothVertices+' sommets de tissu et '+m.physics.clothAnchors+' ancres. Dynamique secondaire optionnelle.':''}</p>`:''}${m.blockers.map(e=>`<p class="mmd-alert">${esc(e)}</p>`).join('')}<details ${m.missingTextures?'open':''}><summary>${m.warnings.length} avertissement(s) & compatibilité des motions</summary>${m.warnings.map(e=>`<p>${esc(e)}</p>`).join('')}${m.compatibleMotions.map(v=>`<p>VMD ${esc(v.name)} : ${v.matched}/${v.total} noms d’os correspondants · ${v.matchedMorphs||0}/${v.totalMorphs||0} morphs correspondants. Ce ratio ne certifie pas une chorégraphie adaptée.</p>`).join('')}</details></article>`).join('')}</div>${plan.report.invalidFiles.length?`<p class="mmd-alert">Motions/poses invalides exclues : ${plan.report.invalidFiles.map(f=>esc(f.name)+' — '+esc(f.error)).join('; ')}</p>`:''}<p>${plan.report.ignored.length} fichier(s) hors runtime ignoré(s) ; aucun script ni effet MME exécuté.</p><label class="check"><input id="miMissing" type="checkbox"> J’accepte les textures absentes/illisibles : rendu incomplet, matériaux de secours.</label><p id="miCount"></p><div class="buttons"><button id="miPreview">Tester un modèle en 3D sans enregistrer</button><button id="miExport">Exporter le diagnostic JSON</button><button id="miCommit" class="primary">${app.song.scene.mmd?'Remplacer le pack et sa timeline':'Importer la sélection'}</button><button id="miCancel">Annuler sans modifier le morceau</button></div>${app.song.scene.mmd?'<p class="mmd-alert">Ce remplacement détache la timeline MMD précédente. Exporte le morceau pour la conserver. Les partitions restent intactes.</p>':''}<p id="miMessage" role="status"></p><canvas id="miCanvas" width="800" height="450" hidden aria-label="Aperçu technique du modèle MMD"></canvas>`);
-  active=plan;$('modal').classList.add('mmd-import-modal');for(const e of $('modal').querySelectorAll('[data-import-model],#miMissing'))e.onchange=updateButton;
+  app.openModal(`<div class="eyebrow">MMD / CONTRÔLE AVANT IMPORT</div><h2>TON MODÈLE, AVANT LA SCÈNE.</h2><p id="miBudget" role="status"></p><p>Un PMX/PMD contient le modèle. Les textures doivent l’accompagner ; les VMD sont des animations séparées. Aucun fichier de ce pack n’est encore enregistré.</p><p class="muted">${esc(plan.report.notice)}</p>${plan.report.project?.effects.length?'<label class="check"><input type="checkbox" id="miEffects" checked> Activer les équivalents natifs avec les détails de concert.</label>':''}${!app.stage.available?'<p class="mmd-alert">WebGL2 indisponible : édition et sauvegarde possibles, mais pas de personnages 3D ici.</p>':''}<div class="mmd-model-audits">${plan.report.models.map((m,i)=>`<article class="mmd-model-audit ${m.status}"><label class="check"><input type="checkbox" data-import-model value="${esc(m.name)}" ${!m.blockers.length&&i<4?'checked':''} ${m.blockers.length?'disabled':''}><strong>${esc(m.name)}</strong></label><p>${m.blockers.length?'REFUSÉ':m.status==='partial'?'IMPORTABLE AVEC LIMITES':'STRUCTURE IMPORTABLE · à vérifier visuellement'}</p>${m.stats?`<p>${m.stats.vertices.toLocaleString('fr')} sommets · ${m.stats.triangles.toLocaleString('fr')} triangles · ${m.stats.bones} os · ${m.stats.materials} matériaux<br>${m.stats.grants} héritages dont ${m.stats.local} en repère modèle · ${m.stats.fixed} axes fixes · ${m.stats.axes} repères locaux · ${m.stats.late} os après physique<br>Danse auto : ${m.stats.proceduralBones} os reconnus. Textures à compléter : ${m.missingTextures}.${m.physics?.bodies||m.physics?.softBodies?'<br>'+m.physics.bodies+' corps, '+m.physics.joints+' articulations, '+m.physics.clothLayers+'/'+m.physics.softBodies+' nappes, '+m.physics.clothVertices+' sommets de tissu et '+m.physics.clothAnchors+' ancres. Dynamique secondaire optionnelle.':''}</p>`:''}${m.blockers.map(e=>`<p class="mmd-alert">${esc(e)}</p>`).join('')}<details ${m.missingTextures?'open':''}><summary>${m.warnings.length} avertissement(s) & compatibilité des motions</summary>${m.warnings.map(e=>`<p>${esc(e)}</p>`).join('')}${m.compatibleMotions.map(v=>`<p>VMD ${esc(v.name)} : ${v.matched}/${v.total} noms d’os correspondants · ${v.aliases||0} alias · ${v.matchedMorphs||0}/${v.totalMorphs||0} morphs correspondants. Ce ratio ne certifie pas une chorégraphie adaptée.</p>`).join('')}</details></article>`).join('')}</div>${plan.report.invalidFiles.length?`<p class="mmd-alert">Motions/poses invalides exclues : ${plan.report.invalidFiles.map(f=>esc(f.name)+' — '+esc(f.error)).join('; ')}</p>`:''}<p>${plan.report.ignored.length} fichier(s) hors runtime ignoré(s) ; aucun script ni effet MME exécuté.</p><label class="check"><input id="miMissing" type="checkbox"> J’accepte les textures absentes/illisibles : rendu incomplet, matériaux de secours.</label><p id="miCount"></p><div class="buttons"><button id="miPreview">Tester un modèle en 3D sans enregistrer</button><button id="miExport">Exporter le diagnostic JSON</button><button id="miCommit" class="primary">${app.song.scene.mmd?'Remplacer le pack et sa timeline':'Importer la sélection'}</button><button id="miCancel">Annuler sans modifier le morceau</button></div>${app.song.scene.mmd?'<p class="mmd-alert">Ce remplacement détache la timeline MMD précédente. Exporte le morceau pour la conserver. Les partitions restent intactes.</p>':''}<p id="miMessage" role="status"></p><canvas id="miCanvas" width="800" height="450" hidden aria-label="Aperçu technique du modèle MMD"></canvas>`);
+  active=plan;$('modal').classList.add('mmd-import-modal');
+  const changed=()=>{
+   if(preview){disposePreview();$('miCanvas').hidden=true;$('miMessage').textContent='Sélection modifiée. Relance le test pour voir la nouvelle troupe.';}
+   updateButton();
+  };
+  shared.prepare(plan,changed);
+  for(const e of $('modal').querySelectorAll('[data-import-model],#miMissing'))e.onchange=changed;
   $('miCancel').onclick=()=>app.closeModal();$('miExport').onclick=()=>root.PulseServices.download(JSON.stringify(plan.report,null,2),'DIVA_PULSE_DIAGNOSTIC_MMD.json');
-  $('miCommit').onclick=()=>app.run(async()=>{await app.commitMMDImport(plan,{models:chosen(),allowMissing:$('miMissing').checked,nativeEffects:$('miEffects')?.checked!==false});app.closeModal();},'Enregistrement atomique du pack MMD…');
-  $('miPreview').onclick=()=>app.run(async()=>{
+  $('miCommit').onclick=()=>app.run(async()=>{await app.commitMMDImport(plan,{models:chosen(),allowMissing:$('miMissing').checked,nativeEffects:$('miEffects')?.checked!==false,ensemble:shared.read()});app.closeModal();},'Enregistrement atomique du pack MMD…');
+  const testSelection=async()=>{
    disposePreview();const m=plan.entries.find(e=>e.name===chosen()[0]),textures=plan.entries.filter(e=>e.role==='texture'&&!e.decodeError),r=plan.report.models.find(e=>e.name===m.name),match=r.compatibleMotions.find(x=>x.matched>0||x.aliases>0||x.matchedMorphs>0),v=match?plan.entries.find(e=>e.name===match.name):null;
    // The previous canvas may own a deliberately lost WebGL context.
    const old=$('miCanvas'),canvas=old.cloneNode(false);old.replaceWith(canvas);canvas.hidden=false;preview=new root.PulseStage.Stage(canvas);if(!preview.available)throw Error('Aperçu WebGL2 indisponible.');preview.cameraMode='front';
-   const stage=preview;const info=await stage.loadMMD(await m.blob.arrayBuffer(),v?[await v.blob.arrayBuffer()]:[],null,textures,m.name,false,0,[v?.info]);if(active!==plan||preview!==stage){stage.clearCustom();stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();return;}stage.custom.useIK=true;stage.custom.loop=true;
+   const stage=preview,choice=shared.read();
+   if(choice){
+    try{await shared.preview(stage,plan,chosen(),choice,app.song.duration);}
+    catch(e){if(preview===stage)disposePreview();throw e;}
+    if(active!==plan||preview!==stage){stage.clearDirector();stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();return;}
+    animatePreview(stage);
+    const members=stage.director.models.map((model,i)=>root.PulseMMDInspection.describe(model,stage,i+1,false));
+    const glError=stage.gl.getError(),rendered=!glError&&members.every(d=>d.state==='drawn');
+    app.lastMMDPreview={members,rendered,glError};
+    $('miMessage').textContent=(rendered?members.length+' danseurs envoyés au GPU.':'Vérifie le rendu de la troupe.')+
+     ' '+members.map((d,i)=>'D'+(i+1)+' · '+d.anim.bones.matched+'/'+d.anim.bones.total+' os').join(' / ')+'. Rien n’est enregistré.';
+    return;
+   }
+   const info=await stage.loadMMD(await m.blob.arrayBuffer(),v?[await v.blob.arrayBuffer()]:[],null,textures,m.name,false,0,[v?.info]);if(active!==plan||preview!==stage){stage.clearCustom();stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();return;}stage.custom.useIK=true;stage.custom.loop=true;
    if(!v)Object.assign(stage.custom,root.PulseAutoShow.proceduralMotion(stage.custom.bones,'wave',.5));
    animatePreview(stage);
    const details=root.PulseMMDInspection.describe(info.model,stage,1,false);
@@ -334,7 +365,15 @@ function install(app){
     (motion?' · '+motion.bones.matched+' pistes d’os et '+motion.expressions.matched+' pistes d’expression associées.':'')+
     ' Rien n’est enregistré.';
 
-  },'Test de rendu MMD…');updateButton();return plan;
+  };
+  $('miPreview').onclick=()=>app.run(testSelection,'Test de rendu MMD…');
+  if(opts.demo&&$('miTogether'))$('miTogether').checked=true;
+  updateButton();
+  if(opts.demo&&!$('miPreview').disabled){
+   await testSelection();
+   if(active===plan)$('miCanvas').scrollIntoView({block:'center'});
+  }
+  return plan;
  }
  const panel=$('mmdPanel');panel.insertAdjacentHTML('beforeend',`<section class="mmd-import-guide"><h3>IMPORTER UN MODÈLE TÉLÉCHARGÉ</h3><p>ZIP ou dossier complet, textures incluses. RAR/7z : décompresser d’abord. Joins le PMM aux modèles et aux fichiers .x. Accessoires rigides en texte ou binaire sans compression. Un fichier EMM peut proposer des effets natifs. Aucun script exécuté.</p><div class="buttons"><button id="importMmdZip">＋ Importer un ZIP MMD</button><label>Noms dans les ZIP anciens<select id="mmdZipEncoding"><option value="auto">Auto UTF-8 / japonais</option><option value="utf-8">UTF-8</option><option value="shift-jis">Japonais Shift-JIS</option></select></label><button id="showMmdAudit">Diagnostic du pack actuel</button></div><input id="mmdZipInput" type="file" accept=".zip" hidden><div class="buttons"><button id="setDefaultMmd">Utiliser cette troupe pour les futures musiques</button><button id="clearDefaultMmd">Ne plus réutiliser automatiquement</button></div><p id="mmdDefaultStatus" role="status"></p></section>`);
  for(const id of ['mmdInput','mmdFolderInput','mmdZipInput'])$(id).onchange=e=>{const files=[...e.target.files];e.target.value='';if(files.length)app.run(()=>showPreflight(files,{encoding:$('mmdZipEncoding').value}),'Contrôle local des modèles & textures…');};
@@ -349,6 +388,18 @@ function install(app){
  };
  $('mmdInput').accept='.pmx,.pmd,.pmm,.x,.emm,.vmd,.vpd,.png,.jpg,.jpeg,.bmp,.tga,.sph,.spa,.webp,.zip';$('importMmdZip').onclick=()=>$('mmdZipInput').click();
  $('showMmdAudit').onclick=()=>root.PulseMMDInspection.open(app);
+ function relayFile(){
+  const raw=atob($('relayNative').textContent.trim());
+  const bytes=new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+  return new File([bytes],'Relais.zip',{type:'application/zip'});
+ }
+ panel.insertAdjacentHTML('beforeend',
+  '<section class="mmd-relay"><div><h3>Relais · Duo MMD</h3>'+
+  '<p>Vela et Aube partagent une danse. Essaie la troupe sans modifier le morceau, même hors ligne.</p></div>'+
+  '<div class="buttons"><button id="miRelay">Essayer le duo</button><button id="miSaveRelay">Télécharger le ZIP</button></div></section>');
+ $('miRelay').onclick=()=>app.run(()=>showPreflight([relayFile()],{demo:true}),'Préparation du duo Relais…');
+ $('miSaveRelay').onclick=()=>root.PulseServices.download(relayFile(),'Relais.zip');
  function renderDefault(){const source=app.songs.find(s=>s.id===app.settings.mmdDefaultSourceId);$('mmdDefaultStatus').textContent=source?.scene?.mmd?'Nouvelles musiques → troupe de « '+source.title+' ». Les scènes déjà créées ne changent pas.':'Aucune troupe automatique. Choisis un morceau contenant ton pack puis active ce réglage.';}
  wrap('renderMMD',old=>{old();renderDefault();});wrap('renderLibrary',old=>{old();renderDefault();});
  $('setDefaultMmd').onclick=()=>app.run(async()=>{if(!app.song?.scene?.mmd)throw Error('Importer un pack MMD avant de le choisir.');const prefs={...app.settings,mmdDefaultSourceId:app.song.id};await app.store.put('settings',prefs);app.settings=prefs;renderDefault();},'Choix de la troupe…');

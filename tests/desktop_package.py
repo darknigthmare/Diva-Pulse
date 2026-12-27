@@ -81,6 +81,8 @@ with tempfile.TemporaryDirectory(prefix='diva-paquet-') as tmp,sync_playwright()
     shutil.copytree(original,second_source)
     shutil.copytree(ROOT/'src',second_source/'src')
     shutil.copyfile(ROOT/'build.py',second_source/'build.py')
+    (second_source/'examples/relais').mkdir(parents=True,exist_ok=True)
+    shutil.copyfile(ROOT/'examples/relais/Relais.zip',second_source/'examples/relais/Relais.zip')
     shutil.copyfile(ROOT/'docs/INSTALLATION.md',second_source/'docs/INSTALLATION.md')
     template=second_source/'src/template.html'
     template.write_text(template.read_text().replace('<head>','<head><meta name="desktop-qa" content="2">',1))

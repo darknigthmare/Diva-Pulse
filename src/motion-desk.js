@@ -422,7 +422,7 @@
             let edits=new Map(),rows=[];
             function mapRows(){
                 const rig=rigProfiles.get($('mdRigSource').value);
-                rows=R.mapping([...trackCache.get('bones').keys()],rig,sourceProfile,[...edits.values()]);
+                rows=R.mapping(rigTracks(),rig,sourceProfile,[...edits.values()]);
                 const from=$('mdFrom').value,match=rows.find(r=>r.from===from);
                 const missing=rows.filter(r=>!r.to),collision=rows.find(r=>r.collision);
                 $('mdMapping').textContent=(rows.length-missing.length)+' / '+rows.length+' os associés'+
@@ -451,9 +451,14 @@
                 input(host,'Échelle','mdGain',prev?.gain??1,{min:.01,max:10,step:.01,onchange:update});
                 $('mdTarget').onchange=update;
             }
+            function rigTracks(){
+                const names=new Set(trackCache.get('bones').keys());
+                for(const d of session.current.displays)for(const cmd of d.ik)names.add(cmd.name);
+                return [...names];
+            }
             function syncTools(){
                 const names=[...trackCache.get('bones').keys()];
-                choose($('mdFrom'),names.map(n=>[n,n]),$('mdFrom').value);calibration();
+                choose($('mdFrom'),rigTracks().map(n=>[n,n]),$('mdFrom').value);calibration();
                 const targets=new Set(model.bones.filter(root.PulseFootPlant.isFoot).map(b=>b.name));
                 const feet=names.filter(n=>R.role(n)?.endsWith('footIK')||targets.has(n));
                 choose($('mdFoot'),feet.map(n=>[n,n]),$('mdFoot').value);

@@ -41,7 +41,7 @@ async function firefox(){
     const {capabilities}=await send('session.new',{capabilities:{alwaysMatch:{}}});
     const {context}=(await send('browsingContext.getTree')).contexts[0];
     return {version:capabilities.browserVersion,
-        navigate:()=>send('browsingContext.navigate',{context,url,wait:'complete'}),
+        navigate:(dest=url)=>send('browsingContext.navigate',{context,url:dest,wait:'complete'}),
         async evaluate(code){
             const r=await send('script.evaluate',{target:{context},expression:code,awaitPromise:true});
             if(r.type==='exception')throw Error(r.exceptionDetails.text);
@@ -65,7 +65,7 @@ async function webkit(){
     const session='/session/'+sessionId;
     await command(session+'/timeouts',{script:90000,pageLoad:60000});
     return {version:capabilities.browserVersion,
-        navigate:()=>command(session+'/url',{url}),
+        navigate:(dest=url)=>command(session+'/url',{url:dest}),
         evaluate:code=>command(session+'/execute/async',{
             script:'const done=arguments[0];Promise.resolve('+code+').then(done,e=>done({error:String(e)}))',
             args:[]}).then(v=>{if(v?.error)throw Error(v.error);return v}),
@@ -154,6 +154,47 @@ async function check(client){
     assert.deepEqual(again,data.scene);
     data.reload=true;
     console.log('PASS',engine,'storage, audio, score, MMD, lighting, seek and recovery');
+    const {pathToFileURL}=require('node:url');
+    const build=path.resolve(__dirname,'..','DIVA_PULSE_JOUER.html');
+    await client.navigate(pathToFileURL(build).href);
+    try{
+        await until(()=>client.evaluate(ready),20000);
+    }catch(error){
+        console.error('Standalone boot',await client.evaluate(`JSON.stringify({
+            protocol:location.protocol,title:document.title,state:document.readyState,
+            startup:document.documentElement.dataset,app:!!window.PulseApp,
+            store:window.PulseApp?.store?.reason,error:document.querySelector('[role=alert]')?.innerText,
+            text:document.body?.innerText.slice(-450)
+        })`));
+        throw error;
+    }
+    data.file=await run(async()=>{
+        const a=PulseApp;
+        const initial=JSON.stringify(a.song.scene);
+        const panel=document.querySelector('#mmdPanel');
+        if(modal.open)modal.close();
+        await a.showView('wardrobe');
+        panel.open=true;
+        const relay=document.querySelector('#miRelay');
+        if(!relay?.getClientRects().length)throw Error('Missing Relais control');
+        relay.click();
+        const limit=Date.now()+32000;
+        while(a.busy||!document.querySelector('#miTogether')){
+            if(Date.now()>limit)throw Error('Cannot open Relais '+document.querySelector('#modal')?.innerText);
+            await new Promise(r=>setTimeout(r,200));
+        }
+        const actors=a.lastMMDPreview?.members.length;
+        const rendered=!!a.lastMMDPreview?.rendered;
+        const message=document.querySelector('#miMessage')?.innerText;
+        document.querySelector('#miCancel').click();
+        const requests=performance.getEntriesByType('resource').filter(e=>/^https?:/.test(e.name)).length;
+        return JSON.stringify({protocol:location.protocol,actors,rendered,message,requests,
+            unchanged:JSON.stringify(a.song.scene)===initial});
+    });
+    console.log(engine,'local HTML',data.file);
+    assert.ok(data.file.protocol==='file:'&&data.file.unchanged&&!data.file.requests);
+    if(data.webgl)assert.ok(data.file.rendered&&data.file.actors===2);
+    console.log('PASS',engine,'standalone HTML file, preview and cancel');
     await fs.writeFile(path.join(dir,engine+'.json'),JSON.stringify({engine,version:client.version,...data},null,2));
 }
 (async()=>{

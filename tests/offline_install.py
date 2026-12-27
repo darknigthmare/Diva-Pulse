@@ -84,6 +84,8 @@ with tempfile.TemporaryDirectory(prefix='diva-install-') as tmp,sync_playwright(
     for path in ('icons','src'):
         shutil.copytree(ROOT/path,stage/path)
     shutil.copytree(ROOT/'icons',live/'icons')
+    (stage/'examples/relais').mkdir(parents=True)
+    shutil.copyfile(ROOT/'examples/relais/Relais.zip',stage/'examples/relais/Relais.zip')
     for item in ('VERSION.txt','build.py','manifest.webmanifest'):
         shutil.copyfile(ROOT/item,stage/item)
     for item in ('index.html','DIVA_PULSE_JOUER.html','sw.js','manifest.webmanifest'):

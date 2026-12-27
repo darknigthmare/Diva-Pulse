@@ -38,3 +38,27 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
  .inspection-stats dt{font-size:.82rem;padding:8px 0 0}
  .inspection-stats dd{border-top:none;padding:0 0 8px}
 }
+
+#miShare{margin:18px 0;padding:16px;border:1px solid #52718d;border-radius:12px;background:#102339}
+#miShare .check{display:flex;align-items:center;gap:12px;line-height:1.55;cursor:pointer}
+#miShare input{flex-shrink:0;width:18px;height:18px}
+#miShare .mi-sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(224px,100%),1fr));gap:16px;margin-top:12px}
+#miShare .mi-sources label{display:grid;min-width:0;gap:7px;line-height:1.5}
+#miShare select{width:100%;min-width:0;max-width:100%;text-overflow:ellipsis}
+#miShare #miMatches{overflow-wrap:anywhere;line-height:1.55;margin-bottom:0}
+#miMatches:not(.mmd-alert){color:#94f3db}
+@media(max-width:390px){.mmd-import-modal .mmd-model-audits{grid-template-columns:minmax(0,1fr)}}
+
+#miShare #miMatches span{display:block;margin-top:8px}
+#miShare .mi-sources{margin-bottom:14px}
+#miShare .check{color:#d6e5f3;font-size:14px}
+#miShare .mi-sources label{font-size:13px;color:#b9c9de}
+.mmd-import-modal .check[hidden]{display:none}
+
+.mmd-relay{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 24px;padding:18px;margin:16px 0;border-radius:12px;background:linear-gradient(115deg,#112f3e,#1d1b32);border:1px solid #40617c}
+.mmd-relay>div:first-child{flex:1 1 270px;min-width:0}
+.mmd-relay h3{margin:0;color:#7bf4dc;font-size:18px}
+.mmd-relay p{margin:8px 0 0;font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.mmd-relay .buttons{margin:0;gap:10px;display:flex;flex-wrap:wrap}
+.mmd-relay .buttons button{min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.35;min-height:44px}
+#miRelay{background:#75edd3;color:#0b2132}

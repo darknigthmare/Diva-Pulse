@@ -55,7 +55,8 @@
     ]);
     const valid3=v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<100000);
     function profile(model){
-        const bones=model.bones.map(b=>({name:b.name,alias:b.nameEn||'',parent:b.parent,pos:[...b.pos]}));
+        const bones=model.bones.map(b=>({name:b.name,alias:b.nameEn||'',parent:b.parent,pos:[...b.pos],
+            ...(b.localAxes?{localAxes:{x:[...b.localAxes.x],z:[...b.localAxes.z]}}:{})}));
         if(bones.length>1024||bones.some(b=>!valid3(b.pos)))throw Error('Profil de squelette hors limites.');
         return {version:1,name:model.name||'',bones};
     }
@@ -70,6 +71,8 @@
         };
         for(const b of bones){
             if(!valid3(b.pos)||typeof b.name!=='string')throw Error('Os invalide dans le profil.');
+            if(b.localAxes&&(!valid3(b.localAxes.x)||!valid3(b.localAxes.z)))
+                throw Error('Axes de repos invalides · '+b.name);
             register(exact,b.name,b);
             for(const n of [b.name,b.alias]){
                 if(!n)continue;
@@ -88,13 +91,30 @@
         };
         const head=parts.get('head'),foot=parts.get('left.ankle')||parts.get('right.ankle');
         const height=head&&foot?Math.hypot(...sub(head.pos,foot.pos)):0;
-        return {resolve,direction,height,parts};
+        // A single longitudinal vector does not describe rotation about
+        // that vector. Use paired landmarks to recover the body's roll
+        // and heading before solving for the direction of each segment.
+        let basis=null;
+        const center=parts.get('center')||parts.get('pelvis');
+        if(head&&center){
+            const y=sub(head.pos,center.pos);
+            for(const joint of ['thigh','shoulder','arm','ankle']){
+                const left=parts.get('left.'+joint),right=parts.get('right.'+joint);
+                if(!left||!right)continue;
+                const x=unit(sub(left.pos,right.pos)),z=cross(x,unit(y));
+                if(Math.hypot(...z)<.5)continue;
+                basis=S.axes({x,z});
+                if(basis)break;
+            }
+        }
+        return {resolve,direction,height,parts,basis};
     }
 
     function mapping(names,source,target,edits=[]){
         const src=describe(source),dst=describe(target),seen=new Set();
         const manual=new Map(edits.map(e=>[e.from,e]));
         const ratio=src.height&&dst.height?clamp(dst.height/src.height,.1,10):1;
+        const world=src.basis&&dst.basis?S.multiply(dst.basis,inverse(src.basis)):identity;
         const rows=[];
         for(const from of new Set(names)){
             const edit=manual.get(from),a=src.resolve(from);
@@ -104,10 +124,16 @@
                 throw Error('Correction hors limites · '+from);
             const body=role(from)||role(a?.alias);
             const u=src.direction(a),v=dst.direction(b);
-            const frame=between(u,v);
+            const global=body?.endsWith('IK')||['root','center','groove'].includes(body);
+            const left=a?.localAxes&&S.axes(a.localAxes),right=b?.localAxes&&S.axes(b.localAxes);
+            let frame=world;
+            if(!global){
+                if(left&&right)frame=S.multiply(right,inverse(left));
+                else if(u&&v)frame=S.multiply(between(rotate(world,u),v),world);
+            }
             let factor=ratio;
-            if(!body?.endsWith('IK')&&!['root','center','groove'].includes(body)&&u&&v&&
-                    Math.hypot(...u)>.001&&Math.hypot(...v)>.001)factor=clamp(Math.hypot(...v)/Math.hypot(...u),.1,10);
+            if(!global&&u&&v&&Math.hypot(...u)>.001&&Math.hypot(...v)>.001)
+                factor=clamp(Math.hypot(...v)/Math.hypot(...u),.1,10);
             const correction=S.fromEuler(calibration.map(x=>x*Math.PI/180));
             const to=b?.name||'',collision=!!to&&seen.has(to);
             const row={from,to,collision,ratio:factor*gain,frame,correction,manual:!!edit,
@@ -140,24 +166,32 @@
 
     function canTransfer(source,target,motion){
         const a=source?.info?.rig,b=target?.info?.rig,features=motion?.info?.motionFeatures;
-        if(!a||!b||!features?.boneNames?.length)return false;
-        const rows=mapping(features.boneNames,a,b);
+        if(!a||!b||!features?.boneNames?.length||features.truncated)return false;
+        const rows=mapping([...features.boneNames,...(features.ikNames||[])],a,b);
+        const toggles=new Set(features.ikNames);
+        const targets=target.info.ikNames&&new Set(target.info.ikNames);
+        if(targets&&rows.some(r=>toggles.has(r.from)&&!targets.has(r.to)))return false;
         // No guessed loss of a limb or unsupported facial track when pasting.
         return rows.every(r=>r.to&&r.neutral&&!r.collision)&&
             (features.morphNames||[]).every(name=>target.info.morphNames?.includes(name));
     }
     function compileFor(motion,source,target){
-        const rows=mapping([...motion.boneTracks.keys()],source,target);
+        const rows=mapping([...motion.boneTracks.keys(),...(motion.ikTracks?.keys()||[])],source,target);
         const changed=rows.filter(r=>r.to&&!r.collision&&(!r.exact||Math.abs(r.ratio-1)>.00001||Math.abs(r.frame[3])<.999999));
         if(!changed.length||rows.some(r=>r.collision))return motion;
         const names=new Map(rows.map(r=>[r.from,r.to]));
         const boneTracks=new Map();
         for(const r of rows){
             const track=motion.boneTracks.get(r.from);
+            if(!track)continue;
             const k=r.to||r.from;
             boneTracks.set(k,r.to?track.map(v=>transform(v,r)):track);
         }
-        const ikTracks=new Map([...(motion.ikTracks||[])].map(([name,keys])=>[names.get(name)||name,keys]));
+        const ikTracks=new Map();
+        for(const [name,keys] of motion.ikTracks||[]){
+            const to=names.get(name)||name;
+            ikTracks.set(to,to===name?keys:keys.map(k=>({...k,name:to})));
+        }
         return {...motion,boneTracks,ikTracks,retargeted:changed.length,unmapped:rows.filter(r=>!r.to).length};
     }
 
