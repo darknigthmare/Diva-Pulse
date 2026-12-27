@@ -47,7 +47,7 @@ with project(880, 670) as p:
 
     def preflight(source):
         p.set_input_files('#mmdZipInput', source)
-        p.wait_for_function("!PulseApp.busy && document.getElementById('miCommit')")
+        p.wait_for_function("!PulseApp.busy && modal.open && document.getElementById('miCommit')")
 
     def dismiss():
         p.click('#miCancel')
@@ -70,8 +70,30 @@ with project(880, 670) as p:
         assert p.locator('#miCommit').is_disabled()
     dismiss()
 
+    # Delay only the fourth compressed stream. A fast machine could previously
+    # finish all 167 members between observing progress and a native click.
+    p.evaluate("""()=>{
+        const stream=Blob.prototype.stream;
+        let count=0;
+        Blob.prototype.stream=function(...args){
+            const source=stream.apply(this,args);
+            if(++count!==4)return source;
+            Blob.prototype.stream=stream;
+            const signal=a.analysisAbort.signal;
+            return source.pipeThrough(new TransformStream({
+                async transform(bytes,controller){
+                    if(!signal.aborted)await new Promise(resolve=>{
+                        signal.addEventListener('abort',resolve,{once:true});
+                        window.fourthMemberPending=true;
+                    });
+                    controller.enqueue(bytes);
+                }
+            }));
+        };
+    }""")
     p.set_input_files('#mmdZipInput', bulk)
-    p.wait_for_function("!cancelAnalysis.hidden && /\\d+ \\/ \\d+/.test(busyText.textContent)")
+    p.wait_for_function("window.fourthMemberPending && !cancelAnalysis.hidden && "
+                        "busyText.textContent.endsWith('3 / 167')")
     check('Preflight offers cancellation during local extraction',
           'Annuler le contrôle' in p.inner_text('#cancelAnalysis'))
     p.click('#cancelAnalysis')
