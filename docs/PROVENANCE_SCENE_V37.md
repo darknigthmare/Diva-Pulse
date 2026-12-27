@@ -43,7 +43,7 @@ JS
 | PMX de test, `bytes(pmx())` | `acca814d336dc6b7024a6cb48bf99704cd52d0ccf336ea3d396571e00dc4b327` |
 | PMD de test, `bytes(pmd(False))` | `2521999b277956abbe026581ea72e9cdfe32edecbf5c01f5c9a9067d4f235147` |
 | Texture de test `w.tga`, tableau `white` de 21 octets | `9f0cd413b33e5ff8248acf66fce2bfeb13e30edc9ba238b9873827e665b60fe3` |
-| Source du rendu, `sha256sum src/stage.js` | `5e02abfe33cdc47cf9842879fadccc515cd543af05ec4c0bdab31d2aae17f305` |
+| Source du rendu, `sha256sum src/stage.js` | `39bb992d734eec5150e390461f35b61f6e730f876b3cef8683c091ee08b98509` |
 | Traitement [stage-post.js](../src/stage-post.js) | `5accc30bbfc1cedc7d04cffabade0e3332c68c736de180ba21026f2661c5bf2b` |
 | Sons [feedback33.js](../src/feedback33.js) | `5379ca7d3b00176d93997901f5cf84fa75c7d3fe2cb2cd765463cbdc8056854b` |
 

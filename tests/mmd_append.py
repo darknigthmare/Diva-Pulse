@@ -1,4 +1,5 @@
 """VMD/VPD additions through preflight and IndexedDB on a fresh HTTP origin."""
+import base64
 import json
 import os
 from pathlib import Path
@@ -27,6 +28,41 @@ def run(page, url):
         'node', '-e', "const f=require('./tests/v23-fixtures.cjs');"
         "console.log(JSON.stringify([f.pmx(3),f.vmd()].map(b=>b.toString('base64'))));"
     ], cwd=ROOT))
+    page.evaluate("""async()=>{
+        await PulseApp.showView('settings');
+        const original=PulseStage.Stage.prototype.render;
+        window.previewProbe={frames:0,backlog:0,peak:0};
+        PulseStage.Stage.prototype.render=function(...args){
+            if(this.canvas.id==='miCanvas'){
+                const g=this.gl,p=previewProbe;
+                if(p.canvas!==this.canvas){
+                    p.canvas=this.canvas;
+                    const fence=g.fenceSync.bind(g),remove=g.deleteSync.bind(g);
+                    g.fenceSync=(...a)=>{p.peak=Math.max(p.peak,++p.backlog);return fence(...a)};
+                    g.deleteSync=f=>{p.backlog--;return remove(f)};
+                }
+                p.frames++;
+            }
+            return original.apply(this,args);
+        };
+    }""")
+    page.locator('#mmdInput').set_input_files(upload('Swatch.pmx',base64.b64decode(swatch)))
+    page.wait_for_selector('#miPreview')
+    for _ in range(2):
+        page.evaluate('window.lastPreview=previewProbe.canvas')
+        page.locator('#miPreview').click()
+        page.wait_for_function('!PulseApp.busy && previewProbe.canvas!==window.lastPreview')
+        assert page.evaluate("""()=>{
+            const c=previewProbe.canvas;
+            return PulseApp.lastMMDPreview.glError===0 && c.width<=800 && c.height<=450
+                && c.clientWidth>800 && c.width>0 && c.height>0;
+        }""")
+    page.wait_for_function('previewProbe.frames>=3')
+    page.locator('#miCancel').click()
+    frames=page.evaluate('previewProbe.frames')
+    page.wait_for_timeout(180)
+    assert page.evaluate('previewProbe.frames===%d && previewProbe.peak===1 && previewProbe.backlog===0' % frames)
+    print('PASS Large import preview has one outstanding frame, reopens and releases on cancel')
     owner = page.evaluate('''async ([model,motion])=>{
         const a=PulseApp;
         await a.showView('settings');

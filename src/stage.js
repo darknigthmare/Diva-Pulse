@@ -967,7 +967,11 @@ void main() {
             const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
             const adaptive = cinema && this.adaptiveRendering && this.directorPreview === undefined;
             const level = adaptive ? this.budget.level : 0;
-            const [width,height] = SceneBudget.resolution(w,h,root.devicePixelRatio||1,this.quality,adaptive,this.touchDisplay,level);
+            // Cap the preview framebuffer independently from material and lighting quality.
+            const ratio=preview&&this.previewLimit
+                ? Math.min(root.devicePixelRatio||1,this.previewLimit[0]/w,this.previewLimit[1]/h)
+                : root.devicePixelRatio||1;
+            const [width,height] = SceneBudget.resolution(w,h,ratio,this.quality,adaptive,this.touchDisplay,level);
             if(this.canvas.width!==width)this.canvas.width=width;
             if(this.canvas.height!==height)this.canvas.height=height;
             gl.viewport(0, 0, this.canvas.width, this.canvas.height);

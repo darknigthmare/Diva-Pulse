@@ -4,8 +4,42 @@ const C=root.PulseCore,M=root.PulseMMD,K=root.PulseMMDCompat,P=root.PulseMMDPack
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function install(app){
  const wrap=(name,fn)=>{const old=app[name].bind(app);app[name]=(...args)=>fn(old,...args);};
- let active=null,preview=null,timer=null;
- function disposePreview(){clearInterval(timer);timer=null;if(preview){preview.clearCustom();preview.clearDirector();preview.gl?.getExtension('WEBGL_lose_context')?.loseContext();preview=null;}}
+ let active=null,preview=null,animation=null,fence=null;
+ function disposePreview(){
+  if(animation!==null)cancelAnimationFrame(animation);
+  animation=null;
+  if(!preview)return;
+  const {gl}=preview;
+  if(fence)gl.deleteSync(fence);
+  fence=null;
+  preview.clearCustom();preview.clearDirector();
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  preview=null;
+ }
+ function animatePreview(stage){
+  // The import panel is only a preview. Its CSS size and the main stage are unchanged.
+  const gl=stage.gl;
+  stage.previewLimit=[800,450];
+  const start=performance.now();
+  let last=start;
+  function submit(time){
+   stage.render(time,120,{preview:true});
+   fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+   gl.flush();
+   if(fence)animation=requestAnimationFrame(frame);
+  }
+  function frame(now){
+   if(stage!==preview||!stage.available||!stage.canvas.isConnected||!$('modal').open)return;
+   if(now-last<70||document.hidden){animation=requestAnimationFrame(frame);return;}
+   // Never block the UI or queue a second draw behind a slow GPU.
+   const status=gl.clientWaitSync(fence,0,0);
+   if(status===gl.TIMEOUT_EXPIRED){animation=requestAnimationFrame(frame);return;}
+   gl.deleteSync(fence);fence=null;
+   if(status===gl.WAIT_FAILED)return;
+   last=now;submit((now-start)/1000);
+  }
+  submit(0);
+ }
  wrap('openModal',(old,...args)=>{disposePreview();active=null;$('modal').classList.remove('mmd-import-modal');return old(...args);});
  wrap('closeModal',old=>{disposePreview();active=null;$('modal').classList.remove('mmd-import-modal');return old();});
  async function decodeTexture(file){
@@ -169,10 +203,11 @@ function install(app){
   $('miCommit').onclick=()=>app.run(async()=>{await app.commitMMDImport(plan,{models:chosen(),allowMissing:$('miMissing').checked});app.closeModal();},'Enregistrement atomique du pack MMD…');
   $('miPreview').onclick=()=>app.run(async()=>{
    disposePreview();const m=plan.entries.find(e=>e.name===chosen()[0]),textures=plan.entries.filter(e=>e.role==='texture'&&!e.decodeError),r=plan.report.models.find(e=>e.name===m.name),match=r.compatibleMotions.find(x=>x.matched>0||x.matchedMorphs>0),v=match?plan.entries.find(e=>e.name===match.name):null;
-   const canvas=$('miCanvas');canvas.hidden=false;preview=new root.PulseStage.Stage(canvas);if(!preview.available)throw Error('Aperçu WebGL2 indisponible.');preview.cameraMode='front';
+   // The previous canvas may own a deliberately lost WebGL context.
+   const old=$('miCanvas'),canvas=old.cloneNode(false);old.replaceWith(canvas);canvas.hidden=false;preview=new root.PulseStage.Stage(canvas);if(!preview.available)throw Error('Aperçu WebGL2 indisponible.');preview.cameraMode='front';
    const stage=preview;const info=await stage.loadMMD(await m.blob.arrayBuffer(),v?[await v.blob.arrayBuffer()]:[],null,textures,m.name);if(active!==plan||preview!==stage){stage.clearCustom();stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();return;}stage.custom.useIK=true;stage.custom.loop=true;
    if(!v)Object.assign(stage.custom,root.PulseAutoShow.proceduralMotion(stage.custom.bones,'wave',.5));
-   const start=performance.now();stage.render(1,120,{preview:true});timer=setInterval(()=>{if(stage===preview)stage.render((performance.now()-start)/1000,120,{preview:true});},70);
+   animatePreview(stage);
    app.lastMMDPreview={name:m.name,bones:info.bones,rendered:true,glError:stage.gl.getError()};$('miMessage').textContent='Aperçu technique à 120 BPM : '+info.bones+' os. '+(v?'VMD : '+v.name:'Mouvement procédural sur les os reconnus.')+' Rien n’est enregistré.';
   },'Test de rendu MMD…');updateButton();return plan;
  }

@@ -4,6 +4,8 @@ Ce guide complète [Concerts V37](CONCERT_V37.md). Le jeu fonctionne hors ligne 
 
 ## Ajouter une animation sans remplacer le modèle
 
+Le bouton **Tester un modèle en 3D sans enregistrer** affiche une vue limitée à 800 × 450 pixels de calcul. Sa taille à l’écran suit celle de la fenêtre. Le moteur attend la fin de chaque dessin sur le GPU avant d’en envoyer un autre. La scène de jeu conserve sa propre définition.
+
 1. Dans la garde-robe, importer un dossier ou un ZIP avec le PMX ou le PMD et ses textures. Contrôler les chemins, les os reconnus, les images manquantes et l’aperçu.
 2. Choisir **Ajouter un VMD ou VPD au pack**. Sélectionner la danse, la caméra ou la pose. L’import ordinaire reconnaît aussi une sélection composée uniquement de ces pistes.
 3. Vérifier les correspondances de noms pour chaque modèle et les nombres de clés. Cocher la confirmation puis enregistrer. Un chemin déjà utilisé doit être renommé. Annuler laisse le pack intact.
@@ -65,5 +67,7 @@ npm run test:matrix
 | ART-05, PER-01, PER-02, PER-04 | `stage_files.py` isole les contributions du filtre, de la profondeur et des matériaux, le partage de texture et la libération après erreur. `concert_post.py` vérifie la restauration du contexte. |
 | GAME-05 à GAME-07, SFX-01/02, FX-01/02, UX-01 à UX-05 | `career_xp.py`, `crowd_feedback.py` et `hud_custom.py` vérifient archives, profils, mixage, commandes et stabilité des jugements. |
 | QA-03, QA-08, PUB-03, PUB-10 | `scene_matrix.py` compare le tampon RGBA 960 × 540 et les appels de dessin sur quatre scènes et cinq prises chacune. Les actions GitHub utilisent Node 24, épinglées par SHA. Le code du jeu est testé avec Node 22. |
+
+L’ancien processus de publication du classeur V29 utilise aussi Node 24. Son lancement est désormais manuel. Modifier son fichier ne déclenche plus de tentative de publication sur `main`.
 
 Ces comparaisons portent sur le rendu classique à des instants fixes. Elles ne couvrent ni toutes les interactions, ni la fidélité universelle des fichiers importés. La simulation de tailles tactiles et le rendu logiciel ne valident pas la latence, les GPU ou la stabilité sur appareils physiques.
