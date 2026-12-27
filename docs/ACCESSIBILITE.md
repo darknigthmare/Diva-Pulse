@@ -49,3 +49,13 @@ Dans **Affichage & accessibilité**, le réglage de contraste protège aussi le 
 L’option **Fond fixe en partie** suspend le rendu WebGL ou Canvas de la scène et évite de charger la vidéo associée pour le jeu, l’entraînement, les replays et la lecture automatique. Le mode clip reste disponible pour consulter le spectacle. Les notes, le temps musical, les paroles et les jauges continuent d’avancer. Les choix de caméra calme, de réduction des effets et de fond fixe sont indépendants. Les fichiers d’origine restent dans la bibliothèque.
 
 `python3 tests/still_stage.py` vérifie le rechargement du choix, la poursuite du HUD, le retour au clip MP4 fourni, la libération de la vidéo et la reprise en 3D si le décodeur refuse le média. Les essais de préférence système, caméra, lumière et jauge HOLD sont dans `python3 tests/v36_motion_browser.py`.
+
+## Corriger une erreur
+
+Quand un filtre ne renvoie aucun morceau, **Afficher tous les morceaux** remet la recherche et les favoris à zéro puis replace le curseur dans la recherche. Un import de partition, de vidéo, de modèle ou de bibliothèque qui échoue peut rouvrir le sélecteur. Le jeu ne relance jamais une suppression ou une restauration automatiquement.
+
+**Détails et reprise** ouvre une fenêtre séparée, y compris au-dessus du montage. Le texte peut contenir un nom de fichier ou un fragment de saisie. Vérifie-le avant de le partager. Si le presse-papiers est indisponible, le texte est sélectionné pour une copie manuelle. Échap revient au champ précédent. Le dernier message reste consultable dans les réglages pendant la session. **Effacer ce message** le retire. Aucun historique de diagnostic n’est synchronisé.
+
+**Stockage local** indique le mode de stockage. En cas d’écriture refusée, les réglages de confort précédents restent actifs. Un nouvel essai explicite est proposé tant que la valeur et la sélection concernées restent compatibles. L’export de secours utilise la bibliothèque et les brouillons accessibles. Vérifie le fichier avant de quitter. Une erreur de lecture au démarrage donne accès au détail et au rechargement, sans bouton d’export d’une bibliothèque incomplète.
+
+`python3 tests/recovery_actions.py` provoque notamment une partition invalide, une erreur au-dessus d’une modale, un refus d’écriture, une indisponibilité du presse-papiers et une lecture initiale interrompue. Le quota réel du navigateur fait l’objet d’un second scénario dans `tests/library_integrity.py`.

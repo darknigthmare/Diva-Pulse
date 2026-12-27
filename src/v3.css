@@ -23,3 +23,34 @@
 /* Keep every musical cue, including subtitles and HOLD, above a motionless field. */
 .mode-game.plain-game .stage-window,.mode-game.plain-game #pvVideo{display:none}
 .mode-game.plain-game #game{background:radial-gradient(ellipse at 50% 40%,#13243a,#050b16 82%)}
+
+#toastBar{
+ position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:max-content;max-width:min(800px,92vw);padding:12px 18px;background:#20374a;
+ color:#e6fffc;border:1px solid #62888f;border-radius:10px;display:flex;align-items:center;
+ z-index:50;gap:12px;pointer-events:none;box-shadow:0 7px 30px #0008
+}
+#toastBar:has(#toast[hidden]){display:none}
+#toastBar:has(.error){background:#442132;border-color:#ae647b;color:#ffe3ea}
+#toast{font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;max-height:24dvh;overflow:hidden}
+#toastBar #issueOpen{font-size:12px;min-height:40px;padding:8px 12px;pointer-events:auto;flex:none;color:#fff4f7;border-color:#cc98a9;background:#562339}
+#lastIssue{margin-bottom:14px;text-align:left;white-space:normal}
+#issueDialog{
+ margin:auto;max-height:91dvh;width:min(92vw,520px);border:1px solid #466883;background:#0d192b;
+ color:#ecf4ff;padding:clamp(16px,4vw,27px);border-radius:16px;box-shadow:0 22px 65px #02040bbe;
+ font-size:14px;line-height:1.52;overflow:auto;overflow-wrap:anywhere
+}
+#issueDialog h2{margin:8px 0;letter-spacing:-.02em;line-height:1.12;font-size:clamp(21px,4vw,28px)}
+#issueMessage{white-space:pre-line;color:#ffe1e7}
+#issueAdvice,#issueNote{margin:10px 0 16px;color:#c6d6ec}
+#issueNote,#issueDialog label{font-size:13px}
+#issueDetail{display:block;width:100%;margin:5px 0 12px;font:12px/1.5 monospace;padding:10px;resize:vertical;min-height:74px;color:#d2e7fb;background:#061121;border:1px solid #537894;border-radius:7px}
+#issueResult:not(:empty){margin:12px 0;color:#7ce6ce}
+.issue-actions{display:flex;gap:8px;flex-wrap:wrap}
+.issue-actions button,.empty-list button{font-size:12px;min-height:42px;padding:9px 13px;flex:auto;white-space:normal}
+.empty-list button{margin-top:12px}
+@media(max-width:520px){#toastBar{flex-direction:column;align-items:stretch;gap:8px}#toast{max-height:16dvh}}
+#startupHelp{width:min(92vw,550px);padding:clamp(18px,4vw,36px);background:#101e32;border:1px solid #416072;line-height:1.55;border-radius:12px;margin:8dvh auto;overflow-wrap:anywhere}
+#startupHelp .issue-actions{margin-top:22px}
+#startupHelp h1{font-size:clamp(24px,5vw,36px);line-height:1.13}
+#startupMessage{margin:20px auto;color:#ffd2df}

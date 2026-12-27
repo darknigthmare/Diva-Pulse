@@ -47,7 +47,7 @@
             await this.applyScene();
             this.renderLibrary();
             this.renderSettings();
-            $('saveStatus').textContent = this.store.persistent ? 'LOCAL / SAUVÉ' : 'TEMPORAIRE';
+            $('saveStatus').textContent = this.store.persistent ? 'STOCKAGE LOCAL' : 'TEMPORAIRE';
             $('no3d').hidden = this.stage.available;
             if(this.quarantinedSongs.length)this.toast(`${this.quarantinedSongs.length} morceau(x) non chargé(s), sans suppression. Consulter le diagnostic de bibliothèque.`,true,15000);
             if (!this.store.persistent)
@@ -75,10 +75,10 @@
         bind() {
             const on = (id, event, fn) => $(id).addEventListener(event, e => { try {
                 const p = fn(e);
-                p?.catch?.(err => this.toast(err.message, true));
+                p?.catch?.(err => this.toast(err.message, true, 10000, {code:err.name}));
             }
             catch (err) {
-                this.toast(err.message, true);
+                this.toast(err.message, true, 10000, {code:err.name});
             } });
             document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', async event => {
                 const view = b.dataset.view;
@@ -109,7 +109,7 @@
                 this.run(() => this.importAudio(f), 'Import de la musique…'); });
             on('importChart', 'click', () => $('chartInput').click());
             on('chartInput', 'change', e => { let f = e.target.files[0]; e.target.value = ''; if (f)
-                this.run(() => this.importChart(f), 'Lecture de la partition…'); });
+                this.run(() => this.importChart(f), 'Lecture de la partition…', {picker:'chartInput', songId:this.song?.id}); });
             on('playButton', 'click', () => this.run(() => this.startGame('play'), 'Préparation du live…'));
             on('autoButton', 'click', () => this.run(() => this.startGame('autoplay'), 'Préparation de l’Autoplay…'));
             on('pvButton', 'click', () => this.run(() => this.startGame('pv'), 'Préparation du clip…'));
@@ -138,7 +138,7 @@
             },'Installation du décor…'));
             on('importModel', 'click', () => $('modelInput').click());
             on('modelInput', 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f)
-                this.run(() => this.importModel(f), 'Chargement du modèle 3D…'); });
+                this.run(() => this.importModel(f), 'Chargement du modèle 3D…', {picker:'modelInput', songId:this.song?.id}); });
             on('clearModel', 'click', async () => { this.song.scene.modelAsset = null; await this.saveSong(); this.stage.clearCustom(); this.modelLoaded = null; await this.applyScene(); this.renderWardrobe(); });
             on('modelClips', 'change', async () => { if (this.stage.custom) {
                 this.song.scene.modelClip = +$('modelClips').value;
@@ -149,13 +149,13 @@
             on('pvCapture', 'click', () => this.capture());
             on('importVideo', 'click', () => $('videoInput').click());
             on('videoInput', 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f)
-                this.run(() => this.importVideo(f), 'Association du clip…'); });
+                this.run(() => this.importVideo(f), 'Association du clip…', {picker:'videoInput', songId:this.song?.id}); });
             on('importLyrics', 'click', () => $('lyricsInput').click());
             on('lyricsInput', 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 await this.importLyrics(f); });
             for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'plainBackdrop', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
-                    if (['inputOffset', 'visualOffset', 'noFail', 'plainBackdrop', 'reduceMotion', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering'].includes(id)) {
+                    if (!id.includes('Volume')) {
                         const value = el.type==='checkbox'?el.checked:Number(el.value), disabled = el.disabled;
                         if (['inputOffset','visualOffset'].includes(id) && (!el.value || !el.validity.valid)) {
                             el.value = this.settings[id];
@@ -164,12 +164,18 @@
                         } el.disabled = true;
                         try {
                             await this.savePreferences({[id]: value});
-                            this.applySettings();
+                        } catch (error) {
+                            this.toast(error.message, true, 10000, {
+                                code:error.name, title:'Réglage non enregistré',
+                                setting:{id,value,previous:this.settings[id]}
+                            });
+                            return;
                         } finally {
                             if(el.type==='checkbox')el.checked = this.settings[id] === true;
                             else el.value = this.settings[id];
                             el.disabled = disabled;
                         }
+                        this.applySettings();
                         return;
                     }
                     this.settings[id] = el.type === 'checkbox' ? el.checked : Number(el.value);
@@ -182,7 +188,7 @@
                 on(id, 'click', () => this.run(() => this.exportBackup(), 'Création de la sauvegarde…'));
             on('restoreLibrary', 'click', () => $('backupInput').click());
             on('backupInput', 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f)
-                this.run(() => this.restoreBackup(f), 'Restauration de la bibliothèque…'); });
+                this.run(() => this.restoreBackup(f), 'Restauration de la bibliothèque…', {picker:'backupInput', songId:this.song?.id}); });
             on('helpButton', 'click', () => this.help());
             on('cancelAnalysis', 'click', () => this.analysisAbort?.abort());
             on('pauseButton', 'click', () => this.pause());
@@ -212,14 +218,17 @@
             window.addEventListener('gamepaddisconnected', e => this.padHub?.disconnect(e.gamepad));
         }
         formatTime(sec, precise = false) { sec = Math.max(0, sec || 0); const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${precise ? '.' + String(Math.floor((sec % 1) * 1000)).padStart(3, '0') : ''}`; }
-        toast(text, error = false, duration = 6500) { clearTimeout(this.toastTimer); $('toast').textContent = text; $('toast').className = error ? 'error' : ''; $('toast').hidden = false; this.toastTimer = setTimeout(() => $('toast').hidden = true, duration); }
-        async run(fn, title = 'Préparation…') { if (this.busy)
+        toast(text, error = false, duration = 6500, context) {
+            this.notices?.show(text, error, duration, context);
+        }
+        async run(fn, title = 'Préparation…', recovery = {}) { if (this.busy)
             return; this.busy = true; $('busyTitle').textContent = title; $('busyText').textContent = 'Traitement local : aucun fichier n’est envoyé.'; $('busy').hidden = false; await new Promise(r => setTimeout(r, 20)); try {
             return await fn();
         }
         catch (e) {
             console.warn('[DIVA PULSE]', e);
-            this.toast(e.message || 'Une erreur est survenue.', true, 10000);
+            this.toast(e.message || 'Une erreur est survenue.', e.name !== 'AbortError', 10000,
+                {title, code:e.name, ...recovery});
         }
         finally {
             this.busy = false;
@@ -234,6 +243,7 @@
             const title = $('modalContent').querySelector('h1,h2,h3');
             modal.setAttribute('aria-label', title?.textContent.trim() || 'Diva Pulse');
             modal.showModal();
+            this.notices?.place();
         }
         closeModal() {
             this.calibrationRequest = null;
@@ -278,8 +288,17 @@
                     list.querySelector('[aria-pressed="true"]')?.focus();
             }, 'Chargement du morceau…');
             list.append(b);
-        } if (!filtered.length)
-            list.innerHTML = '<div class="empty-list">Aucun morceau ne correspond à cette recherche.</div>'; $('songCount').textContent = String(this.songs.length).padStart(2, '0'); const s = this.song, c = this.chart, stats = c ? C.chartStats(c) : null, best = c ? this.scores.find(r => r.id === this.scoreKey(c)) : null; $('selectedTitle').textContent = s.title; $('selectedArtist').textContent = s.artist || 'Musique importée'; $('songBpm').textContent = Math.round(c?.bpm || s.bpm || 120); $('songDuration').textContent = this.formatTime(s.duration); $('noteCount').textContent = stats?.notes ?? '—'; $('bestAccuracy').textContent = best ? best.accuracy.toFixed(2) + '%' : '—'; $('favoriteSong').textContent = s.favorite ? '♥' : '♡'; $('favoriteSong').setAttribute('aria-pressed', !!s.favorite); $('songSource').textContent = c?.source === 'dsc' ? 'DSC / TIMINGS IMPORTÉS' : c?.source === 'generated' ? 'PARTITION GÉNÉRÉE' : s.builtin ? 'INSTRUMENTAL ORIGINAL' : 'MUSIQUE LOCALE'; const tabs = $('difficultyTabs'); tabs.replaceChildren(); C.DIFFICULTIES.forEach(d => { const b = document.createElement('button'); b.textContent = d; b.className = (d === this.difficulty ? 'active ' : '') + (!s.charts.some(c => c.difficulty === d) ? 'missing' : ''); b.setAttribute('aria-pressed', d === this.difficulty); b.onclick = event => {
+        }
+            if (!filtered.length) {
+                list.innerHTML = '<div class="empty-list"><p>Aucun morceau ne correspond à ces filtres.</p><button id="clearSongFilters">Afficher tous les morceaux</button></div>';
+                $('clearSongFilters').onclick = () => {
+                    $('searchSongs').value = '';
+                    if (this.favoriteFilter) $('filterFavorite').click();
+                    else this.renderLibrary();
+                    $('searchSongs').focus();
+                };
+            }
+            $('songCount').textContent = String(this.songs.length).padStart(2, '0'); const s = this.song, c = this.chart, stats = c ? C.chartStats(c) : null, best = c ? this.scores.find(r => r.id === this.scoreKey(c)) : null; $('selectedTitle').textContent = s.title; $('selectedArtist').textContent = s.artist || 'Musique importée'; $('songBpm').textContent = Math.round(c?.bpm || s.bpm || 120); $('songDuration').textContent = this.formatTime(s.duration); $('noteCount').textContent = stats?.notes ?? '—'; $('bestAccuracy').textContent = best ? best.accuracy.toFixed(2) + '%' : '—'; $('favoriteSong').textContent = s.favorite ? '♥' : '♡'; $('favoriteSong').setAttribute('aria-pressed', !!s.favorite); $('songSource').textContent = c?.source === 'dsc' ? 'DSC / TIMINGS IMPORTÉS' : c?.source === 'generated' ? 'PARTITION GÉNÉRÉE' : s.builtin ? 'INSTRUMENTAL ORIGINAL' : 'MUSIQUE LOCALE'; const tabs = $('difficultyTabs'); tabs.replaceChildren(); C.DIFFICULTIES.forEach(d => { const b = document.createElement('button'); b.textContent = d; b.className = (d === this.difficulty ? 'active ' : '') + (!s.charts.some(c => c.difficulty === d) ? 'missing' : ''); b.setAttribute('aria-pressed', d === this.difficulty); b.onclick = event => {
             this.difficulty = d;
             this.selectedChartId = s.charts.find(c => c.difficulty === d)?.id || null;
             this.renderLibrary();
@@ -1089,6 +1108,7 @@
     }
     root.PulseAppClass=App;
     const app = new App();
+    app.notices = root.PulseNotices.install(app);
     app.cleanSceneV3=cleanScene;
     if(root.PulseV3)root.PulseV3(app);
     if(root.PulseV4)root.PulseV4(app);
@@ -1110,5 +1130,5 @@
     root.PulseLive34.install(app);
     root.PulseBackupReminder.install(app);
     root.PulseSessionMeter.install(app);
-    app.init().catch(e => { console.error(e); document.body.innerHTML = `<div style="padding:40px;font-family:system-ui;color:#eef;background:#102;min-height:100vh"><h1>DIVA PULSE</h1><h2>Le démarrage n’a pas abouti.</h2><p>${esc(e.message)}</p><p>Utiliser le lanceur local fourni, puis un navigateur récent. Les données existantes ne sont pas supprimées.</p></div>`; });
+    app.init().catch(app.notices.startup);
 })(globalThis);

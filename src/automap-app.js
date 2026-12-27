@@ -31,7 +31,7 @@ function install(app){
  wrap('init',async old=>{await old();app.renderSettings();app.renderLibrary();document.documentElement.dataset.v6Ready='true';});
  app.mappingOptions=function(extra={}){return C.mappingOptions({seed:1,density:this.settings.autoMapDensity||1,focus:this.settings.autoMapFocus||'balanced',quantize:this.settings.autoMapQuantize!==false,...extra});};
  app.mappingProgress=function(value,text){$('mappingProgress').hidden=false;$('mappingProgress').value=value;$('busyText').textContent=text;};
- wrap('run',async(old,fn,title)=>{try{return await old(fn,title);}finally{if(!app.busy)$('mappingProgress').hidden=true;}});
+ wrap('run',async(old,...args)=>{try{return await old(...args);}finally{if(!app.busy)$('mappingProgress').hidden=true;}});
  // Resample channels separately with the browser's offline audio resampler.
  // No L+R summation, which would cancel opposite-phase music. 2 input channels
  // are analyzed; exotic multichannel files remain playable but get a warning.

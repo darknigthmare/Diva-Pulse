@@ -7,7 +7,7 @@ if(/^https?:$/.test(location.protocol)){
  document.head.append(manifest);
 }
 </script>
-<style>:root{color-scheme:dark;--bg:#090f1e;--panel:#101828;--ink:#eef4ff;--muted:#97a4bd;--line:rgba(189,207,255,.15);--accent:#70f0dc;--pink:#f48dbb;--violet:#b294f7;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}button,input,select,textarea{font:inherit}button{color:inherit;border:1px solid var(--line);background:rgba(18,29,48,.8);border-radius:7px;padding:10px 15px;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}button:hover{background:#22344a;border-color:#6e8e9c}button:active{transform:translateY(1px)}button:disabled{opacity:.36;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}input,select,textarea{border:1px solid var(--line);border-radius:6px;background:#0a1221;color:var(--ink);min-height:37px;padding:8px 10px;max-width:100%;width:100%}input[type=range]{padding:0;accent-color:var(--accent);height:18px;min-height:18px}input[type=checkbox]{width:17px;height:17px;min-height:17px;accent-color:var(--accent)}label{font-size:11px;letter-spacing:.025em;color:var(--muted);display:grid;gap:7px}select{cursor:pointer}h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,4vw,65px);line-height:1.04;letter-spacing:-.045em;font-weight:850}h1 em{font-style:normal;color:var(--accent)}h2{font-size:30px;letter-spacing:-.03em}h3{font-size:11px;letter-spacing:.15em;margin:17px 0 13px;font-weight:750}.muted{color:var(--muted);font-size:12px;line-height:1.6}.primary{background:var(--accent);color:#092521;border-color:var(--accent);font-weight:850;letter-spacing:.07em;font-size:12px}.primary:hover{background:#a2ffec;border-color:#b3fff4}.secondary{border-color:rgba(112,240,220,.35);background:#12252d;font-weight:650}.subtle{border:0;background:transparent;color:var(--muted);font-size:11px;padding:9px 0}.danger{color:#ffa0b6}.icon{width:38px;height:38px;display:grid;place-items:center;padding:0;font-size:21px;flex:0 0 auto}.eyebrow{font-size:10px;letter-spacing:.22em;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:9px}.live-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px var(--accent)}.tag{font-size:9px;letter-spacing:.12em;color:var(--accent);border:1px solid #386c66;background:#122a2a;padding:5px 8px;border-radius:4px;display:inline-block}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.text-link{padding:0;border:0;background:none;color:var(--muted);font-size:11px;margin-top:11px}.view{display:none;position:relative;z-index:2}.view.active{display:block}.stage-window{position:fixed;left:34%;right:0;top:0;bottom:0;z-index:0;transition:left .3s}#stage{width:100%;height:100%;display:block}#no3d{position:absolute;inset:30%;font-size:13px;color:var(--muted)}.stage-vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,#090f1e 0%,#090f1e 26%,rgba(9,15,30,.85) 34%,transparent 55%),linear-gradient(0deg,rgba(9,15,30,.95),transparent 70%)}#header{height:92px;padding:20px 4%;display:flex;align-items:center;gap:24px;position:relative;z-index:3;border-bottom:1px solid rgba(189,207,255,.07)}.brand{text-align:left;border:0;padding:0;background:none;font-size:24px;letter-spacing:-.06em;font-weight:900;line-height:1}.brand:hover{background:none;border:0}.brand>span{color:var(--accent);padding:0 2px}.brand small{display:block;font-size:8px;color:#8da0b8;letter-spacing:.27em;margin-top:7px;font-weight:500}.brand b{color:var(--accent);margin-left:5px}nav{display:flex;gap:4px;margin-left:auto}.nav{border:0;background:none;color:#93a0b4;letter-spacing:.15em;font-size:10px;font-weight:650;padding:13px 18px;border-radius:0;border-bottom:2px solid transparent}.nav.active{color:var(--accent);border-bottom-color:var(--accent)}.local-status{font-size:9px;letter-spacing:.15em;color:#879db0}.library-left{width:40%;padding:28px 0 90px 4vw}.library-left h1{margin:16px 0 10px}.intro{color:var(--muted);font-size:12px;line-height:1.7}.section-heading{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.18em;margin:28px 0 11px;color:#bbc7db}.section-heading b{font-size:16px;color:var(--accent)}.search-row{display:flex;gap:7px;margin-bottom:12px}.search-row input{background:rgba(16,24,40,.6);font-size:11px;min-width:0}.plus{font-size:22px;padding:0 10px;color:var(--accent)}.song-list{display:grid;gap:8px;max-height:286px;overflow-y:auto;padding:1px 7px 1px 1px;scrollbar-width:thin;scrollbar-color:#385968 transparent}.song-card{width:100%;border-radius:6px;background:rgba(16,24,40,.8);display:flex;padding:9px;gap:14px;align-items:center;text-align:left;border-left:2px solid transparent}.song-card.active{background:linear-gradient(90deg,rgba(71,181,174,.2),rgba(27,54,71,.8));border-color:#41736f;border-left-color:var(--accent)}.song-art{width:54px;height:54px;border-radius:4px;display:grid;place-items:center;position:relative;overflow:hidden;flex-shrink:0;font-weight:250;font-size:26px;color:var(--art);background:radial-gradient(circle at 70% 25%,var(--art),transparent 12%),linear-gradient(135deg,#1d2855,#08111e);border:1px solid rgba(255,255,255,.1)}.song-art:before{content:"";position:absolute;width:36px;height:36px;border:1px solid var(--art);transform:rotate(35deg);opacity:.4}.song-card-text{min-width:0;flex:1}.song-card strong{font-size:12px;letter-spacing:.06em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.song-card small{display:block;font-size:9px;color:#b0bdd0;margin-top:5px}.song-card .song-number{color:#6d8293;font-size:10px;margin-right:3px}.song-card.active .song-number{color:var(--accent)}.library-actions{display:flex;justify-content:space-between;gap:8px;margin-top:11px}.library-actions button{background:none;border:0;font-size:9px;color:#a9b8ca;padding:6px 0}.stage-label{position:absolute;top:23px;right:4%;text-align:right}.stage-label .eyebrow{justify-content:flex-end;color:#839ea8;font-size:8px}.stage-label>div:nth-child(2){font-size:16px;letter-spacing:.20em;margin-top:9px;font-weight:650}.stage-label small{display:block;font-size:8px;color:#91a1b8;letter-spacing:.09em;margin-top:5px}.stage-label button{display:block;margin-left:auto}.song-detail{position:absolute;right:4vw;top:43vh;width:45%;max-width:650px}.detail-top{display:flex;justify-content:space-between;align-items:center}.detail-top .icon{background:none;border:0;color:var(--accent)}.song-detail h2{font-size:clamp(25px,3vw,48px);line-height:1.05;letter-spacing:-.04em;margin:5px 0 7px}.song-detail>p{font-size:10px;color:#a7b2c6}.song-metrics{display:flex;gap:26px;margin:19px 0}.song-metrics>div{border-left:1px solid var(--line);padding-left:16px}.song-metrics>div:first-child{border:0;padding-left:0}.song-metrics strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;font-weight:500}.song-metrics span{display:block;font-size:7px;letter-spacing:.13em;color:#91a1b9;margin-top:3px}.difficulty-tabs{display:flex;gap:5px}.difficulty-tabs button{font-size:8px;padding:8px 10px;letter-spacing:.07em;flex:1;white-space:nowrap;font-weight:700;border-radius:4px}.difficulty-tabs button.active{background:#64dccc;color:#052524;border-color:#80ffeb}.difficulty-tabs button.missing{opacity:.35}.chart-info{margin:9px 0 11px;min-height:14px;line-height:1.5}#chartVariant{font-size:11px;margin:8px 0 0}.play-row{display:flex;gap:9px}.big{padding:18px 22px;font-size:12px;flex:1;display:flex;justify-content:space-between}.play-row .secondary{min-width:62px;font-size:14px;line-height:1.1}.play-row small{font-size:7px;letter-spacing:.14em}.sub-actions{display:flex;gap:4px;justify-content:space-between;margin-top:6px}.sub-actions button{background:none;border:0;color:#aebacf;font-size:9px;padding:8px 2px}.library-footer{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 4%;border-top:1px solid var(--line);background:rgba(7,13,24,.85);font-size:8px;letter-spacing:.09em;color:#97a6be}.library-footer>span:first-child{letter-spacing:0}.library-footer button{border:0;background:none;font-size:9px;padding:0}kbd{font:9px monospace;background:#1a2538;color:#d4e4f4;border:1px solid #3a4b5f;padding:3px 5px;border-radius:3px;margin:0 6px 0 9px}.wardrobe-panel{width:42%;padding:28px 3vw 45px 4vw;max-height:calc(100dvh - 92px);overflow:auto}.wardrobe-panel h1{font-size:42px;margin:14px 0}.wardrobe-panel>label{margin:18px 0 10px}.avatar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.avatar-choice{text-align:left;font-size:10px;padding:10px;background:#121d30}.avatar-choice strong{display:block;letter-spacing:.09em;font-size:13px}.avatar-choice small{display:block;color:#91a5ba;font-size:8px;margin-top:5px}.avatar-choice.active{border-color:var(--accent);background:#1b363e}.choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.choice-grid button{font-size:10px;text-align:left;padding:10px 11px}.choice-grid button small{display:block;font-size:8px;color:var(--muted);margin-top:4px}.choice-grid button.active{border-color:var(--accent);color:var(--accent);background:#163038}.wardrobe-panel .two-col{margin:16px 0}.wardrobe-panel .primary{width:100%;margin-top:20px;padding:15px 10px;font-size:10px}details{border:1px solid var(--line);border-radius:8px;background:rgba(13,22,37,.8);padding:12px;margin-top:16px}summary{cursor:pointer;font-size:10px;letter-spacing:.07em;font-weight:650}details p{margin:10px 0}details button{font-size:10px}.wardrobe-right{position:fixed;bottom:5%;right:5%;display:flex;flex-direction:column;align-items:flex-end;gap:12px}.mode-wardrobe .stage-window{left:38%}.mode-wardrobe .stage-vignette{background:linear-gradient(90deg,#090f1e 0%,#090f1e 35%,transparent 60%)}.mode-editor .stage-window,.mode-settings .stage-window{opacity:.1}.mode-editor .stage-vignette,.mode-settings .stage-vignette{background:#090f1e99}.editor-view{padding:24px 3vw 40px}.editor-head{display:flex;align-items:center;justify-content:space-between;gap:15px}.editor-head h2{font-size:24px;margin-top:7px}.toolbar{display:flex;flex-wrap:wrap;gap:6px}.toolbar button{font-size:10px}.editor-meta{display:grid;grid-template-columns:1.4fr 1.5fr 1fr .65fr .65fr;gap:12px;margin:22px 0 18px}.editor-meta label{font-size:10px}.editor-work{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px}.timeline-panel{min-width:0;background:rgba(12,21,36,.9);border:1px solid var(--line);border-radius:9px;padding:13px}.timeline-toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:14px}.timeline-toolbar button{font-size:10px;padding:8px 10px}.timeline-toolbar label{display:flex;align-items:center;gap:5px;font-size:9px}.timeline-toolbar select{width:67px;padding:6px;font-size:10px;min-height:30px}#editorTime{margin-left:auto;font:11px monospace;color:var(--accent)}#timeline{width:100%;height:350px;display:block;touch-action:none;border:1px solid #26334c;border-radius:5px;cursor:crosshair}#timelineScroll{margin-top:14px}.timeline-tips{display:flex;justify-content:space-between;gap:10px;font-size:9px;line-height:1.5;color:#889bb5;margin-top:8px}.editor-bottom{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.editor-bottom button{font-size:9px;padding:8px 10px}.note-inspector{padding:14px;border:1px solid var(--line);border-radius:8px;background:#111b2d}.note-inspector h3{font-size:9px;margin:0 0 16px}.note-inspector label{margin-bottom:12px;font-size:10px}.note-inspector input,.note-inspector select{min-height:33px;font-size:11px;padding:6px}.note-inspector .two-col{gap:8px}.note-inspector .two-col input{min-width:0}#placement{width:100%;aspect-ratio:16/9;border:1px solid #345262;cursor:crosshair}.note-inspector .muted{font-size:10px}.pv-tools{display:grid;grid-template-columns:70px 1fr 1fr 1fr;gap:8px;margin-top:15px}.pv-tools label{font-size:9px}.pv-tools input,.pv-tools select{font-size:10px;min-height:30px;padding:5px}.pv-tools button{font-size:9px;padding:6px}.event-list{max-height:160px;overflow-y:auto;margin-top:10px}.event-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:6px;font-size:10px;color:#bbcada}.event-row button{font-size:9px;padding:4px 8px}.settings-view{padding:28px 5vw 50px}.settings-view h1{font-size:43px;margin:16px 0 27px}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1200px}.panel{border:1px solid var(--line);background:rgba(15,25,44,.95);border-radius:10px;padding:23px}.panel h3:first-child{margin-top:0}.panel label{margin:15px 0}.panel label output{display:inline}.panel p{font-size:12px;line-height:1.65;color:#b7c3d6;margin-bottom:14px}.panel .check{display:flex;align-items:center;gap:10px;font-size:12px;color:#cbd7e5}.panel button{font-size:10px}.bindings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.binding{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#0b1628;border:1px solid var(--line);border-radius:6px}.binding>span{font-size:19px;color:var(--accent)}.binding button{padding:5px 8px;font:10px monospace}.stats-inline{display:flex;gap:26px;color:var(--accent);font-size:22px}.stats-inline small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.mode-game #header,.mode-results #header{display:none}.mode-game .stage-window,.mode-results .stage-window{left:0}.mode-game .stage-vignette{background:linear-gradient(0deg,#090f1eee,transparent 35%,transparent 80%,#090f1eaa)}.game-view{height:100dvh;overflow:hidden;touch-action:none;user-select:none}.game-view.active{display:block}.game-view canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}#countdown{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:850;font-size:85px;letter-spacing:-.04em;color:var(--accent);text-shadow:0 0 40px #51ffe450;z-index:5;pointer-events:none}#touchControls button{width:58px;height:58px;background:#0c1922c7;border:1px solid currentColor;border-radius:50%;font-size:24px;padding:0;touch-action:none;user-select:none;-webkit-user-select:none}#touchControls button.pressed{background:#407076;box-shadow:0 0 19px currentColor}#touchControls button:nth-child(5),#touchControls button:nth-child(6){border-radius:10px}#pvVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:black;z-index:1;pointer-events:none}.mode-results .stage-vignette{background:#060b18cc}.results-view{min-height:100dvh;padding:40px 5vw;display:none;place-items:center}.results-view.active{display:grid}.result-card{width:760px;max-width:100%;padding:34px 42px;border:1px solid #36516a;border-radius:13px;background:rgba(13,25,45,.93);box-shadow:0 25px 80px #0005}.result-card h1{font-size:46px;margin:15px 0 10px}.result-card>p{color:var(--muted);font-size:12px}.result-main{display:flex;gap:32px;align-items:center;margin:24px 0}.result-rank{font-size:106px;line-height:1;font-weight:900;color:var(--accent);letter-spacing:-.09em;min-width:125px}.result-main strong{font-size:45px;font-weight:650;letter-spacing:-.04em}.result-main p{margin:7px 0 12px;color:#c3d2e3;font-size:12px}.result-counts{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:16px 0;border-block:1px solid var(--line)}.result-counts div>span{font-size:8px;letter-spacing:.12em;color:#a4b4c9}.result-counts strong{display:block;font-size:24px;font-weight:500;margin-top:6px}#timingGraph{width:100%;height:90px;margin:18px 0 5px}.result-actions{display:flex;gap:12px;margin-top:24px}.result-actions button{font-size:10px;padding:14px;flex:1}.overlay{position:fixed;inset:0;z-index:30;background:#040912d9;backdrop-filter:blur(8px);display:grid;place-items:center}.overlay[hidden]{display:none}.dialog{width:550px;max-width:92vw;background:#101e32;border:1px solid #416072;border-radius:12px;padding:32px;position:relative}.dialog h2{font-size:26px;margin-bottom:15px}.dialog p{font-size:12px;line-height:1.7;color:#bdcadc;margin-bottom:14px}.dialog .buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.dialog .buttons button{flex:1;font-size:11px;white-space:nowrap}.dialog label{margin:15px 0}.dialog h3{color:var(--accent)}dialog#modal{background:transparent;color:var(--ink);border:0;padding:0;max-width:94vw;max-height:90dvh;overflow:auto}dialog::backdrop{background:#040912cd;backdrop-filter:blur(10px)}.close-modal{position:absolute;top:10px;right:10px;font-size:22px;width:30px;height:30px;padding:0;background:none;border:0;color:var(--muted)}.busy-dialog{text-align:center}#busyText{margin:12px 0;color:var(--muted);line-height:1.6}.spinner{width:34px;height:34px;border:2px solid #29464b;border-top:2px solid var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 22px}@keyframes spin{to{transform:rotate(360deg)}}#toast{pointer-events:none;position:fixed;bottom:25px;left:50%;transform:translateX(-50%);padding:14px 22px;background:#20374a;border:1px solid #62888f;color:#e6fffc;border-radius:8px;z-index:50;max-width:min(800px,92vw);font-size:12px;box-shadow:0 7px 30px #0008;line-height:1.6;white-space:pre-line}#toast.error{background:#442132;border-color:#ae647b;color:#ffe3ea}#calibrationPulse{width:72px;height:72px;border-radius:50%;background:var(--accent);margin:20px auto;opacity:.2;box-shadow:0 0 20px #60ead530}.empty-list{padding:30px 10px;text-align:center;color:var(--muted);font-size:12px}.recording{border-color:#ff7c9f!important;background:#3d1c32!important;color:#ffaac4!important}[hidden]{display:none!important}
+<style>:root{color-scheme:dark;--bg:#090f1e;--panel:#101828;--ink:#eef4ff;--muted:#97a4bd;--line:rgba(189,207,255,.15);--accent:#70f0dc;--pink:#f48dbb;--violet:#b294f7;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}button,input,select,textarea{font:inherit}button{color:inherit;border:1px solid var(--line);background:rgba(18,29,48,.8);border-radius:7px;padding:10px 15px;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}button:hover{background:#22344a;border-color:#6e8e9c}button:active{transform:translateY(1px)}button:disabled{opacity:.36;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}input,select,textarea{border:1px solid var(--line);border-radius:6px;background:#0a1221;color:var(--ink);min-height:37px;padding:8px 10px;max-width:100%;width:100%}input[type=range]{padding:0;accent-color:var(--accent);height:18px;min-height:18px}input[type=checkbox]{width:17px;height:17px;min-height:17px;accent-color:var(--accent)}label{font-size:11px;letter-spacing:.025em;color:var(--muted);display:grid;gap:7px}select{cursor:pointer}h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,4vw,65px);line-height:1.04;letter-spacing:-.045em;font-weight:850}h1 em{font-style:normal;color:var(--accent)}h2{font-size:30px;letter-spacing:-.03em}h3{font-size:11px;letter-spacing:.15em;margin:17px 0 13px;font-weight:750}.muted{color:var(--muted);font-size:12px;line-height:1.6}.primary{background:var(--accent);color:#092521;border-color:var(--accent);font-weight:850;letter-spacing:.07em;font-size:12px}.primary:hover{background:#a2ffec;border-color:#b3fff4}.secondary{border-color:rgba(112,240,220,.35);background:#12252d;font-weight:650}.subtle{border:0;background:transparent;color:var(--muted);font-size:11px;padding:9px 0}.danger{color:#ffa0b6}.icon{width:38px;height:38px;display:grid;place-items:center;padding:0;font-size:21px;flex:0 0 auto}.eyebrow{font-size:10px;letter-spacing:.22em;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:9px}.live-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px var(--accent)}.tag{font-size:9px;letter-spacing:.12em;color:var(--accent);border:1px solid #386c66;background:#122a2a;padding:5px 8px;border-radius:4px;display:inline-block}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.text-link{padding:0;border:0;background:none;color:var(--muted);font-size:11px;margin-top:11px}.view{display:none;position:relative;z-index:2}.view.active{display:block}.stage-window{position:fixed;left:34%;right:0;top:0;bottom:0;z-index:0;transition:left .3s}#stage{width:100%;height:100%;display:block}#no3d{position:absolute;inset:30%;font-size:13px;color:var(--muted)}.stage-vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,#090f1e 0%,#090f1e 26%,rgba(9,15,30,.85) 34%,transparent 55%),linear-gradient(0deg,rgba(9,15,30,.95),transparent 70%)}#header{height:92px;padding:20px 4%;display:flex;align-items:center;gap:24px;position:relative;z-index:3;border-bottom:1px solid rgba(189,207,255,.07)}.brand{text-align:left;border:0;padding:0;background:none;font-size:24px;letter-spacing:-.06em;font-weight:900;line-height:1}.brand:hover{background:none;border:0}.brand>span{color:var(--accent);padding:0 2px}.brand small{display:block;font-size:8px;color:#8da0b8;letter-spacing:.27em;margin-top:7px;font-weight:500}.brand b{color:var(--accent);margin-left:5px}nav{display:flex;gap:4px;margin-left:auto}.nav{border:0;background:none;color:#93a0b4;letter-spacing:.15em;font-size:10px;font-weight:650;padding:13px 18px;border-radius:0;border-bottom:2px solid transparent}.nav.active{color:var(--accent);border-bottom-color:var(--accent)}.local-status{font-size:9px;letter-spacing:.15em;color:#879db0}.library-left{width:40%;padding:28px 0 90px 4vw}.library-left h1{margin:16px 0 10px}.intro{color:var(--muted);font-size:12px;line-height:1.7}.section-heading{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.18em;margin:28px 0 11px;color:#bbc7db}.section-heading b{font-size:16px;color:var(--accent)}.search-row{display:flex;gap:7px;margin-bottom:12px}.search-row input{background:rgba(16,24,40,.6);font-size:11px;min-width:0}.plus{font-size:22px;padding:0 10px;color:var(--accent)}.song-list{display:grid;gap:8px;max-height:286px;overflow-y:auto;padding:1px 7px 1px 1px;scrollbar-width:thin;scrollbar-color:#385968 transparent}.song-card{width:100%;border-radius:6px;background:rgba(16,24,40,.8);display:flex;padding:9px;gap:14px;align-items:center;text-align:left;border-left:2px solid transparent}.song-card.active{background:linear-gradient(90deg,rgba(71,181,174,.2),rgba(27,54,71,.8));border-color:#41736f;border-left-color:var(--accent)}.song-art{width:54px;height:54px;border-radius:4px;display:grid;place-items:center;position:relative;overflow:hidden;flex-shrink:0;font-weight:250;font-size:26px;color:var(--art);background:radial-gradient(circle at 70% 25%,var(--art),transparent 12%),linear-gradient(135deg,#1d2855,#08111e);border:1px solid rgba(255,255,255,.1)}.song-art:before{content:"";position:absolute;width:36px;height:36px;border:1px solid var(--art);transform:rotate(35deg);opacity:.4}.song-card-text{min-width:0;flex:1}.song-card strong{font-size:12px;letter-spacing:.06em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.song-card small{display:block;font-size:9px;color:#b0bdd0;margin-top:5px}.song-card .song-number{color:#6d8293;font-size:10px;margin-right:3px}.song-card.active .song-number{color:var(--accent)}.library-actions{display:flex;justify-content:space-between;gap:8px;margin-top:11px}.library-actions button{background:none;border:0;font-size:9px;color:#a9b8ca;padding:6px 0}.stage-label{position:absolute;top:23px;right:4%;text-align:right}.stage-label .eyebrow{justify-content:flex-end;color:#839ea8;font-size:8px}.stage-label>div:nth-child(2){font-size:16px;letter-spacing:.20em;margin-top:9px;font-weight:650}.stage-label small{display:block;font-size:8px;color:#91a1b8;letter-spacing:.09em;margin-top:5px}.stage-label button{display:block;margin-left:auto}.song-detail{position:absolute;right:4vw;top:43vh;width:45%;max-width:650px}.detail-top{display:flex;justify-content:space-between;align-items:center}.detail-top .icon{background:none;border:0;color:var(--accent)}.song-detail h2{font-size:clamp(25px,3vw,48px);line-height:1.05;letter-spacing:-.04em;margin:5px 0 7px}.song-detail>p{font-size:10px;color:#a7b2c6}.song-metrics{display:flex;gap:26px;margin:19px 0}.song-metrics>div{border-left:1px solid var(--line);padding-left:16px}.song-metrics>div:first-child{border:0;padding-left:0}.song-metrics strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;font-weight:500}.song-metrics span{display:block;font-size:7px;letter-spacing:.13em;color:#91a1b9;margin-top:3px}.difficulty-tabs{display:flex;gap:5px}.difficulty-tabs button{font-size:8px;padding:8px 10px;letter-spacing:.07em;flex:1;white-space:nowrap;font-weight:700;border-radius:4px}.difficulty-tabs button.active{background:#64dccc;color:#052524;border-color:#80ffeb}.difficulty-tabs button.missing{opacity:.35}.chart-info{margin:9px 0 11px;min-height:14px;line-height:1.5}#chartVariant{font-size:11px;margin:8px 0 0}.play-row{display:flex;gap:9px}.big{padding:18px 22px;font-size:12px;flex:1;display:flex;justify-content:space-between}.play-row .secondary{min-width:62px;font-size:14px;line-height:1.1}.play-row small{font-size:7px;letter-spacing:.14em}.sub-actions{display:flex;gap:4px;justify-content:space-between;margin-top:6px}.sub-actions button{background:none;border:0;color:#aebacf;font-size:9px;padding:8px 2px}.library-footer{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 4%;border-top:1px solid var(--line);background:rgba(7,13,24,.85);font-size:8px;letter-spacing:.09em;color:#97a6be}.library-footer>span:first-child{letter-spacing:0}.library-footer button{border:0;background:none;font-size:9px;padding:0}kbd{font:9px monospace;background:#1a2538;color:#d4e4f4;border:1px solid #3a4b5f;padding:3px 5px;border-radius:3px;margin:0 6px 0 9px}.wardrobe-panel{width:42%;padding:28px 3vw 45px 4vw;max-height:calc(100dvh - 92px);overflow:auto}.wardrobe-panel h1{font-size:42px;margin:14px 0}.wardrobe-panel>label{margin:18px 0 10px}.avatar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.avatar-choice{text-align:left;font-size:10px;padding:10px;background:#121d30}.avatar-choice strong{display:block;letter-spacing:.09em;font-size:13px}.avatar-choice small{display:block;color:#91a5ba;font-size:8px;margin-top:5px}.avatar-choice.active{border-color:var(--accent);background:#1b363e}.choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.choice-grid button{font-size:10px;text-align:left;padding:10px 11px}.choice-grid button small{display:block;font-size:8px;color:var(--muted);margin-top:4px}.choice-grid button.active{border-color:var(--accent);color:var(--accent);background:#163038}.wardrobe-panel .two-col{margin:16px 0}.wardrobe-panel .primary{width:100%;margin-top:20px;padding:15px 10px;font-size:10px}details{border:1px solid var(--line);border-radius:8px;background:rgba(13,22,37,.8);padding:12px;margin-top:16px}summary{cursor:pointer;font-size:10px;letter-spacing:.07em;font-weight:650}details p{margin:10px 0}details button{font-size:10px}.wardrobe-right{position:fixed;bottom:5%;right:5%;display:flex;flex-direction:column;align-items:flex-end;gap:12px}.mode-wardrobe .stage-window{left:38%}.mode-wardrobe .stage-vignette{background:linear-gradient(90deg,#090f1e 0%,#090f1e 35%,transparent 60%)}.mode-editor .stage-window,.mode-settings .stage-window{opacity:.1}.mode-editor .stage-vignette,.mode-settings .stage-vignette{background:#090f1e99}.editor-view{padding:24px 3vw 40px}.editor-head{display:flex;align-items:center;justify-content:space-between;gap:15px}.editor-head h2{font-size:24px;margin-top:7px}.toolbar{display:flex;flex-wrap:wrap;gap:6px}.toolbar button{font-size:10px}.editor-meta{display:grid;grid-template-columns:1.4fr 1.5fr 1fr .65fr .65fr;gap:12px;margin:22px 0 18px}.editor-meta label{font-size:10px}.editor-work{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px}.timeline-panel{min-width:0;background:rgba(12,21,36,.9);border:1px solid var(--line);border-radius:9px;padding:13px}.timeline-toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:14px}.timeline-toolbar button{font-size:10px;padding:8px 10px}.timeline-toolbar label{display:flex;align-items:center;gap:5px;font-size:9px}.timeline-toolbar select{width:67px;padding:6px;font-size:10px;min-height:30px}#editorTime{margin-left:auto;font:11px monospace;color:var(--accent)}#timeline{width:100%;height:350px;display:block;touch-action:none;border:1px solid #26334c;border-radius:5px;cursor:crosshair}#timelineScroll{margin-top:14px}.timeline-tips{display:flex;justify-content:space-between;gap:10px;font-size:9px;line-height:1.5;color:#889bb5;margin-top:8px}.editor-bottom{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.editor-bottom button{font-size:9px;padding:8px 10px}.note-inspector{padding:14px;border:1px solid var(--line);border-radius:8px;background:#111b2d}.note-inspector h3{font-size:9px;margin:0 0 16px}.note-inspector label{margin-bottom:12px;font-size:10px}.note-inspector input,.note-inspector select{min-height:33px;font-size:11px;padding:6px}.note-inspector .two-col{gap:8px}.note-inspector .two-col input{min-width:0}#placement{width:100%;aspect-ratio:16/9;border:1px solid #345262;cursor:crosshair}.note-inspector .muted{font-size:10px}.pv-tools{display:grid;grid-template-columns:70px 1fr 1fr 1fr;gap:8px;margin-top:15px}.pv-tools label{font-size:9px}.pv-tools input,.pv-tools select{font-size:10px;min-height:30px;padding:5px}.pv-tools button{font-size:9px;padding:6px}.event-list{max-height:160px;overflow-y:auto;margin-top:10px}.event-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:6px;font-size:10px;color:#bbcada}.event-row button{font-size:9px;padding:4px 8px}.settings-view{padding:28px 5vw 50px}.settings-view h1{font-size:43px;margin:16px 0 27px}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1200px}.panel{border:1px solid var(--line);background:rgba(15,25,44,.95);border-radius:10px;padding:23px}.panel h3:first-child{margin-top:0}.panel label{margin:15px 0}.panel label output{display:inline}.panel p{font-size:12px;line-height:1.65;color:#b7c3d6;margin-bottom:14px}.panel .check{display:flex;align-items:center;gap:10px;font-size:12px;color:#cbd7e5}.panel button{font-size:10px}.bindings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.binding{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#0b1628;border:1px solid var(--line);border-radius:6px}.binding>span{font-size:19px;color:var(--accent)}.binding button{padding:5px 8px;font:10px monospace}.stats-inline{display:flex;gap:26px;color:var(--accent);font-size:22px}.stats-inline small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.mode-game #header,.mode-results #header{display:none}.mode-game .stage-window,.mode-results .stage-window{left:0}.mode-game .stage-vignette{background:linear-gradient(0deg,#090f1eee,transparent 35%,transparent 80%,#090f1eaa)}.game-view{height:100dvh;overflow:hidden;touch-action:none;user-select:none}.game-view.active{display:block}.game-view canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}#countdown{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:850;font-size:85px;letter-spacing:-.04em;color:var(--accent);text-shadow:0 0 40px #51ffe450;z-index:5;pointer-events:none}#touchControls button{width:58px;height:58px;background:#0c1922c7;border:1px solid currentColor;border-radius:50%;font-size:24px;padding:0;touch-action:none;user-select:none;-webkit-user-select:none}#touchControls button.pressed{background:#407076;box-shadow:0 0 19px currentColor}#touchControls button:nth-child(5),#touchControls button:nth-child(6){border-radius:10px}#pvVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:black;z-index:1;pointer-events:none}.mode-results .stage-vignette{background:#060b18cc}.results-view{min-height:100dvh;padding:40px 5vw;display:none;place-items:center}.results-view.active{display:grid}.result-card{width:760px;max-width:100%;padding:34px 42px;border:1px solid #36516a;border-radius:13px;background:rgba(13,25,45,.93);box-shadow:0 25px 80px #0005}.result-card h1{font-size:46px;margin:15px 0 10px}.result-card>p{color:var(--muted);font-size:12px}.result-main{display:flex;gap:32px;align-items:center;margin:24px 0}.result-rank{font-size:106px;line-height:1;font-weight:900;color:var(--accent);letter-spacing:-.09em;min-width:125px}.result-main strong{font-size:45px;font-weight:650;letter-spacing:-.04em}.result-main p{margin:7px 0 12px;color:#c3d2e3;font-size:12px}.result-counts{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:16px 0;border-block:1px solid var(--line)}.result-counts div>span{font-size:8px;letter-spacing:.12em;color:#a4b4c9}.result-counts strong{display:block;font-size:24px;font-weight:500;margin-top:6px}#timingGraph{width:100%;height:90px;margin:18px 0 5px}.result-actions{display:flex;gap:12px;margin-top:24px}.result-actions button{font-size:10px;padding:14px;flex:1}.overlay{position:fixed;inset:0;z-index:30;background:#040912d9;backdrop-filter:blur(8px);display:grid;place-items:center}.overlay[hidden]{display:none}.dialog{width:550px;max-width:92vw;background:#101e32;border:1px solid #416072;border-radius:12px;padding:32px;position:relative}.dialog h2{font-size:26px;margin-bottom:15px}.dialog p{font-size:12px;line-height:1.7;color:#bdcadc;margin-bottom:14px}.dialog .buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.dialog .buttons button{flex:1;font-size:11px;white-space:nowrap}.dialog label{margin:15px 0}.dialog h3{color:var(--accent)}dialog#modal{background:transparent;color:var(--ink);border:0;padding:0;max-width:94vw;max-height:90dvh;overflow:auto}dialog::backdrop{background:#040912cd;backdrop-filter:blur(10px)}.close-modal{position:absolute;top:10px;right:10px;font-size:22px;width:30px;height:30px;padding:0;background:none;border:0;color:var(--muted)}.busy-dialog{text-align:center}#busyText{margin:12px 0;color:var(--muted);line-height:1.6}.spinner{width:34px;height:34px;border:2px solid #29464b;border-top:2px solid var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 22px}@keyframes spin{to{transform:rotate(360deg)}}#calibrationPulse{width:72px;height:72px;border-radius:50%;background:var(--accent);margin:20px auto;opacity:.2;box-shadow:0 0 20px #60ead530}.empty-list{padding:30px 10px;text-align:center;color:var(--muted);font-size:12px}.recording{border-color:#ff7c9f!important;background:#3d1c32!important;color:#ffaac4!important}[hidden]{display:none!important}
 @media(min-width:1500px){.song-detail{top:44vh}.song-list{max-height:380px}.song-card{padding:12px}.song-art{width:65px;height:65px}.song-card strong{font-size:14px}.section-heading{margin-top:40px}.library-left{padding-top:42px}.library-actions button{font-size:11px}.song-detail>p{font-size:12px}.difficulty-tabs button{font-size:10px}.sub-actions button{font-size:11px}.big{font-size:14px}.library-footer{font-size:10px}}
 @media(max-height:790px) and (min-width:801px){#header{height:73px;padding-top:14px;padding-bottom:14px}.library-left{padding-top:20px}.library-left h1{font-size:42px;margin:13px 0 8px}.section-heading{margin-top:22px}.song-list{max-height:230px}.song-art{width:48px;height:48px}.song-detail{top:36vh}.song-detail h2{font-size:33px}.song-metrics{margin:14px 0}.big{padding:14px 20px}.wardrobe-panel{max-height:calc(100dvh - 73px)}.editor-view{padding-top:17px}.editor-meta{margin:16px 0}#timeline{height:300px}}
 @media(max-width:1050px){.library-left{width:44%}.song-detail{width:45%;right:3vw}.stage-window{left:30%}.library-left h1{font-size:43px}.song-metrics{gap:15px}.song-metrics>div{padding-left:11px}.difficulty-tabs{gap:3px}.difficulty-tabs button{font-size:7px;padding:8px 5px}.library-footer>span:nth-child(2){display:none}.library-actions{display:grid;grid-template-columns:1fr}.library-actions button{text-align:left;font-size:10px;padding:2px 0}.song-card{gap:9px}.song-card strong{font-size:11px}.wardrobe-panel{width:46%}.mode-wardrobe .stage-window{left:40%}.editor-work{grid-template-columns:minmax(0,1fr) 190px}.editor-head{align-items:flex-start}.toolbar{justify-content:flex-end}.editor-meta{grid-template-columns:1.3fr 1.3fr 1fr .6fr .6fr;gap:8px}.result-card{padding:30px}}
@@ -794,6 +794,37 @@ dialog#modal:has(#faceGraph25){width:min(1050px,calc(100vw - 24px));max-width:ca
 .mode-game.plain-game .stage-window,.mode-game.plain-game #pvVideo{display:none}
 .mode-game.plain-game #game{background:radial-gradient(ellipse at 50% 40%,#13243a,#050b16 82%)}
 
+#toastBar{
+ position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:max-content;max-width:min(800px,92vw);padding:12px 18px;background:#20374a;
+ color:#e6fffc;border:1px solid #62888f;border-radius:10px;display:flex;align-items:center;
+ z-index:50;gap:12px;pointer-events:none;box-shadow:0 7px 30px #0008
+}
+#toastBar:has(#toast[hidden]){display:none}
+#toastBar:has(.error){background:#442132;border-color:#ae647b;color:#ffe3ea}
+#toast{font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;max-height:24dvh;overflow:hidden}
+#toastBar #issueOpen{font-size:12px;min-height:40px;padding:8px 12px;pointer-events:auto;flex:none;color:#fff4f7;border-color:#cc98a9;background:#562339}
+#lastIssue{margin-bottom:14px;text-align:left;white-space:normal}
+#issueDialog{
+ margin:auto;max-height:91dvh;width:min(92vw,520px);border:1px solid #466883;background:#0d192b;
+ color:#ecf4ff;padding:clamp(16px,4vw,27px);border-radius:16px;box-shadow:0 22px 65px #02040bbe;
+ font-size:14px;line-height:1.52;overflow:auto;overflow-wrap:anywhere
+}
+#issueDialog h2{margin:8px 0;letter-spacing:-.02em;line-height:1.12;font-size:clamp(21px,4vw,28px)}
+#issueMessage{white-space:pre-line;color:#ffe1e7}
+#issueAdvice,#issueNote{margin:10px 0 16px;color:#c6d6ec}
+#issueNote,#issueDialog label{font-size:13px}
+#issueDetail{display:block;width:100%;margin:5px 0 12px;font:12px/1.5 monospace;padding:10px;resize:vertical;min-height:74px;color:#d2e7fb;background:#061121;border:1px solid #537894;border-radius:7px}
+#issueResult:not(:empty){margin:12px 0;color:#7ce6ce}
+.issue-actions{display:flex;gap:8px;flex-wrap:wrap}
+.issue-actions button,.empty-list button{font-size:12px;min-height:42px;padding:9px 13px;flex:auto;white-space:normal}
+.empty-list button{margin-top:12px}
+@media(max-width:520px){#toastBar{flex-direction:column;align-items:stretch;gap:8px}#toast{max-height:16dvh}}
+#startupHelp{width:min(92vw,550px);padding:clamp(18px,4vw,36px);background:#101e32;border:1px solid #416072;line-height:1.55;border-radius:12px;margin:8dvh auto;overflow-wrap:anywhere}
+#startupHelp .issue-actions{margin-top:22px}
+#startupHelp h1{font-size:clamp(24px,5vw,36px);line-height:1.13}
+#startupMessage{margin:20px auto;color:#ffd2df}
+
 /* V4: compact local-first workflows. Distinct panels, readable on small screens. */
 .library-tools{display:flex;align-items:end;gap:10px;margin:10px 0}.library-tools label{flex:1;font-size:10px;margin:0}.library-tools select{padding:7px;min-height:32px}.library-tools button{min-height:34px;font-size:10px;white-space:nowrap}.density-strip{display:block;width:100%;height:28px;opacity:.8;margin:4px 0 12px}.match-notice{padding:10px 12px;border:1px solid #65e1c64a;background:#69e4c811;border-radius:8px;display:flex;gap:12px;justify-content:space-between;align-items:center;margin:12px 0;font-size:11px;line-height:1.5}.match-notice[hidden]{display:none}.match-notice button{font-size:10px;padding:8px;flex-shrink:0}.catalog-list{max-height:45vh;overflow:auto;margin-top:15px}.catalog-entry{padding:14px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #334458}.catalog-entry strong,.catalog-entry small{display:block;line-height:1.7}.catalog-entry small{font-size:11px;color:#a9bbce}.catalog-entry>div{min-width:0;overflow-wrap:anywhere}.catalog-entry button{flex-shrink:0;font-size:10px;padding:10px}.generation-table{display:grid;gap:8px}.generation-row{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:12px;background:#17273a;border-radius:8px;font-size:12px}.generation-row>strong{color:#85f0de}.generation-row>span:last-of-type{grid-column:1/4;font-size:11px;color:#aabcce}.generation-row canvas{grid-column:1/4;width:100%;height:28px}.v4-settings{margin:20px auto;max-width:1100px;padding:24px;border:1px solid #2b4057;border-radius:16px;background:#101a2b}.v4-settings h2{font-size:24px;margin:10px 0 25px}.v4-settings h3{margin-top:26px}.v4-settings p{line-height:1.7;max-width:800px}.chord-row{display:grid;grid-template-columns:80px 1fr 1fr 40px;gap:12px;align-items:center;padding:6px 0}.chord-row label{margin:0}.chord-row span{font-size:16px;text-align:center}.chord-row input{font-family:monospace;text-transform:uppercase}.v4-sections{border:1px solid #2a4057;background:#132237;padding:12px;border-radius:8px;margin:10px 0;grid-column:1/-1}.v4-sections summary{letter-spacing:1px;font-size:11px;font-weight:bold;cursor:pointer}.section-form{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:12px}.section-row{display:flex;gap:6px;align-items:center;border-top:1px solid #31425a;padding:10px 0;font-size:12px}.section-row>span{flex:1}.section-row small{display:block;font-size:10px;color:#a9bbce}.section-row button{font-size:9px;padding:7px}.draft-status{font-size:10px;color:#a1cec6;margin:4px 10px;display:inline-block}.draft-entry{display:block;width:100%;margin:10px 0;text-align:left;padding:14px}.practice-progress{position:fixed;left:50%;transform:translateX(-50%);top:84px;padding:8px 12px;max-width:88vw;background:#0b192ccf;border:1px solid #65ded35a;border-radius:8px;z-index:10;font:11px monospace;text-align:center;pointer-events:none}.practice-summary{text-align:center;grid-column:1/-1}.mode-game .stage-vignette{background:rgba(0,0,0,var(--play-dim,.25));pointer-events:none}.danger{border-color:#ca8092;color:#ffbdd0}.fallback-label{position:absolute!important;inset:auto 16px 12px auto!important;font-size:9px!important;line-height:1.5!important;width:auto!important;max-width:230px!important;color:#87b6c3!important;opacity:.8;pointer-events:none}#fallbackStage{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}#stage{position:relative;z-index:1}#catalogCount{padding:1px 6px;border-radius:9px;background:#65cfbe22;margin-left:2px;color:#a2ffed}.mode-game .practice-progress[hidden]{display:none}
 @media(max-width:700px){.v4-settings{padding:15px;margin:12px 0}.chord-row{grid-template-columns:55px 1fr 1fr 32px;gap:6px}.chord-row span{font-size:13px}.section-form{grid-template-columns:1fr 1fr}.section-form>label:first-child{grid-column:1/3}.catalog-entry{align-items:flex-start}.catalog-entry button{padding:8px}.library-tools{gap:6px}.library-tools button{font-size:9px}.match-notice{display:block}.match-notice button{margin-top:5px}.practice-progress{top:65px;font-size:9px}.section-row{flex-wrap:wrap}.section-row>span{min-width:100px}.generation-row{font-size:10px}.fallback-label{font-size:8px!important;max-width:170px!important}.v4-sections{max-width:100%;box-sizing:border-box}}
@@ -1128,6 +1159,11 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
 @media(max-width:600px){.mmd-import-modal #modalContent>.dialog{padding:24px 18px}}
 .motion-sync-modal{width:min(920px,96vw);max-height:90vh}.motion-sync-modal #modalContent>.dialog{width:100%;max-width:none}.sync-row{min-width:0;margin:14px 0;border:1px solid #405568;border-radius:10px;padding:14px}.sync-row legend{overflow-wrap:anywhere;max-width:100%;font-weight:700}.sync-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.sync-fields input{width:100%;min-width:0}.sync-fields label{min-width:0}#motionSyncError{color:#ffadb8}@media(max-width:600px){.sync-fields{grid-template-columns:1fr}.sync-row{padding:10px}}
 </style></head><body>
+<main id="startupHelp" hidden>
+ <div class="eyebrow">DIVA PULSE</div><h1>Le démarrage n’a pas abouti.</h1>
+ <p id="startupMessage"></p><p>Vérifie le stockage local et garde tes fichiers. Les bibliothèques sont séparées par navigateur et par adresse. Réessaie d’abord depuis le même lanceur.</p>
+ <div class="issue-actions"><button id="startupRetry" class="primary">Réessayer le démarrage</button><button id="startupDetail">Voir le détail</button></div>
+</main>
 <div id="app" class="mode-library">
  <div class="stage-window" role="region" aria-label="Aperçu de la scène"><canvas id="stage" aria-label="Scène de concert 3D"></canvas><div id="no3d" hidden>WebGL 2 est indisponible. Le jeu de rythme reste accessible sans scène 3D.</div></div>
  <video id="pvVideo" playsinline muted preload="metadata" hidden></video><div class="stage-vignette"></div>
@@ -1164,7 +1200,7 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
     </div>
     <p id="entryReport" role="status" aria-atomic="true"></p>
    </details><canvas id="timeline" aria-label="Partition graphique. Pour créer et parcourir les notes sans souris, ouvrir Édition au clavier."></canvas><input id="timelineScroll" type="range" min="0" max="60" step=".1" value="0" aria-label="Position dans la timeline"><div class="timeline-tips"><span>Maj+clic : sélection multiple · Alt+glisser : cadre · Ctrl+C/V : copier/coller · Ctrl+A : tout</span><span id="editorStats"></span></div><div class="editor-bottom"><button id="quantizeButton">Quantifier la sélection</button><button id="mirrorButton">Miroir visuel</button><button id="duplicateButton">Dupliquer</button><button id="deleteNoteButton" class="danger">Supprimer la note</button><button id="testChartButton">Tester la partition</button></div><div class="selection-tools group-tools"><label>Décaler (s)<input id="groupShift" type="number" step=".01" value="0.5"></label><button id="shiftNotes">Décaler le groupe</button><button id="swapLanes">Inverser les touches</button><label>Disposition<select id="layoutPattern"><option value="line">Ligne</option><option value="arc">Arc</option><option value="zigzag">Zigzag</option><option value="circle">Cercle</option></select></label><button id="applyLayout">Placer les cibles</button></div><details class="pv-director" open><summary>PV DIRECTOR — montage et chorégraphie</summary><div class="pv-tools"><label>À (s)<input id="eventTime" type="number" min="0" step=".01" value="0"></label><label>Caméra<select id="eventCamera"><option value="front">Face</option><option value="close">Portrait</option><option value="wide">Large</option><option value="orbit">Orbital</option><option value="high">Plongée</option></select></label><label>Mouvement<select id="eventDance"><option value="idol">Idol</option><option value="step">Step</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="reach">Reach</option><option value="spin">Spin</option><option value="pose">Pose</option></select></label><label>Scène<select id="eventStage"></select></label><button id="addEventButton">＋ Ajouter un plan</button><button id="importVideo">Associer une vidéo</button><button id="importLyrics">Paroles .lrc</button></div><div class="selection-tools"><button id="autoPV">Créer un montage rythmique</button><label>Transition des plans (s)<input id="pvBlend" type="number" min="0" max="3" step=".1" value="0.5"></label><label>Décalage vidéo (s)<input id="videoOffset" type="number" min="-30" max="30" step=".01" value="0"></label></div><div id="eventList" class="event-list"></div></details></div><aside class="note-inspector"><h3 aria-level="2">CIBLE SÉLECTIONNÉE</h3><p id="noteEmpty" class="muted">Clique dans la timeline ou ouvre « Édition au clavier » pour ajouter ou sélectionner une note.</p><div id="noteFields"><label>Touche<select id="noteLane"></select></label><label>Type<select id="noteType"><option value="tap">Tap</option><option value="hold">Hold bonus</option><option value="slide">Slide</option><option value="chain">Chain slide</option></select></label><div class="two-col"><label>Temps (s)<input id="noteTime" type="number" min="0" step=".001"></label><label>Durée (s)<input id="noteDuration" type="number" min="0" max="30" step=".01"></label></div><div class="two-col"><label>X (0–1)<input id="noteX" type="number" min="-4" max="5" step=".001"></label><label>Y (0–1)<input id="noteY" type="number" min="-4" max="5" step=".001"></label></div><label>Approche (s)<input id="noteApproach" type="number" min=".08" max="15" step=".05"></label><div class="two-col"><label>Angle d’entrée (°)<input id="noteAngle" type="number" step="1" value="0"></label><label>Distance d’entrée<input id="noteDistance" type="number" min="0" max="4" step=".01" value=".65"></label></div><canvas id="placement" aria-label="Cliquer pour déplacer la cible sur l’écran"></canvas><p class="muted">Le rectangle représente la zone de jeu 16:9. Cliquer pour placer précisément la cible.</p></div></aside></div></section>
- <section id="settings" role="main" aria-label="Réglages" class="view settings-view"><div class="eyebrow">04 / SYSTEM SETTINGS</div><h1>À TON <em>TEMPO.</em></h1><div class="settings-grid"><section class="panel"><h3 aria-level="2">AUDIO & SYNCHRONISATION</h3><label>Volume musique <output id="musicVolumeOut"></output><input id="musicVolume" type="range" min="0" max="1" step=".01"></label><label>Volume des touches<input id="sfxVolume" type="range" min="0" max=".6" step=".01"></label><div class="two-col"><label>Compensation saisie (ms)<input id="inputOffset" type="number" min="-500" max="500" step="1"></label><label>Décalage visuel (ms)<input id="visualOffset" type="number" min="-500" max="500" step="1"></label></div><p class="muted">Saisie positive : compense une frappe systématiquement tardive. Le décalage propre à chaque partition reste indépendant.</p><label class="check"><input id="outputClock" type="checkbox"> Synchroniser sur la sortie audio estimée</label><p id="clockInfo" class="muted"></p><button id="calibrateButton" class="secondary">Calibrer en rythme</button>
+ <section id="settings" role="main" aria-label="Réglages" class="view settings-view"><div class="eyebrow">04 / SYSTEM SETTINGS</div><h1>À TON <em>TEMPO.</em></h1><button id="lastIssue" hidden>Consulter la dernière erreur de cette session</button><div class="settings-grid"><section class="panel"><h3 aria-level="2">AUDIO & SYNCHRONISATION</h3><label>Volume musique <output id="musicVolumeOut"></output><input id="musicVolume" type="range" min="0" max="1" step=".01"></label><label>Volume des touches<input id="sfxVolume" type="range" min="0" max=".6" step=".01"></label><div class="two-col"><label>Compensation saisie (ms)<input id="inputOffset" type="number" min="-500" max="500" step="1"></label><label>Décalage visuel (ms)<input id="visualOffset" type="number" min="-500" max="500" step="1"></label></div><p class="muted">Saisie positive : compense une frappe systématiquement tardive. Le décalage propre à chaque partition reste indépendant.</p><label class="check"><input id="outputClock" type="checkbox"> Synchroniser sur la sortie audio estimée</label><p id="clockInfo" class="muted"></p><button id="calibrateButton" class="secondary">Calibrer en rythme</button>
 <div id="latencyProfiles" hidden><label>Profils de compensation<select id="latencyProfile"></select></label><p class="muted" id="latencyDetail"></p><div class="buttons"><button id="recallLatency">Appliquer le profil</button><button id="removeLatency">Supprimer le profil</button></div></div></section><section class="panel"><h3 aria-level="2">AFFICHAGE & ACCESSIBILITÉ</h3><label class="check"><input id="contrastNotes" type="checkbox"> Assombrir la scène et renforcer les cibles du HUD moderne</label><label class="check"><input id="hitSound" type="checkbox"> Sons sur les frappes manuelles</label><label class="check"><input id="earlyLate" type="checkbox"> Indicateur avance / retard</label><label>Vitesse d’approche<select id="approachSpeed"><option value=".75">0,75× · plus lent</option><option value="1">1× · partition originale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label>Qualité 3D<select id="graphicsQuality"><option value="0">Rythme prioritaire · scène figée en partie</option><option value="1">Économie</option><option value="1.5">Équilibrée</option><option value="2">Haute</option></select></label><label class="check"><input type="checkbox" id="cinematicLighting" aria-describedby="lightingHint"> Rendu cinéma</label><small id="lightingHint">Ombres et brume dès la qualité équilibrée, rayons volumétriques en haute qualité. Les effets réduits désactivent cet éclairage. Décoche pour retrouver la scène V37.</small>
 <label class="check"><input type="checkbox" id="concertDetails" aria-describedby="concertHint"> Détails de concert en qualité Haute</label>
 <small id="concertHint">Reflets du sol, halos, ombres de contact et éclairage rythmé. Les détails se coupent si la fluidité baisse. Le mode adaptatif limite aussi la définition sur écran tactile.</small>
@@ -1220,7 +1256,18 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
  </section>
  <section id="results" role="main" aria-label="Résultats" class="view results-view"><div class="result-card"><div id="resultMode" class="eyebrow">LIVE RESULT</div><h1 id="resultTitle" tabindex="-1" aria-describedby="resultSong resultCombo resultAccuracy">LIVE CLEAR</h1><p id="resultSong"></p><div class="result-main"><div id="resultRank" class="result-rank">S</div><div><strong id="resultAccuracy">100.00%</strong><p id="resultCombo"></p><span id="newRecord" class="tag"></span></div></div><div id="resultCounts" class="result-counts"></div><canvas id="timingGraph" aria-label="Répartition des erreurs de timing"></canvas><p id="timingSummary" class="muted"></p><div id="performanceStats" class="performance-stats"></div><div id="practiceSuggestions" class="practice-suggestions"></div><div class="result-tools"><button id="exportReplay">Exporter le replay</button><button id="watchReplay">Revoir la partie</button><button id="applyTiming">Appliquer le décalage conseillé</button><button id="setlistNext" hidden>Morceau suivant ▶</button></div><div class="result-actions"><button id="retryButton" class="primary">REJOUER</button><button id="resultEdit">Éditer la partition</button><button id="resultBack">Retour aux morceaux</button></div></div></section>
 </div>
-<div id="toast" role="status" hidden></div><div id="busy" class="overlay" hidden><div class="dialog busy-dialog"><div class="spinner"></div><h2 id="busyTitle">Préparation…</h2><p id="busyText"></p><button id="cancelAnalysis" hidden>Annuler l’analyse</button></div></div>
+<div id="toastBar"><div id="toast" role="status" hidden></div><button id="issueOpen" hidden>Détails et reprise</button></div>
+<dialog id="issueDialog" aria-labelledby="issueTitle" aria-describedby="issueMessage issueAdvice">
+ <div class="eyebrow">ASSISTANCE LOCALE</div>
+ <h2 id="issueTitle"></h2>
+ <p id="issueMessage"></p><p id="issueAdvice"></p>
+ <div class="issue-actions"><button id="issueRetry" class="primary" hidden></button><button id="issueBackup">Exporter la bibliothèque</button></div>
+ <p class="issue-note" id="issueNote">La copie peut contenir des brouillons en mémoire. Vérifie le fichier avant de fermer cette session.</p>
+ <label for="issueDetail">Détail technique à vérifier avant partage</label>
+ <textarea id="issueDetail" rows="4" readonly spellcheck="false"></textarea>
+ <p id="issueResult" role="status"></p>
+ <div class="issue-actions"><button id="issueBack" autofocus>Revenir</button><button id="issueCopy">Copier le détail</button><button id="issueDismiss">Effacer ce message</button><button id="issueCancel" hidden>Annuler l’export</button></div>
+</dialog><div id="busy" class="overlay" hidden><div class="dialog busy-dialog"><div class="spinner"></div><h2 id="busyTitle">Préparation…</h2><p id="busyText"></p><button id="cancelAnalysis" hidden>Annuler l’analyse</button></div></div>
 <dialog id="modal" aria-label="Diva Pulse"><div id="modalContent"></div><button id="closeModal" class="close-modal" aria-label="Fermer">×</button></dialog>
 <input id="audioInput" type="file" accept="audio/*,.mp3,.wav,.ogg,.m4a,.flac" hidden><input id="chartInput" type="file" accept=".json,.dsc,.csv,.mid,.midi" hidden><input id="videoInput" type="file" accept="video/mp4,video/webm,.mp4,.webm" hidden><input id="modelInput" type="file" accept=".glb" hidden><input id="lyricsInput" type="file" accept=".lrc" hidden><input id="backupInput" type="file" accept=".pulsepack,.pulsebundle,.json" hidden>
 <input id="replayInput" type="file" accept=".pulsereplay,.json" hidden><script>/* V26 original local acoustic resemblance descriptor. NOT an identity proof.
@@ -11221,7 +11268,7 @@ function install(app){
  wrap('init',async old=>{await old();app.renderSettings();app.renderLibrary();document.documentElement.dataset.v6Ready='true';});
  app.mappingOptions=function(extra={}){return C.mappingOptions({seed:1,density:this.settings.autoMapDensity||1,focus:this.settings.autoMapFocus||'balanced',quantize:this.settings.autoMapQuantize!==false,...extra});};
  app.mappingProgress=function(value,text){$('mappingProgress').hidden=false;$('mappingProgress').value=value;$('busyText').textContent=text;};
- wrap('run',async(old,fn,title)=>{try{return await old(fn,title);}finally{if(!app.busy)$('mappingProgress').hidden=true;}});
+ wrap('run',async(old,...args)=>{try{return await old(...args);}finally{if(!app.busy)$('mappingProgress').hidden=true;}});
  // Resample channels separately with the browser's offline audio resampler.
  // No L+R summation, which would cancel opposite-phase music. 2 input channels
  // are analyzed; exotic multichannel files remain playable but get a warning.
@@ -15481,7 +15528,7 @@ function songAudit(song,assets){
 function replace(target,value){for(const k of Object.keys(target))delete target[k];Object.assign(target,structuredClone(value));}
 function install(app){
  const $=id=>document.getElementById(id),wrap=(key,fn)=>{const old=app[key].bind(app);app[key]=(...args)=>fn(old,...args);};
- const status=()=>{const e=$('saveStatus');if(!e)return;e.textContent=app.store.invalidated?'STOCKAGE FERMÉ':app.store.persistent?'LOCAL / SAUVÉ':'TEMPORAIRE';e.title=app.store.reason||'Sauvegarde locale, pas une synchronisation Google Drive.';};
+ const status=()=>{const e=$('saveStatus');if(!e)return;e.textContent=app.store.invalidated?'STOCKAGE FERMÉ':app.store.readOnly?'LECTURE SEULE':app.store.persistent?'STOCKAGE LOCAL':'TEMPORAIRE';e.title=app.store.reason||'Sauvegarde locale, pas une synchronisation Google Drive.';};
  app.store.watch(e=>{if(e.type==='unavailable'){status();app.toast(e.reason,true,15000);if(app.view==='game'&&!app.paused)app.pause();}
   if(e.type==='write-error'){for(const [kind,value] of e.rows||[])if(kind==='settings'){const before=app.store.committed(kind,value.id);if(!before)continue;const target=value.id==='preferences'?app.settings:value.id==='v3-state'?app.v3State:null;if(target){replace(target,before);if(value.id==='preferences')app.applySettings();}}}
  });
@@ -18071,6 +18118,174 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
     root.PulseSessionMeter=api;
     if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis==='undefined'?window:globalThis);
+</script><script>/* One local error at a time. Never retain the failed operation, files or stack. */
+(function(root){
+    'use strict';
+    const $=id=>document.getElementById(id);
+    const bounded=(value,max=1200)=>String(value??'').slice(0,max);
+    function guidance(issue,store){
+        if(store.invalidated)return 'La connexion au stockage est fermée. Garde cet onglet ouvert pour copier le diagnostic avant de relancer le jeu.';
+        if(store.readOnly)return 'Cette fenêtre est en lecture seule. Ferme l’autre fenêtre du jeu, puis rouvre celle-ci pour modifier la bibliothèque.';
+        if(issue.code==='QuotaExceededError')return 'Exporte une copie vérifiée puis libère de l’espace sur cet appareil. Conserve les originaux tant que la copie n’a pas été vérifiée.';
+        if(issue.code==='NotAllowedError')return 'Vérifie les autorisations du navigateur puis relance la commande depuis le jeu.';
+        if(issue.picker)return 'Vérifie le format et la taille du fichier. Choisis ensuite une copie saine dans le sélecteur.';
+        if(issue.setting)return 'La valeur précédente reste active. Vérifie le stockage local avant de réessayer.';
+        return 'Reviens à la commande pour corriger la saisie ou changer de fichier. Tu peux conserver le détail de cette erreur avant de reprendre.';
+    }
+    function install(app){
+        const modal=$('modal'),bar=$('toastBar'),toast=$('toast'),open=$('issueOpen');
+        const dialog=$('issueDialog'),result=$('issueResult'),detail=$('issueDetail');
+        const retry=$('issueRetry'),backup=$('issueBackup'),last=$('lastIssue'),cancel=$('issueCancel');
+        let timer,latest,current,working=false,returnId;
+        function hide(){
+            clearTimeout(timer);
+            toast.hidden=true;
+            open.hidden=true;
+        }
+        // Native modals make all other document controls inert, regardless of z-index.
+        function place(){
+            const host=modal.open?modal:document.body;
+            if(bar.parentElement!==host)host.append(bar);
+        }
+        modal.addEventListener('close',place);
+        function show(text,error,duration,context={}){
+            clearTimeout(timer);
+            place();
+            toast.textContent=text;
+            toast.className=error?'error':'';
+            toast.hidden=false;
+            open.hidden=!error||app.view==='game'&&!app.paused;
+            if(error){
+                latest={message:bounded(text),code:bounded(context.code||'Erreur',64),
+                    title:bounded(context.title||'Action interrompue',110).replace(/…$/,''),
+                    picker:context.picker,songId:context.songId,setting:context.setting,
+                    focus:document.activeElement?.id};
+                last.hidden=false;
+            }
+            timer=setTimeout(()=>{if(document.activeElement!==open)hide();},duration);
+        }
+        function valid(issue){
+            if(!issue||app.busy||app.view==='game')return false;
+            if(issue.picker)return !!$(issue.picker)&&app.song?.id===issue.songId;
+            const s=issue.setting;
+            return !!s&&!app.preferenceWrite&&!app.store.readOnly&&!app.store.invalidated&&
+                app.settings[s.id]===s.previous&&s.value!==s.previous;
+        }
+        function busy(on){
+            working=on;
+            for(const b of dialog.querySelectorAll('button'))b.disabled=on&&b!==cancel;
+            if(!on)cancel.hidden=true;
+        }
+        function inspect(){
+            if(!latest||dialog.open)return;
+            current=latest;
+            returnId=document.activeElement===last?last.id:current.focus;
+            const issue=current;
+            $('issueTitle').textContent=issue.title;
+            $('issueMessage').textContent=issue.message;
+            $('issueAdvice').textContent=guidance(issue,app.store);
+            result.textContent='';
+            detail.value=['Diva Pulse '+root.PulseCore.VERSION,issue.title,
+                issue.code+(issue.setting?' · '+issue.setting.id:''),issue.message].join('\n');
+            retry.hidden=!valid(issue);
+            retry.textContent=issue.picker?'Choisir un autre fichier':'Réessayer ce réglage';
+            backup.hidden=app.view==='game'||app.store.invalidated||!app.exportBundle||!$('startupHelp').hidden;
+            $('issueNote').hidden=backup.hidden;
+            dialog.showModal();
+            hide();
+        }
+        dialog.addEventListener('keydown',e=>e.stopPropagation());
+        dialog.addEventListener('cancel',e=>{if(working)e.preventDefault();});
+        dialog.addEventListener('close',()=>{
+            if(dialog.open)return;
+            current=null;
+            if(document.activeElement===document.body||document.activeElement===modal)
+                $(returnId)?.focus?.({preventScroll:true});
+            detail.value='';
+            for(const id of ['issueTitle','issueMessage','issueAdvice','issueResult'])$(id).textContent='';
+        });
+        open.onclick=last.onclick=inspect;
+        $('issueBack').onclick=()=>dialog.close();
+        $('issueDismiss').onclick=()=>{
+            // The native close event is queued. Forget the visible diagnostic now.
+            detail.value='';
+            if(current===latest){
+                latest=null;
+                last.hidden=true;
+                toast.textContent='';
+                hide();
+            }
+            dialog.close();
+        };
+        $('issueCopy').onclick=async()=>{
+            const issue=current;
+            try{
+                await navigator.clipboard.writeText(detail.value);
+                if(current===issue)result.textContent='Détail copié.';
+            }catch{
+                if(current!==issue)return;
+                detail.focus();
+                detail.select();
+                result.textContent='Texte sélectionné. Copie-le avec le menu de ton appareil ou Ctrl+C.';
+            }
+        };
+        cancel.onclick=()=>app.analysisAbort?.abort();
+        backup.onclick=async()=>{
+            if(app.busy||working)return;
+            busy(true);
+            cancel.hidden=false;
+            result.textContent='Vérification des fichiers locaux…';
+            try{
+                const blob=await app.run(()=>app.exportBundle(),'Export de secours');
+                result.textContent=blob?'Téléchargement demandé. Vérifie le fichier .pulsebundle reçu.':toast.textContent;
+            }finally{busy(false);}
+        };
+        retry.onclick=async()=>{
+            if(!valid(current)){
+                result.textContent='La sélection ou le réglage a changé. Reviens à la commande.';
+                retry.hidden=true;
+                return;
+            }
+            if(current.picker){
+                const input=$(current.picker);
+                dialog.close();
+                input.click();
+                return;
+            }
+            const {id,value}=current.setting;
+            busy(true);
+            try{
+                await app.savePreferences({[id]:value});
+            }catch(error){
+                result.textContent='Réglage non enregistré. '+bounded(error.message);
+                return;
+            }finally{busy(false);}
+            app.applySettings();
+            const field=$(id);
+            if(field.type==='checkbox')field.checked=value;
+            else field.value=value;
+            if(current===latest){latest=null;last.hidden=true;}
+            dialog.close();
+            show(app.store.persistent?'Réglage enregistré.':'Réglage temporaire pour cette session.',false,4500);
+        };
+        function startup(error){
+            console.error(error);
+            modal.close();
+            $('app').hidden=true;
+            $('busy').hidden=true;
+            $('startupHelp').hidden=false;
+            $('startupRetry').onclick=()=>location.reload();
+            $('startupRetry').focus();
+            $('startupMessage').textContent=bounded(error.message);
+            show(error.message,true,5000,{title:'Démarrage interrompu',code:error.name});
+            hide();
+            $('startupDetail').onclick=inspect;
+            $('issueDismiss').hidden=true;
+        }
+        return {show,place,startup};
+    }
+    root.PulseNotices={install};
+})(globalThis);
 </script><script>(function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
@@ -18120,7 +18335,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             await this.applyScene();
             this.renderLibrary();
             this.renderSettings();
-            $('saveStatus').textContent = this.store.persistent ? 'LOCAL / SAUVÉ' : 'TEMPORAIRE';
+            $('saveStatus').textContent = this.store.persistent ? 'STOCKAGE LOCAL' : 'TEMPORAIRE';
             $('no3d').hidden = this.stage.available;
             if(this.quarantinedSongs.length)this.toast(`${this.quarantinedSongs.length} morceau(x) non chargé(s), sans suppression. Consulter le diagnostic de bibliothèque.`,true,15000);
             if (!this.store.persistent)
@@ -18148,10 +18363,10 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
         bind() {
             const on = (id, event, fn) => $(id).addEventListener(event, e => { try {
                 const p = fn(e);
-                p?.catch?.(err => this.toast(err.message, true));
+                p?.catch?.(err => this.toast(err.message, true, 10000, {code:err.name}));
             }
             catch (err) {
-                this.toast(err.message, true);
+                this.toast(err.message, true, 10000, {code:err.name});
             } });
             document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', async event => {
                 const view = b.dataset.view;
@@ -18182,7 +18397,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 this.run(() => this.importAudio(f), 'Import de la musique…'); });
             on('importChart', 'click', () => $('chartInput').click());
             on('chartInput', 'change', e => { let f = e.target.files[0]; e.target.value = ''; if (f)
-                this.run(() => this.importChart(f), 'Lecture de la partition…'); });
+                this.run(() => this.importChart(f), 'Lecture de la partition…', {picker:'chartInput', songId:this.song?.id}); });
             on('playButton', 'click', () => this.run(() => this.startGame('play'), 'Préparation du live…'));
             on('autoButton', 'click', () => this.run(() => this.startGame('autoplay'), 'Préparation de l’Autoplay…'));
             on('pvButton', 'click', () => this.run(() => this.startGame('pv'), 'Préparation du clip…'));
@@ -18211,7 +18426,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             },'Installation du décor…'));
             on('importModel', 'click', () => $('modelInput').click());
             on('modelInput', 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f)
-                this.run(() => this.importModel(f), 'Chargement du modèle 3D…'); });
+                this.run(() => this.importModel(f), 'Chargement du modèle 3D…', {picker:'modelInput', songId:this.song?.id}); });
             on('clearModel', 'click', async () => { this.song.scene.modelAsset = null; await this.saveSong(); this.stage.clearCustom(); this.modelLoaded = null; await this.applyScene(); this.renderWardrobe(); });
             on('modelClips', 'change', async () => { if (this.stage.custom) {
                 this.song.scene.modelClip = +$('modelClips').value;
@@ -18222,13 +18437,13 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             on('pvCapture', 'click', () => this.capture());
             on('importVideo', 'click', () => $('videoInput').click());
             on('videoInput', 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f)
-                this.run(() => this.importVideo(f), 'Association du clip…'); });
+                this.run(() => this.importVideo(f), 'Association du clip…', {picker:'videoInput', songId:this.song?.id}); });
             on('importLyrics', 'click', () => $('lyricsInput').click());
             on('lyricsInput', 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 await this.importLyrics(f); });
             for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'plainBackdrop', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
-                    if (['inputOffset', 'visualOffset', 'noFail', 'plainBackdrop', 'reduceMotion', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering'].includes(id)) {
+                    if (!id.includes('Volume')) {
                         const value = el.type==='checkbox'?el.checked:Number(el.value), disabled = el.disabled;
                         if (['inputOffset','visualOffset'].includes(id) && (!el.value || !el.validity.valid)) {
                             el.value = this.settings[id];
@@ -18237,12 +18452,18 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                         } el.disabled = true;
                         try {
                             await this.savePreferences({[id]: value});
-                            this.applySettings();
+                        } catch (error) {
+                            this.toast(error.message, true, 10000, {
+                                code:error.name, title:'Réglage non enregistré',
+                                setting:{id,value,previous:this.settings[id]}
+                            });
+                            return;
                         } finally {
                             if(el.type==='checkbox')el.checked = this.settings[id] === true;
                             else el.value = this.settings[id];
                             el.disabled = disabled;
                         }
+                        this.applySettings();
                         return;
                     }
                     this.settings[id] = el.type === 'checkbox' ? el.checked : Number(el.value);
@@ -18255,7 +18476,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 on(id, 'click', () => this.run(() => this.exportBackup(), 'Création de la sauvegarde…'));
             on('restoreLibrary', 'click', () => $('backupInput').click());
             on('backupInput', 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f)
-                this.run(() => this.restoreBackup(f), 'Restauration de la bibliothèque…'); });
+                this.run(() => this.restoreBackup(f), 'Restauration de la bibliothèque…', {picker:'backupInput', songId:this.song?.id}); });
             on('helpButton', 'click', () => this.help());
             on('cancelAnalysis', 'click', () => this.analysisAbort?.abort());
             on('pauseButton', 'click', () => this.pause());
@@ -18285,14 +18506,17 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             window.addEventListener('gamepaddisconnected', e => this.padHub?.disconnect(e.gamepad));
         }
         formatTime(sec, precise = false) { sec = Math.max(0, sec || 0); const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${precise ? '.' + String(Math.floor((sec % 1) * 1000)).padStart(3, '0') : ''}`; }
-        toast(text, error = false, duration = 6500) { clearTimeout(this.toastTimer); $('toast').textContent = text; $('toast').className = error ? 'error' : ''; $('toast').hidden = false; this.toastTimer = setTimeout(() => $('toast').hidden = true, duration); }
-        async run(fn, title = 'Préparation…') { if (this.busy)
+        toast(text, error = false, duration = 6500, context) {
+            this.notices?.show(text, error, duration, context);
+        }
+        async run(fn, title = 'Préparation…', recovery = {}) { if (this.busy)
             return; this.busy = true; $('busyTitle').textContent = title; $('busyText').textContent = 'Traitement local : aucun fichier n’est envoyé.'; $('busy').hidden = false; await new Promise(r => setTimeout(r, 20)); try {
             return await fn();
         }
         catch (e) {
             console.warn('[DIVA PULSE]', e);
-            this.toast(e.message || 'Une erreur est survenue.', true, 10000);
+            this.toast(e.message || 'Une erreur est survenue.', e.name !== 'AbortError', 10000,
+                {title, code:e.name, ...recovery});
         }
         finally {
             this.busy = false;
@@ -18307,6 +18531,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             const title = $('modalContent').querySelector('h1,h2,h3');
             modal.setAttribute('aria-label', title?.textContent.trim() || 'Diva Pulse');
             modal.showModal();
+            this.notices?.place();
         }
         closeModal() {
             this.calibrationRequest = null;
@@ -18351,8 +18576,17 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                     list.querySelector('[aria-pressed="true"]')?.focus();
             }, 'Chargement du morceau…');
             list.append(b);
-        } if (!filtered.length)
-            list.innerHTML = '<div class="empty-list">Aucun morceau ne correspond à cette recherche.</div>'; $('songCount').textContent = String(this.songs.length).padStart(2, '0'); const s = this.song, c = this.chart, stats = c ? C.chartStats(c) : null, best = c ? this.scores.find(r => r.id === this.scoreKey(c)) : null; $('selectedTitle').textContent = s.title; $('selectedArtist').textContent = s.artist || 'Musique importée'; $('songBpm').textContent = Math.round(c?.bpm || s.bpm || 120); $('songDuration').textContent = this.formatTime(s.duration); $('noteCount').textContent = stats?.notes ?? '—'; $('bestAccuracy').textContent = best ? best.accuracy.toFixed(2) + '%' : '—'; $('favoriteSong').textContent = s.favorite ? '♥' : '♡'; $('favoriteSong').setAttribute('aria-pressed', !!s.favorite); $('songSource').textContent = c?.source === 'dsc' ? 'DSC / TIMINGS IMPORTÉS' : c?.source === 'generated' ? 'PARTITION GÉNÉRÉE' : s.builtin ? 'INSTRUMENTAL ORIGINAL' : 'MUSIQUE LOCALE'; const tabs = $('difficultyTabs'); tabs.replaceChildren(); C.DIFFICULTIES.forEach(d => { const b = document.createElement('button'); b.textContent = d; b.className = (d === this.difficulty ? 'active ' : '') + (!s.charts.some(c => c.difficulty === d) ? 'missing' : ''); b.setAttribute('aria-pressed', d === this.difficulty); b.onclick = event => {
+        }
+            if (!filtered.length) {
+                list.innerHTML = '<div class="empty-list"><p>Aucun morceau ne correspond à ces filtres.</p><button id="clearSongFilters">Afficher tous les morceaux</button></div>';
+                $('clearSongFilters').onclick = () => {
+                    $('searchSongs').value = '';
+                    if (this.favoriteFilter) $('filterFavorite').click();
+                    else this.renderLibrary();
+                    $('searchSongs').focus();
+                };
+            }
+            $('songCount').textContent = String(this.songs.length).padStart(2, '0'); const s = this.song, c = this.chart, stats = c ? C.chartStats(c) : null, best = c ? this.scores.find(r => r.id === this.scoreKey(c)) : null; $('selectedTitle').textContent = s.title; $('selectedArtist').textContent = s.artist || 'Musique importée'; $('songBpm').textContent = Math.round(c?.bpm || s.bpm || 120); $('songDuration').textContent = this.formatTime(s.duration); $('noteCount').textContent = stats?.notes ?? '—'; $('bestAccuracy').textContent = best ? best.accuracy.toFixed(2) + '%' : '—'; $('favoriteSong').textContent = s.favorite ? '♥' : '♡'; $('favoriteSong').setAttribute('aria-pressed', !!s.favorite); $('songSource').textContent = c?.source === 'dsc' ? 'DSC / TIMINGS IMPORTÉS' : c?.source === 'generated' ? 'PARTITION GÉNÉRÉE' : s.builtin ? 'INSTRUMENTAL ORIGINAL' : 'MUSIQUE LOCALE'; const tabs = $('difficultyTabs'); tabs.replaceChildren(); C.DIFFICULTIES.forEach(d => { const b = document.createElement('button'); b.textContent = d; b.className = (d === this.difficulty ? 'active ' : '') + (!s.charts.some(c => c.difficulty === d) ? 'missing' : ''); b.setAttribute('aria-pressed', d === this.difficulty); b.onclick = event => {
             this.difficulty = d;
             this.selectedChartId = s.charts.find(c => c.difficulty === d)?.id || null;
             this.renderLibrary();
@@ -19162,6 +19396,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
     }
     root.PulseAppClass=App;
     const app = new App();
+    app.notices = root.PulseNotices.install(app);
     app.cleanSceneV3=cleanScene;
     if(root.PulseV3)root.PulseV3(app);
     if(root.PulseV4)root.PulseV4(app);
@@ -19183,7 +19418,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
     root.PulseLive34.install(app);
     root.PulseBackupReminder.install(app);
     root.PulseSessionMeter.install(app);
-    app.init().catch(e => { console.error(e); document.body.innerHTML = `<div style="padding:40px;font-family:system-ui;color:#eef;background:#102;min-height:100vh"><h1>DIVA PULSE</h1><h2>Le démarrage n’a pas abouti.</h2><p>${esc(e.message)}</p><p>Utiliser le lanceur local fourni, puis un navigateur récent. Les données existantes ne sont pas supprimées.</p></div>`; });
+    app.init().catch(app.notices.startup);
 })(globalThis);
 </script>
 </body></html>
