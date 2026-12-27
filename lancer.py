@@ -6,6 +6,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from functools import partial
 from pathlib import Path
 from urllib.request import urlopen
+from urllib.parse import urlsplit
 import argparse, hashlib, json, sys, threading, webbrowser
 ROOT = Path(__file__).resolve().parent
 APP = 'DIVA-PULSE-MMD-DIRECTOR'
@@ -14,6 +15,17 @@ def identity():
     return {'app': APP, 'version': VERSION,
             'build': hashlib.sha256((ROOT / 'index.html').read_bytes()).hexdigest()}
 class Handler(SimpleHTTPRequestHandler):
+    # A backup or diagnostic next to the executable is never part of the site.
+    shell = {'/', '/index.html', '/DIVA_PULSE_JOUER.html', '/manifest.webmanifest',
+             '/sw.js', '/icons/icon-192.png', '/icons/icon-512.png'}
+
+    def send_head(self):
+        path = urlsplit(self.path).path
+        if path not in self.shell:
+            self.send_error(404)
+            return None
+        return super().send_head()
+
     def end_headers(self):
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Cache-Control', 'no-cache')
@@ -61,10 +73,10 @@ def main(argv=None):
             return 0
         print(f'Le port {args.port} est occupé par une autre application ou version.\n'
               'Fermez son lanceur puis relancez celui-ci. Aucun port différent n’a été choisi :\n'
-              'votre bibliothèque garde ainsi la même adresse. Exportez un .pulsepack\n'
+              'votre bibliothèque garde ainsi la même adresse. Exportez un .pulsebundle\n'
               'avant de changer volontairement de port avec --port.', file=sys.stderr)
         return 2
-    print(f'\nDIVA PULSE — SQUELETTES & SAUVEGARDES {VERSION}\n{url}\n'
+    print(f'\nDIVA PULSE — STUDIO ET CONCERTS {VERSION}\n{url}\n'
           'Gardez cette fenêtre ouverte. Ctrl+C pour arrêter.\n'
           'Le serveur écoute uniquement cet ordinateur. Aucun média n’est téléversé.\n', flush=True)
     if not args.no_browser:

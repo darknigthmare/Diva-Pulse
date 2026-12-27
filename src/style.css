@@ -165,3 +165,11 @@
 #roomPanel label{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin:14px 0;font-size:13px}
 #roomPanel label select,#roomPanel input{grid-column:1/-1;width:100%;margin:0;accent-color:var(--accent)}
 #roomPanel output{font-variant-numeric:tabular-nums;color:var(--accent)}
+
+#offlineStatus,#offlineBuild{line-height:1.55;overflow-wrap:anywhere}
+#offlineStatus[data-state=ready],#offlineBuild{color:#93efe3}
+#offlineStatus:is([data-state=error],[data-state=incomplete],[data-state=waiting]){color:#ffcf99}
+#offlineBuild{font-size:13px;font-variant-numeric:tabular-nums}
+#shellDetails .buttons{display:flex;flex-wrap:wrap;gap:8px}
+#shellDetails button,#installGame{min-height:44px}
+#installGame{margin-top:12px}

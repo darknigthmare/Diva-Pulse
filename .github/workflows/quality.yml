@@ -33,7 +33,7 @@ jobs:
           mkdir -p qa/v34 qa/v35 qa/v36 qa/v37
           printf 'Review head: %s\nChecked-out commit: %s\n' "$REVIEW_HEAD" "$(git rev-parse HEAD)" > qa/v37/commit.txt
           python3 tools/verify_release.py | tee qa/v37/release-check.txt
-          git diff --exit-code -- index.html DIVA_PULSE_JOUER.html
+          git diff --exit-code -- index.html DIVA_PULSE_JOUER.html sw.js
           npm test | tee qa/v37/logic.tap
           python3 tests/launcher_test.py | tee qa/v37/launcher.txt
       - name: Install pinned driver and identify the runner browser
@@ -97,6 +97,8 @@ jobs:
         env:
           PULSE_QA_DIR: qa/v37/project
         run: npm run test:project | tee qa/v37/project-run.log
+      - name: Package the exact tested desktop build
+        run: python3 tools/pack_desktop.py qa/v37/Diva-Pulse.zip | tee qa/v37/distribution.json
       - name: Preserve commit-linked evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

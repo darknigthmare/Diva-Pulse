@@ -7,19 +7,34 @@
         if(!root.document||!root.navigator?.locks?.request)return Promise.resolve({writable:true,supported:false});
         if(writerLease)return writerLease;
         writerLease=new Promise(resolve=>{
-            let settled=false;
-            // A reloading tab can race the previous pagehide. Retry once without
-            // queueing behind a live writer or stealing its lock.
-            const attempt=retry=>root.navigator.locks.request('DIVA-PULSE-V24-WRITER',{ifAvailable:true},async lock=>{
-                if(!lock && retry){
-                    root.setTimeout(()=>attempt(false),120);
+            // On a reload Chromium may release the previous tab's lock after
+            // the new connection opens. Retry only during startup. A second
+            // live editor stays read-only and never steals the first lease.
+            const reload=root.performance?.getEntriesByType?.('navigation')?.[0]?.type==='reload';
+            const gaps=reload?[80,160,320,640,800]:[];
+            const state={writable:false,supported:true,released:false};
+            let timer,unlock;
+            const close=()=>{
+                state.writable=false;
+                state.released=true;
+                if(timer!==undefined)root.clearTimeout(timer);
+                unlock?.();
+                resolve(state);
+            };
+            root.addEventListener('pagehide',close,{once:true});
+            const attempt=i=>root.navigator.locks.request('DIVA-PULSE-V24-WRITER',{ifAvailable:true},async lock=>{
+                if(state.released)return;
+                if(!lock&&i<gaps.length){
+                    timer=root.setTimeout(()=>attempt(i+1),gaps[i]);
                     return;
                 }
-                const state={writable:!!lock,supported:true,released:false};settled=true;resolve(state);
-                if(lock)await new Promise(release=>{root.addEventListener('pagehide',()=>{state.writable=false;state.released=true;release();},{once:true});});
-            }).catch(()=>{if(!settled)resolve({writable:false,supported:true});});
-            attempt(root.performance?.getEntriesByType?.('navigation')?.[0]?.type==='reload');
-        });return writerLease;
+                state.writable=!!lock;
+                resolve(state);
+                if(lock)await new Promise(release=>{unlock=release;});
+            }).catch(()=>resolve(state));
+            attempt(0);
+        });
+        return writerLease;
     }
     class Store {
         constructor() {

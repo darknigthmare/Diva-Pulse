@@ -6,6 +6,8 @@ Jeu de rythme autonome : cinq difficultés, partitions éditables, AutoMap, Auto
 
 Lancer `LANCER_WINDOWS.bat` sous Windows ou `LANCER_MAC_LINUX.command` sous macOS/Linux. Python 3 doit être disponible. Autre possibilité : `python3 lancer.py`. Les données de bibliothèque restent dans le navigateur ; exporter un `.pulsebundle` avant migration ou nettoyage du stockage.
 
+Le [guide d’installation](docs/INSTALLATION.md) décrit le lancement hors ligne, l’installation facultative et le retour à une version précédente. Pour construire une distribution locale depuis les sources, exécuter `python3 build.py`, puis `python3 tools/pack_desktop.py ../Diva-Pulse.zip` vers un fichier qui n’existe pas encore.
+
 ## Scène et retours en jeu
 
 Dans **Réglages → HUD**, déplacer les repères au doigt, à la souris ou au clavier, puis enregistrer les dispositions portrait et paysage. Le [guide du HUD](docs/HUD_ET_MESURES.md) détaille les comparaisons avec V37, les passages à répéter et l’export CSV. Le [guide du son 3D](docs/ACOUSTIQUE.md) explique comment essayer les quatre salles au casque ou sur enceintes.
