@@ -363,7 +363,20 @@ function install(app){
   $('dExport').onclick=()=>root.PulseServices.download(JSON.stringify({format:'DIVA-PULSE-DIRECTOR',version:session.draft.version,director:session.draft},null,2),app.song.title+'.director.json');
   $('dTime').oninput=()=>{session.time=+$('dTime').value;if(session.audition)session.time=session.audition.seek(Math.min(session.time,session.audition.duration));$('dTimeLabel').textContent=session.time.toFixed(2)+' s';if(session.loaded){app.stage.directorPreview=session.time;app.stage.render(session.time,app.chart?.bpm||120,{preview:true});drawPreview();}};
   $('dPreview').onclick=()=>app.run(()=>loadAudition(false),'Préparation de l’aperçu MMD…');
-  $('dPlay').onclick=()=>{if(session.audition?.playing){pauseAudition();return;}const current=session,epoch=app.liveEpoch34?.();app.run(async()=>{await loadAudition(true);if(session!==current||!current.audition||document.hidden||app.liveEpoch34?.()!==epoch)return;await current.audition.context.resume();if(session!==current||document.hidden||app.liveEpoch34?.()!==epoch||current.audition.context.state!=='running')return;current.audition.play(Math.min(current.time,current.audition.duration));drawPreview();},'Préparation de l’écoute…');};
+  $('dPlay').onclick=()=>{
+   if(session.audition?.playing){pauseAudition();return;}
+   const current=session,epoch=app.liveEpoch34?.(),context=app.stage.contextGeneration;
+   const valid=()=>session===current&&!document.hidden&&app.liveEpoch34?.()===epoch&&
+    app.stage.contextGeneration===context;
+   app.run(async()=>{
+    await loadAudition(true);
+    if(!valid()||!current.audition)return;
+    await current.audition.context.resume();
+    if(!valid()||current.audition.context.state!=='running')return;
+    current.audition.play(Math.min(current.time,current.audition.duration));
+    drawPreview();
+   },'Préparation de l’écoute…');
+  };
   $('dStop').onclick=()=>{pauseAudition();session.time=session.loopEnabled?session.loopA:0;if(session.audition)session.audition.seek(session.time);drawPreview();$('dTime').value=session.time;$('dTimeLabel').textContent=session.time.toFixed(2)+' s';};
   $('dAudioRate').onchange=()=>{try{session.audioRate=Number($('dAudioRate').value);session.audition?.setRate(session.audioRate);drawPreview();}catch(e){reportError(e);}};
   $('dAudioVolume').oninput=()=>{session.audioVolume=Number($('dAudioVolume').value);session.audition?.setVolume(session.audioVolume);};
@@ -413,7 +426,15 @@ function install(app){
    current.time=Math.min(current.time,current.audition.duration);current.audition.seek(current.time);
    $('dLoopA').value=current.loopA;$('dLoopB').value=current.loopB;
   }
-  if(app.stage.available&&!current.loaded){await applyDirector(app,{...owner.scene,mmdDirector:{...current.draft,enabled:true}});if(session!==current)return;current.loaded=true;}
+  if(app.stage.available&&!current.loaded){
+   const draft=current.draft,token=app.stage.contextGeneration;
+   current.previewPending=true;
+   try{await applyDirector(app,{...owner.scene,mmdDirector:{...draft,enabled:true}});}
+   finally{current.previewPending=false;}
+   if(session!==current||app.song!==owner||!app.stage.available||
+     current.draft!==draft||token!==app.stage.contextGeneration||!app.stage.director)return;
+   current.loaded=true;
+  }
   else if(!app.stage.available&&!withAudio)throw Error('WebGL2 indisponible : l’édition et l’écoute audio restent possibles.');
   if(session!==current)return;
   app.stage.directorClock=()=>{
@@ -440,6 +461,22 @@ function install(app){
   app.stage.directorPreview=session.time;if(!audio?.playing||!['library','wardrobe','game','results'].includes(app.view))app.stage.render(session.time,C.tempoAt?.(app.chart||{},session.time)||120,{preview:true});
   const ctx=cv.getContext('2d'),source=app.stage.canvas,scale=Math.min(cv.width/source.width,cv.height/source.height),w=source.width*scale,h=source.height*scale;ctx.fillStyle='#050b16';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(source,(cv.width-w)/2,(cv.height-h)/2,w,h);
  }
+ app.interruptDirectorPreview=()=>{
+  if(!session)return;
+  pauseAudition();
+  session.rebuildPreview=!!(session.loaded||session.previewPending||session.rebuildPreview);
+  session.loaded=false;
+  clearInterval(previewTimer);previewTimer=null;
+  if($('directorMessage'))$('directorMessage').textContent='Aperçu 3D interrompu. Le brouillon reste modifiable.';
+ };
+ app.restoreDirectorPreview=async()=>{
+  const current=session;
+  if(!current?.rebuildPreview||!recoveryReady(current)||current.song!==app.song||!$('dPreviewCanvas'))return false;
+  await loadAudition(false);
+  if(current!==session||!current.loaded)return false;
+  current.rebuildPreview=false;
+  return true;
+ };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAudition();});
  root.addEventListener('pagehide',()=>{session?.audition?.dispose();clearInterval(previewTimer);});
  // Re-open portable Director projects against the current pack; IDs stay explicit.

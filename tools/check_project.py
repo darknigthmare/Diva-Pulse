@@ -24,7 +24,7 @@ PROJECT = {
         "library_integrity", "bible_journey", "offline_install", "desktop_pwa",
         "desktop_package", "stance_archive", "texture_paths", "keyboard_director", "recovery_actions", "file_stream",
         "archive_matrix", "restore_interruption", "storage_recovery", "model_corpus",
-        "gpu_recovery",
+        "gpu_recovery", "gpu_workshops",
     ),
 }
 SCENARIOS = tuple(script for group in PROJECT.values() for script in group)

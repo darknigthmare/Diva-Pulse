@@ -11,10 +11,11 @@ function install(app){
   animation=null;
   if(!preview)return;
   const {gl}=preview;
-  if(fence)gl.deleteSync(fence);
+  if(fence&&!gl.isContextLost())gl.deleteSync(fence);
   fence=null;
+  preview.onError=null;
   preview.clearCustom();preview.clearDirector();
-  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  if(gl&&!gl.isContextLost())gl.getExtension('WEBGL_lose_context')?.loseContext();
   preview=null;
  }
  function animatePreview(stage){
@@ -30,7 +31,7 @@ function install(app){
    if(fence)animation=requestAnimationFrame(frame);
   }
   function frame(now){
-   if(stage!==preview||!stage.available||!stage.canvas.isConnected||!$('modal').open)return;
+   if(stage!==preview||!stage.available||gl.isContextLost()||!stage.canvas.isConnected||!$('modal').open)return;
    if(now-last<70||document.hidden){animation=requestAnimationFrame(frame);return;}
    // Never block the UI or queue a second draw behind a slow GPU.
    const status=gl.clientWaitSync(fence,0,0);
@@ -340,10 +341,17 @@ function install(app){
    // The previous canvas may own a deliberately lost WebGL context.
    const old=$('miCanvas'),canvas=old.cloneNode(false);old.replaceWith(canvas);canvas.hidden=false;preview=new root.PulseStage.Stage(canvas);if(!preview.available)throw Error('Aperçu WebGL2 indisponible.');preview.cameraMode='front';
    const stage=preview,choice=shared.read();
+   stage.onError=()=>{
+    if(active!==plan||preview!==stage)return;
+    disposePreview();
+    canvas.hidden=true;
+    app.lastMMDPreview={rendered:false,interrupted:true};
+    $('miMessage').textContent='Aperçu 3D interrompu. Ta sélection reste disponible. Relance le test pour revoir la scène.';
+   };
    if(choice){
     try{await shared.preview(stage,plan,chosen(),choice,app.song.duration);}
-    catch(e){if(preview===stage)disposePreview();throw e;}
-    if(active!==plan||preview!==stage){stage.clearDirector();stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();return;}
+    catch(e){if(preview!==stage)return;disposePreview();throw e;}
+    if(active!==plan||preview!==stage){stage.clearDirector();return;}
     animatePreview(stage);
     const members=stage.director.models.map((model,i)=>root.PulseMMDInspection.describe(model,stage,i+1,false));
     const glError=stage.gl.getError(),rendered=!glError&&members.every(d=>d.state==='drawn');
@@ -352,7 +360,11 @@ function install(app){
      ' '+members.map((d,i)=>'D'+(i+1)+' · '+d.anim.bones.matched+'/'+d.anim.bones.total+' os').join(' / ')+'. Rien n’est enregistré.';
     return;
    }
-   const info=await stage.loadMMD(await m.blob.arrayBuffer(),v?[await v.blob.arrayBuffer()]:[],null,textures,m.name,false,0,[v?.info]);if(active!==plan||preview!==stage){stage.clearCustom();stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();return;}stage.custom.useIK=true;stage.custom.loop=true;
+   let info;
+   try{info=await stage.loadMMD(await m.blob.arrayBuffer(),v?[await v.blob.arrayBuffer()]:[],null,textures,m.name,false,0,[v?.info]);}
+   catch(e){if(preview!==stage)return;disposePreview();throw e;}
+   if(active!==plan||preview!==stage){stage.clearCustom();return;}
+   stage.custom.useIK=true;stage.custom.loop=true;
    if(!v)Object.assign(stage.custom,root.PulseAutoShow.proceduralMotion(stage.custom.bones,'wave',.5));
    animatePreview(stage);
    const details=root.PulseMMDInspection.describe(info.model,stage,1,false);

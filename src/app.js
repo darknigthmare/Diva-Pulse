@@ -466,27 +466,41 @@
             else
                 el.value = this.settings[key];
         } $('musicVolumeOut').textContent = Math.round(this.settings.musicVolume * 100) + ' %'; let el = $('keyBindings'); el.replaceChildren(); C.LANES.forEach((n, i) => { let row = document.createElement('div'); row.className = 'binding'; let label = document.createElement('span'); label.textContent = n; let b = document.createElement('button'); b.textContent = this.settings.keys[i].replace('Key', ''); b.setAttribute('aria-label', `Réassigner ${C.LANE_NAMES[i]}, touche ${b.textContent}`); b.onclick = () => { this.remapping = i; b.textContent = '…'; this.toast('Appuie sur la nouvelle touche. Échap pour annuler.'); }; row.append(label, b); el.append(row); }); $('storageInfo').textContent = this.store.persistent ? 'Sauvegarde IndexedDB active. Effacer les données du navigateur supprime la bibliothèque : exporter régulièrement un .pulsepack.' : 'Mode temporaire : le navigateur ne permet pas la sauvegarde persistante.'; const clears = this.scores.length, fc = this.scores.filter(s => s.fullCombo).length, mean = clears ? this.scores.reduce((s, r) => s + r.accuracy, 0) / clears : 0; $('globalStats').innerHTML = `<div>${clears}<small>PARTITIONS TERMINÉES</small></div><div>${fc}<small>FULL COMBO</small></div><div>${mean.toFixed(1)}%<small>PRÉCISION MOYENNE</small></div>`; }
-        async prepareAudio() { await this.audio.init(); if (this.bufferId === this.song.id && this.buffer)
-            return this.buffer; if (this.buffers.has(this.song.id)) {
-            this.buffer = this.buffers.get(this.song.id);
+        async prepareAudio() {
+            const owner=this.song;
+            const protect=()=>{
+                if(!owner||owner!==this.song)
+                    throw Error('Le morceau a changé pendant la préparation audio.');
+            };
+            await this.audio.init();
+            protect();
+            if(this.bufferId===owner.id&&this.buffer)return this.buffer;
+            let buffer=this.buffers.get(owner.id);
+            if(!buffer){
+                if(owner.builtin){
+                    const demo=C.DEMOS.find(d=>d.id===owner.demoId);
+                    if(!demo)throw Error('Démo inconnue.');
+                    const synth=C.synthDemo(demo);
+                    buffer=this.audio.fromSamples(synth.samples,synth.sampleRate);
+                }else{
+                    const file=await this.store.get('assets',owner.audioAsset);
+                    protect();
+                    if(!file?.blob)throw Error('Audio absent. Réimporter le fichier ou restaurer la sauvegarde complète.');
+                    buffer=await this.audio.decode(file.blob);
+                    protect();
+                }
+            }
+            this.buffer=buffer;
+            this.bufferId=owner.id;
+            this.buffers.set(owner.id,buffer);
+            if(this.buffers.size>3)this.buffers.delete(this.buffers.keys().next().value);
+            if(!owner.waveform)owner.waveform=S.wave(buffer);
+            // Rounding a duration to a whole PCM sample must not invalidate
+            // the Auto Show source key just by listening to a draft.
+            if(!Number.isFinite(owner.duration)||Math.abs(owner.duration-buffer.duration)>.001)
+                owner.duration=buffer.duration;
+            return buffer;
         }
-        else if (this.song.builtin) {
-            const d = C.DEMOS.find(d => d.id === this.song.demoId);
-            if (!d)
-                throw Error('Démo inconnue.');
-            const synth = C.synthDemo(d);
-            this.buffer = this.audio.fromSamples(synth.samples, synth.sampleRate);
-        }
-        else {
-            let a = await this.store.get('assets', this.song.audioAsset);
-            if (!a?.blob)
-                throw Error('Audio absent. Réimporter le fichier ou restaurer la sauvegarde complète.');
-            this.buffer = await this.audio.decode(a.blob);
-        } this.bufferId = this.song.id; this.buffers.set(this.song.id, this.buffer); if (this.buffers.size > 3) {
-            let oldest = this.buffers.keys().next().value;
-            this.buffers.delete(oldest);
-        } if (!this.song.waveform)
-            this.song.waveform = S.wave(this.buffer); this.song.duration = this.buffer.duration; return this.buffer; }
         async importAudio(file) { const fp = await S.fingerprint(file), same = this.songs.find(s => s.audioHash === fp); if (same) {
             await this.selectSong(same.id);
             this.toast('Fichier audio déjà connu : ses partitions existantes sont réutilisées, sans régénération.');

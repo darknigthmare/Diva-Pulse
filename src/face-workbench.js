@@ -147,7 +147,7 @@
             const track=get(),t=position(),w=strip.width,h=strip.height;
             if(!renderFrame&&app.stage.available)renderFrame=requestAnimationFrame(()=>{
                 renderFrame=0;
-                if(!live())return;
+                if(!live()||!app.stage.available||app.stage.gl.isContextLost())return;
                 const time=position();
                 app.facePreviewTime=time;app.stage.faceTrack=get();
                 app.stage.render(time,owner.bpm||120,{portrait:true});

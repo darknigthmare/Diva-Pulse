@@ -21,7 +21,7 @@
         '<p id="mdStatus" role="status"></p>'+
         '<div id="mdWorkspace" hidden><div class="md-grid"><section>'+
         '<div class="md-preview"><canvas id="mdStage" width="640" height="360" aria-label="Aperçu du modèle et du mouvement"></canvas>'+
-        '<span id="mdPreviewStatus"></span></div>'+
+        '<span id="mdPreviewStatus" role="status"></span></div>'+
         '<div class="buttons"><button id="mdPlay" aria-pressed="false">▶ Lire</button>'+
         '<button id="mdRest" aria-pressed="false">Pose neutre</button>'+
         '<label class="check"><input type="checkbox" id="mdUseCamera"> Caméra VMD</label></div>'+
@@ -147,8 +147,8 @@
                 stop();
                 cancelAnimationFrame(retryDraw);retryDraw=0;
                 if(!stage)return;
-                if(fence)stage.gl.deleteSync(fence);
-                fence=null;stage.clearCustom();stage.clearDirector();
+                if(fence&&!stage.gl.isContextLost())stage.gl.deleteSync(fence);
+                fence=null;stage.onRestored=stage.onError=null;stage.clearCustom();stage.clearDirector();
                 stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();stage=null;
             }
             function cleanup(){
@@ -181,7 +181,7 @@
                 refreshProps();
             }
             function preview(){
-                if(!stage?.director?.models[0]||!stage.available||!current())return;
+                if(!stage?.director?.models[0]||!stage.available||stage.gl.isContextLost()||!current())return;
                 const gl=stage.gl;
                 if(fence){
                     if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){
@@ -503,6 +503,65 @@
                 select(kind,name);syncTools();preview();
                 message(text);
             }
+            function watchContext(local,file){
+                local.onError=()=>{
+                    if(stage!==local||!current())return;
+                    stop();cancelAnimationFrame(retryDraw);retryDraw=0;fence=null;
+                    $('mdPreviewStatus').textContent='Aperçu 3D interrompu. Les pistes restent éditables.';
+                };
+                local.onRestored=async()=>{
+                    if(stage!==local||!current())return;
+                    $('mdPreviewStatus').textContent='Retour au brouillon…';
+                    await fillPreview(local,file);
+                };
+            }
+            // Re-create just the actor and prop buffers. Reloading the source
+            // motion here would discard undo history and the current key.
+            async function fillPreview(local,file,buffer){
+                const token=local.contextGeneration,staged=[];
+                const valid=()=>current()&&local===stage&&local.available&&
+                    token===local.contextGeneration&&!local.gl.isContextLost();
+                try{
+                    const textures=[];
+                    for(const f of textureIds){
+                        if(!valid())return;
+                        textures.push({name:f.name,blob:await asset(f)});
+                    }
+                    buffer||=await (await asset(file)).arrayBuffer();
+                    if(!valid())return;
+                    protect();
+                    local.previewLimit=[640,360];local.quality=2;
+                    local.cinematicLighting=app.settings.cinematicLighting!==false;
+                    local.reducedEffects=!!app.settings.reducedEffects;local.reduceMotion=!!app.settings.reduceMotion;
+                    local.setStage(scene.stage||'arena');
+                    const {model:actor}=await local.loadMMD(buffer,[],null,textures,file.name,true);
+                    staged.push(actor);
+                    let used=actor.textureBytes||0;
+                    const anchors=new Map(actor.bones.map(b=>[b.name,b]));
+                    for(const f of propFiles){
+                        if(!valid())return;
+                        const input=await (await asset(f)).arrayBuffer();
+                        if(!valid())return;
+                        const {model:prop}=await local.loadMMD(input,[],null,textures,f.name,true,used);
+                        staged.push(prop);
+                        prop.anchors=[anchors];
+                        used+=prop.textureBytes||0;
+                    }
+                    if(!valid())return;
+                    protect();
+                    const motion=rest||!previewMotion?M.compileMotions([]):previewMotion;
+                    actor.directorClips=[{start:0,end:7201,rate:1,motionStart:0,loop:false,camera:true,motion}];
+                    local.setMMDDirector([actor],{count:1,spacing:1,useCamera:false},staged.slice(1));
+                    staged.length=0;
+                    refreshProps();
+                    $('mdPreviewStatus').textContent='';
+                    if(!loading)preview();
+                }catch(e){
+                    if(valid())$('mdPreviewStatus').textContent='Aperçu indisponible · '+e.message;
+                }finally{
+                    for(const model of staged)local._disposeCustom(model);
+                }
+            }
             async function load(){
                 if(loading)return;
                 if(session?.dirty)throw Error('Enregistre ou annule les modifications avant de changer de source.');
@@ -538,33 +597,8 @@
                     $('mdPreviewStatus').textContent='Préparation de l’aperçu…';
                     stage=new root.PulseStage.Stage(canvas);
                     if(stage.available){
-                        try{
-                            const textures=[];
-                            for(const f of textureIds)textures.push({name:f.name,blob:await asset(f)});
-                            protect();
-                            stage.previewLimit=[640,360];stage.quality=2;
-                            stage.cinematicLighting=app.settings.cinematicLighting!==false;
-                            stage.reducedEffects=!!app.settings.reducedEffects;stage.reduceMotion=!!app.settings.reduceMotion;
-                            stage.setStage(scene.stage||'arena');
-                            const local=stage;
-                            const {model:actor}=await local.loadMMD(buffer,[],null,textures,file.name,true);
-                            if(!current()){local._disposeCustom(actor);return;}
-                            actor.directorClips=[{start:0,end:7201,rate:1,motionStart:0,loop:false,camera:true,motion:M.compileMotions([])}];
-                            local.setMMDDirector([actor],{count:1,spacing:1,useCamera:false},[]);
-                            let used=actor.textureBytes||0;
-                            for(const f of propFiles){
-                                const input=await (await asset(f)).arrayBuffer();
-                                protect();
-                                const {model:prop}=await local.loadMMD(input,[],null,textures,f.name,true,used);
-                                if(!current()){local._disposeCustom(prop);return;}
-                                prop.anchors=[new Map(actor.bones.map(b=>[b.name,b]))];
-                                local.director.accessories.push(prop);
-                                used+=prop.textureBytes||0;
-                            }
-                            $('mdPreviewStatus').textContent='';
-                        }catch(e){
-                            if(current())$('mdPreviewStatus').textContent='Aperçu indisponible · '+e.message;
-                        }
+                        watchContext(stage,file);
+                        await fillPreview(stage,file,buffer);
                     }else $('mdPreviewStatus').textContent='WebGL 2 indisponible. Les pistes restent éditables.';
                     if(current())refresh('À 30 images/s · '+model.name+' · ajuster puis inscrire une clé. Les sources restent intactes.');
                 }finally{loading=false;if(current())$('mdLoad').disabled=false;}

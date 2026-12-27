@@ -81,8 +81,13 @@ function install(app){
   app.sceneRestoring=token;
   app.modelLoaded=null;app.frameError=null;app.frozenStageRendered=false;
   try{
-   await app.applyScene();
+   // An open Director may show an unpublished draft. Rebuild that exact
+   // configuration and clock without changing the saved scene.
+   const preview=await app.restoreDirectorPreview?.();
    if(!current())return;
+   if(!preview)await app.applyScene();
+   if(!current())return;
+   app.actingDesk?.paint();
    const media=song?.scene?.modelAsset||song?.scene?.mmd?.assetIds?.length;
    if(media&&!app.modelLoaded)throw Error('Modèle non chargé. Vérifie les fichiers du morceau.');
    const notice=$('devicePause');
@@ -104,6 +109,8 @@ function install(app){
   app.sceneRestoring=null;
   app.mmdGeneration=(app.mmdGeneration||0)+1;
   app.modelLoaded=null;
+  app.interruptDirectorPreview?.();
+  app.actingDesk?.stop();
   fallback.hidden=false;
   if($('toast').textContent===restoredText)$('toast').hidden=true;
   // A paused or finished take keeps its own dialog. A live one gets the

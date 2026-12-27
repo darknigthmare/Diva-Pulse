@@ -1211,6 +1211,8 @@ button.career-badge,#careerButton.career-badge{
 #modal.motion-modal #mdStatus.path-alert{color:#ffb198;background:#392729}
 .motion-modal .md-preview{position:relative;background:#070e17;border-radius:12px;overflow:hidden}
 .motion-modal .md-preview span{position:absolute;inset:auto 12px 12px;color:#ffe0b6}
+.motion-modal .md-preview span:not(:empty){padding:8px 12px;background:#0b1528f7;border-radius:8px}
+.motion-modal .md-preview:has(span:not(:empty)) #mdStage{visibility:hidden}
 #mdStage,#mdTracks{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:16/9}
 #mdTracks{aspect-ratio:20/7;border:1px solid #3b5868;border-radius:10px;cursor:crosshair;touch-action:pan-y}
 #mdTracks:focus-visible{outline:2px solid #86e9db}
@@ -14110,7 +14112,20 @@ function install(app){
   $('dExport').onclick=()=>root.PulseServices.download(JSON.stringify({format:'DIVA-PULSE-DIRECTOR',version:session.draft.version,director:session.draft},null,2),app.song.title+'.director.json');
   $('dTime').oninput=()=>{session.time=+$('dTime').value;if(session.audition)session.time=session.audition.seek(Math.min(session.time,session.audition.duration));$('dTimeLabel').textContent=session.time.toFixed(2)+' s';if(session.loaded){app.stage.directorPreview=session.time;app.stage.render(session.time,app.chart?.bpm||120,{preview:true});drawPreview();}};
   $('dPreview').onclick=()=>app.run(()=>loadAudition(false),'Préparation de l’aperçu MMD…');
-  $('dPlay').onclick=()=>{if(session.audition?.playing){pauseAudition();return;}const current=session,epoch=app.liveEpoch34?.();app.run(async()=>{await loadAudition(true);if(session!==current||!current.audition||document.hidden||app.liveEpoch34?.()!==epoch)return;await current.audition.context.resume();if(session!==current||document.hidden||app.liveEpoch34?.()!==epoch||current.audition.context.state!=='running')return;current.audition.play(Math.min(current.time,current.audition.duration));drawPreview();},'Préparation de l’écoute…');};
+  $('dPlay').onclick=()=>{
+   if(session.audition?.playing){pauseAudition();return;}
+   const current=session,epoch=app.liveEpoch34?.(),context=app.stage.contextGeneration;
+   const valid=()=>session===current&&!document.hidden&&app.liveEpoch34?.()===epoch&&
+    app.stage.contextGeneration===context;
+   app.run(async()=>{
+    await loadAudition(true);
+    if(!valid()||!current.audition)return;
+    await current.audition.context.resume();
+    if(!valid()||current.audition.context.state!=='running')return;
+    current.audition.play(Math.min(current.time,current.audition.duration));
+    drawPreview();
+   },'Préparation de l’écoute…');
+  };
   $('dStop').onclick=()=>{pauseAudition();session.time=session.loopEnabled?session.loopA:0;if(session.audition)session.audition.seek(session.time);drawPreview();$('dTime').value=session.time;$('dTimeLabel').textContent=session.time.toFixed(2)+' s';};
   $('dAudioRate').onchange=()=>{try{session.audioRate=Number($('dAudioRate').value);session.audition?.setRate(session.audioRate);drawPreview();}catch(e){reportError(e);}};
   $('dAudioVolume').oninput=()=>{session.audioVolume=Number($('dAudioVolume').value);session.audition?.setVolume(session.audioVolume);};
@@ -14160,7 +14175,15 @@ function install(app){
    current.time=Math.min(current.time,current.audition.duration);current.audition.seek(current.time);
    $('dLoopA').value=current.loopA;$('dLoopB').value=current.loopB;
   }
-  if(app.stage.available&&!current.loaded){await applyDirector(app,{...owner.scene,mmdDirector:{...current.draft,enabled:true}});if(session!==current)return;current.loaded=true;}
+  if(app.stage.available&&!current.loaded){
+   const draft=current.draft,token=app.stage.contextGeneration;
+   current.previewPending=true;
+   try{await applyDirector(app,{...owner.scene,mmdDirector:{...draft,enabled:true}});}
+   finally{current.previewPending=false;}
+   if(session!==current||app.song!==owner||!app.stage.available||
+     current.draft!==draft||token!==app.stage.contextGeneration||!app.stage.director)return;
+   current.loaded=true;
+  }
   else if(!app.stage.available&&!withAudio)throw Error('WebGL2 indisponible : l’édition et l’écoute audio restent possibles.');
   if(session!==current)return;
   app.stage.directorClock=()=>{
@@ -14187,6 +14210,22 @@ function install(app){
   app.stage.directorPreview=session.time;if(!audio?.playing||!['library','wardrobe','game','results'].includes(app.view))app.stage.render(session.time,C.tempoAt?.(app.chart||{},session.time)||120,{preview:true});
   const ctx=cv.getContext('2d'),source=app.stage.canvas,scale=Math.min(cv.width/source.width,cv.height/source.height),w=source.width*scale,h=source.height*scale;ctx.fillStyle='#050b16';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(source,(cv.width-w)/2,(cv.height-h)/2,w,h);
  }
+ app.interruptDirectorPreview=()=>{
+  if(!session)return;
+  pauseAudition();
+  session.rebuildPreview=!!(session.loaded||session.previewPending||session.rebuildPreview);
+  session.loaded=false;
+  clearInterval(previewTimer);previewTimer=null;
+  if($('directorMessage'))$('directorMessage').textContent='Aperçu 3D interrompu. Le brouillon reste modifiable.';
+ };
+ app.restoreDirectorPreview=async()=>{
+  const current=session;
+  if(!current?.rebuildPreview||!recoveryReady(current)||current.song!==app.song||!$('dPreviewCanvas'))return false;
+  await loadAudition(false);
+  if(current!==session||!current.loaded)return false;
+  current.rebuildPreview=false;
+  return true;
+ };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAudition();});
  root.addEventListener('pagehide',()=>{session?.audition?.dispose();clearInterval(previewTimer);});
  // Re-open portable Director projects against the current pack; IDs stay explicit.
@@ -16736,7 +16775,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
         '<p id="mdStatus" role="status"></p>'+
         '<div id="mdWorkspace" hidden><div class="md-grid"><section>'+
         '<div class="md-preview"><canvas id="mdStage" width="640" height="360" aria-label="Aperçu du modèle et du mouvement"></canvas>'+
-        '<span id="mdPreviewStatus"></span></div>'+
+        '<span id="mdPreviewStatus" role="status"></span></div>'+
         '<div class="buttons"><button id="mdPlay" aria-pressed="false">▶ Lire</button>'+
         '<button id="mdRest" aria-pressed="false">Pose neutre</button>'+
         '<label class="check"><input type="checkbox" id="mdUseCamera"> Caméra VMD</label></div>'+
@@ -16862,8 +16901,8 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
                 stop();
                 cancelAnimationFrame(retryDraw);retryDraw=0;
                 if(!stage)return;
-                if(fence)stage.gl.deleteSync(fence);
-                fence=null;stage.clearCustom();stage.clearDirector();
+                if(fence&&!stage.gl.isContextLost())stage.gl.deleteSync(fence);
+                fence=null;stage.onRestored=stage.onError=null;stage.clearCustom();stage.clearDirector();
                 stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();stage=null;
             }
             function cleanup(){
@@ -16896,7 +16935,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
                 refreshProps();
             }
             function preview(){
-                if(!stage?.director?.models[0]||!stage.available||!current())return;
+                if(!stage?.director?.models[0]||!stage.available||stage.gl.isContextLost()||!current())return;
                 const gl=stage.gl;
                 if(fence){
                     if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){
@@ -17218,6 +17257,65 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
                 select(kind,name);syncTools();preview();
                 message(text);
             }
+            function watchContext(local,file){
+                local.onError=()=>{
+                    if(stage!==local||!current())return;
+                    stop();cancelAnimationFrame(retryDraw);retryDraw=0;fence=null;
+                    $('mdPreviewStatus').textContent='Aperçu 3D interrompu. Les pistes restent éditables.';
+                };
+                local.onRestored=async()=>{
+                    if(stage!==local||!current())return;
+                    $('mdPreviewStatus').textContent='Retour au brouillon…';
+                    await fillPreview(local,file);
+                };
+            }
+            // Re-create just the actor and prop buffers. Reloading the source
+            // motion here would discard undo history and the current key.
+            async function fillPreview(local,file,buffer){
+                const token=local.contextGeneration,staged=[];
+                const valid=()=>current()&&local===stage&&local.available&&
+                    token===local.contextGeneration&&!local.gl.isContextLost();
+                try{
+                    const textures=[];
+                    for(const f of textureIds){
+                        if(!valid())return;
+                        textures.push({name:f.name,blob:await asset(f)});
+                    }
+                    buffer||=await (await asset(file)).arrayBuffer();
+                    if(!valid())return;
+                    protect();
+                    local.previewLimit=[640,360];local.quality=2;
+                    local.cinematicLighting=app.settings.cinematicLighting!==false;
+                    local.reducedEffects=!!app.settings.reducedEffects;local.reduceMotion=!!app.settings.reduceMotion;
+                    local.setStage(scene.stage||'arena');
+                    const {model:actor}=await local.loadMMD(buffer,[],null,textures,file.name,true);
+                    staged.push(actor);
+                    let used=actor.textureBytes||0;
+                    const anchors=new Map(actor.bones.map(b=>[b.name,b]));
+                    for(const f of propFiles){
+                        if(!valid())return;
+                        const input=await (await asset(f)).arrayBuffer();
+                        if(!valid())return;
+                        const {model:prop}=await local.loadMMD(input,[],null,textures,f.name,true,used);
+                        staged.push(prop);
+                        prop.anchors=[anchors];
+                        used+=prop.textureBytes||0;
+                    }
+                    if(!valid())return;
+                    protect();
+                    const motion=rest||!previewMotion?M.compileMotions([]):previewMotion;
+                    actor.directorClips=[{start:0,end:7201,rate:1,motionStart:0,loop:false,camera:true,motion}];
+                    local.setMMDDirector([actor],{count:1,spacing:1,useCamera:false},staged.slice(1));
+                    staged.length=0;
+                    refreshProps();
+                    $('mdPreviewStatus').textContent='';
+                    if(!loading)preview();
+                }catch(e){
+                    if(valid())$('mdPreviewStatus').textContent='Aperçu indisponible · '+e.message;
+                }finally{
+                    for(const model of staged)local._disposeCustom(model);
+                }
+            }
             async function load(){
                 if(loading)return;
                 if(session?.dirty)throw Error('Enregistre ou annule les modifications avant de changer de source.');
@@ -17253,33 +17351,8 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
                     $('mdPreviewStatus').textContent='Préparation de l’aperçu…';
                     stage=new root.PulseStage.Stage(canvas);
                     if(stage.available){
-                        try{
-                            const textures=[];
-                            for(const f of textureIds)textures.push({name:f.name,blob:await asset(f)});
-                            protect();
-                            stage.previewLimit=[640,360];stage.quality=2;
-                            stage.cinematicLighting=app.settings.cinematicLighting!==false;
-                            stage.reducedEffects=!!app.settings.reducedEffects;stage.reduceMotion=!!app.settings.reduceMotion;
-                            stage.setStage(scene.stage||'arena');
-                            const local=stage;
-                            const {model:actor}=await local.loadMMD(buffer,[],null,textures,file.name,true);
-                            if(!current()){local._disposeCustom(actor);return;}
-                            actor.directorClips=[{start:0,end:7201,rate:1,motionStart:0,loop:false,camera:true,motion:M.compileMotions([])}];
-                            local.setMMDDirector([actor],{count:1,spacing:1,useCamera:false},[]);
-                            let used=actor.textureBytes||0;
-                            for(const f of propFiles){
-                                const input=await (await asset(f)).arrayBuffer();
-                                protect();
-                                const {model:prop}=await local.loadMMD(input,[],null,textures,f.name,true,used);
-                                if(!current()){local._disposeCustom(prop);return;}
-                                prop.anchors=[new Map(actor.bones.map(b=>[b.name,b]))];
-                                local.director.accessories.push(prop);
-                                used+=prop.textureBytes||0;
-                            }
-                            $('mdPreviewStatus').textContent='';
-                        }catch(e){
-                            if(current())$('mdPreviewStatus').textContent='Aperçu indisponible · '+e.message;
-                        }
+                        watchContext(stage,file);
+                        await fillPreview(stage,file,buffer);
                     }else $('mdPreviewStatus').textContent='WebGL 2 indisponible. Les pistes restent éditables.';
                     if(current())refresh('À 30 images/s · '+model.name+' · ajuster puis inscrire une clé. Les sources restent intactes.');
                 }finally{loading=false;if(current())$('mdLoad').disabled=false;}
@@ -17827,10 +17900,11 @@ function install(app){
   animation=null;
   if(!preview)return;
   const {gl}=preview;
-  if(fence)gl.deleteSync(fence);
+  if(fence&&!gl.isContextLost())gl.deleteSync(fence);
   fence=null;
+  preview.onError=null;
   preview.clearCustom();preview.clearDirector();
-  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  if(gl&&!gl.isContextLost())gl.getExtension('WEBGL_lose_context')?.loseContext();
   preview=null;
  }
  function animatePreview(stage){
@@ -17846,7 +17920,7 @@ function install(app){
    if(fence)animation=requestAnimationFrame(frame);
   }
   function frame(now){
-   if(stage!==preview||!stage.available||!stage.canvas.isConnected||!$('modal').open)return;
+   if(stage!==preview||!stage.available||gl.isContextLost()||!stage.canvas.isConnected||!$('modal').open)return;
    if(now-last<70||document.hidden){animation=requestAnimationFrame(frame);return;}
    // Never block the UI or queue a second draw behind a slow GPU.
    const status=gl.clientWaitSync(fence,0,0);
@@ -18156,10 +18230,17 @@ function install(app){
    // The previous canvas may own a deliberately lost WebGL context.
    const old=$('miCanvas'),canvas=old.cloneNode(false);old.replaceWith(canvas);canvas.hidden=false;preview=new root.PulseStage.Stage(canvas);if(!preview.available)throw Error('Aperçu WebGL2 indisponible.');preview.cameraMode='front';
    const stage=preview,choice=shared.read();
+   stage.onError=()=>{
+    if(active!==plan||preview!==stage)return;
+    disposePreview();
+    canvas.hidden=true;
+    app.lastMMDPreview={rendered:false,interrupted:true};
+    $('miMessage').textContent='Aperçu 3D interrompu. Ta sélection reste disponible. Relance le test pour revoir la scène.';
+   };
    if(choice){
     try{await shared.preview(stage,plan,chosen(),choice,app.song.duration);}
-    catch(e){if(preview===stage)disposePreview();throw e;}
-    if(active!==plan||preview!==stage){stage.clearDirector();stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();return;}
+    catch(e){if(preview!==stage)return;disposePreview();throw e;}
+    if(active!==plan||preview!==stage){stage.clearDirector();return;}
     animatePreview(stage);
     const members=stage.director.models.map((model,i)=>root.PulseMMDInspection.describe(model,stage,i+1,false));
     const glError=stage.gl.getError(),rendered=!glError&&members.every(d=>d.state==='drawn');
@@ -18168,7 +18249,11 @@ function install(app){
      ' '+members.map((d,i)=>'D'+(i+1)+' · '+d.anim.bones.matched+'/'+d.anim.bones.total+' os').join(' / ')+'. Rien n’est enregistré.';
     return;
    }
-   const info=await stage.loadMMD(await m.blob.arrayBuffer(),v?[await v.blob.arrayBuffer()]:[],null,textures,m.name,false,0,[v?.info]);if(active!==plan||preview!==stage){stage.clearCustom();stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();return;}stage.custom.useIK=true;stage.custom.loop=true;
+   let info;
+   try{info=await stage.loadMMD(await m.blob.arrayBuffer(),v?[await v.blob.arrayBuffer()]:[],null,textures,m.name,false,0,[v?.info]);}
+   catch(e){if(preview!==stage)return;disposePreview();throw e;}
+   if(active!==plan||preview!==stage){stage.clearCustom();return;}
+   stage.custom.useIK=true;stage.custom.loop=true;
    if(!v)Object.assign(stage.custom,root.PulseAutoShow.proceduralMotion(stage.custom.bones,'wave',.5));
    animatePreview(stage);
    const details=root.PulseMMDInspection.describe(info.model,stage,1,false);
@@ -18347,8 +18432,13 @@ function install(app){
   app.sceneRestoring=token;
   app.modelLoaded=null;app.frameError=null;app.frozenStageRendered=false;
   try{
-   await app.applyScene();
+   // An open Director may show an unpublished draft. Rebuild that exact
+   // configuration and clock without changing the saved scene.
+   const preview=await app.restoreDirectorPreview?.();
    if(!current())return;
+   if(!preview)await app.applyScene();
+   if(!current())return;
+   app.actingDesk?.paint();
    const media=song?.scene?.modelAsset||song?.scene?.mmd?.assetIds?.length;
    if(media&&!app.modelLoaded)throw Error('Modèle non chargé. Vérifie les fichiers du morceau.');
    const notice=$('devicePause');
@@ -18370,6 +18460,8 @@ function install(app){
   app.sceneRestoring=null;
   app.mmdGeneration=(app.mmdGeneration||0)+1;
   app.modelLoaded=null;
+  app.interruptDirectorPreview?.();
+  app.actingDesk?.stop();
   fallback.hidden=false;
   if($('toast').textContent===restoredText)$('toast').hidden=true;
   // A paused or finished take keeps its own dialog. A live one gets the
@@ -18785,7 +18877,7 @@ root.PulseReliability={install};
             const track=get(),t=position(),w=strip.width,h=strip.height;
             if(!renderFrame&&app.stage.available)renderFrame=requestAnimationFrame(()=>{
                 renderFrame=0;
-                if(!live())return;
+                if(!live()||!app.stage.available||app.stage.gl.isContextLost())return;
                 const time=position();
                 app.facePreviewTime=time;app.stage.faceTrack=get();
                 app.stage.render(time,owner.bpm||120,{portrait:true});
@@ -19055,7 +19147,12 @@ function install(app){
  wrap('applyScene',async old=>{app.stage.faceTrack=app.song?.scene?.faceTrack?F.validate(app.song.scene.faceTrack):null;return old();});
  const resetPreview=()=>{app.actingDesk?.dispose();app.actingDesk=null;app.facePreviewTime=null;app.stage.faceTrack=app.song?.scene?.faceTrack||null;};
  wrap('openModal',(old,...args)=>{resetPreview();return old(...args);});wrap('closeModal',old=>{resetPreview();return old();});$('modal').addEventListener('close',()=>{if(!$('modal').open)resetPreview();});
- const render=app.stage.render.bind(app.stage);app.stage.render=(time,bpm,opts)=>{const out=render(Number.isFinite(app.facePreviewTime)?app.facePreviewTime:time,bpm,Number.isFinite(app.facePreviewTime)?{...opts,menu:false,preview:false}:opts);const mini=$('faceStage25');if(mini&&app.stage.available)mini.getContext('2d').drawImage(app.stage.canvas,0,0,mini.width,mini.height);const el=$('faceLive25');if(el){const models=app.stage.director?.models||[app.stage.custom].filter(x=>x?.kind==='mmd');el.textContent=models.map((m,i)=>{const d=m.faceDiagnostic;return `Danseur ${i+1} : `+(!d?'piste désactivée':!d.selected?'hors sélection':d.missing?'morph de bouche absent':d.blocked?'VMD facial prioritaire':`${d.mouth} → ${d.open.toFixed(2)}${d.fallback?' (ouverture seule)':''}${d.actingBlocked?.length?' · priorité à la piste existante pour '+d.actingBlocked.map(root.PulseActingDesk.label).join(', '):''}${d.unmapped?.length?' · morphs absents pour '+d.unmapped.map(root.PulseActingDesk.label).join(', '):''}`);}).join(' · ');}return out;};
+ const render=app.stage.render.bind(app.stage);app.stage.render=(time,bpm,opts)=>{const out=render(Number.isFinite(app.facePreviewTime)?app.facePreviewTime:time,bpm,Number.isFinite(app.facePreviewTime)?{...opts,menu:false,preview:false}:opts);const mini=$('faceStage25');if(mini&&app.stage.available&&!app.stage.gl.isContextLost()){
+  // Replace the previous frame, including translucent edges and highlights.
+  const ctx=mini.getContext('2d');
+  ctx.clearRect(0,0,mini.width,mini.height);
+  ctx.drawImage(app.stage.canvas,0,0,mini.width,mini.height);
+ }const el=$('faceLive25');if(el){const models=app.stage.director?.models||[app.stage.custom].filter(x=>x?.kind==='mmd');el.textContent=models.map((m,i)=>{const d=m.faceDiagnostic;return `Danseur ${i+1} : `+(!d?'piste désactivée':!d.selected?'hors sélection':d.missing?'morph de bouche absent':d.blocked?'VMD facial prioritaire':`${d.mouth} → ${d.open.toFixed(2)}${d.fallback?' (ouverture seule)':''}${d.actingBlocked?.length?' · priorité à la piste existante pour '+d.actingBlocked.map(root.PulseActingDesk.label).join(', '):''}${d.unmapped?.length?' · morphs absents pour '+d.unmapped.map(root.PulseActingDesk.label).join(', '):''}`);}).join(' · ');}return out;};
  app.saveFaceTrack=async function(owner,track,asset=null){if(this.song!==owner)throw Error('Le morceau sélectionné a changé.');const plan=F.validate(track),next={...owner,scene:{...owner.scene,faceTrack:plan}},rows=[['songs',next]];if(asset)rows.unshift(['assets',asset]);await this.store.atomic(rows);Object.assign(owner,next);if(this.song===owner)this.stage.faceTrack=owner.scene.faceTrack;return plan;};
  app.openFaceTrack=function(){
   if(!this.song)return;const owner=this.song;let draft=F.validate(owner.scene.faceTrack||{mode:'off',duration:owner.duration}),pendingAsset=null,lastRecoveryJSON=JSON.stringify(draft),session=Symbol('face26');app.faceSession26=session;
@@ -22602,27 +22699,41 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             else
                 el.value = this.settings[key];
         } $('musicVolumeOut').textContent = Math.round(this.settings.musicVolume * 100) + ' %'; let el = $('keyBindings'); el.replaceChildren(); C.LANES.forEach((n, i) => { let row = document.createElement('div'); row.className = 'binding'; let label = document.createElement('span'); label.textContent = n; let b = document.createElement('button'); b.textContent = this.settings.keys[i].replace('Key', ''); b.setAttribute('aria-label', `Réassigner ${C.LANE_NAMES[i]}, touche ${b.textContent}`); b.onclick = () => { this.remapping = i; b.textContent = '…'; this.toast('Appuie sur la nouvelle touche. Échap pour annuler.'); }; row.append(label, b); el.append(row); }); $('storageInfo').textContent = this.store.persistent ? 'Sauvegarde IndexedDB active. Effacer les données du navigateur supprime la bibliothèque : exporter régulièrement un .pulsepack.' : 'Mode temporaire : le navigateur ne permet pas la sauvegarde persistante.'; const clears = this.scores.length, fc = this.scores.filter(s => s.fullCombo).length, mean = clears ? this.scores.reduce((s, r) => s + r.accuracy, 0) / clears : 0; $('globalStats').innerHTML = `<div>${clears}<small>PARTITIONS TERMINÉES</small></div><div>${fc}<small>FULL COMBO</small></div><div>${mean.toFixed(1)}%<small>PRÉCISION MOYENNE</small></div>`; }
-        async prepareAudio() { await this.audio.init(); if (this.bufferId === this.song.id && this.buffer)
-            return this.buffer; if (this.buffers.has(this.song.id)) {
-            this.buffer = this.buffers.get(this.song.id);
+        async prepareAudio() {
+            const owner=this.song;
+            const protect=()=>{
+                if(!owner||owner!==this.song)
+                    throw Error('Le morceau a changé pendant la préparation audio.');
+            };
+            await this.audio.init();
+            protect();
+            if(this.bufferId===owner.id&&this.buffer)return this.buffer;
+            let buffer=this.buffers.get(owner.id);
+            if(!buffer){
+                if(owner.builtin){
+                    const demo=C.DEMOS.find(d=>d.id===owner.demoId);
+                    if(!demo)throw Error('Démo inconnue.');
+                    const synth=C.synthDemo(demo);
+                    buffer=this.audio.fromSamples(synth.samples,synth.sampleRate);
+                }else{
+                    const file=await this.store.get('assets',owner.audioAsset);
+                    protect();
+                    if(!file?.blob)throw Error('Audio absent. Réimporter le fichier ou restaurer la sauvegarde complète.');
+                    buffer=await this.audio.decode(file.blob);
+                    protect();
+                }
+            }
+            this.buffer=buffer;
+            this.bufferId=owner.id;
+            this.buffers.set(owner.id,buffer);
+            if(this.buffers.size>3)this.buffers.delete(this.buffers.keys().next().value);
+            if(!owner.waveform)owner.waveform=S.wave(buffer);
+            // Rounding a duration to a whole PCM sample must not invalidate
+            // the Auto Show source key just by listening to a draft.
+            if(!Number.isFinite(owner.duration)||Math.abs(owner.duration-buffer.duration)>.001)
+                owner.duration=buffer.duration;
+            return buffer;
         }
-        else if (this.song.builtin) {
-            const d = C.DEMOS.find(d => d.id === this.song.demoId);
-            if (!d)
-                throw Error('Démo inconnue.');
-            const synth = C.synthDemo(d);
-            this.buffer = this.audio.fromSamples(synth.samples, synth.sampleRate);
-        }
-        else {
-            let a = await this.store.get('assets', this.song.audioAsset);
-            if (!a?.blob)
-                throw Error('Audio absent. Réimporter le fichier ou restaurer la sauvegarde complète.');
-            this.buffer = await this.audio.decode(a.blob);
-        } this.bufferId = this.song.id; this.buffers.set(this.song.id, this.buffer); if (this.buffers.size > 3) {
-            let oldest = this.buffers.keys().next().value;
-            this.buffers.delete(oldest);
-        } if (!this.song.waveform)
-            this.song.waveform = S.wave(this.buffer); this.song.duration = this.buffer.duration; return this.buffer; }
         async importAudio(file) { const fp = await S.fingerprint(file), same = this.songs.find(s => s.audioHash === fp); if (same) {
             await this.selectSong(same.id);
             this.toast('Fichier audio déjà connu : ses partitions existantes sont réutilisées, sans régénération.');
