@@ -259,6 +259,15 @@
 #concertOptics label:not(.check){display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
 #concertOptics output{font-variant-numeric:tabular-nums;color:var(--accent)}
 #concertOptics input[type=range]{grid-column:1/-1;width:100%;margin:0;accent-color:var(--accent)}
+#venuePanel{margin:12px 0}
+#venuePanel summary{color:var(--accent);font-weight:650;cursor:pointer;font-size:13px;padding:8px 0}
+#venuePanel label{display:block;margin:11px 0 6px}
+#venuePanel label.check{display:flex}
+#venuePanel select{display:block;width:100%;margin-top:5px}
+#venuePanel .venue-row{display:flex;gap:8px}
+#venuePanel .venue-row input{min-width:0;flex:1}
+#venueSave{width:100%;margin:12px 0 6px;background:#13383b;color:var(--accent)}
+#venueStatus{font-size:12px;line-height:1.55}
 
 .face25-modal{max-width:1050px;width:calc(100vw - 24px)}
 .face25-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
@@ -778,7 +787,15 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
   <section class="song-detail"><div class="detail-top"><span id="songSource" class="tag">ORIGINAL DEMO</span><button id="favoriteSong" class="icon" aria-label="Morceau favori" aria-pressed="false">♡</button></div><h2 id="selectedTitle">NEON PROMISE</h2><p id="selectedArtist">DIVA PULSE · instrumental original</p><div class="song-metrics"><div><strong id="songBpm">128</strong><span>BPM</span></div><div><strong id="songDuration">01:03</strong><span>DURÉE</span></div><div><strong id="noteCount">124</strong><span>NOTES</span></div><div><strong id="bestAccuracy">—</strong><span>RECORD</span></div></div><div id="difficultyTabs" class="difficulty-tabs" role="group" aria-label="Difficulté"></div><select id="chartVariant" aria-label="Variante de partition" hidden></select><p id="chartInfo" class="chart-info"></p><div class="play-row"><button id="playButton" class="primary big">LANCER LE LIVE <span>▶</span></button><button id="pvButton" class="secondary" title="Regarder le clip sans notes">PV<br><small>CLIP</small></button></div><div class="sub-actions"><button id="practiceButton">Entraînement</button><button id="autoButton">Autoplay</button><button id="generateButton">Générer une partition</button></div></section>
   <footer class="library-footer"><span><kbd>D</kbd> △ <kbd>F</kbd> □ <kbd>J</kbd> × <kbd>K</kbd> ○ <kbd>S</kbd> ‹ <kbd>L</kbd> ›</span><span>CLAVIER · MANETTE · TACTILE</span><button id="helpButton">Comment jouer ?</button></footer>
  </main>
- <section id="wardrobe" class="view"><div class="wardrobe-panel"><div class="eyebrow">02 / MODULE SELECT</div><h1>COMPOSE<br><em>TON LIVE.</em></h1><p class="muted">Silhouettes procédurales inspirées des personnages. Elles ne remplacent pas les modèles détaillés de Project DIVA.</p><label>Emplacement du personnage<select id="castSlot"><option value="0">1 · Soliste / centre</option><option value="1">2 · Partenaire gauche</option><option value="2">3 · Partenaire droite</option></select></label><div id="avatarGrid" class="avatar-grid"></div><button id="removeCast" class="subtle">Retirer ce partenaire</button><h3>MODULE / TENUE</h3><div id="costumeGrid" class="choice-grid"></div><h3>ENVIRONNEMENT</h3><div id="stageGrid" class="choice-grid"></div><label class="check"><input id="stageLights" type="checkbox" checked> Lumières de concert & public</label><label>Écart des partenaires<input id="castSpacing" type="range" min=".7" max="1.5" step=".05" value="1"></label><div class="two-col"><label>Caméra<select id="sceneCamera"><option value="auto">Montage automatique</option><option value="front">Face</option><option value="close">Portrait</option><option value="wide">Plan large</option><option value="orbit">Travelling orbital</option><option value="high">Plongée</option></select></label><label>Chorégraphie<select id="sceneDance"><option value="idol">Idol pulse</option><option value="step">Step groove</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="reach">Reach</option><option value="spin">Spin</option><option value="pose">Pose</option></select></label></div><details><summary>Importer ton modèle 3D GLB</summary><p class="muted">GLB autonome : maillage, textures, squelette et animations LINEAR/STEP embarqués. Sans Draco, morph targets ni ressources externes. Un modèle importé remplace la distribution procédurale.</p><button id="importModel" class="secondary">＋ Importer .glb</button><button id="clearModel" class="subtle">Revenir aux silhouettes</button><select id="modelClips" aria-label="Animation du modèle" hidden></select><div class="two-col"><label>Rotation GLB (°)<input id="modelRotation" type="number" min="-180" max="180" step="5" value="0"></label><label>Taille GLB<input id="modelScale" type="number" min=".3" max="3" step=".05" value="1"></label></div><p id="modelInfo" class="muted"></p></details><details id="mmdPanel"><summary>MMD Stage · PMX/PMD + VMD/VPD</summary><p class="muted">Importe tes propres modèles et motions MikuMikuDance. Les fichiers restent locaux. Les droits des modèles, textures et motions restent ceux de leurs auteurs.</p><div class="mmd-actions"><button id="importMmd" class="secondary">＋ Importer un pack MMD</button><button id="clearMmd" class="subtle">Retirer le pack</button></div><input id="mmdInput" type="file" accept=".pmx,.pmd,.vmd,.vpd,.png,.jpg,.jpeg,.bmp,.tga,.sph,.spa" multiple hidden><div id="mmdInfo" class="mmd-info muted">Aucun pack MMD associé.</div><div class="two-col"><label>Offset motion (ms)<input id="mmdOffset" type="number" step="1" value="0"></label><label>Vitesse motion<input id="mmdRate" type="number" min=".25" max="4" step=".01" value="1"></label></div><label class="check"><input id="mmdCamera" type="checkbox" checked> Utiliser la caméra VMD si disponible</label><label class="check"><input id="mmdIk" type="checkbox" checked> IK MMD (solveur CCD)</label><label class="check"><input id="mmdLoop" type="checkbox"> Boucler la motion si elle est plus courte que le morceau</label><label class="check disabled"><input id="mmdPhysics" type="checkbox" disabled> Physique Bullet / rigid bodies — à venir</label><p class="mmd-runtime" id="mmdRuntime">Lecteur MMD : préparation…</p></details><button class="primary" data-view="library">VALIDER & RETOURNER AUX MORCEAUX</button></div><div class="wardrobe-right"><span class="tag">APERÇU 3D TEMPS RÉEL</span><button id="captureModel" class="secondary">Capturer la scène</button></div></section>
+ <section id="wardrobe" class="view"><div class="wardrobe-panel"><div class="eyebrow">02 / MODULE SELECT</div><h1>COMPOSE<br><em>TON LIVE.</em></h1><p class="muted">Silhouettes procédurales inspirées des personnages. Elles ne remplacent pas les modèles détaillés de Project DIVA.</p><label>Emplacement du personnage<select id="castSlot"><option value="0">1 · Soliste / centre</option><option value="1">2 · Partenaire gauche</option><option value="2">3 · Partenaire droite</option></select></label><div id="avatarGrid" class="avatar-grid"></div><button id="removeCast" class="subtle">Retirer ce partenaire</button><h3>MODULE / TENUE</h3><div id="costumeGrid" class="choice-grid"></div><h3>ENVIRONNEMENT</h3><div id="stageGrid" class="choice-grid"></div><label class="check"><input id="stageLights" type="checkbox" checked> Lumières de concert & public</label><label>Écart des partenaires<input id="castSpacing" type="range" min=".7" max="1.5" step=".05" value="1"></label><div class="two-col"><label>Caméra<select id="sceneCamera"><option value="auto">Montage automatique</option><option value="front">Face</option><option value="close">Portrait</option><option value="wide">Plan large</option><option value="orbit">Travelling orbital</option><option value="high">Plongée</option></select></label><label>Chorégraphie<select id="sceneDance"><option value="idol">Idol pulse</option><option value="step">Step groove</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="reach">Reach</option><option value="spin">Spin</option><option value="pose">Pose</option></select></label></div><details id="venuePanel"><summary>Public et décor de concert</summary>
+<p id="venueStatus" class="muted" role="status"></p>
+<label>Ambiance<select id="venueLook"><option value="local">Palette du décor</option><option value="lagune">Lagune · turquoise et bleu</option><option value="braise">Braise · or et corail</option><option value="aurore">Aurore · lilas et menthe</option></select></label>
+<label>Public<select id="venueCrowd"><option value="full">Gradins complets</option><option value="small">Premier rang</option><option value="off">Sans public</option></select></label>
+<label class="check"><input type="checkbox" id="venueProps"> Bornes lumineuses sur les côtés</label>
+<label for="venueSeed">Graine du placement</label>
+<div class="venue-row"><input required type="number" step="1" min="0" max="999999" id="venueSeed"><button id="venueNext">Suivante</button></div>
+<button id="venueSave">Appliquer au morceau</button></details>
+<details><summary>Importer ton modèle 3D GLB</summary><p class="muted">GLB autonome : maillage, textures, squelette et animations LINEAR/STEP embarqués. Sans Draco, morph targets ni ressources externes. Un modèle importé remplace la distribution procédurale.</p><button id="importModel" class="secondary">＋ Importer .glb</button><button id="clearModel" class="subtle">Revenir aux silhouettes</button><select id="modelClips" aria-label="Animation du modèle" hidden></select><div class="two-col"><label>Rotation GLB (°)<input id="modelRotation" type="number" min="-180" max="180" step="5" value="0"></label><label>Taille GLB<input id="modelScale" type="number" min=".3" max="3" step=".05" value="1"></label></div><p id="modelInfo" class="muted"></p></details><details id="mmdPanel"><summary>MMD Stage · PMX/PMD + VMD/VPD</summary><p class="muted">Importe tes propres modèles et motions MikuMikuDance. Les fichiers restent locaux. Les droits des modèles, textures et motions restent ceux de leurs auteurs.</p><div class="mmd-actions"><button id="importMmd" class="secondary">＋ Importer un pack MMD</button><button id="clearMmd" class="subtle">Retirer le pack</button></div><input id="mmdInput" type="file" accept=".pmx,.pmd,.vmd,.vpd,.png,.jpg,.jpeg,.bmp,.tga,.sph,.spa" multiple hidden><div id="mmdInfo" class="mmd-info muted">Aucun pack MMD associé.</div><div class="two-col"><label>Offset motion (ms)<input id="mmdOffset" type="number" step="1" value="0"></label><label>Vitesse motion<input id="mmdRate" type="number" min=".25" max="4" step=".01" value="1"></label></div><label class="check"><input id="mmdCamera" type="checkbox" checked> Utiliser la caméra VMD si disponible</label><label class="check"><input id="mmdIk" type="checkbox" checked> IK MMD (solveur CCD)</label><label class="check"><input id="mmdLoop" type="checkbox"> Boucler la motion si elle est plus courte que le morceau</label><label class="check disabled"><input id="mmdPhysics" type="checkbox" disabled> Physique Bullet / rigid bodies — à venir</label><p class="mmd-runtime" id="mmdRuntime">Lecteur MMD : préparation…</p></details><button class="primary" data-view="library">VALIDER & RETOURNER AUX MORCEAUX</button></div><div class="wardrobe-right"><span class="tag">APERÇU 3D TEMPS RÉEL</span><button id="captureModel" class="secondary">Capturer la scène</button></div></section>
  <section id="editor" class="view editor-view"><div class="editor-head"><div><div class="eyebrow">03 / CHART & PV STUDIO</div><h2>ÉCRIS LE RYTHME.</h2></div><div class="toolbar"><button id="editorNew">Nouvelle partition</button><button id="editorSave" class="primary">Enregistrer</button><button id="editorExport">Exporter JSON</button><button id="editorCSV">CSV</button><button id="editorMIDI">MIDI</button><button id="editorAudit">Contrôler</button><button id="editorImport">Importer</button></div></div><div class="editor-meta"><label>Partition<select id="editorChart"></select></label><label>Titre<input id="editorTitle" maxlength="180"></label><label>Difficulté<select id="editorDifficulty"></select></label><label>BPM<input id="editorBpm" type="number" min="20" max="400" step=".01"></label><label>Décalage (s)<input id="editorOffset" type="number" min="-30" max="30" step=".001"></label></div><details class="tempo-panel"><summary>CARTE DE TEMPO — BPM variables & repère de grille</summary><p class="muted">Temps de la partition, avant son décalage audio. Changer un tempo ne déplace pas les notes importées.</p><div class="tempo-toolbar"><label>À (s)<input id="tempoTime" type="number" min="0" step=".001" value="0"></label><label>BPM<input id="tempoBpm" type="number" min="20" max="400" step=".01" value="120"></label><button id="tempoAdd">Ajouter / remplacer</button><button id="tempoAtCursor">À la tête de lecture</button><label>Repère de grille (s)<input id="gridOrigin" type="number" min="-30" max="30" step=".001" value="0"></label></div><div id="tempoList"></div></details><div class="editor-work"><div class="timeline-panel"><div class="timeline-toolbar"><button id="editorPlay" class="secondary">▶ Écouter</button><button id="editorRecord">● Enregistrer les touches</button><button id="editorStop" aria-label="Arrêter la lecture ou la prise">■</button><button id="undoButton" title="Ctrl+Z">↶</button><button id="redoButton" title="Ctrl+Y">↷</button><label>Grille<select id="editorGrid"><option value="0">Libre</option><option value="4">1/4</option><option value="8" selected>1/8</option><option value="16">1/16</option><option value="12">1/12 · triolet</option><option value="24">1/24 · triolet</option><option value="32">1/32</option><option value="48">1/48</option></select></label><label>Vue<select id="editorZoom"><option value="4">4 s</option><option value="8" selected>8 s</option><option value="16">16 s</option><option value="32">32 s</option></select></label><output id="editorTime">00:00.000</output></div><div class="selection-tools"><output id="selectionCount">0 sélectionnée</output><button id="selectAll">Tout</button><button id="selectVisible">Visible</button><button id="selectNone">Désélectionner</button><button id="lockNotes" aria-pressed="false" disabled>Verrouiller</button><button id="copyNotes">Copier</button><button id="pasteNotes">Coller au curseur</button><label class="check"><input id="editorMetronome" type="checkbox"> Métronome</label></div><details id="keyboardNotes">
     <summary>Édition au clavier</summary>
     <p id="entryHint">Temps de la partition avant décalage. La grille s’applique à l’ajout. Choisis « Modifier » pour ajuster la note au millième de seconde.</p>
@@ -5446,7 +5463,275 @@ class StagePost {
 root.PulseStagePost=StagePost;
 })(globalThis);
 
-/* Shared motion math, independent of the renderer and of the music clock. */
+/* Seeded scenery and audience cues. Time and scoring remain owned by the rhythm engine. */
+(function(root){
+    'use strict';
+    const LOOKS=Object.freeze({
+        local:{name:'Palette du décor',key:null,gain:1,tempo:1,aim:0},
+        lagune:{name:'Lagune',a:'#47f4da',b:'#71aaff',key:[.80,.96,1],gain:1.04,tempo:.5,aim:.08},
+        braise:{name:'Braise',a:'#ffb660',b:'#ff516b',key:[1,.8,.69],gain:1.12,tempo:1,aim:-.06},
+        aurore:{name:'Aurore',a:'#b094fc',b:'#79ffb6',key:[.91,.83,1],gain:1.08,tempo:.75,aim:.18}
+    });
+    function normalize(value){
+        const {look,crowd,seed,props}=value||{};
+        return {
+            look:typeof look==='string'&&Object.hasOwn(LOOKS,look)?look:'local',
+            crowd:['off','small','full'].includes(crowd)?crowd:'full',
+            seed:Number.isSafeInteger(seed)&&seed>=0&&seed<=999999?seed:37,
+            props:props!==false
+        };
+    }
+    function random(seed){
+        let s=seed>>>0;
+        return ()=>{s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296};
+    }
+    const hypot=Math.hypot;
+    function clear(point,obstacles,margin=.08){
+        return obstacles.every(o=>hypot(point.x-o.x,point.z-o.z)>=point.r+o.r+margin);
+    }
+    // A sightline is a finite segment. Objects behind the subject cannot hide them.
+    function inSightline(o,eye,actor){
+        const dx=actor[0]-eye[0],dz=actor[2]-eye[2],d2=dx*dx+dz*dz;
+        const t=Math.max(0,Math.min(1,((o.x-eye[0])*dx+(o.z-eye[2])*dz)/Math.max(d2,.00001)));
+        if(t===1)return false;
+        const y=eye[1]+(actor[1]-eye[1])*t;
+        return y<o.h+.18&&y>-.5&&hypot(eye[0]+t*dx-o.x,eye[2]+t*dz-o.z)<o.r+.4*t;
+    }
+    function visible(o,eye,actors){
+        if(hypot(eye[0]-o.x,eye[2]-o.z)<o.r+.75&&eye[1]<o.h+.9)return false;
+        return actors.every(a=>hypot(a[0]-o.x,a[2]-o.z)>o.r+.65&&
+            !inSightline(o,eye,a));
+    }
+    // Conservative projection of the bounding cylinder on the six clip planes.
+    function inFrame(o,m){
+        if(!m)return true;
+        const cy=(o.h-.28)*.5,hy=(o.h+.28)*.5;
+        for(let i=0;i<3;i++)for(let k=-1;k<=1;k+=2){
+            const x=m[3]+k*m[i],y=m[7]+k*m[4+i],z=m[11]+k*m[8+i];
+            const delta=x*o.x+y*cy+z*o.z+m[15]+k*m[12+i];
+            if(delta+Math.abs(y)*hy+hypot(x,z)*(o.r+.14)<0)return false;
+        }
+        return true;
+    }
+    function placement(stage,config,extra=[]){
+        const {seed,props,crowd}=normalize(config),positions=[],guests=[];
+        const rand=random(seed^0x51ac7e);
+        const fixed=[...extra,{x:0,z:0,r:3.18}];
+        for(const side of [-1,1]){
+            if(stage==='sakura')fixed.push({x:side*3.8,z:-1.5,r:1.65},{x:side*2.65,z:1.3,r:.37});
+            if(stage==='arena')fixed.push({x:side*4.25,z:-1,r:.57});
+            for(let i=0;i<3;i++)fixed.push({x:side*(3+i*.7),z:-3,r:.32});
+        }
+        // Keep a central disc, the aisle, the upstage wall and each drop clear.
+        if(props)for(const side of [-1,1]){
+            let remaining=4;
+            for(let attempt=0;attempt<48&&remaining;attempt++){
+                const o={x:side*(3.74+rand()*2.36),z:-2.42+rand()*4.88,
+                    r:.33,h:1.05+rand()*1.8,side,index:positions.length,phase:rand()*Math.PI*2};
+                if(!clear(o,fixed)||!clear(o,positions,.42))continue;
+                positions.push(o);remaining--;
+            }
+        }
+        if(crowd!=='off'){
+            const seating=random(seed^0xb23b73);
+            const seat=(x,z,row,side)=>{
+                const o={x,z,row,side,r:.32,h:1.5+.18*row};
+                if(!clear(o,fixed)||!clear(o,positions)||!clear(o,guests,.015))return;
+                const wave=seating();
+                guests.push({...o,phase:seating(),shade:seating(),hand:seating()>.5?1:-1,
+                    wave,size:.86+.2*seating(),alternate:seating()>.62});
+            };
+            for(let row=0;row<(crowd==='small'?1:3);row++){
+                for(let i=-7;i<=7;i++){
+                    if(!i)continue;
+                    seat(i*.73+(row%2)*.24,3.8+row*.76-.012*i*i,row,0);
+                }
+                for(const side of [-1,1])for(let i=0;i<6;i++)
+                    seat(side*(4.88+row*.74),2.86-i*.73,row,side);
+            }
+        }
+        return {stage,fixed,positions,guests};
+    }
+    function response(log,time,combo=0){
+        if(!Array.isArray(log)||!Number.isFinite(time))return 0;
+        let level=0;
+        for(let i=log.length-1;i>=0&&i>=log.length-32;i--){
+            const cue=log[i],age=time-cue.time;
+            if(age<0||age>1.3||!Number.isFinite(age))continue;
+            if(cue.rating!=='COOL'&&cue.rating!=='FINE')continue;
+            const attack=Math.min(1,age/.085);
+            level+=attack*(1-age/1.3)**2*(cue.rating==='COOL'?.61:.42);
+        }
+        return Math.min(1,level*(1+Math.min(50,Math.max(0,combo))*.012));
+    }
+    function cue(o,beat,energy,cheer,look,calm=false){
+        const {tempo}=LOOKS[look]||LOOKS.local;
+        const b=calm?0:beat;
+        const phase=b*Math.PI+o.phase*.35;
+        const pulse=calm?.26:.5+.5*Math.cos(b*Math.PI*2);
+        // Travel over four beats from stage left to stage right.
+        const wave=.5+.5*Math.cos(Math.PI*.5*(b-o.x*.31-o.row*.45));
+        const strength=calm?.25:Math.min(1,.15+.42*energy+.64*cheer);
+        const swing=calm?0:Math.sin(phase*tempo+o.wave*.72)*(.11+.29*strength);
+        const lift=calm?0:Math.max(0,Math.sin(phase-.65))**2*strength;
+        return {
+            lean:swing*.32,lift,arm:.56+swing+.38*wave+.33*strength,
+            flash:Math.min(2.7,.32+strength*(.45+wave+1.25*pulse)),
+            blend:Math.min(1,wave*.68+(o.alternate?.3:0))
+        };
+    }
+    function colour(n,a,b,k){
+        for(let i=0;i<3;i++)n.color[i]=a[i]+(b[i]-a[i])*k;
+    }
+    function create(stage,preset,{node,add,quatEuler,rgb}){
+        const config=normalize(stage.venue),look=LOOKS[config.look];
+        const floor=placement(stage.stageId,config);
+        const a=look.a||preset.a,b=look.b||preset.b,ca=rgb(a),cb=rgb(b);
+        const paint=[];
+        const original=[rgb(preset.a),rgb(preset.b)];
+        function find(n){
+            if(n.color)for(let i=0;i<2;i++){
+                if(original[i].every((v,k)=>n.color[k]===v)){
+                    paint.push({n,old:original[i],next:i?cb:ca});break;
+                }
+            }
+            n.children.forEach(find);
+        }
+        if(look.key)find(stage.environment);
+        const group=(parent,name,p)=>{
+            const child=add(parent,node(name,p));
+            child.skipWhenHidden=true;
+            return child;
+        };
+        const root=group(stage.concertFX,'auditorium');
+        const mesh=stage.mesh.bind(stage);
+        // The wings are outside the dance deck, behind the upstage wall.
+        const wings=[];
+        if(stage.stageId==='arena'&&config.props)for(const side of [-1,1]){
+            for(let col=0;col<4;col++){
+                const x=side*(5.78+1.26*col),h=5.8-.54*col,z=-5.4+.22*col;
+                const wing=group(root,'portique',[x,0,z]);
+                mesh(wing,'box','#102036',[0,h*.5,0],[1.14,h,.2]);
+                const edge=mesh(wing,'box',a,[-side*.48,h*.5,.135],[.03,h,.045],.38);
+                const bars=[];
+                for(let i=0;i<8;i++){
+                    const bulb=mesh(wing,'box',i%2?a:b,[0,h*(i+1)/9,.131],[.71,.045,.03],.35);
+                    bulb.q=quatEuler(0,0,side*.18);
+                    bars.push(bulb);
+                }
+                wings.push({o:{x,z,r:.72,h},wing,bars,edge,col});
+            }
+        }
+        const guests=floor.guests.map(o=>{
+            const jacket=['#142033','#22283f','#293045','#17213a','#221d34'][Math.floor(o.shade*5)];
+            const hair=['#0f1629','#17263b','#282235'][Math.floor(o.phase*3)];
+            const body=group(root,'spectateur',[o.x,-.14+.16*o.row,o.z]);
+            body.q=quatEuler(0,Math.atan2(-o.x,-o.z),0);
+            body.s=[o.size,o.size,o.size];
+            const spine=group(body,'buste',[0,.12,0]);
+            mesh(spine,'pebble',jacket,[0,.24,0],[.44,.72,.3]);
+            mesh(spine,'pebble',hair,[0,.63,0],[.277,.335,.28]);
+            const arms=[];
+            for(const side of [-1,1]){
+                const raised=side===o.hand;
+                const arm=group(spine,'épaule',[side*.164,.42,0]);
+                mesh(arm,'rod',jacket,[0,.127,0],[.119,.28,.119]);
+                const elbow=group(arm,'coude',[0,.25,0]);
+                mesh(elbow,'rod','#41425b',[0,.118,0],[.08,.245,.08]);
+                const cuff=mesh(elbow,'rod',raised?a:b,[0,.212,0],[.109,.064,.109],.72);
+                mesh(elbow,'pebble','#70627a',[0,.267,0],[.099,.119,.1]);
+                const stick=raised&&o.shade>.31?mesh(elbow,'rod',b,[0,.42,0],[.049,.32,.049],.8):null;
+                arms.push({arm,elbow,raised,cuff,stick,side});
+            }
+            return {body,spine,arms,o};
+        });
+        const props=floor.positions.map(o=>{
+            const base=group(root,'borne de scène',[o.x,0,o.z]);
+            mesh(base,'box','#111d32',[0,.105,0],[.44,.25,.44]);
+            mesh(base,'rod','#344761',[0,o.h*.43,0],[.115,o.h*.85,.115]);
+            const bulbs=[];
+            if(config.look==='braise'){
+                for(let i=0;i<4;i++)bulbs.push(mesh(base,'pebble',i%2?a:b,[0,o.h-.19*i,0],[.158,.158,.158],.68));
+            }else if(config.look==='aurore'){
+                const gem=mesh(base,'box',a,[0,o.h,0],[.22,.31,.22],.62);
+                gem.q=quatEuler(.78,.32,.78);
+                bulbs.push(gem);
+                bulbs.push(mesh(base,'box',b,[0,o.h-.38,0],[.09,.34,.09],.65));
+            }else{
+                for(let i=0;i<3;i++)
+                    bulbs.push(mesh(base,'rod',i%2?b:a,[0,o.h-.084*i,0],[.38-i*.058,.031,.38-i*.058],.62));
+            }
+            return {base,o,bulbs};
+        });
+        stage.prepareInstances(stage.environment);
+        let lit=false;
+        function activate(on){
+            root.hidden=!on;
+            if(lit===on)return;
+            lit=on;
+            for(const entry of paint){
+                const values=on?entry.next:entry.old;
+                for(let k=0;k<3;k++)entry.n.color[k]=values[k];
+            }
+            for(const part of stage.classicAudience)part.hidden=on;
+        }
+        function animate(beat,energy,cheer,actors,level,compact,vp){
+            const calm=stage.reduceMotion;
+            if(calm){cheer=0;energy=.4}
+            const tier=level?0:compact?1:2;
+            const eye=stage.eye;
+            const update=o=>inFrame(o,vp)&&visible(o,eye,actors);
+            const phase=calm?0:beat*Math.PI*look.tempo*.5;
+            for(const {o,wing,bars,edge,col} of wings){
+                wing.hidden=level||!update(o);
+                if(wing.hidden)continue;
+                const h=3+Math.sin(phase+col*.57)*2+energy*2+cheer;
+                for(let i=0;i<bars.length;i++){
+                    const k=Math.max(0,Math.min(1,h-i));
+                    bars[i].glow=.03+k*.52;
+                    bars[i].s[0]=.13+.59*k;
+                }
+                edge.glow=.2+.5*cheer;
+            }
+            let visibleGuests=0,visibleProps=0,brightness=0;
+            for(const {body,spine,arms,o} of guests){
+                body.hidden=o.row>tier||!update(o);
+                if(body.hidden)continue;
+                const c=cue(o,beat,energy,cheer,config.look,calm);
+                spine.q=quatEuler(.04,0,c.lean);
+                spine.p[1]=.12+.128*c.lift;
+                for(const {arm,elbow,raised,cuff,stick,side} of arms){
+                    const angle=raised?.9-.63*c.arm:1.55-.48*c.arm;
+                    arm.q=quatEuler(.09,0,-side*angle);
+                    elbow.q=quatEuler(.21+.21*c.lift,0,side*(raised?.17:.68));
+                    const k=raised?c.blend:1-c.blend;
+                    colour(cuff,ca,cb,k);cuff.glow=c.flash;
+                    if(stick){colour(stick,ca,cb,k);stick.glow=c.flash*.84}
+                }
+                brightness+=c.flash;
+                visibleGuests++;
+            }
+            for(const {base,o,bulbs} of props){
+                base.hidden=!update(o);
+                if(base.hidden)continue;
+                visibleProps++;
+                for(let i=0;i<bulbs.length;i++){
+                    const phase=(calm?0:beat)*Math.PI*look.tempo+o.phase+i*.68;
+                    const x=.5+.5*Math.sin(phase);
+                    colour(bulbs[i],ca,cb,x);
+                    bulbs[i].glow=calm?.55:.35+.4*x+cheer*.46;
+                }
+            }
+            return {look:config.look,seed:config.seed,guests:visibleGuests,props:visibleProps,
+                glow:brightness/Math.max(1,visibleGuests),cheer:calm?0:cheer};
+        }
+        return {activate,animate,guests,props,look,tint:ca};
+    }
+    const api={LOOKS,normalize,clear,inSightline,inFrame,visible,placement,response,cue,create};
+    root.PulseHouse=api;
+    if(typeof module==='object'&&module.exports)module.exports=api;
+})(typeof globalThis==='undefined'?window:globalThis);
+</script><script>/* Shared motion math, independent of the renderer and of the music clock. */
 (function(root){
     'use strict';
     const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
@@ -5854,6 +6139,7 @@ root.PulseStagePost=StagePost;
 (function (root) {
     'use strict';
     const C = root.PulseCore;
+    root.PulseHouse ||= typeof require==='function'?require('./concert-house.js'):null;
     root.PulsePath ||= typeof require==='function'?require('./stage-path.js'):null;
     root.PulseSkinning ||= typeof require==='function'?require('./skinning.js'):null;
     root.PulseSkeleton ||= typeof require==='function'?require('./skeleton.js'):null;
@@ -5913,7 +6199,7 @@ root.PulseStagePost=StagePost;
     const qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
     function node(name = '', p = [0, 0, 0], s = [1, 1, 1]) { return { name, p: [...p], q: [0, 0, 0, 1], s: [...s], children: [], world: I() }; }
     function add(parent, child) { parent.children.push(child); child.parent = parent; return child; }
-    function world(n, parent = I()) { n.world = mul(parent, n.matrix || trs(n.p, n.q, n.s)); for (const ch of n.children)
+    function world(n, parent = I()) { if(n.skipWhenHidden&&n.hidden)return; n.world = mul(parent, n.matrix || trs(n.p, n.q, n.s)); for (const ch of n.children)
         world(ch, n.world); }
     function geometry(kind) {
         let p = [], n = [], uv = [], idx = [];
@@ -5926,8 +6212,8 @@ root.PulseStagePost=StagePost;
                 idx.push(a, a + 1, a + 2, a, a + 2, a + 3);
             }
         }
-        else if (kind === 'sphere') {
-            let rings = 18, segments = 24;
+        else if (kind === 'sphere' || kind==='pebble') {
+            let rings = kind==='pebble'?5:18, segments = kind==='pebble'?8:24;
             for (let y = 0; y <= rings; y++) {
                 let a = y / rings * Math.PI;
                 for (let x = 0; x <= segments; x++) {
@@ -5957,7 +6243,7 @@ root.PulseStagePost=StagePost;
                 }
         }
         else {
-            const seg = 24, top = kind === 'cone' ? .06 : .5;
+            const seg = kind==='rod'?7:24, top = kind === 'cone' ? .06 : .5;
             for (let i = 0; i <= seg; i++) {
                 let a = i / seg * 2 * Math.PI;
                 for (let y = 0; y < 2; y++) {
@@ -6539,6 +6825,7 @@ void main() {
             this.environment = r;
             this.bars = [];
             this.particles = [];
+            this.house=null;this.classicAudience=[];this.houseReport=null;
             this.concertFX=add(r,node('concert-fx'));this.beams=[];this.lightsticks=[];
             if(id==='arena'||id==='rooftop'){
               for(let i=0;i<6;i++){const pivot=add(this.concertFX,node('spotlight',[(i-2.5)*1.25,4.6,-3.3]));
@@ -6548,9 +6835,9 @@ void main() {
                 this.beams.push({pivot,beam,index:i});
               }
               for(let i=0;i<34;i++){const x=(i%17-8)*.5,z=3.8+Math.floor(i/17)*.7;
-                this.mesh(this.concertFX,'sphere','#131c30',[x,.22,z],[.35,.4,.32]);
+                const head=this.mesh(this.concertFX,'sphere','#131c30',[x,.22,z],[.35,.4,.32]);
                 const stick=this.mesh(this.concertFX,'cylinder',i%3?preset.a:preset.b,[x+.15,.55,z],[.045,.45,.045],1.1);
-                this.lightsticks.push(stick);
+                this.lightsticks.push(stick);this.classicAudience.push(head,stick);
               }
             }
 
@@ -6800,6 +7087,7 @@ void main() {
                 textureBytes:(this.director?.models||[this.custom]).reduce((total,m)=>total+(m?.textureBytes||0),0),
                 effectBytes: (this.post?.bytes||0) + (this.shadow?.size||0)**2 * 4,
                 details: !!this.post?.bytes, detailsUnavailable: !!this.postError, touchDisplay: !!this.touchDisplay,
+                audience:this.houseReport,
                 hdr: !!this.post?.hdr, hdrFallback:this.post?.bytes?this.post.fallback:'',
                 postPasses:this.post?.calls||0,postBytes:this.post?.bytes||0,
                 contacts:!!(this.post?.bytes&&this.contactShadows&&this.shadow),
@@ -6885,7 +7173,7 @@ void main() {
             const distance=Math.max(.35,height*1.52);
             return {target,eye:target.map((v,k)=>v+front[k]*distance)};
         }
-        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, energy = .4,beat=time*bpm/60 } = {}) {
+        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0 } = {}) {
             if (!this.available)
                 return;
             // V31: sample the audition clock at render time, not from an older UI timer.
@@ -6925,6 +7213,12 @@ void main() {
             if(this.director?.models?.length)this.animateDirector(Math.max(0,time));
             if(this.custom?.kind==='mmd'){this.animateMMD(this.custom,Math.max(0,time));const m=this.custom,rot=quatEuler(0,(this.modelRotation||0)*Math.PI/180,0),f=this.modelScale||1;m.root.s=m.baseScale.map(v=>v*f);m.root.q=rot;m.root.p=point(trs([0,0,0],rot,[f,f,f]),m.basePosition);world(m.root);}
             if(this.director&&!menu&&!this.director.activeCamera){const cut=[...(this.director.config.cuts||[])].reverse().find(c=>c.time<=time);if(cut)mode=cut.camera;}
+            const preset = STAGES.find(x => x.id === this.stageId);
+            const auditorium=!!(cinema&&this.concertDetails&&this.lights&&level<2&&this.instancing&&root.PulseHouse);
+            if(auditorium&&!this.house)
+                this.house=root.PulseHouse.create(this,preset,{node,add,quatEuler,rgb});
+            this.house?.activate(auditorium);
+            const art=auditorium?this.house.look:null;
             const pose=(shot,t)=>{
               if(shot==='auto')shot=this.reduceMotion?'front':['front','orbit','wide','close'][Math.floor(Math.max(0,beat)/16)%4];
               if(this.reduceMotion&&shot==='orbit')shot='front';
@@ -6933,6 +7227,10 @@ void main() {
               if(shot==='wide')eye=[.6,3.7,10];
               if(shot==='high'){eye=[0,7,6];target=[0,1,0];}
               if(shot==='orbit'){const a=Math.sin(t*.15)*.46;eye=[Math.sin(a)*8,2.8,Math.cos(a)*8];}
+              if(art?.aim&&shot!=='close'&&!this.reduceMotion){
+                  eye[1]+=art.aim;
+                  eye[2]*=1+art.aim*.35;
+              }
               return {eye,target};
             };
             if(menu)mode=this.cameraMode==='auto'?'front':this.cameraMode;
@@ -6950,7 +7248,6 @@ void main() {
             this.eye=current.eye;this.target=current.target;this.frame++;
             const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
             let viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,calmCamera?.far??150),viewMatrix);
-            let preset = STAGES.find(x => x.id === this.stageId);
             const rig=this.director?.models?.find(m=>m.sceneLight||m.sceneShadow)||this.custom;
             const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight)||rig?.sceneLight;
             // MMD stores the incoming light vector. Keep the shadow camera aligned with it.
@@ -6964,10 +7261,10 @@ void main() {
                 gl.uniform3fv(this.u.Key,dir);
                 gl.uniformMatrix4fv(this.u.LightVP,false,this.lightVP);
             }
-            gl.uniform3fv(this.u.LightColor,light?.color || (cinema ? FILL[preset.id] : FILL.arena));
-            gl.uniform1f(this.u.LightIntensity,light?.intensity??1);
+            gl.uniform3fv(this.u.LightColor,light?.color || art?.key || (cinema ? FILL[preset.id] : FILL.arena));
+            gl.uniform1f(this.u.LightIntensity,light?.intensity??art?.gain??1);
             gl.uniform3fv(this.u.Eye, this.eye);
-            this.concertTint=rgb(preset.a);
+            this.concertTint=auditorium?this.house.tint:rgb(preset.a);
             gl.uniform3fv(this.u.Accent,this.concertTint);
             const decorTime=this.reduceMotion?0:time,decorEnergy=this.reduceMotion?.4:energy;
             this.bars.forEach((b, i) => { let height = .15 + Math.abs(Math.sin(decorTime * 2.7 + i * .43)) * (.8 + decorEnergy * .8); b.s[1] = height; b.p[1] = .55 + height / 2; });
@@ -6999,6 +7296,15 @@ void main() {
                     vp=mul(cameraProjection(null,w/h),viewMatrix);
                     gl.uniform3fv(this.u.Eye,this.eye);
                 }
+            }
+            this.houseReport=null;
+            if(auditorium){
+                const models=this.director?.models?.map(m=>m.root)||
+                    (this.custom?[this.custom.root]:this.rigs);
+                const actors=models.filter(n=>!n.hidden).map(n=>[n.world[12],n.world[13]+1.24,n.world[14]]);
+                if(!actors.length)actors.push(this.target);
+                const cheer=root.PulseHouse.response(audienceLog,time,combo);
+                this.houseReport=this.house.animate(beat,decorEnergy,cheer,actors,level,adaptive&&this.touchDisplay,vp);
             }
             world(this.environment);
             let list = [];
@@ -15134,7 +15440,9 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
         s.cast = ['miku']; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
         s.stage = fallback; if (!cameras.includes(s.camera))
         s.camera = 'auto'; if (!dances.includes(s.dance))
-        s.dance = 'idol'; s.events = (Array.isArray(s.events) ? s.events : []).filter(e => Number.isFinite(e.time) && e.time >= 0 && e.time <= 7200 && cameras.includes(e.camera) && dances.includes(e.dance) && stages.includes(e.stage)).slice(0, 2000).map(e => ({ id: e.id || C.uid(), time: e.time, camera: e.camera, dance: e.dance, stage: e.stage })).sort((a, b) => a.time - b.time); s.blend=C.clamp(C.finite(s.blend,.5),0,3);s.spacing=C.clamp(C.finite(s.spacing,1),.7,1.5);s.modelRotation=C.clamp(C.finite(s.modelRotation),-180,180);s.modelScale=C.clamp(C.finite(s.modelScale,1),.3,3);s.lights=s.lights!==false;return s; }
+        s.dance = 'idol'; s.events = (Array.isArray(s.events) ? s.events : []).filter(e => Number.isFinite(e.time) && e.time >= 0 && e.time <= 7200 && cameras.includes(e.camera) && dances.includes(e.dance) && stages.includes(e.stage)).slice(0, 2000).map(e => ({ id: e.id || C.uid(), time: e.time, camera: e.camera, dance: e.dance, stage: e.stage })).sort((a, b) => a.time - b.time); s.blend=C.clamp(C.finite(s.blend,.5),0,3);s.spacing=C.clamp(C.finite(s.spacing,1),.7,1.5);s.modelRotation=C.clamp(C.finite(s.modelRotation),-180,180);s.modelScale=C.clamp(C.finite(s.modelScale,1),.3,3);s.lights=s.lights!==false;
+        if(s.venue&&root.PulseHouse)s.venue=root.PulseHouse.normalize(s.venue);
+        return s; }
     class App {
         constructor() { this.store = new S.Store(); this.audio = new S.AudioTransport(); this.stage = new P.Stage($('stage')); this.stage.onError = m => this.toast(m, true);
             this.stage.onTextureProgress = (index,total) => {
@@ -15246,6 +15554,21 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 return; this.song.scene.cast.splice(i, 1); this.song.scene.costumes.splice(i, 1); $('castSlot').value = '0'; await this.saveSong(); await this.applyScene(); this.renderWardrobe(); });
             for (const id of ['sceneCamera', 'sceneDance'])
                 on(id, 'change', async () => { this.song.scene[id === 'sceneCamera' ? 'camera' : 'dance'] = $(id).value; await this.saveSong(); await this.applyScene(); });
+            on('venueNext','click',()=>{
+                $('venueSeed').value=(Math.max(0,Number($('venueSeed').value)||0)+1)%1000000;
+            });
+            on('venueSave','click',()=>this.run(async()=>{
+                const song=this.song,seed=$('venueSeed');
+                if(!seed.reportValidity())return;
+                const venue=root.PulseHouse.normalize({seed:seed.valueAsNumber,look:$('venueLook').value,
+                    crowd:$('venueCrowd').value,props:$('venueProps').checked});
+                song.scene.venue=venue;
+                await this.saveSong();
+                if(this.song!==song)return;
+                this.stage.venue=venue;this.stage.setStage(this.stage.stageId);
+                this.renderWardrobe();
+                this.toast('Décor enregistré pour ce morceau.');
+            },'Installation du décor…'));
             on('importModel', 'click', () => $('modelInput').click());
             on('modelInput', 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 this.run(() => this.importModel(f), 'Chargement du modèle 3D…'); });
@@ -15396,6 +15719,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             $(id).disabled = !c?.notes.length; $('stageName').textContent = P.STAGES.find(x => x.id === s.scene.stage)?.name || 'SCÈNE'; $('castLabel').textContent = this.stage.custom ? this.stage.custom.name : s.scene.cast.map(id => P.AVATARS.find(a => a.id === id)?.name).join(' + ') + ' • SILHOUETTES DE TRAVAIL'; }
         async applyScene() { if (!this.song)
             return; const scene = this.song.scene;
+            this.stage.venue=root.PulseHouse.normalize(scene.venue);
             this.stage.nativeEffects=new Set(Array.isArray(scene.mmd?.nativeEffects)?scene.mmd.nativeEffects:[]);
             this.stage.setStage(scene.stage); this.stage.setCast(scene.cast, scene.costumes); this.stage.cameraMode = scene.camera; this.stage.dance = scene.dance; this.stage.events = scene.events;
             if(root.PulseV10&&await root.PulseV10.applyDirector(this,scene)) return;
@@ -15422,7 +15746,15 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             b.innerHTML = `${st.name}<small>${st.sub}</small>`;
             b.onclick = () => this.run(async () => { s.stage = st.id; await this.saveSong(); this.stage.setStage(st.id); this.renderWardrobe(); }, 'Changement de scène…');
             stages.append(b);
-        } $('sceneCamera').value = s.camera; $('sceneDance').value = s.dance; let clips = $('modelClips'); clips.replaceChildren(); this.stage.custom?.clips?.forEach((c, i) => clips.add(new Option(c.name, i))); clips.hidden = !this.stage.custom?.clips?.length; clips.value = this.stage.custom?.clipIndex || 0; $('modelInfo').textContent = this.stage.custom ? `${this.stage.custom.name} · ${this.stage.custom.triangles.toLocaleString('fr-FR')} triangles · ${this.stage.custom.clips.length} animations` : 'Aucun modèle externe associé.'; }
+        }
+        const venue=root.PulseHouse.normalize(s.venue);
+        $('venueLook').value=venue.look;$('venueCrowd').value=venue.crowd;
+        $('venueSeed').value=venue.seed;$('venueProps').checked=venue.props;
+        $('venueStatus').textContent=this.stage.cinematicLighting&&this.stage.lights&&!this.stage.reducedEffects&&
+            this.stage.concertDetails&&this.stage.quality>1&&this.stage.instancing?
+            'Les bracelets suivent les temps et les séries réussies.':
+            'Pour afficher le public, activer les lumières, le cinéma et les détails de concert en qualité Équilibrée ou Haute.';
+        $('sceneCamera').value = s.camera; $('sceneDance').value = s.dance; let clips = $('modelClips'); clips.replaceChildren(); this.stage.custom?.clips?.forEach((c, i) => clips.add(new Option(c.name, i))); clips.hidden = !this.stage.custom?.clips?.length; clips.value = this.stage.custom?.clipIndex || 0; $('modelInfo').textContent = this.stage.custom ? `${this.stage.custom.name} · ${this.stage.custom.triangles.toLocaleString('fr-FR')} triangles · ${this.stage.custom.clips.length} animations` : 'Aucun modèle externe associé.'; }
         applySettings() { const s = this.settings; s.musicVolume = C.clamp(C.finite(s.musicVolume, .65), 0, 1); s.sfxVolume = C.clamp(C.finite(s.sfxVolume, .18), 0, .6); s.inputOffset = C.clamp(C.finite(s.inputOffset), -500, 500); s.visualOffset = C.clamp(C.finite(s.visualOffset), -500, 500); this.audio.setVolume(s.musicVolume); this.audio.sfxVolume = s.sfxVolume; s.graphicsQuality = C.clamp(C.finite(s.graphicsQuality, 1.5), 0, 2); s.approachSpeed = C.clamp(C.finite(s.approachSpeed, 1), .5, 2); this.stage.quality = Math.max(1, s.graphicsQuality);
             const adapt = s.adaptiveRendering !== false && s.cinematicLighting !== false && !s.reducedEffects && s.graphicsQuality > 1;
             if (this.stage.adaptiveRendering !== adapt) this.stage.budget.reset();
@@ -15813,7 +16145,9 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 else budget.observe(ts, isGame, this.stage.adaptiveRendering);
                 const touchCap = isGame && this.stage.adaptiveRendering && this.stage.touchDisplay;
                 if (liveScene && ts - this.lastStageFrame > (touchCap ? 32 : isGame ? 15 : 30)) {
-                    this.stage.render(time, bpm, { menu: this.view === 'library' || this.view === 'wardrobe', preview: this.view === 'wardrobe', pv: this.mode === 'pv', energy: isGame ? .5 : .2,beat:activeChart?C.timeToBeat(activeChart,time-activeChart.offset):time*bpm/60 });
+                    this.stage.render(time, bpm, { menu: this.view === 'library' || this.view === 'wardrobe', preview: this.view === 'wardrobe', pv: this.mode === 'pv', energy: isGame ? .5 : .2,
+                        audienceLog:isGame?this.engine?.log:null,combo:isGame?this.engine?.combo:0,
+                        beat:activeChart?C.timeToBeat(activeChart,time-activeChart.offset):time*bpm/60 });
                     this.lastStageFrame = ts;
                     this.frozenStageRendered = isGame;
                 }

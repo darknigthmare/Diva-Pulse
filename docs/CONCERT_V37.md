@@ -45,6 +45,23 @@ Si le format flottant, son allocation ou le budget l’exigent, le jeu essaie un
 
 Le [test HDR](../tests/hdr_stage.py) relit les pixels flottants dans le GPU, inverse la lumière sur une image fixe, vérifie les préférences et provoque deux refus de format. Le [test de concert](../tests/concert_post.py) isole les trois effets, vérifie la couverture alpha, le retour au rendu direct et la restauration du contexte.
 
+### Public et placement · ART-02, ART-04, ART-05
+
+Dans **Scène → Public et décor de concert**, choisir une ambiance, le premier rang ou les gradins, les bornes et une graine de 0 à 999 999. **Suivante** avance la graine. **Appliquer au morceau** enregistre ce choix avec la scène. Sélectionner la caméra large pour voir les bras et les bracelets. Ces détails demandent les lumières, le cinéma, les détails de concert et au moins la qualité Équilibrée.
+
+| Ambiance | Palette et décor | Mouvement des bras |
+| --- | --- | --- |
+| Palette du décor | Couleurs de la scène et disques lumineux | Cadence du morceau |
+| Lagune | Turquoise, bleu, disques superposés | Demi-cadence |
+| Braise | Or, corail, colonnes d’ampoules | Cadence du morceau |
+| Aurore | Lilas, menthe, bornes en losange | Trois quarts de la cadence |
+
+Les bracelets se rallument sur les temps de la grille, même si le tempo change. Une vague parcourt les gradins en quatre temps. Les COOL et FINE renforcent la réaction pendant 1,3 seconde. Le calcul relit au plus 32 jugements sans les modifier. La réduction des mouvements fixe le décor, les bras et les lumières. Le premier palier de performance ne garde que le premier rang. Le deuxième rend la scène simplifiée. Le mode classique rétablit les couleurs et les silhouettes V37.
+
+Le [placement](../src/concert-house.js) réserve la piste centrale, les arbres, les enceintes, les bornes et chaque siège. Les portiques d’Arène sont derrière le mur du fond. Les obstacles ajoutés se masquent quand ils sont hors champ, très près de la caméra ou sur la ligne de vue du buste. Cette protection repose sur des volumes simples. Un mouvement externe qui sort largement du volume du rig peut traverser le décor. Le décor ne modifie ni la trajectoire du VMD ni la surface du HUD.
+
+Les [tests de géométrie](../tests/project/audience.cjs) couvrent 512 placements sur les quatre scènes. Le [test navigateur](../tests/house.py) compare cinq angles par ambiance, les bracelets, les paliers, le mode calme, le retour arrière, le rechargement et l’export.
+
 ## 4. Débloquer les tournées · GAME-05, GAME-06
 
 Dans la bibliothèque, choisir **Carrière · Tournées** ou ouvrir **Parcours → Carrière · Missions et tournées**. Une mission incomplète propose une partition à travailler lorsqu’elle existe.

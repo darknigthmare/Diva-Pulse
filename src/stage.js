@@ -2,6 +2,7 @@
 (function (root) {
     'use strict';
     const C = root.PulseCore;
+    root.PulseHouse ||= typeof require==='function'?require('./concert-house.js'):null;
     root.PulsePath ||= typeof require==='function'?require('./stage-path.js'):null;
     root.PulseSkinning ||= typeof require==='function'?require('./skinning.js'):null;
     root.PulseSkeleton ||= typeof require==='function'?require('./skeleton.js'):null;
@@ -61,7 +62,7 @@
     const qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
     function node(name = '', p = [0, 0, 0], s = [1, 1, 1]) { return { name, p: [...p], q: [0, 0, 0, 1], s: [...s], children: [], world: I() }; }
     function add(parent, child) { parent.children.push(child); child.parent = parent; return child; }
-    function world(n, parent = I()) { n.world = mul(parent, n.matrix || trs(n.p, n.q, n.s)); for (const ch of n.children)
+    function world(n, parent = I()) { if(n.skipWhenHidden&&n.hidden)return; n.world = mul(parent, n.matrix || trs(n.p, n.q, n.s)); for (const ch of n.children)
         world(ch, n.world); }
     function geometry(kind) {
         let p = [], n = [], uv = [], idx = [];
@@ -74,8 +75,8 @@
                 idx.push(a, a + 1, a + 2, a, a + 2, a + 3);
             }
         }
-        else if (kind === 'sphere') {
-            let rings = 18, segments = 24;
+        else if (kind === 'sphere' || kind==='pebble') {
+            let rings = kind==='pebble'?5:18, segments = kind==='pebble'?8:24;
             for (let y = 0; y <= rings; y++) {
                 let a = y / rings * Math.PI;
                 for (let x = 0; x <= segments; x++) {
@@ -105,7 +106,7 @@
                 }
         }
         else {
-            const seg = 24, top = kind === 'cone' ? .06 : .5;
+            const seg = kind==='rod'?7:24, top = kind === 'cone' ? .06 : .5;
             for (let i = 0; i <= seg; i++) {
                 let a = i / seg * 2 * Math.PI;
                 for (let y = 0; y < 2; y++) {
@@ -687,6 +688,7 @@ void main() {
             this.environment = r;
             this.bars = [];
             this.particles = [];
+            this.house=null;this.classicAudience=[];this.houseReport=null;
             this.concertFX=add(r,node('concert-fx'));this.beams=[];this.lightsticks=[];
             if(id==='arena'||id==='rooftop'){
               for(let i=0;i<6;i++){const pivot=add(this.concertFX,node('spotlight',[(i-2.5)*1.25,4.6,-3.3]));
@@ -696,9 +698,9 @@ void main() {
                 this.beams.push({pivot,beam,index:i});
               }
               for(let i=0;i<34;i++){const x=(i%17-8)*.5,z=3.8+Math.floor(i/17)*.7;
-                this.mesh(this.concertFX,'sphere','#131c30',[x,.22,z],[.35,.4,.32]);
+                const head=this.mesh(this.concertFX,'sphere','#131c30',[x,.22,z],[.35,.4,.32]);
                 const stick=this.mesh(this.concertFX,'cylinder',i%3?preset.a:preset.b,[x+.15,.55,z],[.045,.45,.045],1.1);
-                this.lightsticks.push(stick);
+                this.lightsticks.push(stick);this.classicAudience.push(head,stick);
               }
             }
 
@@ -948,6 +950,7 @@ void main() {
                 textureBytes:(this.director?.models||[this.custom]).reduce((total,m)=>total+(m?.textureBytes||0),0),
                 effectBytes: (this.post?.bytes||0) + (this.shadow?.size||0)**2 * 4,
                 details: !!this.post?.bytes, detailsUnavailable: !!this.postError, touchDisplay: !!this.touchDisplay,
+                audience:this.houseReport,
                 hdr: !!this.post?.hdr, hdrFallback:this.post?.bytes?this.post.fallback:'',
                 postPasses:this.post?.calls||0,postBytes:this.post?.bytes||0,
                 contacts:!!(this.post?.bytes&&this.contactShadows&&this.shadow),
@@ -1033,7 +1036,7 @@ void main() {
             const distance=Math.max(.35,height*1.52);
             return {target,eye:target.map((v,k)=>v+front[k]*distance)};
         }
-        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, energy = .4,beat=time*bpm/60 } = {}) {
+        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0 } = {}) {
             if (!this.available)
                 return;
             // V31: sample the audition clock at render time, not from an older UI timer.
@@ -1073,6 +1076,12 @@ void main() {
             if(this.director?.models?.length)this.animateDirector(Math.max(0,time));
             if(this.custom?.kind==='mmd'){this.animateMMD(this.custom,Math.max(0,time));const m=this.custom,rot=quatEuler(0,(this.modelRotation||0)*Math.PI/180,0),f=this.modelScale||1;m.root.s=m.baseScale.map(v=>v*f);m.root.q=rot;m.root.p=point(trs([0,0,0],rot,[f,f,f]),m.basePosition);world(m.root);}
             if(this.director&&!menu&&!this.director.activeCamera){const cut=[...(this.director.config.cuts||[])].reverse().find(c=>c.time<=time);if(cut)mode=cut.camera;}
+            const preset = STAGES.find(x => x.id === this.stageId);
+            const auditorium=!!(cinema&&this.concertDetails&&this.lights&&level<2&&this.instancing&&root.PulseHouse);
+            if(auditorium&&!this.house)
+                this.house=root.PulseHouse.create(this,preset,{node,add,quatEuler,rgb});
+            this.house?.activate(auditorium);
+            const art=auditorium?this.house.look:null;
             const pose=(shot,t)=>{
               if(shot==='auto')shot=this.reduceMotion?'front':['front','orbit','wide','close'][Math.floor(Math.max(0,beat)/16)%4];
               if(this.reduceMotion&&shot==='orbit')shot='front';
@@ -1081,6 +1090,10 @@ void main() {
               if(shot==='wide')eye=[.6,3.7,10];
               if(shot==='high'){eye=[0,7,6];target=[0,1,0];}
               if(shot==='orbit'){const a=Math.sin(t*.15)*.46;eye=[Math.sin(a)*8,2.8,Math.cos(a)*8];}
+              if(art?.aim&&shot!=='close'&&!this.reduceMotion){
+                  eye[1]+=art.aim;
+                  eye[2]*=1+art.aim*.35;
+              }
               return {eye,target};
             };
             if(menu)mode=this.cameraMode==='auto'?'front':this.cameraMode;
@@ -1098,7 +1111,6 @@ void main() {
             this.eye=current.eye;this.target=current.target;this.frame++;
             const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
             let viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,calmCamera?.far??150),viewMatrix);
-            let preset = STAGES.find(x => x.id === this.stageId);
             const rig=this.director?.models?.find(m=>m.sceneLight||m.sceneShadow)||this.custom;
             const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight)||rig?.sceneLight;
             // MMD stores the incoming light vector. Keep the shadow camera aligned with it.
@@ -1112,10 +1124,10 @@ void main() {
                 gl.uniform3fv(this.u.Key,dir);
                 gl.uniformMatrix4fv(this.u.LightVP,false,this.lightVP);
             }
-            gl.uniform3fv(this.u.LightColor,light?.color || (cinema ? FILL[preset.id] : FILL.arena));
-            gl.uniform1f(this.u.LightIntensity,light?.intensity??1);
+            gl.uniform3fv(this.u.LightColor,light?.color || art?.key || (cinema ? FILL[preset.id] : FILL.arena));
+            gl.uniform1f(this.u.LightIntensity,light?.intensity??art?.gain??1);
             gl.uniform3fv(this.u.Eye, this.eye);
-            this.concertTint=rgb(preset.a);
+            this.concertTint=auditorium?this.house.tint:rgb(preset.a);
             gl.uniform3fv(this.u.Accent,this.concertTint);
             const decorTime=this.reduceMotion?0:time,decorEnergy=this.reduceMotion?.4:energy;
             this.bars.forEach((b, i) => { let height = .15 + Math.abs(Math.sin(decorTime * 2.7 + i * .43)) * (.8 + decorEnergy * .8); b.s[1] = height; b.p[1] = .55 + height / 2; });
@@ -1147,6 +1159,15 @@ void main() {
                     vp=mul(cameraProjection(null,w/h),viewMatrix);
                     gl.uniform3fv(this.u.Eye,this.eye);
                 }
+            }
+            this.houseReport=null;
+            if(auditorium){
+                const models=this.director?.models?.map(m=>m.root)||
+                    (this.custom?[this.custom.root]:this.rigs);
+                const actors=models.filter(n=>!n.hidden).map(n=>[n.world[12],n.world[13]+1.24,n.world[14]]);
+                if(!actors.length)actors.push(this.target);
+                const cheer=root.PulseHouse.response(audienceLog,time,combo);
+                this.houseReport=this.house.animate(beat,decorEnergy,cheer,actors,level,adaptive&&this.touchDisplay,vp);
             }
             world(this.environment);
             let list = [];

@@ -7,7 +7,9 @@
         s.cast = ['miku']; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
         s.stage = fallback; if (!cameras.includes(s.camera))
         s.camera = 'auto'; if (!dances.includes(s.dance))
-        s.dance = 'idol'; s.events = (Array.isArray(s.events) ? s.events : []).filter(e => Number.isFinite(e.time) && e.time >= 0 && e.time <= 7200 && cameras.includes(e.camera) && dances.includes(e.dance) && stages.includes(e.stage)).slice(0, 2000).map(e => ({ id: e.id || C.uid(), time: e.time, camera: e.camera, dance: e.dance, stage: e.stage })).sort((a, b) => a.time - b.time); s.blend=C.clamp(C.finite(s.blend,.5),0,3);s.spacing=C.clamp(C.finite(s.spacing,1),.7,1.5);s.modelRotation=C.clamp(C.finite(s.modelRotation),-180,180);s.modelScale=C.clamp(C.finite(s.modelScale,1),.3,3);s.lights=s.lights!==false;return s; }
+        s.dance = 'idol'; s.events = (Array.isArray(s.events) ? s.events : []).filter(e => Number.isFinite(e.time) && e.time >= 0 && e.time <= 7200 && cameras.includes(e.camera) && dances.includes(e.dance) && stages.includes(e.stage)).slice(0, 2000).map(e => ({ id: e.id || C.uid(), time: e.time, camera: e.camera, dance: e.dance, stage: e.stage })).sort((a, b) => a.time - b.time); s.blend=C.clamp(C.finite(s.blend,.5),0,3);s.spacing=C.clamp(C.finite(s.spacing,1),.7,1.5);s.modelRotation=C.clamp(C.finite(s.modelRotation),-180,180);s.modelScale=C.clamp(C.finite(s.modelScale,1),.3,3);s.lights=s.lights!==false;
+        if(s.venue&&root.PulseHouse)s.venue=root.PulseHouse.normalize(s.venue);
+        return s; }
     class App {
         constructor() { this.store = new S.Store(); this.audio = new S.AudioTransport(); this.stage = new P.Stage($('stage')); this.stage.onError = m => this.toast(m, true);
             this.stage.onTextureProgress = (index,total) => {
@@ -119,6 +121,21 @@
                 return; this.song.scene.cast.splice(i, 1); this.song.scene.costumes.splice(i, 1); $('castSlot').value = '0'; await this.saveSong(); await this.applyScene(); this.renderWardrobe(); });
             for (const id of ['sceneCamera', 'sceneDance'])
                 on(id, 'change', async () => { this.song.scene[id === 'sceneCamera' ? 'camera' : 'dance'] = $(id).value; await this.saveSong(); await this.applyScene(); });
+            on('venueNext','click',()=>{
+                $('venueSeed').value=(Math.max(0,Number($('venueSeed').value)||0)+1)%1000000;
+            });
+            on('venueSave','click',()=>this.run(async()=>{
+                const song=this.song,seed=$('venueSeed');
+                if(!seed.reportValidity())return;
+                const venue=root.PulseHouse.normalize({seed:seed.valueAsNumber,look:$('venueLook').value,
+                    crowd:$('venueCrowd').value,props:$('venueProps').checked});
+                song.scene.venue=venue;
+                await this.saveSong();
+                if(this.song!==song)return;
+                this.stage.venue=venue;this.stage.setStage(this.stage.stageId);
+                this.renderWardrobe();
+                this.toast('Décor enregistré pour ce morceau.');
+            },'Installation du décor…'));
             on('importModel', 'click', () => $('modelInput').click());
             on('modelInput', 'change', e => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 this.run(() => this.importModel(f), 'Chargement du modèle 3D…'); });
@@ -269,6 +286,7 @@
             $(id).disabled = !c?.notes.length; $('stageName').textContent = P.STAGES.find(x => x.id === s.scene.stage)?.name || 'SCÈNE'; $('castLabel').textContent = this.stage.custom ? this.stage.custom.name : s.scene.cast.map(id => P.AVATARS.find(a => a.id === id)?.name).join(' + ') + ' • SILHOUETTES DE TRAVAIL'; }
         async applyScene() { if (!this.song)
             return; const scene = this.song.scene;
+            this.stage.venue=root.PulseHouse.normalize(scene.venue);
             this.stage.nativeEffects=new Set(Array.isArray(scene.mmd?.nativeEffects)?scene.mmd.nativeEffects:[]);
             this.stage.setStage(scene.stage); this.stage.setCast(scene.cast, scene.costumes); this.stage.cameraMode = scene.camera; this.stage.dance = scene.dance; this.stage.events = scene.events;
             if(root.PulseV10&&await root.PulseV10.applyDirector(this,scene)) return;
@@ -295,7 +313,15 @@
             b.innerHTML = `${st.name}<small>${st.sub}</small>`;
             b.onclick = () => this.run(async () => { s.stage = st.id; await this.saveSong(); this.stage.setStage(st.id); this.renderWardrobe(); }, 'Changement de scène…');
             stages.append(b);
-        } $('sceneCamera').value = s.camera; $('sceneDance').value = s.dance; let clips = $('modelClips'); clips.replaceChildren(); this.stage.custom?.clips?.forEach((c, i) => clips.add(new Option(c.name, i))); clips.hidden = !this.stage.custom?.clips?.length; clips.value = this.stage.custom?.clipIndex || 0; $('modelInfo').textContent = this.stage.custom ? `${this.stage.custom.name} · ${this.stage.custom.triangles.toLocaleString('fr-FR')} triangles · ${this.stage.custom.clips.length} animations` : 'Aucun modèle externe associé.'; }
+        }
+        const venue=root.PulseHouse.normalize(s.venue);
+        $('venueLook').value=venue.look;$('venueCrowd').value=venue.crowd;
+        $('venueSeed').value=venue.seed;$('venueProps').checked=venue.props;
+        $('venueStatus').textContent=this.stage.cinematicLighting&&this.stage.lights&&!this.stage.reducedEffects&&
+            this.stage.concertDetails&&this.stage.quality>1&&this.stage.instancing?
+            'Les bracelets suivent les temps et les séries réussies.':
+            'Pour afficher le public, activer les lumières, le cinéma et les détails de concert en qualité Équilibrée ou Haute.';
+        $('sceneCamera').value = s.camera; $('sceneDance').value = s.dance; let clips = $('modelClips'); clips.replaceChildren(); this.stage.custom?.clips?.forEach((c, i) => clips.add(new Option(c.name, i))); clips.hidden = !this.stage.custom?.clips?.length; clips.value = this.stage.custom?.clipIndex || 0; $('modelInfo').textContent = this.stage.custom ? `${this.stage.custom.name} · ${this.stage.custom.triangles.toLocaleString('fr-FR')} triangles · ${this.stage.custom.clips.length} animations` : 'Aucun modèle externe associé.'; }
         applySettings() { const s = this.settings; s.musicVolume = C.clamp(C.finite(s.musicVolume, .65), 0, 1); s.sfxVolume = C.clamp(C.finite(s.sfxVolume, .18), 0, .6); s.inputOffset = C.clamp(C.finite(s.inputOffset), -500, 500); s.visualOffset = C.clamp(C.finite(s.visualOffset), -500, 500); this.audio.setVolume(s.musicVolume); this.audio.sfxVolume = s.sfxVolume; s.graphicsQuality = C.clamp(C.finite(s.graphicsQuality, 1.5), 0, 2); s.approachSpeed = C.clamp(C.finite(s.approachSpeed, 1), .5, 2); this.stage.quality = Math.max(1, s.graphicsQuality);
             const adapt = s.adaptiveRendering !== false && s.cinematicLighting !== false && !s.reducedEffects && s.graphicsQuality > 1;
             if (this.stage.adaptiveRendering !== adapt) this.stage.budget.reset();
@@ -686,7 +712,9 @@
                 else budget.observe(ts, isGame, this.stage.adaptiveRendering);
                 const touchCap = isGame && this.stage.adaptiveRendering && this.stage.touchDisplay;
                 if (liveScene && ts - this.lastStageFrame > (touchCap ? 32 : isGame ? 15 : 30)) {
-                    this.stage.render(time, bpm, { menu: this.view === 'library' || this.view === 'wardrobe', preview: this.view === 'wardrobe', pv: this.mode === 'pv', energy: isGame ? .5 : .2,beat:activeChart?C.timeToBeat(activeChart,time-activeChart.offset):time*bpm/60 });
+                    this.stage.render(time, bpm, { menu: this.view === 'library' || this.view === 'wardrobe', preview: this.view === 'wardrobe', pv: this.mode === 'pv', energy: isGame ? .5 : .2,
+                        audienceLog:isGame?this.engine?.log:null,combo:isGame?this.engine?.combo:0,
+                        beat:activeChart?C.timeToBeat(activeChart,time-activeChart.offset):time*bpm/60 });
                     this.lastStageFrame = ts;
                     this.frozenStageRendered = isGame;
                 }

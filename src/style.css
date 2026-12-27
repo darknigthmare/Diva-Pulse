@@ -257,3 +257,12 @@
 #concertOptics label:not(.check){display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
 #concertOptics output{font-variant-numeric:tabular-nums;color:var(--accent)}
 #concertOptics input[type=range]{grid-column:1/-1;width:100%;margin:0;accent-color:var(--accent)}
+#venuePanel{margin:12px 0}
+#venuePanel summary{color:var(--accent);font-weight:650;cursor:pointer;font-size:13px;padding:8px 0}
+#venuePanel label{display:block;margin:11px 0 6px}
+#venuePanel label.check{display:flex}
+#venuePanel select{display:block;width:100%;margin-top:5px}
+#venuePanel .venue-row{display:flex;gap:8px}
+#venuePanel .venue-row input{min-width:0;flex:1}
+#venueSave{width:100%;margin:12px 0 6px;background:#13383b;color:var(--accent)}
+#venueStatus{font-size:12px;line-height:1.55}
