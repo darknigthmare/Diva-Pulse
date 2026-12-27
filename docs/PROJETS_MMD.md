@@ -1,0 +1,52 @@
+# Projets MMD dans Diva Pulse
+
+## Essayer la scène Orbite
+
+1. Choisir un morceau dans la bibliothèque. Ouvrir les outils MMD.
+2. Choisir « Importer un ZIP MMD », puis [Orbite.zip](../examples/orbite/Orbite.zip).
+3. Vérifier les deux modèles dans le contrôle d’import. Le micro suit la main droite de Vela. Le fichier EMM propose deux effets natifs que l’on peut décocher.
+4. Confirmer pour enregistrer. Director reçoit deux pistes du même projet et une caméra commune. Lire ou déplacer la tête de lecture entre 0 et 8 s.
+5. Exporter le morceau avec ses médias pour conserver les liaisons. Une copie contient les fichiers de lecture convertis et les noms de pistes. Conserver séparément le PMM et les sources DirectX pour les reprendre dans le logiciel de création.
+
+L’import se fait dans le navigateur. En cas de modèle absent, sélectionner ensemble le projet, les PMX ou PMD, les accessoires et les textures. Les références du PMM utilisent les seuls noms terminaux. Deux modèles de même nom dans deux dossiers rendent cette sélection ambiguë. Une URL ou un chemin disque du projet ne déclenche aucun accès à la machine ni au réseau.
+
+## Périmètre de lecture
+
+| Entrée | Lecture | Limites vérifiables |
+|---|---|---|
+| PMM 1 | Noms et pistes déduits du PMD fourni, y compris la forme de base du visage | Le squelette PMD doit correspondre à celui du projet. |
+| PMM 2 | Pistes os, morphs, visibilité, commandes IK, caméra, lumière, ombres et accessoires | 4 danseurs, 16 accessoires, 48 Mio, 250 000 clés. L’état de l’interface, l’audio et les fonds externes restent séparés. Les parents externes entre squelettes, l’attache de la caméra, la gravité animée et la bascule de physique par clé sont signalés et ignorés. |
+| DirectX X 3.2 et 3.3 | Texte ou binaire sans compression, flottants 32/64 bits, cadres imbriqués, coordonnées UV, normales et matériaux | 24 Mio par objet. Conversion en PMX à un os. Skin et animations X ignorés. Les polygones concaves demandent une triangulation préalable. Le groupe d’accessoires est limité à 180 000 sommets et 250 000 triangles. |
+| VMD | Écriture en version 2, rotations, courbes, expressions, caméra, visibilité, lumière, ombres et IK | Encodage japonais Shift-JIS. Alias réversibles pour les noms de pistes PMM dépassant 15 octets, à garder dans le pack. L’export direct signale les noms non représentables. |
+| EMM | Noms d’effets reconnus dans les déclarations, sans exécuter de code | Le rendu cinéma et les détails de concert doivent être actifs. Les paramètres du shader original et les sélections par matériau sont ignorés. |
+
+Les seuls noms lus dans les déclarations EMM sont Bloom, Diffusion, AutoLuminous, SSAO, Toon et Shadow avec l’extension .fx. Ils commandent respectivement le halo, sa diffusion, l’émission des surfaces claires, l’occlusion ambiante, les paliers d’éclairage et l’accentuation des ombres de proximité. Ces équivalents utilisent le moteur du jeu et ses limites de rendu. Ils ne chargent aucun fichier .fx. Les noms inconnus sont listés dans le diagnostic. Les réglages de réduction des effets et les limites de qualité ont priorité.
+
+## Corpus original et contrôles
+
+[Le générateur](../tools/orbit_pack.py) produit l’ensemble des géométries, matériaux, commandes de mouvement, lumières et textures du [pack Orbite](../examples/orbite/ORIGINE.json). Il ne lit aucun média externe. L’inventaire contient les empreintes des fichiers et leur dédicace CC0-1.0. Les deux robots ont des proportions différentes et un geste de salut commun.
+
+| Fichier | Géométrie | Animation et physique | Limites du contrôle |
+|---|---:|---|---|
+| Vela.pmx | 11 920 sommets | 25 os, 7 morphs, 2 IK limités, SDEF aux coudes et QDEF aux genoux | 2 corps et une articulation pour l’antenne. Les mains sont rigides. |
+| Kilo.pmd | 4 266 sommets | 25 os, 7 morphs, 2 IK et poids PMD | 2 corps et une articulation. Le PMD ne transporte pas les limites angulaires PMX. |
+| Signal.x | 140 sommets | Micro attaché au poignet droit, piste de rotation et d’opacité | Transformation rigide et deux matériaux. |
+| Orbite.pmm | 240 images à 30 i/s | 169 clés d’os et 17 clés de morphs par robot | 8 secondes sans audio. La répétition obéit au réglage de la scène. |
+
+Dans une copie de travail, lancer `python3 tools/orbit_pack.py`, `python3 build.py`, `node --test tests/project/formats.cjs` puis `python3 tests/orbit_stage.py`. Le test navigateur contrôle les pixels des deux silhouettes, la position du micro par rapport au poignet, le retour arrière, le rechargement, les réglages EMM et les médias dans la sauvegarde. Ces contrôles s’ajoutent aux tests de transparence, de contours et de gestion du contexte WebGL. Un import valide ne garantit aucune équivalence visuelle sur des modèles tiers.
+
+### Contrôle croisé des formats
+
+Le [lecteur indépendant de test](../tools/crosscheck_mmd.c) utilise les en-têtes et objets compilés hors du dépôt de [nanoem, révision 30acffaa](https://github.com/hkrn/nanoem/tree/30acffaa29f5d2eb9e997d69418f2e4b97b5894f/nanoem) sous licence MIT. Cette révision sert de référence pour la structure PMM. Pour la disposition des courbes caméra VMD, les octets sont groupés par canal dans l’ordre x₀, x₁, y₀, y₁ décrit par [l’export de Blender MMD Tools](https://github.com/MMD-Blender/blender_mmd_tools/blob/6ec6f0ee4f33b548b92528f9d8d797705c89fbf2/mmd_tools/core/vmd/exporter.py#L452-L459). Un PMM les stocke dans l’ordre x₀, y₀, x₁, y₁.
+
+Pour reproduire le contrôle optionnel avec le répertoire des sources nanoem dans `NANOEM`, compiler depuis la racine du jeu.
+
+```sh
+cc -std=c99 -O1 -I"$NANOEM" tools/crosscheck_mmd.c "$NANOEM/nanoem.c" \
+    "$NANOEM/ext/mutable.c" "$NANOEM/ext/document.c" -lm -o /tmp/orbite-check
+/tmp/orbite-check examples/orbite/*pm?
+```
+
+La vérification mesure le nombre de sommets ou clés et la consommation de tous les octets. Le callback PMM 1 est réservé au modèle Kilo du corpus. L’outil est indépendant du jeu distribué.
+
+Suivi concerné dans la bible du projet · MMD-07 à MMD-14, ART-01, ART-03, ANI-01 et DIR-09.

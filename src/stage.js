@@ -31,8 +31,25 @@
         for (let c = 0; c < 4; c++)
             out[c * 4 + r] = rows[r][4 + c]; return out; }
     const vsub = (a, b) => a.map((v, i) => v - b[i]), dot = (a, b) => a.reduce((s, v, i) => s + v * b[i], 0), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm = a => { let l = Math.hypot(...a) || 1; return a.map(v => v / l); };
-    function lookAt(eye, target) { let z = norm(vsub(eye, target)), x = norm(cross([0, 1, 0], z)), y = cross(z, x); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]); }
+    function lookAt(eye, target, up=[0,1,0]) { let z = norm(vsub(eye, target)), x = norm(cross(up, z)), y = cross(z, x); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]); }
     function perspective(fov, aspect, near = .1, far = 150) { let f = 1 / Math.tan(fov / 2); return new Float32Array([f / aspect, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) / (near - far), -1, 0, 0, 2 * far * near / (near - far), 0]); }
+    function cameraProjection(camera,aspect,far=150){
+        if(!camera?.orthographic)return perspective(camera?.fov??.64,aspect,.1,far);
+        const scale=1/camera.orthographic;
+        return new Float32Array([scale/aspect,0,0,0, 0,scale,0,0, 0,0,-2/(far-.1),0, 0,0,-(far+.1)/(far-.1),1]);
+    }
+    function mmdCameraPose(worldMatrix,c){
+        // Negative MMD distances put the camera in front of the performer.
+        // Rotate the camera's up axis too, including the authored roll.
+        const [cx,cy,cz]=c.rot.map(Math.cos),[sx,sy,sz]=c.rot.map(Math.sin);
+        const dir=[-sy*cx,sx,-cy*cx],axis=[-cy*sz+sy*sx*cz,cx*cz,sy*sz+cy*sx*cz];
+        const target=point(worldMatrix,c.pos),distance=Math.abs(c.distance)<.001?-.001:c.distance;
+        const eye=point(worldMatrix,c.pos.map((v,i)=>v+dir[i]*distance));
+        const up=norm(vsub(point(worldMatrix,axis),point(worldMatrix,[0,0,0])));
+        const fov=C.clamp(c.fov||45,15,100)*Math.PI/180;
+        const orthographic=c.perspective===false?Math.max(.05,Math.tan(fov/2)*Math.hypot(...vsub(eye,target))):0;
+        return {eye,target,up,fov,orthographic};
+    }
     function point(m, v) { return [m[0] * v[0] + m[4] * v[1] + m[8] * v[2] + m[12], m[1] * v[0] + m[5] * v[1] + m[9] * v[2] + m[13], m[2] * v[0] + m[6] * v[1] + m[10] * v[2] + m[14]]; }
     function slerp(a, b, t) { let d = dot(a, b); if (d < 0) {
         b = b.map(v => -v);
@@ -161,7 +178,7 @@ uniform vec3 uEye, uAccent, uLightColor;
 uniform float uLightIntensity;
 uniform vec4 uWash;
 uniform mat4 uView, uLightVP;
-uniform bool uTexture, uSphere, uDepthPass, uCinema, uShafts;
+uniform bool uTexture, uSphere, uDepthPass, uCinema, uShafts, uNativeToon;
 uniform int uSphereMode, uMaterial;
 uniform sampler2D uMap, uSphereMap, uMetalMap;
 uniform vec2 uPbr;
@@ -264,6 +281,7 @@ void main() {
         float thickness;
         float lit=visibility(q,ndl,thickness);
         float diffuse=mix(.22,.96,max(0.,ndl)*lit);
+        if(uNativeToon)diffuse=.25+floor(clamp(ndl*lit,0.,1.)*3.999)*.24;
         vec3 lighting=vec3(diffuse);
         if (uMaterial==1) {
             // Thin skin approximation: warm wrapped diffuse and depth-limited transmission.
@@ -376,7 +394,7 @@ void main() {
         }
         initGL() { const gl = this.gl; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
             throw Error(gl.getShaderInfoLog(s)); return s; } const vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'Material', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'Shafts'])
+            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'NativeToon', 'Material', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'Shafts'])
             this.u[k] = gl.getUniformLocation(p, 'u' + k); gl.useProgram(p); gl.uniform1i(this.u.Map, 0); gl.uniform1i(this.u.Bones, 1); gl.uniform1i(this.u.SphereMap, 2); this.boneCapacity=Math.min(1024,gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.boneTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, this.boneCapacity, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
             this.shadow = null;
             this.shadowUnavailable = false;
@@ -965,6 +983,7 @@ void main() {
             if (!w || !h)
                 return;
             const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
+            const nativeEffects=cinema&&this.concertDetails?this.nativeEffects:null;
             const adaptive = cinema && this.adaptiveRendering && this.directorPreview === undefined;
             const level = adaptive ? this.budget.level : 0;
             // Cap the preview framebuffer independently from material and lighting quality.
@@ -1008,7 +1027,7 @@ void main() {
             if(calmCamera)current=calmCamera;
             this.eye=current.eye;this.target=current.target;this.frame++;
             const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
-            const viewMatrix=lookAt(this.eye,this.target),vp=mul(perspective(activeMmdCam?activeMmdCam.fov:.64,w/h,.1,calmCamera?.far??150),viewMatrix);
+            const viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,calmCamera?.far??150),viewMatrix);
             let preset = STAGES.find(x => x.id === this.stageId);
             const rig=this.director?.models?.find(m=>m.sceneLight||m.sceneShadow)||this.custom;
             const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight)||rig?.sceneLight;
@@ -1053,10 +1072,14 @@ void main() {
                 list.push(n); n.children.forEach(collect); }
             collect(this.environment);
             const firstActor = list.length;
-            if(this.director?.models?.length)this.director.models.forEach(m=>collect(m.root)); else collect(this.custom ? this.custom.root : this.performers);
+            if(this.director?.models?.length){
+                this.director.models.forEach(m=>collect(m.root));
+                this.director.accessories?.forEach(m=>collect(m.root));
+            } else collect(this.custom ? this.custom.root : this.performers);
             this.edgeDraws = 0;
             this.paletteUploads=0;const palettes=new Map();let lastPalette=null;
             const draw = (n, matrix, depth, layer=0) => {
+                if(depth&&n.skipShadow)return;
                 gl.bindVertexArray(n.geo.vao);
                 gl.uniformMatrix4fv(this.u.MVP, false, mul(matrix, n.world));
                 gl.uniform4fv(this.u.Color, n.color || [1, 1, 1, 1]);
@@ -1073,7 +1096,9 @@ void main() {
                     gl.uniform4fv(this.u.TexAdd,n.surface?.textureAdd||[0,0,0,0]);
                     gl.uniform4fv(this.u.SphereMul,n.surface?.sphereMul||[1,1,1,1]);
                     gl.uniform4fv(this.u.SphereAdd,n.surface?.sphereAdd||[0,0,0,0]);
-                    gl.uniform1f(this.u.Glow, n.glow || 0);
+                    const emission=n.surface&&nativeEffects?.has('autoluminous')&&Math.max(...n.color.slice(0,3))>.88 ? .26 : 0;
+                    gl.uniform1i(this.u.NativeToon,!!(n.surface&&nativeEffects?.has('toon')));
+                    gl.uniform1f(this.u.Glow, (n.glow || 0)+emission);
                     gl.uniform1i(this.u.Sphere, !!n.sphereTexture);
                     gl.uniform1i(this.u.SphereMode, n.sphereMode||0);
                     if(n.sphereTexture){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,n.sphereTexture);}
@@ -1179,7 +1204,14 @@ void main() {
             }
             gl.depthMask(true);
             gl.bindVertexArray(null);
-            if(post)post.compose(this,vp,inv(vp));
+            if(post){
+                const strength=nativeEffects?.size?[
+                    (nativeEffects.has('bloom')?1.35:1)+(nativeEffects.has('diffusion') ? .2 : 0),
+                    nativeEffects.has('ssao')?1.35:nativeEffects.has('shadow')?1.15:1,
+                    1
+                ]:undefined;
+                post.compose(this,vp,inv(vp),strength);
+            }
             this.drawCalls = (post ? 4 : 0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
         }
 
@@ -1265,8 +1297,25 @@ void main() {
             if(!preserve){this.clearCustom();this.custom=loaded;}this.applyMMDPose(loaded);return {name:pmx.name||name,triangles:loaded.triangles,bones:bones.length,morphs:pmx.morphs.length,motions:motions.length,warnings,model:loaded};
         }
         applyMMDPose(m){if(!m?.pose?.entries)return;const map=new Map(m.bones.map(b=>[b.name,b]));for(const e of m.pose.entries){const b=map.get(e.name);if(!b)continue;b.p=b.baseP.map((x,i)=>x+e.pos[i]);b.q=e.rot}}
-        _mmdBezier(x1,y1,x2,y2,t){x1=C.clamp(x1,0,1);y1=C.clamp(y1,0,1);x2=C.clamp(x2,0,1);y2=C.clamp(y2,0,1);let u=t;for(let i=0;i<8;i++){const om=1-u,x=3*om*om*u*x1+3*om*u*u*x2+u*u*u,dx=3*om*om*x1+6*om*u*(x2-x1)+3*u*u*(1-x2);if(Math.abs(dx)<1e-5)break;u=C.clamp(u-(x-t)/dx,0,1)}const om=1-u;return 3*om*om*u*y1+3*om*u*u*y2+u*u*u}
-        _mmdCurve(bytes,channel,t,kind='bone'){if(!bytes?.length)return t;let a;if(kind==='camera'){const o=channel*4;a=[bytes[o],bytes[o+1],bytes[o+2],bytes[o+3]]}else{a=[bytes[channel],bytes[channel+4],bytes[channel+8],bytes[channel+12]]}if(a.some(v=>!Number.isFinite(v)))return t;return this._mmdBezier(a[0]/127,a[1]/127,a[2]/127,a[3]/127,t)}
+        _mmdBezier(x1,y1,x2,y2,t){
+            x1=C.clamp(x1,0,1);y1=C.clamp(y1,0,1);
+            x2=C.clamp(x2,0,1);y2=C.clamp(y2,0,1);
+            if(t<=0||t>=1||(x1===y1&&x2===y2))return C.clamp(t,0,1);
+            // Maintain a bracket when the slope vanishes (including vertical
+            // start/end tangents). Most authored curves converge in 3–5 steps.
+            let lo=0,hi=1,u=t;
+            for(let i=0;i<28;i++){
+                const v=1-u,x=3*v*v*u*x1+3*v*u*u*x2+u*u*u;
+                if(Math.abs(x-t)<1e-13)break;
+                if(x<t)lo=u;else hi=u;
+                const slope=3*v*v*x1+6*v*u*(x2-x1)+3*u*u*(1-x2);
+                const next=slope>1e-10?u-(x-t)/slope:NaN;
+                u=next>lo&&next<hi?next:(lo+hi)*.5;
+            }
+            const v=1-u;
+            return 3*v*v*u*y1+3*v*u*u*y2+u*u*u;
+        }
+        _mmdCurve(bytes,channel,t,kind='bone'){if(!bytes?.length)return t;let a;if(kind==='camera'){const o=channel*4;a=[bytes[o],bytes[o+2],bytes[o+1],bytes[o+3]]}else{a=[bytes[channel],bytes[channel+4],bytes[channel+8],bytes[channel+12]]}if(a.some(v=>!Number.isFinite(v)))return t;return this._mmdBezier(a[0]/127,a[1]/127,a[2]/127,a[3]/127,t)}
         _mmdSample(arr,frame,kind='bone'){if(!arr?.length)return null;if(frame<=arr[0].frame)return arr[0];if(frame>=arr[arr.length-1].frame)return arr[arr.length-1];let lo=0,hi=arr.length-1;while(lo+1<hi){let mid=(lo+hi)>>1;if(arr[mid].frame<=frame)lo=mid;else hi=mid}const a=arr[lo],b=arr[hi],t=C.clamp((frame-a.frame)/(b.frame-a.frame||1),0,1);if(kind==='morph')return {weight:a.weight+(b.weight-a.weight)*t};if(kind==='camera'){const tx=this._mmdCurve(b.interp,0,t,'camera'),ty=this._mmdCurve(b.interp,1,t,'camera'),tz=this._mmdCurve(b.interp,2,t,'camera'),tr=this._mmdCurve(b.interp,3,t,'camera'),td=this._mmdCurve(b.interp,4,t,'camera'),tf=this._mmdCurve(b.interp,5,t,'camera');return {pos:a.pos.map((x,i)=>x+(b.pos[i]-x)*[tx,ty,tz][i]),rot:a.rot.map((x,i)=>x+(b.rot[i]-x)*tr),distance:a.distance+(b.distance-a.distance)*td,fov:a.fov+(b.fov-a.fov)*tf,perspective:a.perspective};}const tx=this._mmdCurve(b.interp,0,t),ty=this._mmdCurve(b.interp,1,t),tz=this._mmdCurve(b.interp,2,t),tr=this._mmdCurve(b.interp,3,t);return {pos:a.pos.map((x,i)=>x+(b.pos[i]-x)*[tx,ty,tz][i]),rot:slerp(a.rot,b.rot,tr)}}
         _mmdPose(m,motion,frame){
             const pose={transforms:m.bones.map(b=>({p:[...b.baseP],q:[...b.baseQ]})),morphs:new Map()};
@@ -1357,14 +1406,35 @@ void main() {
             }
             m.activeCamera=null;
             if(m.useCamera&&motion.cameraTracks.length){const c=this._mmdSample(motion.cameraTracks,frame,'camera');if(c){
-                const cx=Math.cos(c.rot[0]),sx=Math.sin(c.rot[0]),cy=Math.cos(c.rot[1]),sy=Math.sin(c.rot[1]),dir=[-sy*cx,sx,-cy*cx];
-                const target=point(m.root.world,c.pos),eye=point(m.root.world,c.pos.map((v,i)=>v-dir[i]*c.distance));
-                m.activeCamera={eye,target,fov:C.clamp(c.fov||45,15,100)*Math.PI/180};
+                m.activeCamera=mmdCameraPose(m.root.world,c);
             }}
         }
 
-        setMMDDirector(models=[], config={}) { this.clearDirector(); this.director={models,config,activeCamera:null}; }
-        clearDirector(){if(!this.director)return;for(const m of this.director.models||[])this._disposeCustom(m);this.director=null;}
+        setMMDDirector(models=[], config={}, accessories=[]) {
+            this.clearDirector();
+            this.director={models,config,accessories,activeCamera:null};
+        }
+        clearDirector(){
+            if(!this.director)return;
+            for(const m of [...this.director.models,...(this.director.accessories||[])])this._disposeCustom(m);
+            this.director=null;
+        }
+        animateAttachments(time){
+            const {models,config,accessories}=this.director;
+            const frame=config.projectLoop&&config.projectFrames>0?time*30%config.projectFrames:time*30;
+            for(const m of accessories||[]){
+                const k=root.PulseMMDProject.pose(m.attachment,frame);
+                const actor=models[k.slot],anchor=k.slot===-1?models[0]?.root:m.anchors[k.slot]?.get(k.bone);
+                m.root.hidden=!anchor||actor?.root.hidden||!k.visible||k.opacity<=0||Math.abs(k.scale)<.00001;
+                if(m.root.hidden)continue;
+                m.root.p=k.pos;m.root.q=quatEuler(...k.rot);m.root.s=[k.scale,k.scale,k.scale];
+                world(m.root,anchor.world);
+                for(const part of m.parts){
+                    part.color[3]=part.surface.diffuse[3]*k.opacity;
+                    part.skipShadow=!k.shadow;
+                }
+            }
+        }
         _disposeCustom(m){if(!m)return;m.secondaryWorld?.dispose();m.secondaryWorld=null;for(const g of m.geos||[]){this.gl.deleteVertexArray(g.vao);(g.buffers||[]).forEach(b=>this.gl.deleteBuffer(b));}(m.textures||[]).forEach(t=>this.gl.deleteTexture(t));}
         animateDirector(time){
             if(!this.director)return;const {models,config}=this.director,D=root.PulseDirector;let cam=null;
@@ -1383,6 +1453,7 @@ void main() {
                     if(m.activeCamera&&!m.root.hidden)cam=m.activeCamera;
                 }
             }
+            if(this.director.accessories?.length)this.animateAttachments(time);
             this.director.activeCamera=D.cameraPose(D.sampleTrack(config.cameraTrack,time))||cam;
             this.director.activeLight=D.sampleTrack(config.lightTrack,time,'light');
         }
@@ -1588,7 +1659,7 @@ void main() {
         } this.custom.textures.forEach(t => this.gl.deleteTexture(t)); this.custom = null; }
         screenshot() { return this.canvas.toDataURL('image/png'); }
     }
-    root.PulseStage = { Stage, SceneBudget, AVATARS, STAGES, math: { I, mul, trs, inv, lookAt, perspective, quatEuler, point, slerp }, geometry };
+    root.PulseStage = { Stage, SceneBudget, AVATARS, STAGES, math: { I, mul, trs, inv, lookAt, perspective, cameraProjection, mmdCameraPose, quatEuler, point, slerp }, geometry };
     if (typeof module !== 'undefined')
         module.exports = root.PulseStage;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

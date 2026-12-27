@@ -1,7 +1,7 @@
 /* V21 bounded local ZIP reader. Only data files are returned; no code is run. */
 (function(root){'use strict';
 const MB=1024*1024,MAX={archive:180*MB,total:180*MB,file:80*MB,entries:1200,files:200};
-const EXT=/\.(pmx|pmd|vmd|vpd|png|jpe?g|bmp|tga|sph|spa|webp)$/i;
+const EXT=/\.(pmx|pmd|pmm|x|emm|vmd|vpd|png|jpe?g|bmp|tga|sph|spa|webp)$/i;
 const CRC_TABLE=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
 function crc32(b){let crc=0xffffffff;for(const v of b)crc=CRC_TABLE[(crc^v)&255]^(crc>>>8);return (crc^0xffffffff)>>>0;}
 function safePath(s){s=String(s).replace(/\\/g,'/');if(!s||s.length>1024||/[\x00-\x1f\x7f]/.test(s)||/^\/|^[a-z]:|^[a-z]+:/i.test(s)||s.split('/').includes('..'))throw Error('Chemin ZIP non sûr : '+s.slice(0,80));return s.split('/').filter(p=>p&&p!=='.').join('/').normalize('NFC');}

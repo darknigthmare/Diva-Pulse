@@ -1,0 +1,34 @@
+{
+  "title": "Orbite",
+  "producer": "Diva Pulse",
+  "generator": "tools/orbit_pack.py",
+  "origin": "Geometries, mouvements et materiaux proceduraux originaux. Aucun media externe.",
+  "license": "CC0-1.0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "files": {
+    "Vela.pmx": {
+      "bytes": 740676,
+      "sha256": "f541a60c65985b99cd63ba0edb2d64d02e0dbc525acca4e4ba2ce067b636b0fc"
+    },
+    "Kilo.pmd": {
+      "bytes": 210694,
+      "sha256": "f107f39877676c83d5fa3ee304cd2204dead40796b1693825a3d21456d6d8a3e"
+    },
+    "Orbite.pmm": {
+      "bytes": 26311,
+      "sha256": "dd017b637246cad265dbd34381f2cdb1b083eeb663981c3b8cdd3d95ca42ab0f"
+    },
+    "Signal.x": {
+      "bytes": 11646,
+      "sha256": "b0a66e23aa08855aff4225284772ad14f22ef4f469d7726c9c64b33870a59937"
+    },
+    "Tissu.tga": {
+      "bytes": 3090,
+      "sha256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57"
+    },
+    "Orbite.emm": {
+      "bytes": 37,
+      "sha256": "f6d488c9f8ba64cc397a1a05a5b7e080fb957b5beb929f328e9e497015ed82fa"
+    }
+  }
+}

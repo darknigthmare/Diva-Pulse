@@ -8,6 +8,8 @@ Lancer `LANCER_WINDOWS.bat` sous Windows ou `LANCER_MAC_LINUX.command` sous macO
 
 ## Scène et retours en jeu
 
+[Essayer Orbite](examples/orbite/Orbite.zip) · Deux robots originaux, un micro attaché au poignet et une scène PMM. Importer le ZIP depuis les outils MMD sur un morceau de son choix. [Formats pris en charge et limites du lecteur](docs/PROJETS_MMD.md).
+
 [Guide du Studio et des fichiers MMD](docs/STUDIO_MMD_V37.md) · Ajouter un VMD ou VPD au pack actuel, vérifier les voyelles, personnaliser le HUD et les célébrations ou suivre ses XP.
 
 [Guide des concerts V37](docs/CONCERT_V37.md) · Débloquer quatre tournées, éditer les voyelles, essayer les tissus multicouches et régler les reflets en qualité Haute.

@@ -5,14 +5,18 @@
 const C=root.PulseCore,D=root.PulseDirector,M=root.PulseMMD,$=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const emptyMotion=()=>({boneTracks:new Map(),morphTracks:new Map(),cameraTracks:[]});
-function compileMotion(buffer){return M.compileMotions([M.parseVmd(buffer,{full:true})]);}
+function compileMotion(buffer,info){
+ const motion=M.parseVmd(buffer,{full:true});
+ return M.compileMotions([info?.aliases?.length?root.PulseMMDProject.restoreNames(motion,info):motion]);
+}
 async function applyDirector(app,scene){
  if(!scene?.mmdDirector?.enabled){app.mmdGeneration=(app.mmdGeneration||0)+1;app.stage.clearDirector?.();return false;}
  const cfg=D.normalizeDirector({...scene.mmdDirector,duration:app.song.duration}),key='director19:'+scene.mmd?.id+JSON.stringify(cfg);
  if(app.modelLoaded===key&&app.stage.director)return true;
  if(!app.stage.available){app.lastMMDDiagnostic=['Scène 2D de secours : le spectacle MMD est conservé, mais pas rendu.'];return true;}
  const generation=(app.mmdGeneration||0)+1;app.mmdGeneration=generation;
- const out=[];
+ const out=[],accessories=[];
+ const dispose=()=>{for(const m of [...out,...accessories])app.stage._disposeCustom(m);};
  try{
   const assets=[];for(const id of scene.mmd?.assetIds||[]){const a=await app.store.get('assets',id);if(!a?.blob)throw Error('Fichier MMD absent : '+id);assets.push(a);}
   const meta=new Map((scene.mmd?.files||[]).map(f=>[f.id,f]));
@@ -22,7 +26,7 @@ async function applyDirector(app,scene){
   const referenced=new Set(cfg.slots.flatMap(s=>[s.motionAssetId,...s.clips.map(c=>c.motionAssetId)]));
   for(const a of assets){
    if(!cameras.includes(a)&&!motions.includes(a)&&!(referenced.has(a.id)&&meta.get(a.id)?.role==='camera'))continue;
-   cache.set(a.id,compileMotion(await a.blob.arrayBuffer()));
+   cache.set(a.id,compileMotion(await a.blob.arrayBuffer(),meta.get(a.id).info));
   }
   const rigs=cameras.map(a=>cache.get(a.id));
   const positions=root.PulseV10Core.positions(cfg.count,cfg.spacing);
@@ -33,18 +37,34 @@ async function applyDirector(app,scene){
    if(clips.some(c=>c.motionAssetId&&!cache.has(c.motionAssetId)))throw Error('Motion de clip absente du pack.');
    const used=out.reduce((sum,m)=>sum+(m.textureBytes||0),0);
    const info=await app.stage.loadMMD(await model.blob.arrayBuffer(),[],pose?M.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,true,used),m=info.model;
+   out.push(m);
    m.useIK=scene.mmd.ik!==false&&slot.ik!==false;m.directorTransform={...slot,x:positions[i][0],y:positions[i][1],z:positions[i][2]};
    m.directorClips=clips.map(c=>{
     const motion=cache.get(c.motionAssetId)||(c.proceduralStyle&&root.PulseAutoShow?root.PulseAutoShow.proceduralMotion(m.bones,c.proceduralStyle,c.proceduralEnergy):emptyMotion());
     if(motion.procedural&&!motion.matchedBones)m.warnings.push('Danse procédurale : aucun os compatible reconnu, pose conservée.');
     return {...c,motion:c.camera&&rigs.length?M.withRig(motion,rigs):motion};
    });
-   out.push(m);
   }
-  if(generation!==app.mmdGeneration){out.forEach(m=>app.stage._disposeCustom(m));return true;}
-  app.stage.clearCustom();app.stage.setMMDDirector(out,cfg);app.modelLoaded=key;
-  app.lastMMDDiagnostic=[...new Set(out.flatMap(m=>m.warnings))];return true;
- }catch(e){out.forEach(m=>app.stage._disposeCustom(m));app.lastMMDDiagnostic=['MMD non chargé : '+e.message];throw e;}
+  const props=assets.filter(a=>meta.get(a.id)?.role==='accessory');
+  if(props.length>16)throw Error('La scène dépasse les 16 accessoires.');
+  let vertices=0,triangles=0;
+  for(const a of props){
+   const info=meta.get(a.id).info;
+   const animation=root.PulseMMDProject.attachment(info.attachment);
+   const used=[...out,...accessories].reduce((sum,m)=>sum+(m.textureBytes||0),0);
+   const {model}=await app.stage.loadMMD(await a.blob.arrayBuffer(),[],null,textures,a.name,true,used);
+   accessories.push(model);
+   vertices+=model.pmx.vertexCount;triangles+=model.triangles;
+   if(vertices>180000||triangles>250000)throw Error('Budget de géométrie des accessoires dépassé.');
+   model.attachment=animation;
+   model.anchors=out.map(m=>new Map(m.bones.map(b=>[b.name,b])));
+   if(animation.some(k=>k.slot>=0&&!model.anchors[k.slot]?.has(k.bone)))
+    model.warnings.push('Accessoire masqué sur les pistes sans parent · '+a.name);
+  }
+  if(generation!==app.mmdGeneration){dispose();return true;}
+  app.stage.clearCustom();app.stage.setMMDDirector(out,cfg,accessories);app.modelLoaded=key;
+  app.lastMMDDiagnostic=[...new Set([...out,...accessories].flatMap(m=>m.warnings))];return true;
+ }catch(e){dispose();app.lastMMDDiagnostic=['MMD non chargé : '+e.message];throw e;}
 }
 root.PulseV10.applyDirector=applyDirector;
 function install(app){

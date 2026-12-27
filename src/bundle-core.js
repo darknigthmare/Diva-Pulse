@@ -66,6 +66,9 @@ function validateLibrary(raw){
    const path=at+'.scene.mmd',mmd=archiveObject(scene.mmd,path),ids=pack.ids;
    archiveList(mmd.assetIds===undefined?[]:mmd.assetIds,path+'.assetIds',1000).forEach((id,j)=>{archiveId(id,`${path}.assetIds[${j}]`);if(ids.has(id))archiveError(`${path}.assetIds[${j}]`,'identifiant dupliqué.');ids.add(id);ref(id,`${path}.assetIds[${j}]`);});
    const files=archiveList(mmd.files===undefined?[]:mmd.files,path+'.files',1000),meta=archiveUnique(files,path+'.files');files.forEach((file,j)=>{const at=`${path}.files[${j}].id`;ref(file.id,at);if(!ids.has(file.id))archiveError(at,'média absent de assetIds du pack MMD.');});
+   if(root.PulseMMDProject)for(const f of files){
+    if(f.role==='accessory')check(()=>root.PulseMMDProject.attachment(f.info?.attachment),path+'.files.accessory');
+   }
    // Match director-app's resource cache: all models/motions, the first camera.
    let camera=false;for(const id of ids){const role=meta.get(id)?.role;if(role==='camera'){if(camera)continue;camera=true;}pack.roles.set(id,role);}
   }
