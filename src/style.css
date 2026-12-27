@@ -250,3 +250,10 @@
  #laneReport :is(th,td){padding:7px 2px;font-size:12px}
  #laneReport thead th{font-size:10px}
 }
+#concertOptics{margin:12px 0;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:rgba(38,63,92,.18);grid-column:1/-1}
+#concertOptics summary{cursor:pointer;color:var(--accent);font-weight:650;font-size:13px;padding:13px 0}
+#concertOptics small{display:block;color:#b9c9d8;line-height:1.55;max-width:62ch}
+#concertOptics label{margin:13px 0;font-size:13px;line-height:1.5}
+#concertOptics label:not(.check){display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px}
+#concertOptics output{font-variant-numeric:tabular-nums;color:var(--accent)}
+#concertOptics input[type=range]{grid-column:1/-1;width:100%;margin:0;accent-color:var(--accent)}

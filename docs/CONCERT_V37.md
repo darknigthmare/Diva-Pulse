@@ -28,9 +28,22 @@ Le rendu cinéma d’Auto Show résout les jambes des personnages intégrés apr
 
 Sélectionner **Haute**, **Rendu cinéma** et **Détails de concert en qualité Haute**. Désactiver l’adaptation pour une comparaison fixe. Les lumières automatiques varient avec les temps musicaux. Une piste lumière d’Auto Show ou Director est prioritaire. La réduction des mouvements coupe ces lumières mobiles.
 
-Le [traitement WebGL 2](../src/stage-post.js) ajoute quatre dessins. Le premier extrait les sources lumineuses au quart de la définition sur chaque axe. Deux passes les diffusent horizontalement et verticalement. La dernière lisse les bords, calcule une occlusion ambiante à huit échantillons et recherche le reflet des éléments visibles sur les deux sols horizontaux. Le halo utilise la couleur déjà convertie à l’écran. Un objet hors champ ou caché ne peut pas se refléter. Les notes et le HUD ne passent pas dans ces textures.
+Ouvrir **Lumière et reflets du concert** dans les préférences pour activer le HDR, régler le halo de 0 à 200 % ou désactiver séparément l’occlusion ambiante, les ombres de contact et les reflets. Les pistes de lumière du Director, du VMD et les coefficients des effets importés respectent ces choix. Les notes et le HUD restent sur une couche indépendante.
 
-Les effets réduits, un palier adaptatif dégradé et le mode classique libèrent ces cibles. Au-delà de 3 686 400 pixels ou en cas d’allocation impossible, le jeu conserve son rendu direct. Le diagnostic JSON indique les effets actifs et une estimation des octets des textures d’ombre, de couleur et de profondeur de ces passes. Cette estimation exclut les modèles, le tampon du navigateur et les allocations internes du pilote.
+Le [rendu WebGL 2](../src/stage-post.js) conserve la couleur linéaire en RGBA16F jusqu’au dernier dessin. Les fortes luminances diffusent au quart puis au huitième de la définition sur chaque axe, avant la courbe filmique et la conversion sRGB. Ce calcul interne fonctionne sur un écran SDR. Il ne pilote pas le mode HDR de l’écran. Sur une carte d’ombre de 1 024 pixels en HDR, neuf comparaisons de profondeur pondérées lissent les contours. Le biais suit la pente.
+
+| Profil | Halo | Échantillons SSAO / contact | Dessins après la scène | Plafond des cibles hors carte d’ombre |
+| --- | --- | ---: | ---: | ---: |
+| HDR | Deux échelles | 12 / 9 | 7 | 56 Mio |
+| HDR tactile adaptatif | Une échelle | 8 / 5 | 4 | 14 Mio |
+| 8 bits | Une échelle, après conversion | Selon le profil | 4 | Selon le profil |
+| Halo à 0 % | Aucun | Selon le profil | 1 | Selon le profil |
+
+Les ombres de contact recherchent des obstacles proches le long de la direction d’éclairage. Les reflets des sols s’atténuent selon la pente, la rugosité et la distance au bord. Ces deux calculs dépendent de la profondeur visible. Ils ne peuvent restituer un objet caché ou hors champ.
+
+Si le format flottant, son allocation ou le budget l’exigent, le jeu essaie une cible 8 bits et affiche la cause du repli dans les préférences. En effets réduits, en mode classique, après un changement de palier adaptatif ou au-delà de 3 686 400 pixels, le rendu direct libère ces cibles. Le diagnostic JSON estime les octets des textures d’ombre, de couleur et de profondeur hors modèles, tampon du navigateur et allocations du pilote.
+
+Le [test HDR](../tests/hdr_stage.py) relit les pixels flottants dans le GPU, inverse la lumière sur une image fixe, vérifie les préférences et provoque deux refus de format. Le [test de concert](../tests/concert_post.py) isole les trois effets, vérifie la couverture alpha, le retour au rendu direct et la restauration du contexte.
 
 ## 4. Débloquer les tournées · GAME-05, GAME-06
 

@@ -1,7 +1,7 @@
 (function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
-    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, concertDetails: true, adaptiveRendering: true, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
+    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
     const sceneDefault = stage => ({ cast: ['miku'], costumes: ['classic', 'classic', 'classic'], stage: stage || 'arena', camera: 'auto', dance: 'idol', events: [], modelAsset: null, blend:.5,lights:true,spacing:1,modelRotation:0,modelScale:1 });
     function cleanScene(raw, fallback = 'arena') { if(raw?.secondaryPhysics27)raw={...raw,secondaryPhysics27:root.PulseSecondaryPhysics.normalize(raw.secondaryPhysics27)}; if(raw?.faceTrack)raw={...raw,faceTrack:root.PulseFace.validate(raw.faceTrack)}; const s = { ...sceneDefault(fallback), ...(raw || {}) }, ids = P.AVATARS.map(x => x.id), stages = P.STAGES.map(x => x.id), cameras = ['auto', 'front', 'close', 'wide', 'orbit', 'high'], dances = ['idol', 'step', 'wave', 'clap', 'reach', 'spin', 'pose']; s.cast = Array.isArray(s.cast) ? s.cast.filter(x => ids.includes(x)).slice(0, 3) : ['miku']; if (!s.cast.length)
         s.cast = ['miku']; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
@@ -136,15 +136,16 @@
             on('importLyrics', 'click', () => $('lyricsInput').click());
             on('lyricsInput', 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 await this.importLyrics(f); });
-            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'adaptiveRendering', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
+            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
-                    if (['reduceMotion', 'cinematicLighting', 'concertDetails', 'adaptiveRendering'].includes(id)) {
-                        const value = el.checked, disabled = el.disabled; el.disabled = true;
+                    if (['reduceMotion', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering'].includes(id)) {
+                        const value = el.type==='checkbox'?el.checked:Number(el.value), disabled = el.disabled; el.disabled = true;
                         try {
                             await this.savePreferences({[id]: value});
                             this.applySettings();
                         } finally {
-                            el.checked = this.settings[id] === true;
+                            if(el.type==='checkbox')el.checked = this.settings[id] === true;
+                            else el.value = this.settings[id];
                             el.disabled = disabled;
                         }
                         return;
@@ -301,6 +302,10 @@
             this.stage.adaptiveRendering = adapt;
             this.stage.cinematicLighting = s.cinematicLighting !== false;
             this.stage.concertDetails = s.concertDetails !== false;
+            this.stage.haloIntensity=C.clamp(C.finite(s.haloIntensity,1),0,2);
+            for(const name of ['hdrLighting','ambientOcclusion','contactShadows','deckReflections'])
+                this.stage[name]=s[name]!==false;
+            $('haloAmount').textContent=Math.round(100*this.stage.haloIntensity)+' %';
             this.stage.touchDisplay = matchMedia('(pointer:coarse)').matches;
             this.stage.reducedEffects = !!s.reducedEffects;
             this.stage.reduceMotion = s.reduceMotion; $('musicVolumeOut').textContent = Math.round(s.musicVolume * 100) + ' %'; $('touchControls').hidden = !s.showTouch || this.mode === 'pv'; }
@@ -312,7 +317,10 @@
             if (report) $('renderReport').textContent += ' Cibles d’effets 3D · ' +
                 (report.effectBytes / 1048576).toFixed(1) + ' Mio.' +
                 (report.textureBytes ? ' Textures des modèles · ' + (report.textureBytes / 1048576).toFixed(1) + ' Mio estimés.' : '') +
-                (report.detailsUnavailable ? ' Détails indisponibles sur ce navigateur.' : '');
+                (report.detailsUnavailable ? ' Détails indisponibles sur ce navigateur.' : '') +
+                (report.details ? (report.hdr?' Calcul HDR 16 bits.':' Calcul 8 bits.') +
+                  (report.hdrFallback?' Repli · '+report.hdrFallback+'.':'') +
+                  ' Post-traitement · '+report.postPasses+' passe(s).':'');
             for (const key of Object.keys(DEFAULTS)) {
             let el = $(key);
             if (!el)

@@ -178,7 +178,7 @@ uniform vec3 uEye, uAccent, uLightColor;
 uniform float uLightIntensity;
 uniform vec4 uWash;
 uniform mat4 uView, uLightVP;
-uniform bool uTexture, uSphere, uDepthPass, uCinema, uShafts, uNativeToon;
+uniform bool uTexture, uSphere, uDepthPass, uCinema, uShafts, uNativeToon, uLinearOutput;
 uniform int uSphereMode, uMaterial;
 uniform sampler2D uMap, uSphereMap, uMetalMap;
 uniform vec2 uPbr;
@@ -222,6 +222,26 @@ bool inMap(vec3 q) {
 float visibility(vec3 q, float incidence, out float thickness) {
     thickness = 0.;
     if (uTexel == 0. || !inMap(q)) return 1.;
+    if(uLinearOutput&&uTexel<.0015){
+        // A tent centred on the receiver moves continuously across texel boundaries.
+        // Orthographic span is 10 m wide with a 28 m depth range.
+        float cosine=clamp(incidence,.12,1.);
+        float slope=min(3.,sqrt(max(0.,1.-cosine*cosine))/cosine);
+        float bias=.00035+(10./28.)*uTexel*(.45+1.6*slope);
+        vec2 f=fract(q.xy/uTexel)-.5;
+        float sum=0.,light=0.,depth=0.;
+        for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
+            vec2 offset=vec2(x,y)-f;
+            vec2 tent=1.5-abs(offset);
+            float w=tent.x*tent.y;
+            float sampleZ=texture(uDepth,q.xy+offset*uTexel).r;
+            sum+=w;
+            light+=w*step(q.z-bias,sampleZ);
+            depth+=sampleZ*w;
+        }
+        thickness=max(0.,q.z-depth/sum)*28.;
+        return light/sum;
+    }
     float z = q.z - (.00065 + .0013*(1.-max(incidence,0.)));
     vec2 d = vec2(.65,-.65)*uTexel;
     vec4 depths = vec4(texture(uDepth,q.xy+d.xx).r,texture(uDepth,q.xy+d.xy).r,
@@ -256,7 +276,7 @@ void main() {
     if ((uMaterial==5 && alpha<.98) || (uMaterial==6 && alpha>=.98)) discard;
     if (uMaterial==4) {
         if (tex.a<.98) discard;
-        frag=uColor;
+        frag=uLinearOutput?vec4(linearRGB(uColor.rgb),uColor.a):uColor;
         return;
     }
     vec3 pigment = uTexture ? tint(tex.rgb,uTexMul,uTexAdd) : vec3(1.);
@@ -274,7 +294,8 @@ void main() {
         if (uMaterial==2) {
             // Light shafts fade towards the cone boundary and the floor.
             float column=pow(facing,1.8)*smoothstep(0.,.26,vUV.y);
-            frag=vec4(filmic(albedo*uLightColor*1.6),column*(.035+.16*vUV.y)*min(uLightIntensity,1.5));
+            vec3 radiance=albedo*uLightColor*1.6;
+            frag=vec4(uLinearOutput?radiance:filmic(radiance),column*(.035+.16*vUV.y)*min(uLightIntensity,1.5));
             return;
         }
         vec3 q=(uLightVP*vec4(vWorld,1.)).xyz*.5+.5;
@@ -307,7 +328,7 @@ void main() {
         if(uCinema)sp=linearRGB(sp);
         if(uSphereMode==1)color*=sp;else if(uSphereMode==2)color+=sp;
     }
-    if(uCinema)color=filmic(color);
+    if(uCinema)color=uLinearOutput?clamp(color,vec3(0.),vec3(256.)):filmic(color);
     else color=mix(color,vec3(.025,.03,.065),1.-exp(-distanceToEye*.007));
     frag=vec4(color,alpha);
 }
@@ -380,6 +401,8 @@ void main() {
             this.dance = 'idol';
             this.quality = 1.5;
             this.cinematicLighting = true;
+            this.hdrLighting=true;this.haloIntensity=1;
+            this.contactShadows=this.ambientOcclusion=this.deckReflections=true;
             this.reduceMotion = false;
             this.events = [];this.blend=.5;this.lights=true;this.spacing=1;this.modelRotation=0;this.modelScale=1;
             this.frame = 0;
@@ -400,6 +423,7 @@ void main() {
             this.shadowUnavailable = false;
             this.post = this.postError = null;
             this.u.Wash = gl.getUniformLocation(p,'uWash');
+            this.u.LinearOutput=gl.getUniformLocation(p,'uLinearOutput');
             this.u.Key=gl.getUniformLocation(p,'key');
             gl.uniform3f(this.u.Key,-1/3,2/3,2/3);
             this.vmdDirection=null;
@@ -924,6 +948,9 @@ void main() {
                 textureBytes:(this.director?.models||[this.custom]).reduce((total,m)=>total+(m?.textureBytes||0),0),
                 effectBytes: (this.post?.bytes||0) + (this.shadow?.size||0)**2 * 4,
                 details: !!this.post?.bytes, detailsUnavailable: !!this.postError, touchDisplay: !!this.touchDisplay,
+                hdr: !!this.post?.hdr, hdrFallback:this.post?.bytes?this.post.fallback:'',
+                postPasses:this.post?.calls||0,postBytes:this.post?.bytes||0,
+                contacts:!!(this.post?.bytes&&this.contactShadows&&this.shadow),
                 level: this.budget.level, frames: this.budget.count, percentiles: this.budget.percentiles() };
         }
         concertTarget(enabled) {
@@ -934,7 +961,7 @@ void main() {
             }
             try{
                 this.post ||= new root.PulseStagePost(this.gl);
-                this.post.resize(w,h);
+                this.post.resize(w,h,{hdr:this.hdrLighting,compact:!!(this.touchDisplay&&this.adaptiveRendering)});
                 return this.post;
             }catch(e){
                 this.postError=e.message||'Rendu indisponible';
@@ -1088,7 +1115,8 @@ void main() {
             gl.uniform3fv(this.u.LightColor,light?.color || (cinema ? FILL[preset.id] : FILL.arena));
             gl.uniform1f(this.u.LightIntensity,light?.intensity??1);
             gl.uniform3fv(this.u.Eye, this.eye);
-            gl.uniform3fv(this.u.Accent, rgb(preset.a));
+            this.concertTint=rgb(preset.a);
+            gl.uniform3fv(this.u.Accent,this.concertTint);
             const decorTime=this.reduceMotion?0:time,decorEnergy=this.reduceMotion?.4:energy;
             this.bars.forEach((b, i) => { let height = .15 + Math.abs(Math.sin(decorTime * 2.7 + i * .43)) * (.8 + decorEnergy * .8); b.s[1] = height; b.p[1] = .55 + height / 2; });
             if(this.concertFX)this.concertFX.hidden=!this.lights;
@@ -1227,7 +1255,9 @@ void main() {
                 gl.bindTexture(gl.TEXTURE_2D, shadow.texture);
             }
             const post = this.concertTarget(cinema && this.concertDetails && this.quality >= 2 && !level);
+            gl.uniform1i(this.u.LinearOutput,!!post?.hdr);
             if(post){
+                if(post.hdr)gl.clearColor(.0032,.0046,.0072,1);
                 gl.bindFramebuffer(gl.FRAMEBUFFER,post.targets[0].fbo);
                 gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
             }
@@ -1271,14 +1301,14 @@ void main() {
             gl.depthMask(true);
             gl.bindVertexArray(null);
             if(post){
-                this.postWeights=nativeEffects?.size?[
-                    (nativeEffects.has('bloom')?1.35:1)+(nativeEffects.has('diffusion') ? .2 : 0),
-                    nativeEffects.has('ssao')?1.35:nativeEffects.has('shadow')?1.15:1,
-                    1
-                ]:undefined;
+                this.postWeights=[
+                    this.haloIntensity*((nativeEffects?.has('bloom')?1.35:1)+(nativeEffects?.has('diffusion') ? .2 : 0)),
+                    this.ambientOcclusion?(nativeEffects?.has('ssao')?1.35:nativeEffects?.has('shadow')?1.15:1):0,
+                    this.deckReflections?1:0
+                ];
                 post.compose(this,vp,inv(vp));
             }
-            this.drawCalls = (post ? 4 : 0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
+            this.drawCalls = (post?.calls||0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
         }
 
         async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0, motionInfo = []) {
