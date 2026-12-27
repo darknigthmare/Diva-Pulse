@@ -15,7 +15,7 @@
             this.stage.onTextureProgress = (index,total) => {
                 if(this.busy)$('busyText').textContent = 'Chargement local des textures · '+index+' / '+total;
             };
-            this.editor = new PulseEditor(this); this.songs = []; this.scores = []; this.song = null; this.view = 'library'; this.settings = { ...DEFAULTS }; this.difficulty = 'NORMAL'; this.selectedChartId = null; this.buffer = null; this.bufferId = null; this.buffers = new Map(); this.engine = null; this.mode = null; this.paused = false; this.heldSources = new Map(); this.laneSources = Array.from({ length: 6 }, () => new Set()); this.padPrevious = new Set(); this.bursts = []; this.lastFrame = 0; this.lastStageFrame = 0; this.recordHistory = []; this.busy = false; this.videoURL = null; this.modelLoaded = null; this.boot = performance.now(); this.calibration = null; this.bind(); }
+            this.editor = new PulseEditor(this); this.songs = []; this.scores = []; this.song = null; this.view = 'library'; this.settings = { ...DEFAULTS }; this.difficulty = 'NORMAL'; this.selectedChartId = null; this.buffer = null; this.bufferId = null; this.buffers = new Map(); this.engine = null; this.mode = null; this.paused = false; this.heldSources = new Map(); this.laneSources = Array.from({ length: 6 }, () => new Set()); this.padHub = null; this.bursts = []; this.lastFrame = 0; this.lastStageFrame = 0; this.recordHistory = []; this.busy = false; this.videoURL = null; this.modelLoaded = null; this.boot = performance.now(); this.calibration = null; this.bind(); }
         get chart() { if (!this.song)
             return null; return this.song.charts.find(c => c.id === this.selectedChartId && c.difficulty === this.difficulty) || this.song.charts.find(c => c.difficulty === this.difficulty) || null; }
         async init() {
@@ -203,9 +203,7 @@
                 if (this.editor.listening)
                     this.editor.stop();
             } });
-            window.addEventListener('gamepaddisconnected', () => { for (const key of this.padPrevious)
-                this.releaseSource(key); this.padPrevious.clear(); if (this.view === 'game' && !this.paused)
-                this.pause(); });
+            window.addEventListener('gamepaddisconnected', e => this.padHub?.disconnect(e.gamepad));
         }
         formatTime(sec, precise = false) { sec = Math.max(0, sec || 0); const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${precise ? '.' + String(Math.floor((sec % 1) * 1000)).padStart(3, '0') : ''}`; }
         toast(text, error = false, duration = 6500) { clearTimeout(this.toastTimer); $('toast').textContent = text; $('toast').className = error ? 'error' : ''; $('toast').hidden = false; this.toastTimer = setTimeout(() => $('toast').hidden = true, duration); }
@@ -467,7 +465,7 @@
                 judgmentProfile: mode === 'replay' ? replay.judgmentProfile || 'standard' : this.settings.judgmentProfile || 'standard',
                 legacyChains: mode === 'replay' && String(replay.engine || '').startsWith('3.')
             });
-            this.takeToken = {}; this.activeReplay = replay;
+            this.takeToken = {}; this.activeReplay = replay; this.chordAssist = false;
             const from = this.practice?.from || 0;
             this.engine?.reset(from, this.practice?.to ?? Infinity);
             this.audio.play(this.buffer, from - 1.7, this.practice?.rate || 1);
@@ -542,6 +540,17 @@
                 lyrics.push({ time: Math.max(0, Number(m[1]) * 60 + Number(m[2]) + offset), text: body.slice(0, 400) });
         } if (!lyrics.length)
             throw Error('Aucun horodatage [mm:ss.xx] trouvé.'); this.song.lyrics = lyrics.sort((a, b) => a.time - b.time); await this.saveSong(); this.toast(`${lyrics.length} lignes de paroles associées.`); }
+        pauseForDevice(reason) {
+            this.pause();
+            const actions = $('resumeGame')?.parentElement;
+            if (!actions) return;
+            const notice = document.createElement('p');
+            notice.id = 'devicePause';
+            notice.setAttribute('role','status');
+            notice.textContent = reason;
+            actions.before(notice);
+            $('resumeGame').setAttribute('aria-describedby', notice.id);
+        }
         pause() { if (this.view !== 'game' || this.paused || this.finishing)
             return; this.paused = true; this.runMeter?.pause(); this.audio.pause(); $('pvVideo').pause(); this.clearSources(); this.engine?.clearInputs(); this.openModal(`<div class="eyebrow">LIVE PAUSED</div><h2>ON GARDE LE TEMPO.</h2><p>${esc(this.song.title)} · ${this.formatTime(this.audio.time)}</p><div class="buttons"><button id="resumeGame" class="primary">REPRENDRE</button><button id="restartGame">RECOMMENCER</button><button id="leaveGame">QUITTER</button></div>`); $('resumeGame').onclick = () => this.resume(); $('restartGame').onclick = () => { this.closeModal(); this.run(() => this.startGame(this.mode, this.practice), 'Reprise du morceau…'); }; $('leaveGame').onclick = () => { this.closeModal(); this.showView('library'); }; }
         async resume() { if (!this.paused || this.view !== 'game' || this.finishing)
@@ -666,46 +675,12 @@
             return; this.heldSources.delete(source); this.laneSources[lane].delete(source); if (this.laneSources[lane].size)
             return; $('touchControls').querySelector(`[data-lane="${lane}"]`)?.classList.remove('pressed'); this.engine?.release(lane); if (this.editor.recording)
             this.editor.recordRelease(lane, this.audio.time); }
-        clearSources() { for (const key of [...this.heldSources.keys()])
-            this.releaseSource(key); this.padPrevious.clear(); }
+        clearSources() {
+            for (const key of [...this.heldSources.keys()]) this.releaseSource(key);
+            this.padHub?.routed.clear();
+        }
         gamepads() {
-            if (!navigator.getGamepads)
-                return;
-            const pad = [...navigator.getGamepads()].find(Boolean);
-            const label = pad ? pad.id.slice(0, 55) : 'Aucune manette détectée';
-            const status = $('gamepadStatus');
-            if (status.textContent !== label) status.textContent = label;
-            if (!pad) {
-                for(const key of this.padPrevious)this.releaseSource(key);
-                this.padPrevious.clear();
-                return;
-            }
-            const active = new Set();
-            if ((this.view === 'game' && !this.paused) || (this.view === 'editor' && this.editor.recording)) {
-                for (const [button, lane] of [[3, 0], [2, 1], [0, 2], [1, 3], [12, 0], [14, 1], [13, 2], [15, 3], [4, 4], [5, 5]])
-                    if (pad.buttons[button]?.pressed) {
-                        let key = `pad-${button}`;
-                        active.add(key);
-                        if (!this.padPrevious.has(key))
-                            this.pressSource(key, lane);
-                    }
-                for (const [dir, lane] of [[-1, 4], [1, 5]])
-                    if ((pad.axes[0] || 0) * dir > .6 || (pad.axes[2] || 0) * dir > .6) {
-                        let key = `pad-axis-${dir}`;
-                        active.add(key);
-                        if (!this.padPrevious.has(key))
-                            this.pressSource(key, lane);
-                    }
-            }
-            if (pad.buttons[9]?.pressed && !this.padPause) {
-                if (this.view === 'game')
-                    this.paused ? this.resume() : this.pause();
-            }
-            this.padPause = !!pad.buttons[9]?.pressed;
-            for (const key of this.padPrevious)
-                if (!active.has(key))
-                    this.releaseSource(key);
-            this.padPrevious = active;
+            (this.padHub ||= new root.PulseGamepad.PadHub(this)).poll();
         }
         frame(ts) {
             try {
@@ -722,7 +697,7 @@
                 if (isGame && !this.finishing) {
                     if (!this.paused) {
                         const eTime = time - this.settings.inputOffset / 1000 * this.audio.rate;
-                        if(this.mode==='replay')this.advanceReplay(time);else this.engine?.update(this.mode === 'autoplay' ? time : eTime, this.mode === 'autoplay');
+                        if(this.mode==='replay')this.advanceReplay(time,time>=this.buffer.duration+.15);else this.engine?.update(this.mode === 'autoplay' ? time : eTime, this.mode === 'autoplay');
                         if (this.engine?.events.length) {
                             for (const event of this.engine.events.splice(0)) {
                                 if(this.consumeFeedback33)this.consumeFeedback33(event,ts);else this.bursts.push({ ...event, when: ts });
@@ -921,11 +896,12 @@
             const r = engine.finish(), noFail = !!engine.options.noFail, profile = engine.profile;
             const completion = {
                 mode, engine, current, chart, song, noFail, profile, result: r,
+                judgedEnd: engine.lastTime, chordAssist: !!this.chordAssist,
                 practice: this.practice ? structuredClone(this.practice) : null,
                 inputs: structuredClone(this.replayInputs || []), endTime: this.audio.time, started: this.takeStarted
             };
             this.lastResult = r;
-            const eligible = mode === 'play' && !noFail;
+            const eligible = mode === 'play' && !noFail && !completion.chordAssist;
             let newRecord = false;
             if (eligible && r.cleared) {
                 const id = this.scoreKey(chart, { songId: song.id, profile });
@@ -950,7 +926,7 @@
             this.view = 'results';
             $('app').className = 'mode-results';
             document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'results'));
-            $('resultMode').textContent = eligible ? 'LIVE RESULT' : mode === 'autoplay' ? 'AUTOPLAY · AUCUN RECORD' : mode === 'practice' ? 'ENTRAÎNEMENT · AUCUN RECORD' : 'NO FAIL · AUCUN RECORD';
+            $('resultMode').textContent = eligible ? 'LIVE RESULT' : mode === 'autoplay' ? 'AUTOPLAY · AUCUN RECORD' : mode === 'practice' ? 'ENTRAÎNEMENT · AUCUN RECORD' : completion.chordAssist ? 'ACCORD ASSISTÉ · AUCUN RECORD' : 'NO FAIL · AUCUN RECORD';
             $('resultTitle').textContent = r.fullCombo ? 'FULL COMBO' : r.failed ? 'LIVE FAILED' : r.cleared ? 'LIVE CLEAR' : 'LIVE FINISHED';
             $('resultSong').textContent = `${song.title} · ${chart.difficulty}`;
             $('resultRank').textContent = r.rank;

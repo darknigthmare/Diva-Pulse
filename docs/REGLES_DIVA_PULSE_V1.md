@@ -6,14 +6,14 @@ Ce document spécifie le comportement de **Diva Pulse**, moteur musical JavaScri
 
 | Repère | Valeur |
 | --- | --- |
-| Version du document | 1, 29 octobre 2026 |
+| Version du document | 1.1, 27 décembre 2026 |
 | Règles de score et clés de records | `rules4` / `rulesVersion: 4` |
 | Base examinée | V34, commit `633ead8bce01f383c016a4e155f02961e934fdba` |
 | Contrôle exécutable | [rules-contract.test.cjs](../tests/rules-contract.test.cjs) |
 | Données d'entrée et résultats chiffrés | [rules-contract-v1.json](../tests/fixtures/rules-contract-v1.json) |
-| Référence à Project DIVA | Aucune édition choisie ou certifiée comme identique |
+| Référence de comparaison | Diva-Pulse V37 sur `main`, [ea1c815](https://github.com/darknigthmare/Diva-Pulse/commit/ea1c815af3d90c9640e043f7765bce2d3aecc1f5) |
 
-Les fenêtres, bonus, scores et grades ci-dessous sont ceux du jeu maison. L'import de timings DSC ne certifie ni le scoring, ni les règles de notes, ni la fidélité à une édition de Project DIVA. Le choix d'une édition de référence et sa comparaison restent ouverts : `GAME-01` demeure **Partiel** sur ce périmètre.
+La référence de GAME-01 est le jeu du dépôt à cette révision. Les exemples chiffrés fixent le barème, les fenêtres, les bonus et les grades de Diva-Pulse. Importer des timings DSC ne vaut pas certification d’une autre œuvre. Cette révision du contrat précise le classement des raccourcis et les horodatages de replay. Elle conserve le calcul `rules4` et les clés de tous les anciens records.
 
 La version du document, celle de l'application et celles des données sauvegardées sont distinctes. Ce travail n'ajoute aucun format de sauvegarde au runtime et ne migre, ne recalcule ni ne supprime les records existants. La fixture JSON est uniquement une donnée de test. Conserver `rules4` et les schémas de sauvegarde ne constitue pas une promesse de résultat numérique identique lors du recalcul de tous les anciens replays : les limites sont détaillées aux sections 1 et 9.
 
@@ -172,13 +172,16 @@ Clavier, manette, tactile et MIDI alimentent les mêmes lanes. L'application sui
 
 Les répétitions automatiques du clavier ne sont pas de nouveaux appuis. Les commandes tactiles utilisent le timestamp des événements de pointeur ; annulation et perte de capture libèrent la source. Le routeur MIDI considère Note On de vélocité zéro comme un relâchement et évite de répéter un Note On déjà actif. Les entrées manette proviennent du polling navigateur : les fixtures logiques ne qualifient pas leur latence physique.
 
-Les raccourcis clavier d'accords autorisent au maximum huit raccourcis, chacun avec deux à quatre lanes distinctes parmi 0–3. L'option d'accords manette associe L2 à △+□ et R2 à ×+○. Ces raccourcis n'altèrent pas les instants des notes. Ils ne créent actuellement pas une catégorie distincte de records.
+Les raccourcis clavier d'accords autorisent au maximum huit raccourcis, chacun avec deux à quatre lanes distinctes parmi 0–3. L'option d'accords manette associe L2 à △+□ et R2 à ×+○. Ces raccourcis n'altèrent pas les instants des notes. Dès que le raccourci active effectivement une voie jusque-là libre pendant une partie classable, le résultat devient « Accord assisté » et l’historique porte `chords`. Une configuration inutilisée et un accord frappé touche par touche laissent le résultat classable. Le mode sans échec reste prioritaire dans l’historique.
+
+La manette active se choisit dans les réglages quand plusieurs ports sont disponibles. La disposition standard emploie les boutons de façade ou la croix, L1 et R1, ou l’un des deux sticks horizontaux. Le stick arme une direction au-delà de 60 % et la relâche à 42 % ou moins. Les deux gâchettes agissent seulement si les accords manette sont activés. La perte du port actif, y compris sans événement navigateur, met la partie en pause. Un port MIDI déconnecté pendant une frappe provoque la même protection. En cas de reprise, relâcher les boutons tenus avant de les rejouer. Un refus de l’API Gamepad laisse le clavier et le tactile opérationnels.
 
 ## 8. Modes, entraînement et pause
 
 | Mode | Jugements et échec | Records normaux |
 | --- | --- | --- |
-| Live `play` | Profil choisi ; échec possible à vie zéro | Éligible si `noFail` est désactivé et si la tentative est CLEAR |
+| Live `play` | Profil choisi ; échec possible à vie zéro | Éligible si `noFail` est désactivé, sans raccourci d’accord utilisé et si la tentative est CLEAR |
+| Live avec raccourci d’accord utilisé | Score et replay conservés dans le bilan | Aucun nouveau record, XP ou objectif de tournée |
 | Live avec `noFail` | Jugements conservés ; pas d'échec à vie zéro | Non |
 | `practice` | Section, vitesse et boucles ; moteur sans échec | Non |
 | `autoplay` | Têtes jouées automatiquement à leurs instants exacts | Non |
@@ -199,7 +202,13 @@ Un replay conserve la partition, le profil, les entrées `time/lane/down`, la ve
 
 La simulation avance le moteur au timestamp de chaque entrée avant d'appliquer l'appui ou le relâchement. Elle utilise le profil enregistré. La validation ne doit pas être confondue avec une preuve d'authenticité ou un mécanisme anti-triche ; les replays et records sont locaux.
 
-Le replay ne conserve pas la cadence des mises à jour du live ni les délais de livraison des événements d'origine. Son recalcul remet les entrées dans la séquence temporelle enregistrée ; il ne reproduit donc pas nécessairement un ancien live ayant traité une entrée après une mise à jour plus avancée, ni les effets d'anciens défauts d'ordonnancement. **Aucun résultat numérique identique n'est garanti pour le recalcul de tous les anciens replays**, même lorsque leur format reste lisible et que leur clé de record reste sous `rules4`. La compatibilité explicite `legacyChains` conserve les règles de chaînes prévues pour les replays V3 ; elle ne rejoue pas une copie complète de chaque moteur historique.
+### Deux instants pour une entrée livrée tardivement
+
+Les nouvelles prises V1 comportent une extension facultative `delivery` de version 1. Son champ `end` mémorise le dernier instant traité par le moteur, distinct de la fin audio `endTime`. Pour une livraison tardive, `time` indique l’ordre de présentation, `settledAt` l’instant déjà atteint par le jugement et `judgedAt` l’instant de frappe compensé. La lecture avance au point atteint avant de rejouer le geste à sa date réelle. Elle conserve donc les bonus et maillons acquis, y compris en cas de rendu irrégulier. Les instants sont bornés et contrôlés avant la lecture. Le champ facultatif `chordAssist` décrit la prise. Il ne rend jamais un replay classable.
+
+Un HOLD pressé à 1,000 s puis calculé jusqu’à 1,100 s a déjà reçu 20 points. Si la libération datée de 1,050 s parvient alors au jeu, la prise et la nouvelle relecture donnent toutes deux **1 020 points**. Dans un fichier sans extension qui n’a conservé que les deux gestes, le même exemple donne **1 010 points**. Le lecteur garde le comportement historique et ignore d’éventuels sous-champs d’horloge isolés sans `delivery`. La compatibilité `legacyChains` s’applique toujours aux replays V3. Les informations de livraison absentes ne peuvent pas être reconstruites.
+
+Les [tests de livraison](../tests/project/replay-clock.cjs) comparent les bilans complets de 720 prises déterministes sur trois profils et des cas chiffrés. Le [scénario HTTP](../tests/records_delivery.py) vérifie la prise manuelle, les deux raccourcis, la relecture et le record durable. Les [contrôles d’entrée](../tests/controls_live.py) utilisent les événements clavier et tactiles de Chromium et simulent les ports manette et MIDI. Ils ne mesurent pas la latence matérielle.
 
 La clé d'un record contient l'identifiant du morceau, celui de la partition, sa signature et `/rules4`. Les profils non standards ajoutent `/profile-accessible` ou `/profile-precision`. En cours de live, la clé utilise le profil de la prise, même si les réglages globaux changent.
 
@@ -270,9 +279,7 @@ Pour vérifier un changement runtime complet, utiliser aussi les contrôles du [
 
 ## 12. Décisions et validations encore ouvertes
 
-- **Édition de référence officielle :** choisir l'édition et les règles visées avant toute comparaison 1:1. Une telle comparaison peut demander un profil de règles distinct plutôt qu'une modification des anciens records.
 - **Durées nulles et types atypiques :** préciser une éventuelle évolution du schéma avant de remplacer les valeurs de repli historiques. Les contenus existants ne doivent pas changer silencieusement de score.
 - **Portée d'un armement de chaîne :** aucune coupure par intervalle maximal n'est actuellement définie entre maillons ; toute nouvelle règle doit être spécifiée et versionnée.
-- **Aides et classement :** définir si les raccourcis d'accords, périphériques ou autres aides futures doivent avoir des catégories séparées. Le contrat décrit les clés actuelles, sans inventer une compétition certifiée.
 - **Latence matérielle et cadence réelle :** qualifier clavier, tactile, MIDI, manettes, navigateurs et appareils selon `GAME-04`, `GAME-07`, `QA-02`, `QA-03` et les points de performance. Des timestamps synthétiques ne prouvent pas la latence acoustique ni la qualité du polling manette.
 - **Replays et évolutions :** maintenir des fixtures de compatibilité lors de tout changement de l'ordre des événements, du barème ou des schémas. Le choix `legacyChains` est la compatibilité actuellement explicite ; il ne certifie pas toutes les versions historiques du jeu.

@@ -7,7 +7,7 @@ if(/^https?:$/.test(location.protocol)){
  document.head.append(manifest);
 }
 </script>
-<style>:root{color-scheme:dark;--bg:#090f1e;--panel:#101828;--ink:#eef4ff;--muted:#97a4bd;--line:rgba(189,207,255,.15);--accent:#70f0dc;--pink:#f48dbb;--violet:#b294f7;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}button,input,select,textarea{font:inherit}button{color:inherit;border:1px solid var(--line);background:rgba(18,29,48,.8);border-radius:7px;padding:10px 15px;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}button:hover{background:#22344a;border-color:#6e8e9c}button:active{transform:translateY(1px)}button:disabled{opacity:.36;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}input,select,textarea{border:1px solid var(--line);border-radius:6px;background:#0a1221;color:var(--ink);min-height:37px;padding:8px 10px;max-width:100%;width:100%}input[type=range]{padding:0;accent-color:var(--accent);height:18px;min-height:18px}input[type=checkbox]{width:17px;height:17px;min-height:17px;accent-color:var(--accent)}label{font-size:11px;letter-spacing:.025em;color:var(--muted);display:grid;gap:7px}select{cursor:pointer}h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,4vw,65px);line-height:1.04;letter-spacing:-.045em;font-weight:850}h1 em{font-style:normal;color:var(--accent)}h2{font-size:30px;letter-spacing:-.03em}h3{font-size:11px;letter-spacing:.15em;margin:17px 0 13px;font-weight:750}.muted{color:var(--muted);font-size:12px;line-height:1.6}.primary{background:var(--accent);color:#092521;border-color:var(--accent);font-weight:850;letter-spacing:.07em;font-size:12px}.primary:hover{background:#a2ffec;border-color:#b3fff4}.secondary{border-color:rgba(112,240,220,.35);background:#12252d;font-weight:650}.subtle{border:0;background:transparent;color:var(--muted);font-size:11px;padding:9px 0}.danger{color:#ffa0b6}.icon{width:38px;height:38px;display:grid;place-items:center;padding:0;font-size:21px;flex:0 0 auto}.eyebrow{font-size:10px;letter-spacing:.22em;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:9px}.live-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px var(--accent)}.tag{font-size:9px;letter-spacing:.12em;color:var(--accent);border:1px solid #386c66;background:#122a2a;padding:5px 8px;border-radius:4px;display:inline-block}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.text-link{padding:0;border:0;background:none;color:var(--muted);font-size:11px;margin-top:11px}.view{display:none;position:relative;z-index:2}.view.active{display:block}.stage-window{position:fixed;left:34%;right:0;top:0;bottom:0;z-index:0;transition:left .3s}#stage{width:100%;height:100%;display:block}#no3d{position:absolute;inset:30%;font-size:13px;color:var(--muted)}.stage-vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,#090f1e 0%,#090f1e 26%,rgba(9,15,30,.85) 34%,transparent 55%),linear-gradient(0deg,rgba(9,15,30,.95),transparent 70%)}#header{height:92px;padding:20px 4%;display:flex;align-items:center;gap:24px;position:relative;z-index:3;border-bottom:1px solid rgba(189,207,255,.07)}.brand{text-align:left;border:0;padding:0;background:none;font-size:24px;letter-spacing:-.06em;font-weight:900;line-height:1}.brand:hover{background:none;border:0}.brand>span{color:var(--accent);padding:0 2px}.brand small{display:block;font-size:8px;color:#8da0b8;letter-spacing:.27em;margin-top:7px;font-weight:500}.brand b{color:var(--accent);margin-left:5px}nav{display:flex;gap:4px;margin-left:auto}.nav{border:0;background:none;color:#93a0b4;letter-spacing:.15em;font-size:10px;font-weight:650;padding:13px 18px;border-radius:0;border-bottom:2px solid transparent}.nav.active{color:var(--accent);border-bottom-color:var(--accent)}.local-status{font-size:9px;letter-spacing:.15em;color:#879db0}.library-left{width:40%;padding:28px 0 90px 4vw}.library-left h1{margin:16px 0 10px}.intro{color:var(--muted);font-size:12px;line-height:1.7}.section-heading{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.18em;margin:28px 0 11px;color:#bbc7db}.section-heading b{font-size:16px;color:var(--accent)}.search-row{display:flex;gap:7px;margin-bottom:12px}.search-row input{background:rgba(16,24,40,.6);font-size:11px;min-width:0}.plus{font-size:22px;padding:0 10px;color:var(--accent)}.song-list{display:grid;gap:8px;max-height:286px;overflow-y:auto;padding:1px 7px 1px 1px;scrollbar-width:thin;scrollbar-color:#385968 transparent}.song-card{width:100%;border-radius:6px;background:rgba(16,24,40,.8);display:flex;padding:9px;gap:14px;align-items:center;text-align:left;border-left:2px solid transparent}.song-card.active{background:linear-gradient(90deg,rgba(71,181,174,.2),rgba(27,54,71,.8));border-color:#41736f;border-left-color:var(--accent)}.song-art{width:54px;height:54px;border-radius:4px;display:grid;place-items:center;position:relative;overflow:hidden;flex-shrink:0;font-weight:250;font-size:26px;color:var(--art);background:radial-gradient(circle at 70% 25%,var(--art),transparent 12%),linear-gradient(135deg,#1d2855,#08111e);border:1px solid rgba(255,255,255,.1)}.song-art:before{content:"";position:absolute;width:36px;height:36px;border:1px solid var(--art);transform:rotate(35deg);opacity:.4}.song-card-text{min-width:0;flex:1}.song-card strong{font-size:12px;letter-spacing:.06em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.song-card small{display:block;font-size:9px;color:#b0bdd0;margin-top:5px}.song-card .song-number{color:#6d8293;font-size:10px;margin-right:3px}.song-card.active .song-number{color:var(--accent)}.library-actions{display:flex;justify-content:space-between;gap:8px;margin-top:11px}.library-actions button{background:none;border:0;font-size:9px;color:#a9b8ca;padding:6px 0}.stage-label{position:absolute;top:23px;right:4%;text-align:right}.stage-label .eyebrow{justify-content:flex-end;color:#839ea8;font-size:8px}.stage-label>div:nth-child(2){font-size:16px;letter-spacing:.20em;margin-top:9px;font-weight:650}.stage-label small{display:block;font-size:8px;color:#91a1b8;letter-spacing:.09em;margin-top:5px}.stage-label button{display:block;margin-left:auto}.song-detail{position:absolute;right:4vw;top:43vh;width:45%;max-width:650px}.detail-top{display:flex;justify-content:space-between;align-items:center}.detail-top .icon{background:none;border:0;color:var(--accent)}.song-detail h2{font-size:clamp(25px,3vw,48px);line-height:1.05;letter-spacing:-.04em;margin:5px 0 7px}.song-detail>p{font-size:10px;color:#a7b2c6}.song-metrics{display:flex;gap:26px;margin:19px 0}.song-metrics>div{border-left:1px solid var(--line);padding-left:16px}.song-metrics>div:first-child{border:0;padding-left:0}.song-metrics strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;font-weight:500}.song-metrics span{display:block;font-size:7px;letter-spacing:.13em;color:#91a1b9;margin-top:3px}.difficulty-tabs{display:flex;gap:5px}.difficulty-tabs button{font-size:8px;padding:8px 10px;letter-spacing:.07em;flex:1;white-space:nowrap;font-weight:700;border-radius:4px}.difficulty-tabs button.active{background:#64dccc;color:#052524;border-color:#80ffeb}.difficulty-tabs button.missing{opacity:.35}.chart-info{margin:9px 0 11px;min-height:14px;line-height:1.5}#chartVariant{font-size:11px;margin:8px 0 0}.play-row{display:flex;gap:9px}.big{padding:18px 22px;font-size:12px;flex:1;display:flex;justify-content:space-between}.play-row .secondary{min-width:62px;font-size:14px;line-height:1.1}.play-row small{font-size:7px;letter-spacing:.14em}.sub-actions{display:flex;gap:4px;justify-content:space-between;margin-top:6px}.sub-actions button{background:none;border:0;color:#aebacf;font-size:9px;padding:8px 2px}.library-footer{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 4%;border-top:1px solid var(--line);background:rgba(7,13,24,.85);font-size:8px;letter-spacing:.09em;color:#97a6be}.library-footer>span:first-child{letter-spacing:0}.library-footer button{border:0;background:none;font-size:9px;padding:0}kbd{font:9px monospace;background:#1a2538;color:#d4e4f4;border:1px solid #3a4b5f;padding:3px 5px;border-radius:3px;margin:0 6px 0 9px}.wardrobe-panel{width:42%;padding:28px 3vw 45px 4vw;max-height:calc(100dvh - 92px);overflow:auto}.wardrobe-panel h1{font-size:42px;margin:14px 0}.wardrobe-panel>label{margin:18px 0 10px}.avatar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.avatar-choice{text-align:left;font-size:10px;padding:10px;background:#121d30}.avatar-choice strong{display:block;letter-spacing:.09em;font-size:13px}.avatar-choice small{display:block;color:#91a5ba;font-size:8px;margin-top:5px}.avatar-choice.active{border-color:var(--accent);background:#1b363e}.choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.choice-grid button{font-size:10px;text-align:left;padding:10px 11px}.choice-grid button small{display:block;font-size:8px;color:var(--muted);margin-top:4px}.choice-grid button.active{border-color:var(--accent);color:var(--accent);background:#163038}.wardrobe-panel .two-col{margin:16px 0}.wardrobe-panel .primary{width:100%;margin-top:20px;padding:15px 10px;font-size:10px}details{border:1px solid var(--line);border-radius:8px;background:rgba(13,22,37,.8);padding:12px;margin-top:16px}summary{cursor:pointer;font-size:10px;letter-spacing:.07em;font-weight:650}details p{margin:10px 0}details button{font-size:10px}.wardrobe-right{position:fixed;bottom:5%;right:5%;display:flex;flex-direction:column;align-items:flex-end;gap:12px}.mode-wardrobe .stage-window{left:38%}.mode-wardrobe .stage-vignette{background:linear-gradient(90deg,#090f1e 0%,#090f1e 35%,transparent 60%)}.mode-editor .stage-window,.mode-settings .stage-window{opacity:.1}.mode-editor .stage-vignette,.mode-settings .stage-vignette{background:#090f1e99}.editor-view{padding:24px 3vw 40px}.editor-head{display:flex;align-items:center;justify-content:space-between;gap:15px}.editor-head h2{font-size:24px;margin-top:7px}.toolbar{display:flex;flex-wrap:wrap;gap:6px}.toolbar button{font-size:10px}.editor-meta{display:grid;grid-template-columns:1.4fr 1.5fr 1fr .65fr .65fr;gap:12px;margin:22px 0 18px}.editor-meta label{font-size:10px}.editor-work{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px}.timeline-panel{min-width:0;background:rgba(12,21,36,.9);border:1px solid var(--line);border-radius:9px;padding:13px}.timeline-toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:14px}.timeline-toolbar button{font-size:10px;padding:8px 10px}.timeline-toolbar label{display:flex;align-items:center;gap:5px;font-size:9px}.timeline-toolbar select{width:67px;padding:6px;font-size:10px;min-height:30px}#editorTime{margin-left:auto;font:11px monospace;color:var(--accent)}#timeline{width:100%;height:350px;display:block;touch-action:none;border:1px solid #26334c;border-radius:5px;cursor:crosshair}#timelineScroll{margin-top:14px}.timeline-tips{display:flex;justify-content:space-between;gap:10px;font-size:9px;line-height:1.5;color:#889bb5;margin-top:8px}.editor-bottom{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.editor-bottom button{font-size:9px;padding:8px 10px}.note-inspector{padding:14px;border:1px solid var(--line);border-radius:8px;background:#111b2d}.note-inspector h3{font-size:9px;margin:0 0 16px}.note-inspector label{margin-bottom:12px;font-size:10px}.note-inspector input,.note-inspector select{min-height:33px;font-size:11px;padding:6px}.note-inspector .two-col{gap:8px}.note-inspector .two-col input{min-width:0}#placement{width:100%;aspect-ratio:16/9;border:1px solid #345262;cursor:crosshair}.note-inspector .muted{font-size:10px}.pv-tools{display:grid;grid-template-columns:70px 1fr 1fr 1fr;gap:8px;margin-top:15px}.pv-tools label{font-size:9px}.pv-tools input,.pv-tools select{font-size:10px;min-height:30px;padding:5px}.pv-tools button{font-size:9px;padding:6px}.event-list{max-height:160px;overflow-y:auto;margin-top:10px}.event-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:6px;font-size:10px;color:#bbcada}.event-row button{font-size:9px;padding:4px 8px}.settings-view{padding:28px 5vw 50px}.settings-view h1{font-size:43px;margin:16px 0 27px}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1200px}.panel{border:1px solid var(--line);background:rgba(15,25,44,.95);border-radius:10px;padding:23px}.panel h3:first-child{margin-top:0}.panel label{margin:15px 0}.panel label output{display:inline}.panel p{font-size:12px;line-height:1.65;color:#b7c3d6;margin-bottom:14px}.panel .check{display:flex;align-items:center;gap:10px;font-size:12px;color:#cbd7e5}.panel button{font-size:10px}.bindings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.binding{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#0b1628;border:1px solid var(--line);border-radius:6px}.binding>span{font-size:19px;color:var(--accent)}.binding button{padding:5px 8px;font:10px monospace}.stats-inline{display:flex;gap:26px;color:var(--accent);font-size:22px}.stats-inline small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.mode-game #header,.mode-results #header{display:none}.mode-game .stage-window,.mode-results .stage-window{left:0}.mode-game .stage-vignette{background:linear-gradient(0deg,#090f1eee,transparent 35%,transparent 80%,#090f1eaa)}.game-view{height:100dvh;overflow:hidden;touch-action:none;user-select:none}.game-view.active{display:block}.game-view canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}#countdown{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:850;font-size:85px;letter-spacing:-.04em;color:var(--accent);text-shadow:0 0 40px #51ffe450;z-index:5;pointer-events:none}#touchControls button{width:58px;height:58px;background:#0c1922c7;border:1px solid currentColor;border-radius:50%;font-size:24px;padding:0;touch-action:none;user-select:none;-webkit-user-select:none}#touchControls button.pressed{background:#407076;box-shadow:0 0 19px currentColor}#touchControls button:nth-child(5),#touchControls button:nth-child(6){border-radius:10px}#pvVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:black;z-index:1;pointer-events:none}.mode-results .stage-vignette{background:#060b18cc}.results-view{min-height:100dvh;padding:40px 5vw;display:none;place-items:center}.results-view.active{display:grid}.result-card{width:760px;max-width:100%;padding:34px 42px;border:1px solid #36516a;border-radius:13px;background:rgba(13,25,45,.93);box-shadow:0 25px 80px #0005}.result-card h1{font-size:46px;margin:15px 0 10px}.result-card>p{color:var(--muted);font-size:12px}.result-main{display:flex;gap:32px;align-items:center;margin:24px 0}.result-rank{font-size:106px;line-height:1;font-weight:900;color:var(--accent);letter-spacing:-.09em;min-width:125px}.result-main strong{font-size:45px;font-weight:650;letter-spacing:-.04em}.result-main p{margin:7px 0 12px;color:#c3d2e3;font-size:12px}.result-counts{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:16px 0;border-block:1px solid var(--line)}.result-counts div>span{font-size:8px;letter-spacing:.12em;color:#a4b4c9}.result-counts strong{display:block;font-size:24px;font-weight:500;margin-top:6px}#timingGraph{width:100%;height:90px;margin:18px 0 5px}.result-actions{display:flex;gap:12px;margin-top:24px}.result-actions button{font-size:10px;padding:14px;flex:1}.overlay{position:fixed;inset:0;z-index:30;background:#040912d9;backdrop-filter:blur(8px);display:grid;place-items:center}.overlay[hidden]{display:none}.dialog{width:550px;max-width:92vw;background:#101e32;border:1px solid #416072;border-radius:12px;padding:32px;position:relative}.dialog h2{font-size:26px;margin-bottom:15px}.dialog p{font-size:12px;line-height:1.7;color:#bdcadc;margin-bottom:14px}.dialog .buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.dialog .buttons button{flex:1;font-size:11px;white-space:nowrap}.dialog label{margin:15px 0}.dialog h3{color:var(--accent)}dialog#modal{background:transparent;color:var(--ink);border:0;padding:0;max-width:94vw;max-height:90dvh;overflow:auto}dialog::backdrop{background:#040912cd;backdrop-filter:blur(10px)}.close-modal{position:absolute;top:10px;right:10px;font-size:22px;width:30px;height:30px;padding:0;background:none;border:0;color:var(--muted)}.busy-dialog{text-align:center}#busyText{margin:12px 0;color:var(--muted);line-height:1.6}.spinner{width:34px;height:34px;border:2px solid #29464b;border-top:2px solid var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 22px}@keyframes spin{to{transform:rotate(360deg)}}#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);padding:14px 22px;background:#20374a;border:1px solid #62888f;color:#e6fffc;border-radius:8px;z-index:50;max-width:min(800px,92vw);font-size:12px;box-shadow:0 7px 30px #0008;line-height:1.6;white-space:pre-line}#toast.error{background:#442132;border-color:#ae647b;color:#ffe3ea}#calibrationPulse{width:72px;height:72px;border-radius:50%;background:var(--accent);margin:20px auto;opacity:.2;box-shadow:0 0 20px #60ead530}.empty-list{padding:30px 10px;text-align:center;color:var(--muted);font-size:12px}.recording{border-color:#ff7c9f!important;background:#3d1c32!important;color:#ffaac4!important}[hidden]{display:none!important}
+<style>:root{color-scheme:dark;--bg:#090f1e;--panel:#101828;--ink:#eef4ff;--muted:#97a4bd;--line:rgba(189,207,255,.15);--accent:#70f0dc;--pink:#f48dbb;--violet:#b294f7;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-synthesis:none}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:14px}button,input,select,textarea{font:inherit}button{color:inherit;border:1px solid var(--line);background:rgba(18,29,48,.8);border-radius:7px;padding:10px 15px;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}button:hover{background:#22344a;border-color:#6e8e9c}button:active{transform:translateY(1px)}button:disabled{opacity:.36;cursor:not-allowed}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}input,select,textarea{border:1px solid var(--line);border-radius:6px;background:#0a1221;color:var(--ink);min-height:37px;padding:8px 10px;max-width:100%;width:100%}input[type=range]{padding:0;accent-color:var(--accent);height:18px;min-height:18px}input[type=checkbox]{width:17px;height:17px;min-height:17px;accent-color:var(--accent)}label{font-size:11px;letter-spacing:.025em;color:var(--muted);display:grid;gap:7px}select{cursor:pointer}h1,h2,h3,p{margin:0}h1{font-size:clamp(38px,4vw,65px);line-height:1.04;letter-spacing:-.045em;font-weight:850}h1 em{font-style:normal;color:var(--accent)}h2{font-size:30px;letter-spacing:-.03em}h3{font-size:11px;letter-spacing:.15em;margin:17px 0 13px;font-weight:750}.muted{color:var(--muted);font-size:12px;line-height:1.6}.primary{background:var(--accent);color:#092521;border-color:var(--accent);font-weight:850;letter-spacing:.07em;font-size:12px}.primary:hover{background:#a2ffec;border-color:#b3fff4}.secondary{border-color:rgba(112,240,220,.35);background:#12252d;font-weight:650}.subtle{border:0;background:transparent;color:var(--muted);font-size:11px;padding:9px 0}.danger{color:#ffa0b6}.icon{width:38px;height:38px;display:grid;place-items:center;padding:0;font-size:21px;flex:0 0 auto}.eyebrow{font-size:10px;letter-spacing:.22em;font-weight:700;color:var(--accent);display:flex;align-items:center;gap:9px}.live-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);box-shadow:0 0 9px var(--accent)}.tag{font-size:9px;letter-spacing:.12em;color:var(--accent);border:1px solid #386c66;background:#122a2a;padding:5px 8px;border-radius:4px;display:inline-block}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.text-link{padding:0;border:0;background:none;color:var(--muted);font-size:11px;margin-top:11px}.view{display:none;position:relative;z-index:2}.view.active{display:block}.stage-window{position:fixed;left:34%;right:0;top:0;bottom:0;z-index:0;transition:left .3s}#stage{width:100%;height:100%;display:block}#no3d{position:absolute;inset:30%;font-size:13px;color:var(--muted)}.stage-vignette{position:fixed;inset:0;pointer-events:none;z-index:1;background:linear-gradient(90deg,#090f1e 0%,#090f1e 26%,rgba(9,15,30,.85) 34%,transparent 55%),linear-gradient(0deg,rgba(9,15,30,.95),transparent 70%)}#header{height:92px;padding:20px 4%;display:flex;align-items:center;gap:24px;position:relative;z-index:3;border-bottom:1px solid rgba(189,207,255,.07)}.brand{text-align:left;border:0;padding:0;background:none;font-size:24px;letter-spacing:-.06em;font-weight:900;line-height:1}.brand:hover{background:none;border:0}.brand>span{color:var(--accent);padding:0 2px}.brand small{display:block;font-size:8px;color:#8da0b8;letter-spacing:.27em;margin-top:7px;font-weight:500}.brand b{color:var(--accent);margin-left:5px}nav{display:flex;gap:4px;margin-left:auto}.nav{border:0;background:none;color:#93a0b4;letter-spacing:.15em;font-size:10px;font-weight:650;padding:13px 18px;border-radius:0;border-bottom:2px solid transparent}.nav.active{color:var(--accent);border-bottom-color:var(--accent)}.local-status{font-size:9px;letter-spacing:.15em;color:#879db0}.library-left{width:40%;padding:28px 0 90px 4vw}.library-left h1{margin:16px 0 10px}.intro{color:var(--muted);font-size:12px;line-height:1.7}.section-heading{display:flex;justify-content:space-between;align-items:center;font-size:9px;letter-spacing:.18em;margin:28px 0 11px;color:#bbc7db}.section-heading b{font-size:16px;color:var(--accent)}.search-row{display:flex;gap:7px;margin-bottom:12px}.search-row input{background:rgba(16,24,40,.6);font-size:11px;min-width:0}.plus{font-size:22px;padding:0 10px;color:var(--accent)}.song-list{display:grid;gap:8px;max-height:286px;overflow-y:auto;padding:1px 7px 1px 1px;scrollbar-width:thin;scrollbar-color:#385968 transparent}.song-card{width:100%;border-radius:6px;background:rgba(16,24,40,.8);display:flex;padding:9px;gap:14px;align-items:center;text-align:left;border-left:2px solid transparent}.song-card.active{background:linear-gradient(90deg,rgba(71,181,174,.2),rgba(27,54,71,.8));border-color:#41736f;border-left-color:var(--accent)}.song-art{width:54px;height:54px;border-radius:4px;display:grid;place-items:center;position:relative;overflow:hidden;flex-shrink:0;font-weight:250;font-size:26px;color:var(--art);background:radial-gradient(circle at 70% 25%,var(--art),transparent 12%),linear-gradient(135deg,#1d2855,#08111e);border:1px solid rgba(255,255,255,.1)}.song-art:before{content:"";position:absolute;width:36px;height:36px;border:1px solid var(--art);transform:rotate(35deg);opacity:.4}.song-card-text{min-width:0;flex:1}.song-card strong{font-size:12px;letter-spacing:.06em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.song-card small{display:block;font-size:9px;color:#b0bdd0;margin-top:5px}.song-card .song-number{color:#6d8293;font-size:10px;margin-right:3px}.song-card.active .song-number{color:var(--accent)}.library-actions{display:flex;justify-content:space-between;gap:8px;margin-top:11px}.library-actions button{background:none;border:0;font-size:9px;color:#a9b8ca;padding:6px 0}.stage-label{position:absolute;top:23px;right:4%;text-align:right}.stage-label .eyebrow{justify-content:flex-end;color:#839ea8;font-size:8px}.stage-label>div:nth-child(2){font-size:16px;letter-spacing:.20em;margin-top:9px;font-weight:650}.stage-label small{display:block;font-size:8px;color:#91a1b8;letter-spacing:.09em;margin-top:5px}.stage-label button{display:block;margin-left:auto}.song-detail{position:absolute;right:4vw;top:43vh;width:45%;max-width:650px}.detail-top{display:flex;justify-content:space-between;align-items:center}.detail-top .icon{background:none;border:0;color:var(--accent)}.song-detail h2{font-size:clamp(25px,3vw,48px);line-height:1.05;letter-spacing:-.04em;margin:5px 0 7px}.song-detail>p{font-size:10px;color:#a7b2c6}.song-metrics{display:flex;gap:26px;margin:19px 0}.song-metrics>div{border-left:1px solid var(--line);padding-left:16px}.song-metrics>div:first-child{border:0;padding-left:0}.song-metrics strong{display:block;font-size:19px;font-variant-numeric:tabular-nums;font-weight:500}.song-metrics span{display:block;font-size:7px;letter-spacing:.13em;color:#91a1b9;margin-top:3px}.difficulty-tabs{display:flex;gap:5px}.difficulty-tabs button{font-size:8px;padding:8px 10px;letter-spacing:.07em;flex:1;white-space:nowrap;font-weight:700;border-radius:4px}.difficulty-tabs button.active{background:#64dccc;color:#052524;border-color:#80ffeb}.difficulty-tabs button.missing{opacity:.35}.chart-info{margin:9px 0 11px;min-height:14px;line-height:1.5}#chartVariant{font-size:11px;margin:8px 0 0}.play-row{display:flex;gap:9px}.big{padding:18px 22px;font-size:12px;flex:1;display:flex;justify-content:space-between}.play-row .secondary{min-width:62px;font-size:14px;line-height:1.1}.play-row small{font-size:7px;letter-spacing:.14em}.sub-actions{display:flex;gap:4px;justify-content:space-between;margin-top:6px}.sub-actions button{background:none;border:0;color:#aebacf;font-size:9px;padding:8px 2px}.library-footer{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:14px 4%;border-top:1px solid var(--line);background:rgba(7,13,24,.85);font-size:8px;letter-spacing:.09em;color:#97a6be}.library-footer>span:first-child{letter-spacing:0}.library-footer button{border:0;background:none;font-size:9px;padding:0}kbd{font:9px monospace;background:#1a2538;color:#d4e4f4;border:1px solid #3a4b5f;padding:3px 5px;border-radius:3px;margin:0 6px 0 9px}.wardrobe-panel{width:42%;padding:28px 3vw 45px 4vw;max-height:calc(100dvh - 92px);overflow:auto}.wardrobe-panel h1{font-size:42px;margin:14px 0}.wardrobe-panel>label{margin:18px 0 10px}.avatar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.avatar-choice{text-align:left;font-size:10px;padding:10px;background:#121d30}.avatar-choice strong{display:block;letter-spacing:.09em;font-size:13px}.avatar-choice small{display:block;color:#91a5ba;font-size:8px;margin-top:5px}.avatar-choice.active{border-color:var(--accent);background:#1b363e}.choice-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.choice-grid button{font-size:10px;text-align:left;padding:10px 11px}.choice-grid button small{display:block;font-size:8px;color:var(--muted);margin-top:4px}.choice-grid button.active{border-color:var(--accent);color:var(--accent);background:#163038}.wardrobe-panel .two-col{margin:16px 0}.wardrobe-panel .primary{width:100%;margin-top:20px;padding:15px 10px;font-size:10px}details{border:1px solid var(--line);border-radius:8px;background:rgba(13,22,37,.8);padding:12px;margin-top:16px}summary{cursor:pointer;font-size:10px;letter-spacing:.07em;font-weight:650}details p{margin:10px 0}details button{font-size:10px}.wardrobe-right{position:fixed;bottom:5%;right:5%;display:flex;flex-direction:column;align-items:flex-end;gap:12px}.mode-wardrobe .stage-window{left:38%}.mode-wardrobe .stage-vignette{background:linear-gradient(90deg,#090f1e 0%,#090f1e 35%,transparent 60%)}.mode-editor .stage-window,.mode-settings .stage-window{opacity:.1}.mode-editor .stage-vignette,.mode-settings .stage-vignette{background:#090f1e99}.editor-view{padding:24px 3vw 40px}.editor-head{display:flex;align-items:center;justify-content:space-between;gap:15px}.editor-head h2{font-size:24px;margin-top:7px}.toolbar{display:flex;flex-wrap:wrap;gap:6px}.toolbar button{font-size:10px}.editor-meta{display:grid;grid-template-columns:1.4fr 1.5fr 1fr .65fr .65fr;gap:12px;margin:22px 0 18px}.editor-meta label{font-size:10px}.editor-work{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:18px}.timeline-panel{min-width:0;background:rgba(12,21,36,.9);border:1px solid var(--line);border-radius:9px;padding:13px}.timeline-toolbar{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-bottom:14px}.timeline-toolbar button{font-size:10px;padding:8px 10px}.timeline-toolbar label{display:flex;align-items:center;gap:5px;font-size:9px}.timeline-toolbar select{width:67px;padding:6px;font-size:10px;min-height:30px}#editorTime{margin-left:auto;font:11px monospace;color:var(--accent)}#timeline{width:100%;height:350px;display:block;touch-action:none;border:1px solid #26334c;border-radius:5px;cursor:crosshair}#timelineScroll{margin-top:14px}.timeline-tips{display:flex;justify-content:space-between;gap:10px;font-size:9px;line-height:1.5;color:#889bb5;margin-top:8px}.editor-bottom{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.editor-bottom button{font-size:9px;padding:8px 10px}.note-inspector{padding:14px;border:1px solid var(--line);border-radius:8px;background:#111b2d}.note-inspector h3{font-size:9px;margin:0 0 16px}.note-inspector label{margin-bottom:12px;font-size:10px}.note-inspector input,.note-inspector select{min-height:33px;font-size:11px;padding:6px}.note-inspector .two-col{gap:8px}.note-inspector .two-col input{min-width:0}#placement{width:100%;aspect-ratio:16/9;border:1px solid #345262;cursor:crosshair}.note-inspector .muted{font-size:10px}.pv-tools{display:grid;grid-template-columns:70px 1fr 1fr 1fr;gap:8px;margin-top:15px}.pv-tools label{font-size:9px}.pv-tools input,.pv-tools select{font-size:10px;min-height:30px;padding:5px}.pv-tools button{font-size:9px;padding:6px}.event-list{max-height:160px;overflow-y:auto;margin-top:10px}.event-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding:6px;font-size:10px;color:#bbcada}.event-row button{font-size:9px;padding:4px 8px}.settings-view{padding:28px 5vw 50px}.settings-view h1{font-size:43px;margin:16px 0 27px}.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:1200px}.panel{border:1px solid var(--line);background:rgba(15,25,44,.95);border-radius:10px;padding:23px}.panel h3:first-child{margin-top:0}.panel label{margin:15px 0}.panel label output{display:inline}.panel p{font-size:12px;line-height:1.65;color:#b7c3d6;margin-bottom:14px}.panel .check{display:flex;align-items:center;gap:10px;font-size:12px;color:#cbd7e5}.panel button{font-size:10px}.bindings{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.binding{display:flex;justify-content:space-between;align-items:center;padding:10px;background:#0b1628;border:1px solid var(--line);border-radius:6px}.binding>span{font-size:19px;color:var(--accent)}.binding button{padding:5px 8px;font:10px monospace}.stats-inline{display:flex;gap:26px;color:var(--accent);font-size:22px}.stats-inline small{display:block;color:var(--muted);font-size:9px;margin-top:4px}.mode-game #header,.mode-results #header{display:none}.mode-game .stage-window,.mode-results .stage-window{left:0}.mode-game .stage-vignette{background:linear-gradient(0deg,#090f1eee,transparent 35%,transparent 80%,#090f1eaa)}.game-view{height:100dvh;overflow:hidden;touch-action:none;user-select:none}.game-view.active{display:block}.game-view canvas{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}#countdown{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:850;font-size:85px;letter-spacing:-.04em;color:var(--accent);text-shadow:0 0 40px #51ffe450;z-index:5;pointer-events:none}#touchControls button{width:58px;height:58px;background:#0c1922c7;border:1px solid currentColor;border-radius:50%;font-size:24px;padding:0;touch-action:none;user-select:none;-webkit-user-select:none}#touchControls button.pressed{background:#407076;box-shadow:0 0 19px currentColor}#touchControls button:nth-child(5),#touchControls button:nth-child(6){border-radius:10px}#pvVideo{position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:black;z-index:1;pointer-events:none}.mode-results .stage-vignette{background:#060b18cc}.results-view{min-height:100dvh;padding:40px 5vw;display:none;place-items:center}.results-view.active{display:grid}.result-card{width:760px;max-width:100%;padding:34px 42px;border:1px solid #36516a;border-radius:13px;background:rgba(13,25,45,.93);box-shadow:0 25px 80px #0005}.result-card h1{font-size:46px;margin:15px 0 10px}.result-card>p{color:var(--muted);font-size:12px}.result-main{display:flex;gap:32px;align-items:center;margin:24px 0}.result-rank{font-size:106px;line-height:1;font-weight:900;color:var(--accent);letter-spacing:-.09em;min-width:125px}.result-main strong{font-size:45px;font-weight:650;letter-spacing:-.04em}.result-main p{margin:7px 0 12px;color:#c3d2e3;font-size:12px}.result-counts{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;padding:16px 0;border-block:1px solid var(--line)}.result-counts div>span{font-size:8px;letter-spacing:.12em;color:#a4b4c9}.result-counts strong{display:block;font-size:24px;font-weight:500;margin-top:6px}#timingGraph{width:100%;height:90px;margin:18px 0 5px}.result-actions{display:flex;gap:12px;margin-top:24px}.result-actions button{font-size:10px;padding:14px;flex:1}.overlay{position:fixed;inset:0;z-index:30;background:#040912d9;backdrop-filter:blur(8px);display:grid;place-items:center}.overlay[hidden]{display:none}.dialog{width:550px;max-width:92vw;background:#101e32;border:1px solid #416072;border-radius:12px;padding:32px;position:relative}.dialog h2{font-size:26px;margin-bottom:15px}.dialog p{font-size:12px;line-height:1.7;color:#bdcadc;margin-bottom:14px}.dialog .buttons{display:flex;gap:9px;flex-wrap:wrap;margin-top:22px}.dialog .buttons button{flex:1;font-size:11px;white-space:nowrap}.dialog label{margin:15px 0}.dialog h3{color:var(--accent)}dialog#modal{background:transparent;color:var(--ink);border:0;padding:0;max-width:94vw;max-height:90dvh;overflow:auto}dialog::backdrop{background:#040912cd;backdrop-filter:blur(10px)}.close-modal{position:absolute;top:10px;right:10px;font-size:22px;width:30px;height:30px;padding:0;background:none;border:0;color:var(--muted)}.busy-dialog{text-align:center}#busyText{margin:12px 0;color:var(--muted);line-height:1.6}.spinner{width:34px;height:34px;border:2px solid #29464b;border-top:2px solid var(--accent);border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 22px}@keyframes spin{to{transform:rotate(360deg)}}#toast{pointer-events:none;position:fixed;bottom:25px;left:50%;transform:translateX(-50%);padding:14px 22px;background:#20374a;border:1px solid #62888f;color:#e6fffc;border-radius:8px;z-index:50;max-width:min(800px,92vw);font-size:12px;box-shadow:0 7px 30px #0008;line-height:1.6;white-space:pre-line}#toast.error{background:#442132;border-color:#ae647b;color:#ffe3ea}#calibrationPulse{width:72px;height:72px;border-radius:50%;background:var(--accent);margin:20px auto;opacity:.2;box-shadow:0 0 20px #60ead530}.empty-list{padding:30px 10px;text-align:center;color:var(--muted);font-size:12px}.recording{border-color:#ff7c9f!important;background:#3d1c32!important;color:#ffaac4!important}[hidden]{display:none!important}
 @media(min-width:1500px){.song-detail{top:44vh}.song-list{max-height:380px}.song-card{padding:12px}.song-art{width:65px;height:65px}.song-card strong{font-size:14px}.section-heading{margin-top:40px}.library-left{padding-top:42px}.library-actions button{font-size:11px}.song-detail>p{font-size:12px}.difficulty-tabs button{font-size:10px}.sub-actions button{font-size:11px}.big{font-size:14px}.library-footer{font-size:10px}}
 @media(max-height:790px) and (min-width:801px){#header{height:73px;padding-top:14px;padding-bottom:14px}.library-left{padding-top:20px}.library-left h1{font-size:42px;margin:13px 0 8px}.section-heading{margin-top:22px}.song-list{max-height:230px}.song-art{width:48px;height:48px}.song-detail{top:36vh}.song-detail h2{font-size:33px}.song-metrics{margin:14px 0}.big{padding:14px 20px}.wardrobe-panel{max-height:calc(100dvh - 73px)}.editor-view{padding-top:17px}.editor-meta{margin:16px 0}#timeline{height:300px}}
 @media(max-width:1050px){.library-left{width:44%}.song-detail{width:45%;right:3vw}.stage-window{left:30%}.library-left h1{font-size:43px}.song-metrics{gap:15px}.song-metrics>div{padding-left:11px}.difficulty-tabs{gap:3px}.difficulty-tabs button{font-size:7px;padding:8px 5px}.library-footer>span:nth-child(2){display:none}.library-actions{display:grid;grid-template-columns:1fr}.library-actions button{text-align:left;font-size:10px;padding:2px 0}.song-card{gap:9px}.song-card strong{font-size:11px}.wardrobe-panel{width:46%}.mode-wardrobe .stage-window{left:40%}.editor-work{grid-template-columns:minmax(0,1fr) 190px}.editor-head{align-items:flex-start}.toolbar{justify-content:flex-end}.editor-meta{grid-template-columns:1.3fr 1.3fr 1fr .6fr .6fr;gap:8px}.result-card{padding:30px}}
@@ -1105,7 +1105,7 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
 <p id="runSummary" role="status"></p>
 <div class="buttons"><button id="runReport" disabled>Exporter le relevé JSON</button>
 <button id="clearRunReport">Effacer le relevé</button></div>
-</details><label class="check"><input type="checkbox" id="reduceMotion"> Réduire les mouvements de caméra</label><label class="check"><input type="checkbox" id="showTouch"> Afficher les commandes tactiles</label><label class="check"><input type="checkbox" id="useVideo"> Utiliser le clip vidéo lorsqu’il est associé</label><label class="check"><input type="checkbox" id="noFail"> Désactiver l’échec (records désactivés)</label></section><section class="panel"><h3>COMMANDES</h3><div id="keyBindings" class="bindings"></div><p class="muted">Clique sur une touche pour la réassigner. Échap : pause. Manette standard : boutons de façade / croix directionnelle ; L1 et R1 ou stick horizontal pour les slides.</p><p id="gamepadStatus" class="tag" role="status">Aucune manette détectée</p><button id="resetBindings">Réinitialiser les touches</button></section><section class="panel"><h3>BIBLIOTHÈQUE & CONFIDENTIALITÉ</h3><p>Audio, modèles et partitions restent dans le navigateur. Aucune connexion à un catalogue officiel ni téléchargement automatique de chansons.</p><button id="loadReplay">Importer un replay</button><button id="persistentStorage">Demander un stockage durable</button><p id="storageInfo" class="muted"></p><div class="two-col"><button id="exportLibrary" class="secondary">Exporter .pulsepack</button><button id="restoreLibrary">Importer .pulsepack</button></div><h3>RECORDS</h3><div id="globalStats" class="stats-inline"></div><p class="muted">Autoplay, entraînement, désactivation de l’échec et modifications de partition ne remplacent jamais un record normal.</p></section></div></section>
+</details><label class="check"><input type="checkbox" id="reduceMotion"> Réduire les mouvements de caméra</label><label class="check"><input type="checkbox" id="showTouch"> Afficher les commandes tactiles</label><label class="check"><input type="checkbox" id="useVideo"> Utiliser le clip vidéo lorsqu’il est associé</label><label class="check"><input type="checkbox" id="noFail"> Désactiver l’échec (records désactivés)</label></section><section class="panel"><h3>COMMANDES</h3><div id="keyBindings" class="bindings"></div><p class="muted">Clique sur une touche pour la réassigner. Échap : pause. Manette standard : boutons de façade / croix directionnelle ; L1 et R1 ou stick horizontal pour les slides.</p><p id="gamepadStatus" class="tag" role="status">Aucune manette détectée</p><label hidden id="padChoice">Manette active pour cette session<select id="padSelect"></select></label><p hidden id="padMonitor" aria-live="off"></p><button id="resetBindings">Réinitialiser les touches</button></section><section class="panel"><h3>BIBLIOTHÈQUE & CONFIDENTIALITÉ</h3><p>Audio, modèles et partitions restent dans le navigateur. Aucune connexion à un catalogue officiel ni téléchargement automatique de chansons.</p><button id="loadReplay">Importer un replay</button><button id="persistentStorage">Demander un stockage durable</button><p id="storageInfo" class="muted"></p><div class="two-col"><button id="exportLibrary" class="secondary">Exporter .pulsepack</button><button id="restoreLibrary">Importer .pulsepack</button></div><h3>RECORDS</h3><div id="globalStats" class="stats-inline"></div><p class="muted">Autoplay, entraînement, désactivation de l’échec et modifications de partition ne remplacent jamais un record normal.</p></section></div></section>
  <section id="game" class="view game-view">
   <div id="gameHUD" role="group" aria-label="Suivi du morceau" aria-live="off">
    <div class="hud-song"><span id="gameModeLabel" class="tag"></span><h3 id="gameTitle"></h3><small id="gameDifficulty"></small></div>
@@ -3011,16 +3011,59 @@ function practiceSegments(chart,log=[],duration=0) {
     parts.push({from:Math.max(0,from-1),to:Math.min(duration,from+9),bad,notes:notes.length,weight:bad*100+errors/Math.max(1,notes.length)});
   }return parts.sort((a,b)=>b.weight-a.weight).slice(0,5);
 }
+// Record a second clock only when delivery is late. Older readers still get
+// sorted V1 inputs. The official judgment uses the original event timestamp.
+function replayEntry(inputs,engine,time,lane,down){
+  const settledAt=engine?.lastTime??time;
+  const delivery=Math.max(time,inputs.at(-1)?.time??time,settledAt);
+  return delivery===time ? {time,lane,down} : {time:delivery,lane,down,judgedAt:time,settledAt};
+}
+function validReplayTime(t){return Number.isFinite(t)&&t>=-40&&t<=7500;}
 function validateReplay(raw) {
   if(raw?.format!=='DIVA-PULSE-REPLAY'||!Array.isArray(raw.inputs)||raw.inputs.length>200000)throw Error('Replay DIVA PULSE invalide.');
   if(raw.version!==undefined&&raw.version!==1)throw Error('Version de replay inconnue. Utiliser un replay V1 ou historique sans version.');
+  if(raw.delivery!==undefined&&(raw.delivery?.version!==1||!validReplayTime(raw.delivery.end)||!validReplayTime(raw.endTime)))throw Error('Horloge de replay invalide.');
   const chart=C.validateChart(raw.chart,{allowEmpty:false});
-  const inputs=raw.inputs.map(e=>({time:Number(e.time),lane:Number(e.lane),down:!!e.down}));
-  if(inputs.some(e=>!Number.isFinite(e.time)||e.time< -40||e.time>7500||!Number.isInteger(e.lane)||e.lane<0||e.lane>5))throw Error('Entrée de replay invalide.');
+  const inputs=raw.inputs.map(e=>{
+    const item={time:Number(e?.time),lane:Number(e?.lane),down:!!e?.down};
+    if(raw.delivery&&(e?.judgedAt!==undefined||e?.settledAt!==undefined)){
+      if(!validReplayTime(e.judgedAt)||!validReplayTime(e.settledAt)||e.judgedAt>item.time||e.settledAt>item.time)
+        throw Error('Horodatage différé invalide.');
+      item.judgedAt=e.judgedAt;item.settledAt=e.settledAt;
+    }
+    return item;
+  });
+  if(inputs.some(e=>!validReplayTime(e.time)||!Number.isInteger(e.lane)||e.lane<0||e.lane>5))throw Error('Entrée de replay invalide.');
   for(let i=1;i<inputs.length;i++)if(inputs[i].time<inputs[i-1].time-EPS)throw Error('Les entrées du replay ne sont pas ordonnées.');
   return {...raw,chart,inputs,judgmentProfile:C.judgmentProfile(raw.judgmentProfile),version:1};
 }
-function simulateReplay(raw){const r=validateReplay(raw),e=new C.JudgeEngine(r.chart,{noFail:!!r.noFail,judgmentProfile:r.judgmentProfile,legacyChains:String(r.engine||'').startsWith('3.')});for(const x of r.inputs){e.update(x.time);if(x.down)e.press(x.lane,x.time);else e.release(x.lane,x.time);}e.update(r.endTime||Math.max(...r.chart.notes.map(n=>n.time+n.duration))+r.chart.offset+1);return e.finish();}
+function advanceRecorded(engine,replay,cursor,time,drain=false){
+  const delivery=replay.delivery;
+  const ended=delivery&&(drain||time>=replay.endTime);
+  // A compensated finish may precede the end of the audio or fall just after
+  // it. Do not accrue more points after the last live update.
+  const target=delivery?(ended?delivery.end:Math.min(time,delivery.end)):time;
+  while(cursor<replay.inputs.length&&(ended||replay.inputs[cursor].time<=target)){
+    const x=replay.inputs[cursor++];
+    const at=delivery?x.judgedAt??x.time:x.time;
+    const settled=delivery?x.settledAt??x.time:x.time;
+    if(engine.lastTime!==settled||!delivery)engine.update(settled);
+    if(x.down)engine.press(x.lane,at);
+    else engine.release(x.lane,at);
+  }
+  if(!delivery||target!==engine.lastTime)engine.update(target);
+  return cursor;
+}
+function simulateReplay(raw){
+  const r=validateReplay(raw),e=new C.JudgeEngine(r.chart,{noFail:!!r.noFail,judgmentProfile:r.judgmentProfile,legacyChains:String(r.engine||'').startsWith('3.')});
+  if(r.delivery)advanceRecorded(e,r,0,r.endTime,true);
+  else{
+    // V1 historically consumed every input even when endTime was missing.
+    for(const x of r.inputs){e.update(x.time);if(x.down)e.press(x.lane,x.time);else e.release(x.lane,x.time);}
+    e.update(r.endTime||Math.max(...r.chart.notes.map(n=>n.time+n.duration))+r.chart.offset+1);
+  }
+  return e.finish();
+}
 
 // Standard MIDI File reader: format 0/1, PPQN or SMPTE; channel messages,
 // running status, tempo/name/lyrics/signature metadata, bounded SysEx skipping.
@@ -3115,7 +3158,7 @@ function exportMIDI(chart){
   out.push(...chunk('MThd',[...u16(1),...u16(2),...u16(ppqn)]));for(const t of [track(conductor),track(noteEvents)])for(const b of t)out.push(b);
   return new Uint8Array(out);
 }
-Object.assign(C,{tempoMap,timeToBeat,beatToTime,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,measuredTiming,practiceSegments,preserveLockedNotes,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
+Object.assign(C,{tempoMap,timeToBeat,beatToTime,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,measuredTiming,practiceSegments,preserveLockedNotes,replayEntry,advanceRecorded,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
 if(typeof module!=='undefined')module.exports=C;
 })(globalThis);
 </script><script id="music-live">/* DIVA PULSE 4. Pure, testable logic. No network or assets. */
@@ -9402,17 +9445,22 @@ function install(app){
     if(this.view==='editor'&&this.editor.recording){this.editor.recordPress(lane,this.audio.timeAt(stamp));return;}
     if(this.view==='game'&&!this.paused&&!['autoplay','pv','replay'].includes(this.mode)){
       this.runMeter?.input(source);
-      if(this.mode==='play')this.replayInputs.push({time:t,lane,down:true});
+      if(this.mode==='play'){
+        if(source?.startsWith?.('chord-'))this.chordAssist=true;
+        this.replayInputs.push(C.replayEntry(this.replayInputs,this.engine,t,lane,true));
+      }
       this.engine?.press(lane,t);if(this.settings.hitSound&&!this.consumeFeedback33)this.audio.sfx(lane);
     }
   };
   app.releaseSource=function(source,stamp){
     const lane=this.heldSources.get(source);if(lane===undefined)return;this.heldSources.delete(source);this.laneSources[lane].delete(source);if(this.laneSources[lane].size)return;
     $('touchControls').querySelector(`[data-lane="${lane}"]`)?.classList.remove('pressed');const t=this.audio.timeAt(stamp)-this.settings.inputOffset/1000*this.audio.rate;
-    if(this.view==='game'&&this.mode==='play')this.replayInputs.push({time:Math.max(this.replayInputs.at(-1)?.time??t,t),lane,down:false});
+    if(this.view==='game'&&this.mode==='play')this.replayInputs.push(C.replayEntry(this.replayInputs,this.engine,t,lane,false));
     if(this.mode!=='replay')this.engine?.release(lane,t);if(this.editor.recording)this.editor.recordRelease(lane,this.audio.timeAt(stamp));
   };
-  app.advanceReplay=function(time){const r=this.activeReplay;if(!r)return;while(this.replayCursor<r.inputs.length&&r.inputs[this.replayCursor].time<=time){const x=r.inputs[this.replayCursor++];this.engine.update(x.time);if(x.down)this.engine.press(x.lane,x.time);else this.engine.release(x.lane,x.time);}this.engine.update(time);};
+  app.advanceReplay=function(time,drain=false){
+    if(this.activeReplay)this.replayCursor=C.advanceRecorded(this.engine,this.activeReplay,this.replayCursor,time,drain);
+  };
   const oldPause=app.pause.bind(app);app.pause=function(){const snapshot=this.mode==='replay'&&this.engine?{held:new Set(this.engine.held),heldSince:new Map(this.engine.heldSince),chainArmed:new Set(this.engine.chainArmed),activeHolds:new Map([...this.engine.activeHolds].map(([k,v])=>[k,{...v}]))}:null;oldPause();if(snapshot)Object.assign(this.engine,snapshot);};
   wrap('startGame',async(prev,mode='play',practice=null)=>{
     if(mode==='replay'&&!app.pendingReplay)throw Error('Aucun replay chargé.');
@@ -9430,11 +9478,10 @@ function install(app){
     const completion=await prev();if(!completion?.result)return completion;
     const {mode,result,chart,song,profile,noFail,practice}=completion,log=result.log||[],stats=completion.timing||C.measuredTiming(chart,log,mode);
     if(mode==='play'){
-      let last=-Infinity;
-      const inputs=completion.inputs.map(e=>({...e,time:(last=Math.max(e.time,last))}));
-      completion.replay={format:'DIVA-PULSE-REPLAY',version:1,engine:C.VERSION,judgmentProfile:profile,chart:structuredClone(chart),songId:song.id,audioHash:song.audioHash,demoId:song.demoId,title:song.title,inputs,endTime:completion.endTime,noFail,result,created:completion.started};
+      const inputs=completion.inputs;
+      completion.replay={format:'DIVA-PULSE-REPLAY',version:1,engine:C.VERSION,judgmentProfile:profile,chart:structuredClone(chart),songId:song.id,audioHash:song.audioHash,demoId:song.demoId,title:song.title,inputs,endTime:completion.endTime,delivery:{version:1,end:completion.judgedEnd},chordAssist:completion.chordAssist,noFail,result,created:completion.started};
       if(completion.current())app.lastReplay=completion.replay;
-      const session={songId:song.id,chartId:chart.id,signature:C.chartSignature(chart),judgmentProfile:profile,title:song.title,difficulty:chart.difficulty,accuracy:result.accuracy,score:result.score,fullCombo:result.fullCombo,mode:noFail?'no-fail':'play',date:completion.started};
+      const session={songId:song.id,chartId:chart.id,signature:C.chartSignature(chart),judgmentProfile:profile,title:song.title,difficulty:chart.difficulty,accuracy:result.accuracy,score:result.score,fullCombo:result.fullCombo,mode:noFail?'no-fail':completion.chordAssist?'chords':'play',date:completion.started};
       const write=async()=>{
         const next={...app.v3State,sessions:[...app.v3State.sessions,session].slice(-200)};
         await app.store.put('settings',next);
@@ -9863,7 +9910,7 @@ function install(app){
  $('generateButton').parentElement.insertAdjacentHTML('afterend','<div id="existingCharts" class="match-notice" hidden></div>');
  $('songList').insertAdjacentHTML('beforebegin','<div class="library-tools"><label>Classer<select id="sortSongs"><option value="default">Ordre de la bibliothèque</option><option value="title">Titre A → Z</option><option value="bpm">Tempo croissant</option><option value="duration">Durée croissante</option><option value="recent">Ajouts récents</option></select></label><button id="listenPreview" class="subtle" aria-pressed="false">▶ Écouter 15 s</button></div>');
  $('chartInfo').insertAdjacentHTML('afterend','<canvas id="densityStrip" class="density-strip" width="700" height="34" aria-label="Densité des notes dans la chanson"></canvas>');
- add('settings','<section class="settings-card v4-settings"><div class="eyebrow">04 / CONFORT & FIABILITÉ</div><h2>TON POSTE DE JEU.</h2><div class="two-col"><label>Masque du décor pendant le jeu<input id="backgroundDim" type="range" min="0" max=".9" step=".05"></label><label>Taille des notes<input id="noteScale" type="range" min=".8" max="1.5" step=".05"></label></div><label class="check"><input id="reducedEffects" type="checkbox"> Réduire les éclats de réussite</label><h3>RACCOURCIS D’ACCORDS</h3><p>Une touche peut activer plusieurs symboles simultanément, sans changer leur timing. Les touches unitaires restent utilisables.</p><div id="chordBindings"></div><div class="buttons"><button id="addChordPreset">Ajouter Q : △ + □</button><button id="clearChords">Désactiver les accords clavier</button></div><label class="check"><input id="padChords" type="checkbox"> Gâchettes manette : L2 = △ + □ ; R2 = × + ○</label><h3>INSTALLATION & STOCKAGE</h3><div class="buttons"><button id="enableOffline">Préparer le mode hors ligne</button><button id="requestPersistence">Demander la conservation locale</button><button id="recoverDrafts">Mes brouillons</button></div><p id="offlineStatus" class="muted">HTML autonome : aucune installation nécessaire. Le mode installé demande les fichiers complets et une origine HTTP locale ou HTTPS.</p><p id="storageEstimate" class="muted"></p><p class="muted">Les records V4 utilisent le moteur corrigé. Les anciens records restent dans les sauvegardes mais ne remplacent pas un record V4.</p></section>');
+ add('settings','<section class="settings-card v4-settings"><div class="eyebrow">04 / CONFORT & FIABILITÉ</div><h2>TON POSTE DE JEU.</h2><div class="two-col"><label>Masque du décor pendant le jeu<input id="backgroundDim" type="range" min="0" max=".9" step=".05"></label><label>Taille des notes<input id="noteScale" type="range" min=".8" max="1.5" step=".05"></label></div><label class="check"><input id="reducedEffects" type="checkbox"> Réduire les éclats de réussite</label><h3>RACCOURCIS D’ACCORDS</h3><p>Une touche peut activer plusieurs symboles simultanément, sans changer leur timing. Les touches unitaires restent utilisables. Une prise avec un raccourci d’accord clavier ou manette reste rejouable, hors classement. Un accord joué touche par touche reste classé.</p><div id="chordBindings"></div><div class="buttons"><button id="addChordPreset">Ajouter Q : △ + □</button><button id="clearChords">Désactiver les accords clavier</button></div><label class="check"><input id="padChords" type="checkbox"> Gâchettes manette : L2 = △ + □ ; R2 = × + ○</label><h3>INSTALLATION & STOCKAGE</h3><div class="buttons"><button id="enableOffline">Préparer le mode hors ligne</button><button id="requestPersistence">Demander la conservation locale</button><button id="recoverDrafts">Mes brouillons</button></div><p id="offlineStatus" class="muted">HTML autonome : aucune installation nécessaire. Le mode installé demande les fichiers complets et une origine HTTP locale ou HTTPS.</p><p id="storageEstimate" class="muted"></p><p class="muted">Les records V4 utilisent le moteur corrigé. Les anciens records restent dans les sauvegardes mais ne remplacent pas un record V4.</p></section>');
  $('game').insertAdjacentHTML('beforeend','<div id="practiceProgress" class="practice-progress" hidden></div>');
  $('editorStats').insertAdjacentHTML('afterend','<span id="draftStatus" class="draft-status">Brouillon : non modifié</span>');
  $('editorStats').parentElement.insertAdjacentHTML('afterend','<details class="v4-sections"><summary>SECTIONS / PASSAGES À TRAVAILLER</summary><div class="section-form"><label>Nom<input id="sectionName" maxlength="80" value="Refrain"></label><label>Début audio (s)<input id="sectionFrom" type="number" min="0" step=".001" value="0"></label><label>Fin audio (s)<input id="sectionTo" type="number" min="0" step=".001" value="8"></label></div><div class="buttons"><button id="sectionAtCursor">Début au curseur</button><button id="sectionAdd">Ajouter la section</button></div><div id="sectionList"></div><p class="muted">Les sections ne déplacent aucune note. Elles utilisent le temps de l’audio, offset de partition compris.</p></details>');
@@ -9871,7 +9918,16 @@ function install(app){
  const defaults={backgroundDim:.25,noteScale:1,reducedEffects:false,padChords:false,chords:[],sortSongs:'default'};
  wrap('applySettings',prev=>{for(const [k,v] of Object.entries(defaults))app.settings[k]??=structuredClone(v);app.settings.backgroundDim=C.clamp(C.finite(app.settings.backgroundDim,.25),0,.9);app.settings.noteScale=C.clamp(C.finite(app.settings.noteScale,1),.8,1.5);try{app.settings.chords=C.validateChordBindings(app.settings.chords);}catch{app.settings.chords=[];}prev();document.documentElement.style.setProperty('--play-dim',app.settings.backgroundDim);});
  wrap('renderSettings',prev=>{prev();for(const k of ['backgroundDim','noteScale','reducedEffects','padChords']){const el=$(k);if(el.type==='checkbox')el.checked=!!app.settings[k];else el.value=app.settings[k];}app.renderChordSettings();app.updateStorageInfo();});
- for(const k of ['backgroundDim','noteScale','reducedEffects','padChords'])bind(k,async()=>{app.settings[k]=$(k).type==='checkbox'?$(k).checked:+$(k).value;app.applySettings();await app.store.put('settings',app.settings);},'change');
+ for(const k of ['backgroundDim','noteScale','reducedEffects','padChords'])bind(k,async()=>{
+   const control=$(k), isCheck=control.type==='checkbox';
+   try{
+     await app.savePreferences({[k]:isCheck?control.checked:+control.value});
+     app.applySettings();
+   }catch(error){
+     if(isCheck)control.checked=app.settings[k];else control.value=app.settings[k];
+     throw error;
+   }
+ },'change');
  wrap('init',async prev=>{await prev();const catalog=await app.store.get('settings','v4-catalog');if(catalog?.entries){try{app.catalogState.entries=C.validateCatalog({format:'DIVA-PULSE-CHART-CATALOG',version:1,entries:catalog.entries}).entries;}catch(e){app.toast('Catalogue conservé sur disque mais non chargé : '+e.message,true);}}
    const state=await app.store.get('settings','v4-state');if(state)app.v4State={...app.v4State,...state,practice:Array.isArray(state.practice)?state.practice.slice(-200):[]};
    app.renderLibrary();app.renderSettings();app.setupFallbackStage();
@@ -9924,13 +9980,16 @@ function install(app){
  app.commitGeneration=async function(p=this.pendingGeneration){if(!p||p.owner!==this.song.id)throw Error('Le morceau sélectionné a changé. Relancer la prévisualisation.');if(this.song.charts.length+p.charts.length>50)throw Error('Maximum 50 partitions par morceau.');const updated={...this.song,analysis:p.analysis,bpm:p.charts[0].bpm,charts:[...this.song.charts,...p.charts]};await this.store.put('songs',updated);Object.assign(this.song,updated);const c=p.charts.find(c=>c.difficulty===this.difficulty)||p.charts[0];this.selectedChartId=c.id;this.difficulty=c.difficulty;this.pendingGeneration=null;this.closeModal();this.renderLibrary();this.toast(`${p.charts.length} partitions ajoutées. Les niveaux préexistants sont conservés.`);};
  app.generationPreview=function(){const p=this.pendingGeneration;if(!p)return;const a=p.analysis;this.openModal(`<div class="eyebrow">APERÇU / AUCUNE PARTITION ENCORE AJOUTÉE</div><h2>VÉRIFIE LE RYTHME.</h2><p>Tempo estimé : ${Math.round(a.bpm)} BPM · tempo utilisé : ${p.charts[0].bpm} BPM · confiance ${Math.round((a.confidence||0)*100)} %. ${a.candidates?.length?'Autres candidats : '+a.candidates.join(', ')+'.':''}</p><div id="generationRows" class="generation-table"></div><p class="muted">La confiance porte sur l’alignement rythmique, pas sur la qualité d’un niveau officiel. Les voix et instruments ne sont pas séparés.</p><div class="buttons"><button id="genConfirm" class="primary">AJOUTER CES PARTITIONS</button><button id="genCancel">ANNULER</button></div>`);for(const c of p.charts){const s=C.chartStats(c),row=document.createElement('div');row.className='generation-row';row.innerHTML=`<strong>${esc(c.difficulty)}</strong><span>${s.notes} notes</span><span>${s.peakNps} notes/s max</span><span>${s.chords} accords · ${s.holds} HOLD</span><canvas width="560" height="28" aria-label="Densité ${esc(c.difficulty)}"></canvas>`;const cv=row.querySelector('canvas'),ctx=cv.getContext('2d'),bins=C.chartDensity(c,a.duration,56),max=Math.max(1,...bins);ctx.fillStyle='#79e7da';bins.forEach((n,i)=>ctx.fillRect(i*10,28-n/max*25,7,n/max*25));$('generationRows').append(row);}$('genConfirm').onclick=()=>this.run(()=>this.commitGeneration(),'Enregistrement des niveaux…');$('genCancel').onclick=()=>{this.pendingGeneration=null;this.closeModal();this.toast('Génération annulée. Aucune partition ajoutée.');};};
  // Explicit multi-key bindings. Each source releases only its own held symbols.
- app.renderChordSettings=function(){const list=$('chordBindings');list.replaceChildren();for(const [i,b] of (this.settings.chords||[]).entries()){const row=document.createElement('div');row.className='chord-row';row.innerHTML=`<label>Touche<input value="${esc(b.code.replace('Key',''))}" maxlength="1" aria-label="Touche accord ${i+1}"></label><span>${b.lanes.map(l=>C.LANES[l]).join(' + ')}</span><select aria-label="Symboles accord ${i+1}"><option value="0,1">△ + □</option><option value="2,3">× + ○</option><option value="0,3">△ + ○</option><option value="1,2">□ + ×</option><option value="0,1,2,3">Les 4 symboles</option></select><button aria-label="Supprimer accord ${i+1}">×</button>`;row.querySelector('select').value=b.lanes.join(',');const update=async()=>{const copy=cloneChords(),text=row.querySelector('input').value.toUpperCase();copy[i]={code:'Key'+text,lanes:row.querySelector('select').value.split(',').map(Number)};const valid=C.validateChordBindings(copy);if(this.settings.keys.includes(copy[i].code))throw Error('Cette touche commande déjà un symbole.');this.settings.chords=valid;await this.store.put('settings',this.settings);this.renderChordSettings();};for(const el of row.querySelectorAll('input,select'))el.onchange=()=>update().catch(e=>{this.toast(e.message,true);this.renderChordSettings();});row.querySelector('button').onclick=async()=>{this.settings.chords.splice(i,1);await this.store.put('settings',this.settings);this.renderChordSettings();};list.append(row);}if(!list.children.length)list.innerHTML='<p class="muted">Aucun raccourci d’accord actif.</p>';};
+ app.renderChordSettings=function(){const list=$('chordBindings');list.replaceChildren();for(const [i,b] of (this.settings.chords||[]).entries()){const row=document.createElement('div');row.className='chord-row';row.innerHTML=`<label>Touche<input value="${esc(b.code.replace('Key',''))}" maxlength="1" aria-label="Touche accord ${i+1}"></label><span>${b.lanes.map(l=>C.LANES[l]).join(' + ')}</span><select aria-label="Symboles accord ${i+1}"><option value="0,1">△ + □</option><option value="2,3">× + ○</option><option value="0,3">△ + ○</option><option value="1,2">□ + ×</option><option value="0,1,2,3">Les 4 symboles</option></select><button aria-label="Supprimer accord ${i+1}">×</button>`;row.querySelector('select').value=b.lanes.join(',');const update=async()=>{const copy=cloneChords(),text=row.querySelector('input').value.toUpperCase();copy[i]={code:'Key'+text,lanes:row.querySelector('select').value.split(',').map(Number)};const valid=C.validateChordBindings(copy);if(this.settings.keys.includes(copy[i].code))throw Error('Cette touche commande déjà un symbole.');await this.savePreferences({chords:valid});this.renderChordSettings();};for(const el of row.querySelectorAll('input,select'))el.onchange=()=>update().catch(e=>{this.toast(e.message,true);this.renderChordSettings();});row.querySelector('button').onclick=async()=>{
+      try{await this.savePreferences({chords:cloneChords().filter((_,n)=>n!==i)});}
+      catch(error){this.toast(error.message,true);}
+      this.renderChordSettings();
+    };list.append(row);}if(!list.children.length)list.innerHTML='<p class="muted">Aucun raccourci d’accord actif.</p>';};
  const cloneChords=()=>structuredClone(app.settings.chords||[]);
- bind('addChordPreset',async()=>{const keys=['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI'],code=keys.find(k=>!app.settings.keys.includes(k)&&!app.settings.chords.some(b=>b.code===k));if(!code)throw Error('Aucune touche disponible dans ces préréglages.');app.settings.chords=C.validateChordBindings([...cloneChords(),{code,lanes:app.settings.chords.length%2?[2,3]:[0,1]}]);await app.store.put('settings',app.settings);app.renderChordSettings();});
- bind('clearChords',async()=>{app.clearSources();app.settings.chords=[];await app.store.put('settings',app.settings);app.renderChordSettings();});
+ bind('addChordPreset',async()=>{const keys=['KeyQ','KeyW','KeyE','KeyR','KeyT','KeyY','KeyU','KeyI'],code=keys.find(k=>!app.settings.keys.includes(k)&&!app.settings.chords.some(b=>b.code===k));if(!code)throw Error('Aucune touche disponible dans ces préréglages.');await app.savePreferences({chords:C.validateChordBindings([...cloneChords(),{code,lanes:app.settings.chords.length%2?[2,3]:[0,1]}])});app.renderChordSettings();});
+ bind('clearChords',async()=>{await app.savePreferences({chords:[]});app.clearSources();app.renderChordSettings();});
  wrap('keyDown',(prev,e)=>{const can=(app.view==='game'&&!app.paused&&['play','practice'].includes(app.mode))||(app.view==='editor'&&app.editor.recording);if(can&&!app.busy&&!$('modal').open&&!['INPUT','SELECT','TEXTAREA'].includes(e.target?.tagName)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){const binding=app.settings.chords?.find(b=>b.code===e.code);if(binding){e.preventDefault();if(!e.repeat)for(const lane of binding.lanes)app.pressSource(`chord-${e.code}-${lane}`,lane,e.timeStamp);return;}}prev(e);});
  document.addEventListener('keyup',e=>{for(const source of [...app.heldSources.keys()])if(source.startsWith('chord-'+e.code+'-'))app.releaseSource(source,e.timeStamp);});
- wrap('gamepads',prev=>{prev();const pad=navigator.getGamepads?[...navigator.getGamepads()].find(Boolean):null;for(const [button,lanes] of [[6,[0,1]],[7,[2,3]]])for(const lane of lanes){const source=`chord-pad-${button}-${lane}`,active=app.settings.padChords&&pad?.buttons[button]?.pressed&&app.view==='game'&&!app.paused&&['play','practice'].includes(app.mode);if(active)app.pressSource(source,lane);else app.releaseSource(source);}});
  // Practice sessions retain attempt summaries, and increase speed only on success.
  app.practiceDialog=function(){if(!this.chart)return;const sections=this.chart.sections||[];this.openModal(`<div class="eyebrow">ENTRAÎNEMENT / AUCUN RECORD</div><h2>MAÎTRISE LE PASSAGE.</h2>${sections.length?'<label>Section du studio<select id="practiceSection"><option value="">Passage libre</option>'+sections.map((s,i)=>`<option value="${i}">${esc(s.label)}</option>`).join('')+'</select></label>':''}<div class="two-col"><label>Début (s)<input id="practiceFrom" type="number" step=".001" min="0" value="0"></label><label>Fin (s)<input id="practiceTo" type="number" step=".001" value="${Math.min(20,this.song.duration).toFixed(3)}"></label><label>Vitesse<select id="practiceRate"><option value=".25">25 %</option><option value=".5">50 %</option><option value=".75">75 %</option><option value="1" selected>100 %</option><option value="1.25">125 %</option><option value="1.5">150 %</option></select></label><label>Objectif de précision (%)<input id="practiceTarget" type="number" min="50" max="100" value="95"></label></div><label class="check"><input id="practiceLoop" type="checkbox" checked> Répéter le passage</label><label class="check"><input id="practiceAdaptive" type="checkbox"> Progression : +5 % de vitesse après un passage sans MISS/WRONG à l’objectif (jusqu’à 100 %)</label><p>Le ralenti modifie encore la hauteur du son. Chaque tentative conserve son résultat local, sans record normal.</p><button id="practiceStart" class="primary">COMMENCER</button>`);if($('practiceSection'))$('practiceSection').onchange=()=>{const s=sections[+$('practiceSection').value];if(s&&$('practiceSection').value!==''){$('practiceFrom').value=s.from;$('practiceTo').value=s.to;}};$('practiceStart').onclick=()=>{try{const opts=C.safePractice({from:+$('practiceFrom').value,to:+$('practiceTo').value,rate:+$('practiceRate').value,target:+$('practiceTarget').value,loop:$('practiceLoop').checked,adaptive:$('practiceAdaptive').checked,step:.05},this.song.duration);if(!this.chart.notes.some(n=>n.time+this.chart.offset>=opts.from&&n.time+this.chart.offset<opts.to))throw Error('Ce passage ne contient aucune note.');this.closeModal();this.run(()=>this.startGame('practice',opts),'Préparation du passage…');}catch(e){this.toast(e.message,true);}};};
  app.rememberPractice=function(result){const take={iteration:this.practiceTakes.length+1,from:this.practice.from,to:this.practice.to,rate:this.practice.rate,accuracy:result.accuracy,miss:result.counts.MISS,wrong:result.counts.WRONG,total:result.total,date:new Date().toISOString(),songId:this.song.id,chartId:this.gameChart.id};this.practiceTakes.push(take);this.practiceTakes=this.practiceTakes.slice(-100);this.v4State.practice.push(take);this.v4State.practice=this.v4State.practice.slice(-200);this.store.put('settings',structuredClone(this.v4State)).catch(e=>this.toast('Tentative non sauvegardée : '+e.message,true));};
@@ -10129,7 +10188,21 @@ function install(app){
    }
    this.renderMIDI();
  };
- app.handleMIDIStateChange=function(e){if(e.port?.state==='disconnected')this.midiRouter.clear(e.port.id);this.wireMIDIPorts();};
+ app.handleMIDIStateChange=function(e){
+   const port=e.port;
+   if(port?.state==='disconnected'&&port.type!=='output'){
+     const used=[...this.midiRouter.active.values()].some(note=>note.port===port.id);
+     if(used&&this.view==='game'&&!this.paused&&!this.finishing){
+       this.pauseForDevice('Entrée MIDI déconnectée. Rebranche ton instrument ou continue avec les autres commandes.');
+     }else if(used&&this.view==='editor'&&ed.recording){
+       this.midiRouter.clear(port.id);
+       ed.stop();
+       this.toast('Entrée MIDI déconnectée. Enregistrement arrêté.',true);
+     }
+     this.midiRouter.clear(port.id);
+   }
+   this.wireMIDIPorts();
+ };
  app.connectMIDI=async function(){if(!navigator.requestMIDIAccess||!isSecureContext)throw Error('Web MIDI indisponible. Utiliser un navigateur compatible sur HTTPS ou le serveur local ; les fichiers MIDI restent importables.');
    const access=await navigator.requestMIDIAccess({sysex:false});this.midiAccess=access;this.midiEnabled=true;this.midiRouter.configure(this.settings.midiMapping,this.settings.midiChannel);
    access.onstatechange=e=>this.handleMIDIStateChange(e);this.wireMIDIPorts();
@@ -10471,7 +10544,7 @@ function installLiveGoals(app,$){
   if(completion.mode!=='play')return;
   clears[index]=completion.eligible&&completion.result.cleared;
   const won=clears.filter(Boolean).length;
-  const outcome=completion.noFail?'Mode sans échec':won===entries.length?'Tournée remportée':
+  const outcome=completion.chordAssist?'Accord assisté':completion.noFail?'Mode sans échec':won===entries.length?'Tournée remportée':
    index+1===entries.length?'Tournée terminée':`Manche ${index+1}/${entries.length}`;
   const b=document.createElement('button');
   b.id='tourResult';
@@ -13319,6 +13392,136 @@ root.PulseAutoShowApp=install;
     const api={available,effects,prepare,restoreNames,setup,describe,attachment,pose,nativeMotion};
     root.PulseMMDProject=api;
     if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
+</script><script>/* One Gamepad API snapshot per frame. A port change is never a press. */
+(function(root){
+    'use strict';
+    const BUTTONS = [[3,0],[2,1],[0,2],[1,3],[12,0],[14,1],[13,2],[15,3],[4,4],[5,5]];
+    const keyOf = pad => JSON.stringify([pad.index ?? 0, String(pad.id || '')]);
+    const nameOf = pad => String(pad.id || 'Manette').slice(0,55);
+    const $ = id => document.getElementById(id);
+    function snapshot(pad, previous){
+        const held = new Map(), pressed = button => !!pad.buttons?.[button]?.pressed;
+        for(const [button,lane] of BUTTONS)if(pressed(button))held.set('pad-'+button,lane);
+        for(const [sign,lane] of [[-1,4],[1,5]]){
+            const key = 'pad-axis-'+sign;
+            // Keep a direction through small variations at the edge of the dead zone.
+            const limit = previous.has(key) ? .42 : .60;
+            if([0,2].some(i => (pad.axes?.[i] || 0)*sign > limit))held.set(key,lane);
+        }
+        for(const button of [6,7])if(pressed(button)){
+            for(const lane of button===6 ? [0,1] : [2,3])held.set('chord-pad-'+button+'-'+lane,lane);
+        }
+        return {held,pause:pressed(9)};
+    }
+    class PadHub {
+        constructor(app){
+            this.app=app;
+            this.port=null;
+            this.previous=new Map();
+            this.routed=new Set();
+            this.start=false;
+            this.blockFirst=false;
+            this.ports=$('padSelect');
+            this.ports.onchange=()=>{
+                if(this.app.view!=='settings')return;
+                this.forget();
+                this.port=this.ports.value;
+                this.blockFirst=true;
+            };
+        }
+        forget(){
+            for(const key of this.routed)this.app.releaseSource(key);
+            this.routed.clear();
+            this.previous.clear();
+            this.port=null;
+            this.start=false;
+        }
+        disconnect(pad){
+            if(!this.port || (pad && keyOf(pad)!==this.port))return;
+            const a=this.app;
+            this.blockFirst=true;
+            if(a.view==='game' && !a.paused && !a.finishing){
+                a.pauseForDevice('Manette déconnectée. Relâche les boutons avant de reprendre. Tu peux aussi continuer au clavier ou au tactile.');
+            }else if(a.view==='editor' && a.editor.recording){
+                this.forget();
+                a.editor.stop();
+                a.toast('Manette déconnectée. Enregistrement arrêté.',true);
+                return;
+            }
+            this.forget();
+        }
+        display(pads,pad,warning){
+            const status=$('gamepadStatus');
+            const label=warning || (pad ? nameOf(pad) : 'Aucune manette détectée');
+            if(status.textContent!==label)status.textContent=label;
+            if(this.app.view!=='settings')return;
+            const list=JSON.stringify(pads.map(keyOf));
+            if(this.list!==list){
+                this.list=list;
+                this.ports.replaceChildren(...pads.map(p=>new Option(
+                    String((p.index??0)+1)+' · '+nameOf(p),keyOf(p))));
+                $('padChoice').hidden=pads.length<2;
+            }
+            if(pad && this.ports.value!==this.port)this.ports.value=this.port;
+            const display=$('padMonitor');
+            if(display.hidden!==!pad)display.hidden=!pad;
+            if(!pad)return;
+            const symbols=[...new Set(this.previous.values())].map(index=>root.PulseCore.LANES[index]);
+            const text=(pad.mapping==='standard'?'Standard':'Disposition à vérifier')+
+                ' · '+(symbols.length?symbols.join(' + '):this.start?'Pause':'Teste les boutons et les sticks');
+            if(display.textContent!==text)display.textContent=text;
+        }
+        poll(){
+            let pads=[],warning='';
+            try{
+                if(!navigator.getGamepads)warning='Manette indisponible dans ce navigateur';
+                else pads=Array.from(navigator.getGamepads()).filter(p=>p && p.connected!==false);
+            }catch(_){
+                // Permissions Policy can disable Gamepad API, including on an otherwise usable page.
+                warning='Accès manette bloqué. Le clavier et le tactile restent disponibles.';
+            }
+            const pad=this.port ? pads.find(p=>keyOf(p)===this.port) : pads[0];
+            if(!pad){
+                this.disconnect();
+                this.display(pads,null,warning);
+                return;
+            }
+            this.port=keyOf(pad);
+            const {held,pause}=snapshot(pad,this.previous), app=this.app;
+            const start=pause && !this.start && !this.blockFirst;
+            const active=!this.blockFirst && !app.busy && !start && (
+                (app.view==='game' && !app.paused && !app.finishing && ['play','practice'].includes(app.mode)) ||
+                (app.view==='editor' && app.editor.recording));
+            const before=this.previous;
+            this.previous=held;
+            this.start=pause;
+            this.blockFirst=false;
+            this.display(pads,pad,warning);
+            if(start && app.view==='game' && !app.busy && !app.finishing){
+                if(app.paused)app.resume().catch(error=>app.toast(error.message,true));
+                else app.pause();
+            }
+            // Read inactive buttons too. A note held across a pause, a focus change or
+            // a new take needs a release before it can count towards a different target.
+            const enabled=key=>active && (!key.startsWith('chord-') || app.settings.padChords);
+            const stamp=performance.now();
+            for(const [key,lane] of held){
+                if(enabled(key) && !before.has(key)){
+                    app.pressSource(key,lane,stamp);
+                    if(app.heldSources.has(key))this.routed.add(key);
+                }
+            }
+            for(const key of this.routed){
+                if(!held.has(key) || !enabled(key)){
+                    this.routed.delete(key);
+                    app.releaseSource(key,stamp);
+                }
+            }
+        }
+    }
+    root.PulseGamepad={PadHub,snapshot};
+    if(typeof module!=='undefined')module.exports=root.PulseGamepad;
 })(globalThis);
 </script><script>/* V21 bounded local ZIP reader. Only data files are returned; no code is run. */
 (function(root){'use strict';
@@ -17289,7 +17492,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.stage.onTextureProgress = (index,total) => {
                 if(this.busy)$('busyText').textContent = 'Chargement local des textures · '+index+' / '+total;
             };
-            this.editor = new PulseEditor(this); this.songs = []; this.scores = []; this.song = null; this.view = 'library'; this.settings = { ...DEFAULTS }; this.difficulty = 'NORMAL'; this.selectedChartId = null; this.buffer = null; this.bufferId = null; this.buffers = new Map(); this.engine = null; this.mode = null; this.paused = false; this.heldSources = new Map(); this.laneSources = Array.from({ length: 6 }, () => new Set()); this.padPrevious = new Set(); this.bursts = []; this.lastFrame = 0; this.lastStageFrame = 0; this.recordHistory = []; this.busy = false; this.videoURL = null; this.modelLoaded = null; this.boot = performance.now(); this.calibration = null; this.bind(); }
+            this.editor = new PulseEditor(this); this.songs = []; this.scores = []; this.song = null; this.view = 'library'; this.settings = { ...DEFAULTS }; this.difficulty = 'NORMAL'; this.selectedChartId = null; this.buffer = null; this.bufferId = null; this.buffers = new Map(); this.engine = null; this.mode = null; this.paused = false; this.heldSources = new Map(); this.laneSources = Array.from({ length: 6 }, () => new Set()); this.padHub = null; this.bursts = []; this.lastFrame = 0; this.lastStageFrame = 0; this.recordHistory = []; this.busy = false; this.videoURL = null; this.modelLoaded = null; this.boot = performance.now(); this.calibration = null; this.bind(); }
         get chart() { if (!this.song)
             return null; return this.song.charts.find(c => c.id === this.selectedChartId && c.difficulty === this.difficulty) || this.song.charts.find(c => c.difficulty === this.difficulty) || null; }
         async init() {
@@ -17477,9 +17680,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 if (this.editor.listening)
                     this.editor.stop();
             } });
-            window.addEventListener('gamepaddisconnected', () => { for (const key of this.padPrevious)
-                this.releaseSource(key); this.padPrevious.clear(); if (this.view === 'game' && !this.paused)
-                this.pause(); });
+            window.addEventListener('gamepaddisconnected', e => this.padHub?.disconnect(e.gamepad));
         }
         formatTime(sec, precise = false) { sec = Math.max(0, sec || 0); const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}${precise ? '.' + String(Math.floor((sec % 1) * 1000)).padStart(3, '0') : ''}`; }
         toast(text, error = false, duration = 6500) { clearTimeout(this.toastTimer); $('toast').textContent = text; $('toast').className = error ? 'error' : ''; $('toast').hidden = false; this.toastTimer = setTimeout(() => $('toast').hidden = true, duration); }
@@ -17741,7 +17942,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 judgmentProfile: mode === 'replay' ? replay.judgmentProfile || 'standard' : this.settings.judgmentProfile || 'standard',
                 legacyChains: mode === 'replay' && String(replay.engine || '').startsWith('3.')
             });
-            this.takeToken = {}; this.activeReplay = replay;
+            this.takeToken = {}; this.activeReplay = replay; this.chordAssist = false;
             const from = this.practice?.from || 0;
             this.engine?.reset(from, this.practice?.to ?? Infinity);
             this.audio.play(this.buffer, from - 1.7, this.practice?.rate || 1);
@@ -17816,6 +18017,17 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 lyrics.push({ time: Math.max(0, Number(m[1]) * 60 + Number(m[2]) + offset), text: body.slice(0, 400) });
         } if (!lyrics.length)
             throw Error('Aucun horodatage [mm:ss.xx] trouvé.'); this.song.lyrics = lyrics.sort((a, b) => a.time - b.time); await this.saveSong(); this.toast(`${lyrics.length} lignes de paroles associées.`); }
+        pauseForDevice(reason) {
+            this.pause();
+            const actions = $('resumeGame')?.parentElement;
+            if (!actions) return;
+            const notice = document.createElement('p');
+            notice.id = 'devicePause';
+            notice.setAttribute('role','status');
+            notice.textContent = reason;
+            actions.before(notice);
+            $('resumeGame').setAttribute('aria-describedby', notice.id);
+        }
         pause() { if (this.view !== 'game' || this.paused || this.finishing)
             return; this.paused = true; this.runMeter?.pause(); this.audio.pause(); $('pvVideo').pause(); this.clearSources(); this.engine?.clearInputs(); this.openModal(`<div class="eyebrow">LIVE PAUSED</div><h2>ON GARDE LE TEMPO.</h2><p>${esc(this.song.title)} · ${this.formatTime(this.audio.time)}</p><div class="buttons"><button id="resumeGame" class="primary">REPRENDRE</button><button id="restartGame">RECOMMENCER</button><button id="leaveGame">QUITTER</button></div>`); $('resumeGame').onclick = () => this.resume(); $('restartGame').onclick = () => { this.closeModal(); this.run(() => this.startGame(this.mode, this.practice), 'Reprise du morceau…'); }; $('leaveGame').onclick = () => { this.closeModal(); this.showView('library'); }; }
         async resume() { if (!this.paused || this.view !== 'game' || this.finishing)
@@ -17940,46 +18152,12 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             return; this.heldSources.delete(source); this.laneSources[lane].delete(source); if (this.laneSources[lane].size)
             return; $('touchControls').querySelector(`[data-lane="${lane}"]`)?.classList.remove('pressed'); this.engine?.release(lane); if (this.editor.recording)
             this.editor.recordRelease(lane, this.audio.time); }
-        clearSources() { for (const key of [...this.heldSources.keys()])
-            this.releaseSource(key); this.padPrevious.clear(); }
+        clearSources() {
+            for (const key of [...this.heldSources.keys()]) this.releaseSource(key);
+            this.padHub?.routed.clear();
+        }
         gamepads() {
-            if (!navigator.getGamepads)
-                return;
-            const pad = [...navigator.getGamepads()].find(Boolean);
-            const label = pad ? pad.id.slice(0, 55) : 'Aucune manette détectée';
-            const status = $('gamepadStatus');
-            if (status.textContent !== label) status.textContent = label;
-            if (!pad) {
-                for(const key of this.padPrevious)this.releaseSource(key);
-                this.padPrevious.clear();
-                return;
-            }
-            const active = new Set();
-            if ((this.view === 'game' && !this.paused) || (this.view === 'editor' && this.editor.recording)) {
-                for (const [button, lane] of [[3, 0], [2, 1], [0, 2], [1, 3], [12, 0], [14, 1], [13, 2], [15, 3], [4, 4], [5, 5]])
-                    if (pad.buttons[button]?.pressed) {
-                        let key = `pad-${button}`;
-                        active.add(key);
-                        if (!this.padPrevious.has(key))
-                            this.pressSource(key, lane);
-                    }
-                for (const [dir, lane] of [[-1, 4], [1, 5]])
-                    if ((pad.axes[0] || 0) * dir > .6 || (pad.axes[2] || 0) * dir > .6) {
-                        let key = `pad-axis-${dir}`;
-                        active.add(key);
-                        if (!this.padPrevious.has(key))
-                            this.pressSource(key, lane);
-                    }
-            }
-            if (pad.buttons[9]?.pressed && !this.padPause) {
-                if (this.view === 'game')
-                    this.paused ? this.resume() : this.pause();
-            }
-            this.padPause = !!pad.buttons[9]?.pressed;
-            for (const key of this.padPrevious)
-                if (!active.has(key))
-                    this.releaseSource(key);
-            this.padPrevious = active;
+            (this.padHub ||= new root.PulseGamepad.PadHub(this)).poll();
         }
         frame(ts) {
             try {
@@ -17996,7 +18174,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 if (isGame && !this.finishing) {
                     if (!this.paused) {
                         const eTime = time - this.settings.inputOffset / 1000 * this.audio.rate;
-                        if(this.mode==='replay')this.advanceReplay(time);else this.engine?.update(this.mode === 'autoplay' ? time : eTime, this.mode === 'autoplay');
+                        if(this.mode==='replay')this.advanceReplay(time,time>=this.buffer.duration+.15);else this.engine?.update(this.mode === 'autoplay' ? time : eTime, this.mode === 'autoplay');
                         if (this.engine?.events.length) {
                             for (const event of this.engine.events.splice(0)) {
                                 if(this.consumeFeedback33)this.consumeFeedback33(event,ts);else this.bursts.push({ ...event, when: ts });
@@ -18195,11 +18373,12 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             const r = engine.finish(), noFail = !!engine.options.noFail, profile = engine.profile;
             const completion = {
                 mode, engine, current, chart, song, noFail, profile, result: r,
+                judgedEnd: engine.lastTime, chordAssist: !!this.chordAssist,
                 practice: this.practice ? structuredClone(this.practice) : null,
                 inputs: structuredClone(this.replayInputs || []), endTime: this.audio.time, started: this.takeStarted
             };
             this.lastResult = r;
-            const eligible = mode === 'play' && !noFail;
+            const eligible = mode === 'play' && !noFail && !completion.chordAssist;
             let newRecord = false;
             if (eligible && r.cleared) {
                 const id = this.scoreKey(chart, { songId: song.id, profile });
@@ -18224,7 +18403,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.view = 'results';
             $('app').className = 'mode-results';
             document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'results'));
-            $('resultMode').textContent = eligible ? 'LIVE RESULT' : mode === 'autoplay' ? 'AUTOPLAY · AUCUN RECORD' : mode === 'practice' ? 'ENTRAÎNEMENT · AUCUN RECORD' : 'NO FAIL · AUCUN RECORD';
+            $('resultMode').textContent = eligible ? 'LIVE RESULT' : mode === 'autoplay' ? 'AUTOPLAY · AUCUN RECORD' : mode === 'practice' ? 'ENTRAÎNEMENT · AUCUN RECORD' : completion.chordAssist ? 'ACCORD ASSISTÉ · AUCUN RECORD' : 'NO FAIL · AUCUN RECORD';
             $('resultTitle').textContent = r.fullCombo ? 'FULL COMBO' : r.failed ? 'LIVE FAILED' : r.cleared ? 'LIVE CLEAR' : 'LIVE FINISHED';
             $('resultSong').textContent = `${song.title} · ${chart.difficulty}`;
             $('resultRank').textContent = r.rank;

@@ -39,17 +39,22 @@ function install(app){
     if(this.view==='editor'&&this.editor.recording){this.editor.recordPress(lane,this.audio.timeAt(stamp));return;}
     if(this.view==='game'&&!this.paused&&!['autoplay','pv','replay'].includes(this.mode)){
       this.runMeter?.input(source);
-      if(this.mode==='play')this.replayInputs.push({time:t,lane,down:true});
+      if(this.mode==='play'){
+        if(source?.startsWith?.('chord-'))this.chordAssist=true;
+        this.replayInputs.push(C.replayEntry(this.replayInputs,this.engine,t,lane,true));
+      }
       this.engine?.press(lane,t);if(this.settings.hitSound&&!this.consumeFeedback33)this.audio.sfx(lane);
     }
   };
   app.releaseSource=function(source,stamp){
     const lane=this.heldSources.get(source);if(lane===undefined)return;this.heldSources.delete(source);this.laneSources[lane].delete(source);if(this.laneSources[lane].size)return;
     $('touchControls').querySelector(`[data-lane="${lane}"]`)?.classList.remove('pressed');const t=this.audio.timeAt(stamp)-this.settings.inputOffset/1000*this.audio.rate;
-    if(this.view==='game'&&this.mode==='play')this.replayInputs.push({time:Math.max(this.replayInputs.at(-1)?.time??t,t),lane,down:false});
+    if(this.view==='game'&&this.mode==='play')this.replayInputs.push(C.replayEntry(this.replayInputs,this.engine,t,lane,false));
     if(this.mode!=='replay')this.engine?.release(lane,t);if(this.editor.recording)this.editor.recordRelease(lane,this.audio.timeAt(stamp));
   };
-  app.advanceReplay=function(time){const r=this.activeReplay;if(!r)return;while(this.replayCursor<r.inputs.length&&r.inputs[this.replayCursor].time<=time){const x=r.inputs[this.replayCursor++];this.engine.update(x.time);if(x.down)this.engine.press(x.lane,x.time);else this.engine.release(x.lane,x.time);}this.engine.update(time);};
+  app.advanceReplay=function(time,drain=false){
+    if(this.activeReplay)this.replayCursor=C.advanceRecorded(this.engine,this.activeReplay,this.replayCursor,time,drain);
+  };
   const oldPause=app.pause.bind(app);app.pause=function(){const snapshot=this.mode==='replay'&&this.engine?{held:new Set(this.engine.held),heldSince:new Map(this.engine.heldSince),chainArmed:new Set(this.engine.chainArmed),activeHolds:new Map([...this.engine.activeHolds].map(([k,v])=>[k,{...v}]))}:null;oldPause();if(snapshot)Object.assign(this.engine,snapshot);};
   wrap('startGame',async(prev,mode='play',practice=null)=>{
     if(mode==='replay'&&!app.pendingReplay)throw Error('Aucun replay chargé.');
@@ -67,11 +72,10 @@ function install(app){
     const completion=await prev();if(!completion?.result)return completion;
     const {mode,result,chart,song,profile,noFail,practice}=completion,log=result.log||[],stats=completion.timing||C.measuredTiming(chart,log,mode);
     if(mode==='play'){
-      let last=-Infinity;
-      const inputs=completion.inputs.map(e=>({...e,time:(last=Math.max(e.time,last))}));
-      completion.replay={format:'DIVA-PULSE-REPLAY',version:1,engine:C.VERSION,judgmentProfile:profile,chart:structuredClone(chart),songId:song.id,audioHash:song.audioHash,demoId:song.demoId,title:song.title,inputs,endTime:completion.endTime,noFail,result,created:completion.started};
+      const inputs=completion.inputs;
+      completion.replay={format:'DIVA-PULSE-REPLAY',version:1,engine:C.VERSION,judgmentProfile:profile,chart:structuredClone(chart),songId:song.id,audioHash:song.audioHash,demoId:song.demoId,title:song.title,inputs,endTime:completion.endTime,delivery:{version:1,end:completion.judgedEnd},chordAssist:completion.chordAssist,noFail,result,created:completion.started};
       if(completion.current())app.lastReplay=completion.replay;
-      const session={songId:song.id,chartId:chart.id,signature:C.chartSignature(chart),judgmentProfile:profile,title:song.title,difficulty:chart.difficulty,accuracy:result.accuracy,score:result.score,fullCombo:result.fullCombo,mode:noFail?'no-fail':'play',date:completion.started};
+      const session={songId:song.id,chartId:chart.id,signature:C.chartSignature(chart),judgmentProfile:profile,title:song.title,difficulty:chart.difficulty,accuracy:result.accuracy,score:result.score,fullCombo:result.fullCombo,mode:noFail?'no-fail':completion.chordAssist?'chords':'play',date:completion.started};
       const write=async()=>{
         const next={...app.v3State,sessions:[...app.v3State.sessions,session].slice(-200)};
         await app.store.put('settings',next);

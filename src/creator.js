@@ -156,16 +156,59 @@ function practiceSegments(chart,log=[],duration=0) {
     parts.push({from:Math.max(0,from-1),to:Math.min(duration,from+9),bad,notes:notes.length,weight:bad*100+errors/Math.max(1,notes.length)});
   }return parts.sort((a,b)=>b.weight-a.weight).slice(0,5);
 }
+// Record a second clock only when delivery is late. Older readers still get
+// sorted V1 inputs. The official judgment uses the original event timestamp.
+function replayEntry(inputs,engine,time,lane,down){
+  const settledAt=engine?.lastTime??time;
+  const delivery=Math.max(time,inputs.at(-1)?.time??time,settledAt);
+  return delivery===time ? {time,lane,down} : {time:delivery,lane,down,judgedAt:time,settledAt};
+}
+function validReplayTime(t){return Number.isFinite(t)&&t>=-40&&t<=7500;}
 function validateReplay(raw) {
   if(raw?.format!=='DIVA-PULSE-REPLAY'||!Array.isArray(raw.inputs)||raw.inputs.length>200000)throw Error('Replay DIVA PULSE invalide.');
   if(raw.version!==undefined&&raw.version!==1)throw Error('Version de replay inconnue. Utiliser un replay V1 ou historique sans version.');
+  if(raw.delivery!==undefined&&(raw.delivery?.version!==1||!validReplayTime(raw.delivery.end)||!validReplayTime(raw.endTime)))throw Error('Horloge de replay invalide.');
   const chart=C.validateChart(raw.chart,{allowEmpty:false});
-  const inputs=raw.inputs.map(e=>({time:Number(e.time),lane:Number(e.lane),down:!!e.down}));
-  if(inputs.some(e=>!Number.isFinite(e.time)||e.time< -40||e.time>7500||!Number.isInteger(e.lane)||e.lane<0||e.lane>5))throw Error('Entrée de replay invalide.');
+  const inputs=raw.inputs.map(e=>{
+    const item={time:Number(e?.time),lane:Number(e?.lane),down:!!e?.down};
+    if(raw.delivery&&(e?.judgedAt!==undefined||e?.settledAt!==undefined)){
+      if(!validReplayTime(e.judgedAt)||!validReplayTime(e.settledAt)||e.judgedAt>item.time||e.settledAt>item.time)
+        throw Error('Horodatage différé invalide.');
+      item.judgedAt=e.judgedAt;item.settledAt=e.settledAt;
+    }
+    return item;
+  });
+  if(inputs.some(e=>!validReplayTime(e.time)||!Number.isInteger(e.lane)||e.lane<0||e.lane>5))throw Error('Entrée de replay invalide.');
   for(let i=1;i<inputs.length;i++)if(inputs[i].time<inputs[i-1].time-EPS)throw Error('Les entrées du replay ne sont pas ordonnées.');
   return {...raw,chart,inputs,judgmentProfile:C.judgmentProfile(raw.judgmentProfile),version:1};
 }
-function simulateReplay(raw){const r=validateReplay(raw),e=new C.JudgeEngine(r.chart,{noFail:!!r.noFail,judgmentProfile:r.judgmentProfile,legacyChains:String(r.engine||'').startsWith('3.')});for(const x of r.inputs){e.update(x.time);if(x.down)e.press(x.lane,x.time);else e.release(x.lane,x.time);}e.update(r.endTime||Math.max(...r.chart.notes.map(n=>n.time+n.duration))+r.chart.offset+1);return e.finish();}
+function advanceRecorded(engine,replay,cursor,time,drain=false){
+  const delivery=replay.delivery;
+  const ended=delivery&&(drain||time>=replay.endTime);
+  // A compensated finish may precede the end of the audio or fall just after
+  // it. Do not accrue more points after the last live update.
+  const target=delivery?(ended?delivery.end:Math.min(time,delivery.end)):time;
+  while(cursor<replay.inputs.length&&(ended||replay.inputs[cursor].time<=target)){
+    const x=replay.inputs[cursor++];
+    const at=delivery?x.judgedAt??x.time:x.time;
+    const settled=delivery?x.settledAt??x.time:x.time;
+    if(engine.lastTime!==settled||!delivery)engine.update(settled);
+    if(x.down)engine.press(x.lane,at);
+    else engine.release(x.lane,at);
+  }
+  if(!delivery||target!==engine.lastTime)engine.update(target);
+  return cursor;
+}
+function simulateReplay(raw){
+  const r=validateReplay(raw),e=new C.JudgeEngine(r.chart,{noFail:!!r.noFail,judgmentProfile:r.judgmentProfile,legacyChains:String(r.engine||'').startsWith('3.')});
+  if(r.delivery)advanceRecorded(e,r,0,r.endTime,true);
+  else{
+    // V1 historically consumed every input even when endTime was missing.
+    for(const x of r.inputs){e.update(x.time);if(x.down)e.press(x.lane,x.time);else e.release(x.lane,x.time);}
+    e.update(r.endTime||Math.max(...r.chart.notes.map(n=>n.time+n.duration))+r.chart.offset+1);
+  }
+  return e.finish();
+}
 
 // Standard MIDI File reader: format 0/1, PPQN or SMPTE; channel messages,
 // running status, tempo/name/lyrics/signature metadata, bounded SysEx skipping.
@@ -260,6 +303,6 @@ function exportMIDI(chart){
   out.push(...chunk('MThd',[...u16(1),...u16(2),...u16(ppqn)]));for(const t of [track(conductor),track(noteEvents)])for(const b of t)out.push(b);
   return new Uint8Array(out);
 }
-Object.assign(C,{tempoMap,timeToBeat,beatToTime,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,measuredTiming,practiceSegments,preserveLockedNotes,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
+Object.assign(C,{tempoMap,timeToBeat,beatToTime,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,measuredTiming,practiceSegments,preserveLockedNotes,replayEntry,advanceRecorded,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
 if(typeof module!=='undefined')module.exports=C;
 })(globalThis);

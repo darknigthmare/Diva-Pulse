@@ -145,7 +145,21 @@ function install(app){
    }
    this.renderMIDI();
  };
- app.handleMIDIStateChange=function(e){if(e.port?.state==='disconnected')this.midiRouter.clear(e.port.id);this.wireMIDIPorts();};
+ app.handleMIDIStateChange=function(e){
+   const port=e.port;
+   if(port?.state==='disconnected'&&port.type!=='output'){
+     const used=[...this.midiRouter.active.values()].some(note=>note.port===port.id);
+     if(used&&this.view==='game'&&!this.paused&&!this.finishing){
+       this.pauseForDevice('Entrée MIDI déconnectée. Rebranche ton instrument ou continue avec les autres commandes.');
+     }else if(used&&this.view==='editor'&&ed.recording){
+       this.midiRouter.clear(port.id);
+       ed.stop();
+       this.toast('Entrée MIDI déconnectée. Enregistrement arrêté.',true);
+     }
+     this.midiRouter.clear(port.id);
+   }
+   this.wireMIDIPorts();
+ };
  app.connectMIDI=async function(){if(!navigator.requestMIDIAccess||!isSecureContext)throw Error('Web MIDI indisponible. Utiliser un navigateur compatible sur HTTPS ou le serveur local ; les fichiers MIDI restent importables.');
    const access=await navigator.requestMIDIAccess({sysex:false});this.midiAccess=access;this.midiEnabled=true;this.midiRouter.configure(this.settings.midiMapping,this.settings.midiChannel);
    access.onstatechange=e=>this.handleMIDIStateChange(e);this.wireMIDIPorts();

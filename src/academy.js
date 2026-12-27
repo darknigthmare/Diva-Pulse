@@ -316,7 +316,7 @@ function installLiveGoals(app,$){
   if(completion.mode!=='play')return;
   clears[index]=completion.eligible&&completion.result.cleared;
   const won=clears.filter(Boolean).length;
-  const outcome=completion.noFail?'Mode sans échec':won===entries.length?'Tournée remportée':
+  const outcome=completion.chordAssist?'Accord assisté':completion.noFail?'Mode sans échec':won===entries.length?'Tournée remportée':
    index+1===entries.length?'Tournée terminée':`Manche ${index+1}/${entries.length}`;
   const b=document.createElement('button');
   b.id='tourResult';
