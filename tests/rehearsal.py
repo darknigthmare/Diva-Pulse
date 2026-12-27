@@ -65,12 +65,12 @@ with project(940,810) as p:
     p.wait_for_function('!PulseApp.busy')
     p.click('#miCommit')
     p.wait_for_function('!PulseApp.busy')
-    check('32 sets of manual Director edits preserved in storage and a full archive',p.evaluate("""async()=>{
+    records=p.evaluate("""async()=>{
         const a=PulseApp,A=PulseAutoShow;
         const clean=A.prepare(a.song,{unlock:A.TRACKS,regenerate:true});
         const fields=['stageTrack','danceTracks','formations','cameraTrack','lightTrack'];
         const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
-        const source=structuredClone(a.song);
+        const ids=[],source=structuredClone(a.song);
         const chart=structuredClone(source.charts);
         try{
             for(let mask=0;mask<32;mask++){
@@ -89,11 +89,78 @@ with project(940,810) as p:
                     if(p.locks[k]!==locked||p.overrides[k]!==locked)throw Error('lock '+mask+' '+k);
                     if(locked&&!same(p[fields[i]],clean.scene.autoShow[fields[i]]))throw Error('value '+mask+' '+k);
                 }
-                if(mask===31){
-                    const copy=(await PulseBundle.unpack(await a.exportBundle(stored))).raw.songs[0].scene;
-                    if(!same(copy.mmdDirector,d)||!same(copy.autoShow.locks,p.locks))throw Error('archive');
+                const file=new File([await a.exportBundle(stored)],'Verrous-'+mask+'.pulsebundle');
+                const {raw}=await PulseBundle.unpack(file),original=raw.songs[0].scene;
+                if(!same(original.mmdDirector,d)||!same(original.autoShow,p))throw Error('archive '+mask);
+                const before=a.songs.length;
+                await a.restoreBackup(file);
+                if(!modal.open||!document.getElementById('confirmRestore'))throw Error('preview '+mask);
+                await document.getElementById('confirmRestore').onclick();
+                if(modal.open||a.songs.length!==before+1)throw Error('commit '+mask+' '+toast.textContent);
+                const copy=await a.store.get('songs',a.songs.at(-1).id),scene=copy.scene,plan=scene.autoShow;
+                if(scene.mmd.id===original.mmd.id||plan.packId!==scene.mmd.id)throw Error('pack '+mask);
+                const toOld=new Map([[scene.mmd.id,original.mmd.id]]);
+                for(const [index,f] of scene.mmd.files.entries()){
+                    const old=original.mmd.files[index];
+                    if(old.name!==f.name||f.id===old.id||toOld.has(f.id))throw Error('asset '+mask+' '+index);
+                    toOld.set(f.id,old.id);
                 }
+                const canonical=(key,val)=>{
+                    if(typeof val==='string')return toOld.get(val)||val;
+                    if(!val||typeof val!=='object'||Array.isArray(val))return val;
+                    return Object.fromEntries(Object.keys(val).sort().map(k=>[k,val[k]]));
+                };
+                const ensure=(a,b,k)=>{
+                    const left=JSON.stringify(a,canonical),right=JSON.stringify(b,canonical);
+                    if(left===right)return;
+                    let i=0;
+                    while(i<left.length&&left[i]===right[i])i++;
+                    throw Error(k+' '+mask+' at '+i+' '+left.slice(i-36,i+80)+' ≠ '+right.slice(i-36,i+80));
+                };
+                ensure(d,scene.mmdDirector,'Director');
+                ensure({...p,snapshots:A.snapshots(scene),basis:A.sourceKey(copy)},plan,'Auto Show');
+                ensure(s.stage,scene.stage,'décor');
+                const nextScene=A.prepare(copy,{seed:600+mask,regenerate:true,mood:'calm'}).scene;
+                ensure(d,nextScene.mmdDirector,'nouvelle génération');
+                ensure(plan.locks,nextScene.autoShow.locks,'verrous');
+                ensure(plan.overrides,nextScene.autoShow.overrides,'priorités');
+                const active=A.effectiveDirector(nextScene);
+                if(mask&2)ensure(d.slots,active.slots,'motion');
+                if(mask&4)ensure(d.formations,active.formations,'positions');
+                if(mask&8)ensure(scene.mmdDirector.cameraTrack,active.cameraTrack,'caméra');
+                if(mask&16)ensure(scene.mmdDirector.lightTrack,active.lightTrack,'lumière');
+                for(const [i,k] of A.TRACKS.entries())if(mask&(1<<i)){
+                    ensure(p[fields[i]],nextScene.autoShow[fields[i]],'protection '+k);
+                    const unlocked=A.prepare(copy,{unlock:[k],seed:121+mask,regenerate:true}).scene;
+                    ensure(d,unlocked.mmdDirector,'copie déverrouillée '+k);
+                    for(const other of A.TRACKS){
+                        const flag=other!==k&&p.locks[other];
+                        if(unlocked.autoShow.locks[other]!==flag||unlocked.autoShow.overrides[other]!==flag)
+                            throw Error('Déverrouillage voisin '+mask+' '+k+' '+other);
+                    }
+                }
+                ids.push([copy.id,mask,await PulseBundle.digest(new TextEncoder().encode(JSON.stringify(scene)))]);
             }
         }finally{await a.store.put('songs',source);}
+        return ids;
+    }""")
+    check('32 lock sets restored through 32 full archives with new owners and new media IDs', len(records)==32)
+    check('All 80 single unlocks preserved the other tracks and every authored Director key',
+          sum(mask.bit_count() for _,mask,_ in records)==80)
+    p.reload(wait_until='domcontentloaded')
+    p.wait_for_function(READY)
+    check('All 32 scene digests, lock masks and manual overrides survived a cold read',
+          p.evaluate("""async records=>{
+        const a=PulseApp,A=PulseAutoShow;
+        await a.showView('settings');
+        for(const [id,mask,digest] of records){
+            const copy=await a.store.get('songs',id);
+            if(!copy||await PulseBundle.digest(new TextEncoder().encode(JSON.stringify(copy.scene)))!==digest)return false;
+            const plan=A.prepare(copy,{regenerate:true,seed:1701}).scene.autoShow;
+            for(const [i,k] of A.TRACKS.entries()){
+                const locked=Boolean(mask&(1<<i));
+                if(plan.locks[k]!==locked||plan.overrides[k]!==locked)return false;
+            }
+        }
         return true;
-    }"""))
+    }""",records))
