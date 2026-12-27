@@ -1,7 +1,7 @@
 (function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
-    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, adaptiveRendering: true, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
+    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, concertDetails: true, adaptiveRendering: true, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
     const sceneDefault = stage => ({ cast: ['miku'], costumes: ['classic', 'classic', 'classic'], stage: stage || 'arena', camera: 'auto', dance: 'idol', events: [], modelAsset: null, blend:.5,lights:true,spacing:1,modelRotation:0,modelScale:1 });
     function cleanScene(raw, fallback = 'arena') { if(raw?.secondaryPhysics27)raw={...raw,secondaryPhysics27:root.PulseSecondaryPhysics.normalize(raw.secondaryPhysics27)}; if(raw?.faceTrack)raw={...raw,faceTrack:root.PulseFace.validate(raw.faceTrack)}; const s = { ...sceneDefault(fallback), ...(raw || {}) }, ids = P.AVATARS.map(x => x.id), stages = P.STAGES.map(x => x.id), cameras = ['auto', 'front', 'close', 'wide', 'orbit', 'high'], dances = ['idol', 'step', 'wave', 'clap', 'reach', 'spin', 'pose']; s.cast = Array.isArray(s.cast) ? s.cast.filter(x => ids.includes(x)).slice(0, 3) : ['miku']; if (!s.cast.length)
         s.cast = ['miku']; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
@@ -132,9 +132,9 @@
             on('importLyrics', 'click', () => $('lyricsInput').click());
             on('lyricsInput', 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 await this.importLyrics(f); });
-            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'adaptiveRendering', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
+            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'adaptiveRendering', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
-                    if (['reduceMotion', 'cinematicLighting', 'adaptiveRendering'].includes(id)) {
+                    if (['reduceMotion', 'cinematicLighting', 'concertDetails', 'adaptiveRendering'].includes(id)) {
                         const value = el.checked, disabled = el.disabled; el.disabled = true;
                         try {
                             await this.savePreferences({[id]: value});
@@ -294,6 +294,8 @@
             if (this.stage.adaptiveRendering !== adapt) this.stage.budget.reset();
             this.stage.adaptiveRendering = adapt;
             this.stage.cinematicLighting = s.cinematicLighting !== false;
+            this.stage.concertDetails = s.concertDetails !== false;
+            this.stage.touchDisplay = matchMedia('(pointer:coarse)').matches;
             this.stage.reducedEffects = !!s.reducedEffects;
             this.stage.reduceMotion = s.reduceMotion; $('musicVolumeOut').textContent = Math.round(s.musicVolume * 100) + ' %'; $('touchControls').hidden = !s.showTouch || this.mode === 'pv'; }
         renderSettings() {
@@ -301,6 +303,9 @@
             $('renderReport').textContent = !report ? 'WebGL 2 indisponible. Affichage de secours actif.' :
                 report.percentiles ? `Dernière scène 3D · ${report.width} × ${report.height} · ${report.draws} appels de dessin. Sur ${report.frames} intervalles, médiane ${report.percentiles[0]} ms, p95 ${report.percentiles[1]} ms, p99 ${report.percentiles[2]} ms.` :
                 'Les mesures apparaîtront après quelques images en 3D.';
+            if (report) $('renderReport').textContent += ' Cibles d’effets 3D · ' +
+                (report.effectBytes / 1048576).toFixed(1) + ' Mio.' +
+                (report.detailsUnavailable ? ' Détails indisponibles sur ce navigateur.' : '');
             for (const key of Object.keys(DEFAULTS)) {
             let el = $(key);
             if (!el)
@@ -614,12 +619,16 @@
             try {
                 this.gamepads();
                 const isGame = this.view === 'game', time = isGame ? this.audio.time : this.view === 'editor' ? this.editor.cursor : (ts - this.boot) / 1000, activeChart=isGame?this.gameChart:this.chart,bpm=activeChart?C.tempoAt(activeChart,time-activeChart.offset):this.song?.bpm||120;
-                if (this.stage.available && (!isGame || this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered) && ['library', 'wardrobe', 'game', 'results'].includes(this.view) && ts - this.lastStageFrame > (isGame ? 15 : 30)) {
-                    const budget = this.stage.budget;
-                    if (document.hidden || this.busy || (isGame && this.paused) || this.stage.directorPreview !== undefined)
-                        budget.previous = null;
-                    else
-                        budget.observe(ts, isGame, this.stage.adaptiveRendering);
+                const liveScene = this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
+                    && (!isGame || this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered);
+                // Measure display callbacks independently of the 3D refresh cap.
+                // Audio, input, judgments and the 2D layer still run on every frame.
+                const budget = this.stage.budget;
+                if (!liveScene || document.hidden || this.busy || (isGame && this.paused) || this.stage.directorPreview !== undefined)
+                    budget.previous = null;
+                else budget.observe(ts, isGame, this.stage.adaptiveRendering);
+                const touchCap = isGame && this.stage.adaptiveRendering && this.stage.touchDisplay;
+                if (liveScene && ts - this.lastStageFrame > (touchCap ? 32 : isGame ? 15 : 30)) {
                     this.stage.render(time, bpm, { menu: this.view === 'library' || this.view === 'wardrobe', preview: this.view === 'wardrobe', pv: this.mode === 'pv', energy: isGame ? .5 : .2,beat:activeChart?C.timeToBeat(activeChart,time-activeChart.offset):time*bpm/60 });
                     this.lastStageFrame = ts;
                     this.frozenStageRendered = isGame;
@@ -845,7 +854,12 @@
             $('resultAccuracy').textContent = r.accuracy.toFixed(2) + '%';
             $('resultCombo').textContent = `${r.score.toLocaleString('fr-FR')} points · combo maximal ${r.maxCombo} · bonus HOLD ${r.holdBonus}`;
             $('newRecord').textContent = newRecord ? 'NOUVEAU RECORD LOCAL' : eligible ? 'RÉSULTAT LOCAL' : 'SESSION NON CLASSÉE';
-            $('resultCounts').innerHTML = Object.entries(r.counts).map(([k, v]) => `<div><span>${k}</span><strong>${v}</strong></div>`).join('');
+            const judgments = Object.entries(r.counts);
+            const totalJudged = judgments.reduce((sum,[,count])=>sum+count,0);
+            $('resultCounts').innerHTML = judgments.map(([k,v])=>{
+                const share = totalJudged ? 100*v/totalJudged : 0;
+                return `<div data-judgment="${k}" style="--share:${share}%" title="${share.toFixed(1)} %"><span>${k}</span><strong>${v}</strong></div>`;
+            }).join('');
             $('timingSummary').textContent = `Décalage moyen : ${r.meanError > 0 ? '+' : ''}${r.meanError.toFixed(1)} ms. Négatif = en avance ; positif = en retard. Barème DIVA PULSE, non identique à SEGA.`;
             this.drawTiming(r.errors);
             $('resultTitle').focus?.({preventScroll:true});

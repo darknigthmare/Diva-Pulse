@@ -80,6 +80,10 @@ jobs:
         env:
           PULSE_QA_DIR: qa/v37/scene
         run: npm run test:live | tee qa/v37/live-run.log
+      - name: Check cloth contacts, timed vowels, tours, concert effects and touch scheduling
+        env:
+          PULSE_QA_DIR: qa/v37/scene
+        run: npm run test:concert | tee qa/v37/concert-run.log
       - name: Preserve commit-linked evidence
         if: always()
         uses: actions/upload-artifact@v4

@@ -44,3 +44,28 @@
  .live-goal{flex-wrap:wrap;justify-content:space-between}
  .live-goal span{order:1;flex-basis:100%}
 }
+
+#careerButton,#pathCareer{color:#8deada;border-color:#488f91}
+#modal:has(#careerMissions){width:min(860px,calc(100vw - 32px));max-width:calc(100vw - 32px)}
+#modal:has(#careerMissions) .dialog{width:100%;max-width:none}
+#careerMissions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+#tourResult{grid-column:1/-1;color:#ffda8c;border-color:#977848;background:#2c2732;line-height:1.5;min-height:44px;white-space:normal}
+#careerMissions article{
+ display:flex;flex-direction:column;min-width:0;padding:16px;
+ border:1px solid #3a526e;border-radius:12px;background:#102239;--tour:#9cd8f0
+}
+#careerMissions article[data-unlocked="true"]{
+ background:linear-gradient(145deg,#134042,#102639 72%);border-color:#438a81;--tour:#92f4d7
+}
+#careerMissions header{display:flex;justify-content:space-between;align-items:center;color:var(--tour);font-size:11px;letter-spacing:1.2px;font-weight:700}
+#careerMissions h3{margin:8px 0 12px;font-size:21px}
+#careerMissions progress{width:100%;height:8px;accent-color:var(--tour)}
+#careerMissions p{font-size:14px;line-height:1.5;margin:10px 0 6px;color:#e5f1fc}
+#careerMissions small,#careerMissions ol{font-size:13px;line-height:1.45;color:#b5cbe1;margin:0 0 12px;overflow-wrap:anywhere}
+#careerMissions ol{padding-left:20px}
+#careerMissions button{margin-top:auto;min-height:44px;font-size:13px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+#modal .career-warning{color:#ffda8c}
+@media(max-width:680px){
+ #careerMissions{grid-template-columns:minmax(0,1fr)}
+ #modal:has(#careerMissions) .dialog{padding:18px}
+}

@@ -1,6 +1,6 @@
 # Jouer, monter et mesurer une scène V37
 
-Les repères ci-dessous complètent le [guide du rendu et des retours](SCENE_ET_RETOURS_V37.md). Les identifiants renvoient au [suivi V37](../planning/BACKLOG_V37.json). Les preuves automatisées couvrent des situations précises. Les validations de terrain restent ouvertes.
+Le [guide des concerts](CONCERT_V37.md) détaille les plafonds tactiles, les tournées, la piste de voyelles et le traitement Haute. Les repères ci-dessous complètent le [guide du rendu et des retours](SCENE_ET_RETOURS_V37.md). Les identifiants renvoient au [suivi V37](../planning/BACKLOG_V37.json). Les preuves automatisées couvrent des situations précises. Les validations de terrain restent ouvertes.
 
 ## 1. Fluidité du décor · PER-01, PER-02, QA-08
 
@@ -20,7 +20,7 @@ Les réglages et le diagnostic JSON donnent les intervalles p50, p95 et p99 des 
 
 Les surfaces translucides sont triées par profondeur de leur centre animé, après les surfaces opaques. Le test inverse l’ordre des matériaux et tourne le modèle. Deux surfaces qui se traversent peuvent encore être mal ordonnées. Les contours restent limités aux surfaces opaques.
 
-La physique secondaire tient compte de l’orientation des capsules, notamment sur les mèches. Le [lecteur PMX 2.1](../src/physics-data.js) accepte pour la simulation expérimentale une seule nappe triangulée épinglée, sur un même os BDEF1, avec au plus 96 sommets, 192 triangles et 16 corps rigides dans le modèle. Les positions et normales sont restaurées à la désactivation. L’audit signale les autres corps souples. Bullet complet, ancrages multiples sur des corps mobiles et effets MME arbitraires restent hors périmètre.
+La physique secondaire tient compte de l’orientation des capsules, notamment sur les mèches. Le [lecteur PMX 2.1](../src/physics-data.js) accepte pour la simulation expérimentale jusqu’à quatre nappes disjointes, épinglées ou ancrées, avec au plus 192 sommets, 384 triangles et 32 corps rigides par modèle. Les positions et normales sont restaurées à la désactivation. L’audit signale les autres corps souples. Bullet complet, ancres de proximité et effets MME arbitraires restent hors périmètre.
 
 ## 3. Auto Show et visage · ANI-06, ANI-08, ANI-09, ANI-10, ANI-12
 

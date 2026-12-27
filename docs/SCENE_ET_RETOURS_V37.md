@@ -34,6 +34,8 @@ Sept techniques sont dans [stage.js](../src/stage.js), la huitième dans [feedba
 
 ### Appels de dessin mesurés
 
+Tableau de référence du commit `0d68887`, sans les [détails de concert](CONCERT_V37.md) qui ajoutent quatre appels en qualité Haute.
+
 Les colonnes du décor isolent l’effet de l’instanciation à 480 × 270 avec projecteurs. Les colonnes de scène incluent l’interprète de démonstration et la passe d’ombres éventuelle à 960 × 540. Chromium avec SwiftShader compte les soumissions WebGL. Ces chiffres ne mesurent ni le débit d’images ni la latence audio.
 
 | Décor | Décor seul, avant → après | Scène classique → cinéma Haute | Variation de la scène |

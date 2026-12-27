@@ -10,7 +10,7 @@ function preferences(raw={}, {strict=false}={}){
  const keys=['KeyD','KeyF','KeyJ','KeyK','KeyS','KeyL'];
  if('keys'in raw&&(!Array.isArray(raw.keys)||raw.keys.length!==6||new Set(raw.keys).size!==6||raw.keys.some(k=>typeof k!=='string'||!/^(Key[A-Z]|Digit\d|Numpad\w+|Arrow(Left|Right|Up|Down)|Bracket(Left|Right)|Semicolon|Quote|Comma|Period|Slash|Backslash|Minus|Equal|Intl\w+)$/.test(k))))bad('keys',keys);
  if('midiMapping'in raw&&(!Array.isArray(raw.midiMapping)||raw.midiMapping.length!==6||new Set(raw.midiMapping).size!==6||raw.midiMapping.some(x=>!Number.isInteger(x)||x<0||x>127)))bad('midiMapping',[60,62,64,65,67,69]);
- for(const key of ['holdGauge','cinematicLighting','adaptiveRendering','reduceMotion','showTouch','useVideo','noFail','outputClock','contrastNotes','hitSound','earlyLate','reducedEffects','padChords','autoMapImport','autoShowImport','autoFaceImport','audioMatchImport'])if(key in raw&&typeof raw[key]!=='boolean')bad(key,false);
+ for(const key of ['holdGauge','resultSound','cinematicLighting','concertDetails','adaptiveRendering','reduceMotion','showTouch','useVideo','noFail','outputClock','contrastNotes','hitSound','earlyLate','reducedEffects','padChords','autoMapImport','autoShowImport','autoFaceImport','audioMatchImport'])if(key in raw&&typeof raw[key]!=='boolean')bad(key,false);
  if('judgmentProfile'in raw&&!['standard','accessible','precision'].includes(raw.judgmentProfile))bad('judgmentProfile','standard');
  if(raw.chords){try{out.chords=C.validateChordBindings(raw.chords);if(out.chords.some(b=>(out.keys||keys).includes(b.code)))throw Error('Accord et touche unitaire en conflit.');}catch(e){bad('chords',[]);}}
  return {value:out,warnings};
@@ -59,7 +59,15 @@ function install(app){
    control?.scrollIntoView({block:'nearest',behavior:'instant'});
   };shortcuts.append(b);}
  $('settings').querySelector('h1').after(shortcuts);
- app.auditLibraryQuality=async function(){const assets=await this.store.all('assets'),songs=this.songs.map(s=>songAudit(s,assets));return {version:C.VERSION,createdAt:new Date().toISOString(),storage:this.store.invalidated?'closed':this.store.persistent?'indexeddb':'temporary',webgl:this.stage.available,scene:this.stage.diagnostics?.(),limitations:['Tissu PMX 2.1 limité à une nappe épinglée. Bullet et MME absents.','Retargeting universel et appuis des pieds absents ; animation de bouche par enveloppe ou clés, pas reconnaissance des phonèmes.','Partition officielle : catalogue local uniquement ; comparaison 1:1 non certifiée.','Matériaux, IK et héritage d’os partiels.'],songs};};
+ // Browser estimates, separate from the player's offset and acoustic latency.
+ const audioReport=()=>{
+  const ctx=app.audio.ctx;
+  if(!ctx)return null;
+  const ms=v=>Number.isFinite(v)&&v>=0?Math.round(v*10000)/10:null;
+  return {sampleRate:ctx.sampleRate,baseLatencyMs:ms(ctx.baseLatency),outputLatencyMs:ms(ctx.outputLatency),
+   outputClock:!!(app.settings.outputClock&&ctx.getOutputTimestamp),inputOffsetMs:app.settings.inputOffset};
+ };
+ app.auditLibraryQuality=async function(){const assets=await this.store.all('assets'),songs=this.songs.map(s=>songAudit(s,assets));return {version:C.VERSION,createdAt:new Date().toISOString(),storage:this.store.invalidated?'closed':this.store.persistent?'indexeddb':'temporary',webgl:this.stage.available,scene:this.stage.diagnostics?.(),audio:audioReport(),limitations:['Tissus PMX 2.1 limités à quatre nappes BDEF1 épinglées ou ancrées. Bullet et MME absents.','Retargeting universel et appuis des pieds absents ; animation de bouche par enveloppe ou clés, pas reconnaissance des phonèmes.','Partition officielle : catalogue local uniquement ; comparaison 1:1 non certifiée.','Matériaux, IK et héritage d’os partiels.'],songs};};
  const draw=report=>{app.lastQualityReport=report;const list=$('qualityRows');list.replaceChildren();let count=0;for(const row of report.songs){const details=document.createElement('details'),summary=document.createElement('summary');count+=row.issues.length;summary.textContent=row.title+' — '+(row.issues.length?row.issues.length+' points à examiner':'Contrôles structurels réussis');details.append(summary);for(const issue of row.issues){const p=document.createElement('p');p.textContent=({error:'ERREUR',warning:'À VÉRIFIER',info:'INFO'})[issue.severity]+' · '+issue.message;details.append(p);}list.append(details);} $('qualityStatus').textContent=`${report.songs.length} morceaux · ${count} points à vérifier · stockage ${report.storage}.`};
  $('runQuality').onclick=()=>app.run(async()=>draw(await app.auditLibraryQuality()),'Audit non destructif…');
  $('exportQuality').onclick=()=>app.run(async()=>S.download(JSON.stringify(await app.auditLibraryQuality(),null,2),'DIVA_PULSE_DIAGNOSTIC.json'),'Export du diagnostic…');

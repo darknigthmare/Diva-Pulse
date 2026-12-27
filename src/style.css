@@ -156,3 +156,18 @@
 :where(button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #keyboardNotes :focus-visible,.song-card:focus-visible{outline-offset:-3px}
 #renderReport{font-variant-numeric:tabular-nums;line-height:1.55}
+/* The thin combo track occupies no layout space in the HUD. */
+.hud-combo{--streak-color:#7df3db}
+.hud-combo small{position:relative}
+.hud-combo[data-band="25"]{--streak-color:#ffde87}
+.hud-combo[data-band="50"]{--streak-color:#ffbde7}
+.hud-combo[data-band="100"]{--streak-color:#adccff}
+.hud-combo:not([data-band="0"]) #combo{color:var(--streak-color)}
+.hud-combo small::after{content:"";position:absolute;inset:auto 0 -6px auto;height:3px;width:100%;border-radius:3px;background:linear-gradient(to right,var(--streak-color) var(--combo-progress,0%),#314353 var(--combo-progress,0%))}
+@media(max-width:800px){.hud-combo small::after{bottom:-4px;height:2px}}
+.result-rank[data-reward="record"]{color:#ffdc85}
+.result-rank[data-reward="perfect"]{color:#ffbde7}
+.result-counts div::after{content:"";display:block;margin:4px 10px 0 0;height:4px;border-radius:4px;background:linear-gradient(to right,var(--hit-color,#ffacbb) var(--share),#29384e var(--share))}
+.result-counts [data-judgment="COOL"]{--hit-color:var(--accent)}
+.result-counts [data-judgment="FINE"]{--hit-color:#a3c7ff}
+.result-counts [data-judgment="SAFE"]{--hit-color:#ffe4a8}

@@ -49,15 +49,18 @@ function installLiveGoals(app,$){
  const metals=['Objectif','Bronze','Argent','Or'];
  const profiles={standard:'Standard',precision:'Précision',accessible:'Accessible'};
  const points=n=>n.toLocaleString('fr-FR')+' pts';
- function goal(song,chart,profile){
+ function goal(song,chart,profile,records=app.scores){
   // Avoid hashing an entire chart until this song, variant and profile have a record.
   let id;
-  const record=app.scores.find(r=>r.songId===song.id&&r.chartId===chart.id&&r.judgmentProfile===profile&&
+  const record=records.find(r=>r.songId===song.id&&r.chartId===chart.id&&r.judgmentProfile===profile&&
    r.id===(id??=app.scoreKey(chart,{songId:song.id,profile})));
   // A negative chart offset can place notes before the first playable instant.
   const total=record?.total;
   const valid=record?.rulesVersion===4&&record.cleared===true&&!record.failed&&!record.noFail&&
-   (!record.mode||record.mode==='play')&&Number.isSafeInteger(total)&&total>0&&total<=chart.notes.length&&
+   (!record.mode||record.mode==='play')&&Number.isSafeInteger(total)&&total>0&&total===record.processed&&
+   total===(chart.offset<0?chart.notes.filter(n=>n.time+chart.offset>=-1e-7).length:chart.notes.length)&&
+   Number.isSafeInteger(record.holdBonus)&&record.holdBonus>=0&&record.baseScore+record.holdBonus===record.score&&
+   record.accuracy===100*record.baseScore/(total*1000)&&
    Number.isSafeInteger(record.score)&&record.score>=600*total&&
    Number.isFinite(record.accuracy)&&record.accuracy>=60&&record.accuracy<=100;
   const score=valid?record.score:0;
@@ -67,6 +70,148 @@ function installLiveGoals(app,$){
    `${metals[tier+1]} à ${points(target)} · encore ${points(target-score)}`;
   return {tier,hint,score};
  }
+ function selectChart(song,chart){
+  return app.run(async()=>{
+   app.closeModal();
+   if(song.id!==app.song.id)await app.selectSong(song.id);
+   app.difficulty=chart.difficulty;
+   app.selectedChartId=chart.id;
+   await app.showView('library');
+   $('playButton').focus();
+   $('playButton').scrollIntoView({block:'center'});
+  },'Sélection de la partition…');
+ }
+ // Compute tours only on demand. A pack restores copies with new song IDs,
+ // but a demo or an audio fingerprint still counts as a single piece.
+ function career(profile){
+  const records=new Map(),tracks=new Map(),levels=new Set();
+  for(const record of app.scores){
+   if(record.judgmentProfile!==profile)continue;
+   if(!records.has(record.songId))records.set(record.songId,[]);
+   records.get(record.songId).push(record);
+  }
+  for(const song of app.songs){
+   const key=song.builtin?'demo:'+song.demoId:song.audioHash?'audio:'+song.audioHash:'song:'+song.id;
+   const track=tracks.get(key)||{best:0,charts:[]};
+   for(const chart of song.charts){
+    if(!chart.notes.length||chart.notes.at(-1).time+chart.offset< -1e-7)continue;
+    const {tier}=goal(song,chart,profile,records.get(song.id)||[]);
+    if(tier)levels.add(chart.difficulty);
+    track.best=Math.max(track.best,tier);
+    track.charts.push({song,chart,tier,level:C.DIFFICULTIES.indexOf(chart.difficulty)});
+   }
+   if(track.charts.length)tracks.set(key,track);
+  }
+  const library=Array.from(tracks.values());
+  for(const track of library)track.charts.sort((a,b)=>a.level-b.level||b.tier-a.tier);
+  const reached=tier=>library.filter(t=>t.best>=tier);
+  const cleared=reached(1).length;
+  const target=tier=>{
+   // Offer different starting points, then favour the nearest promotion.
+   if(!cleared&&library.length){
+    const choices=library[(tier-1)%library.length].charts;
+    return choices.find(c=>c.level===tier-1)||choices[0];
+   }
+   const track=library.filter(t=>t.best<tier).sort((a,b)=>b.best-a.best)[0];
+   return track?.charts.find(c=>c.tier===track.best);
+  };
+  const steps=C.DIFFICULTIES.map((_,i)=>library.flatMap(t=>t.charts.filter(c=>c.level===i)));
+  const firstMissing=steps.find((choices,i)=>choices.length&&!levels.has(C.DIFFICULTIES[i]));
+  const missions=[
+   {name:'Découverte',objective:'Réussis ton premier live.',amount:cleared,required:1,next:target(1),
+    detail:'Trois morceaux au maximum, priorité aux partitions inédites.',
+    route:library.map(t=>t.charts.find(c=>!c.tier)||t.charts[0]).sort((a,b)=>a.tier-b.tier||a.level-b.level).slice(0,3)},
+   {name:'Double affiche',objective:'Décroche au moins l’argent sur deux morceaux.',amount:reached(2).length,required:2,next:target(2),
+    detail:'Rejoue deux de tes partitions primées.',
+    route:reached(2).slice(0,2).map(t=>t.charts.find(c=>c.tier===t.best))},
+   {name:'Rappel',objective:'Gagne l’or sur trois morceaux.',amount:reached(3).length,required:3,next:target(3),
+    detail:'Relève le niveau avec la difficulté maximale de ces trois morceaux.',
+    route:reached(3).slice(0,3).map(t=>t.charts.at(-1))},
+   {name:'Ascension',objective:'Réussis un live dans chaque difficulté.',amount:levels.size,required:steps.length,next:firstMissing?.at(-1),
+    detail:'Cinq manches, de EASY à EX EXTREME.',
+    route:steps.filter(choices=>choices.length).map((choices,i)=>choices[i%choices.length])}
+  ];
+  return {missions,cleared,total:library.length};
+ }
+ function openCareer(){
+  const profile=app.settings.judgmentProfile||'standard';
+  const {missions,cleared,total}=career(profile);
+  const unlocked=missions.filter(m=>m.amount>=m.required).length;
+  app.openModal(`<div class="eyebrow">CARRIÈRE · ${profiles[profile]} · ${cleared}/${total} MORCEAUX RÉUSSIS</div>
+   <h2>MES TOURNÉES</h2>
+   <p id="careerCounter">${unlocked}/${missions.length} tournées débloquées. Réussis chaque manche pour remporter la tournée. À toi de lancer la suivante après les résultats.</p>
+   ${app.settings.noFail?'<p class="career-warning">Mode sans échec actif. Les tournées restent jouables mais les records sont en pause.</p>':''}
+   <div id="careerMissions"></div>
+   <p>Seuls les records en live normal de ce profil et des partitions actuelles comptent. Les copies d’une même démo ou d’un même audio identifié comptent une seule fois. Réimporte ta bibliothèque avec les records pour retrouver tes tournées.</p>
+   <button id="careerExport">Exporter ma bibliothèque</button>`);
+  const list=$('careerMissions');
+  for(const [i,m] of missions.entries()){
+   const ready=m.amount>=m.required;
+   const card=document.createElement('article');
+   card.dataset.unlocked=ready;
+   card.innerHTML=`<header><span>0${i+1} · ${ready?'DÉBLOQUÉE':'MISSION'}</span><b>${Math.min(m.amount,m.required)}/${m.required}</b></header>
+    <h3>${m.name}</h3>
+    <progress aria-label="${m.name}" value="${Math.min(m.amount,m.required)}" max="${m.required}"></progress>
+    <p>${m.objective}</p><small>${ready?'':'À gagner · '}${m.detail}</small>`;
+   const action=document.createElement('button');
+   if(ready){
+    const lineup=document.createElement('ol');
+    for(const {song,chart} of m.route){
+     const item=document.createElement('li');
+     item.textContent=song.title+' · '+chart.difficulty;
+     lineup.append(item);
+    }
+    card.append(lineup);
+    action.className='primary';
+    action.textContent='Lancer '+m.name;
+    action.onclick=()=>app.run(async()=>{
+     app.closeModal();
+     const entries=m.route.map(({song,chart})=>({songId:song.id,chartId:chart.id,difficulty:chart.difficulty}));
+     const tour={title:m.name,entries,index:0,careerProfile:profile,clears:[]};
+     const previous=app.activeSetlist;
+     app.activeSetlist=tour;
+     try{await app.launchQueueEntry();}
+     finally{if(app.activeSetlist===tour&&app.view!=='game')app.activeSetlist=previous;}
+    },'Préparation de la tournée…');
+   }else if(m.next){
+    const {song,chart}=m.next;
+    action.textContent='Viser '+song.title+' · '+chart.difficulty;
+    action.onclick=()=>selectChart(song,chart);
+   }else{
+    action.disabled=true;
+    action.textContent='Ajoute des partitions dans le Studio';
+   }
+   card.append(action);
+   list.append(card);
+  }
+  $('careerExport').onclick=exportLibrary;
+  $('modal').scrollTop=0;
+  list.querySelector('button:not(:disabled)')?.focus();
+ }
+ // Only the active concert has a running tally. Retrying a stage replaces
+ // its outcome; career unlocks themselves always depend on saved records.
+ function tourResult(completion){
+  const tour=app.activeSetlist;
+  if(!tour?.careerProfile)return;
+  const {index,entries,clears}=tour,stage=entries[index];
+  if(completion.profile!==tour.careerProfile||stage?.songId!==completion.song.id||
+     stage.chartId!==completion.chart.id){
+   $('setlistNext').hidden=true;
+   return;
+  }
+  if(completion.mode!=='play')return;
+  clears[index]=completion.eligible&&completion.result.cleared;
+  const won=clears.filter(Boolean).length;
+  const outcome=completion.noFail?'Mode sans échec':won===entries.length?'Tournée remportée':
+   index+1===entries.length?'Tournée terminée':`Manche ${index+1}/${entries.length}`;
+  const b=document.createElement('button');
+  b.id='tourResult';
+  b.setAttribute('aria-haspopup','dialog');
+  b.textContent=`${tour.title} · ${outcome} · ${won}/${entries.length} réussies · Mes tournées`;
+  b.onclick=openCareer;
+  $('performanceStats').append(b);
+ }
+ function exportLibrary(){app.closeModal();app.run(()=>app.exportBundle(),'Export de la bibliothèque…');}
  function button(id){
   const b=document.createElement('button');
   b.id=id;b.className='live-goal';b.setAttribute('aria-haspopup','dialog');
@@ -92,7 +237,7 @@ function installLiveGoals(app,$){
   const gold=entries.filter(row=>row.tier===3).length;
   const title=gold===entries.length&&gold?'TOUT EN OR':gold?'TÊTE D’AFFICHE':entries.some(row=>row.tier)?'ARTISTE LIVE':'PREMIÈRE SCÈNE';
   app.openModal(`<div class="eyebrow">PARCOURS · ${profiles[profile]} · ${gold}/${entries.length} EN OR</div>
-   <h2>${title}</h2><h3 id="pathSong"></h3>
+   <h2>${title}</h2><button id="pathCareer">Carrière · Missions et tournées</button><h3 id="pathSong"></h3>
    <p>Bronze dès 60 % de précision avec de la vie restante. Vise 800 points par note en moyenne pour l’argent et 950 pour l’or, bonus HOLD inclus. Chaque variante et chaque profil ont leur propre record.</p>
    <div id="pathCharts" role="group" aria-label="Choisir la prochaine partition"></div>
    <p>Autoplay, replay, entraînement et mode sans échec ne donnent aucune médaille.
@@ -109,21 +254,17 @@ function installLiveGoals(app,$){
    row.querySelector('b').textContent=tier?metals[tier]+' · '+points(score):'À découvrir';
    row.querySelector('span').textContent=chart.title+' · '+hint;
    if(chart.id===selected.id)row.setAttribute('aria-current','true');
-   row.onclick=()=>app.run(async()=>{
-    app.closeModal();
-    app.difficulty=chart.difficulty;
-    app.selectedChartId=chart.id;
-    await app.showView('library');
-    $('playButton').focus();
-    $('playButton').scrollIntoView({block:'center'});
-   },'Sélection de la partition…');
+   row.onclick=()=>selectChart(song,chart);
    list.append(row);
   });
-  $('pathExport').onclick=()=>{app.closeModal();app.run(()=>app.exportBundle(),'Export de la bibliothèque…');};
+  $('pathCareer').onclick=openCareer;
+  $('pathExport').onclick=exportLibrary;
   (list.querySelector('[aria-current]')||list.firstChild||$('pathExport')).focus();
  }
  const entry=button('liveGoal');
  $('practiceButton').parentElement.after(entry);
+ $('catalogButton').parentElement.insertAdjacentHTML('beforeend','<button id="careerButton" aria-haspopup="dialog">Carrière · Tournées</button>');
+ $('careerButton').onclick=openCareer;
  const render=app.renderLibrary.bind(app);
  app.renderLibrary=function(){
   render();
@@ -135,7 +276,9 @@ function installLiveGoals(app,$){
  const finishLive=app.finish.bind(app);
  app.finish=async function(){
   const completion=await finishLive();
-  if(completion?.eligible&&completion.current()){
+  if(completion?.result&&completion.current()){
+   tourResult(completion);
+   if(!completion.eligible)return completion;
    const result=button('resultGoal');
    show(result,completion.song,completion.chart,completion.profile,completion);
    $('performanceStats').append(result);

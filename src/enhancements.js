@@ -169,8 +169,37 @@ function install(app){
       for(const list of this.v3State.setlists){const row=document.createElement('div');row.className='event-row';const b=document.createElement('button');b.textContent=`${list.title} · ${list.entries.length} morceaux`;b.onclick=()=>{this.queueDraft=structuredClone(list.entries);this.queueTitle=list.title;redraw();};const del=document.createElement('button');del.textContent='×';del.onclick=()=>this.run(async()=>{const next={...this.v3State,setlists:this.v3State.setlists.filter(l=>l.id!==list.id)};await this.store.put('settings',next);this.v3State=next;redraw();},'Suppression de la setlist…');row.append(b,del);$('savedLists').append(row);}
     };redraw();
   };
-  app.launchQueueEntry=async function(){const e=this.activeSetlist.entries[this.activeSetlist.index],s=this.songs.find(s=>s.id===e.songId);if(!s||!s.charts.some(c=>c.id===e.chartId))throw Error('Un morceau de la setlist est absent. Modifie la liste avant de continuer.');await this.selectSong(s.id);this.difficulty=e.difficulty;this.selectedChartId=e.chartId;this.queueLaunching=true;try{await this.startGame('play');}finally{this.queueLaunching=false;}$('gameModeLabel').textContent=`CONCERT ${this.activeSetlist.index+1}/${this.activeSetlist.entries.length} · LIVE`;};
-  bind('setlistsButton',()=>app.setlistDialog());bind('setlistNext',()=>{app.activeSetlist.index++;return app.run(()=>app.launchQueueEntry(),'Morceau suivant…');});
+  app.launchQueueEntry=async function(index=this.activeSetlist?.index){
+    const list=this.activeSetlist,e=list?.entries[index];
+    if(!Number.isInteger(index)||!e)return false;
+    const s=this.songs.find(s=>s.id===e.songId);
+    if(!s||!s.charts.some(c=>c.id===e.chartId))throw Error('Un morceau de la setlist est absent. Modifie la liste avant de continuer.');
+    const {song,difficulty,selectedChartId,view}=this;
+    let started=false;
+    try{
+      await this.selectSong(s.id);
+      if(this.activeSetlist!==list||this.view!==view)return false;
+      this.difficulty=e.difficulty;this.selectedChartId=e.chartId;this.queueLaunching=true;
+      if(await this.startGame('play')===false)return false;
+      // Only a successful launch advances the concert, never a pending request.
+      started=true;
+      list.index=index;
+      $('gameModeLabel').textContent=`CONCERT ${index+1}/${list.entries.length} · LIVE`;
+      return true;
+    }finally{
+      this.queueLaunching=false;
+      if(!started&&this.activeSetlist===list&&this.view===view&&this.song===s){
+        if(song!==s)await this.selectSong(song.id);
+        this.difficulty=difficulty;this.selectedChartId=selectedChartId;this.renderLibrary();
+      }
+    }
+  };
+  bind('setlistsButton',()=>app.setlistDialog());
+  bind('setlistNext',()=>app.run(()=>{
+    const list=app.activeSetlist;
+    if(app.view!=='results'||!list||list.index+1>=list.entries.length)return false;
+    return app.launchQueueEntry(list.index+1);
+  },'Morceau suivant…'));
   wrap('help',prev=>{prev();const p=document.createElement('p');p.textContent='V3 : MIDI multitrack, carte de tempo variable, Maj+clic / Alt+glisser pour sélectionner, Ctrl+A/C/V, contrôle non destructif, setlists et replays. Les noms de rangs et le barème restent propres à DIVA PULSE.';document.querySelector('#modalContent .dialog').insertBefore(p,$('helpClose')?.parentElement||null);});
 }
 root.PulseV3=install;

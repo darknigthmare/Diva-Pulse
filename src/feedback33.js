@@ -41,7 +41,7 @@ class Effects{
 // segment follows the velocity tangent, including the slide's lateral push.
 function spray(ctx,c,x,y,rad,count){
  const drift=c.slide?(c.lane===4?-1:1)*rad:0;
- const reach=rad*(c.milestone?3:2.1);
+ const reach=rad*(c.milestone>=100?3.6:c.milestone?3:2.1);
  ctx.beginPath();ctx.lineCap='round';
  for(let i=0;i<count;i++){
   const u=c.progress*(1+.09*(i%4));
@@ -55,7 +55,20 @@ function spray(ctx,c,x,y,rad,count){
  }
  ctx.stroke();
 }
+// Short, non-musical confirmation effects. One buffer and voice per result.
+const RESULT_SOUNDS=new Map([
+ ['clear',[385,.12,1.35]],['record',[630,.17,1.9]],['perfect',[820,.22,2.1]]
+]);
+function resultCue(completion){
+ if(!completion?.eligible||completion.mode!=='play'||!completion.result?.cleared)return null;
+ return completion.result.fullCombo?'perfect':completion.newRecord?'record':'clear';
+}
 function soundSpec(event,style='pulse'){
+ if(RESULT_SOUNDS.has(event?.resultCue)){
+  const [frequency,duration,sweep]=RESULT_SOUNDS.get(event.resultCue);
+  return {frequency,duration,sweep,texture:'finish',brightness:style==='soft'?.05:style==='arcade'?.27:.14,
+   harmonic:.08,attack:.006,level:.61};
+ }
  const c=cue(event,0);if(!c)return null;style=STYLES.includes(style)?style:'pulse';
  const good=['COOL','FINE'].includes(c.rating),bad=['SAD','MISS','WRONG'].includes(c.rating);
  const texture=good&&c.hold?'latch':good&&c.chain?'tick':'';
@@ -77,6 +90,10 @@ function pcm(spec,sampleRate){
   let wave=Math.sin(phase)+spec.brightness*Math.sin(phase*3)+spec.harmonic*Math.sin(phase*2);
   // A low mechanical latch for HOLD and a short high-passed tick for
   // chains, mixed into the same mono sample without an extra voice.
+  if(spec.texture==='finish'){
+   // An inharmonic glass contact followed by a single upward sweep.
+   wave=wave*.70+Math.sin(phase*1.417)*.23+Math.sin(phase*2.381)*.17*(1-u);
+  }
   if(latch||tick){
    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
    const white=seed/2147483648-1;
@@ -118,7 +135,8 @@ class SoundBank{
   if(this.voices.size>=MAX_VOICES){this.stats.dropped++;return false;}
   const buffer=this.bufferFor(ctx,event,opts.sfxStyle);
   const source=ctx.createBufferSource(),gain=ctx.createGain();gain.gain.value=.12;source.buffer=buffer;
-  if(event.milestone&&source.playbackRate)source.playbackRate.value=1.18;
+  if(event.milestone&&source.playbackRate)
+   source.playbackRate.value=event.milestone%100===0?1.42:event.milestone%50===0?1.29:1.18;
   const v={source,cleanup:()=>{source.onended=null;try{source.disconnect();gain.disconnect();}catch{}this.voices.delete(v);}};
   try{source.connect(gain);gain.connect(a.sfxGain);source.onended=v.cleanup;this.voices.add(v);source.start();this.stats.played++;return true;}
   catch{v.cleanup();this.stats.dropped++;return false;}
@@ -145,7 +163,7 @@ function install(app){
     ctx.beginPath();
     if(good){ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
      if(!calm&&budget&&(c.rating==='COOL'||c.milestone)){
-      const count=Math.min(budget,this.settings.graphicsQuality<1?4:8);
+      const count=Math.min(budget,this.settings.graphicsQuality<1?4:c.milestone>=100?16:c.milestone?12:8);
       spray(ctx,c,x,y,rad,count);budget-=count;
      }
      if(c.slide&&!calm){ctx.beginPath();const d=c.lane===4?-1:1;ctx.moveTo(x-d*(radius+12),y-6);ctx.lineTo(x-d*radius,y);ctx.lineTo(x-d*(radius+12),y+6);ctx.stroke();}
@@ -159,34 +177,39 @@ function install(app){
  };
  $('settings').insertAdjacentHTML('beforeend',`<section class="settings-card" id="feedbackSettings33">
   <div class="eyebrow">33 / RESSENTI DU LIVE</div><h2>CHAQUE FRAPPE COMPTE.</h2>
-  <p>Les frappes COOL projettent des étincelles. Tous les 25 coups de combo, le halo se dore et le son devient plus aigu. Les maintiens et les chaînes ont chacun leur timbre.</p>
+  <p>Les frappes COOL projettent des étincelles. La jauge de combo se remplit en 25 coups. Les paliers 25, 50 et 100 ont chacun leur accent sonore. Les maintiens et les chaînes ont chacun leur timbre.</p>
   <label>Intensité des effets<input id="vfxIntensity" type="range" min="0" max="1" step=".05"><output id="vfxIntensityOut"></output></label>
   <label>Signature sonore<select id="sfxStyle"><option value="pulse">Pulse · cristal</option><option value="arcade">Arcade · harmonique</option><option value="soft">Soft · doux</option></select></label>
   <label class="check"><input id="missSound" type="checkbox"> Signaler les erreurs par un son discret</label>
   <label>Son à tester<select id="soundPreview33">
    <option value="tap">Frappe</option><option value="hold">Maintien</option><option value="slide">Glissé</option>
    <option value="chain">Chaîne</option><option value="combo">Combo ×25</option>
+   <option value="clear">Live réussi</option><option value="record">Record</option><option value="perfect">Full combo</option>
   </select></label>
+  <label class="check"><input id="resultSound" type="checkbox"> Son de victoire en fin de partie classée</label>
   <button id="testFeedback33">Écouter le son</button>
   <p id="motionPreference33" role="status"></p>
   <p>Les effets respectent « Réduire les éclats », « Réduire les mouvements » et la préférence du système. Au maximum 48 impacts, 96 étincelles et 12 sons simultanés. Aucun flash plein écran.</p>
  </section>`);
- const sync=()=>{const o=options(app.settings);$('vfxIntensity').value=o.vfxIntensity;$('vfxIntensityOut').textContent=Math.round(o.vfxIntensity*100)+' %';$('sfxStyle').value=o.sfxStyle;$('missSound').checked=o.missSound;$('motionPreference33').textContent=reduced()?'Mouvements réduits : halos fixes, sans particules.':'Effets localisés actifs ; symboles et timing prioritaires.';};
+ const sync=()=>{const o=options(app.settings);$('resultSound').checked=app.settings.resultSound!==false;$('vfxIntensity').value=o.vfxIntensity;$('vfxIntensityOut').textContent=Math.round(o.vfxIntensity*100)+' %';$('sfxStyle').value=o.sfxStyle;$('missSound').checked=o.missSound;$('motionPreference33').textContent=reduced()?'Mouvements réduits : halos fixes, sans particules.':'Effets localisés actifs ; symboles et timing prioritaires.';};
  wrap('applySettings',prev=>{Object.assign(app.settings,options(app.settings));prev();syncMotion();
   if(app.audio.sfxGain)app.audio.sfxGain.gain.setTargetAtTime(app.audio.sfxVolume,app.audio.ctx.currentTime,.01);
   if(!app.settings.hitSound||app.audio.sfxVolume===0)sounds.stop();sync();});
  wrap('renderSettings',prev=>{prev();sync();});
- for(const id of ['vfxIntensity','sfxStyle','missSound'])$(id).onchange=()=>app.run(async()=>{
-  const candidate={...app.settings,[id]:id==='missSound'?$(id).checked:id==='vfxIntensity'?Number($(id).value):$(id).value};
-  try{await app.store.put('settings',candidate);app.settings=candidate;app.applySettings();}finally{sync();}
- },'Enregistrement du ressenti…');
+ for(const id of ['vfxIntensity','sfxStyle','missSound','resultSound'])$(id).onchange=()=>{
+  const el=$(id),value=el.type==='checkbox'?el.checked:id==='vfxIntensity'?Number(el.value):el.value;
+  app.run(async()=>{
+   try{await app.savePreferences({[id]:value});app.applySettings();}finally{sync();}
+  },'Enregistrement du ressenti…');
+ };
  $('testFeedback33').onclick=()=>app.run(async()=>{
   const example=$('soundPreview33').value;
   await app.audio.init();
   if(app.view!=='settings')return;
   const lane=example==='slide'||example==='chain'?4:0;
   const note={lane,type:example==='combo'?'tap':example};
-  const played=sounds.play({rating:'COOL',note,milestone:example==='combo'?25:0},app.settings);
+  const played=sounds.play(RESULT_SOUNDS.has(example)?{resultCue:example}:
+   {rating:'COOL',note,milestone:example==='combo'?25:0},app.settings);
   app.toast(played?'Son joué.':'Vérifiez les sons de frappe et leur volume.');
  },'Essai sonore…');
  // Some browsers defer media-query change events while a surface is busy.
@@ -197,7 +220,19 @@ function install(app){
  wrap('startGame',async(prev,...args)=>{reset();return prev(...args);});
  wrap('showView',(prev,view,...args)=>{if(view!=='game')reset();return prev(view,...args);});
  wrap('pause',prev=>{effects.clear(effects.combo);sounds.stop();return prev();});
- wrap('finish',(...args)=>{reset();const [prev,...rest]=args;return prev(...rest);});
+ wrap('finish',async(prev,...args)=>{
+  reset();
+  const completed=await prev(...args);
+  if(!completed?.result||!completed.current()||app.view!=='results')return completed;
+  const cueName=resultCue(completed);
+  if(cueName&&app.settings.resultSound!==false&&!document.hidden)sounds.play({resultCue:cueName},app.settings);
+  const title=$('resultRank');
+  title.dataset.reward=cueName||'';
+  if(cueName&&!reduced()&&!app.settings.reducedEffects&&options(app.settings).vfxIntensity>0&&app.settings.graphicsQuality>0)
+   title.animate?.([{opacity:.55,transform:'scale(.88)'},{opacity:1,transform:'scale(1.05)',offset:.7},
+    {opacity:1,transform:'scale(1)'}],{duration:320,easing:'ease-out'});
+  return completed;
+ });
  if(app.restartPracticeLoop)wrap('restartPracticeLoop',(...args)=>{reset();const [prev,...rest]=args;return prev(...rest);});
  // A released pointer capture is a release of that source, never of a second device.
  $('touchControls').addEventListener('lostpointercapture',e=>{if(e.target.closest?.('[data-lane]'))app.releaseSource('touch-'+e.pointerId,e.timeStamp);});
@@ -207,6 +242,6 @@ function install(app){
  };
  document.documentElement.dataset.feedback33Ready='true';
 }
-const api={MAX_EFFECTS,MAX_SPARKS,MAX_VOICES,MAX_CACHE,STYLES,options,cue,Effects,soundSpec,pcm,SoundBank,install};
+const api={MAX_EFFECTS,MAX_SPARKS,MAX_VOICES,MAX_CACHE,STYLES,options,cue,resultCue,Effects,soundSpec,pcm,SoundBank,install};
 root.PulseFeedback33=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

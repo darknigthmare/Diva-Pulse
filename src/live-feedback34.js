@@ -50,6 +50,10 @@ function installHud(app,$){
   if(streak!==e.combo){
    streak=e.combo;combo.hidden=streak<2;
    $('combo').textContent=combo.hidden?'':streak;
+   const step=streak?((streak-1)%25)+1:0;
+   combo.style.setProperty('--combo-progress',step*4+'%');
+   combo.dataset.band=streak>=100?'100':streak>=50?'50':streak>=25?'25':'0';
+   combo.title=streak+' coups · prochain palier à '+(streak+25-step+(step===25?25:0));
   }
   const hit=app.lastJudgment&&ts-app.lastJudgment.when<520?app.lastJudgment:null;
   if(hit===shown)return;
@@ -95,7 +99,7 @@ function install(app){
  const sync=()=>{$('holdGauge34').checked=app.settings.holdGauge!==false;};
  wrap('applySettings',old=>{old();sync();if(app.settings.holdGauge===false)content.hidden=true;});
  wrap('renderSettings',old=>{old();sync();});
- $('holdGauge34').onchange=()=>app.run(async()=>{const next={...app.settings,holdGauge:$('holdGauge34').checked};try{await app.store.put('settings',next);app.settings=next;app.applySettings();}finally{sync();}},'Enregistrement de la jauge…');
+ $('holdGauge34').onchange=()=>app.run(async()=>{try{await app.savePreferences({holdGauge:$('holdGauge34').checked});app.applySettings();}finally{sync();}},'Enregistrement de la jauge…');
  const clear=()=>{content.hidden=true;for(const c of cells){c.el.hidden=true;c.last=-1;}};
  const paint=ts=>{
   if(app.view!=='game'||app.settings.holdGauge===false||app.finishing){clear();return;}

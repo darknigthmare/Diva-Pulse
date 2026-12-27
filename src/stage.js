@@ -159,6 +159,7 @@ flat in vec4 vTint;
 uniform vec4 uColor, uTexMul, uTexAdd, uSphereMul, uSphereAdd;
 uniform vec3 uEye, uAccent, uLightColor;
 uniform float uLightIntensity;
+uniform vec4 uWash;
 uniform mat4 uView, uLightVP;
 uniform bool uTexture, uSphere, uDepthPass, uCinema, uShafts;
 uniform int uSphereMode, uMaterial;
@@ -252,6 +253,13 @@ void main() {
         }
         color=albedo*(lighting*uLightColor*uLightIntensity+vTint.a)
               +linearRGB(uAccent)*rim*.065*uLightIntensity;
+        if(uWash.w>0.){
+            // Two moving lights on opposite sides of the apron, in linear RGB.
+            vec3 a=uWash.xyz-vWorld, b=vec3(-uWash.x,uWash.y,1.-uWash.z)-vWorld;
+            vec3 l=linearRGB(uAccent)*max(0.,dot(n,normalize(a)))/(1.+dot(a,a))
+                  +uLightColor*max(0.,dot(n,normalize(b)))/(1.+dot(b,b));
+            color+=albedo*l*uWash.w;
+        }
         color=air(color,view,q,distanceToEye);
     }
     if(uSphere) {
@@ -298,6 +306,19 @@ void main() {
                 this.slow = this.fast = 0;
             }
         }
+        static resolution(w,h,dpr,quality,adaptive,touch,level){
+            // Preserve the projection and HUD in CSS units. Rounding both axes
+            // up at a pixel cap could spuriously disable the concert pass.
+            let ratio=Math.min(dpr,quality), pixels=Infinity;
+            if(adaptive){
+                pixels=touch ? (level===2 ? 512*288 : level===1 ? 768*432 : 1280*720)
+                    : (level===2 ? 640*360 : level===1 ? 960*540 : quality>=2 ? 2560*1440 : 1920*1080);
+                if(touch)ratio=Math.min(ratio,1.5);
+                ratio=Math.min(ratio*(level===2 ? .6 : level===1 ? .8 : 1),Math.sqrt(pixels/(w*h)));
+            }
+            const round=Math.round(w*ratio)*Math.round(h*ratio)>pixels ? Math.floor : Math.round;
+            return [Math.max(1,round(w*ratio)),Math.max(1,round(h*ratio))];
+        }
         percentiles() {
             if (!this.count) return null;
             const sorted = this.intervals.slice(0, this.count).sort();
@@ -338,6 +359,8 @@ void main() {
             this.u[k] = gl.getUniformLocation(p, 'u' + k); gl.useProgram(p); gl.uniform1i(this.u.Map, 0); gl.uniform1i(this.u.Bones, 1); gl.uniform1i(this.u.SphereMap, 2); this.boneCapacity=Math.min(1024,gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.boneTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, this.boneCapacity, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
             this.shadow = null;
             this.shadowUnavailable = false;
+            this.post = this.postError = null;
+            this.u.Wash = gl.getUniformLocation(p,'uWash');
             const ortho = I();
             ortho[0] = ortho[5] = 1/5;
             ortho[10] = -2/28;
@@ -476,7 +499,7 @@ void main() {
                 hip.knee = knee;
                 m(knee, 'sphere', skin, [0, 0, 0], [.21, .20, .21]);
                 m(knee, 'cylinder', a.id === 'luka' ? skin : dark, [0, -.29, 0], [.20, .58, .22]);
-                m(knee, 'sphere', dark, [0, -.57, .08], [.245, .15, .40]);
+                knee.shoe=m(knee, 'sphere', dark, [0, -.57, .08], [.245, .15, .40]);
                 m(knee, 'box', accent, [0, -.49, .184], [.16, .04, .045], .25);
             }
             if (costume === 'neon')
@@ -713,20 +736,22 @@ void main() {
                 arms[i].elbow.q = quatEuler((-.35 - Math.max(0, -s) * .8) * amount, 0, side * .12);
                 legs[i].q = quatEuler(s * .045 * amount, 0, -side * .022);
                 legs[i].knee.q = quatEuler(Math.max(0, -s) * .07 * amount, 0, 0);
+                const shoe=legs[i].knee.shoe;
+                shoe.p[1]=-.57;shoe.p[2]=.08;shoe.q=[0,0,0,1];
             }
             tails.forEach((n, i) => n.q = quatEuler(Math.sin(phase / 2 + i) * .12 * amount, 0, Math.sin(phase / 2 + i) * .08 * amount));
             r.q = quatEuler(0, style === 'spin' && !this.reduceMotion ? beat * Math.PI / 8 : Math.sin(phase / 8) * .08, 0);
         }
         animateFace(r, time, slot, lead, show) {
             if (!root.PulseFace || (!this.faceTrack && !show && !r.faceActive)) return;
-            const {open,blink,smile,gaze}=root.PulseFace.expression(this.faceTrack,time,{
+            const {open,blink,smile,gaze,width}=root.PulseFace.expression(this.faceTrack,time,{
                 slot,lead,show,seed:this.autoShowPlan?.seed,reduceMotion:this.reduceMotion
             });
             // Rebuild every transform from the neutral pose, including when
             // returning to a manual scene after scrubbing through a blink.
             r.faceActive=!!(show||this.faceTrack);
             const {eyes,mouth}=r.parts, lid=1-.98*blink, shift=.015*gaze;
-            mouth.s[0]=.081+.035*smile-.016*open;
+            mouth.s[0]=.081+.035*smile+(width??(-.016*open));
             mouth.s[1]=.014+.072*open;
             mouth.p[1]=-.14+.012*smile-.018*open;
             for(const {white,iris,pupil,glint,lash,cheek,side} of eyes){
@@ -736,11 +761,46 @@ void main() {
                 cheek.p[1]=-.097+.019*smile;
             }
         }
+        plantFeet(r,beat,clip,previous=null,mix=1) {
+            if(!this.cinematicLighting||this.reduceMotion||this.reducedEffects)return;
+            // Blend targets, not joint angles. Re-solving after the pose
+            // blend keeps the sole level even halfway through a transition.
+            const lift=(c,i)=>{
+                if(c.style==='pose'||c.style==='clap')return 0;
+                const swing=Math.max(0,Math.sin((beat+c.phase+i)*Math.PI));
+                return swing*swing*(c.style==='step'?.17:.065)*(.4+.6*c.energy);
+            };
+            const {legs,body}=r.parts;
+            // A signed transfer guarantees at least one grounded foot
+            // even when a new phrase starts on the opposite leg.
+            const transfer=c=>lift(c,0)-lift(c,1);
+            const step=previous?transfer(previous)*(1-mix)+transfer(clip)*mix:transfer(clip);
+            body.p[1]=1.34-(body.p[1]-1.33);
+            legs.forEach((hip,i)=>{
+                const knee=hip.knee,shoe=knee.shoe;
+                const rise=Math.max(0,i?-step:step);
+                const down=body.p[1]+hip.p[1]-(.04+shoe.s[1]/2+rise);
+                const forward=.65*rise,thigh=-knee.p[1],shin=.57;
+                const bend=Math.acos(C.clamp((down*down+forward*forward-thigh*thigh-shin*shin)/(2*thigh*shin),-1,1));
+                const angle=-Math.atan2(forward,down)-Math.atan2(shin*Math.sin(bend),thigh+shin*Math.cos(bend));
+                hip.q=quatEuler(angle);knee.q=quatEuler(bend);
+                // Rotate about the ankle, not the centre of the shoe mesh.
+                const pitch=angle+bend;
+                shoe.q=quatEuler(-pitch);
+                shoe.p[1]=-shin+.08*Math.sin(pitch);
+                shoe.p[2]=.08*Math.cos(pitch);
+            });
+        }
         animatePhrase(r, slot, show, track) {
             const clip=show.dances[slot],elapsed=show.time-clip.start;
             const pose=c=>{
                 const beat=show.beat+c.phase;
                 this.animateRig(r,beat,60,slot,c.style,c.style==='pose'?.35:.4+.6*c.energy);
+                // Only an authored spin pivots the feet in formation space.
+                if(c.style!=='spin'&&this.cinematicLighting&&!this.reduceMotion&&!this.reducedEffects){
+                    r.parts.torso.q=qmul(r.q,r.parts.torso.q);
+                    r.q=[0,0,0,1];
+                }
                 if(c.style!=='clap'||!this.cinematicLighting||this.reduceMotion)return;
                 // Two equal 0.45-unit arm segments bend in a plane tilted
                 // towards the chest. Palm centres meet one diameter apart.
@@ -754,7 +814,10 @@ void main() {
                 });
             };
             const prev=elapsed<clip.transition?track[track.indexOf(clip)-1]:null;
-            if(!prev||Math.abs(prev.end-clip.start)>1e-6)return pose(clip);
+            if(!prev||Math.abs(prev.end-clip.start)>1e-6){
+                pose(clip);
+                return this.plantFeet(r,show.beat,clip);
+            }
             // Continue the outgoing gesture on its own phase and amplitude.
             // Sampling both poses at the same beat also supports backwards seeks.
             const {body,torso,head,arms,legs,tails}=r.parts;
@@ -765,6 +828,7 @@ void main() {
             const t=C.clamp(elapsed/clip.transition,0,1),mix=t*t*(3-2*t);
             body.p[1]=height+(body.p[1]-height)*mix;
             nodes.forEach((n,j)=>{n.q=slerp(rotations[j],n.q,mix);});
+            this.plantFeet(r,show.beat,clip,prev,mix);
         }
         reducedCamera(aspect) {
             // A presentation-only, time-independent view of every declared formation.
@@ -789,7 +853,24 @@ void main() {
             if (!this.available) return null;
             return { width: this.canvas.width, height: this.canvas.height, draws: this.drawCalls || 0,
                 shadowSize: this.shadow?.size || 0, shadowUnavailable: this.shadowUnavailable,
+                effectBytes: (this.post?.bytes||0) + (this.shadow?.size||0)**2 * 4,
+                details: !!this.post?.bytes, detailsUnavailable: !!this.postError, touchDisplay: !!this.touchDisplay,
                 level: this.budget.level, frames: this.budget.count, percentiles: this.budget.percentiles() };
+        }
+        concertTarget(enabled) {
+            const {width:w,height:h}=this.canvas;
+            if(!enabled || !w || !h || w*h>2560*1440 || !root.PulseStagePost || this.postError){
+                if(this.post?.bytes)this.post.release();
+                return null;
+            }
+            try{
+                this.post ||= new root.PulseStagePost(this.gl);
+                this.post.resize(w,h);
+                return this.post;
+            }catch(e){
+                this.postError=e.message||'Rendu indisponible';
+                return null;
+            }
         }
         shadowTarget(size) {
             const gl = this.gl;
@@ -841,18 +922,9 @@ void main() {
             const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
             const adaptive = cinema && this.adaptiveRendering && this.directorPreview === undefined;
             const level = adaptive ? this.budget.level : 0;
-            let ratio = Math.min(root.devicePixelRatio || 1, this.quality);
-            if (adaptive) {
-                // Only change the 3D framebuffer. Notes, controls and projection
-                // continue to use CSS dimensions, independent of resolution.
-                const pixels = level === 2 ? 640*360 : level === 1 ? 960*540
-                    : this.quality >= 2 ? 2560*1440 : 1920*1080;
-                ratio = Math.min(ratio * (level === 2 ? .6 : level === 1 ? .8 : 1), Math.sqrt(pixels / (w*h)));
-            }
-            if (this.canvas.width !== Math.round(w * ratio) || this.canvas.height !== Math.round(h * ratio)) {
-                this.canvas.width = Math.round(w * ratio);
-                this.canvas.height = Math.round(h * ratio);
-            }
+            const [width,height] = SceneBudget.resolution(w,h,root.devicePixelRatio||1,this.quality,adaptive,this.touchDisplay,level);
+            if(this.canvas.width!==width)this.canvas.width=width;
+            if(this.canvas.height!==height)this.canvas.height=height;
             gl.viewport(0, 0, this.canvas.width, this.canvas.height);
             gl.clearColor(.017, .026, .05, 1);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -971,7 +1043,7 @@ void main() {
                     }
                 }
             };
-            const shadowSize = (this.quality >= 2 ? 1024 : 512) >> level;
+            const shadowSize = (this.quality >= 2 && !(adaptive && this.touchDisplay) ? 1024 : 512) >> level;
             const shadow = this.shadowTarget(cinema && level < 2 && this.lights && list.length > firstActor ? shadowSize : 0);
             this.shadowDraws = 0;
             if (shadow) {
@@ -997,6 +1069,16 @@ void main() {
                 gl.activeTexture(gl.TEXTURE3);
                 gl.bindTexture(gl.TEXTURE_2D, shadow.texture);
             }
+            const post = this.concertTarget(cinema && this.concertDetails && this.quality >= 2 && !level);
+            if(post){
+                gl.bindFramebuffer(gl.FRAMEBUFFER,post.targets[0].fbo);
+                gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+            }
+            // Authored light tracks always take precedence over automatic washes.
+            const wash = post && !light && !this.reduceMotion && this.lights;
+            const phase = beat*Math.PI*.25;
+            gl.uniform4f(this.u.Wash,2.4*Math.cos(phase),2.6,1.3+Math.sin(phase),
+                wash ? 1.8+.65*Math.cos(beat*Math.PI) : 0);
             gl.uniformMatrix4fv(this.u.View, false, viewMatrix);
             gl.uniform1i(this.u.Cinema, !!cinema);
             gl.uniform1i(this.u.Shafts, !!shadow && level === 0 && this.quality >= 2);
@@ -1031,7 +1113,8 @@ void main() {
             }
             gl.depthMask(true);
             gl.bindVertexArray(null);
-            this.drawCalls = list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
+            if(post)post.compose(this,vp,inv(vp));
+            this.drawCalls = (post ? 4 : 0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
         }
 
         async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false) {
@@ -1118,7 +1201,7 @@ void main() {
                 for(let i=0;i<pose.transforms.length;i++){const p=pose.transforms[i],o=old.transforms[i];p.p=p.p.map((v,k)=>o.p[k]+(v-o.p[k])*a);p.q=slerp(o.q,p.q,a);}
                 for(const name of new Set([...pose.morphs.keys(),...old.morphs.keys()]))pose.morphs.set(name,(old.morphs.get(name)||0)*(1-a)+(pose.morphs.get(name)||0)*a);
             }
-            root.PulseFace?.apply(m,pose,this.faceTrack,time,{current:motion,previous:samples?.previous?.motion,slot:m.directorSlot??0,lead:this.faceLead??0});
+            root.PulseFace?.apply(m,pose,this.faceTrack,time,{current:motion,previous:samples?.previous?.motion,slot:m.directorSlot??0,lead:this.faceLead??0,reduceMotion:this.reduceMotion});
             for(let i=0;i<m.bones.length;i++){m.bones[i].p=pose.transforms[i].p;m.bones[i].q=pose.transforms[i].q;}
             // Expand group morphs into leaf weights without recursive cycles.
             const weights=new Map();const visit=(morph,weight,seen=new Set())=>{
@@ -1160,16 +1243,22 @@ void main() {
                     if(m.secondaryWorld){const result=m.secondaryWorld.update(time,m.bones.map(b=>({p:b.p,q:b.q})));for(let i=0;i<m.bones.length;i++){m.bones[i].p=result[i].p;m.bones[i].q=result[i].q;}world(m.root);}
                 }catch(e){m.secondaryWorld?.dispose();m.secondaryWorld=null;m.secondaryError=e.message;}
             }else if(m.secondaryWorld){m.secondaryWorld.dispose();m.secondaryWorld=null;m.secondaryKey=null;}
-            const physics=m.secondaryWorld,cloth=physics?.cloth;
-            if (m.clothActive || cloth) {
-                const {first,end}=m.pmx.physics.cloth,geometry=m.geos[0],gl=this.gl;
+            const physics=m.secondaryWorld;
+            if (m.clothActive || physics?.cloth) {
+                const geometry=m.geos[0],gl=this.gl;
                 const source=work||m.pmx.positions;
-                const deform=cloth?.moved&&physics.settings.strength>0;
-                if(deform)cloth.deform(source,m.pmx.normals,physics.previousTargets.at(-1),physics.settings.strength);
-                gl.bindBuffer(gl.ARRAY_BUFFER,geometry.positionBuffer);
-                gl.bufferSubData(gl.ARRAY_BUFFER,first*4,deform?cloth.positions:source.subarray(first,end));
-                gl.bindBuffer(gl.ARRAY_BUFFER,geometry.attributes[1].buffer);
-                gl.bufferSubData(gl.ARRAY_BUFFER,first*4,deform?cloth.normals:m.pmx.normals.subarray(first,end));
+                const deform=physics?.cloth?.moved&&physics.settings.strength>0;
+                m.pmx.physics.cloths.forEach(({first,runs},i)=>{
+                    const cloth=physics?.cloths[i];
+                    if(deform)cloth.deform(source,m.pmx.normals,physics.clothPose,physics.settings.strength);
+                    // A PMX may interleave vertices of different fabrics in the same VBO.
+                    const upload=(buffer,array)=>{
+                        gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+                        for(const [a,b] of runs)gl.bufferSubData(gl.ARRAY_BUFFER,a*4,array,deform?a-first:a,b-a);
+                    };
+                    upload(geometry.positionBuffer,deform?cloth.positions:source);
+                    upload(geometry.attributes[1].buffer,deform?cloth.normals:m.pmx.normals);
+                });
                 m.clothActive=!!deform;
             }
             m.activeCamera=null;

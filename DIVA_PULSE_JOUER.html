@@ -158,10 +158,30 @@
 :where(button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #keyboardNotes :focus-visible,.song-card:focus-visible{outline-offset:-3px}
 #renderReport{font-variant-numeric:tabular-nums;line-height:1.55}
+/* The thin combo track occupies no layout space in the HUD. */
+.hud-combo{--streak-color:#7df3db}
+.hud-combo small{position:relative}
+.hud-combo[data-band="25"]{--streak-color:#ffde87}
+.hud-combo[data-band="50"]{--streak-color:#ffbde7}
+.hud-combo[data-band="100"]{--streak-color:#adccff}
+.hud-combo:not([data-band="0"]) #combo{color:var(--streak-color)}
+.hud-combo small::after{content:"";position:absolute;inset:auto 0 -6px auto;height:3px;width:100%;border-radius:3px;background:linear-gradient(to right,var(--streak-color) var(--combo-progress,0%),#314353 var(--combo-progress,0%))}
+@media(max-width:800px){.hud-combo small::after{bottom:-4px;height:2px}}
+.result-rank[data-reward="record"]{color:#ffdc85}
+.result-rank[data-reward="perfect"]{color:#ffbde7}
+.result-counts div::after{content:"";display:block;margin:4px 10px 0 0;height:4px;border-radius:4px;background:linear-gradient(to right,var(--hit-color,#ffacbb) var(--share),#29384e var(--share))}
+.result-counts [data-judgment="COOL"]{--hit-color:var(--accent)}
+.result-counts [data-judgment="FINE"]{--hit-color:#a3c7ff}
+.result-counts [data-judgment="SAFE"]{--hit-color:#ffe4a8}
 
 .face25-modal{max-width:1050px;width:calc(100vw - 24px)}
 .face25-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
 .face25-options label{min-width:0}.face25-options select{width:100%}
+#visemePanel{margin:14px 0;padding:12px;border:1px solid #324951;border-radius:10px}
+#visemePanel summary{cursor:pointer;color:#72efd4;font-weight:700}
+#visemePanel .buttons{margin:12px 0}
+#visemeList,#visemePanel input{width:100%;min-width:0;box-sizing:border-box}
+#visemeStatus{color:#f4dc95}
 #faceGraph25{display:block;width:100%;height:120px;border:1px solid #324951;border-radius:10px;margin-top:16px}
 #faceCursor25{width:100%}.face25-key{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
 #faceKeys25{max-height:220px;overflow:auto}#faceGuide25{max-width:100%}
@@ -271,6 +291,31 @@ dialog#modal:has(#faceGraph25){width:min(1050px,calc(100vw - 24px));max-width:ca
 @media(max-width:480px){
  .live-goal{flex-wrap:wrap;justify-content:space-between}
  .live-goal span{order:1;flex-basis:100%}
+}
+
+#careerButton,#pathCareer{color:#8deada;border-color:#488f91}
+#modal:has(#careerMissions){width:min(860px,calc(100vw - 32px));max-width:calc(100vw - 32px)}
+#modal:has(#careerMissions) .dialog{width:100%;max-width:none}
+#careerMissions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}
+#tourResult{grid-column:1/-1;color:#ffda8c;border-color:#977848;background:#2c2732;line-height:1.5;min-height:44px;white-space:normal}
+#careerMissions article{
+ display:flex;flex-direction:column;min-width:0;padding:16px;
+ border:1px solid #3a526e;border-radius:12px;background:#102239;--tour:#9cd8f0
+}
+#careerMissions article[data-unlocked="true"]{
+ background:linear-gradient(145deg,#134042,#102639 72%);border-color:#438a81;--tour:#92f4d7
+}
+#careerMissions header{display:flex;justify-content:space-between;align-items:center;color:var(--tour);font-size:11px;letter-spacing:1.2px;font-weight:700}
+#careerMissions h3{margin:8px 0 12px;font-size:21px}
+#careerMissions progress{width:100%;height:8px;accent-color:var(--tour)}
+#careerMissions p{font-size:14px;line-height:1.5;margin:10px 0 6px;color:#e5f1fc}
+#careerMissions small,#careerMissions ol{font-size:13px;line-height:1.45;color:#b5cbe1;margin:0 0 12px;overflow-wrap:anywhere}
+#careerMissions ol{padding-left:20px}
+#careerMissions button{margin-top:auto;min-height:44px;font-size:13px;line-height:1.4;white-space:normal;overflow-wrap:anywhere}
+#modal .career-warning{color:#ffda8c}
+@media(max-width:680px){
+ #careerMissions{grid-template-columns:minmax(0,1fr)}
+ #modal:has(#careerMissions) .dialog{padding:18px}
 }
 
 /* AutoMap uses the existing stage edition design language. */
@@ -405,6 +450,8 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
     <p id="entryReport" role="status" aria-atomic="true"></p>
    </details><canvas id="timeline" aria-label="Partition graphique. Pour créer et parcourir les notes sans souris, ouvrir Édition au clavier."></canvas><input id="timelineScroll" type="range" min="0" max="60" step=".1" value="0" aria-label="Position dans la timeline"><div class="timeline-tips"><span>Maj+clic : sélection multiple · Alt+glisser : cadre · Ctrl+C/V : copier/coller · Ctrl+A : tout</span><span id="editorStats"></span></div><div class="editor-bottom"><button id="quantizeButton">Quantifier la sélection</button><button id="mirrorButton">Miroir visuel</button><button id="duplicateButton">Dupliquer</button><button id="deleteNoteButton" class="danger">Supprimer la note</button><button id="testChartButton">Tester la partition</button></div><div class="selection-tools group-tools"><label>Décaler (s)<input id="groupShift" type="number" step=".01" value="0.5"></label><button id="shiftNotes">Décaler le groupe</button><button id="swapLanes">Inverser les touches</button><label>Disposition<select id="layoutPattern"><option value="line">Ligne</option><option value="arc">Arc</option><option value="zigzag">Zigzag</option><option value="circle">Cercle</option></select></label><button id="applyLayout">Placer les cibles</button></div><details class="pv-director" open><summary>PV DIRECTOR — montage et chorégraphie</summary><div class="pv-tools"><label>À (s)<input id="eventTime" type="number" min="0" step=".01" value="0"></label><label>Caméra<select id="eventCamera"><option value="front">Face</option><option value="close">Portrait</option><option value="wide">Large</option><option value="orbit">Orbital</option><option value="high">Plongée</option></select></label><label>Mouvement<select id="eventDance"><option value="idol">Idol</option><option value="step">Step</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="reach">Reach</option><option value="spin">Spin</option><option value="pose">Pose</option></select></label><label>Scène<select id="eventStage"></select></label><button id="addEventButton">＋ Ajouter un plan</button><button id="importVideo">Associer une vidéo</button><button id="importLyrics">Paroles .lrc</button></div><div class="selection-tools"><button id="autoPV">Créer un montage rythmique</button><label>Transition des plans (s)<input id="pvBlend" type="number" min="0" max="3" step=".1" value="0.5"></label><label>Décalage vidéo (s)<input id="videoOffset" type="number" min="-30" max="30" step=".01" value="0"></label></div><div id="eventList" class="event-list"></div></details></div><aside class="note-inspector"><h3>CIBLE SÉLECTIONNÉE</h3><p id="noteEmpty" class="muted">Clique dans la timeline ou ouvre « Édition au clavier » pour ajouter ou sélectionner une note.</p><div id="noteFields"><label>Touche<select id="noteLane"></select></label><label>Type<select id="noteType"><option value="tap">Tap</option><option value="hold">Hold bonus</option><option value="slide">Slide</option><option value="chain">Chain slide</option></select></label><div class="two-col"><label>Temps (s)<input id="noteTime" type="number" min="0" step=".001"></label><label>Durée (s)<input id="noteDuration" type="number" min="0" max="30" step=".01"></label></div><div class="two-col"><label>X (0–1)<input id="noteX" type="number" min="-4" max="5" step=".001"></label><label>Y (0–1)<input id="noteY" type="number" min="-4" max="5" step=".001"></label></div><label>Approche (s)<input id="noteApproach" type="number" min=".08" max="15" step=".05"></label><div class="two-col"><label>Angle d’entrée (°)<input id="noteAngle" type="number" step="1" value="0"></label><label>Distance d’entrée<input id="noteDistance" type="number" min="0" max="4" step=".01" value=".65"></label></div><canvas id="placement" aria-label="Cliquer pour déplacer la cible sur l’écran"></canvas><p class="muted">Le rectangle représente la zone de jeu 16:9. Cliquer pour placer précisément la cible.</p></div></aside></div></section>
  <section id="settings" class="view settings-view"><div class="eyebrow">04 / SYSTEM SETTINGS</div><h1>À TON <em>TEMPO.</em></h1><div class="settings-grid"><section class="panel"><h3>AUDIO & SYNCHRONISATION</h3><label>Volume musique <output id="musicVolumeOut"></output><input id="musicVolume" type="range" min="0" max="1" step=".01"></label><label>Volume des touches<input id="sfxVolume" type="range" min="0" max=".6" step=".01"></label><div class="two-col"><label>Compensation saisie (ms)<input id="inputOffset" type="number" min="-500" max="500" step="1"></label><label>Décalage visuel (ms)<input id="visualOffset" type="number" min="-500" max="500" step="1"></label></div><p class="muted">Saisie positive : compense une frappe systématiquement tardive. Le décalage propre à chaque partition reste indépendant.</p><label class="check"><input id="outputClock" type="checkbox"> Synchroniser sur la sortie audio estimée</label><p id="clockInfo" class="muted"></p><button id="calibrateButton" class="secondary">Calibrer en rythme</button></section><section class="panel"><h3>AFFICHAGE & ACCESSIBILITÉ</h3><label class="check"><input id="contrastNotes" type="checkbox"> Fond assombri pour la lisibilité des notes</label><label class="check"><input id="hitSound" type="checkbox"> Sons sur les frappes manuelles</label><label class="check"><input id="earlyLate" type="checkbox"> Indicateur avance / retard</label><label>Vitesse d’approche<select id="approachSpeed"><option value=".75">0,75× · plus lent</option><option value="1">1× · partition originale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label>Qualité 3D<select id="graphicsQuality"><option value="0">Rythme prioritaire · scène figée en partie</option><option value="1">Économie</option><option value="1.5">Équilibrée</option><option value="2">Haute</option></select></label><label class="check"><input type="checkbox" id="cinematicLighting" aria-describedby="lightingHint"> Rendu cinéma</label><small id="lightingHint">Ombres et brume dès la qualité équilibrée, rayons volumétriques en haute qualité. Les effets réduits désactivent cet éclairage. Décoche pour retrouver la scène V37.</small>
+<label class="check"><input type="checkbox" id="concertDetails" aria-describedby="concertHint"> Détails de concert en qualité Haute</label>
+<small id="concertHint">Reflets du sol, halos, ombres de contact et éclairage rythmé. Les détails se coupent si la fluidité baisse. Le mode adaptatif limite aussi la définition sur écran tactile.</small>
 <label class="check"><input type="checkbox" id="adaptiveRendering" aria-describedby="adaptiveHint"> Adapter le rendu 3D à la fluidité</label>
 <small id="adaptiveHint">Si la scène ralentit, le jeu réduit les rayons, les ombres et la résolution du décor. Les notes et le son conservent leurs réglages. Décoche pour garder la qualité choisie.</small>
 <p id="renderReport" class="muted"></p><label class="check"><input type="checkbox" id="reduceMotion"> Réduire les mouvements de caméra</label><label class="check"><input type="checkbox" id="showTouch"> Afficher les commandes tactiles</label><label class="check"><input type="checkbox" id="useVideo"> Utiliser le clip vidéo lorsqu’il est associé</label><label class="check"><input type="checkbox" id="noFail"> Désactiver l’échec (records désactivés)</label></section><section class="panel"><h3>COMMANDES</h3><div id="keyBindings" class="bindings"></div><p class="muted">Clique sur une touche pour la réassigner. Échap : pause. Manette standard : boutons de façade / croix directionnelle ; L1 et R1 ou stick horizontal pour les slides.</p><p id="gamepadStatus" class="tag" role="status">Aucune manette détectée</p><button id="resetBindings">Réinitialiser les touches</button></section><section class="panel"><h3>BIBLIOTHÈQUE & CONFIDENTIALITÉ</h3><p>Audio, modèles et partitions restent dans le navigateur. Aucune connexion à un catalogue officiel ni téléchargement automatique de chansons.</p><button id="loadReplay">Importer un replay</button><button id="persistentStorage">Demander un stockage durable</button><p id="storageInfo" class="muted"></p><div class="two-col"><button id="exportLibrary" class="secondary">Exporter .pulsepack</button><button id="restoreLibrary">Importer .pulsepack</button></div><h3>RECORDS</h3><div id="globalStats" class="stats-inline"></div><p class="muted">Autoplay, entraînement, désactivation de l’échec et modifications de partition ne remplacent jamais un record normal.</p></section></div></section>
@@ -531,10 +578,19 @@ return {validate,merge,remap};
 const FPS=25,MAX_SECONDS=7200,MAX_SAMPLES=FPS*MAX_SECONDS+1;
 const canonical=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s_\-]/g,'');
 const MOUTH=['あ','a','aa','mouthopen','jawopen','openmouth'],BLINK=['まばたき','blink','eyesclose','eyeclose'];
+// Relative jaw aperture, width adjustment and MMD/VRM names.
+const SHAPES={
+ A:[1,-.016,['あ','a','aa','visemeaa']],
+ E:[.59,.025,['え','e','ee','visemee']],
+ I:[.27,.042,['い','i','ih','visemeih']],
+ O:[.82,-.036,['お','o','oh','visemeoh']],
+ U:[.45,-.046,['う','u','ou','visemeou']]
+};
+const VOWELS=Object.freeze(Object.keys(SHAPES));
 function num(x,d,min,max,label){if(x===undefined)return d;if(typeof x!=='number'||!Number.isFinite(x)||x<min||x>max)throw Error(label+' hors plage.');return x;}
 function validate(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Piste visage invalide.');
- if(!['off','audio','manual'].includes(raw.mode))throw Error('Mode visage inconnu.');
+ if(!['off','audio','manual','viseme'].includes(raw.mode))throw Error('Mode visage inconnu.');
  const p={version:25,mode:raw.mode,duration:num(raw.duration,1,.01,MAX_SECONDS,'Durée visage'),offset:num(raw.offset,0,-30,30,'Décalage visage'),gain:num(raw.gain,1,0,3,'Gain visage'),maxOpen:num(raw.maxOpen,.8,0,1,'Ouverture maximale'),floor:num(raw.floor,.08,0,.8,'Seuil'),slot:num(raw.slot,-1,-1,3,'Danseur'),mouth:raw.mouth??'auto',blink:raw.blink??false,respectVmd:raw.respectVmd??true,sourceKind:raw.sourceKind??'mix',sourceAsset:raw.sourceAsset??null,sourceName:String(raw.sourceName||'').slice(0,180),sourceHash:raw.sourceHash??null,seed:num(raw.seed,25,0,2147483647,'Graine')};
  if(!Number.isInteger(p.slot)||!Number.isInteger(p.seed)||typeof p.mouth!=='string'||p.mouth.length>120||!p.mouth.trim())throw Error('Cible visage invalide.');
  if(typeof p.blink!=='boolean'||typeof p.respectVmd!=='boolean')throw Error('Protection visage invalide.');
@@ -545,6 +601,19 @@ function validate(raw){
  if(p.keys.some(k=>k.time===undefined||k.open===undefined))throw Error('Clé visage incomplète.');p.keys.sort((a,b)=>a.time-b.time);
  for(let i=1;i<p.keys.length;i++)if(p.keys[i].time-p.keys[i-1].time<1e-7)throw Error('Deux clés visage au même instant.');
  if(p.mode==='audio'&&!p.envelope)throw Error('Analyser un audio avant d’activer la bouche.');
+ // A V25 track is left byte-compatible until an explicit viseme edit.
+ if(raw.visemes!==undefined||p.mode==='viseme'){
+  const cues=raw.visemes===undefined?[]:raw.visemes;
+  if(!Array.isArray(cues)||cues.length>10000)throw Error('Piste de visèmes invalide.');
+  p.version=26;
+  p.visemes=cues.map(c=>{
+   const from=num(c?.from,undefined,0,p.duration,'Début de voyelle');
+   const to=num(c?.to,undefined,0,p.duration,'Fin de voyelle');
+   if(!VOWELS.includes(c?.vowel)||!(to-from>=.00999999))throw Error('Voyelle A, E, I, O ou U et durée minimale de 10 ms attendues.');
+   return {from,to,vowel:c.vowel,weight:num(c.weight,1,0,1,'Intensité de voyelle')};
+  }).sort((a,b)=>a.from-b.from);
+  for(let i=1;i<cues.length;i++)if(p.visemes[i].from<p.visemes[i-1].to)throw Error('Deux voyelles se chevauchent.');
+ }
  return p;
 }
 function analyze(channels,sampleRate){
@@ -561,18 +630,70 @@ function analyze(channels,sampleRate){
  return {envelope:{fps:FPS,duration,values},reference,silent:reference<=.001,kind:'audio-envelope-not-phonemes'};
 }
 function workerSource(){return 'const F=('+factory.toString()+')();onmessage=e=>{try{postMessage({ok:true,result:F.analyze(e.data.channels,e.data.sampleRate)});}catch(x){postMessage({ok:false,error:x.message});}};';}
+function visemeAt(p,time){
+ const result={open:0,width:0,weights:{}};
+ if(p?.mode!=='viseme'||!Number.isFinite(time)||time<0||time>=p.duration)return result;
+ const t=time-p.offset,cues=p.visemes;
+ let lo=0,hi=cues.length;
+ while(lo<hi){const mid=(lo+hi)>>1;if(cues[mid].from<=t)lo=mid+1;else hi=mid;}
+ const cue=cues[lo-1];
+ if(!cue||t>=cue.to)return result;
+ const add=(c,w)=>{
+  const v=c.vowel,a=Math.min(p.maxOpen,p.gain*c.weight)*w;
+  result.open+=SHAPES[v][0]*a;
+  result.width+=SHAPES[v][1]*a;
+  result.weights[v]=(result.weights[v]||0)+a;
+ };
+ // At a shared boundary both cues use the same symmetric window. A gap
+ // always returns to rest, even for syllables shorter than one frame.
+ const attack=t-cue.from<cue.to-t;
+ const neighbour=attack?cues[lo-2]:cues[lo];
+ const connected=attack?neighbour?.to===cue.from:neighbour?.from===cue.to;
+ const fade=Math.min(.04,(cue.to-cue.from)/2,connected?(neighbour.to-neighbour.from)/2:Infinity);
+ const phase=Math.min(1,Math.min(t-cue.from,cue.to-t)/fade);
+ const u=connected?.5+.5*phase:phase,mix=u*u*(3-2*u);
+ add(cue,mix);
+ if(connected&&mix<1)add(neighbour,1-mix);
+ return result;
+}
 function sample(p,time){
  if(!p||p.mode==='off'||!Number.isFinite(time)||time<0||time>=p.duration)return 0;
+ if(p.mode==='viseme')return visemeAt(p,time).open;
  const t=time-p.offset;if(t<0)return 0;let v=0;
  if(p.mode==='audio'&&p.envelope){const e=p.envelope;if(t>=e.duration)return 0;const at=t*e.fps,i=Math.floor(at),f=at-i;v=((e.values[i]||0)*(1-f)+(e.values[i+1]||0)*f)/255;v=Math.max(0,(v-p.floor)/(1-p.floor));}
  else if(p.mode==='manual'&&p.keys.length){const ks=p.keys;if(t<ks[0].time||t>ks.at(-1).time)return 0;let lo=0,hi=ks.length-1;while(lo+1<hi){const m=(lo+hi)>>1;if(ks[m].time<=t)lo=m;else hi=m;}const a=ks[lo],b=ks[hi];v=a===b?a.open:a.open+(b.open-a.open)*Math.max(0,Math.min(1,(t-a.time)/(b.time-a.time||1)));}
  return Math.min(p.maxOpen,Math.max(0,v*p.gain));
 }
-function pick(model,target,aliases){const all=model.pmx?.morphs||[];if(target&&target!=='auto')return all.find(m=>m.name===target)||null;const byName=new Map(all.map(m=>[canonical(m.name),m]));for(const a of aliases)if(byName.has(a))return byName.get(a);return null;}
+// PMX morph tables are immutable for the life of a loaded model. Reuse
+// their normalized names instead of indexing once per vowel per frame.
+const nameMaps=new WeakMap();
+function pick(model,target,aliases){
+ const all=model.pmx?.morphs||[];
+ if(target&&target!=='auto')return all.find(m=>m.name===target)||null;
+ let byName=nameMaps.get(all);
+ if(!byName){byName=new Map(all.map(m=>[canonical(m.name),m]));nameMaps.set(all,byName);}
+ for(const a of aliases)if(byName.has(a))return byName.get(a);
+ return null;
+}
 function touches(model,motion,target){
  if(!motion?.morphTracks||!target)return false;const all=model.pmx.morphs;
- function follows(m,seen){if(m===target)return true;if(!m||m.type!==0||seen.has(m)||seen.size>16)return false;const next=new Set(seen);next.add(m);return m.items.some(x=>follows(all[x.index],next));}
- for(const name of motion.morphTracks.keys())if(follows(model.morphByName.get(name),new Set()))return true;return false;
+ // A user-selected group can contain a VMD-driven leaf and vice versa.
+ // Traverse both graphs once, including nested groups and cyclic input.
+ const closure=new Set(),seen=new Set();
+ function visit(start,visited){
+  const pending=[start];
+  while(pending.length){
+   const m=pending.pop();
+   if(!m||visited.has(m))continue;
+   if(visited===seen&&closure.has(m))return true;
+   visited.add(m);
+   if(m.type===0)for(const item of m.items)pending.push(all[item.index]);
+  }
+  return false;
+ }
+ visit(target,closure);
+ for(const name of motion.morphTracks.keys())if(visit(model.morphByName.get(name),seen))return true;
+ return false;
 }
 function blinkValue(time,seed,slot){if(time<0)return 0;const period=3.4+((seed+slot*17)%13)*.11,phase=((time+slot*.7)%period+period)%period;const x=(phase-1.7)/.075;return Math.abs(x)<1?(1-Math.abs(x)):0;}
 // Built-in rigs have geometry instead of named PMX morphs. An authored face
@@ -582,7 +703,12 @@ function expression(track,time,{show,slot=0,lead=0,seed=0,reduceMotion=false}={}
  if(!Number.isFinite(time)||time<0)return pose;
  if(track){
   if(track.mode==='off'||time>=track.duration)return pose;
-  if(slot===(track.slot<0?lead:track.slot))pose.open=sample(track,time);
+  if(slot===(track.slot<0?lead:track.slot)){
+   if(track.mode==='viseme'){
+    const shape=visemeAt(track,time);
+    pose.open=shape.open;pose.width=shape.width;
+   }else pose.open=sample(track,time);
+  }
   if(track.blink&&!reduceMotion)pose.blink=blinkValue(time,track.seed,slot);
   return pose;
  }
@@ -599,17 +725,32 @@ function expression(track,time,{show,slot=0,lead=0,seed=0,reduceMotion=false}={}
  pose.blink=fade*blinkValue(time,Math.abs(seed),slot);
  return pose;
 }
-function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0}={}){
- if(!plan||plan.mode==='off')return;
+function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0,reduceMotion=false}={}){
+ if(!plan||plan.mode==='off'){model.faceDiagnostic=null;return;}
  const mouth=pick(model,plan.mouth,MOUTH),blink=pick(model,'auto',BLINK),selected=slot===(plan.slot<0?lead:plan.slot),motions=[current,previous];
- const blocked=mouth&&plan.respectVmd&&motions.some(m=>touches(model,m,mouth));
- const value=selected?sample(plan,time):0;
- if(mouth&&!blocked)pose.morphs.set(mouth.name,value);
+ const targets=new Map();
+ let fallback=false,missing=false;
+ if(plan.mode==='viseme'){
+  const {weights}=visemeAt(plan,time);
+  for(const vowel of VOWELS){
+   const [aperture,,aliases]=SHAPES[vowel];
+   const exact=plan.mouth==='auto'?pick(model,'auto',aliases):null;
+   const target=exact||mouth,w=weights[vowel]||0;
+   if(!target){if(w)missing=true;continue;}
+   if(!exact&&w)fallback=true;
+   targets.set(target,(targets.get(target)||0)+w*(exact?1:aperture));
+  }
+ }else if(mouth)targets.set(mouth,sample(plan,time));
+ // Keep the entire articulation under VMD control if it owns even one
+ // vowel. Otherwise two different phonemes could drive the same lips.
+ const blocked=plan.respectVmd&&[...targets.keys()].some(target=>motions.some(m=>touches(model,m,target)));
+ if(!blocked&&(selected||plan.mode!=='viseme'))for(const [target,value]of targets)pose.morphs.set(target.name,selected?value:0);
  const blinkBlocked=blink&&plan.respectVmd&&motions.some(m=>touches(model,m,blink));
- if(plan.blink&&blink&&!blinkBlocked)pose.morphs.set(blink.name,time>=plan.duration?0:blinkValue(time,plan.seed,slot));
- model.faceDiagnostic={mouth:mouth?.name||null,missing:!mouth,selected,blocked:!!blocked,open:mouth?(pose.morphs.get(mouth.name)||0):0,blink:blink?.name||null};
+ if(plan.blink&&blink&&!blinkBlocked)pose.morphs.set(blink.name,reduceMotion||time>=plan.duration?0:blinkValue(time,plan.seed,slot));
+ const names=[...targets.keys()].map(m=>m.name),active=names.filter(name=>pose.morphs.get(name)>0);
+ model.faceDiagnostic={mouth:active.join(' + ')||names[0]||null,missing:missing||!names.length,selected,blocked,fallback,open:active.reduce((a,name)=>a+pose.morphs.get(name),0),blink:blink?.name||null};
 }
-return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression};
+return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression,VOWELS,visemeAt};
 });
 </script><script>/* DIVA PULSE 3 — independent rhythm engine. No official game code or assets. */
 (function (root) {
@@ -1206,13 +1347,21 @@ function readCloth(r,info,out){
  const config=Array.from({length:18},()=>r.f());
  for(let i=0;i<4;i++)r.i();
  const stiffness=r.f();r.f();r.f();
- const anchors=r.count(350000,rigidSize+vertexIndexSize+1);
- r.skip(anchors*(rigidSize+vertexIndexSize+1));
+ const count=r.count(350000,rigidSize+vertexIndexSize+1),anchors=new Map();
+ let unsupported=count>96;
+ if(unsupported)r.skip(count*(rigidSize+vertexIndexSize+1));
+ else for(let i=0;i<count;i++){
+  const body=r.index(rigidSize),index=vertex(),near=r.u();
+  if(!out.bodies[body]||index>=positions.length/3||near>1)throw Error('Ancre rigide PMX invalide.');
+  if(anchors.has(index)||near)unsupported=true;
+  anchors.set(index,body);
+ }
  const pinCount=r.count(350000,vertexIndexSize),mat=materials[material];
  if(!mat||shape>1||group>15||mass<0||margin<0)throw Error('Paramètres du corps souple PMX invalides.');
  if(mat.indexStart<0||mat.indexCount<0||mat.indexCount%3||mat.indexStart+mat.indexCount>indices.length)
   throw Error('Indices du tissu PMX hors limite.');
- if(out.cloth||shape!==0||anchors||!pinCount||pinCount>96||!mass||mat.indexCount>576||out.bodies.length>16){
+ if(out.cloths.length>=4||shape!==0||unsupported||!pinCount&&!count||pinCount+count>96||
+    mass<1e-5||mass>1e5||margin>10||mat.indexCount>576||out.bodies.length>32){
   r.skip(pinCount*vertexIndexSize);return;
  }
  const pins=new Set();
@@ -1222,15 +1371,30 @@ function readCloth(r,info,out){
   pins.add(index);
  }
  const triangles=indices.slice(mat.indexStart,mat.indexStart+mat.indexCount);
- const vertices=new Set(triangles),bone=joints[4*triangles[0]];
- if(vertices.size>96||vertices.size<=pins.size||[...pins].some(i=>!vertices.has(i)))return;
+ const vertices=new Set(triangles);
+ if(vertices.size>96||vertices.size<=pins.size+count||[...pins].some(i=>!vertices.has(i)||anchors.has(i))||
+    [...anchors.keys()].some(i=>!vertices.has(i)))return;
+ let total=vertices.size,faces=triangles.length;
+ for(const layer of out.cloths){
+  if(layer.points.some(p=>vertices.has(p.index)))return;
+  total+=layer.points.length;faces+=layer.triangles.length;
+ }
+ if(total>192||faces>384*3)return;
  const first=Math.min(...vertices)*3,end=(Math.max(...vertices)+1)*3;
  if(end-first>3072)return;
- if([...vertices].some(i=>weightTypes[i]!==0||joints[i*4]!==bone)||!info.bones[bone])return;
- const origin=info.bones[bone].pos;
- const points=[...vertices].map(index=>({index,pinned:pins.has(index),
-  bind:origin.map((v,k)=>positions[index*3+k]-v)}));
- out.cloth={name,bone,points,triangles,group,mask,margin,damping:config[1],stiffness,first,end};
+ const points=[],runs=[],bones=new Set();
+ for(const index of [...vertices].sort((a,b)=>a-b)){
+  const bone=joints[index*4];
+  if(weightTypes[index]!==0||!info.bones[bone]||bones.add(bone).size>16)return;
+  const initial=Array.from(positions.subarray(index*3,index*3+3));
+  if(initial.some(x=>!Number.isFinite(x)||Math.abs(x)>1e6))return;
+  points.push({index,bone,initial,pinned:pins.has(index)||anchors.has(index),anchor:anchors.get(index),
+   bind:initial.map((v,k)=>v-info.bones[bone].pos[k])});
+  if(runs.at(-1)?.[1]===index*3)runs.at(-1)[1]+=3;
+  else runs.push([index*3,index*3+3]);
+ }
+ out.cloths.push({name,bone:points[0].bone,points,runs,triangles,group,mask,mass,margin,damping:config[1],stiffness,first,end});
+ out.cloth=out.cloths[0];
 }
 function readPmx(buffer,offset,info){
  const r=reader(buffer,offset,info.enc),out={bodies:[],joints:[],softBodies:0,trailingBytes:0,warnings:[],format:'pmx'};
@@ -1243,9 +1407,10 @@ function readPmx(buffer,offset,info){
  const nj=r.count(MAX_JOINTS,107);for(let i=0;i<nj;i++)out.joints.push(readJoint(r,{rigidSize:info.rigidSize,bodies:out.bodies}));
  if(info.version>2.05&&r.left){
   out.softBodies=r.count(4096,120);
+  out.cloths=[];
   for(let i=0;i<out.softBodies;i++)readCloth(r,info,out);
-  if(out.cloth)out.warnings.push('Tissu expérimental épinglé, contraintes de distance et collisions ponctuelles. Clusters, aérodynamique et auto-collisions ignorés.');
-  if(out.softBodies>(out.cloth?1:0))out.warnings.push('Corps souple hors périmètre conservé sans simulation. Un tissu triangulé épinglé, 96 sommets dans une plage de 1 024, 192 triangles, un os BDEF1, 16 corps rigides, sans ancre rigide.');
+  if(out.cloth)out.warnings.push('Tissus expérimentaux, contraintes de distance et contacts sommet-face entre couches. Clusters, aérodynamique et auto-collisions ignorés.');
+  if(out.softBodies>out.cloths.length)out.warnings.push('Corps souple hors périmètre conservé sans simulation. Maximum 4 nappes disjointes épinglées ou ancrées directement, 192 sommets et 384 triangles au total, 32 corps rigides. Par nappe, 96 sommets dans une plage de 1 024, 192 triangles et 16 os BDEF1.');
  }
  out.trailingBytes=r.left;
  if(out.joints.some(j=>j.type!==0))out.warnings.push('Seules les articulations ressort 6 axes (type 0) sont utilisées par la dynamique secondaire.');
@@ -2425,8 +2590,7 @@ root.PulseSkeleton={compile,apply,reflectLimits,constrain,fromEuler,toEuler,powe
 })(typeof window!=='undefined'?window:globalThis);
 
 /* V27 secondary dynamics: bounded, model-local position based dynamics.
- * This is NOT Bullet. Boxes interacting with dynamic capsules still use a conservative
- * sphere for the capsule. Joint rotation weights use scalar mass, not inertia tensors.
+ * This is NOT Bullet. Joint rotation weights use scalar mass, not inertia tensors.
  * Physics is deliberately opt-in. V28 queues sampled targets across slow frames.
  * A bounded catch-up budget preserves momentum; explicit seeks still reset history.
  */
@@ -2480,6 +2644,32 @@ function strandContact(a,b){
  if(length(normal)<1e-9)normal=rotate(a.info.shape===2?a.q:b.q,[1,0,0]);
  return {normal:mul(normal,1/length(normal)),depth};
 }
+// Squared distance from a segment to an oriented box is convex along the segment.
+// Find its minimum in box coordinates, including end caps and rotated boxes.
+function strandBox(strand,box){
+ const inv=qi(box.q),center=rotate(inv,sub(strand.p,box.p)),size=box.info.size;
+ const u=rotate(inv,rotate(strand.q,[0,strand.info.size[1],0]));
+ const radius=strand.info.size[0];
+ let lo=-.5,hi=.5;
+ for(let i=0;i<26;i++){
+  const t=(lo+hi)*.5;
+  let slope=0;
+  for(let k=0;k<3;k++){
+   const x=center[k]+u[k]*t;
+   slope+=u[k]*(x-clamp(x,-size[k],size[k]));
+  }
+  if(slope<0)lo=t;else hi=t;
+ }
+ const closest=add(center,mul(u,hi));
+ const delta=closest.map((v,k)=>v-clamp(v,-size[k],size[k])),d=length(delta);
+ if(d>=radius)return null;
+ if(d>1e-8)return {normal:rotate(box.q,mul(delta,1/d)),depth:radius-d};
+ // Segment crosses the box. Separate along the least expensive local box axis.
+ const overlap=size.map((s,k)=>s+radius+Math.abs(u[k])*.5-Math.abs(center[k]));
+ const depth=Math.min(...overlap),k=overlap.indexOf(depth),axis=[0,0,0];
+ axis[k]=center[k]<0?-1:1;
+ return {normal:rotate(box.q,axis),depth};
+}
 function hierarchy(bones,local){
  const result=Array(bones.length),seen=new Uint8Array(bones.length),order=[];
  function visit(i){if(seen[i]===2)return result[i];if(seen[i]===1)throw Error('Cycle de squelette physique.');seen[i]=1;const a={p:[...local[i].p],q:S.normal(local[i].q)},parent=bones[i].parent;result[i]=parent>=0?compose(visit(parent),a):a;seen[i]=2;order.push(i);return result[i];}
@@ -2489,49 +2679,61 @@ function inspect(data){
  const bodies=data?.bodies||[],joints=data?.joints||[],warnings=[...(data?.warnings||[])];
  const dynamic=bodies.filter(b=>b.mode!==0&&b.mass>0).length;
  if(bodies.length>128||joints.length>256)warnings.push('Limite de simulation : 128 corps / 256 articulations par modèle. Le modèle reste affichable sans dynamique.');
- if(bodies.some(b=>b.shape===1))warnings.push('Boîtes dynamiques et capsules dynamiques contre les boîtes utilisent une enveloppe sphérique conservatrice.');
+ if(bodies.some(b=>b.shape===1&&b.mode===1))warnings.push('Boîtes dynamiques contre le sol et les autres boîtes approchées par une enveloppe sphérique.');
  if(bodies.some(b=>b.mode!==0&&b.mass===0))warnings.push('Un corps dynamique de masse nulle reste fixe.');
  if(joints.some(j=>j.type!==0||j.a<0||j.b<0||j.a===j.b))warnings.push('Articulations non standard, fixes au monde ou auto-liées ignorées.');
  const counts=new Map();for(const b of bodies)if(b.mode&&b.mass>0&&b.bone>=0)counts.set(b.bone,(counts.get(b.bone)||0)+1);
  if([...counts.values()].some(n=>n>1))warnings.push('Plusieurs corps pilotent le même os : seul le premier est réinjecté dans le squelette.');
- const clothVertices=data?.cloth?.points.length||0;
- return {bodies:bodies.length,dynamic,kinematic:bodies.length-dynamic,joints:joints.length,supportedJoints:joints.filter(j=>j.type===0&&j.a>=0&&j.b>=0&&j.a!==j.b).length,softBodies:data?.softBodies||0,clothVertices,canSimulate:(dynamic>0||clothVertices>0)&&bodies.length<=128&&joints.length<=256,warnings:[...new Set(warnings)]};
+ const layers=data?.cloths||[],points=layers.flatMap(l=>l.points);
+ const clothVertices=points.length,clothAnchors=points.filter(p=>p.anchor!=null).length;
+ return {bodies:bodies.length,dynamic,kinematic:bodies.length-dynamic,joints:joints.length,supportedJoints:joints.filter(j=>j.type===0&&j.a>=0&&j.b>=0&&j.a!==j.b).length,softBodies:data?.softBodies||0,clothLayers:layers.length,clothVertices,clothAnchors,canSimulate:(dynamic>0||clothVertices>0)&&bodies.length<=128&&joints.length<=256,warnings:[...new Set(warnings)]};
 }
 class Cloth{
- constructor(data){
+ constructor(data,items,joints){
   this.data=data;
   this.positions=new Float32Array(data.end-data.first);
   this.normals=new Float32Array(this.positions.length);
-  this.points=data.points.map(p=>({...p}));
+  this.posed=new Float32Array(this.positions.length);
+  this.points=data.points.map(p=>{
+   if(!joints.has(p.bone))joints.set(p.bone,items.length+joints.size);
+   const body=items[p.anchor]?.bind;
+   const offset=body?rotate(qi(body.q),sub(p.initial,body.p)):null;
+   return {...p,target:joints.get(p.bone),offset,weight:p.pinned?0:data.points.length/data.mass};
+  });
   const indexed=new Map(this.points.map(p=>[p.index,p])),seen=new Set();
-  this.links=[];
+  this.links=[];this.faces=[];
   const t=data.triangles;
   for(let i=0;i<t.length;i+=3)for(let k=0;k<3;k++){
    const a=indexed.get(t[i+k]),b=indexed.get(t[i+(k+1)%3]);
+   if(!k)this.faces.push([a,b,indexed.get(t[i+2])]);
    const key=Math.min(a.index,b.index)*350000+Math.max(a.index,b.index);
    if(seen.has(key)||a===b||a.pinned&&b.pinned)continue;
    seen.add(key);
-   this.links.push({a,b,rest:length(sub(b.bind,a.bind))});
+   this.links.push({a,b,rest:length(sub(b.initial,a.initial))});
   }
  }
- reset(pose){
+ move(p,targets,items){
+  const pose=p.offset?items[p.anchor]:targets[p.target];
+  p.p=add(pose.p,rotate(pose.q,p.offset||p.bind));
+ }
+ reset(targets,items){
   this.moved=false;
   for(const p of this.points){
-   p.p=add(pose.p,rotate(pose.q,p.bind));p.v=[0,0,0];
+   this.move(p,targets,items);p.v=[0,0,0];
   }
  }
- tick(world,pose){
+ advance(world,targets){
   this.moved=true;
   const {h,items,settings}=world;
-  const damping=(1-settings.damping)*(1-clamp(this.data.damping,0,1));
-  const stiffness=clamp(this.data.stiffness,0,1);
   for(const p of this.points){
-   if(p.pinned){p.p=add(pose.p,rotate(pose.q,p.bind));continue;}
    p.old=p.p;
+   if(p.pinned){this.move(p,targets,items);continue;}
    p.v[1]-=settings.gravity*h;
    p.p=add(p.p,mul(p.v,h));
   }
-  for(let pass=0;pass<settings.iterations;pass++){
+ }
+ solve(world){
+   const {items,settings}=world,stiffness=clamp(this.data.stiffness,0,1);
    for(const {a,b,rest} of this.links){
     const delta=sub(b.p,a.p),dist=length(delta);
     if(dist<1e-8)continue;
@@ -2543,14 +2745,19 @@ class Cloth{
     if(p.pinned)continue;
     if(settings.collisions)for(const body of items){
      if(!collisionAllowed(this.data,body.info))continue;
+     const r=body.radius+this.data.margin,dx=p.p[0]-body.p[0],dy=p.p[1]-body.p[1],dz=p.p[2]-body.p[2];
+     if(dx*dx+dy*dy+dz*dz>=r*r)continue;
      const hit=projectSphere(p.p,this.data.margin,body.info,body);
      if(hit){p.p=add(p.p,mul(hit.normal,hit.depth));world.stats.contacts++;}
     }
     if(settings.ground&&p.p[1]<this.data.margin){p.p[1]=this.data.margin;world.stats.contacts++;}
    }
-  }
-  for(const p of this.points)if(!p.pinned){
+ }
+ finish({settings,h}){
+  const damping=(1-settings.damping)*(1-clamp(this.data.damping,0,1));
+  for(const p of this.points){
    if(p.p.some(x=>!Number.isFinite(x)||Math.abs(x)>1000000))throw Error('Déformation du tissu hors limite.');
+   if(p.pinned)continue;
    p.v=bounded(mul(sub(p.p,p.old),damping/h),30);
   }
  }
@@ -2559,12 +2766,17 @@ class Cloth{
   const {first,end,triangles}=this.data;
   this.positions.set(source.subarray(first,end));
   this.normals.set(normals.subarray(first,end));
-  const inverseRotation=qi(pose.q);
   for(const p of this.points){
-   this.normals.fill(0,p.index*3-first,p.index*3-first+3);
-   if(p.pinned)continue;
-   const local=rotate(inverseRotation,sub(p.p,pose.p));
-   for(let k=0;k<3;k++)this.positions[p.index*3-first+k]+=(local[k]-p.bind[k])*strength;
+   const index=p.index*3-first;
+   this.normals.fill(0,index,index+3);
+   const target=Array.isArray(pose)?pose[p.target]:pose;
+   if(!p.pinned||p.offset){
+    const local=rotate(qi(target.q),sub(p.p,target.p));
+    for(let k=0;k<3;k++)this.positions[index+k]+=(local[k]-p.bind[k])*strength;
+   }
+   // A triangle can span several animated bones. Accumulate normals in a shared frame.
+   const local=p.bind.map((v,k)=>v+this.positions[index+k]-p.initial[k]);
+   this.posed.set(add(target.p,rotate(target.q,local)),index);
   }
   // PMX conversion reflects Z. Preserve the source winding even as the sheet flips.
   for(let i=0;i<triangles.length;i+=3){
@@ -2573,14 +2785,63 @@ class Cloth{
     const a=vertex(0);
     return cross(sub(vertex(1),a),sub(vertex(2),a));
    };
-   const normal=face(this.positions,first),base=3*triangles[i];
+   const normal=face(this.posed,first),base=3*triangles[i];
    const sign=dot(face(source,0),normals.subarray(base,base+3))<0?-1:1;
    for(let k=0;k<3;k++)for(let axis=0;axis<3;axis++)this.normals[3*triangles[i+k]-first+axis]+=sign*normal[axis];
   }
   for(const p of this.points){
    const i=3*p.index-first,normal=this.normals.subarray(i,i+3),d=length(normal);
-   if(d>1e-8)normal.set(mul(normal,1/d));
+   const target=Array.isArray(pose)?pose[p.target]:pose;
+   if(d>1e-8)normal.set(rotate(qi(target.q),mul(normal,1/d)));
    else normal.set(normals.subarray(i+first,i+first+3));
+  }
+ }
+}
+// Two-way PBD contact at the projected vertex. Distribute reaction over
+// the opposing face by barycentric coordinates, keeping pinned mass infinite.
+function separateLayers(layer,other,stats){
+ const gap=layer.data.margin+other.data.margin;
+ if(gap<=0)return;
+ for(const [a,b,c] of other.faces){
+  const lo=a.p.map((x,k)=>Math.min(x,b.p[k],c.p[k])-gap);
+  const hi=a.p.map((x,k)=>Math.max(x,b.p[k],c.p[k])+gap);
+  for(const p of layer.points){
+   const x=p.p;
+   if(x[0]<lo[0]||x[1]<lo[1]||x[2]<lo[2]||x[0]>hi[0]||x[1]>hi[1]||x[2]>hi[2])continue;
+   if(stats.faceTests>=4096){stats.faceBudgetReached=true;return;}
+   stats.faceTests++;
+   const ab=sub(b.p,a.p),ac=sub(c.p,a.p),ap=sub(x,a.p);
+   const n=cross(ab,ac),area=length(n);
+   if(area<1e-9)continue;
+   const d=dot(n,ap)/area;
+   if(Math.abs(d)>=gap)continue;
+   let v=dot(cross(ap,ac),n)/(area*area),w=dot(cross(ab,ap),n)/(area*area),u=1-v-w;
+   // A previous constraint may have nudged a hem just beyond the face.
+   // Test the nearest point of each edge to keep the boundary watertight.
+   let thickness=gap;
+   if(Math.min(u,v,w)<0){
+    let best=gap*gap;
+    for(let i=0;i<3;i++){
+     const from=[a,b,c][i].p,to=[b,c,a][i].p;
+     const edge=sub(to,from),t=clamp(dot(sub(x,from),edge)/dot(edge,edge),0,1);
+     const delta=sub(sub(x,from),mul(edge,t)),d2=dot(delta,delta);
+     if(d2>=best)continue;
+     best=d2;
+     [u,v,w]=i===0?[1-t,t,0]:i===1?[0,1-t,t]:[t,0,1-t];
+    }
+    if(best>=gap*gap)continue;
+    thickness=Math.sqrt(Math.max(0,gap*gap-best+d*d));
+   }
+   const sum=p.weight+u*u*a.weight+v*v*b.weight+w*w*c.weight;
+   if(sum<1e-10)continue;
+   const before=dot(sub(p.old,a.old),cross(sub(b.old,a.old),sub(c.old,a.old)));
+   const sign=Math.sign(before)||Math.sign(d)||1;
+   const delta=mul(n,(sign*thickness-d)/(area*sum));
+   if(p.weight)p.p=add(x,mul(delta,p.weight));
+   if(a.weight)a.p=sub(a.p,mul(delta,u*a.weight));
+   if(b.weight)b.p=sub(b.p,mul(delta,v*b.weight));
+   if(c.weight)c.p=sub(c.p,mul(delta,w*c.weight));
+   stats.contacts++;stats.layerContacts++;
   }
  }
 }
@@ -2590,17 +2851,23 @@ class World{
   this.bones=bones;this.h=1/60;this.maxStepsPerUpdate=12;this.maxBacklog=1;this.frames=[];this.stats={steps:0,resets:0,reason:'initial',contacts:0,stepsThisFrame:0,backlogSeconds:0,maxBacklogSeconds:0,catchUpFrames:0,overloadResets:0};this.disposed=false;this.inputTime=null;this.simTime=null;
   this.items=this.data.bodies.map(b=>({info:b,bind:{p:[...b.position],q:S.fromEuler(b.rotation)},offset:{p:sub(b.position,b.bone>=0?bones[b.bone].pos:[0,0,0]),q:S.fromEuler(b.rotation)},radius:radius(b),invMass:b.mode&&b.mass>0?1/b.mass:0,invAngular:b.mode&&b.mass>0?1/(b.mass*Math.max(.01,.4*radius(b)**2)):0,positionMass:b.mode===1&&b.mass>0?1/b.mass:0,p:[...b.position],q:S.fromEuler(b.rotation),v:[0,0,0],w:[0,0,0]}));
   this.joints=this.data.joints.filter(j=>j.type===0&&j.a>=0&&j.b>=0&&j.a!==j.b).map(j=>{const pose={p:j.position,q:S.fromEuler(j.rotation)};return {...j,frameA:compose(inverse(this.items[j.a].bind),pose),frameB:compose(inverse(this.items[j.b].bind),pose)};});
-  this.cloth=data.cloth?new Cloth(data.cloth):null;
+  this.clothJoints=new Map();
+  this.cloths=(data.cloths||[]).map(d=>new Cloth(d,this.items,this.clothJoints));
+  this.cloth=this.cloths[0]||null;
+  this.layerPairs=[];
+  for(const layer of this.cloths)for(const other of this.cloths)
+   if(layer!==other&&collisionAllowed(layer.data,other.data))this.layerPairs.push([layer,other]);
  }
  targets(local){
   const {world,order}=hierarchy(this.bones,local);this.order=order;
   const list=this.items.map(b=>b.info.bone>=0?compose(world[b.info.bone],b.offset):b.bind);
-  if(this.cloth)list.push(world[this.data.cloth.bone]);
+  for(const i of this.clothJoints.keys())list.push(world[i]);
   return list;
  }
  reset(time,targets,reason='reset'){
-  this.cloth?.reset(targets[this.items.length]);
+  this.stats.layerContacts=0;this.stats.faceTests=0;this.stats.faceBudgetReached=false;
   this.items.forEach((b,i)=>{b.p=[...targets[i].p];b.q=[...targets[i].q];b.v=[0,0,0];b.w=[0,0,0];});this.inputTime=time;this.simTime=time;this.previousTargets=targets;this.frames=[{time,targets}];this.stats.resets++;this.stats.reason=reason;this.stats.contacts=0;this.stats.stepsThisFrame=0;this.stats.backlogSeconds=0;
+  for(const layer of this.cloths)layer.reset(targets,this.items);
  }
  joint(j){
   const a=this.items[j.a],b=this.items[j.b];let fa=compose(a,j.frameA),fb=compose(b,j.frameB);
@@ -2630,7 +2897,15 @@ class World{
     const rr=a.radius+b.radius,dx=a.p[0]-b.p[0],dy=a.p[1]-b.p[1],dz=a.p[2]-b.p[2];
     if(dx*dx+dy*dy+dz*dz>=rr*rr)continue;
     let hit;
-    if((a.info.shape===2&&b.info.shape!==1)||(b.info.shape===2&&a.info.shape===0))hit=strandContact(a,b);
+    if(a.info.shape===2&&b.info.shape===1)hit=strandBox(a,b);
+    else if(a.info.shape===1&&b.info.shape===2){
+     hit=strandBox(b,a);if(hit)hit.normal=mul(hit.normal,-1);
+    }
+    else if(a.info.shape===2||b.info.shape===2)hit=strandContact(a,b);
+    else if(a.info.shape===1&&b.info.shape===0){
+     hit=projectSphere(b.p,b.radius,a.info,a);if(hit)hit.normal=mul(hit.normal,-1);
+    }
+    else if(a.info.shape===0&&b.info.shape===1)hit=projectSphere(a.p,a.radius,b.info,b);
     else if(!b.positionMass)hit=projectSphere(a.p,a.radius,b.info,b);
     else{const delta=sub(a.p,b.p),d=length(delta),gap=a.radius+b.radius-d;if(gap>0)hit={normal:d>1e-9?mul(delta,1/d):[1,0,0],depth:gap};}
     if(!hit)continue;const total=a.positionMass+b.positionMass;a.p=add(a.p,mul(hit.normal,hit.depth*a.positionMass/total));if(b.positionMass)b.p=sub(b.p,mul(hit.normal,hit.depth*b.positionMass/total));a.contact=hit.normal;b.contact=mul(hit.normal,-1);this.stats.contacts++;
@@ -2652,7 +2927,18 @@ class World{
    if(b.contact){const speed=dot(b.v,b.contact);if(speed<0)b.v=sub(b.v,mul(b.contact,(1+b.info.restitution)*speed));const n=mul(b.contact,dot(b.v,b.contact));b.v=add(n,mul(sub(b.v,n),1-clamp(b.info.friction*.03,0,.8)));}
    if([...b.p,...b.q,...b.v,...b.w].some(x=>!Number.isFinite(x)||Math.abs(x)>1000000))throw Error('Dynamique arrêtée : sortie non finie ou hors limite.');
   }
-  this.cloth?.tick(this,targets[this.items.length]);
+  if(this.cloth){
+   this.stats.layerContacts=0;this.stats.faceTests=0;this.stats.faceBudgetReached=false;
+   for(const layer of this.cloths)layer.advance(this,targets);
+   for(let pass=0;pass<this.settings.iterations;pass++){
+    if(this.settings.collisions&&pass>=this.settings.iterations-2)for(const [layer,other] of this.layerPairs){
+     if(this.stats.faceBudgetReached)break;
+     separateLayers(layer,other,this.stats);
+    }
+    for(const layer of this.cloths)layer.solve(this);
+   }
+   for(const layer of this.cloths)layer.finish(this);
+  }
   this.stats.steps++;
  }
  update(time,local){
@@ -2687,9 +2973,14 @@ class World{
   const output=local.map(t=>({p:[...t.p],q:[...t.q]})),animated=hierarchy(this.bones,local).world,physical=new Map();
   for(const b of this.items){if(!b.invMass||b.info.bone<0||physical.has(b.info.bone))continue;let t=compose(b,inverse(b.offset));if(b.info.mode===2)t.p=[...animated[b.info.bone].p];physical.set(b.info.bone,mix(animated[b.info.bone],t,this.settings.strength));}
   const evaluated=[];for(const i of this.order){const parent=this.bones[i].parent,base=parent>=0?evaluated[parent]:{p:[0,0,0],q:[0,0,0,1]};if(physical.has(i)){evaluated[i]=physical.get(i);output[i]=compose(inverse(base),evaluated[i]);}else evaluated[i]=compose(base,output[i]);}
+  // Undo the final skinning pose, including any bones driven by rigid bodies.
+  if(this.cloth){
+   this.clothPose=[];
+   for(const [bone,target] of this.clothJoints)this.clothPose[target]=evaluated[bone];
+  }
   return output;
  }
- dispose(){this.items.length=0;this.joints.length=0;this.cloth=null;this.previousTargets=null;this.frames.length=0;this.disposed=true;}
+ dispose(){this.items.length=0;this.joints.length=0;this.cloth=null;this.cloths.length=0;this.layerPairs.length=0;this.clothJoints.clear();this.previousTargets=null;this.frames.length=0;this.disposed=true;}
 }
 root.PulseSecondaryPhysics={World,normalize,inspect,projectSphere,collisionAllowed,hierarchy,math:{add,sub,mul,rotate,compose,inverse,mix,rotationVector,rotationFromVector}};
 if(typeof module!=='undefined')module.exports=root.PulseSecondaryPhysics;
@@ -2778,6 +3069,225 @@ void advancedSkin(inout vec3 p,inout vec3 n){
  else{mat4 s=bone(int(joints.x))*weights.x+bone(int(joints.y))*weights.y+bone(int(joints.z))*weights.z+bone(int(joints.w))*weights.w;p=(s*vec4(p,1.0)).xyz;n=mat3(s)*n;}}
 `;
 root.PulseSkinning={deform,rotation,slerp,mul,glsl};if(typeof module!=='undefined')module.exports=root.PulseSkinning;
+})(globalThis);
+
+/* Offscreen concert pass. The HUD is a separate canvas, never sampled here. */
+(function(root){
+'use strict';
+const vertex=`#version 300 es
+out vec2 uv;
+void main(){
+    uv=vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+    gl_Position=vec4(uv*2.-1.,0.,1.);
+}`;
+const fragment=`#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 frag;
+uniform int pass;
+uniform sampler2D image, glow;
+uniform highp sampler2D depth;
+uniform mat4 vp, inverseVP;
+uniform vec3 eye, strength;
+uniform vec2 pixel;
+vec3 position(vec2 p,float z){
+    vec4 world=inverseVP*vec4(vec3(p,z)*2.-1.,1.);
+    return world.xyz/world.w;
+}
+vec3 bright(vec2 p){
+    vec3 rgb=texture(image,p).rgb;
+    float peak=max(rgb.r,max(rgb.g,rgb.b));
+    return rgb*smoothstep(.64,.99,peak);
+}
+// Depth-only SSAO in world units. Reject distant geometry across silhouettes.
+float occlusion(vec3 p,vec3 n){
+    vec2 ray=vec2(.93,.37);
+    float sum=0.;
+    float radius=clamp(.24/length(p-eye),.003,.045);
+    for(int i=0;i<8;i++){
+        vec2 st=uv+ray*vec2(pixel.x/pixel.y,1.)*radius*(.18+.115*float(i));
+        ray=mat2(-.7374,.6755,-.6755,-.7374)*ray;
+        vec3 delta=position(st,texture(depth,st).r)-p;
+        float d=length(delta);
+        sum+=max(0.,dot(n,delta)/max(d,.001)-.14)*(1.-smoothstep(.04,.40,d));
+    }
+    return min(.38,sum*.16);
+}
+// Reflection on the two horizontal stage decks. Fade at the viewport edge
+// and reject depth gaps instead of stretching an offscreen object.
+vec3 reflection(vec3 p,vec3 n){
+    if(n.y<.93 || min(abs(p.y-.04),abs(p.y+.075))>.008 || eye.y<=p.y) return vec3(0.);
+    vec3 r=reflect(normalize(p-eye),vec3(0.,1.,0.));
+    float previous=0.;
+    for(int i=1;i<=16;i++){
+        float t=.05*float(i)+.026*float(i*i);
+        vec4 q=vp*vec4(p+r*t,1.);
+        if(q.w<=0.)break;
+        vec2 st=q.xy/q.w*.5+.5;
+        float edge=min(min(st.x,1.-st.x),min(st.y,1.-st.y));
+        if(edge<=0.)break;
+        vec3 hit=position(st,texture(depth,st).r);
+        float gap=length(eye-p-r*t)-length(eye-hit);
+        if(gap>0. && previous<=0. && gap<.15+.055*float(i) && hit.y>p.y+.035){
+            float fade=smoothstep(.0,.065,edge)*(1.-smoothstep(3.,7.5,t));
+            vec2 blur=vec2(0.,pixel.y*1.6);
+            vec3 c=texture(image,st).rgb*.5+
+                (texture(image,st+blur).rgb+texture(image,st-blur).rgb)*.25;
+            return c*fade*(.065+.21*pow(1.-r.y,2.));
+        }
+        previous=gap;
+    }
+    return vec3(0.);
+}
+// Single-sample depth targets do not inherit canvas MSAA. Smooth high
+// contrast edges along their local tangent before adding the light veil.
+vec3 antialias(vec3 base){
+    vec2 h=pixel*.5;
+    vec3 lum=vec3(.299,.587,.114);
+    float a=dot(texture(image,uv-h).rgb,lum);
+    float b=dot(texture(image,uv+vec2(h.x,-h.y)).rgb,lum);
+    float c=dot(texture(image,uv+vec2(-h.x,h.y)).rgb,lum);
+    float d=dot(texture(image,uv+h).rgb,lum);
+    float spread=max(max(a,b),max(c,d))-min(min(a,b),min(c,d));
+    vec2 dir=vec2(c+d-a-b,a+c-b-d);
+    dir*=pixel*.85/max(.05,max(abs(dir.x),abs(dir.y)));
+    vec3 sides=(texture(image,uv+dir).rgb+texture(image,uv-dir).rgb)*.5;
+    return mix(base,sides,.48*smoothstep(.04,.18,spread));
+}
+void main(){
+    if(pass==0){
+        vec2 d=pixel;
+        frag=vec4(.25*(bright(uv+d)+bright(uv-d)+bright(uv+vec2(-d.x,d.y))+bright(uv+vec2(d.x,-d.y))),1.);
+    }else if(pass<3){
+        vec2 d=pass==1?vec2(pixel.x,0.):vec2(0.,pixel.y);
+        vec3 c=texture(image,uv).rgb*.227027;
+        c+=(texture(image,uv+d*1.384615).rgb+texture(image,uv-d*1.384615).rgb)*.316216;
+        c+=(texture(image,uv+d*3.230769).rgb+texture(image,uv-d*3.230769).rgb)*.070270;
+        frag=vec4(c,1.);
+    }else{
+        vec4 base=texture(image,uv);
+        base.rgb=antialias(base.rgb);
+        float z=texture(depth,uv).r;
+        vec3 p=position(uv,z);
+        vec3 n=cross(dFdx(p),dFdy(p));
+        float area=length(n);
+        n/=max(area,.0000001);
+        if(z<1. && area>.0000001){
+            if(strength.y>0.)base.rgb*=1.-strength.y*occlusion(p,n);
+            if(strength.z>0.)base.rgb+=strength.z*reflection(p,n);
+        }
+        vec3 halo=.35*strength.x*texture(glow,uv).rgb;
+        frag=vec4(base.rgb+halo*(1.-base.rgb),base.a);
+    }
+}`;
+
+class StagePost {
+    constructor(gl){
+        this.gl=gl;
+        this.program=gl.createProgram();
+        try{
+            for(const [kind,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
+                const shader=gl.createShader(kind);
+                try{
+                    gl.shaderSource(shader,source);
+                    gl.compileShader(shader);
+                    if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));
+                    gl.attachShader(this.program,shader);
+                } finally {gl.deleteShader(shader);}
+            }
+            gl.linkProgram(this.program);
+            if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));
+            this.u={};
+            for(const key of ['pass','image','glow','depth','vp','inverseVP','eye','strength','pixel'])
+                this.u[key]=gl.getUniformLocation(this.program,key);
+        } catch(e){gl.deleteProgram(this.program);throw e;}
+        this.targets=[];
+        this.bytes=0;
+    }
+    release(){
+        const gl=this.gl;
+        for(const t of this.targets){
+            gl.deleteFramebuffer(t.fbo);
+            gl.deleteTexture(t.color);
+            if(t.depth)gl.deleteTexture(t.depth);
+        }
+        this.targets.length=0;
+        this.bytes=0;
+    }
+    resize(w,h){
+        const gl=this.gl, current=this.targets[0];
+        if(current?.w===w && current.h===h)return;
+        this.release();
+        // Keep the stage samplers (0–3) untouched. No readback in a frame.
+        gl.activeTexture(gl.TEXTURE4);
+        const attach=(format,slot,filter)=>{
+            const texture=gl.createTexture();
+            gl.bindTexture(gl.TEXTURE_2D,texture);
+            gl.texStorage2D(gl.TEXTURE_2D,1,format,w,h);
+            gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,filter);
+            gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,filter);
+            for(const axis of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])
+                gl.texParameteri(gl.TEXTURE_2D,axis,gl.CLAMP_TO_EDGE);
+            gl.framebufferTexture2D(gl.FRAMEBUFFER,slot,gl.TEXTURE_2D,texture,0);
+            this.bytes+=w*h*4;
+            return texture;
+        };
+        try{
+            for(let i=0;i<3;i++){
+                const t={w,h,fbo:gl.createFramebuffer()};
+                this.targets.push(t);
+                gl.bindFramebuffer(gl.FRAMEBUFFER,t.fbo);
+                t.color=attach(gl.RGBA8,gl.COLOR_ATTACHMENT0,gl.LINEAR);
+                if(!i)t.depth=attach(gl.DEPTH_COMPONENT24,gl.DEPTH_ATTACHMENT,gl.NEAREST);
+                if(!t.fbo||!t.color||(!i&&!t.depth)||gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE)
+                    throw Error('Cible de rendu haute qualité indisponible.');
+                if(!i){w=Math.ceil(w/4);h=Math.ceil(h/4);}
+            }
+        } catch(e){this.release();throw e;}
+        finally{
+            gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+            gl.bindTexture(gl.TEXTURE_2D,null);
+            gl.activeTexture(gl.TEXTURE0);
+        }
+    }
+    compose(stage,vp,inverseVP,strength=[1,1,1]){
+        const gl=this.gl,u=this.u,[scene,a,b]=this.targets;
+        const bind=(unit,texture)=>{
+            gl.activeTexture(gl.TEXTURE0+unit);
+            gl.bindTexture(gl.TEXTURE_2D,texture);
+        };
+        const pass=(index,from,to)=>{
+            gl.bindFramebuffer(gl.FRAMEBUFFER,to?.fbo||null);
+            gl.viewport(0,0,to?.w||scene.w,to?.h||scene.h);
+            gl.uniform1i(u.pass,index);
+            gl.uniform2f(u.pixel,1/from.w,1/from.h);
+            bind(4,from.color);
+            gl.drawArrays(gl.TRIANGLES,0,3);
+        };
+        gl.useProgram(this.program);
+        gl.disable(gl.DEPTH_TEST);
+        gl.disable(gl.BLEND);
+        try{
+            gl.uniform1i(u.image,4); gl.uniform1i(u.glow,5); gl.uniform1i(u.depth,6);
+            gl.uniformMatrix4fv(u.vp,false,vp);
+            gl.uniformMatrix4fv(u.inverseVP,false,inverseVP);
+            gl.uniform3fv(u.eye,stage.eye);
+            gl.uniform3fv(u.strength,strength);
+            pass(0,scene,a);pass(1,a,b);pass(2,b,a);
+            bind(5,a.color);bind(6,scene.depth);
+            pass(3,scene,null);
+        } finally{
+            for(const slot of [4,5,6])bind(slot,null);
+            gl.activeTexture(gl.TEXTURE0);
+            gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+            gl.viewport(0,0,scene.w,scene.h);
+            gl.enable(gl.BLEND);
+            gl.enable(gl.DEPTH_TEST);
+            gl.useProgram(stage.program);
+        }
+    }
+}
+root.PulseStagePost=StagePost;
 })(globalThis);
 
 /* Dependency-free WebGL2 stage, hierarchical character rigs, embedded GLB 2 loader. */
@@ -2941,6 +3451,7 @@ flat in vec4 vTint;
 uniform vec4 uColor, uTexMul, uTexAdd, uSphereMul, uSphereAdd;
 uniform vec3 uEye, uAccent, uLightColor;
 uniform float uLightIntensity;
+uniform vec4 uWash;
 uniform mat4 uView, uLightVP;
 uniform bool uTexture, uSphere, uDepthPass, uCinema, uShafts;
 uniform int uSphereMode, uMaterial;
@@ -3034,6 +3545,13 @@ void main() {
         }
         color=albedo*(lighting*uLightColor*uLightIntensity+vTint.a)
               +linearRGB(uAccent)*rim*.065*uLightIntensity;
+        if(uWash.w>0.){
+            // Two moving lights on opposite sides of the apron, in linear RGB.
+            vec3 a=uWash.xyz-vWorld, b=vec3(-uWash.x,uWash.y,1.-uWash.z)-vWorld;
+            vec3 l=linearRGB(uAccent)*max(0.,dot(n,normalize(a)))/(1.+dot(a,a))
+                  +uLightColor*max(0.,dot(n,normalize(b)))/(1.+dot(b,b));
+            color+=albedo*l*uWash.w;
+        }
         color=air(color,view,q,distanceToEye);
     }
     if(uSphere) {
@@ -3080,6 +3598,19 @@ void main() {
                 this.slow = this.fast = 0;
             }
         }
+        static resolution(w,h,dpr,quality,adaptive,touch,level){
+            // Preserve the projection and HUD in CSS units. Rounding both axes
+            // up at a pixel cap could spuriously disable the concert pass.
+            let ratio=Math.min(dpr,quality), pixels=Infinity;
+            if(adaptive){
+                pixels=touch ? (level===2 ? 512*288 : level===1 ? 768*432 : 1280*720)
+                    : (level===2 ? 640*360 : level===1 ? 960*540 : quality>=2 ? 2560*1440 : 1920*1080);
+                if(touch)ratio=Math.min(ratio,1.5);
+                ratio=Math.min(ratio*(level===2 ? .6 : level===1 ? .8 : 1),Math.sqrt(pixels/(w*h)));
+            }
+            const round=Math.round(w*ratio)*Math.round(h*ratio)>pixels ? Math.floor : Math.round;
+            return [Math.max(1,round(w*ratio)),Math.max(1,round(h*ratio))];
+        }
         percentiles() {
             if (!this.count) return null;
             const sorted = this.intervals.slice(0, this.count).sort();
@@ -3120,6 +3651,8 @@ void main() {
             this.u[k] = gl.getUniformLocation(p, 'u' + k); gl.useProgram(p); gl.uniform1i(this.u.Map, 0); gl.uniform1i(this.u.Bones, 1); gl.uniform1i(this.u.SphereMap, 2); this.boneCapacity=Math.min(1024,gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.boneTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, this.boneCapacity, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
             this.shadow = null;
             this.shadowUnavailable = false;
+            this.post = this.postError = null;
+            this.u.Wash = gl.getUniformLocation(p,'uWash');
             const ortho = I();
             ortho[0] = ortho[5] = 1/5;
             ortho[10] = -2/28;
@@ -3258,7 +3791,7 @@ void main() {
                 hip.knee = knee;
                 m(knee, 'sphere', skin, [0, 0, 0], [.21, .20, .21]);
                 m(knee, 'cylinder', a.id === 'luka' ? skin : dark, [0, -.29, 0], [.20, .58, .22]);
-                m(knee, 'sphere', dark, [0, -.57, .08], [.245, .15, .40]);
+                knee.shoe=m(knee, 'sphere', dark, [0, -.57, .08], [.245, .15, .40]);
                 m(knee, 'box', accent, [0, -.49, .184], [.16, .04, .045], .25);
             }
             if (costume === 'neon')
@@ -3495,20 +4028,22 @@ void main() {
                 arms[i].elbow.q = quatEuler((-.35 - Math.max(0, -s) * .8) * amount, 0, side * .12);
                 legs[i].q = quatEuler(s * .045 * amount, 0, -side * .022);
                 legs[i].knee.q = quatEuler(Math.max(0, -s) * .07 * amount, 0, 0);
+                const shoe=legs[i].knee.shoe;
+                shoe.p[1]=-.57;shoe.p[2]=.08;shoe.q=[0,0,0,1];
             }
             tails.forEach((n, i) => n.q = quatEuler(Math.sin(phase / 2 + i) * .12 * amount, 0, Math.sin(phase / 2 + i) * .08 * amount));
             r.q = quatEuler(0, style === 'spin' && !this.reduceMotion ? beat * Math.PI / 8 : Math.sin(phase / 8) * .08, 0);
         }
         animateFace(r, time, slot, lead, show) {
             if (!root.PulseFace || (!this.faceTrack && !show && !r.faceActive)) return;
-            const {open,blink,smile,gaze}=root.PulseFace.expression(this.faceTrack,time,{
+            const {open,blink,smile,gaze,width}=root.PulseFace.expression(this.faceTrack,time,{
                 slot,lead,show,seed:this.autoShowPlan?.seed,reduceMotion:this.reduceMotion
             });
             // Rebuild every transform from the neutral pose, including when
             // returning to a manual scene after scrubbing through a blink.
             r.faceActive=!!(show||this.faceTrack);
             const {eyes,mouth}=r.parts, lid=1-.98*blink, shift=.015*gaze;
-            mouth.s[0]=.081+.035*smile-.016*open;
+            mouth.s[0]=.081+.035*smile+(width??(-.016*open));
             mouth.s[1]=.014+.072*open;
             mouth.p[1]=-.14+.012*smile-.018*open;
             for(const {white,iris,pupil,glint,lash,cheek,side} of eyes){
@@ -3518,11 +4053,46 @@ void main() {
                 cheek.p[1]=-.097+.019*smile;
             }
         }
+        plantFeet(r,beat,clip,previous=null,mix=1) {
+            if(!this.cinematicLighting||this.reduceMotion||this.reducedEffects)return;
+            // Blend targets, not joint angles. Re-solving after the pose
+            // blend keeps the sole level even halfway through a transition.
+            const lift=(c,i)=>{
+                if(c.style==='pose'||c.style==='clap')return 0;
+                const swing=Math.max(0,Math.sin((beat+c.phase+i)*Math.PI));
+                return swing*swing*(c.style==='step'?.17:.065)*(.4+.6*c.energy);
+            };
+            const {legs,body}=r.parts;
+            // A signed transfer guarantees at least one grounded foot
+            // even when a new phrase starts on the opposite leg.
+            const transfer=c=>lift(c,0)-lift(c,1);
+            const step=previous?transfer(previous)*(1-mix)+transfer(clip)*mix:transfer(clip);
+            body.p[1]=1.34-(body.p[1]-1.33);
+            legs.forEach((hip,i)=>{
+                const knee=hip.knee,shoe=knee.shoe;
+                const rise=Math.max(0,i?-step:step);
+                const down=body.p[1]+hip.p[1]-(.04+shoe.s[1]/2+rise);
+                const forward=.65*rise,thigh=-knee.p[1],shin=.57;
+                const bend=Math.acos(C.clamp((down*down+forward*forward-thigh*thigh-shin*shin)/(2*thigh*shin),-1,1));
+                const angle=-Math.atan2(forward,down)-Math.atan2(shin*Math.sin(bend),thigh+shin*Math.cos(bend));
+                hip.q=quatEuler(angle);knee.q=quatEuler(bend);
+                // Rotate about the ankle, not the centre of the shoe mesh.
+                const pitch=angle+bend;
+                shoe.q=quatEuler(-pitch);
+                shoe.p[1]=-shin+.08*Math.sin(pitch);
+                shoe.p[2]=.08*Math.cos(pitch);
+            });
+        }
         animatePhrase(r, slot, show, track) {
             const clip=show.dances[slot],elapsed=show.time-clip.start;
             const pose=c=>{
                 const beat=show.beat+c.phase;
                 this.animateRig(r,beat,60,slot,c.style,c.style==='pose'?.35:.4+.6*c.energy);
+                // Only an authored spin pivots the feet in formation space.
+                if(c.style!=='spin'&&this.cinematicLighting&&!this.reduceMotion&&!this.reducedEffects){
+                    r.parts.torso.q=qmul(r.q,r.parts.torso.q);
+                    r.q=[0,0,0,1];
+                }
                 if(c.style!=='clap'||!this.cinematicLighting||this.reduceMotion)return;
                 // Two equal 0.45-unit arm segments bend in a plane tilted
                 // towards the chest. Palm centres meet one diameter apart.
@@ -3536,7 +4106,10 @@ void main() {
                 });
             };
             const prev=elapsed<clip.transition?track[track.indexOf(clip)-1]:null;
-            if(!prev||Math.abs(prev.end-clip.start)>1e-6)return pose(clip);
+            if(!prev||Math.abs(prev.end-clip.start)>1e-6){
+                pose(clip);
+                return this.plantFeet(r,show.beat,clip);
+            }
             // Continue the outgoing gesture on its own phase and amplitude.
             // Sampling both poses at the same beat also supports backwards seeks.
             const {body,torso,head,arms,legs,tails}=r.parts;
@@ -3547,6 +4120,7 @@ void main() {
             const t=C.clamp(elapsed/clip.transition,0,1),mix=t*t*(3-2*t);
             body.p[1]=height+(body.p[1]-height)*mix;
             nodes.forEach((n,j)=>{n.q=slerp(rotations[j],n.q,mix);});
+            this.plantFeet(r,show.beat,clip,prev,mix);
         }
         reducedCamera(aspect) {
             // A presentation-only, time-independent view of every declared formation.
@@ -3571,7 +4145,24 @@ void main() {
             if (!this.available) return null;
             return { width: this.canvas.width, height: this.canvas.height, draws: this.drawCalls || 0,
                 shadowSize: this.shadow?.size || 0, shadowUnavailable: this.shadowUnavailable,
+                effectBytes: (this.post?.bytes||0) + (this.shadow?.size||0)**2 * 4,
+                details: !!this.post?.bytes, detailsUnavailable: !!this.postError, touchDisplay: !!this.touchDisplay,
                 level: this.budget.level, frames: this.budget.count, percentiles: this.budget.percentiles() };
+        }
+        concertTarget(enabled) {
+            const {width:w,height:h}=this.canvas;
+            if(!enabled || !w || !h || w*h>2560*1440 || !root.PulseStagePost || this.postError){
+                if(this.post?.bytes)this.post.release();
+                return null;
+            }
+            try{
+                this.post ||= new root.PulseStagePost(this.gl);
+                this.post.resize(w,h);
+                return this.post;
+            }catch(e){
+                this.postError=e.message||'Rendu indisponible';
+                return null;
+            }
         }
         shadowTarget(size) {
             const gl = this.gl;
@@ -3623,18 +4214,9 @@ void main() {
             const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
             const adaptive = cinema && this.adaptiveRendering && this.directorPreview === undefined;
             const level = adaptive ? this.budget.level : 0;
-            let ratio = Math.min(root.devicePixelRatio || 1, this.quality);
-            if (adaptive) {
-                // Only change the 3D framebuffer. Notes, controls and projection
-                // continue to use CSS dimensions, independent of resolution.
-                const pixels = level === 2 ? 640*360 : level === 1 ? 960*540
-                    : this.quality >= 2 ? 2560*1440 : 1920*1080;
-                ratio = Math.min(ratio * (level === 2 ? .6 : level === 1 ? .8 : 1), Math.sqrt(pixels / (w*h)));
-            }
-            if (this.canvas.width !== Math.round(w * ratio) || this.canvas.height !== Math.round(h * ratio)) {
-                this.canvas.width = Math.round(w * ratio);
-                this.canvas.height = Math.round(h * ratio);
-            }
+            const [width,height] = SceneBudget.resolution(w,h,root.devicePixelRatio||1,this.quality,adaptive,this.touchDisplay,level);
+            if(this.canvas.width!==width)this.canvas.width=width;
+            if(this.canvas.height!==height)this.canvas.height=height;
             gl.viewport(0, 0, this.canvas.width, this.canvas.height);
             gl.clearColor(.017, .026, .05, 1);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -3753,7 +4335,7 @@ void main() {
                     }
                 }
             };
-            const shadowSize = (this.quality >= 2 ? 1024 : 512) >> level;
+            const shadowSize = (this.quality >= 2 && !(adaptive && this.touchDisplay) ? 1024 : 512) >> level;
             const shadow = this.shadowTarget(cinema && level < 2 && this.lights && list.length > firstActor ? shadowSize : 0);
             this.shadowDraws = 0;
             if (shadow) {
@@ -3779,6 +4361,16 @@ void main() {
                 gl.activeTexture(gl.TEXTURE3);
                 gl.bindTexture(gl.TEXTURE_2D, shadow.texture);
             }
+            const post = this.concertTarget(cinema && this.concertDetails && this.quality >= 2 && !level);
+            if(post){
+                gl.bindFramebuffer(gl.FRAMEBUFFER,post.targets[0].fbo);
+                gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+            }
+            // Authored light tracks always take precedence over automatic washes.
+            const wash = post && !light && !this.reduceMotion && this.lights;
+            const phase = beat*Math.PI*.25;
+            gl.uniform4f(this.u.Wash,2.4*Math.cos(phase),2.6,1.3+Math.sin(phase),
+                wash ? 1.8+.65*Math.cos(beat*Math.PI) : 0);
             gl.uniformMatrix4fv(this.u.View, false, viewMatrix);
             gl.uniform1i(this.u.Cinema, !!cinema);
             gl.uniform1i(this.u.Shafts, !!shadow && level === 0 && this.quality >= 2);
@@ -3813,7 +4405,8 @@ void main() {
             }
             gl.depthMask(true);
             gl.bindVertexArray(null);
-            this.drawCalls = list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
+            if(post)post.compose(this,vp,inv(vp));
+            this.drawCalls = (post ? 4 : 0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
         }
 
         async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false) {
@@ -3900,7 +4493,7 @@ void main() {
                 for(let i=0;i<pose.transforms.length;i++){const p=pose.transforms[i],o=old.transforms[i];p.p=p.p.map((v,k)=>o.p[k]+(v-o.p[k])*a);p.q=slerp(o.q,p.q,a);}
                 for(const name of new Set([...pose.morphs.keys(),...old.morphs.keys()]))pose.morphs.set(name,(old.morphs.get(name)||0)*(1-a)+(pose.morphs.get(name)||0)*a);
             }
-            root.PulseFace?.apply(m,pose,this.faceTrack,time,{current:motion,previous:samples?.previous?.motion,slot:m.directorSlot??0,lead:this.faceLead??0});
+            root.PulseFace?.apply(m,pose,this.faceTrack,time,{current:motion,previous:samples?.previous?.motion,slot:m.directorSlot??0,lead:this.faceLead??0,reduceMotion:this.reduceMotion});
             for(let i=0;i<m.bones.length;i++){m.bones[i].p=pose.transforms[i].p;m.bones[i].q=pose.transforms[i].q;}
             // Expand group morphs into leaf weights without recursive cycles.
             const weights=new Map();const visit=(morph,weight,seen=new Set())=>{
@@ -3942,16 +4535,22 @@ void main() {
                     if(m.secondaryWorld){const result=m.secondaryWorld.update(time,m.bones.map(b=>({p:b.p,q:b.q})));for(let i=0;i<m.bones.length;i++){m.bones[i].p=result[i].p;m.bones[i].q=result[i].q;}world(m.root);}
                 }catch(e){m.secondaryWorld?.dispose();m.secondaryWorld=null;m.secondaryError=e.message;}
             }else if(m.secondaryWorld){m.secondaryWorld.dispose();m.secondaryWorld=null;m.secondaryKey=null;}
-            const physics=m.secondaryWorld,cloth=physics?.cloth;
-            if (m.clothActive || cloth) {
-                const {first,end}=m.pmx.physics.cloth,geometry=m.geos[0],gl=this.gl;
+            const physics=m.secondaryWorld;
+            if (m.clothActive || physics?.cloth) {
+                const geometry=m.geos[0],gl=this.gl;
                 const source=work||m.pmx.positions;
-                const deform=cloth?.moved&&physics.settings.strength>0;
-                if(deform)cloth.deform(source,m.pmx.normals,physics.previousTargets.at(-1),physics.settings.strength);
-                gl.bindBuffer(gl.ARRAY_BUFFER,geometry.positionBuffer);
-                gl.bufferSubData(gl.ARRAY_BUFFER,first*4,deform?cloth.positions:source.subarray(first,end));
-                gl.bindBuffer(gl.ARRAY_BUFFER,geometry.attributes[1].buffer);
-                gl.bufferSubData(gl.ARRAY_BUFFER,first*4,deform?cloth.normals:m.pmx.normals.subarray(first,end));
+                const deform=physics?.cloth?.moved&&physics.settings.strength>0;
+                m.pmx.physics.cloths.forEach(({first,runs},i)=>{
+                    const cloth=physics?.cloths[i];
+                    if(deform)cloth.deform(source,m.pmx.normals,physics.clothPose,physics.settings.strength);
+                    // A PMX may interleave vertices of different fabrics in the same VBO.
+                    const upload=(buffer,array)=>{
+                        gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+                        for(const [a,b] of runs)gl.bufferSubData(gl.ARRAY_BUFFER,a*4,array,deform?a-first:a,b-a);
+                    };
+                    upload(geometry.positionBuffer,deform?cloth.positions:source);
+                    upload(geometry.attributes[1].buffer,deform?cloth.normals:m.pmx.normals);
+                });
                 m.clothActive=!!deform;
             }
             m.activeCamera=null;
@@ -4972,8 +5571,37 @@ function install(app){
       for(const list of this.v3State.setlists){const row=document.createElement('div');row.className='event-row';const b=document.createElement('button');b.textContent=`${list.title} · ${list.entries.length} morceaux`;b.onclick=()=>{this.queueDraft=structuredClone(list.entries);this.queueTitle=list.title;redraw();};const del=document.createElement('button');del.textContent='×';del.onclick=()=>this.run(async()=>{const next={...this.v3State,setlists:this.v3State.setlists.filter(l=>l.id!==list.id)};await this.store.put('settings',next);this.v3State=next;redraw();},'Suppression de la setlist…');row.append(b,del);$('savedLists').append(row);}
     };redraw();
   };
-  app.launchQueueEntry=async function(){const e=this.activeSetlist.entries[this.activeSetlist.index],s=this.songs.find(s=>s.id===e.songId);if(!s||!s.charts.some(c=>c.id===e.chartId))throw Error('Un morceau de la setlist est absent. Modifie la liste avant de continuer.');await this.selectSong(s.id);this.difficulty=e.difficulty;this.selectedChartId=e.chartId;this.queueLaunching=true;try{await this.startGame('play');}finally{this.queueLaunching=false;}$('gameModeLabel').textContent=`CONCERT ${this.activeSetlist.index+1}/${this.activeSetlist.entries.length} · LIVE`;};
-  bind('setlistsButton',()=>app.setlistDialog());bind('setlistNext',()=>{app.activeSetlist.index++;return app.run(()=>app.launchQueueEntry(),'Morceau suivant…');});
+  app.launchQueueEntry=async function(index=this.activeSetlist?.index){
+    const list=this.activeSetlist,e=list?.entries[index];
+    if(!Number.isInteger(index)||!e)return false;
+    const s=this.songs.find(s=>s.id===e.songId);
+    if(!s||!s.charts.some(c=>c.id===e.chartId))throw Error('Un morceau de la setlist est absent. Modifie la liste avant de continuer.');
+    const {song,difficulty,selectedChartId,view}=this;
+    let started=false;
+    try{
+      await this.selectSong(s.id);
+      if(this.activeSetlist!==list||this.view!==view)return false;
+      this.difficulty=e.difficulty;this.selectedChartId=e.chartId;this.queueLaunching=true;
+      if(await this.startGame('play')===false)return false;
+      // Only a successful launch advances the concert, never a pending request.
+      started=true;
+      list.index=index;
+      $('gameModeLabel').textContent=`CONCERT ${index+1}/${list.entries.length} · LIVE`;
+      return true;
+    }finally{
+      this.queueLaunching=false;
+      if(!started&&this.activeSetlist===list&&this.view===view&&this.song===s){
+        if(song!==s)await this.selectSong(song.id);
+        this.difficulty=difficulty;this.selectedChartId=selectedChartId;this.renderLibrary();
+      }
+    }
+  };
+  bind('setlistsButton',()=>app.setlistDialog());
+  bind('setlistNext',()=>app.run(()=>{
+    const list=app.activeSetlist;
+    if(app.view!=='results'||!list||list.index+1>=list.entries.length)return false;
+    return app.launchQueueEntry(list.index+1);
+  },'Morceau suivant…'));
   wrap('help',prev=>{prev();const p=document.createElement('p');p.textContent='V3 : MIDI multitrack, carte de tempo variable, Maj+clic / Alt+glisser pour sélectionner, Ctrl+A/C/V, contrôle non destructif, setlists et replays. Les noms de rangs et le barème restent propres à DIVA PULSE.';document.querySelector('#modalContent .dialog').insertBefore(p,$('helpClose')?.parentElement||null);});
 }
 root.PulseV3=install;
@@ -5326,15 +5954,18 @@ function installLiveGoals(app,$){
  const metals=['Objectif','Bronze','Argent','Or'];
  const profiles={standard:'Standard',precision:'Précision',accessible:'Accessible'};
  const points=n=>n.toLocaleString('fr-FR')+' pts';
- function goal(song,chart,profile){
+ function goal(song,chart,profile,records=app.scores){
   // Avoid hashing an entire chart until this song, variant and profile have a record.
   let id;
-  const record=app.scores.find(r=>r.songId===song.id&&r.chartId===chart.id&&r.judgmentProfile===profile&&
+  const record=records.find(r=>r.songId===song.id&&r.chartId===chart.id&&r.judgmentProfile===profile&&
    r.id===(id??=app.scoreKey(chart,{songId:song.id,profile})));
   // A negative chart offset can place notes before the first playable instant.
   const total=record?.total;
   const valid=record?.rulesVersion===4&&record.cleared===true&&!record.failed&&!record.noFail&&
-   (!record.mode||record.mode==='play')&&Number.isSafeInteger(total)&&total>0&&total<=chart.notes.length&&
+   (!record.mode||record.mode==='play')&&Number.isSafeInteger(total)&&total>0&&total===record.processed&&
+   total===(chart.offset<0?chart.notes.filter(n=>n.time+chart.offset>=-1e-7).length:chart.notes.length)&&
+   Number.isSafeInteger(record.holdBonus)&&record.holdBonus>=0&&record.baseScore+record.holdBonus===record.score&&
+   record.accuracy===100*record.baseScore/(total*1000)&&
    Number.isSafeInteger(record.score)&&record.score>=600*total&&
    Number.isFinite(record.accuracy)&&record.accuracy>=60&&record.accuracy<=100;
   const score=valid?record.score:0;
@@ -5344,6 +5975,148 @@ function installLiveGoals(app,$){
    `${metals[tier+1]} à ${points(target)} · encore ${points(target-score)}`;
   return {tier,hint,score};
  }
+ function selectChart(song,chart){
+  return app.run(async()=>{
+   app.closeModal();
+   if(song.id!==app.song.id)await app.selectSong(song.id);
+   app.difficulty=chart.difficulty;
+   app.selectedChartId=chart.id;
+   await app.showView('library');
+   $('playButton').focus();
+   $('playButton').scrollIntoView({block:'center'});
+  },'Sélection de la partition…');
+ }
+ // Compute tours only on demand. A pack restores copies with new song IDs,
+ // but a demo or an audio fingerprint still counts as a single piece.
+ function career(profile){
+  const records=new Map(),tracks=new Map(),levels=new Set();
+  for(const record of app.scores){
+   if(record.judgmentProfile!==profile)continue;
+   if(!records.has(record.songId))records.set(record.songId,[]);
+   records.get(record.songId).push(record);
+  }
+  for(const song of app.songs){
+   const key=song.builtin?'demo:'+song.demoId:song.audioHash?'audio:'+song.audioHash:'song:'+song.id;
+   const track=tracks.get(key)||{best:0,charts:[]};
+   for(const chart of song.charts){
+    if(!chart.notes.length||chart.notes.at(-1).time+chart.offset< -1e-7)continue;
+    const {tier}=goal(song,chart,profile,records.get(song.id)||[]);
+    if(tier)levels.add(chart.difficulty);
+    track.best=Math.max(track.best,tier);
+    track.charts.push({song,chart,tier,level:C.DIFFICULTIES.indexOf(chart.difficulty)});
+   }
+   if(track.charts.length)tracks.set(key,track);
+  }
+  const library=Array.from(tracks.values());
+  for(const track of library)track.charts.sort((a,b)=>a.level-b.level||b.tier-a.tier);
+  const reached=tier=>library.filter(t=>t.best>=tier);
+  const cleared=reached(1).length;
+  const target=tier=>{
+   // Offer different starting points, then favour the nearest promotion.
+   if(!cleared&&library.length){
+    const choices=library[(tier-1)%library.length].charts;
+    return choices.find(c=>c.level===tier-1)||choices[0];
+   }
+   const track=library.filter(t=>t.best<tier).sort((a,b)=>b.best-a.best)[0];
+   return track?.charts.find(c=>c.tier===track.best);
+  };
+  const steps=C.DIFFICULTIES.map((_,i)=>library.flatMap(t=>t.charts.filter(c=>c.level===i)));
+  const firstMissing=steps.find((choices,i)=>choices.length&&!levels.has(C.DIFFICULTIES[i]));
+  const missions=[
+   {name:'Découverte',objective:'Réussis ton premier live.',amount:cleared,required:1,next:target(1),
+    detail:'Trois morceaux au maximum, priorité aux partitions inédites.',
+    route:library.map(t=>t.charts.find(c=>!c.tier)||t.charts[0]).sort((a,b)=>a.tier-b.tier||a.level-b.level).slice(0,3)},
+   {name:'Double affiche',objective:'Décroche au moins l’argent sur deux morceaux.',amount:reached(2).length,required:2,next:target(2),
+    detail:'Rejoue deux de tes partitions primées.',
+    route:reached(2).slice(0,2).map(t=>t.charts.find(c=>c.tier===t.best))},
+   {name:'Rappel',objective:'Gagne l’or sur trois morceaux.',amount:reached(3).length,required:3,next:target(3),
+    detail:'Relève le niveau avec la difficulté maximale de ces trois morceaux.',
+    route:reached(3).slice(0,3).map(t=>t.charts.at(-1))},
+   {name:'Ascension',objective:'Réussis un live dans chaque difficulté.',amount:levels.size,required:steps.length,next:firstMissing?.at(-1),
+    detail:'Cinq manches, de EASY à EX EXTREME.',
+    route:steps.filter(choices=>choices.length).map((choices,i)=>choices[i%choices.length])}
+  ];
+  return {missions,cleared,total:library.length};
+ }
+ function openCareer(){
+  const profile=app.settings.judgmentProfile||'standard';
+  const {missions,cleared,total}=career(profile);
+  const unlocked=missions.filter(m=>m.amount>=m.required).length;
+  app.openModal(`<div class="eyebrow">CARRIÈRE · ${profiles[profile]} · ${cleared}/${total} MORCEAUX RÉUSSIS</div>
+   <h2>MES TOURNÉES</h2>
+   <p id="careerCounter">${unlocked}/${missions.length} tournées débloquées. Réussis chaque manche pour remporter la tournée. À toi de lancer la suivante après les résultats.</p>
+   ${app.settings.noFail?'<p class="career-warning">Mode sans échec actif. Les tournées restent jouables mais les records sont en pause.</p>':''}
+   <div id="careerMissions"></div>
+   <p>Seuls les records en live normal de ce profil et des partitions actuelles comptent. Les copies d’une même démo ou d’un même audio identifié comptent une seule fois. Réimporte ta bibliothèque avec les records pour retrouver tes tournées.</p>
+   <button id="careerExport">Exporter ma bibliothèque</button>`);
+  const list=$('careerMissions');
+  for(const [i,m] of missions.entries()){
+   const ready=m.amount>=m.required;
+   const card=document.createElement('article');
+   card.dataset.unlocked=ready;
+   card.innerHTML=`<header><span>0${i+1} · ${ready?'DÉBLOQUÉE':'MISSION'}</span><b>${Math.min(m.amount,m.required)}/${m.required}</b></header>
+    <h3>${m.name}</h3>
+    <progress aria-label="${m.name}" value="${Math.min(m.amount,m.required)}" max="${m.required}"></progress>
+    <p>${m.objective}</p><small>${ready?'':'À gagner · '}${m.detail}</small>`;
+   const action=document.createElement('button');
+   if(ready){
+    const lineup=document.createElement('ol');
+    for(const {song,chart} of m.route){
+     const item=document.createElement('li');
+     item.textContent=song.title+' · '+chart.difficulty;
+     lineup.append(item);
+    }
+    card.append(lineup);
+    action.className='primary';
+    action.textContent='Lancer '+m.name;
+    action.onclick=()=>app.run(async()=>{
+     app.closeModal();
+     const entries=m.route.map(({song,chart})=>({songId:song.id,chartId:chart.id,difficulty:chart.difficulty}));
+     const tour={title:m.name,entries,index:0,careerProfile:profile,clears:[]};
+     const previous=app.activeSetlist;
+     app.activeSetlist=tour;
+     try{await app.launchQueueEntry();}
+     finally{if(app.activeSetlist===tour&&app.view!=='game')app.activeSetlist=previous;}
+    },'Préparation de la tournée…');
+   }else if(m.next){
+    const {song,chart}=m.next;
+    action.textContent='Viser '+song.title+' · '+chart.difficulty;
+    action.onclick=()=>selectChart(song,chart);
+   }else{
+    action.disabled=true;
+    action.textContent='Ajoute des partitions dans le Studio';
+   }
+   card.append(action);
+   list.append(card);
+  }
+  $('careerExport').onclick=exportLibrary;
+  $('modal').scrollTop=0;
+  list.querySelector('button:not(:disabled)')?.focus();
+ }
+ // Only the active concert has a running tally. Retrying a stage replaces
+ // its outcome; career unlocks themselves always depend on saved records.
+ function tourResult(completion){
+  const tour=app.activeSetlist;
+  if(!tour?.careerProfile)return;
+  const {index,entries,clears}=tour,stage=entries[index];
+  if(completion.profile!==tour.careerProfile||stage?.songId!==completion.song.id||
+     stage.chartId!==completion.chart.id){
+   $('setlistNext').hidden=true;
+   return;
+  }
+  if(completion.mode!=='play')return;
+  clears[index]=completion.eligible&&completion.result.cleared;
+  const won=clears.filter(Boolean).length;
+  const outcome=completion.noFail?'Mode sans échec':won===entries.length?'Tournée remportée':
+   index+1===entries.length?'Tournée terminée':`Manche ${index+1}/${entries.length}`;
+  const b=document.createElement('button');
+  b.id='tourResult';
+  b.setAttribute('aria-haspopup','dialog');
+  b.textContent=`${tour.title} · ${outcome} · ${won}/${entries.length} réussies · Mes tournées`;
+  b.onclick=openCareer;
+  $('performanceStats').append(b);
+ }
+ function exportLibrary(){app.closeModal();app.run(()=>app.exportBundle(),'Export de la bibliothèque…');}
  function button(id){
   const b=document.createElement('button');
   b.id=id;b.className='live-goal';b.setAttribute('aria-haspopup','dialog');
@@ -5369,7 +6142,7 @@ function installLiveGoals(app,$){
   const gold=entries.filter(row=>row.tier===3).length;
   const title=gold===entries.length&&gold?'TOUT EN OR':gold?'TÊTE D’AFFICHE':entries.some(row=>row.tier)?'ARTISTE LIVE':'PREMIÈRE SCÈNE';
   app.openModal(`<div class="eyebrow">PARCOURS · ${profiles[profile]} · ${gold}/${entries.length} EN OR</div>
-   <h2>${title}</h2><h3 id="pathSong"></h3>
+   <h2>${title}</h2><button id="pathCareer">Carrière · Missions et tournées</button><h3 id="pathSong"></h3>
    <p>Bronze dès 60 % de précision avec de la vie restante. Vise 800 points par note en moyenne pour l’argent et 950 pour l’or, bonus HOLD inclus. Chaque variante et chaque profil ont leur propre record.</p>
    <div id="pathCharts" role="group" aria-label="Choisir la prochaine partition"></div>
    <p>Autoplay, replay, entraînement et mode sans échec ne donnent aucune médaille.
@@ -5386,21 +6159,17 @@ function installLiveGoals(app,$){
    row.querySelector('b').textContent=tier?metals[tier]+' · '+points(score):'À découvrir';
    row.querySelector('span').textContent=chart.title+' · '+hint;
    if(chart.id===selected.id)row.setAttribute('aria-current','true');
-   row.onclick=()=>app.run(async()=>{
-    app.closeModal();
-    app.difficulty=chart.difficulty;
-    app.selectedChartId=chart.id;
-    await app.showView('library');
-    $('playButton').focus();
-    $('playButton').scrollIntoView({block:'center'});
-   },'Sélection de la partition…');
+   row.onclick=()=>selectChart(song,chart);
    list.append(row);
   });
-  $('pathExport').onclick=()=>{app.closeModal();app.run(()=>app.exportBundle(),'Export de la bibliothèque…');};
+  $('pathCareer').onclick=openCareer;
+  $('pathExport').onclick=exportLibrary;
   (list.querySelector('[aria-current]')||list.firstChild||$('pathExport')).focus();
  }
  const entry=button('liveGoal');
  $('practiceButton').parentElement.after(entry);
+ $('catalogButton').parentElement.insertAdjacentHTML('beforeend','<button id="careerButton" aria-haspopup="dialog">Carrière · Tournées</button>');
+ $('careerButton').onclick=openCareer;
  const render=app.renderLibrary.bind(app);
  app.renderLibrary=function(){
   render();
@@ -5412,7 +6181,9 @@ function installLiveGoals(app,$){
  const finishLive=app.finish.bind(app);
  app.finish=async function(){
   const completion=await finishLive();
-  if(completion?.eligible&&completion.current()){
+  if(completion?.result&&completion.current()){
+   tourResult(completion);
+   if(!completion.eligible)return completion;
    const result=button('resultGoal');
    show(result,completion.song,completion.chart,completion.profile,completion);
    $('performanceStats').append(result);
@@ -6900,7 +7671,7 @@ function auditModel(m,name,files=[]){
  const grants=m.bones.filter(b=>b.grant).length,limited=m.bones.filter(b=>b.ik?.links?.some(l=>l.limited)).length;
  if(grants)warnings.push(grants+' os à héritage : append standard actif ; héritage local/monde et interactions après IK/physique non exhaustifs.');if(limited)warnings.push(limited+' chaînes IK à limites XYZ actives, jusqu’à 32 itérations ; fidélité complète non certifiée.');
  const unsupported=[...new Set(m.morphs.filter(x=>![0,1,2,3,8].includes(x.type)).map(x=>x.type))];if(unsupported.length)warnings.push('Morphs UV supplémentaires/flip/impulsions non appliqués (types '+unsupported.join(', ')+').');
- const physics=root.PulseSecondaryPhysics?.inspect(m.physics);if(physics?.bodies||physics?.softBodies)warnings.push(physics.bodies+' corps rigides, '+physics.clothVertices+' sommets de tissu, dynamique secondaire optionnelle. '+physics.warnings.join(' '));if(m.physics?.trailingBytes)warnings.push('Données finales non interprétées : '+m.physics.trailingBytes+' octets.');
+ const physics=root.PulseSecondaryPhysics?.inspect(m.physics);if(physics?.bodies||physics?.softBodies)warnings.push(physics.bodies+' corps rigides, '+physics.clothLayers+'/'+physics.softBodies+' nappes, '+physics.clothVertices+' sommets de tissu et '+physics.clothAnchors+' ancres, dynamique secondaire optionnelle. '+physics.warnings.join(' '));if(m.physics?.trailingBytes)warnings.push('Données finales non interprétées : '+m.physics.trailingBytes+' octets.');
  const tex=m.textures.map(path=>{const r=K.resolveTexture(files,name,path);return {path,resolved:r.file?.name||null,warning:r.warning||null,decodeError:r.file?.decodeError||null};});
  for(const t of tex)if(t.warning)warnings.push(t.warning);else if(t.decodeError)warnings.push('Texture illisible : '+t.path+' — '+t.decodeError);
  if(m.morphs.some(x=>x.type===8))warnings.push('Morphs matériau partiels. Diffuse RGBA, texture, sphère et contours actifs. Reflets spéculaires, ambiance et toon ignorés.');
@@ -6957,7 +7728,7 @@ function install(app){
    await new Promise(r=>setTimeout(r,0));
   }
   if(!models.length)throw Error('Aucun modèle PMX/PMD. Un VMD est une motion, un PMM un projet : ce ne sont pas des modèles.');
-  const report={version:21,archive:archive?.archive||null,encoding:archive?.encoding||null,models,ignored,invalidFiles,rendererAvailable:app.stage.available,limits:{bones:1024,vertices:350000,triangles:500000,models:4},notice:'Contrôle technique, fidélité non certifiée. Tissu PMX 2.1 limité à une nappe épinglée. Toon simplifié. Bullet et effets MME non exécutés.'};
+  const report={version:21,archive:archive?.archive||null,encoding:archive?.encoding||null,models,ignored,invalidFiles,rendererAvailable:app.stage.available,limits:{bones:1024,vertices:350000,triangles:500000,models:4},notice:'Contrôle technique, fidélité non certifiée. Tissus PMX 2.1 limités à quatre nappes BDEF1 épinglées ou ancrées. Toon simplifié. Bullet et effets MME non exécutés.'};
   return {entries,report,songId:sourceSong.id,sceneVersion:JSON.stringify(sourceSong.scene)};
  };
  app.commitMMDImport=async function(plan,{models,allowMissing=false}={}){
@@ -6980,7 +7751,7 @@ function install(app){
  function chosen(){return [...$('modal').querySelectorAll('[data-import-model]:checked')].map(e=>e.value);}
  function updateButton(){if(!active)return;const models=active.report.models.filter(m=>chosen().includes(m.name)),bad=!models.length||models.length>4||models.some(m=>m.blockers.length)||models.some(m=>m.missingTextures)&&!$('miMissing').checked;$('miCommit').disabled=bad;$('miPreview').disabled=models.length!==1||!app.stage.available;$('miCount').textContent=models.length+' modèle(s) choisi(s) / 4 maximum';}
  async function showPreflight(files,opts={}){
-  const plan=await app.prepareMMDImport(files,opts);app.openModal(`<div class="eyebrow">MMD / CONTRÔLE AVANT IMPORT</div><h2>TON MODÈLE, AVANT LA SCÈNE.</h2><p>Un PMX/PMD contient le modèle. Les textures doivent l’accompagner ; les VMD sont des animations séparées. Aucun fichier de ce pack n’est encore enregistré.</p><p class="muted">${esc(plan.report.notice)}</p>${!app.stage.available?'<p class="mmd-alert">WebGL2 indisponible : édition et sauvegarde possibles, mais pas de personnages 3D ici.</p>':''}<div class="mmd-model-audits">${plan.report.models.map((m,i)=>`<article class="mmd-model-audit ${m.status}"><label class="check"><input type="checkbox" data-import-model value="${esc(m.name)}" ${!m.blockers.length&&i<4?'checked':''} ${m.blockers.length?'disabled':''}><strong>${esc(m.name)}</strong></label><p>${m.blockers.length?'REFUSÉ':m.status==='partial'?'IMPORTABLE AVEC LIMITES':'STRUCTURE IMPORTABLE · à vérifier visuellement'}</p>${m.stats?`<p>${m.stats.vertices.toLocaleString('fr')} sommets · ${m.stats.triangles.toLocaleString('fr')} triangles · ${m.stats.bones} os · ${m.stats.materials} matériaux<br>Danse auto : ${m.stats.proceduralBones} os reconnus. Textures à compléter : ${m.missingTextures}.${m.physics?.bodies||m.physics?.softBodies?'<br>'+m.physics.bodies+' corps, '+m.physics.joints+' articulations et '+m.physics.clothVertices+' sommets de tissu. Dynamique secondaire optionnelle.':''}</p>`:''}${m.blockers.map(e=>`<p class="mmd-alert">${esc(e)}</p>`).join('')}<details ${m.missingTextures?'open':''}><summary>${m.warnings.length} avertissement(s) & compatibilité des motions</summary>${m.warnings.map(e=>`<p>${esc(e)}</p>`).join('')}${m.compatibleMotions.map(v=>`<p>VMD ${esc(v.name)} : ${v.matched}/${v.total} noms d’os correspondants · ${v.matchedMorphs||0}/${v.totalMorphs||0} morphs correspondants. Ce ratio ne certifie pas une chorégraphie adaptée.</p>`).join('')}</details></article>`).join('')}</div>${plan.report.invalidFiles.length?`<p class="mmd-alert">Motions/poses invalides exclues : ${plan.report.invalidFiles.map(f=>esc(f.name)+' — '+esc(f.error)).join('; ')}</p>`:''}<p>${plan.report.ignored.length} fichier(s) hors runtime ignoré(s) ; aucun script ni effet MME exécuté.</p><label class="check"><input id="miMissing" type="checkbox"> J’accepte les textures absentes/illisibles : rendu incomplet, matériaux de secours.</label><p id="miCount"></p><div class="buttons"><button id="miPreview">Tester un modèle en 3D sans enregistrer</button><button id="miExport">Exporter le diagnostic JSON</button><button id="miCommit" class="primary">${app.song.scene.mmd?'Remplacer le pack et sa timeline':'Importer la sélection'}</button><button id="miCancel">Annuler sans modifier le morceau</button></div>${app.song.scene.mmd?'<p class="mmd-alert">Ce remplacement détache la timeline MMD précédente. Exporte le morceau pour la conserver. Les partitions restent intactes.</p>':''}<p id="miMessage" role="status"></p><canvas id="miCanvas" width="800" height="450" hidden aria-label="Aperçu technique du modèle MMD"></canvas>`);
+  const plan=await app.prepareMMDImport(files,opts);app.openModal(`<div class="eyebrow">MMD / CONTRÔLE AVANT IMPORT</div><h2>TON MODÈLE, AVANT LA SCÈNE.</h2><p>Un PMX/PMD contient le modèle. Les textures doivent l’accompagner ; les VMD sont des animations séparées. Aucun fichier de ce pack n’est encore enregistré.</p><p class="muted">${esc(plan.report.notice)}</p>${!app.stage.available?'<p class="mmd-alert">WebGL2 indisponible : édition et sauvegarde possibles, mais pas de personnages 3D ici.</p>':''}<div class="mmd-model-audits">${plan.report.models.map((m,i)=>`<article class="mmd-model-audit ${m.status}"><label class="check"><input type="checkbox" data-import-model value="${esc(m.name)}" ${!m.blockers.length&&i<4?'checked':''} ${m.blockers.length?'disabled':''}><strong>${esc(m.name)}</strong></label><p>${m.blockers.length?'REFUSÉ':m.status==='partial'?'IMPORTABLE AVEC LIMITES':'STRUCTURE IMPORTABLE · à vérifier visuellement'}</p>${m.stats?`<p>${m.stats.vertices.toLocaleString('fr')} sommets · ${m.stats.triangles.toLocaleString('fr')} triangles · ${m.stats.bones} os · ${m.stats.materials} matériaux<br>Danse auto : ${m.stats.proceduralBones} os reconnus. Textures à compléter : ${m.missingTextures}.${m.physics?.bodies||m.physics?.softBodies?'<br>'+m.physics.bodies+' corps, '+m.physics.joints+' articulations, '+m.physics.clothLayers+'/'+m.physics.softBodies+' nappes, '+m.physics.clothVertices+' sommets de tissu et '+m.physics.clothAnchors+' ancres. Dynamique secondaire optionnelle.':''}</p>`:''}${m.blockers.map(e=>`<p class="mmd-alert">${esc(e)}</p>`).join('')}<details ${m.missingTextures?'open':''}><summary>${m.warnings.length} avertissement(s) & compatibilité des motions</summary>${m.warnings.map(e=>`<p>${esc(e)}</p>`).join('')}${m.compatibleMotions.map(v=>`<p>VMD ${esc(v.name)} : ${v.matched}/${v.total} noms d’os correspondants · ${v.matchedMorphs||0}/${v.totalMorphs||0} morphs correspondants. Ce ratio ne certifie pas une chorégraphie adaptée.</p>`).join('')}</details></article>`).join('')}</div>${plan.report.invalidFiles.length?`<p class="mmd-alert">Motions/poses invalides exclues : ${plan.report.invalidFiles.map(f=>esc(f.name)+' — '+esc(f.error)).join('; ')}</p>`:''}<p>${plan.report.ignored.length} fichier(s) hors runtime ignoré(s) ; aucun script ni effet MME exécuté.</p><label class="check"><input id="miMissing" type="checkbox"> J’accepte les textures absentes/illisibles : rendu incomplet, matériaux de secours.</label><p id="miCount"></p><div class="buttons"><button id="miPreview">Tester un modèle en 3D sans enregistrer</button><button id="miExport">Exporter le diagnostic JSON</button><button id="miCommit" class="primary">${app.song.scene.mmd?'Remplacer le pack et sa timeline':'Importer la sélection'}</button><button id="miCancel">Annuler sans modifier le morceau</button></div>${app.song.scene.mmd?'<p class="mmd-alert">Ce remplacement détache la timeline MMD précédente. Exporte le morceau pour la conserver. Les partitions restent intactes.</p>':''}<p id="miMessage" role="status"></p><canvas id="miCanvas" width="800" height="450" hidden aria-label="Aperçu technique du modèle MMD"></canvas>`);
   active=plan;$('modal').classList.add('mmd-import-modal');for(const e of $('modal').querySelectorAll('[data-import-model],#miMissing'))e.onchange=updateButton;
   $('miCancel').onclick=()=>app.closeModal();$('miExport').onclick=()=>root.PulseServices.download(JSON.stringify(plan.report,null,2),'DIVA_PULSE_DIAGNOSTIC_MMD.json');
   $('miCommit').onclick=()=>app.run(async()=>{await app.commitMMDImport(plan,{models:chosen(),allowMissing:$('miMissing').checked});app.closeModal();},'Enregistrement atomique du pack MMD…');
@@ -7049,7 +7820,7 @@ function preferences(raw={}, {strict=false}={}){
  const keys=['KeyD','KeyF','KeyJ','KeyK','KeyS','KeyL'];
  if('keys'in raw&&(!Array.isArray(raw.keys)||raw.keys.length!==6||new Set(raw.keys).size!==6||raw.keys.some(k=>typeof k!=='string'||!/^(Key[A-Z]|Digit\d|Numpad\w+|Arrow(Left|Right|Up|Down)|Bracket(Left|Right)|Semicolon|Quote|Comma|Period|Slash|Backslash|Minus|Equal|Intl\w+)$/.test(k))))bad('keys',keys);
  if('midiMapping'in raw&&(!Array.isArray(raw.midiMapping)||raw.midiMapping.length!==6||new Set(raw.midiMapping).size!==6||raw.midiMapping.some(x=>!Number.isInteger(x)||x<0||x>127)))bad('midiMapping',[60,62,64,65,67,69]);
- for(const key of ['holdGauge','cinematicLighting','adaptiveRendering','reduceMotion','showTouch','useVideo','noFail','outputClock','contrastNotes','hitSound','earlyLate','reducedEffects','padChords','autoMapImport','autoShowImport','autoFaceImport','audioMatchImport'])if(key in raw&&typeof raw[key]!=='boolean')bad(key,false);
+ for(const key of ['holdGauge','resultSound','cinematicLighting','concertDetails','adaptiveRendering','reduceMotion','showTouch','useVideo','noFail','outputClock','contrastNotes','hitSound','earlyLate','reducedEffects','padChords','autoMapImport','autoShowImport','autoFaceImport','audioMatchImport'])if(key in raw&&typeof raw[key]!=='boolean')bad(key,false);
  if('judgmentProfile'in raw&&!['standard','accessible','precision'].includes(raw.judgmentProfile))bad('judgmentProfile','standard');
  if(raw.chords){try{out.chords=C.validateChordBindings(raw.chords);if(out.chords.some(b=>(out.keys||keys).includes(b.code)))throw Error('Accord et touche unitaire en conflit.');}catch(e){bad('chords',[]);}}
  return {value:out,warnings};
@@ -7098,7 +7869,15 @@ function install(app){
    control?.scrollIntoView({block:'nearest',behavior:'instant'});
   };shortcuts.append(b);}
  $('settings').querySelector('h1').after(shortcuts);
- app.auditLibraryQuality=async function(){const assets=await this.store.all('assets'),songs=this.songs.map(s=>songAudit(s,assets));return {version:C.VERSION,createdAt:new Date().toISOString(),storage:this.store.invalidated?'closed':this.store.persistent?'indexeddb':'temporary',webgl:this.stage.available,scene:this.stage.diagnostics?.(),limitations:['Tissu PMX 2.1 limité à une nappe épinglée. Bullet et MME absents.','Retargeting universel et appuis des pieds absents ; animation de bouche par enveloppe ou clés, pas reconnaissance des phonèmes.','Partition officielle : catalogue local uniquement ; comparaison 1:1 non certifiée.','Matériaux, IK et héritage d’os partiels.'],songs};};
+ // Browser estimates, separate from the player's offset and acoustic latency.
+ const audioReport=()=>{
+  const ctx=app.audio.ctx;
+  if(!ctx)return null;
+  const ms=v=>Number.isFinite(v)&&v>=0?Math.round(v*10000)/10:null;
+  return {sampleRate:ctx.sampleRate,baseLatencyMs:ms(ctx.baseLatency),outputLatencyMs:ms(ctx.outputLatency),
+   outputClock:!!(app.settings.outputClock&&ctx.getOutputTimestamp),inputOffsetMs:app.settings.inputOffset};
+ };
+ app.auditLibraryQuality=async function(){const assets=await this.store.all('assets'),songs=this.songs.map(s=>songAudit(s,assets));return {version:C.VERSION,createdAt:new Date().toISOString(),storage:this.store.invalidated?'closed':this.store.persistent?'indexeddb':'temporary',webgl:this.stage.available,scene:this.stage.diagnostics?.(),audio:audioReport(),limitations:['Tissus PMX 2.1 limités à quatre nappes BDEF1 épinglées ou ancrées. Bullet et MME absents.','Retargeting universel et appuis des pieds absents ; animation de bouche par enveloppe ou clés, pas reconnaissance des phonèmes.','Partition officielle : catalogue local uniquement ; comparaison 1:1 non certifiée.','Matériaux, IK et héritage d’os partiels.'],songs};};
  const draw=report=>{app.lastQualityReport=report;const list=$('qualityRows');list.replaceChildren();let count=0;for(const row of report.songs){const details=document.createElement('details'),summary=document.createElement('summary');count+=row.issues.length;summary.textContent=row.title+' — '+(row.issues.length?row.issues.length+' points à examiner':'Contrôles structurels réussis');details.append(summary);for(const issue of row.issues){const p=document.createElement('p');p.textContent=({error:'ERREUR',warning:'À VÉRIFIER',info:'INFO'})[issue.severity]+' · '+issue.message;details.append(p);}list.append(details);} $('qualityStatus').textContent=`${report.songs.length} morceaux · ${count} points à vérifier · stockage ${report.storage}.`};
  $('runQuality').onclick=()=>app.run(async()=>draw(await app.auditLibraryQuality()),'Audit non destructif…');
  $('exportQuality').onclick=()=>app.run(async()=>S.download(JSON.stringify(await app.auditLibraryQuality(),null,2),'DIVA_PULSE_DIAGNOSTIC.json'),'Export du diagnostic…');
@@ -7143,7 +7922,7 @@ function install(app){
  const panel=document.createElement('section');panel.className='settings-card';panel.id='v25Settings';
  panel.innerHTML='<div class="eyebrow">25 / VISAGES & ARCHIVES</div><h2>LE MOUVEMENT, SANS PERDRE LA SOURCE.</h2><label class="check"><input id="autoFaceImport25" type="checkbox"> Préparer une bouche automatique à l’import des nouvelles musiques</label><p>Option volontaire : le mix entier pilote une ouverture de bouche, pas des phonèmes. Sur un instrumental, laisse cette option désactivée. Les VMD faciaux restent prioritaires.</p><div class="buttons"><button id="faceOpenSettings25">Visage du morceau sélectionné</button><button id="bundleExport25">Exporter .pulsebundle binaire</button></div><p>Le .pulsebundle évite l’encodage base64 des médias et vérifie leurs empreintes par blocs avant restauration. Maximum 1 Gio de médias ; débit et mémoire dépendent du navigateur. Ce n’est ni un chiffrement, ni une synchronisation Google Drive. Le .pulsepack historique reste disponible.</p><p id="bundleStatus25" role="status"></p>';
  $('settings').append(panel);
- $('mmdPanel').insertAdjacentHTML('beforeend','<button id="faceOpen25">VISAGE · AUDIO / CLÉS MANUELLES</button><p class="muted">Personnages intégrés ou PMX/PMD avec morph de bouche. Utilise une piste de voix, le mix ou des clés manuelles. Les VMD restent prioritaires.</p>');
+ $('mmdPanel').insertAdjacentHTML('beforeend','<button id="faceOpen25">VISAGE · AUDIO / CLÉS MANUELLES / VOYELLES</button><p class="muted">Personnages intégrés ou PMX/PMD avec morph de bouche. Utilise une piste de voix, le mix ou des voyelles minutées. Les VMD restent prioritaires.</p>');
  $('faceOpen25').onclick=$('faceOpenSettings25').onclick=()=>app.openFaceTrack();
  $('autoFaceImport25').onchange=()=>app.run(async()=>{const prefs={...app.settings,autoFaceImport:$('autoFaceImport25').checked};await app.store.put('settings',prefs);app.settings=prefs;app.renderSettings();},'Préférence visage…');
  wrap('renderSettings',old=>{old();$('autoFaceImport25').checked=!!app.settings.autoFaceImport;});
@@ -7163,17 +7942,80 @@ function install(app){
  wrap('applyScene',async old=>{app.stage.faceTrack=app.song?.scene?.faceTrack?F.validate(app.song.scene.faceTrack):null;return old();});
  const resetPreview=()=>{app.facePreviewTime=null;app.stage.faceTrack=app.song?.scene?.faceTrack||null;};
  wrap('openModal',(old,...args)=>{resetPreview();return old(...args);});wrap('closeModal',old=>{resetPreview();return old();});$('modal').addEventListener('close',resetPreview);
- const render=app.stage.render.bind(app.stage);app.stage.render=(time,bpm,opts)=>{const out=render(Number.isFinite(app.facePreviewTime)?app.facePreviewTime:time,bpm,Number.isFinite(app.facePreviewTime)?{...opts,menu:false,preview:false}:opts);const mini=$('faceStage25');if(mini&&app.stage.available)mini.getContext('2d').drawImage(app.stage.canvas,0,0,mini.width,mini.height);const el=$('faceLive25');if(el){const models=app.stage.director?.models||[app.stage.custom].filter(x=>x?.kind==='mmd');el.textContent=models.map((m,i)=>{const d=m.faceDiagnostic;return `Danseur ${i+1} : `+(!d?'piste désactivée':d.missing?'morph de bouche absent':d.blocked?'VMD facial prioritaire':`${d.mouth} → ${d.open.toFixed(2)}`);}).join(' · ');}return out;};
+ const render=app.stage.render.bind(app.stage);app.stage.render=(time,bpm,opts)=>{const out=render(Number.isFinite(app.facePreviewTime)?app.facePreviewTime:time,bpm,Number.isFinite(app.facePreviewTime)?{...opts,menu:false,preview:false}:opts);const mini=$('faceStage25');if(mini&&app.stage.available)mini.getContext('2d').drawImage(app.stage.canvas,0,0,mini.width,mini.height);const el=$('faceLive25');if(el){const models=app.stage.director?.models||[app.stage.custom].filter(x=>x?.kind==='mmd');el.textContent=models.map((m,i)=>{const d=m.faceDiagnostic;return `Danseur ${i+1} : `+(!d?'piste désactivée':!d.selected?'hors sélection':d.missing?'morph de bouche absent':d.blocked?'VMD facial prioritaire':`${d.mouth} → ${d.open.toFixed(2)}${d.fallback?' (ouverture seule)':''}`);}).join(' · ');}return out;};
  app.saveFaceTrack=async function(owner,track,asset=null){if(this.song!==owner)throw Error('Le morceau sélectionné a changé.');const plan=F.validate(track),next={...owner,scene:{...owner.scene,faceTrack:plan}},rows=[['songs',next]];if(asset)rows.unshift(['assets',asset]);await this.store.atomic(rows);Object.assign(owner,next);if(this.song===owner)this.stage.faceTrack=owner.scene.faceTrack;return plan;};
  app.openFaceTrack=function(){
   if(!this.song)return;const owner=this.song;let draft=F.validate(owner.scene.faceTrack||{mode:'off',duration:owner.duration}),pendingAsset=null,lastRecoveryJSON=JSON.stringify(draft),session=Symbol('face26');app.faceSession26=session;
   const models=this.stage.director?.models||[this.stage.custom].filter(m=>m?.kind==='mmd'),names=[...new Set(models.flatMap(m=>m.pmx.morphs.filter(x=>[0,1,2].includes(x.type)).map(x=>x.name)))];
-  this.openModal(`<div class="eyebrow">VISAGE / ${esc(owner.title)}</div><h2>UNE BOUCHE QUI SUIT LE SON.</h2><p>Ouverture par énergie audio, sans reconnaître les paroles ou les phonèmes. Une piste de voix isolée donne un résultat plus pertinent que le mix entier. La voix guide n’est jamais diffusée avec la musique.</p><div id="faceRecovery26" hidden><strong>Brouillon récupérable</strong><p id="faceRecoveryInfo26"></p><div class="buttons"><button id="faceRecover26">Reprendre le brouillon</button><button id="faceDiscard26">Écarter ce brouillon</button></div></div><p id="faceDraftStatus26" role="status">La scène reste inchangée jusqu’à Enregistrer.</p><div class="face25-options"><label>Mode<select id="faceMode25"><option value="off">Désactivé</option><option value="audio">Enveloppe audio</option><option value="manual">Clés manuelles</option></select></label><label>Danseur<select id="faceSlot25"><option value="-1">Suivre le personnage principal</option>${[0,1,2,3].map(i=>`<option value="${i}">Danseur ${i+1}</option>`).join('')}</select></label><label>Morph de bouche<select id="faceMouth25"><option value="auto">Automatique : あ / mouthOpen / jawOpen</option>${names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label><label>Gain<input id="faceGain25" type="number" min="0" max="3" step=".05"></label><label>Ouverture maximale<input id="faceMax25" type="number" min="0" max="1" step=".05"></label><label>Seuil d’énergie<input id="faceFloor25" type="number" min="0" max=".8" step=".01"></label><label>Retard (+) / avance (−), s<input id="faceOffset25" type="number" min="-30" max="30" step=".01"></label></div><label class="check"><input id="faceProtect25" type="checkbox"> Préserver les morphs déjà animés par le VMD (même à zéro)</label><label class="check"><input id="faceBlink25" type="checkbox"> Clignement des personnages intégrés et des morphs reconnus</label><div class="buttons"><button id="faceAnalyze25">Analyser le mix du morceau</button><label class="button">Charger une voix isolée<input id="faceGuide25" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac"></label></div><p id="faceSource25"></p><canvas id="faceStage25" width="640" height="280" aria-label="Aperçu du spectacle au curseur"></canvas><canvas id="faceGraph25" width="900" height="120" aria-label="Ouverture de bouche selon le temps"></canvas><label>Curseur d’aperçu <input id="faceCursor25" type="range" min="0" max="${owner.duration}" step=".01" value="0"></label><p id="facePreview25" role="status">Aperçu silencieux : le corps et le visage suivent le curseur. Fermer annule l’aperçu.</p><details><summary>Clés manuelles d’ouverture</summary><div class="buttons"><label>Ouverture 0–1<input id="faceKeyValue25" type="number" value=".5" min="0" max="1" step=".05"></label><button id="faceAddKey25">Placer une clé au curseur</button><button id="faceClearKeys25">Vider les clés du brouillon</button></div><div id="faceKeys25"></div></details><p id="faceLive25" role="status"></p><label>Importer une piste visage dans le brouillon<input id="faceImport25" type="file" accept=".json,.pulseface.json"></label><p id="faceMessage25" role="status"></p><div class="buttons"><button id="faceSave25" class="primary">ENREGISTRER LE VISAGE</button><button id="faceExport25">Exporter cette piste JSON</button><button id="faceCancel25">Annuler / fermer</button></div>`);
+  this.openModal(`<div class="eyebrow">VISAGE / ${esc(owner.title)}</div><h2>UNE BOUCHE QUI SUIT LE SON.</h2><p>Ouverture par énergie audio, sans reconnaître les paroles ou les phonèmes. Une piste de voix isolée donne un résultat plus pertinent que le mix entier. La voix guide n’est jamais diffusée avec la musique.</p><div id="faceRecovery26" hidden><strong>Brouillon récupérable</strong><p id="faceRecoveryInfo26"></p><div class="buttons"><button id="faceRecover26">Reprendre le brouillon</button><button id="faceDiscard26">Écarter ce brouillon</button></div></div><p id="faceDraftStatus26" role="status">La scène reste inchangée jusqu’à Enregistrer.</p><div class="face25-options"><label>Mode<select id="faceMode25"><option value="off">Désactivé</option><option value="audio">Enveloppe audio</option><option value="manual">Clés manuelles</option><option value="viseme">Voyelles minutées</option></select></label><label>Danseur<select id="faceSlot25"><option value="-1">Suivre le personnage principal</option>${[0,1,2,3].map(i=>`<option value="${i}">Danseur ${i+1}</option>`).join('')}</select></label><label>Morph de bouche<select id="faceMouth25"><option value="auto">Automatique : あ / mouthOpen / jawOpen</option>${names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label><label>Gain<input id="faceGain25" type="number" min="0" max="3" step=".05"></label><label>Ouverture maximale<input id="faceMax25" type="number" min="0" max="1" step=".05"></label><label>Seuil d’énergie<input id="faceFloor25" type="number" min="0" max=".8" step=".01"></label><label>Retard (+) / avance (−), s<input id="faceOffset25" type="number" min="-30" max="30" step=".01"></label></div><label class="check"><input id="faceProtect25" type="checkbox"> Préserver les morphs déjà animés par le VMD (même à zéro)</label><label class="check"><input id="faceBlink25" type="checkbox"> Clignement des personnages intégrés et des morphs reconnus</label><div class="buttons"><button id="faceAnalyze25">Analyser le mix du morceau</button><label class="button">Charger une voix isolée<input id="faceGuide25" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac"></label></div><p id="faceSource25"></p><canvas id="faceStage25" width="640" height="280" aria-label="Aperçu du spectacle au curseur"></canvas><canvas id="faceGraph25" width="900" height="120" aria-label="Ouverture de bouche selon le temps"></canvas><label>Curseur d’aperçu <input id="faceCursor25" type="range" min="0" max="${owner.duration}" step=".01" value="0"></label><p id="facePreview25" role="status">Aperçu silencieux : le corps et le visage suivent le curseur. Fermer annule l’aperçu.</p><details><summary>Clés manuelles d’ouverture</summary><div class="buttons"><label>Ouverture 0–1<input id="faceKeyValue25" type="number" value=".5" min="0" max="1" step=".05"></label><button id="faceAddKey25">Placer une clé au curseur</button><button id="faceClearKeys25">Vider les clés du brouillon</button></div><div id="faceKeys25"></div></details><details id="visemePanel">
+   <summary>Voyelles minutées · A E I O U</summary>
+   <p>Indique les sons à la main. Les intervalles suivent la piste avant décalage. Laisse un espace pour fermer la bouche ou enchaîne deux voyelles pour les fondre. Le mode automatique utilise les morphs de voyelle disponibles sur le modèle. Un morph choisi à la main pilote seulement l’ouverture.</p>
+   <div class="face25-options">
+    <label>Début (s)<input type="number" id="visemeFrom" step=".001" min="0" value="0" required></label>
+    <label>Fin (s)<input type="number" id="visemeTo" step=".001" min="0" value=".2" required></label>
+    <label>Voyelle<select id="visemeVowel">${F.VOWELS.map(v=>`<option>${v}</option>`).join('')}</select></label>
+    <label>Intensité<input type="number" id="visemeWeight" min="0" max="1" step=".01" value="1" required></label>
+   </div>
+   <div class="buttons"><button id="visemeCursor">Début au curseur</button><button id="visemeAdd">Ajouter une voyelle</button></div>
+   <label>Intervalles enregistrés dans le brouillon<select id="visemeList"></select></label>
+   <div class="buttons"><button id="visemeReplace">Modifier la sélection</button><button id="visemeRemove">Retirer la sélection</button></div>
+   <p id="visemeStatus" role="status"></p>
+  </details><p id="faceLive25" role="status"></p><label>Importer une piste visage dans le brouillon<input id="faceImport25" type="file" accept=".json,.pulseface.json"></label><p id="faceMessage25" role="status"></p><div class="buttons"><button id="faceSave25" class="primary">ENREGISTRER LE VISAGE</button><button id="faceExport25">Exporter cette piste JSON</button><button id="faceCancel25">Annuler / fermer</button></div>`);
   $('modal').classList.add('face25-modal');
+  const visemeList=$('visemeList');
+  function renderVisemes(){
+   const cues=draft.visemes||[];
+   visemeList.replaceChildren();
+   for(const c of cues)visemeList.add(new Option(`${c.from.toFixed(3)} – ${c.to.toFixed(3)} s · ${c.vowel} · ${Math.round(c.weight*100)} %`));
+   visemeList.disabled=$('visemeRemove').disabled=$('visemeReplace').disabled=!cues.length;
+   $('visemeStatus').textContent=cues.length?cues.length+' intervalle(s)':'Aucune voyelle saisie.';
+   $('visemePanel').open=draft.mode==='viseme';
+   if(cues.length)selectViseme(0,false);
+  }
+  function selectViseme(i,seek=true){
+   visemeList.selectedIndex=i;
+   const c=draft.visemes[i];
+   $('visemeFrom').value=c.from;
+   $('visemeTo').value=c.to;
+   $('visemeVowel').value=c.vowel;
+   $('visemeWeight').value=c.weight;
+   if(seek){
+    $('faceCursor25').value=(c.from+c.to)/2+draft.offset;
+    preview();
+   }
+  }
+  visemeList.onchange=()=>selectViseme(visemeList.selectedIndex);
+  $('faceMode25').addEventListener('change',()=>{
+   if($('faceMode25').value==='viseme')$('visemePanel').open=true;
+  });
+  $('visemeCursor').onclick=()=>{
+   const from=C.clamp(+$('faceCursor25').value-draft.offset,0,draft.duration);
+   $('visemeFrom').value=from.toFixed(3);
+   $('visemeTo').value=Math.min(from+.2,draft.duration).toFixed(3);
+  };
+  function editViseme(action){
+   try{
+    const cues=[...(draft.visemes||[])],i=visemeList.selectedIndex;
+    if(action!=='add')cues.splice(i,1);
+    let from;
+    if(action!=='remove'){
+     for(const id of ['visemeFrom','visemeTo','visemeWeight'])if(!$(id).reportValidity())return;
+     from=+$('visemeFrom').value;
+     cues.push({from,to:+$('visemeTo').value,vowel:$('visemeVowel').value,weight:+$('visemeWeight').value});
+    }
+    draft=F.validate({...fields(),mode:'viseme',visemes:cues});
+    fill();
+    if(cues.length)selectViseme(from===undefined?Math.min(i,cues.length-1):draft.visemes.findIndex(c=>c.from===from));
+    else preview();
+   }catch(e){$('visemeStatus').textContent=e.message;}
+  }
+  $('visemeAdd').onclick=()=>editViseme('add');
+  $('visemeReplace').onclick=()=>editViseme('replace');
+  $('visemeRemove').onclick=()=>editViseme('remove');
   if(draft.mouth!=='auto'&&!names.includes(draft.mouth))$('faceMouth25').insertAdjacentHTML('beforeend',`<option value="${esc(draft.mouth)}">${esc(draft.mouth)} · absent du modèle chargé</option>`);
-  function fill(){if(!Array.from($('faceMouth25').options).some(o=>o.value===draft.mouth))$('faceMouth25').add(new Option(draft.mouth+' · absent du modèle chargé',draft.mouth));for(const [id,key]of [['faceMode25','mode'],['faceSlot25','slot'],['faceMouth25','mouth'],['faceGain25','gain'],['faceMax25','maxOpen'],['faceFloor25','floor'],['faceOffset25','offset']])$(id).value=draft[key];$('faceProtect25').checked=draft.respectVmd;$('faceBlink25').checked=draft.blink;}
+  function fill(){renderVisemes();if(!Array.from($('faceMouth25').options).some(o=>o.value===draft.mouth))$('faceMouth25').add(new Option(draft.mouth+' · absent du modèle chargé',draft.mouth));for(const [id,key]of [['faceMode25','mode'],['faceSlot25','slot'],['faceMouth25','mouth'],['faceGain25','gain'],['faceMax25','maxOpen'],['faceFloor25','floor'],['faceOffset25','offset']])$(id).value=draft[key];$('faceProtect25').checked=draft.respectVmd;$('faceBlink25').checked=draft.blink;}
   function fields(){return {...draft,mode:$('faceMode25').value,slot:Number($('faceSlot25').value),mouth:$('faceMouth25').value,gain:Number($('faceGain25').value),maxOpen:Number($('faceMax25').value),floor:Number($('faceFloor25').value),offset:Number($('faceOffset25').value),respectVmd:$('faceProtect25').checked,blink:$('faceBlink25').checked};}
-  function draw(){const canvas=$('faceGraph25');if(!canvas)return;const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#0c1828';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#72efd4';ctx.beginPath();for(let x=0;x<w;x++){const y=h-6-F.sample(draft,x/(w-1)*draft.duration)*(h-12);x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.strokeStyle='#f4dc95';const x=+$('faceCursor25').value/owner.duration*w;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();$('faceSource25').textContent=(draft.sourceName||'Aucune source analysée')+(draft.envelope?` · ${draft.envelope.duration.toFixed(2)} s · ${draft.envelope.values.length} valeurs`:'')+' · '+(draft.mode==='manual'?'Clés manuelles':draft.sourceKind==='voice-guide'?'Voix guide isolée':'Mix complet : approximation');$('facePreview25').textContent=`${Number($('faceCursor25').value).toFixed(2)} s · ouverture ${F.sample(draft,+$('faceCursor25').value).toFixed(2)} avant priorité VMD. ${models.length?'':app.stage.custom?'Le modèle GLB ne prend pas en charge la piste visage.':'Les personnages intégrés utilisent la bouche automatique.'}`;}
+  function draw(){const canvas=$('faceGraph25');if(!canvas)return;const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#0c1828';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#72efd4';ctx.beginPath();for(let x=0;x<w;x++){const y=h-6-F.sample(draft,x/(w-1)*draft.duration)*(h-12);x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.strokeStyle='#f4dc95';const x=+$('faceCursor25').value/owner.duration*w;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();$('faceSource25').textContent=(draft.sourceName||'Aucune source analysée')+(draft.envelope?` · ${draft.envelope.duration.toFixed(2)} s · ${draft.envelope.values.length} valeurs`:'')+' · '+(draft.mode==='viseme'?'Voyelles saisies à la main':draft.mode==='manual'?'Clés manuelles':draft.sourceKind==='voice-guide'?'Voix guide isolée':'Mix complet : approximation');$('facePreview25').textContent=`${Number($('faceCursor25').value).toFixed(2)} s · ouverture ${F.sample(draft,+$('faceCursor25').value).toFixed(2)} avant priorité VMD. ${draft.mode==='viseme'?Object.keys(F.visemeAt(draft,+$('faceCursor25').value).weights).join(' + ')||'Repos':''} ${models.length?'':app.stage.custom?'Le modèle GLB ne prend pas en charge la piste visage.':'Les personnages intégrés utilisent la bouche automatique.'}`;}
   function preview(){try{draft=F.validate(fields());const current=JSON.stringify(draft);if(current!==lastRecoveryJSON&&app.queueFaceRecovery){lastRecoveryJSON=current;app.queueFaceRecovery(owner,draft,pendingAsset,+$('faceCursor25').value);}app.facePreviewTime=+$('faceCursor25').value;app.stage.faceTrack=draft;$('faceMessage25').textContent=app.queueFaceRecovery?'Aperçu non appliqué à la scène. Le brouillon est conservé séparément ; Enregistrer pour l’appliquer.':'Brouillon NON enregistré. Les VMD faciaux sont prioritaires si la protection est cochée.';draw();}catch(e){$('faceMessage25').textContent=e.message;}}
   function keys(){const host=$('faceKeys25');host.replaceChildren();for(const [i,key]of draft.keys.entries()){const row=document.createElement('div');row.className='face25-key';const text=document.createElement('span');text.textContent=key.time.toFixed(2)+' s → '+key.open.toFixed(2);const b=document.createElement('button');b.textContent='Retirer';b.setAttribute('aria-label','Retirer la clé '+key.time.toFixed(2));b.onclick=()=>{draft.keys.splice(i,1);keys();preview();};row.append(text,b);host.append(row);}}
   async function analyze(file=null){if(app.song!==owner)throw Error('Le morceau a changé.');app.analysisAbort=new AbortController();const signal=app.analysisAbort.signal;$('cancelAnalysis').hidden=false;let buffer,asset=null,hash=owner.audioHash||null;
@@ -7186,8 +8028,8 @@ function install(app){
   $('faceAddKey25').onclick=()=>{try{const time=+$('faceCursor25').value,open=+$('faceKeyValue25').value,next=F.validate({...fields(),mode:'manual',keys:[...draft.keys.filter(k=>Math.abs(k.time-time)>1e-7),{time,open}]});draft=next;fill();keys();preview();}catch(e){$('faceMessage25').textContent=e.message;}};
   $('faceClearKeys25').onclick=()=>{draft.keys=[];keys();preview();};
   $('faceSave25').onclick=()=>app.run(async()=>{draft=F.validate(fields());await app.saveFaceTrack(owner,draft,pendingAsset);app.closeModal();app.renderLibrary();app.toast('Piste visage enregistrée. Notes et VMD source inchangés.');},'Sauvegarde du visage…');
-  $('faceExport25').onclick=()=>{try{const p=F.validate(fields());S.download(JSON.stringify({format:'DIVA-PULSE-FACE',version:25,track:{...p,sourceAsset:null}},null,2),owner.title+'.pulseface.json');}catch(e){app.toast(e.message,true);}};
-  $('faceImport25').onchange=e=>{const file=e.target.files[0];if(file)app.run(async()=>{if(file.size>4*1048576)throw Error('Piste visage limitée à 4 Mio.');const raw=JSON.parse(await file.text());if(raw.format!=='DIVA-PULSE-FACE'||raw.version!==25)throw Error('Format de piste visage inconnu.');const next=F.validate({...raw.track,duration:owner.duration,sourceAsset:null});if(app.song!==owner||!$('faceGraph25'))throw Error('Éditeur fermé ou morceau changé.');draft=next;pendingAsset=null;fill();keys();preview();$('faceMessage25').textContent='Piste importée dans le brouillon. Enregistrer pour l’appliquer.';},'Lecture de la piste visage…');};
+  $('faceExport25').onclick=()=>{try{const p=F.validate(fields());S.download(JSON.stringify({format:'DIVA-PULSE-FACE',version:p.version,track:{...p,sourceAsset:null}},null,2),owner.title+'.pulseface.json');}catch(e){app.toast(e.message,true);}};
+  $('faceImport25').onchange=e=>{const file=e.target.files[0];if(file)app.run(async()=>{if(file.size>4*1048576)throw Error('Piste visage limitée à 4 Mio.');const raw=JSON.parse(await file.text());if(raw.format!=='DIVA-PULSE-FACE'||![25,26].includes(raw.version))throw Error('Format de piste visage inconnu.');const next=F.validate({...raw.track,duration:owner.duration,sourceAsset:null});if(app.song!==owner||!$('faceGraph25'))throw Error('Éditeur fermé ou morceau changé.');draft=next;pendingAsset=null;fill();keys();preview();$('faceMessage25').textContent='Piste importée dans le brouillon. Enregistrer pour l’appliquer.';},'Lecture de la piste visage…');};
   $('faceCancel25').onclick=()=>app.closeModal();
  };
  $('modal').addEventListener('close',()=>{$('modal').classList.remove('face25-modal');});
@@ -7315,12 +8157,12 @@ function install(app){
  const render=app.stage.render.bind(app.stage);app.stage.render=(time,bpm,options)=>{
   if(preview){if(preview.playing){const now=performance.now();preview.time+=Math.min(1,(now-preview.last)/1000);preview.last=now;if(preview.time>preview.owner.duration){preview.time=0;resetWorlds();}}time=preview.time;options={...options,menu:false,preview:false};}
   const out=render(time,bpm,options);
-  if(preview&&$('physicsCanvas27')&&app.stage.available){const cv=$('physicsCanvas27'),ctx=cv.getContext('2d');ctx.drawImage(app.stage.canvas,0,0,cv.width,cv.height);$('physicsTime27').textContent=preview.time.toFixed(2)+' s';$('physicsCursor27').value=preview.time;$('physicsLive27').textContent=app.physicsReport().map(m=>'Danseur '+m.slot+' : '+(m.error||m.stats?m.error||`${m.stats.steps} pas · ${m.stats.resets} remise(s) à zéro · retard ${Math.round((m.stats.backlogSeconds||0)*1000)} ms · ${m.stats.reason}`:m.canSimulate?'dynamique désactivée':'sans données simulables')).join(' · ');}
+  if(preview&&$('physicsCanvas27')&&app.stage.available){const cv=$('physicsCanvas27'),ctx=cv.getContext('2d');ctx.drawImage(app.stage.canvas,0,0,cv.width,cv.height);$('physicsTime27').textContent=preview.time.toFixed(2)+' s';$('physicsCursor27').value=preview.time;$('physicsLive27').textContent=app.physicsReport().map(m=>'Danseur '+m.slot+' : '+(m.error||m.stats?m.error||`${m.stats.steps} pas · ${m.stats.resets} remise(s) à zéro · retard ${Math.round((m.stats.backlogSeconds||0)*1000)} ms · ${m.stats.reason}${m.clothLayers?' · '+m.stats.layerContacts+' contacts inter-couches'+(m.stats.faceBudgetReached?' (limite atteinte)':''):''}`:m.canSimulate?'dynamique désactivée':'sans données simulables')).join(' · ');}
   return out;
  };
  app.openSecondaryPhysics=function(){
   if(!this.song)return;const owner=this.song,settings=P.normalize(owner.scene.secondaryPhysics27),reports=this.physicsReport();
-  this.openModal(`<div class="eyebrow">28 / MMD &amp; MOUVEMENTS SECONDAIRES</div><h2>DES CHAÎNES QUI RÉAGISSENT.</h2><p>Mode expérimental local : corps guidés par les os, gravité, articulations et collisions approchées. <strong>Ce n’est pas Bullet et ce n’est pas une compatibilité MMD exhaustive.</strong> Désactivé par défaut ; aucune note ni motion source n’est réécrite.</p><section id="physicsRecovery28" class="physics27-report" hidden><h3>REPRENDRE SON TRAVAIL</h3><p id="physicsRecoveryInfo28"></p><div class="buttons"><button id="physicsRecover28">Reprendre le brouillon</button><button id="physicsDiscard28">Écarter ce brouillon</button></div></section><p id="physicsDraftStatus28" role="status">Les changements valides sont conservés à part, sans remplacer la scène.</p><div id="physicsReports27">${reports.length?reports.map(r=>`<section class="physics27-report"><h3>Danseur ${r.slot} · ${esc(r.name)}</h3><p>${r.bodies} corps, dont ${r.dynamic} dynamiques · ${r.supportedJoints}/${r.joints} articulations prises en compte, ${r.clothVertices} sommets de tissu. ${r.canSimulate?'Simulable avec les limites ci-dessous.':'Pas de dynamique appliquée à ce modèle.'}</p><p>${r.warnings.map(esc).join(' ')}</p></section>`).join(''):'Charger un PMX/PMD avec des corps articulés ou un PMX 2.1 avec un tissu épinglé.'}</div><label class="check"><input type="checkbox" id="physicsEnabled27" ${settings.enabled?'checked':''}>Activer la dynamique secondaire pour ce morceau</label><div class="physics27-controls"><label>Gravité (unités modèle / s²)<input id="physicsGravity27" type="number" min="0" max="100" step=".1" value="${settings.gravity}"></label><label>Amortissement additionnel<input id="physicsDamping27" type="number" min="0" max=".95" step=".01" value="${settings.damping}"></label><label>Influence 0–1<input id="physicsStrength27" type="number" min="0" max="1" step=".05" value="${settings.strength}"></label><label>Itérations par pas<input id="physicsIterations27" type="number" min="2" max="12" step="1" value="${settings.iterations}"></label></div><label class="check"><input type="checkbox" id="physicsCollisions27" ${settings.collisions?'checked':''}>Collisions locales selon les groupes du modèle</label><label class="check"><input type="checkbox" id="physicsGround27" ${settings.ground?'checked':''}>Plan de sol à Y = 0 dans le modèle</label><canvas id="physicsCanvas27" width="720" height="320" aria-label="Aperçu silencieux de la dynamique secondaire"></canvas><label>Position d’aperçu <output id="physicsTime27">0.00 s</output><input id="physicsCursor27" type="range" min="0" max="${owner.duration}" step=".01" value="0"></label><div class="buttons"><button id="physicsPlay27">Lire l’aperçu silencieux</button><button id="physicsPause27">Pause</button><button id="physicsReset27">Repartir de la pose</button></div><p id="physicsLive27" role="status"></p><p id="physicsMessage27" role="status">Aperçu uniquement. Brouillon indépendant ; Enregistrer pour appliquer au morceau.</p><details><summary>Limites de cette simulation</summary><p>Pas fixe 60 Hz, 128 corps et 256 articulations par modèle. Les contacts entre capsules et sphères suivent la longueur des mèches. Avec les boîtes, une enveloppe sphérique peut élargir le contact. Masse scalaire pour les contraintes de rotation, pas de tenseur d’inertie complet. Un tissu PMX 2.1 triangulé et épinglé est pris en charge par modèle, avec 96 sommets sur un même os BDEF1, 192 triangles et 16 corps rigides au maximum. Les ancres rigides du tissu, les auto-collisions, les impulsions de morphs et les interactions entre danseurs restent hors périmètre. Le modèle est simulé dans son propre repère : les déplacements de formation ne génèrent pas d’inertie.</p><p>Rattrapage borné à 12 pas par image : les images lentes conservent l’élan, avec un retard affiché. Retour, saut de plus de 1 s, retard accumulé supérieur à 1 s ou discontinuité de pose : remise à zéro de sécurité. Le déplacement du curseur ne recalcule pas l’historique physique. Les corps marqués dynamiques peuvent modifier la pose animée ; désactiver pour retrouver le VMD sans simulation.</p></details><div class="buttons"><button id="physicsSave27" class="primary">ENREGISTRER LA DYNAMIQUE</button><button id="physicsExport27">Exporter le diagnostic JSON</button><button id="physicsCancel27">Fermer sans appliquer</button></div>`);
+  this.openModal(`<div class="eyebrow">28 / MMD &amp; MOUVEMENTS SECONDAIRES</div><h2>DES CHAÎNES QUI RÉAGISSENT.</h2><p>Mode expérimental local : corps guidés par les os, gravité, articulations et collisions approchées. <strong>Ce n’est pas Bullet et ce n’est pas une compatibilité MMD exhaustive.</strong> Désactivé par défaut ; aucune note ni motion source n’est réécrite.</p><section id="physicsRecovery28" class="physics27-report" hidden><h3>REPRENDRE SON TRAVAIL</h3><p id="physicsRecoveryInfo28"></p><div class="buttons"><button id="physicsRecover28">Reprendre le brouillon</button><button id="physicsDiscard28">Écarter ce brouillon</button></div></section><p id="physicsDraftStatus28" role="status">Les changements valides sont conservés à part, sans remplacer la scène.</p><div id="physicsReports27">${reports.length?reports.map(r=>`<section class="physics27-report"><h3>Danseur ${r.slot} · ${esc(r.name)}</h3><p>${r.bodies} corps, dont ${r.dynamic} dynamiques · ${r.supportedJoints}/${r.joints} articulations prises en compte, ${r.clothLayers}/${r.softBodies} nappes de tissu, ${r.clothVertices} sommets et ${r.clothAnchors} ancres. ${r.canSimulate?'Simulable avec les limites ci-dessous.':'Pas de dynamique appliquée à ce modèle.'}</p><p>${r.warnings.map(esc).join(' ')}</p></section>`).join(''):'Charger un PMX/PMD avec des corps articulés ou un PMX 2.1 avec un tissu épinglé ou ancré.'}</div><label class="check"><input type="checkbox" id="physicsEnabled27" ${settings.enabled?'checked':''}>Activer la dynamique secondaire pour ce morceau</label><div class="physics27-controls"><label>Gravité (unités modèle / s²)<input id="physicsGravity27" type="number" min="0" max="100" step=".1" value="${settings.gravity}"></label><label>Amortissement additionnel<input id="physicsDamping27" type="number" min="0" max=".95" step=".01" value="${settings.damping}"></label><label>Influence 0–1<input id="physicsStrength27" type="number" min="0" max="1" step=".05" value="${settings.strength}"></label><label>Itérations par pas<input id="physicsIterations27" type="number" min="2" max="12" step="1" value="${settings.iterations}"></label></div><label class="check"><input type="checkbox" id="physicsCollisions27" ${settings.collisions?'checked':''}>Collisions locales selon les groupes du modèle</label><label class="check"><input type="checkbox" id="physicsGround27" ${settings.ground?'checked':''}>Plan de sol à Y = 0 dans le modèle</label><canvas id="physicsCanvas27" width="720" height="320" aria-label="Aperçu silencieux de la dynamique secondaire"></canvas><label>Position d’aperçu <output id="physicsTime27">0.00 s</output><input id="physicsCursor27" type="range" min="0" max="${owner.duration}" step=".01" value="0"></label><div class="buttons"><button id="physicsPlay27">Lire l’aperçu silencieux</button><button id="physicsPause27">Pause</button><button id="physicsReset27">Repartir de la pose</button></div><p id="physicsLive27" role="status"></p><p id="physicsMessage27" role="status">Aperçu uniquement. Brouillon indépendant ; Enregistrer pour appliquer au morceau.</p><details><summary>Limites de cette simulation</summary><p>Pas fixe 60 Hz, 128 corps et 256 articulations par modèle. Les contacts des mèches avec les capsules, sphères et boîtes orientées suivent la longueur des capsules. Les boîtes dynamiques sont approchées par des sphères pour le sol et les autres boîtes. Masse scalaire pour les contraintes de rotation, pas de tenseur d’inertie complet. Les tissus PMX 2.1 acceptent les épingles et les ancres rigides directes. Jusqu’à 4 nappes disjointes par modèle, 192 sommets, 384 triangles et 32 corps rigides au total. Chaque nappe est limitée à 96 sommets, 192 triangles et 16 os BDEF1. Les contacts sommet-face entre couches suivent les groupes du modèle, avec 4 096 candidats par pas. Les ancres par proximité, les auto-collisions, les impulsions de morphs et les interactions entre danseurs restent hors périmètre. Le modèle est simulé dans son propre repère : les déplacements de formation ne génèrent pas d’inertie.</p><p>Rattrapage borné à 12 pas par image : les images lentes conservent l’élan, avec un retard affiché. Retour, saut de plus de 1 s, retard accumulé supérieur à 1 s ou discontinuité de pose : remise à zéro de sécurité. Le déplacement du curseur ne recalcule pas l’historique physique. Les corps marqués dynamiques peuvent modifier la pose animée ; désactiver pour retrouver le VMD sans simulation.</p></details><div class="buttons"><button id="physicsSave27" class="primary">ENREGISTRER LA DYNAMIQUE</button><button id="physicsExport27">Exporter le diagnostic JSON</button><button id="physicsCancel27">Fermer sans appliquer</button></div>`);
   $('modal').classList.add('physics27-modal');preview={owner,time:0,playing:false,last:performance.now()};app.stage.secondarySettings=settings;resetWorlds();const session=preview;
   const fields=()=>P.normalize({enabled:$('physicsEnabled27').checked,gravity:$('physicsGravity27').value,damping:$('physicsDamping27').value,strength:$('physicsStrength27').value,iterations:$('physicsIterations27').value,collisions:$('physicsCollisions27').checked,ground:$('physicsGround27').checked});
   const refresh=()=>{try{const value=fields();app.stage.secondarySettings=value;resetWorlds();app.queuePhysicsRecovery(owner,value,preview.time);$('physicsMessage27').textContent='Aperçu non appliqué. Fermer rétablit la scène ; le brouillon reste récupérable.';}catch(e){$('physicsMessage27').textContent=e.message;}};
@@ -7394,7 +8236,7 @@ class Effects{
 // segment follows the velocity tangent, including the slide's lateral push.
 function spray(ctx,c,x,y,rad,count){
  const drift=c.slide?(c.lane===4?-1:1)*rad:0;
- const reach=rad*(c.milestone?3:2.1);
+ const reach=rad*(c.milestone>=100?3.6:c.milestone?3:2.1);
  ctx.beginPath();ctx.lineCap='round';
  for(let i=0;i<count;i++){
   const u=c.progress*(1+.09*(i%4));
@@ -7408,7 +8250,20 @@ function spray(ctx,c,x,y,rad,count){
  }
  ctx.stroke();
 }
+// Short, non-musical confirmation effects. One buffer and voice per result.
+const RESULT_SOUNDS=new Map([
+ ['clear',[385,.12,1.35]],['record',[630,.17,1.9]],['perfect',[820,.22,2.1]]
+]);
+function resultCue(completion){
+ if(!completion?.eligible||completion.mode!=='play'||!completion.result?.cleared)return null;
+ return completion.result.fullCombo?'perfect':completion.newRecord?'record':'clear';
+}
 function soundSpec(event,style='pulse'){
+ if(RESULT_SOUNDS.has(event?.resultCue)){
+  const [frequency,duration,sweep]=RESULT_SOUNDS.get(event.resultCue);
+  return {frequency,duration,sweep,texture:'finish',brightness:style==='soft'?.05:style==='arcade'?.27:.14,
+   harmonic:.08,attack:.006,level:.61};
+ }
  const c=cue(event,0);if(!c)return null;style=STYLES.includes(style)?style:'pulse';
  const good=['COOL','FINE'].includes(c.rating),bad=['SAD','MISS','WRONG'].includes(c.rating);
  const texture=good&&c.hold?'latch':good&&c.chain?'tick':'';
@@ -7430,6 +8285,10 @@ function pcm(spec,sampleRate){
   let wave=Math.sin(phase)+spec.brightness*Math.sin(phase*3)+spec.harmonic*Math.sin(phase*2);
   // A low mechanical latch for HOLD and a short high-passed tick for
   // chains, mixed into the same mono sample without an extra voice.
+  if(spec.texture==='finish'){
+   // An inharmonic glass contact followed by a single upward sweep.
+   wave=wave*.70+Math.sin(phase*1.417)*.23+Math.sin(phase*2.381)*.17*(1-u);
+  }
   if(latch||tick){
    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
    const white=seed/2147483648-1;
@@ -7471,7 +8330,8 @@ class SoundBank{
   if(this.voices.size>=MAX_VOICES){this.stats.dropped++;return false;}
   const buffer=this.bufferFor(ctx,event,opts.sfxStyle);
   const source=ctx.createBufferSource(),gain=ctx.createGain();gain.gain.value=.12;source.buffer=buffer;
-  if(event.milestone&&source.playbackRate)source.playbackRate.value=1.18;
+  if(event.milestone&&source.playbackRate)
+   source.playbackRate.value=event.milestone%100===0?1.42:event.milestone%50===0?1.29:1.18;
   const v={source,cleanup:()=>{source.onended=null;try{source.disconnect();gain.disconnect();}catch{}this.voices.delete(v);}};
   try{source.connect(gain);gain.connect(a.sfxGain);source.onended=v.cleanup;this.voices.add(v);source.start();this.stats.played++;return true;}
   catch{v.cleanup();this.stats.dropped++;return false;}
@@ -7498,7 +8358,7 @@ function install(app){
     ctx.beginPath();
     if(good){ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
      if(!calm&&budget&&(c.rating==='COOL'||c.milestone)){
-      const count=Math.min(budget,this.settings.graphicsQuality<1?4:8);
+      const count=Math.min(budget,this.settings.graphicsQuality<1?4:c.milestone>=100?16:c.milestone?12:8);
       spray(ctx,c,x,y,rad,count);budget-=count;
      }
      if(c.slide&&!calm){ctx.beginPath();const d=c.lane===4?-1:1;ctx.moveTo(x-d*(radius+12),y-6);ctx.lineTo(x-d*radius,y);ctx.lineTo(x-d*(radius+12),y+6);ctx.stroke();}
@@ -7512,34 +8372,39 @@ function install(app){
  };
  $('settings').insertAdjacentHTML('beforeend',`<section class="settings-card" id="feedbackSettings33">
   <div class="eyebrow">33 / RESSENTI DU LIVE</div><h2>CHAQUE FRAPPE COMPTE.</h2>
-  <p>Les frappes COOL projettent des étincelles. Tous les 25 coups de combo, le halo se dore et le son devient plus aigu. Les maintiens et les chaînes ont chacun leur timbre.</p>
+  <p>Les frappes COOL projettent des étincelles. La jauge de combo se remplit en 25 coups. Les paliers 25, 50 et 100 ont chacun leur accent sonore. Les maintiens et les chaînes ont chacun leur timbre.</p>
   <label>Intensité des effets<input id="vfxIntensity" type="range" min="0" max="1" step=".05"><output id="vfxIntensityOut"></output></label>
   <label>Signature sonore<select id="sfxStyle"><option value="pulse">Pulse · cristal</option><option value="arcade">Arcade · harmonique</option><option value="soft">Soft · doux</option></select></label>
   <label class="check"><input id="missSound" type="checkbox"> Signaler les erreurs par un son discret</label>
   <label>Son à tester<select id="soundPreview33">
    <option value="tap">Frappe</option><option value="hold">Maintien</option><option value="slide">Glissé</option>
    <option value="chain">Chaîne</option><option value="combo">Combo ×25</option>
+   <option value="clear">Live réussi</option><option value="record">Record</option><option value="perfect">Full combo</option>
   </select></label>
+  <label class="check"><input id="resultSound" type="checkbox"> Son de victoire en fin de partie classée</label>
   <button id="testFeedback33">Écouter le son</button>
   <p id="motionPreference33" role="status"></p>
   <p>Les effets respectent « Réduire les éclats », « Réduire les mouvements » et la préférence du système. Au maximum 48 impacts, 96 étincelles et 12 sons simultanés. Aucun flash plein écran.</p>
  </section>`);
- const sync=()=>{const o=options(app.settings);$('vfxIntensity').value=o.vfxIntensity;$('vfxIntensityOut').textContent=Math.round(o.vfxIntensity*100)+' %';$('sfxStyle').value=o.sfxStyle;$('missSound').checked=o.missSound;$('motionPreference33').textContent=reduced()?'Mouvements réduits : halos fixes, sans particules.':'Effets localisés actifs ; symboles et timing prioritaires.';};
+ const sync=()=>{const o=options(app.settings);$('resultSound').checked=app.settings.resultSound!==false;$('vfxIntensity').value=o.vfxIntensity;$('vfxIntensityOut').textContent=Math.round(o.vfxIntensity*100)+' %';$('sfxStyle').value=o.sfxStyle;$('missSound').checked=o.missSound;$('motionPreference33').textContent=reduced()?'Mouvements réduits : halos fixes, sans particules.':'Effets localisés actifs ; symboles et timing prioritaires.';};
  wrap('applySettings',prev=>{Object.assign(app.settings,options(app.settings));prev();syncMotion();
   if(app.audio.sfxGain)app.audio.sfxGain.gain.setTargetAtTime(app.audio.sfxVolume,app.audio.ctx.currentTime,.01);
   if(!app.settings.hitSound||app.audio.sfxVolume===0)sounds.stop();sync();});
  wrap('renderSettings',prev=>{prev();sync();});
- for(const id of ['vfxIntensity','sfxStyle','missSound'])$(id).onchange=()=>app.run(async()=>{
-  const candidate={...app.settings,[id]:id==='missSound'?$(id).checked:id==='vfxIntensity'?Number($(id).value):$(id).value};
-  try{await app.store.put('settings',candidate);app.settings=candidate;app.applySettings();}finally{sync();}
- },'Enregistrement du ressenti…');
+ for(const id of ['vfxIntensity','sfxStyle','missSound','resultSound'])$(id).onchange=()=>{
+  const el=$(id),value=el.type==='checkbox'?el.checked:id==='vfxIntensity'?Number(el.value):el.value;
+  app.run(async()=>{
+   try{await app.savePreferences({[id]:value});app.applySettings();}finally{sync();}
+  },'Enregistrement du ressenti…');
+ };
  $('testFeedback33').onclick=()=>app.run(async()=>{
   const example=$('soundPreview33').value;
   await app.audio.init();
   if(app.view!=='settings')return;
   const lane=example==='slide'||example==='chain'?4:0;
   const note={lane,type:example==='combo'?'tap':example};
-  const played=sounds.play({rating:'COOL',note,milestone:example==='combo'?25:0},app.settings);
+  const played=sounds.play(RESULT_SOUNDS.has(example)?{resultCue:example}:
+   {rating:'COOL',note,milestone:example==='combo'?25:0},app.settings);
   app.toast(played?'Son joué.':'Vérifiez les sons de frappe et leur volume.');
  },'Essai sonore…');
  // Some browsers defer media-query change events while a surface is busy.
@@ -7550,7 +8415,19 @@ function install(app){
  wrap('startGame',async(prev,...args)=>{reset();return prev(...args);});
  wrap('showView',(prev,view,...args)=>{if(view!=='game')reset();return prev(view,...args);});
  wrap('pause',prev=>{effects.clear(effects.combo);sounds.stop();return prev();});
- wrap('finish',(...args)=>{reset();const [prev,...rest]=args;return prev(...rest);});
+ wrap('finish',async(prev,...args)=>{
+  reset();
+  const completed=await prev(...args);
+  if(!completed?.result||!completed.current()||app.view!=='results')return completed;
+  const cueName=resultCue(completed);
+  if(cueName&&app.settings.resultSound!==false&&!document.hidden)sounds.play({resultCue:cueName},app.settings);
+  const title=$('resultRank');
+  title.dataset.reward=cueName||'';
+  if(cueName&&!reduced()&&!app.settings.reducedEffects&&options(app.settings).vfxIntensity>0&&app.settings.graphicsQuality>0)
+   title.animate?.([{opacity:.55,transform:'scale(.88)'},{opacity:1,transform:'scale(1.05)',offset:.7},
+    {opacity:1,transform:'scale(1)'}],{duration:320,easing:'ease-out'});
+  return completed;
+ });
  if(app.restartPracticeLoop)wrap('restartPracticeLoop',(...args)=>{reset();const [prev,...rest]=args;return prev(...rest);});
  // A released pointer capture is a release of that source, never of a second device.
  $('touchControls').addEventListener('lostpointercapture',e=>{if(e.target.closest?.('[data-lane]'))app.releaseSource('touch-'+e.pointerId,e.timeStamp);});
@@ -7560,7 +8437,7 @@ function install(app){
  };
  document.documentElement.dataset.feedback33Ready='true';
 }
-const api={MAX_EFFECTS,MAX_SPARKS,MAX_VOICES,MAX_CACHE,STYLES,options,cue,Effects,soundSpec,pcm,SoundBank,install};
+const api={MAX_EFFECTS,MAX_SPARKS,MAX_VOICES,MAX_CACHE,STYLES,options,cue,resultCue,Effects,soundSpec,pcm,SoundBank,install};
 root.PulseFeedback33=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 </script><script>/* V34 media inventory: conservative reachability, explicit selection, no automatic
@@ -7755,6 +8632,10 @@ function installHud(app,$){
   if(streak!==e.combo){
    streak=e.combo;combo.hidden=streak<2;
    $('combo').textContent=combo.hidden?'':streak;
+   const step=streak?((streak-1)%25)+1:0;
+   combo.style.setProperty('--combo-progress',step*4+'%');
+   combo.dataset.band=streak>=100?'100':streak>=50?'50':streak>=25?'25':'0';
+   combo.title=streak+' coups · prochain palier à '+(streak+25-step+(step===25?25:0));
   }
   const hit=app.lastJudgment&&ts-app.lastJudgment.when<520?app.lastJudgment:null;
   if(hit===shown)return;
@@ -7800,7 +8681,7 @@ function install(app){
  const sync=()=>{$('holdGauge34').checked=app.settings.holdGauge!==false;};
  wrap('applySettings',old=>{old();sync();if(app.settings.holdGauge===false)content.hidden=true;});
  wrap('renderSettings',old=>{old();sync();});
- $('holdGauge34').onchange=()=>app.run(async()=>{const next={...app.settings,holdGauge:$('holdGauge34').checked};try{await app.store.put('settings',next);app.settings=next;app.applySettings();}finally{sync();}},'Enregistrement de la jauge…');
+ $('holdGauge34').onchange=()=>app.run(async()=>{try{await app.savePreferences({holdGauge:$('holdGauge34').checked});app.applySettings();}finally{sync();}},'Enregistrement de la jauge…');
  const clear=()=>{content.hidden=true;for(const c of cells){c.el.hidden=true;c.last=-1;}};
  const paint=ts=>{
   if(app.view!=='game'||app.settings.holdGauge===false||app.finishing){clear();return;}
@@ -7827,7 +8708,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
 </script><script>(function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
-    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, adaptiveRendering: true, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
+    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, concertDetails: true, adaptiveRendering: true, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
     const sceneDefault = stage => ({ cast: ['miku'], costumes: ['classic', 'classic', 'classic'], stage: stage || 'arena', camera: 'auto', dance: 'idol', events: [], modelAsset: null, blend:.5,lights:true,spacing:1,modelRotation:0,modelScale:1 });
     function cleanScene(raw, fallback = 'arena') { if(raw?.secondaryPhysics27)raw={...raw,secondaryPhysics27:root.PulseSecondaryPhysics.normalize(raw.secondaryPhysics27)}; if(raw?.faceTrack)raw={...raw,faceTrack:root.PulseFace.validate(raw.faceTrack)}; const s = { ...sceneDefault(fallback), ...(raw || {}) }, ids = P.AVATARS.map(x => x.id), stages = P.STAGES.map(x => x.id), cameras = ['auto', 'front', 'close', 'wide', 'orbit', 'high'], dances = ['idol', 'step', 'wave', 'clap', 'reach', 'spin', 'pose']; s.cast = Array.isArray(s.cast) ? s.cast.filter(x => ids.includes(x)).slice(0, 3) : ['miku']; if (!s.cast.length)
         s.cast = ['miku']; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
@@ -7958,9 +8839,9 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             on('importLyrics', 'click', () => $('lyricsInput').click());
             on('lyricsInput', 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 await this.importLyrics(f); });
-            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'adaptiveRendering', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
+            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'adaptiveRendering', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
-                    if (['reduceMotion', 'cinematicLighting', 'adaptiveRendering'].includes(id)) {
+                    if (['reduceMotion', 'cinematicLighting', 'concertDetails', 'adaptiveRendering'].includes(id)) {
                         const value = el.checked, disabled = el.disabled; el.disabled = true;
                         try {
                             await this.savePreferences({[id]: value});
@@ -8120,6 +9001,8 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             if (this.stage.adaptiveRendering !== adapt) this.stage.budget.reset();
             this.stage.adaptiveRendering = adapt;
             this.stage.cinematicLighting = s.cinematicLighting !== false;
+            this.stage.concertDetails = s.concertDetails !== false;
+            this.stage.touchDisplay = matchMedia('(pointer:coarse)').matches;
             this.stage.reducedEffects = !!s.reducedEffects;
             this.stage.reduceMotion = s.reduceMotion; $('musicVolumeOut').textContent = Math.round(s.musicVolume * 100) + ' %'; $('touchControls').hidden = !s.showTouch || this.mode === 'pv'; }
         renderSettings() {
@@ -8127,6 +9010,9 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             $('renderReport').textContent = !report ? 'WebGL 2 indisponible. Affichage de secours actif.' :
                 report.percentiles ? `Dernière scène 3D · ${report.width} × ${report.height} · ${report.draws} appels de dessin. Sur ${report.frames} intervalles, médiane ${report.percentiles[0]} ms, p95 ${report.percentiles[1]} ms, p99 ${report.percentiles[2]} ms.` :
                 'Les mesures apparaîtront après quelques images en 3D.';
+            if (report) $('renderReport').textContent += ' Cibles d’effets 3D · ' +
+                (report.effectBytes / 1048576).toFixed(1) + ' Mio.' +
+                (report.detailsUnavailable ? ' Détails indisponibles sur ce navigateur.' : '');
             for (const key of Object.keys(DEFAULTS)) {
             let el = $(key);
             if (!el)
@@ -8440,12 +9326,16 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             try {
                 this.gamepads();
                 const isGame = this.view === 'game', time = isGame ? this.audio.time : this.view === 'editor' ? this.editor.cursor : (ts - this.boot) / 1000, activeChart=isGame?this.gameChart:this.chart,bpm=activeChart?C.tempoAt(activeChart,time-activeChart.offset):this.song?.bpm||120;
-                if (this.stage.available && (!isGame || this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered) && ['library', 'wardrobe', 'game', 'results'].includes(this.view) && ts - this.lastStageFrame > (isGame ? 15 : 30)) {
-                    const budget = this.stage.budget;
-                    if (document.hidden || this.busy || (isGame && this.paused) || this.stage.directorPreview !== undefined)
-                        budget.previous = null;
-                    else
-                        budget.observe(ts, isGame, this.stage.adaptiveRendering);
+                const liveScene = this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
+                    && (!isGame || this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered);
+                // Measure display callbacks independently of the 3D refresh cap.
+                // Audio, input, judgments and the 2D layer still run on every frame.
+                const budget = this.stage.budget;
+                if (!liveScene || document.hidden || this.busy || (isGame && this.paused) || this.stage.directorPreview !== undefined)
+                    budget.previous = null;
+                else budget.observe(ts, isGame, this.stage.adaptiveRendering);
+                const touchCap = isGame && this.stage.adaptiveRendering && this.stage.touchDisplay;
+                if (liveScene && ts - this.lastStageFrame > (touchCap ? 32 : isGame ? 15 : 30)) {
                     this.stage.render(time, bpm, { menu: this.view === 'library' || this.view === 'wardrobe', preview: this.view === 'wardrobe', pv: this.mode === 'pv', energy: isGame ? .5 : .2,beat:activeChart?C.timeToBeat(activeChart,time-activeChart.offset):time*bpm/60 });
                     this.lastStageFrame = ts;
                     this.frozenStageRendered = isGame;
@@ -8671,7 +9561,12 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             $('resultAccuracy').textContent = r.accuracy.toFixed(2) + '%';
             $('resultCombo').textContent = `${r.score.toLocaleString('fr-FR')} points · combo maximal ${r.maxCombo} · bonus HOLD ${r.holdBonus}`;
             $('newRecord').textContent = newRecord ? 'NOUVEAU RECORD LOCAL' : eligible ? 'RÉSULTAT LOCAL' : 'SESSION NON CLASSÉE';
-            $('resultCounts').innerHTML = Object.entries(r.counts).map(([k, v]) => `<div><span>${k}</span><strong>${v}</strong></div>`).join('');
+            const judgments = Object.entries(r.counts);
+            const totalJudged = judgments.reduce((sum,[,count])=>sum+count,0);
+            $('resultCounts').innerHTML = judgments.map(([k,v])=>{
+                const share = totalJudged ? 100*v/totalJudged : 0;
+                return `<div data-judgment="${k}" style="--share:${share}%" title="${share.toFixed(1)} %"><span>${k}</span><strong>${v}</strong></div>`;
+            }).join('');
             $('timingSummary').textContent = `Décalage moyen : ${r.meanError > 0 ? '+' : ''}${r.meanError.toFixed(1)} ms. Négatif = en avance ; positif = en retard. Barème DIVA PULSE, non identique à SEGA.`;
             this.drawTiming(r.errors);
             $('resultTitle').focus?.({preventScroll:true});
