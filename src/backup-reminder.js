@@ -31,6 +31,7 @@
             <div class="buttons">
                 <button id="backupFull">Exporter en .pulsebundle</button>
                 <button id="backupCheck">Vérifier ma copie</button>
+                <button id="backupDirect" hidden>Enregistrer et vérifier sur disque</button>
                 <input id="backupFile" type="file" accept=".pulsebundle" hidden>
             </div>
             <p id="backupLog" role="status"></p>`);
@@ -53,7 +54,7 @@
             sessionOnly = !app.store.persistent;
             draw();
         }
-        app.recordFullExport = async blob => {
+        app.recordFullExport = async (blob,{direct=false}={}) => {
             const next = {token:await token(blob), exported:Date.now()};
             try { await save(next); }
             catch {
@@ -61,17 +62,17 @@
                 current = state({...current, ...next});
                 sessionOnly = true;
             }
-            draw('Téléchargement demandé. Choisis ensuite « Vérifier ma copie ».');
+            draw(direct?'Écriture terminée. Relecture du fichier…':'Téléchargement demandé. Choisis ensuite « Vérifier ma copie ».');
         };
-        app.checkBackupCopy = async file => {
-            app.analysisAbort = new AbortController();
+        app.checkBackupCopy = async (file,job=new AbortController()) => {
+            app.analysisAbort = job;
             $('cancelAnalysis').hidden = false;
             const parsed = await root.PulseBundle.unpack(file,{
-                signal:app.analysisAbort.signal,
+                signal:job.signal,
                 onProgress:(n,total) => { $('busyText').textContent = Math.floor(n / total * 100) + ' % des médias contrôlés'; }
             });
             const key = await token(file);
-            app.analysisAbort.signal.throwIfAborted();
+            job.signal.throwIfAborted();
             if (key !== current.token) {
                 draw('Archive intègre, différente du dernier export complet de cette bibliothèque. Rappel inchangé.');
                 return false;
@@ -88,6 +89,28 @@
         },'Réglage du rappel…');
         $('backupFull').onclick = () => app.run(() => app.exportBundle(),'Création de la copie…');
         $('backupCheck').onclick = () => $('backupFile').click();
+        const direct=$('backupDirect');
+        direct.hidden=typeof root.showSaveFilePicker!=='function';
+        direct.onclick=async()=>{
+            if(app.busy)return;
+            direct.disabled=true;
+            try{
+                // The picker must run synchronously in the user's button event.
+                const handle=await root.showSaveFilePicker({
+                    suggestedName:'DIVA_PULSE_'+new Date().toISOString().slice(0,10)+'.pulsebundle',
+                    types:[{description:'Bibliothèque Diva Pulse',accept:{'application/octet-stream':['.pulsebundle']}}]
+                });
+                await app.run(async()=>{
+                    try{return await app.exportBundle(null,{handle});}
+                    catch(error){
+                        draw('Copie non vérifiée. Conserve les originaux et vérifie le fichier avant de quitter.');
+                        throw error;
+                    }
+                },'Copie de la bibliothèque sur disque…');
+            }catch(error){
+                if(error.name!=='AbortError')app.toast(error.message,true,10000,{code:error.name,title:'Destination indisponible'});
+            }finally{direct.disabled=false;}
+        };
         $('backupFile').onchange = event => {
             const file = event.target.files[0];
             event.target.value = '';

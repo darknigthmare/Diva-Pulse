@@ -197,7 +197,37 @@ function install(app){
   $('faceCancel25').onclick=()=>app.closeModal();
  };
  $('modal').addEventListener('close',()=>{$('modal').classList.remove('face25-modal');});
- app.exportBundle=async function(onlySong=null){this.analysisAbort=new AbortController();const signal=this.analysisAbort.signal;$('cancelAnalysis').hidden=false;const {data,assets}=await this.buildBackupData(onlySong);const blob=await B.pack(data,assets,{signal,onProgress:(n,total)=>{$('busyText').textContent=`Contrôle des médias : ${(n/1048576).toFixed(1)} / ${(total/1048576).toFixed(1)} Mio`;} });signal.throwIfAborted();$('cancelAnalysis').hidden=true;const name=(onlySong?onlySong.title:'DIVA_PULSE_BIBLIOTHEQUE_V26')+'.pulsebundle';S.download(blob,name);if(!onlySong)await this.recordFullExport?.(blob);this.lastBundleExport={name,bytes:blob.size,assets:assets.length};$('bundleStatus25').textContent=`${assets.length} médias · ${(blob.size/1048576).toFixed(2)} Mio · export binaire contrôlé.`;return blob;};
+ app.exportBundle=async function(onlySong=null,{handle}={}){
+  const job=this.analysisAbort=new AbortController();
+  const {signal}=job,cancel=$('cancelAnalysis'),previous=cancel.textContent;
+  const progress=title=>(n,total)=>{
+   $('busyText').textContent=title+' · '+(n/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' Mio';
+  };
+  if(handle&&onlySong)throw Error('Écriture directe réservée à la bibliothèque complète.');
+  cancel.hidden=false;
+  cancel.textContent='Annuler la copie';
+  try{
+   const {data,assets}=await this.buildBackupData(onlySong,{signal});
+   const blob=await B.pack(data,assets,{signal,onProgress:progress('Contrôle des médias')});
+   signal.throwIfAborted();
+   const name=handle?.name||(onlySong?onlySong.title:'DIVA_PULSE_BIBLIOTHEQUE_V26')+'.pulsebundle';
+   if(handle){
+    await B.writeFile(handle,blob,{signal,onProgress:progress('Écriture sur le disque'),
+     onClosing(){cancel.hidden=true;$('busyText').textContent='Fermeture de la copie…';}});
+    await this.recordFullExport(blob,{direct:true});
+    cancel.textContent='Arrêter la vérification';
+    if(!await this.checkBackupCopy(await handle.getFile(),job))
+     throw Error('Le fichier relu est différent de l’export. Vérifie la copie et conserve les originaux.');
+   }else{
+    S.download(blob,name);
+    if(!onlySong)await this.recordFullExport?.(blob);
+   }
+   this.lastBundleExport={name,bytes:blob.size,assets:assets.length,verified:!!handle};
+   $('bundleStatus25').textContent=assets.length+' médias · '+(blob.size/1048576).toFixed(2)+' Mio · '+
+    (handle?'fichier relu et vérifié.':'téléchargement demandé. Vérifie la copie reçue.');
+   return blob;
+  }finally{cancel.hidden=true;cancel.textContent=previous;}
+ };
  $('bundleExport25').onclick=()=>app.run(()=>app.exportBundle(),'Sauvegarde binaire sans base64…');
  wrap('restoreBackup',async(old,file)=>{if(!/\.pulsebundle$/i.test(file.name))return old(file);app.analysisAbort=new AbortController();$('cancelAnalysis').hidden=false;const parsed=await B.unpack(file,{signal:app.analysisAbort.signal,onProgress:(n,total)=>{$('busyText').textContent=`Vérification avant restauration : ${(n/1048576).toFixed(1)} / ${(total/1048576).toFixed(1)} Mio`;}});app.lastBundleRead={assets:parsed.blobs.size,bytes:parsed.totalBytes};return app.reviewBackup(parsed.raw,parsed.blobs);});
  $('restoreLibrary').textContent='Importer .pulsepack / .pulsebundle';

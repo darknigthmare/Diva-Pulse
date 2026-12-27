@@ -115,13 +115,29 @@ function install(app){
     $('confirmMIDI').onclick=()=>app.run(async()=>{if(!converted)return;if(app.view==='editor')await app.editor.autosave();const c=converted.chart;if(app.song.charts.length>=50)throw Error('Maximum 50 partitions par morceau.');const candidate={...app.song,charts:[...app.song.charts,c]};await app.store.put('songs',candidate);Object.assign(app.song,candidate);app.difficulty=c.difficulty;app.selectedChartId=c.id;if(app.view==='editor')app.editor.load(c);app.renderLibrary();app.closeModal();app.toast('Partition MIDI importée. Les fichiers précédents sont conservés.');},'Import de la partition MIDI…');
   });
   // A chart or song backup remains portable; restoration is a single DB transaction.
-  app.buildBackupData=async function(onlySong=null){await this.directorDraftWrite;await this.faceDraftWrite;await this.physicsDraftWrite;const songs=structuredClone(onlySong?[onlySong]:this.songs),allAssets=await this.store.all('assets'),storedSettings=await this.store.all('settings'),directorDrafts=storedSettings.filter(x=>x.id.startsWith('director-draft:')&&x.director&&x.status!=='applied'&&songs.some(s=>s.id===x.songId)),refs=new Set();for(const s of songs){for(const id of [s.audioAsset,s.videoAsset,...root.PulseDirector.assetReferences(s.scene)])if(id)refs.add(id);}
+  app.buildBackupData=async function(onlySong=null,{signal}={}){
+    await this.directorDraftWrite;
+    await this.faceDraftWrite;
+    await this.physicsDraftWrite;
+    signal?.throwIfAborted();
+    const songs=structuredClone(onlySong?[onlySong]:this.songs);
+    const storedSettings=await this.store.all('settings');
+    const directorDrafts=storedSettings.filter(x=>x.id.startsWith('director-draft:')&&x.director&&x.status!=='applied'&&songs.some(s=>s.id===x.songId)),refs=new Set();for(const s of songs){for(const id of [s.audioAsset,s.videoAsset,...root.PulseDirector.assetReferences(s.scene)])if(id)refs.add(id);}
     for(const d of this.directorRecoveries?.values()||[]){if(songs.some(s=>s.id===d.songId)){const i=directorDrafts.findIndex(x=>x.songId===d.songId);if(i<0)directorDrafts.push(d);else directorDrafts[i]=d;}}
     for(const d of directorDrafts)for(const id of root.PulseDirector.assetReferences({mmdDirector:d.director}))refs.add(id);
     const faceDrafts=root.PulseFaceDrafts.merge(storedSettings.filter(x=>x.id.startsWith('face-draft:')),Array.from(this.faceRecoveries?.values()||[]),songs);
     const physicsDrafts=root.PulsePhysicsDrafts.merge(storedSettings.filter(x=>x.id.startsWith('physics-draft:')),Array.from(this.physicsRecoveries?.values()||[]),songs);
-    for(const d of faceDrafts){if(d.track.sourceAsset){refs.add(d.track.sourceAsset);const pending=this.facePendingAssets?.get(d.track.sourceAsset);if(pending&&!allAssets.some(a=>a.id===pending.id))allAssets.push(pending);}}
-    for(const id of refs)if(!allAssets.some(a=>a.id===id&&a.blob))throw Error('Export annulé : média référencé absent ('+id+').');const assets=allAssets.filter(a=>refs.has(a.id));
+    for(const d of faceDrafts)if(d.track.sourceAsset)refs.add(d.track.sourceAsset);
+    // Read only reachable IDs, including draft-only media. Do not materialize
+    // unrelated buffers when exporting a song or inspecting an incomplete pack.
+    const assets=[];
+    for(const id of refs){
+      signal?.throwIfAborted();
+      const asset=await this.store.get('assets',id)||this.facePendingAssets?.get(id);
+      if(!asset?.blob)throw Error('Export annulé : média référencé absent ('+id+').');
+      assets.push(asset);
+    }
+    signal?.throwIfAborted();
     const chartDrafts=storedSettings.filter(x=>x.id.startsWith('draft:')&&songs.some(s=>s.id===x.songId));const ed=this.editor;if(ed.chart&&ed.dirty&&songs.some(s=>s.id===ed.ownerId)){const d={id:`draft:${ed.ownerId}:${ed.originalId}`,songId:ed.ownerId,originalId:ed.originalId,chart:C.validateChart(ed.chart),cursor:ed.cursor,updated:new Date().toISOString()},i=chartDrafts.findIndex(x=>x.id===d.id);if(i<0)chartDrafts.push(d);else chartDrafts[i]=d;}
     const data={format:'DIVA-PULSE-LIBRARY',version:5,created:new Date().toISOString(),songs,settings:this.settings,scores:this.scores.filter(r=>songs.some(s=>s.id===r.songId)),v3State:this.v3State,catalog:onlySong?[]:(this.catalogState?.entries||[]),drafts:chartDrafts,directorDrafts,faceDrafts,physicsDrafts,v4State:this.v4State||null,v5State:this.v5State||null,assets:[]};return {data,assets};
   };

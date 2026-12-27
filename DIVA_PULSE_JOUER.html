@@ -3590,7 +3590,7 @@ const C=root.PulseCore||(typeof require==='function'?require('./hash-core.js'):{
 const MAGIC='PULSEB25',HEADER=44,CHUNK=1048576,MAX_BODY=1073741824,MAX_META=16777216;
 const abort=signal=>{if(signal?.aborted)throw new DOMException('Opération annulée.','AbortError');};
 async function digest(bytes){if(root.crypto?.subtle){const b=await root.crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('');}return C.sha256Hex(bytes);}
-async function hashes(blob,{signal,onProgress=()=>{},base=0,total=blob.size}={}){const out=[];for(let i=0;i<blob.size;i+=CHUNK){abort(signal);out.push(await digest(await blob.slice(i,i+CHUNK).arrayBuffer()));onProgress(Math.min(total,base+i+CHUNK),total);await new Promise(r=>setTimeout(r,0));}abort(signal);return out;}
+async function hashes(blob,{signal,onProgress=()=>{},base=0,total=blob.size}={}){const out=[];for(let i=0;i<blob.size;i+=CHUNK){abort(signal);out.push(await digest(await blob.slice(i,i+CHUNK).arrayBuffer()));onProgress(base+Math.min(blob.size,i+CHUNK),total);await new Promise(r=>setTimeout(r,0));}abort(signal);return out;}
 function mediaCheck(rows){if(!Array.isArray(rows)||rows.length>1000)throw Error('Maximum 1 000 médias par sauvegarde.');let total=0;const seen=new Set();for(const a of rows){if(!a||typeof a!=='object'||Array.isArray(a))throw Error('Description média invalide.');for(const [key,limit]of [['name',512],['kind',80],['type',255]])if(typeof a[key]!=='string'||a[key].length>limit)throw Error('Métadonnée média invalide : '+key);if(typeof a.id!=='string'||!a.id||seen.has(a.id))throw Error('Identifiant média invalide ou dupliqué.');seen.add(a.id);if(!Number.isSafeInteger(a.size)||a.size<0)throw Error('Taille de média invalide.');total+=a.size;if(total>MAX_BODY)throw Error('Sauvegarde binaire limitée à 1 Gio de médias.');if(!Array.isArray(a.hashes)||a.hashes.length!==Math.ceil(a.size/CHUNK)||a.hashes.some(h=>typeof h!=='string'||!/^[a-f\d]{64}$/.test(h)))throw Error('Empreintes média invalides.');}return total;}
 // Library schemas are separate from the binary container version. V2/V3 are
 // documented in FORMAT_PARTITIONS.md, V4 adds drafts, V5 is the current exporter.
@@ -3691,6 +3691,26 @@ async function pack(raw,assets,opts={}){
  const head=new Uint8Array(HEADER);head.set(new TextEncoder().encode(MAGIC));new DataView(head.buffer).setUint32(8,bytes.length,true);const h=await digest(bytes);head.set(Uint8Array.from(h.match(/../g),s=>parseInt(s,16)),12);abort(opts.signal);
  return new Blob([head,bytes,...assets.map(a=>a.blob)],{type:'application/octet-stream'});
 }
+// Commit the file only after the last block. Never write directly to its
+// visible version before the user has selected a destination.
+async function writeFile(handle,blob,{signal,onProgress=()=>{},onClosing=()=>{}}={}){
+ abort(signal);
+ const stream=await handle.createWritable();
+ try{
+  for(let offset=0;offset<blob.size;offset+=CHUNK){
+   abort(signal);
+   const end=Math.min(blob.size,offset+CHUNK);
+   await stream.write(blob.slice(offset,end));
+   onProgress(end,blob.size);
+  }
+  abort(signal);
+  onClosing();
+  await stream.close();
+ }catch(error){
+  try{await stream.abort();}catch{/* The browser may have closed a failed stream already. */}
+  throw error;
+ }
+}
 async function unpack(file,opts={}){
  if(file.size<HEADER||file.size>HEADER+MAX_META+MAX_BODY)throw Error('Taille de sauvegarde binaire invalide.');abort(opts.signal);
  const head=new Uint8Array(await file.slice(0,HEADER).arrayBuffer());if(new TextDecoder().decode(head.slice(0,8))!==MAGIC)throw Error('Signature .pulsebundle inconnue.');const size=new DataView(head.buffer).getUint32(8,true);if(size>MAX_META||HEADER+size>file.size)throw Error('Longueur du manifeste invalide.');
@@ -3700,7 +3720,7 @@ async function unpack(file,opts={}){
  const blobs=new Map();let at=HEADER+size,done=0;for(const a of raw.assets){const blob=file.slice(at,at+a.size,a.type),hs=await hashes(blob,{...opts,base:done,total});if(hs.some((h,i)=>h!==a.hashes[i]))throw Error('Média altéré : '+a.name);blobs.set(a.id,blob);at+=a.size;done+=a.size;}abort(opts.signal);
  return {raw,blobs,totalBytes:total};
 }
-const api={MAGIC,HEADER,CHUNK,MAX_BODY,MAX_META,LIBRARY_VERSIONS,digest,hashes,pack,unpack,mediaCheck,validateLibrary,readDirector,scoreSuffix};root.PulseBundle=api;if(typeof module!=='undefined')module.exports=api;
+const api={MAGIC,HEADER,CHUNK,MAX_BODY,MAX_META,LIBRARY_VERSIONS,digest,hashes,pack,unpack,writeFile,mediaCheck,validateLibrary,readDirector,scoreSuffix};root.PulseBundle=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 </script><script id="music-automap">/* DIVA PULSE 6 — AutoMap. Original local analysis and deterministic chart families.
  * No model/service/CDN dependency. These heuristics do not transcribe vocals or
@@ -9733,13 +9753,29 @@ function install(app){
     $('confirmMIDI').onclick=()=>app.run(async()=>{if(!converted)return;if(app.view==='editor')await app.editor.autosave();const c=converted.chart;if(app.song.charts.length>=50)throw Error('Maximum 50 partitions par morceau.');const candidate={...app.song,charts:[...app.song.charts,c]};await app.store.put('songs',candidate);Object.assign(app.song,candidate);app.difficulty=c.difficulty;app.selectedChartId=c.id;if(app.view==='editor')app.editor.load(c);app.renderLibrary();app.closeModal();app.toast('Partition MIDI importée. Les fichiers précédents sont conservés.');},'Import de la partition MIDI…');
   });
   // A chart or song backup remains portable; restoration is a single DB transaction.
-  app.buildBackupData=async function(onlySong=null){await this.directorDraftWrite;await this.faceDraftWrite;await this.physicsDraftWrite;const songs=structuredClone(onlySong?[onlySong]:this.songs),allAssets=await this.store.all('assets'),storedSettings=await this.store.all('settings'),directorDrafts=storedSettings.filter(x=>x.id.startsWith('director-draft:')&&x.director&&x.status!=='applied'&&songs.some(s=>s.id===x.songId)),refs=new Set();for(const s of songs){for(const id of [s.audioAsset,s.videoAsset,...root.PulseDirector.assetReferences(s.scene)])if(id)refs.add(id);}
+  app.buildBackupData=async function(onlySong=null,{signal}={}){
+    await this.directorDraftWrite;
+    await this.faceDraftWrite;
+    await this.physicsDraftWrite;
+    signal?.throwIfAborted();
+    const songs=structuredClone(onlySong?[onlySong]:this.songs);
+    const storedSettings=await this.store.all('settings');
+    const directorDrafts=storedSettings.filter(x=>x.id.startsWith('director-draft:')&&x.director&&x.status!=='applied'&&songs.some(s=>s.id===x.songId)),refs=new Set();for(const s of songs){for(const id of [s.audioAsset,s.videoAsset,...root.PulseDirector.assetReferences(s.scene)])if(id)refs.add(id);}
     for(const d of this.directorRecoveries?.values()||[]){if(songs.some(s=>s.id===d.songId)){const i=directorDrafts.findIndex(x=>x.songId===d.songId);if(i<0)directorDrafts.push(d);else directorDrafts[i]=d;}}
     for(const d of directorDrafts)for(const id of root.PulseDirector.assetReferences({mmdDirector:d.director}))refs.add(id);
     const faceDrafts=root.PulseFaceDrafts.merge(storedSettings.filter(x=>x.id.startsWith('face-draft:')),Array.from(this.faceRecoveries?.values()||[]),songs);
     const physicsDrafts=root.PulsePhysicsDrafts.merge(storedSettings.filter(x=>x.id.startsWith('physics-draft:')),Array.from(this.physicsRecoveries?.values()||[]),songs);
-    for(const d of faceDrafts){if(d.track.sourceAsset){refs.add(d.track.sourceAsset);const pending=this.facePendingAssets?.get(d.track.sourceAsset);if(pending&&!allAssets.some(a=>a.id===pending.id))allAssets.push(pending);}}
-    for(const id of refs)if(!allAssets.some(a=>a.id===id&&a.blob))throw Error('Export annulé : média référencé absent ('+id+').');const assets=allAssets.filter(a=>refs.has(a.id));
+    for(const d of faceDrafts)if(d.track.sourceAsset)refs.add(d.track.sourceAsset);
+    // Read only reachable IDs, including draft-only media. Do not materialize
+    // unrelated buffers when exporting a song or inspecting an incomplete pack.
+    const assets=[];
+    for(const id of refs){
+      signal?.throwIfAborted();
+      const asset=await this.store.get('assets',id)||this.facePendingAssets?.get(id);
+      if(!asset?.blob)throw Error('Export annulé : média référencé absent ('+id+').');
+      assets.push(asset);
+    }
+    signal?.throwIfAborted();
     const chartDrafts=storedSettings.filter(x=>x.id.startsWith('draft:')&&songs.some(s=>s.id===x.songId));const ed=this.editor;if(ed.chart&&ed.dirty&&songs.some(s=>s.id===ed.ownerId)){const d={id:`draft:${ed.ownerId}:${ed.originalId}`,songId:ed.ownerId,originalId:ed.originalId,chart:C.validateChart(ed.chart),cursor:ed.cursor,updated:new Date().toISOString()},i=chartDrafts.findIndex(x=>x.id===d.id);if(i<0)chartDrafts.push(d);else chartDrafts[i]=d;}
     const data={format:'DIVA-PULSE-LIBRARY',version:5,created:new Date().toISOString(),songs,settings:this.settings,scores:this.scores.filter(r=>songs.some(s=>s.id===r.songId)),v3State:this.v3State,catalog:onlySong?[]:(this.catalogState?.entries||[]),drafts:chartDrafts,directorDrafts,faceDrafts,physicsDrafts,v4State:this.v4State||null,v5State:this.v5State||null,assets:[]};return {data,assets};
   };
@@ -15630,6 +15666,7 @@ root.PulseReliability={install};
             <div class="buttons">
                 <button id="backupFull">Exporter en .pulsebundle</button>
                 <button id="backupCheck">Vérifier ma copie</button>
+                <button id="backupDirect" hidden>Enregistrer et vérifier sur disque</button>
                 <input id="backupFile" type="file" accept=".pulsebundle" hidden>
             </div>
             <p id="backupLog" role="status"></p>`);
@@ -15652,7 +15689,7 @@ root.PulseReliability={install};
             sessionOnly = !app.store.persistent;
             draw();
         }
-        app.recordFullExport = async blob => {
+        app.recordFullExport = async (blob,{direct=false}={}) => {
             const next = {token:await token(blob), exported:Date.now()};
             try { await save(next); }
             catch {
@@ -15660,17 +15697,17 @@ root.PulseReliability={install};
                 current = state({...current, ...next});
                 sessionOnly = true;
             }
-            draw('Téléchargement demandé. Choisis ensuite « Vérifier ma copie ».');
+            draw(direct?'Écriture terminée. Relecture du fichier…':'Téléchargement demandé. Choisis ensuite « Vérifier ma copie ».');
         };
-        app.checkBackupCopy = async file => {
-            app.analysisAbort = new AbortController();
+        app.checkBackupCopy = async (file,job=new AbortController()) => {
+            app.analysisAbort = job;
             $('cancelAnalysis').hidden = false;
             const parsed = await root.PulseBundle.unpack(file,{
-                signal:app.analysisAbort.signal,
+                signal:job.signal,
                 onProgress:(n,total) => { $('busyText').textContent = Math.floor(n / total * 100) + ' % des médias contrôlés'; }
             });
             const key = await token(file);
-            app.analysisAbort.signal.throwIfAborted();
+            job.signal.throwIfAborted();
             if (key !== current.token) {
                 draw('Archive intègre, différente du dernier export complet de cette bibliothèque. Rappel inchangé.');
                 return false;
@@ -15687,6 +15724,28 @@ root.PulseReliability={install};
         },'Réglage du rappel…');
         $('backupFull').onclick = () => app.run(() => app.exportBundle(),'Création de la copie…');
         $('backupCheck').onclick = () => $('backupFile').click();
+        const direct=$('backupDirect');
+        direct.hidden=typeof root.showSaveFilePicker!=='function';
+        direct.onclick=async()=>{
+            if(app.busy)return;
+            direct.disabled=true;
+            try{
+                // The picker must run synchronously in the user's button event.
+                const handle=await root.showSaveFilePicker({
+                    suggestedName:'DIVA_PULSE_'+new Date().toISOString().slice(0,10)+'.pulsebundle',
+                    types:[{description:'Bibliothèque Diva Pulse',accept:{'application/octet-stream':['.pulsebundle']}}]
+                });
+                await app.run(async()=>{
+                    try{return await app.exportBundle(null,{handle});}
+                    catch(error){
+                        draw('Copie non vérifiée. Conserve les originaux et vérifie le fichier avant de quitter.');
+                        throw error;
+                    }
+                },'Copie de la bibliothèque sur disque…');
+            }catch(error){
+                if(error.name!=='AbortError')app.toast(error.message,true,10000,{code:error.name,title:'Destination indisponible'});
+            }finally{direct.disabled=false;}
+        };
         $('backupFile').onchange = event => {
             const file = event.target.files[0];
             event.target.value = '';
@@ -16357,7 +16416,37 @@ function install(app){
   $('faceCancel25').onclick=()=>app.closeModal();
  };
  $('modal').addEventListener('close',()=>{$('modal').classList.remove('face25-modal');});
- app.exportBundle=async function(onlySong=null){this.analysisAbort=new AbortController();const signal=this.analysisAbort.signal;$('cancelAnalysis').hidden=false;const {data,assets}=await this.buildBackupData(onlySong);const blob=await B.pack(data,assets,{signal,onProgress:(n,total)=>{$('busyText').textContent=`Contrôle des médias : ${(n/1048576).toFixed(1)} / ${(total/1048576).toFixed(1)} Mio`;} });signal.throwIfAborted();$('cancelAnalysis').hidden=true;const name=(onlySong?onlySong.title:'DIVA_PULSE_BIBLIOTHEQUE_V26')+'.pulsebundle';S.download(blob,name);if(!onlySong)await this.recordFullExport?.(blob);this.lastBundleExport={name,bytes:blob.size,assets:assets.length};$('bundleStatus25').textContent=`${assets.length} médias · ${(blob.size/1048576).toFixed(2)} Mio · export binaire contrôlé.`;return blob;};
+ app.exportBundle=async function(onlySong=null,{handle}={}){
+  const job=this.analysisAbort=new AbortController();
+  const {signal}=job,cancel=$('cancelAnalysis'),previous=cancel.textContent;
+  const progress=title=>(n,total)=>{
+   $('busyText').textContent=title+' · '+(n/1048576).toFixed(1)+' / '+(total/1048576).toFixed(1)+' Mio';
+  };
+  if(handle&&onlySong)throw Error('Écriture directe réservée à la bibliothèque complète.');
+  cancel.hidden=false;
+  cancel.textContent='Annuler la copie';
+  try{
+   const {data,assets}=await this.buildBackupData(onlySong,{signal});
+   const blob=await B.pack(data,assets,{signal,onProgress:progress('Contrôle des médias')});
+   signal.throwIfAborted();
+   const name=handle?.name||(onlySong?onlySong.title:'DIVA_PULSE_BIBLIOTHEQUE_V26')+'.pulsebundle';
+   if(handle){
+    await B.writeFile(handle,blob,{signal,onProgress:progress('Écriture sur le disque'),
+     onClosing(){cancel.hidden=true;$('busyText').textContent='Fermeture de la copie…';}});
+    await this.recordFullExport(blob,{direct:true});
+    cancel.textContent='Arrêter la vérification';
+    if(!await this.checkBackupCopy(await handle.getFile(),job))
+     throw Error('Le fichier relu est différent de l’export. Vérifie la copie et conserve les originaux.');
+   }else{
+    S.download(blob,name);
+    if(!onlySong)await this.recordFullExport?.(blob);
+   }
+   this.lastBundleExport={name,bytes:blob.size,assets:assets.length,verified:!!handle};
+   $('bundleStatus25').textContent=assets.length+' médias · '+(blob.size/1048576).toFixed(2)+' Mio · '+
+    (handle?'fichier relu et vérifié.':'téléchargement demandé. Vérifie la copie reçue.');
+   return blob;
+  }finally{cancel.hidden=true;cancel.textContent=previous;}
+ };
  $('bundleExport25').onclick=()=>app.run(()=>app.exportBundle(),'Sauvegarde binaire sans base64…');
  wrap('restoreBackup',async(old,file)=>{if(!/\.pulsebundle$/i.test(file.name))return old(file);app.analysisAbort=new AbortController();$('cancelAnalysis').hidden=false;const parsed=await B.unpack(file,{signal:app.analysisAbort.signal,onProgress:(n,total)=>{$('busyText').textContent=`Vérification avant restauration : ${(n/1048576).toFixed(1)} / ${(total/1048576).toFixed(1)} Mio`;}});app.lastBundleRead={assets:parsed.blobs.size,bytes:parsed.totalBytes};return app.reviewBackup(parsed.raw,parsed.blobs);});
  $('restoreLibrary').textContent='Importer .pulsepack / .pulsebundle';

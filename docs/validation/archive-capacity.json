@@ -1,0 +1,142 @@
+{
+  "payloadMiB": 256,
+  "media": 16,
+  "chunkMiB": 1,
+  "download": {
+    "ms": 13679,
+    "start": {
+      "heapMiB": 10.64,
+      "buffersMiB": 1.52,
+      "documents": 1,
+      "nodes": 3981,
+      "jsEventListeners": 422
+    },
+    "beforeGC": {
+      "heapMiB": 17.82,
+      "buffersMiB": 77.99,
+      "documents": 1,
+      "nodes": 3987,
+      "jsEventListeners": 425
+    },
+    "afterGC": {
+      "heapMiB": 10.76,
+      "buffersMiB": 1.52,
+      "documents": 1,
+      "nodes": 3983,
+      "jsEventListeners": 422
+    },
+    "pssMiB": {
+      "start": 418.24,
+      "max": 565.33,
+      "median": 443.45,
+      "last": 427.95,
+      "peakIncrease": 147.09,
+      "sampleCount": 108
+    }
+  },
+  "archiveBytes": 271023911,
+  "review": {
+    "ms": 5815,
+    "start": {
+      "heapMiB": 10.84,
+      "buffersMiB": 1.52,
+      "documents": 1,
+      "nodes": 4009,
+      "jsEventListeners": 422
+    },
+    "beforeGC": {
+      "heapMiB": 13.28,
+      "buffersMiB": 92.99,
+      "documents": 1,
+      "nodes": 4029,
+      "jsEventListeners": 423
+    },
+    "afterGC": {
+      "heapMiB": 13.2,
+      "buffersMiB": 1.52,
+      "documents": 1,
+      "nodes": 4029,
+      "jsEventListeners": 423
+    },
+    "pssMiB": {
+      "start": 406.63,
+      "max": 537.94,
+      "median": 467.05,
+      "last": 424.93,
+      "peakIncrease": 131.31,
+      "sampleCount": 46
+    }
+  },
+  "restore": {
+    "ms": 913,
+    "start": {
+      "heapMiB": 13.2,
+      "buffersMiB": 1.52,
+      "documents": 1,
+      "nodes": 4029,
+      "jsEventListeners": 423
+    },
+    "beforeGC": {
+      "heapMiB": 25.37,
+      "buffersMiB": 1.52,
+      "documents": 1,
+      "nodes": 4726,
+      "jsEventListeners": 470
+    },
+    "afterGC": {
+      "heapMiB": 19.14,
+      "buffersMiB": 1.52,
+      "documents": 1,
+      "nodes": 4218,
+      "jsEventListeners": 442
+    },
+    "pssMiB": {
+      "start": 411.0,
+      "max": 441.8,
+      "median": 438.95,
+      "last": 441.8,
+      "peakIncrease": 30.8,
+      "sampleCount": 9
+    }
+  },
+  "reopen": {
+    "ms": 5248,
+    "start": {
+      "heapMiB": 16.64,
+      "buffersMiB": 1.53,
+      "documents": 1,
+      "nodes": 4348,
+      "jsEventListeners": 456
+    },
+    "beforeGC": {
+      "heapMiB": 17.31,
+      "buffersMiB": 185.54,
+      "documents": 1,
+      "nodes": 4168,
+      "jsEventListeners": 472
+    },
+    "afterGC": {
+      "heapMiB": 16.7,
+      "buffersMiB": 1.53,
+      "documents": 1,
+      "nodes": 4168,
+      "jsEventListeners": 428
+    },
+    "pssMiB": {
+      "start": 390.75,
+      "max": 580.78,
+      "median": 479.52,
+      "last": 580.73,
+      "peakIncrease": 190.03,
+      "sampleCount": 45
+    }
+  },
+  "afterRestart": {
+    "copies": 32,
+    "blocks": 512,
+    "unique": 32
+  },
+  "browser": "156.0.8078.79",
+  "buildSha256": "b7ea9cc31a453a533ce13a1c749e915dd7cd8a4e3a601adac092cda68b29d3f7",
+  "measure": "Linux Chromium, SwiftShader, new local profile. PSS in MiB every 100 ms for the initial PID list of each phase. Memory counters from CDP, after GC where noted."
+}

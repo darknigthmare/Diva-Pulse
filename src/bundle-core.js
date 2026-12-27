@@ -5,7 +5,7 @@ const C=root.PulseCore||(typeof require==='function'?require('./hash-core.js'):{
 const MAGIC='PULSEB25',HEADER=44,CHUNK=1048576,MAX_BODY=1073741824,MAX_META=16777216;
 const abort=signal=>{if(signal?.aborted)throw new DOMException('Opération annulée.','AbortError');};
 async function digest(bytes){if(root.crypto?.subtle){const b=await root.crypto.subtle.digest('SHA-256',bytes);return Array.from(new Uint8Array(b),v=>v.toString(16).padStart(2,'0')).join('');}return C.sha256Hex(bytes);}
-async function hashes(blob,{signal,onProgress=()=>{},base=0,total=blob.size}={}){const out=[];for(let i=0;i<blob.size;i+=CHUNK){abort(signal);out.push(await digest(await blob.slice(i,i+CHUNK).arrayBuffer()));onProgress(Math.min(total,base+i+CHUNK),total);await new Promise(r=>setTimeout(r,0));}abort(signal);return out;}
+async function hashes(blob,{signal,onProgress=()=>{},base=0,total=blob.size}={}){const out=[];for(let i=0;i<blob.size;i+=CHUNK){abort(signal);out.push(await digest(await blob.slice(i,i+CHUNK).arrayBuffer()));onProgress(base+Math.min(blob.size,i+CHUNK),total);await new Promise(r=>setTimeout(r,0));}abort(signal);return out;}
 function mediaCheck(rows){if(!Array.isArray(rows)||rows.length>1000)throw Error('Maximum 1 000 médias par sauvegarde.');let total=0;const seen=new Set();for(const a of rows){if(!a||typeof a!=='object'||Array.isArray(a))throw Error('Description média invalide.');for(const [key,limit]of [['name',512],['kind',80],['type',255]])if(typeof a[key]!=='string'||a[key].length>limit)throw Error('Métadonnée média invalide : '+key);if(typeof a.id!=='string'||!a.id||seen.has(a.id))throw Error('Identifiant média invalide ou dupliqué.');seen.add(a.id);if(!Number.isSafeInteger(a.size)||a.size<0)throw Error('Taille de média invalide.');total+=a.size;if(total>MAX_BODY)throw Error('Sauvegarde binaire limitée à 1 Gio de médias.');if(!Array.isArray(a.hashes)||a.hashes.length!==Math.ceil(a.size/CHUNK)||a.hashes.some(h=>typeof h!=='string'||!/^[a-f\d]{64}$/.test(h)))throw Error('Empreintes média invalides.');}return total;}
 // Library schemas are separate from the binary container version. V2/V3 are
 // documented in FORMAT_PARTITIONS.md, V4 adds drafts, V5 is the current exporter.
@@ -106,6 +106,26 @@ async function pack(raw,assets,opts={}){
  const head=new Uint8Array(HEADER);head.set(new TextEncoder().encode(MAGIC));new DataView(head.buffer).setUint32(8,bytes.length,true);const h=await digest(bytes);head.set(Uint8Array.from(h.match(/../g),s=>parseInt(s,16)),12);abort(opts.signal);
  return new Blob([head,bytes,...assets.map(a=>a.blob)],{type:'application/octet-stream'});
 }
+// Commit the file only after the last block. Never write directly to its
+// visible version before the user has selected a destination.
+async function writeFile(handle,blob,{signal,onProgress=()=>{},onClosing=()=>{}}={}){
+ abort(signal);
+ const stream=await handle.createWritable();
+ try{
+  for(let offset=0;offset<blob.size;offset+=CHUNK){
+   abort(signal);
+   const end=Math.min(blob.size,offset+CHUNK);
+   await stream.write(blob.slice(offset,end));
+   onProgress(end,blob.size);
+  }
+  abort(signal);
+  onClosing();
+  await stream.close();
+ }catch(error){
+  try{await stream.abort();}catch{/* The browser may have closed a failed stream already. */}
+  throw error;
+ }
+}
 async function unpack(file,opts={}){
  if(file.size<HEADER||file.size>HEADER+MAX_META+MAX_BODY)throw Error('Taille de sauvegarde binaire invalide.');abort(opts.signal);
  const head=new Uint8Array(await file.slice(0,HEADER).arrayBuffer());if(new TextDecoder().decode(head.slice(0,8))!==MAGIC)throw Error('Signature .pulsebundle inconnue.');const size=new DataView(head.buffer).getUint32(8,true);if(size>MAX_META||HEADER+size>file.size)throw Error('Longueur du manifeste invalide.');
@@ -115,5 +135,5 @@ async function unpack(file,opts={}){
  const blobs=new Map();let at=HEADER+size,done=0;for(const a of raw.assets){const blob=file.slice(at,at+a.size,a.type),hs=await hashes(blob,{...opts,base:done,total});if(hs.some((h,i)=>h!==a.hashes[i]))throw Error('Média altéré : '+a.name);blobs.set(a.id,blob);at+=a.size;done+=a.size;}abort(opts.signal);
  return {raw,blobs,totalBytes:total};
 }
-const api={MAGIC,HEADER,CHUNK,MAX_BODY,MAX_META,LIBRARY_VERSIONS,digest,hashes,pack,unpack,mediaCheck,validateLibrary,readDirector,scoreSuffix};root.PulseBundle=api;if(typeof module!=='undefined')module.exports=api;
+const api={MAGIC,HEADER,CHUNK,MAX_BODY,MAX_META,LIBRARY_VERSIONS,digest,hashes,pack,unpack,writeFile,mediaCheck,validateLibrary,readDirector,scoreSuffix};root.PulseBundle=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
