@@ -24,6 +24,65 @@ function beatToTime(chart,beat) {
   for(const p of map){if(p.beat>beat+EPS)break;m=p;}
   return m.time+(beat-m.beat)*60/m.bpm;
 }
+// Displace one quarter-note grid line without moving a note or introducing
+// a timing discontinuity outside its two anchors. Transform each original
+// tempo point, including changes inside the correction, by the local slope.
+function shiftPulse(chart,near,delta,radius=2,duration=7200){
+  if(![near,delta,radius,duration].every(Number.isFinite)||!Number.isInteger(radius)||
+     radius<1||radius>16||Math.abs(delta)>.25||duration<=0)throw Error('Correction locale hors plage.');
+  const c=C.validateChart(chart),map=tempoMap(c),origin=timeToBeat(c,c.gridOffset);
+  const number=Math.round(timeToBeat(c,near)-origin);
+  const beat=origin+number;
+  const previous=beatToTime(c,beat);
+  const last=Math.min(7200,duration-c.offset);
+  const from=Math.max(0,c.gridOffset,beatToTime(c,beat-radius));
+  const to=Math.min(last,beatToTime(c,beat+radius));
+  const next=previous+delta;
+  if(number<1||previous<=from+EPS||previous>=to-EPS)throw Error('Choisis une pulsation après le repère de grille, avant la fin du morceau.');
+  if(next<=from+EPS||next>=to-EPS)throw Error('Cette pulsation dépasserait une des deux bornes.');
+  if(!delta)return {chart:c,number,from,to,previous,next};
+  const factorA=(next-from)/(previous-from),factorB=(to-next)/(to-previous);
+  const points=[...map.map(m=>m.time),from,previous,to].sort((a,b)=>a-b);
+  const tempo=[];
+  let j=0;
+  for(let i=0;i<points.length;i++){
+    const t=points[i];
+    if(i>0&&t-points[i-1]<EPS)continue;
+    while(j+1<map.length&&map[j+1].time<=t+EPS)j++;
+    let time=t,bpm=map[j].bpm;
+    if(t>=from-EPS&&t<previous-EPS){
+      time=from+(Math.max(t,from)-from)*factorA;
+      bpm/=factorA;
+    }else if(t>=previous-EPS&&t<to-EPS){
+      time=next+(Math.max(t,previous)-previous)*factorB;
+      bpm/=factorB;
+    }
+    if(bpm<20||bpm>400)throw Error('Cette correction sort de la plage de 20 à 400 BPM.');
+    tempo.push({time,bpm});
+  }
+  const result=C.validateChart({...c,bpm:tempo[0].bpm,tempoMap:tempo});
+  // Guard both phase and absolute clocks even on a tightly spaced map.
+  for(const [oldTime,newTime] of [[from,from],[previous,next],[to,to],[c.gridOffset,c.gridOffset]]){
+    if(Math.abs(timeToBeat(result,newTime)-timeToBeat(c,oldTime))>1e-5)
+      throw Error('Les points de tempo sont trop proches pour cette correction.');
+  }
+  return {chart:result,number,from,to,previous,next};
+}
+
+// Use the median of recent taps. One doubled or missing input cannot change
+// the estimate by a factor of two. Unstable tapping only yields guidance.
+function tapPeriod(stamps){
+  if(!Array.isArray(stamps)||!stamps.every(Number.isFinite)||stamps.length>12)
+    throw Error('Mesure de pulsation invalide.');
+  const gaps=stamps.slice(1).map((t,i)=>t-stamps[i]).sort((a,b)=>a-b);
+  if(gaps.some(ms=>ms<=0))throw Error('Frappes hors ordre.');
+  if(gaps.length<3)return {count:stamps.length};
+  const n=gaps.length,median=(gaps[Math.floor((n-1)/2)]+gaps[Math.floor(n/2)])/2;
+  const stable=gaps.filter(ms=>Math.abs(ms-median)<=Math.max(20,.12*median));
+  const bpm=60000/median;
+  if(stable.length<n*.65||bpm<20||bpm>400)return {count:stamps.length,unstable:true};
+  return {count:stamps.length,bpm:+bpm.toFixed(2),agree:stable.length,total:n};
+}
 function snapChartTime(chart,time,division=8) {
   if(!division)return Math.max(0,time);
   const step=4/division, phase=C.finite(chart.gridOffset,0);
@@ -303,6 +362,6 @@ function exportMIDI(chart){
   out.push(...chunk('MThd',[...u16(1),...u16(2),...u16(ppqn)]));for(const t of [track(conductor),track(noteEvents)])for(const b of t)out.push(b);
   return new Uint8Array(out);
 }
-Object.assign(C,{tempoMap,timeToBeat,beatToTime,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,measuredTiming,practiceSegments,preserveLockedNotes,replayEntry,advanceRecorded,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
+Object.assign(C,{tempoMap,timeToBeat,beatToTime,shiftPulse,tapPeriod,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,measuredTiming,practiceSegments,preserveLockedNotes,replayEntry,advanceRecorded,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
 if(typeof module!=='undefined')module.exports=C;
 })(globalThis);

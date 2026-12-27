@@ -1,0 +1,328 @@
+{
+  "speech": "voix.json",
+  "rate": 22050,
+  "sources": {
+    "src/automap-core.js": "8cac38cc2ef9b599ccb3aa097b0841437bd4fe68d54e864b32b880836ae75992",
+    "tests/spoken_mix.cjs": "c3722334719c9169599093d0ed510d4b949a9191f2e79254d550707d64829f2c"
+  },
+  "method": "Positions in mono samples. Speech gain relative to local music RMS, in dB.",
+  "tracks": [
+    {
+      "id": "quai",
+      "source": "bf5bf7ebe4695f6c783224e26151c73677ed280ff5f40e169f279a6640082b91",
+      "positions": [
+        {
+          "id": "0870",
+          "start": 128000,
+          "end": 284555,
+          "db": -10
+        },
+        {
+          "id": "0880",
+          "start": 384001,
+          "end": 449931,
+          "db": -6
+        },
+        {
+          "id": "0890",
+          "start": 640001,
+          "end": 756866,
+          "db": -3
+        },
+        {
+          "id": "0920",
+          "start": 896002,
+          "end": 1029405,
+          "db": -9
+        },
+        {
+          "id": "0930",
+          "start": 1152002,
+          "end": 1224547,
+          "db": -5
+        }
+      ],
+      "peakReduction": 1.2918195724487305,
+      "bpm": 96.002,
+      "first": 96,
+      "segments": 1,
+      "confidence": 0.719,
+      "total": 96,
+      "within40": 96,
+      "underVoice": 38,
+      "within40UnderVoice": 38,
+      "p95Ms": 4.46,
+      "maxMs": 4.52,
+      "shared": true,
+      "ok": true,
+      "warnings": [
+        "Swing probable. Conserve les temps des attaques ou vérifie la grille ternaire."
+      ]
+    },
+    {
+      "id": "parhelie",
+      "source": "3e8c121de2330bfe014e02bafceb9f882e3ee86634f4ba3d61b8061e9aafaab1",
+      "positions": [
+        {
+          "id": "0870",
+          "start": 121055,
+          "end": 277610,
+          "db": -10
+        },
+        {
+          "id": "0880",
+          "start": 363165,
+          "end": 429095,
+          "db": -6
+        },
+        {
+          "id": "0890",
+          "start": 605274,
+          "end": 722139,
+          "db": -3
+        },
+        {
+          "id": "0920",
+          "start": 847384,
+          "end": 980787,
+          "db": -9
+        },
+        {
+          "id": "0930",
+          "start": 1089494,
+          "end": 1162039,
+          "db": -5
+        }
+      ],
+      "peakReduction": 1.254143238067627,
+      "bpm": 124.003,
+      "first": 124,
+      "segments": 5,
+      "confidence": 0.483,
+      "total": 128,
+      "within40": 128,
+      "underVoice": 56,
+      "within40UnderVoice": 56,
+      "p95Ms": 12.39,
+      "maxMs": 27.46,
+      "shared": true,
+      "ok": true,
+      "warnings": [
+        "Pulsation incertaine : timings des attaques conservés, grille à vérifier.",
+        "Variations de tempo probables. Écoute les changements de grille dans le Studio."
+      ]
+    },
+    {
+      "id": "verre",
+      "source": "4056634a3591b4444bbad22b09c156b28be9b1c37871269aa40f0dc316e7411f",
+      "positions": [
+        {
+          "id": "0870",
+          "start": 140001,
+          "end": 296556,
+          "db": -10
+        },
+        {
+          "id": "0880",
+          "start": 420003,
+          "end": 485933,
+          "db": -6
+        },
+        {
+          "id": "0890",
+          "start": 700005,
+          "end": 816870,
+          "db": -3
+        },
+        {
+          "id": "0920",
+          "start": 980007,
+          "end": 1113410,
+          "db": -9
+        },
+        {
+          "id": "0930",
+          "start": 1260009,
+          "end": 1332554,
+          "db": -5
+        }
+      ],
+      "peakReduction": 1.4670413732528687,
+      "bpm": 90.749,
+      "first": 92,
+      "segments": 21,
+      "confidence": 0.47,
+      "total": 108,
+      "within40": 105,
+      "underVoice": 41,
+      "within40UnderVoice": 40,
+      "p95Ms": 28.38,
+      "maxMs": 201.37,
+      "shared": true,
+      "ok": true,
+      "warnings": [
+        "Pulsation incertaine : timings des attaques conservés, grille à vérifier.",
+        "Variations de tempo probables. Écoute les changements de grille dans le Studio.",
+        "Pulsation double possible. La grille proposée suit les accents les plus marqués.",
+        "Rubato probable. Vérifie les accélérations et ralentissements dans le Studio.",
+        "Plusieurs pulsations possibles. Vérifie aussi 196 BPM."
+      ]
+    },
+    {
+      "id": "neon-promise",
+      "source": "83994b3930f84387b4aeddbf8790ad8fc8e22ce88f5482753b6aa09e88512e2b",
+      "positions": [
+        {
+          "id": "0870",
+          "start": 124899,
+          "end": 281454,
+          "db": -10
+        },
+        {
+          "id": "0880",
+          "start": 374698,
+          "end": 440628,
+          "db": -6
+        },
+        {
+          "id": "0890",
+          "start": 624497,
+          "end": 741362,
+          "db": -3
+        },
+        {
+          "id": "0920",
+          "start": 874296,
+          "end": 1007699,
+          "db": -9
+        },
+        {
+          "id": "0930",
+          "start": 1124095,
+          "end": 1196640,
+          "db": -5
+        }
+      ],
+      "peakReduction": 1.5237666368484497,
+      "bpm": 128,
+      "first": 128,
+      "segments": 1,
+      "confidence": 0.777,
+      "total": 128,
+      "within40": 128,
+      "underVoice": 53,
+      "within40UnderVoice": 53,
+      "p95Ms": 0.79,
+      "maxMs": 0.79,
+      "shared": true,
+      "ok": true,
+      "warnings": [
+        "Plusieurs pulsations possibles. Vérifie aussi 64 BPM."
+      ]
+    },
+    {
+      "id": "glass-orbit",
+      "source": "9c2ec025a384e1587c07a9c3b6f2ef1268f4e94f0d02d81ca60ecb8457392db5",
+      "positions": [
+        {
+          "id": "0870",
+          "start": 127369,
+          "end": 283924,
+          "db": -10
+        },
+        {
+          "id": "0880",
+          "start": 382107,
+          "end": 448037,
+          "db": -6
+        },
+        {
+          "id": "0890",
+          "start": 636844,
+          "end": 753709,
+          "db": -3
+        },
+        {
+          "id": "0920",
+          "start": 891582,
+          "end": 1024985,
+          "db": -9
+        },
+        {
+          "id": "0930",
+          "start": 1146320,
+          "end": 1218865,
+          "db": -5
+        }
+      ],
+      "peakReduction": 1.7911943197250366,
+      "bpm": 110.002,
+      "first": 110,
+      "segments": 1,
+      "confidence": 0.804,
+      "total": 112,
+      "within40": 112,
+      "underVoice": 44,
+      "within40UnderVoice": 44,
+      "p95Ms": 1.38,
+      "maxMs": 1.43,
+      "shared": true,
+      "ok": true,
+      "warnings": []
+    },
+    {
+      "id": "sakura-voltage",
+      "source": "2d71edaf88de4a6c6ab2aafa776808a9ed1b17acb153591027f3dac4e5091c98",
+      "positions": [
+        {
+          "id": "0870",
+          "start": 127619,
+          "end": 284174,
+          "db": -10
+        },
+        {
+          "id": "0880",
+          "start": 382856,
+          "end": 448786,
+          "db": -6
+        },
+        {
+          "id": "0890",
+          "start": 638093,
+          "end": 754958,
+          "db": -3
+        },
+        {
+          "id": "0920",
+          "start": 893331,
+          "end": 1026734,
+          "db": -9
+        },
+        {
+          "id": "0930",
+          "start": 1148568,
+          "end": 1221113,
+          "db": -5
+        }
+      ],
+      "peakReduction": 1.8253459930419922,
+      "bpm": 156.014,
+      "first": 156,
+      "segments": 1,
+      "confidence": 0.47,
+      "total": 160,
+      "within40": 160,
+      "underVoice": 63,
+      "within40UnderVoice": 63,
+      "p95Ms": 5.75,
+      "maxMs": 6.03,
+      "shared": true,
+      "ok": true,
+      "warnings": [
+        "Pulsation incertaine : timings des attaques conservés, grille à vérifier.",
+        "Pulsation double possible. La grille proposée suit les accents les plus marqués.",
+        "Plusieurs pulsations possibles. Vérifie aussi 78 BPM."
+      ]
+    }
+  ]
+}

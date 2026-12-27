@@ -34,7 +34,8 @@ with project(390,844,has_touch=True,is_mobile=True) as p:
     p.locator('#academyArchiveFile').set_input_files(str(copy))
     p.wait_for_selector('#academyProof[data-step=different]')
     check('Une ancienne copie intacte ne valide pas le dernier export',
-          'différente' in proof.inner_text())
+          'différente' in proof.inner_text() and
+          p.evaluate("PulseApp.store.get('settings','backup-reminder').then(s=>!s.checked)"))
     with p.expect_file_chooser() as picker:
         p.locator('#academyRead').click()
     picker.value.set_files(str(second.value.path()))

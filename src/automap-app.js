@@ -151,7 +151,23 @@ function install(app){
    if(pending){$('genConfirm').onclick=()=>this.run(()=>this.commitGeneration(),'Sauvegarde des niveaux…');$('genCancel').onclick=()=>{this.pendingGeneration=null;this.closeModal();};}else $('mapClose').onclick=()=>this.closeModal();
  };
  app.stopMappingPreview=function(){this.mappingListenSerial=(this.mappingListenSerial||0)+1;clearInterval(this.mappingListenTimer);if(this.mappingListening){this.audio.stop();this.mappingListening=false;}for(const o of this.mappingOscillators||[])try{o.stop();o.disconnect();}catch{}this.mappingOscillators=[];if($('mapListenStatus'))$('mapListenStatus').textContent='Écoute arrêtée.';};
- app.listenMapping=async function(chart,from=0,owner=this.song.id){if(owner!==this.song.id)throw Error('Le morceau a changé.');if(!Number.isFinite(from)||from<0||from>=this.song.duration)throw Error('Début d’écoute hors morceau.');this.stopMappingPreview();const serial=this.mappingListenSerial;await this.prepareAudio();if(serial!==this.mappingListenSerial||!$('modal').open)return;this.mappingListening=true;this.audio.play(this.buffer,from,1);this.mappingOscillators=[];const audio=this.audio,ctx=audio.ctx,end=Math.min(this.song.duration,from+12),notes=chart.notes.filter(n=>n.time+chart.offset>=from&&n.time+chart.offset<end);let index=0;
+ app.listenMapping=async function(chart,from=0,owner=this.song.id,source=this.song){
+   const selected=this.song;
+   if(owner!==selected.id||source!==selected&&!this.songs.includes(source))throw Error('Le morceau a changé.');
+   if(!Number.isFinite(from)||from<0||from>=source.duration)throw Error('Début d’écoute hors morceau.');
+   this.stopMappingPreview();
+   const serial=this.mappingListenSerial;
+   await this.audio.init();
+   if(serial!==this.mappingListenSerial||!$('modal').open||this.song!==selected)return;
+   const buffer=source===selected?await this.prepareAudio():await this.audioForComparison(source);
+   if(serial!==this.mappingListenSerial||!$('modal').open||this.song!==selected)return;
+   if(source!==selected&&!this.songs.includes(source))throw Error('Enregistrement source indisponible.');
+   this.audio.play(buffer,from,1);
+   this.mappingListening=true;
+   this.mappingOscillators=[];
+   const audio=this.audio,ctx=audio.ctx,end=Math.min(buffer.duration,from+12);
+   const notes=chart.notes.filter(n=>n.time+chart.offset>=from&&n.time+chart.offset<end);
+   let index=0;
    const tick=()=>{if(serial!==this.mappingListenSerial)return;const now=audio.time;if(now>=end){this.stopMappingPreview();return;}$('mapListenStatus').textContent=`${chart.difficulty} · ${now.toFixed(1)} / ${end.toFixed(1)} s`;while(index<notes.length&&notes[index].time+chart.offset<=now+.12){const n=notes[index++],when=ctx.currentTime+Math.max(0,n.time+chart.offset-now),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=740+n.lane*130;o.connect(g);g.connect(audio.sfxGain);g.gain.setValueAtTime(.25,when);g.gain.exponentialRampToValueAtTime(.001,when+.045);o.start(when);o.stop(when+.05);this.mappingOscillators.push(o);o.onended=()=>{o.disconnect();g.disconnect();const i=this.mappingOscillators.indexOf(o);if(i>=0)this.mappingOscillators.splice(i,1);};}};
    tick();this.mappingListenTimer=setInterval(tick,30);
  };

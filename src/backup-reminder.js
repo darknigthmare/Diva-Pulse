@@ -74,7 +74,7 @@
             const key = await token(file);
             job.signal.throwIfAborted();
             if (key !== current.token) {
-                const reason = current.token ? 'Le dernier export complet était différent.'
+                const reason = current.token ? 'Cette copie est différente du dernier export complet.'
                     : 'Aucun export complet à comparer sur ce navigateur.';
                 draw('Archive intègre. ' + reason + ' Rappel inchangé. Tu peux importer le fichier en copies.');
                 return false;

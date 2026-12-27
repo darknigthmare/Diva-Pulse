@@ -873,6 +873,23 @@ dialog#modal:has(#faceGraph25){width:min(1050px,calc(100vw - 24px));max-width:ca
 #startupHelp h1{font-size:clamp(24px,5vw,36px);line-height:1.13}
 #startupMessage{margin:20px auto;color:#ffd2df}
 
+/* Local tempo correction. Retain the timeline's horizontal room on phones. */
+.pulse-editor{margin-top:12px;padding:12px;border:1px solid #375563;border-radius:10px;background:#0d202c}
+.pulse-editor summary{cursor:pointer;color:#a8ffed;font-size:13px;font-weight:700}
+.pulse-editor p{margin:10px 0;color:#c1d5e0;font-size:13px;line-height:1.55}
+.pulse-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.pulse-controls label{font-size:12px}
+.pulse-controls button,.pulse-controls select{height:auto;min-height:42px;font-size:12px;touch-action:manipulation}
+#tempoTap{background:#a8ffed;color:#0c202a}
+#pulseFeedback{display:block;color:#ffdd9b;font-size:13px;line-height:1.5}
+.tempo-row{max-width:100%}
+.tempo-row button{min-height:36px}
+@media(max-width:600px){
+  .tempo-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tempo-toolbar label,.tempo-toolbar input,.tempo-toolbar button{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  .pulse-controls button,.pulse-controls label{flex:1 1 43%;padding:7px;min-width:0;white-space:normal}
+}
+
 /* V4: compact local-first workflows. Distinct panels, readable on small screens. */
 .library-tools{display:flex;align-items:end;gap:10px;margin:10px 0}.library-tools label{flex:1;font-size:10px;margin:0}.library-tools select{padding:7px;min-height:32px}.library-tools button{min-height:34px;font-size:10px;white-space:nowrap}.density-strip{display:block;width:100%;height:28px;opacity:.8;margin:4px 0 12px}.match-notice{padding:10px 12px;border:1px solid #65e1c64a;background:#69e4c811;border-radius:8px;display:flex;gap:12px;justify-content:space-between;align-items:center;margin:12px 0;font-size:11px;line-height:1.5}.match-notice[hidden]{display:none}.match-notice button{font-size:10px;padding:8px;flex-shrink:0}.catalog-list{max-height:45vh;overflow:auto;margin-top:15px}.catalog-entry{padding:14px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #334458}.catalog-entry strong,.catalog-entry small{display:block;line-height:1.7}.catalog-entry small{font-size:11px;color:#a9bbce}.catalog-entry>div{min-width:0;overflow-wrap:anywhere}.catalog-entry button{flex-shrink:0;font-size:10px;padding:10px}.generation-table{display:grid;gap:8px}.generation-row{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:12px;background:#17273a;border-radius:8px;font-size:12px}.generation-row>strong{color:#85f0de}.generation-row>span:last-of-type{grid-column:1/4;font-size:11px;color:#aabcce}.generation-row canvas{grid-column:1/4;width:100%;height:28px}.v4-settings{margin:20px auto;max-width:1100px;padding:24px;border:1px solid #2b4057;border-radius:16px;background:#101a2b}.v4-settings h2{font-size:24px;margin:10px 0 25px}.v4-settings h3{margin-top:26px}.v4-settings p{line-height:1.7;max-width:800px}.chord-row{display:grid;grid-template-columns:80px 1fr 1fr 40px;gap:12px;align-items:center;padding:6px 0}.chord-row label{margin:0}.chord-row span{font-size:16px;text-align:center}.chord-row input{font-family:monospace;text-transform:uppercase}.v4-sections{border:1px solid #2a4057;background:#132237;padding:12px;border-radius:8px;margin:10px 0;grid-column:1/-1}.v4-sections summary{letter-spacing:1px;font-size:11px;font-weight:bold;cursor:pointer}.section-form{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:12px}.section-row{display:flex;gap:6px;align-items:center;border-top:1px solid #31425a;padding:10px 0;font-size:12px}.section-row>span{flex:1}.section-row small{display:block;font-size:10px;color:#a9bbce}.section-row button{font-size:9px;padding:7px}.draft-status{font-size:10px;color:#a1cec6;margin:4px 10px;display:inline-block}.draft-entry{display:block;width:100%;margin:10px 0;text-align:left;padding:14px}.practice-progress{position:fixed;left:50%;transform:translateX(-50%);top:84px;padding:8px 12px;max-width:88vw;background:#0b192ccf;border:1px solid #65ded35a;border-radius:8px;z-index:10;font:11px monospace;text-align:center;pointer-events:none}.practice-summary{text-align:center;grid-column:1/-1}.mode-game .stage-vignette{background:rgba(0,0,0,var(--play-dim,.25));pointer-events:none}.danger{border-color:#ca8092;color:#ffbdd0}.fallback-label{position:absolute!important;inset:auto 16px 12px auto!important;font-size:9px!important;line-height:1.5!important;width:auto!important;max-width:230px!important;color:#87b6c3!important;opacity:.8;pointer-events:none}#fallbackStage{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}#stage{position:relative;z-index:1}#catalogCount{padding:1px 6px;border-radius:9px;background:#65cfbe22;margin-left:2px;color:#a2ffed}.mode-game .practice-progress[hidden]{display:none}
 @media(max-width:700px){.v4-settings{padding:15px;margin:12px 0}.chord-row{grid-template-columns:55px 1fr 1fr 32px;gap:6px}.chord-row span{font-size:13px}.section-form{grid-template-columns:1fr 1fr}.section-form>label:first-child{grid-column:1/3}.catalog-entry{align-items:flex-start}.catalog-entry button{padding:8px}.library-tools{gap:6px}.library-tools button{font-size:9px}.match-notice{display:block}.match-notice button{margin-top:5px}.practice-progress{top:65px;font-size:9px}.section-row{flex-wrap:wrap}.section-row>span{min-width:100px}.generation-row{font-size:10px}.fallback-label{font-size:8px!important;max-width:170px!important}.v4-sections{max-width:100%;box-sizing:border-box}}
@@ -1263,7 +1280,28 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
 <div class="venue-row"><input required type="number" step="1" min="0" max="999999" id="venueSeed"><button id="venueNext">Suivante</button></div>
 <button id="venueSave">Appliquer au morceau</button></details>
 <details><summary>Importer ton modèle 3D GLB</summary><p class="muted">GLB autonome : maillage, textures, squelette et animations LINEAR/STEP embarqués. Sans Draco, morph targets ni ressources externes. Un modèle importé remplace la distribution procédurale.</p><button id="importModel" class="secondary">＋ Importer .glb</button><button id="clearModel" class="subtle">Revenir aux silhouettes</button><select id="modelClips" aria-label="Animation du modèle" hidden></select><div class="two-col"><label>Rotation GLB (°)<input id="modelRotation" type="number" min="-180" max="180" step="5" value="0"></label><label>Taille GLB<input id="modelScale" type="number" min=".3" max="3" step=".05" value="1"></label></div><p id="modelInfo" class="muted"></p></details><details id="mmdPanel"><summary>MMD Stage · PMX/PMD + VMD/VPD</summary><p class="muted">Importe tes propres modèles et motions MikuMikuDance. Les fichiers restent locaux. Les droits des modèles, textures et motions restent ceux de leurs auteurs.</p><div class="mmd-actions"><button id="importMmd" class="secondary">＋ Importer un pack MMD</button><button id="clearMmd" class="subtle">Retirer le pack</button></div><input id="mmdInput" type="file" accept=".pmx,.pmd,.vmd,.vpd,.png,.jpg,.jpeg,.bmp,.tga,.sph,.spa" multiple hidden><div id="mmdInfo" class="mmd-info muted">Aucun pack MMD associé.</div><div class="two-col"><label>Offset motion (ms)<input id="mmdOffset" type="number" step="1" value="0"></label><label>Vitesse motion<input id="mmdRate" type="number" min=".25" max="4" step=".01" value="1"></label></div><label class="check"><input id="mmdCamera" type="checkbox" checked> Utiliser la caméra VMD si disponible</label><label class="check"><input id="mmdIk" type="checkbox" checked> IK MMD (solveur CCD)</label><label class="check"><input id="mmdLoop" type="checkbox"> Boucler la motion si elle est plus courte que le morceau</label><label class="check disabled"><input id="mmdPhysics" type="checkbox" disabled> Physique Bullet / rigid bodies — à venir</label><p class="mmd-runtime" id="mmdRuntime">Lecteur MMD : préparation…</p></details><button class="primary" data-view="library">VALIDER & RETOURNER AUX MORCEAUX</button></div><div class="wardrobe-right"><span class="tag">APERÇU 3D TEMPS RÉEL</span><button id="captureModel" class="secondary">Capturer la scène</button></div></section>
- <section id="editor" role="main" aria-label="Studio de partition" class="view editor-view"><div class="editor-head"><div><div class="eyebrow">03 / CHART & PV STUDIO</div><h2 aria-level="1">ÉCRIS LE RYTHME.</h2></div><div class="toolbar"><button id="editorNew">Nouvelle partition</button><button id="editorSave" class="primary">Enregistrer</button><button id="editorExport">Exporter JSON</button><button id="editorCSV">CSV</button><button id="editorMIDI">MIDI</button><button id="editorAudit">Contrôler</button><button id="editorImport">Importer</button></div></div><div class="editor-meta"><label>Partition<select id="editorChart"></select></label><label>Titre<input id="editorTitle" maxlength="180"></label><label>Difficulté<select id="editorDifficulty"></select></label><label>BPM<input id="editorBpm" type="number" min="20" max="400" step=".01"></label><label>Décalage (s)<input id="editorOffset" type="number" min="-30" max="30" step=".001"></label></div><details class="tempo-panel"><summary>CARTE DE TEMPO — BPM variables & repère de grille</summary><p class="muted">Temps de la partition, avant son décalage audio. Changer un tempo ne déplace pas les notes importées.</p><div class="tempo-toolbar"><label>À (s)<input id="tempoTime" type="number" min="0" step=".001" value="0"></label><label>BPM<input id="tempoBpm" type="number" min="20" max="400" step=".01" value="120"></label><button id="tempoAdd">Ajouter / remplacer</button><button id="tempoAtCursor">À la tête de lecture</button><label>Repère de grille (s)<input id="gridOrigin" type="number" min="-30" max="30" step=".001" value="0"></label></div><div id="tempoList"></div></details><div class="editor-work"><div class="timeline-panel"><div class="timeline-toolbar"><button id="editorPlay" class="secondary">▶ Écouter</button><button id="editorRecord">● Enregistrer les touches</button><button id="editorStop" aria-label="Arrêter la lecture ou la prise">■</button><button id="undoButton" title="Ctrl+Z">↶</button><button id="redoButton" title="Ctrl+Y">↷</button><label>Grille<select id="editorGrid"><option value="0">Libre</option><option value="4">1/4</option><option value="8" selected>1/8</option><option value="16">1/16</option><option value="12">1/12 · triolet</option><option value="24">1/24 · triolet</option><option value="32">1/32</option><option value="48">1/48</option></select></label><label>Vue<select id="editorZoom"><option value="4">4 s</option><option value="8" selected>8 s</option><option value="16">16 s</option><option value="32">32 s</option></select></label><output id="editorTime" aria-live="off">00:00.000</output></div><div class="selection-tools"><output id="selectionCount">0 sélectionnée</output><button id="selectAll">Tout</button><button id="selectVisible">Visible</button><button id="selectNone">Désélectionner</button><button id="lockNotes" aria-pressed="false" disabled>Verrouiller</button><button id="copyNotes">Copier</button><button id="pasteNotes">Coller au curseur</button><label class="check"><input id="editorMetronome" type="checkbox"> Métronome</label></div><details id="keyboardNotes">
+ <section id="editor" role="main" aria-label="Studio de partition" class="view editor-view"><div class="editor-head"><div><div class="eyebrow">03 / CHART & PV STUDIO</div><h2 aria-level="1">ÉCRIS LE RYTHME.</h2></div><div class="toolbar"><button id="editorNew">Nouvelle partition</button><button id="editorSave" class="primary">Enregistrer</button><button id="editorExport">Exporter JSON</button><button id="editorCSV">CSV</button><button id="editorMIDI">MIDI</button><button id="editorAudit">Contrôler</button><button id="editorImport">Importer</button></div></div><div class="editor-meta"><label>Partition<select id="editorChart"></select></label><label>Titre<input id="editorTitle" maxlength="180"></label><label>Difficulté<select id="editorDifficulty"></select></label><label>BPM<input id="editorBpm" type="number" min="20" max="400" step=".01"></label><label>Décalage (s)<input id="editorOffset" type="number" min="-30" max="30" step=".001"></label></div><details class="tempo-panel"><summary>CARTE DE TEMPO — BPM variables & repère de grille</summary><p class="muted">Temps de la partition, avant son décalage audio. Changer un tempo ne déplace pas les notes importées.</p><div class="tempo-toolbar"><label>À (s)<input id="tempoTime" type="number" min="0" step=".001" value="0"></label><label>BPM<input id="tempoBpm" type="number" min="20" max="400" step=".01" value="120"></label><button id="tempoAdd">Ajouter / remplacer</button><button id="tempoAtCursor">À la tête de lecture</button><label>Repère de grille (s)<input id="gridOrigin" type="number" min="-30" max="30" step=".001" value="0"></label></div><details id="pulseEditor" class="pulse-editor">
+  <summary>Corriger la pulsation</summary>
+  <p id="pulseAnalysis"></p>
+  <div class="pulse-controls">
+   <button id="tempoTap">Battre le tempo</button>
+   <button id="tempoTapReset">Recommencer</button>
+   <button id="tempoHalf">BPM ÷ 2</button>
+   <button id="tempoDouble">BPM × 2</button>
+  </div>
+  <p>Frappe au moins quatre temps. Pour garder ce BPM, choisis « Ajouter / remplacer ».</p>
+  <div class="pulse-controls">
+   <label>Portée de chaque côté<select id="pulseRadius">
+    <option value="1">1 temps</option><option value="2" selected>2 temps</option>
+    <option value="4">4 temps</option><option value="8">8 temps</option>
+   </select></label>
+   <button id="pulseEarlier">Avancer de 10 ms</button>
+   <button id="pulseLater">Retarder de 10 ms</button>
+   <button id="pulsePlace">Caler sur le temps saisi</button>
+  </div>
+  <p>Indique l’instant dans le champ « À (s) » ou utilise la tête de lecture. Seule la grille autour du temps le plus proche change. Les notes et le reste du morceau gardent leurs positions.</p>
+  <output id="pulseFeedback" role="status"></output>
+ </details><div id="tempoList"></div></details><div class="editor-work"><div class="timeline-panel"><div class="timeline-toolbar"><button id="editorPlay" class="secondary">▶ Écouter</button><button id="editorRecord">● Enregistrer les touches</button><button id="editorStop" aria-label="Arrêter la lecture ou la prise">■</button><button id="undoButton" title="Ctrl+Z">↶</button><button id="redoButton" title="Ctrl+Y">↷</button><label>Grille<select id="editorGrid"><option value="0">Libre</option><option value="4">1/4</option><option value="8" selected>1/8</option><option value="16">1/16</option><option value="12">1/12 · triolet</option><option value="24">1/24 · triolet</option><option value="32">1/32</option><option value="48">1/48</option></select></label><label>Vue<select id="editorZoom"><option value="4">4 s</option><option value="8" selected>8 s</option><option value="16">16 s</option><option value="32">32 s</option></select></label><output id="editorTime" aria-live="off">00:00.000</output></div><div class="selection-tools"><output id="selectionCount">0 sélectionnée</output><button id="selectAll">Tout</button><button id="selectVisible">Visible</button><button id="selectNone">Désélectionner</button><button id="lockNotes" aria-pressed="false" disabled>Verrouiller</button><button id="copyNotes">Copier</button><button id="pasteNotes">Coller au curseur</button><label class="check"><input id="editorMetronome" type="checkbox"> Métronome</label></div><details id="keyboardNotes">
     <summary>Édition au clavier</summary>
     <p id="entryHint">Temps de la partition avant décalage. La grille s’applique à l’ajout. Choisis « Modifier » pour ajuster la note au millième de seconde.</p>
     <div class="note-entry">
@@ -1354,6 +1392,11 @@ const LIMITS=[45,90,150,240,380,600,900,1350,2000,2800,3700,4600,5513];
 function validate(p){
  if(!p||p.version!==26||p.rate!==FPS||p.bands!==BANDS||!Number.isFinite(p.duration)||p.duration<.1||p.duration>MAX_SECONDS+.01)throw Error('Empreinte acoustique incompatible.');
  const count=Math.ceil(p.duration*FPS);
+ if(p.chroma!==undefined){
+  const c=p.chroma;
+  if(c?.version!==1||c.rate!==FPS||typeof c.levels!=='string'||c.levels.length!==count*12||/[^#-~]/.test(c.levels))
+   throw Error('Empreinte mélodique incompatible.');
+ }
  if(p.detail!==undefined){
   const d=p.detail;
   if(d?.version!==1||d.rate!==200||typeof d.levels!=='string'||d.levels.length!==Math.ceil(p.duration*d.rate)||/[^#-~]/.test(d.levels))
@@ -1367,6 +1410,50 @@ function fft(re,im){
  for(let i=1,j=0;i<N;i++){let bit=N>>1;for(;j&bit;bit>>=1)j^=bit;j^=bit;if(i<j){[re[i],re[j]]=[re[j],re[i]];}}
  for(let size=2;size<=N;size<<=1){const angle=-2*Math.PI/size,wr=Math.cos(angle),wi=Math.sin(angle);for(let start=0;start<N;start+=size){let ar=1,ai=0;for(let j=0;j<size/2;j++){const a=start+j,b=a+size/2,tr=ar*re[b]-ai*im[b],ti=ar*im[b]+ai*re[b];re[b]=re[a]-tr;im[b]=im[a]-ti;re[a]+=tr;im[a]+=ti;const x=ar*wr-ai*wi;ai=ar*wi+ai*wr;ar=x;}}}
 }
+// Sum pitch classes across octaves. Interpolate each FFT bin between two
+// neighbouring semitones. We compare energy, so antiphase stereo remains audible.
+function pitchBins(){
+ const bins=[];
+ for(let k=1;k<N/2;k++){
+  const hz=k*RATE/N;
+  if(hz<130||hz>3100)continue;
+  const note=69+12*Math.log2(hz/440),lo=Math.floor(note);
+  bins.push({k,p:lo%12,q:(lo+1)%12,w:note-lo});
+ }
+ return bins;
+}
+function pitchAgreement(source,target,offset){
+ if(!source.chroma||!target.chroma)return null;
+ const a=source.chroma.levels,b=target.chroma.levels;
+ const shift=offset*FPS,lo=Math.floor(shift),t=shift-lo;
+ const frames=new Float32Array(source.energy.length);
+ let total=0,active=0,count=0,sum=0,min=1,at=0;
+ const size=2*FPS;
+ // A four-bar change can be hidden in the mean of a whole track. Evaluate
+ // each two-second window with at least one full second of shared signal.
+ for(let i=0;i<frames.length;i++){
+  const j=i+lo;
+  if(j>=0&&j+1<target.energy.length&&source.energy[i]>13&&
+     target.energy[j]*(1-t)+target.energy[j+1]*t>13){
+   let dot=0,xx=0,yy=0;
+   for(let p=0;p<12;p++){
+    const x=a.charCodeAt(12*i+p)-35;
+    const k=12*j+p;
+    const y=(1-t)*b.charCodeAt(k)+t*b.charCodeAt(k+12)-35;
+    dot+=x*y;xx+=x*x;yy+=y*y;
+   }
+   if(xx&&yy){
+    // Store (cosine + 1) so absence and orthogonal spectra stay distinct.
+    frames[i]=1+Math.min(1,dot/Math.sqrt(xx*yy));
+    total+=frames[i]-1;active++;count++;sum+=frames[i]-1;
+   }
+  }
+  if(i>=size&&frames[i-size]){count--;sum-=frames[i-size]-1;}
+  if(i>=size-1&&count>=FPS&&sum/count<min){min=sum/count;at=(i-size+1)/FPS;}
+ }
+ if(active<3*FPS)return null;
+ return {average:+(total/active).toFixed(4),minimum:+min.toFixed(4),at};
+}
 function analyze(channels,sampleRate=RATE){
  if(sampleRate!==RATE||!Array.isArray(channels)||channels.length<1||channels.length>2||channels.some(x=>!(x instanceof Float32Array)))throw Error('PCM 11025 Hz mono/stéréo attendu.');
  const length=channels[0].length,duration=length/RATE;if(length<RATE*.1||duration>MAX_SECONDS+.01||channels.some(x=>x.length!==length))throw Error('Analyse acoustique : 0,1 seconde à 10 minutes.');
@@ -1374,12 +1461,21 @@ function analyze(channels,sampleRate=RATE){
  const count=Math.ceil(duration*FPS),energies=new Float64Array(count),spectrum=[],hann=Float64Array.from({length:N},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(N-1))),bins=new Int8Array(N/2+1);bins.fill(-1);
  for(let k=1;k<bins.length;k++){const hz=k*RATE/N;for(let b=0;b<BANDS;b++)if(hz>=LIMITS[b]&&hz<LIMITS[b+1]){bins[k]=b;break;}}
  const re=new Float64Array(N),im=new Float64Array(N),power=new Float64Array(BANDS);
+ const pitches=pitchBins(),chord=new Float64Array(12);
+ let tones='';
  for(let frame=0;frame<count;frame++){
+  chord.fill(0);
   const center=Math.round((frame+.5)*RATE/FPS),from=center-(N>>1);power.fill(0);let energy=0;
   for(const ch of channels){let sum=0,mean=0,n=0;for(let i=0;i<N;i++){const at=from+i,x=at>=0&&at<length?ch[at]:0;re[i]=x;mean+=x;n++;}mean/=n;
    for(let i=0;i<N;i++){const x=re[i]-mean;sum+=x*x;re[i]=x*hann[i];im[i]=0;}energy+=sum/N;fft(re,im);
    for(let k=1;k<bins.length;k++)if(bins[k]>=0)power[bins[k]]+=re[k]*re[k]+im[k]*im[k];
+   for(const {k,p,q,w} of pitches){
+    const value=re[k]*re[k]+im[k]*im[k];
+    chord[p]+=value*(1-w);chord[q]+=value*w;
+   }
   }
+  const norm=chord.reduce((a,b)=>a+b,0)||1;
+  for(const x of chord)tones+=String.fromCharCode(35+Math.round(91*Math.sqrt(x/norm)));
   energies[frame]=Math.sqrt(energy/channels.length);
   const total=power.reduce((a,b)=>a+b,0)||1;
   for(let b=0;b<BANDS;b++)spectrum.push(Math.round(255*Math.sqrt(power[b]/total)));
@@ -1397,9 +1493,43 @@ function analyze(channels,sampleRate=RATE){
   const rms=Math.sqrt(sum/(channels.length*(end-start)));
   levels+=String.fromCharCode(35+Math.min(91,Math.round(70*rms/Math.max(.0001,peak))));
  }
- return validate({version:26,rate:FPS,bands:BANDS,duration,energy,spectrum,detail:{version:1,rate,levels}});
+ return validate({version:26,rate:FPS,bands:BANDS,duration,energy,spectrum,chroma:{version:1,rate:FPS,levels:tones},detail:{version:1,rate,levels}});
 }
 function corr(a,b){const n=a.length;if(n<10)return 0;let x=0,y=0,xx=0,yy=0,xy=0;for(let i=0;i<n;i++){x+=a[i];y+=b[i];xx+=a[i]*a[i];yy+=b[i]*b[i];xy+=a[i]*b[i];}const d=Math.sqrt(Math.max(0,n*xx-x*x)*Math.max(0,n*yy-y*y));return d>1e-7?(n*xy-x*y)/d:0;}
+function detailRhythm(source,target,offset){
+ const a=source.detail.levels,b=target.detail.levels;
+ const exact=offset*source.detail.rate,shift=Math.floor(exact),w=exact-shift;
+ const from=Math.max(0,-shift),to=Math.min(a.length,b.length-shift-(w>0?1:0));
+ let x=0,y=0,xx=0,yy=0,xy=0;
+ for(let i=from;i<to;i++){
+  const u=a.charCodeAt(i)-35,l=b.charCodeAt(i+shift);
+  const v=(w>0?l+w*(b.charCodeAt(i+shift+1)-l):l)-35;
+  x+=u;y+=v;xx+=u*u;yy+=v*v;xy+=u*v;
+ }
+ const n=to-from,den=Math.sqrt(Math.max(0,n*xx-x*x)*Math.max(0,n*yy-y*y));
+ return den?(n*xy-x*y)/den:0;
+}
+function alignEnvelope(source,target,measurement){
+ const bin=1/source.detail.rate,offset=measurement.offset;
+ let rhythm=detailRhythm(source,target,offset);
+ if(measurement.spread<=10&&Math.abs(offset)<2&&rhythm<.99999){
+  // A fractional delay splits an attack between adjacent 5 ms windows.
+  // Interpolate the peak only within the middle bin of a concave maximum.
+  const l=detailRhythm(source,target,offset-bin);
+  const r=detailRhythm(source,target,offset+bin);
+  const height=2*rhythm-l-r;
+  if(height>1e-5&&rhythm>=l&&rhythm>=r){
+   const refined=+((offset+bin*(r-l)/(2*height)).toFixed(3));
+   const score=detailRhythm(source,target,refined);
+   if(score>rhythm){
+    measurement.binOffset=offset;
+    measurement.offset=refined;
+    rhythm=score;
+   }
+  }
+ }
+ measurement.rhythm=+rhythm.toFixed(4);
+}
 function measureOffset(source,target,coarse){
  const a=source.detail,b=target.detail;
  if(!a||!b)return null;
@@ -1439,6 +1569,7 @@ function compare(source,target){
  if(Math.abs(source.duration-target.duration)>2.05)return rejected('Durées trop différentes : aucune adaptation de vitesse.');
  if(Math.min(source.energy.filter(x=>x>12).length,target.energy.filter(x=>x>12).length)<FPS*3)return rejected('Signal silencieux ou insuffisant.');
  let best=null;
+ const plausible=[];
  for(let shift=-40;shift<=40;shift++){
   const from=Math.max(0,-shift),to=Math.min(source.energy.length,target.energy.length-shift),overlap=(to-from)/Math.min(source.energy.length,target.energy.length);if(overlap<.90)continue;
   const step=Math.max(1,Math.floor((to-from)/1200)),a=[],b=[];let spectral=0,active=0;const chunks=Array.from({length:4},()=>[[],[]]);
@@ -1446,17 +1577,64 @@ function compare(source,target){
    if(ea>.05&&eb>.05){let dot=0,aa=0,bb=0;for(let f=0;f<BANDS;f++){const x=source.spectrum[i*BANDS+f],y=target.spectrum[j*BANDS+f];dot+=x*y;aa+=x*x;bb+=y*y;}spectral+=dot/Math.sqrt(aa*bb||1);active++;}
   }
   const rhythm=corr(a,b),shape=active?spectral/active:0,score=.65*Math.max(0,rhythm)+.35*shape;
-  if(!best||score>best.score)best={candidate:false,score,rhythm,shape,overlap,offset:shift/FPS,segments:chunks.map(x=>corr(...x)),identityVerified:false};
+  if(!best||score>best.score||score>=.8){
+   const item={candidate:false,score,rhythm,shape,overlap,offset:shift/FPS,segments:chunks.map(x=>corr(...x)),identityVerified:false};
+   if(!best||score>best.score)best=item;
+   if(score>=.8)plausible.push(item);
+  }
  }
  if(!best)return rejected('Recouvrement insuffisant.');
+ // Repeating drum hits may favour an adjacent beat over the true offset.
+ // Compare up to four independent peaks using both the fine envelope and
+ // pitched content. A drift on the strongest peak still rejects the copy.
+ if(plausible.length>1&&source.chroma&&target.chroma&&source.detail&&target.detail){
+  const first=best,peaks=[];
+  let rank=-1;
+  for(const item of plausible.sort((a,b)=>b.score-a.score)){
+   if(peaks.length>=4||item.score<first.score-.12)break;
+   if(peaks.some(p=>Math.abs(p-item.offset)<.2))continue;
+   peaks.push(item.offset);
+   const fine=measureOffset(source,target,item.offset);
+   if(!fine?.stable){
+    if(item===first&&fine)break;
+    continue;
+   }
+   const harmony=pitchAgreement(source,target,fine.offset);
+   if(!harmony)continue;
+   const fit=fine.markers.reduce((sum,m)=>sum+m.score,0)/fine.markers.length;
+   const confidence=.35*item.score+.35*fit+.20*harmony.average+.10*harmony.minimum;
+   if(confidence>rank&&(item===first||fine.markers.length>=5&&fit>=.91&&harmony.average>=.95&&harmony.minimum>=.90)){
+    rank=confidence;best=item;best.timing=fine;best.melody=harmony;
+   }
+  }
+ }
  best.candidate=best.rhythm>=.92&&best.shape>=.94&&best.segments.filter(x=>x>=.82).length>=3;
  if(best.shape>=.88&&best.rhythm>=.6){
-  const fine=measureOffset(source,target,best.offset);
+  const fine=best.timing||measureOffset(source,target,best.offset);
   if(fine){
    best.timing=fine;
    if(!fine.stable)return {...best,candidate:false,reason:'Décalage variable entre les passages. Copie refusée.'};
+   // Trimming half a 50 ms frame can split every kick. A full-track
+   // comparison on the aligned 5 ms envelope can resolve this only with
+   // stable independent markers and corroborating pitch information.
+   alignEnvelope(source,target,fine);
    best.offset=fine.offset;
+   if(fine.binOffset!==undefined)delete best.melody;
+   if(!best.candidate&&fine.markers.length>=5&&fine.spread<=10&&fine.rhythm>=.95&&best.shape>=.92){
+    const tones=best.melody||pitchAgreement(source,target,best.offset);
+    if(tones&&tones.average>=.95&&tones.minimum>=.90){
+     best.melody=tones;
+     best.candidate=true;
+    }
+   }
    if(fine.markers.length>=5 && fine.markers.every(x=>x.score>=.91) && best.shape>=.92 && best.rhythm>=.9)best.candidate=true;
+  }
+ }
+ if(best.candidate){
+  const match=best.melody||pitchAgreement(source,target,best.offset);
+  if(match){
+   best.melody=match;
+   if(match.average<.95||match.minimum<.90)return {...best,candidate:false,reason:'Harmonie ou mélodie différente vers '+match.at.toFixed(1)+' s. Copie refusée.'};
   }
  }
  best.reason=best.candidate?'Ressemblance forte ; vérifier la version, les frappes et le décalage avant copie.':'Ressemblance insuffisante pour proposer les partitions.';
@@ -3087,6 +3265,65 @@ function beatToTime(chart,beat) {
   for(const p of map){if(p.beat>beat+EPS)break;m=p;}
   return m.time+(beat-m.beat)*60/m.bpm;
 }
+// Displace one quarter-note grid line without moving a note or introducing
+// a timing discontinuity outside its two anchors. Transform each original
+// tempo point, including changes inside the correction, by the local slope.
+function shiftPulse(chart,near,delta,radius=2,duration=7200){
+  if(![near,delta,radius,duration].every(Number.isFinite)||!Number.isInteger(radius)||
+     radius<1||radius>16||Math.abs(delta)>.25||duration<=0)throw Error('Correction locale hors plage.');
+  const c=C.validateChart(chart),map=tempoMap(c),origin=timeToBeat(c,c.gridOffset);
+  const number=Math.round(timeToBeat(c,near)-origin);
+  const beat=origin+number;
+  const previous=beatToTime(c,beat);
+  const last=Math.min(7200,duration-c.offset);
+  const from=Math.max(0,c.gridOffset,beatToTime(c,beat-radius));
+  const to=Math.min(last,beatToTime(c,beat+radius));
+  const next=previous+delta;
+  if(number<1||previous<=from+EPS||previous>=to-EPS)throw Error('Choisis une pulsation après le repère de grille, avant la fin du morceau.');
+  if(next<=from+EPS||next>=to-EPS)throw Error('Cette pulsation dépasserait une des deux bornes.');
+  if(!delta)return {chart:c,number,from,to,previous,next};
+  const factorA=(next-from)/(previous-from),factorB=(to-next)/(to-previous);
+  const points=[...map.map(m=>m.time),from,previous,to].sort((a,b)=>a-b);
+  const tempo=[];
+  let j=0;
+  for(let i=0;i<points.length;i++){
+    const t=points[i];
+    if(i>0&&t-points[i-1]<EPS)continue;
+    while(j+1<map.length&&map[j+1].time<=t+EPS)j++;
+    let time=t,bpm=map[j].bpm;
+    if(t>=from-EPS&&t<previous-EPS){
+      time=from+(Math.max(t,from)-from)*factorA;
+      bpm/=factorA;
+    }else if(t>=previous-EPS&&t<to-EPS){
+      time=next+(Math.max(t,previous)-previous)*factorB;
+      bpm/=factorB;
+    }
+    if(bpm<20||bpm>400)throw Error('Cette correction sort de la plage de 20 à 400 BPM.');
+    tempo.push({time,bpm});
+  }
+  const result=C.validateChart({...c,bpm:tempo[0].bpm,tempoMap:tempo});
+  // Guard both phase and absolute clocks even on a tightly spaced map.
+  for(const [oldTime,newTime] of [[from,from],[previous,next],[to,to],[c.gridOffset,c.gridOffset]]){
+    if(Math.abs(timeToBeat(result,newTime)-timeToBeat(c,oldTime))>1e-5)
+      throw Error('Les points de tempo sont trop proches pour cette correction.');
+  }
+  return {chart:result,number,from,to,previous,next};
+}
+
+// Use the median of recent taps. One doubled or missing input cannot change
+// the estimate by a factor of two. Unstable tapping only yields guidance.
+function tapPeriod(stamps){
+  if(!Array.isArray(stamps)||!stamps.every(Number.isFinite)||stamps.length>12)
+    throw Error('Mesure de pulsation invalide.');
+  const gaps=stamps.slice(1).map((t,i)=>t-stamps[i]).sort((a,b)=>a-b);
+  if(gaps.some(ms=>ms<=0))throw Error('Frappes hors ordre.');
+  if(gaps.length<3)return {count:stamps.length};
+  const n=gaps.length,median=(gaps[Math.floor((n-1)/2)]+gaps[Math.floor(n/2)])/2;
+  const stable=gaps.filter(ms=>Math.abs(ms-median)<=Math.max(20,.12*median));
+  const bpm=60000/median;
+  if(stable.length<n*.65||bpm<20||bpm>400)return {count:stamps.length,unstable:true};
+  return {count:stamps.length,bpm:+bpm.toFixed(2),agree:stable.length,total:n};
+}
 function snapChartTime(chart,time,division=8) {
   if(!division)return Math.max(0,time);
   const step=4/division, phase=C.finite(chart.gridOffset,0);
@@ -3366,7 +3603,7 @@ function exportMIDI(chart){
   out.push(...chunk('MThd',[...u16(1),...u16(2),...u16(ppqn)]));for(const t of [track(conductor),track(noteEvents)])for(const b of t)out.push(b);
   return new Uint8Array(out);
 }
-Object.assign(C,{tempoMap,timeToBeat,beatToTime,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,measuredTiming,practiceSegments,preserveLockedNotes,replayEntry,advanceRecorded,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
+Object.assign(C,{tempoMap,timeToBeat,beatToTime,shiftPulse,tapPeriod,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,measuredTiming,practiceSegments,preserveLockedNotes,replayEntry,advanceRecorded,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
 if(typeof module!=='undefined')module.exports=C;
 })(globalThis);
 </script><script id="music-live">/* DIVA PULSE 4. Pure, testable logic. No network or assets. */
@@ -3900,25 +4137,235 @@ function analyzeMusicPCM(input,sr=22050,progress=()=>{}) {
     if(beat-phase<.01)phase=0;
     tempoWindows[0].from=0;
   }
-  const reliable=tempoWindows.filter(w=>w.correlation>.32),variableTempo=shortChange||reliable.some(w=>{const d=Math.min(...[.5,1,2].map(m=>Math.abs(Math.log(w.bpm/(bpm*m)))));return d>.09;});
-  const confidence=onsets.length<4?0:clamp(.6*alignment+.4*(scores[0]?.score||0),0,.97)*(variableTempo?.7:1);
+  // Track observed accents with a slowly moving period. A missing beat can
+  // advance the clock but has no weight in the fit and never becomes a note.
+  function follow(period){
+    const firstStrong=onsets.find(o=>o.strength>=.68)||onsets[0];
+    const trace=[{t:firstStrong.time,w:firstStrong.strength}];
+    let last=firstStrong.time,local=period,from=0;
+    const recent=[];
+    while(last+local<onsets.at(-1).time+local*.17&&trace.length<3000){
+      const predicted=last+local,r=local*.225;
+      let best=null,value=0;
+      while(onsets[from]?.time<predicted-r)from++;
+      for(let i=from;onsets[i]?.time<predicted+r;i++){
+        const item=onsets[i],error=(item.time-predicted)/r;
+        const weight=item.strength-.56*error*error;
+        if(weight>value){best=item;value=weight;}
+      }
+      const t=best?.time??predicted;
+      if(best&&trace.at(-1).w>0){
+        recent.push(t-last);
+        if(recent.length>4)recent.shift();
+        local=Math.min(period*1.45,Math.max(period*.67,recent.reduce((s,v)=>s+v,0)/recent.length));
+      }
+      trace.push({t,w:best?.strength||0});
+      last=t;
+    }
+    while(trace.length>1&&trace.at(-1).w<.52)trace.pop();
+    const support=trace.reduce((s,r)=>s+r.w,0)/trace.length;
+    return {trace,support,period};
+  }
+
+  // A single greedy pass can jump to an offbeat during a spoken passage.
+  // Keep a small number of alternative phases for uncertain passages. The
+  // linked history avoids copying the rest of the track at every onset.
+  function pathFollow(period){
+    const firstStrong=onsets.find(o=>o.strength>=.68)||onsets[0];
+    let paths=[{t:firstStrong.time,w:firstStrong.strength,period,score:0}];
+    const end=onsets.at(-1).time,complete=[];
+    for(let n=1;n<3000&&paths.length;n++){
+      const candidates=[];
+      for(const path of paths){
+        const dt=path.period,predicted=path.t+dt;
+        if(predicted>end+dt*.22){
+          complete.push(path);
+          continue;
+        }
+        // Keep a weak beat hypothesis when speech or a sustained note has
+        // obscured the attack. The missing observation cannot create a note.
+        candidates.push({prev:path,t:predicted,w:0,period:dt,score:path.score-.44});
+        const r=dt*.3;
+        let lo=0,hi=onsets.length;
+        while(lo<hi){
+          const mid=(lo+hi)>>1;
+          if(onsets[mid].time<predicted-r)lo=mid+1;else hi=mid;
+        }
+        for(let i=lo;onsets[i]?.time<predicted+r;i++){
+          const event=onsets[i],error=(event.time-predicted)/dt;
+          const local=dt*(1+.56*error);
+          if(local<period*.66||local>period*1.48)continue;
+          const score=path.score+event.strength-.43-6*error*error-.1*Math.abs(Math.log(local/period));
+          candidates.push({prev:path,t:event.time,w:event.strength,period:local,score});
+        }
+      }
+      const used=new Set();
+      paths=[];
+      candidates.sort((a,b)=>b.score-a.score);
+      for(const p of candidates){
+        const key=Math.round(p.t*70)*256+Math.round(p.period*60);
+        if(used.has(key))continue;
+        paths.push(p);used.add(key);
+        if(paths.length===16)break;
+      }
+    }
+    const last=complete.sort((a,b)=>b.score-a.score)[0];
+    const trace=[];
+    for(let n=last;n;n=n.prev)trace.push({t:n.t,w:n.w});
+    trace.reverse();
+    while(trace.length>1&&trace.at(-1).w<.52)trace.pop();
+    const support=trace.reduce((s,r)=>s+r.w,0)/trace.length;
+    return {trace,support,period};
+  }
+
+  // Piecewise linear time against beat number, with shared endpoints.
+  // Penalize a new tempo segment, cap outlier cost, and require three beats
+  // per segment. The finite window also bounds work on a ten-minute track.
+  function fit(trace){
+    const n=trace.length,loss=new Float64Array(n).fill(Infinity),prev=new Int32Array(n).fill(-1);
+    loss[0]=0;
+    for(let i=3;i<n;i++){
+      if(trace[i].w<.45&&i!==n-1)continue;
+      for(let j=Math.max(0,i-96);j<=i-3;j++){
+        if(!Number.isFinite(loss[j]))continue;
+        const step=(trace[i].t-trace[j].t)/(i-j);
+        if(step<.24||step>1.5)continue;
+        let score=loss[j]+5;
+        for(let k=j+1;k<i&&score<loss[i];k++){
+          const err=trace[k].t-trace[j].t-(k-j)*step;
+          score+=trace[k].w*Math.min(9,err*err/.000225);
+        }
+        if(score<loss[i]){loss[i]=score;prev[i]=j;}
+      }
+    }
+    const fitted=[];
+    for(let i=n-1;i>0;i=prev[i]){
+      const j=prev[i];
+      if(j<0)return [];
+      const bpm=60*(i-j)/(trace[i].t-trace[j].t);
+      const support=trace.slice(j,i+1).reduce((s,r)=>s+r.w,0)/(i-j+1);
+      fitted.unshift({from:j?+trace[j].t.toFixed(6):0,to:i===n-1?duration:+trace[i].t.toFixed(6),
+        bpm:+bpm.toFixed(4),correlation:+Math.min(.97,support).toFixed(3)});
+    }
+    return fitted;
+  }
+
+  // Look at the phase of offbeats, not just consecutive pairs of attacks.
+  // A ternary subdivision has a strong first third too. It is not swing.
+  function swingEvidence(trace){
+    let straight=0,early=0,late=0,cycles=0,index=0;
+    for(let i=1;i<trace.length;i++){
+      const lo=trace[i-1],hi=trace[i];
+      if(lo.w<.35||hi.w<.35)continue;
+      cycles++;
+      while(onsets[index]?.time<lo.t)index++;
+      for(let j=index;onsets[j]?.time<hi.t;j++){
+        const o=onsets[j],phase=(o.time-lo.t)/(hi.t-lo.t);
+        if(o.strength<.17)continue;
+        if(Math.abs(phase-.5)<.065)straight+=o.strength;
+        if(Math.abs(phase-1/3)<.067)early+=o.strength;
+        if(Math.abs(phase-2/3)<.067)late+=o.strength;
+      }
+    }
+    return cycles>=8&&late>=cycles*.31&&late>2.3*straight&&late>2.5*early;
+  }
+
+  let traced=null,tempoMethod='correlation',pulseSupport=0,octaveAmbiguous=false,expressive=false;
+  if(!shortChange&&onsets.length>=16){
+    let pick=follow(beat);
+    // A broad kick recurring at half speed can win the correlation even
+    // when the intervening beats are stronger. Require sustained accents,
+    // a close rival, and keep the ambiguity visible to the chart author.
+    if(bpm<=105&&candidates.some(v=>Math.abs(v.bpm/(2*bpm)-1)<.025&&v.score>.78*scores[0].score)){
+      const twice=follow(beat/2);
+      // In an accented click track every alternate pulse may be just as
+      // strong. Prefer the grid accounting for all attacks, with a warning.
+      const strong=onsets.filter(o=>o.strength>.6).length;
+      const allAttacks=strong>=twice.trace.length*.85&&strong<=twice.trace.length*1.1&&twice.support>.92;
+      // Dense mixes may have a very strong backbeat. Do not ignore the
+      // intervening pulses when both clocks have consistent strong support.
+      const close=twice.support>.86*pick.support&&twice.support>.79;
+      if(twice.trace.length>=24&&twice.support>.76&&(twice.support>pick.support+.045||allAttacks||close)){
+        pick=twice;
+        octaveAmbiguous=true;
+      }
+    }else if(bpm>=155&&candidates.some(v=>Math.abs(v.bpm*2/bpm-1)<.07)){
+      const half=follow(beat*2);
+      if(half.trace.length>=16&&half.support>.74&&half.support>pick.support+.16){
+        pick=half;
+        octaveAmbiguous=true;
+      }
+    }
+    if(pick.trace.length>=16&&pick.support>.45&&pick.support<.93){
+      const alternate=pathFollow(pick.period);
+      const ratio=alternate.trace.length/pick.trace.length;
+      if(alternate.support>pick.support+.03&&ratio>.9&&ratio<1.10)pick=alternate;
+    }
+    const {trace,support}=pick;
+    const span=trace.at(-1).t-trace[0].t;
+    if(trace.length>=16&&support>=.70&&span>=.68*duration){
+      const slopes=[];
+      for(let i=6;i<trace.length;i+=3)slopes.push((trace[i].t-trace[i-6].t)/6);
+      slopes.sort((a,b)=>a-b);
+      const range=slopes[Math.floor(.9*slopes.length)]/slopes[Math.floor(.1*slopes.length)];
+      const variable=range>1.072;
+      const fitted=variable?fit(trace):[];
+      if(!variable||fitted.length>1&&fitted.length<=512&&fitted.every(w=>w.correlation>.4)){
+        traced=trace;
+        pulseSupport=+support.toFixed(3);
+        if(variable){
+          tempoMethod='accents';
+          tempoWindows.splice(0,tempoWindows.length,...fitted);
+          bpm=fitted[0].bpm;
+          expressive=fitted.length>=4&&fitted.some((e,i)=>i&&e.bpm>fitted[i-1].bpm*1.035)&&
+            fitted.some((e,i)=>i&&e.bpm<fitted[i-1].bpm*.965);
+        }else if(octaveAmbiguous){
+          // Regress the chosen pulse positions again after an octave switch.
+          // Doubling an integer autocorrelation lag accumulates timing error.
+          let sw=0,sx=0,sy=0,sxx=0,sxy=0;
+          for(let i=0;i<trace.length;i++){
+            const {t,w}=trace[i];
+            sw+=w;sx+=w*i;sy+=w*t;sxx+=w*i*i;sxy+=w*i*t;
+          }
+          const slope=(sw*sxy-sx*sy)/(sw*sxx-sx*sx);
+          bpm=60/(slope>.24&&slope<1.5?slope:pick.period);
+        }
+        if(variable||octaveAmbiguous){
+          beat=60/bpm;
+          phase=trace[0].t%beat;
+          if(beat-phase<.01)phase=0;
+        }
+      }
+    }
+  }
+
+  const reliable=tempoWindows.filter(w=>w.correlation>.32&&w.to-w.from>=5);
+  const variableTempo=shortChange||tempoMethod==='accents'||!traced&&reliable.some(w=>{
+    const d=Math.min(...[.5,1,2].map(m=>Math.abs(Math.log(w.bpm/(bpm*m)))));
+    return d>.09;
+  });
+  const globalConfidence=clamp(.6*alignment+.4*(scores[0]?.score||0),0,.97);
+  const confidence=onsets.length<4?0:Math.min(octaveAmbiguous?.47:.97,
+    Math.max(globalConfidence,pulseSupport*.86)*(variableTempo?.7:1));
   const energy=[],regions=[];let from=null;
   for(let j=0;j<env.length;j+=10){const time=j*small/sr;let v=0;for(let k=j;k<Math.min(env.length,j+10);k++)v=Math.max(v,env[k]);energy.push({time:+time.toFixed(6),value:clamp(v/maxEnv)});if(v>gate&&from===null)from=time;if((v<=gate||j+10>=env.length)&&from!==null){const to=v>gate?duration:time;if(to-from>.03)regions.push({from,to});from=null;}}
   const merged=[];for(const r of regions){if(merged.length&&r.from-merged.at(-1).to<.12)merged.at(-1).to=r.to;else merged.push({...r});}
   const warnings=[];
   if(confidence<.5)warnings.push('Pulsation incertaine : timings des attaques conservés, grille à vérifier.');
   if(variableTempo)warnings.push('Variations de tempo probables. Écoute les changements de grille dans le Studio.');
+  if(octaveAmbiguous)warnings.push('Pulsation double possible. La grille proposée suit les accents les plus marqués.');
+  if(expressive)warnings.push('Rubato probable. Vérifie les accélérations et ralentissements dans le Studio.');
   const alternatives=candidates.filter(x=>x.rank>=scores[0].rank*.9 && Math.abs(Math.log(x.bpm/bpm))>.15);
   if(alternatives.length)warnings.push('Plusieurs pulsations possibles. Vérifie aussi '+alternatives.map(x=>x.bpm).join(', ')+' BPM.');
   const gaps=onsets.slice(1).map((o,i)=>o.time-onsets[i].time);
   const pairs=gaps.slice(1).filter((g,i)=>Math.abs(g+gaps[i]-beat)<.025 &&
     Math.abs(Math.max(g,gaps[i])/Math.min(g,gaps[i])-2)<.3);
-  const swing=pairs.length>=6&&pairs.length>gaps.length*.45;
+  const swing=pairs.length>=6&&pairs.length>gaps.length*.45||!!traced&&swingEvidence(traced);
   if(swing)warnings.push('Swing probable. Conserve les temps des attaques ou vérifie la grille ternaire.');
   if(clip/(length*ch.length)>.005)warnings.push('Audio probablement écrêté : certaines attaques peuvent être moins précises.');
   if(onsets.length<8)warnings.push('Très peu d’attaques : les cinq difficultés peuvent rester proches.');
   progress(1,'Analyse terminée');
-  return {version:6,algorithm:'multiband-family-v6',duration,bpm:+bpm.toFixed(3),phase:+phase.toFixed(6),confidence:+confidence.toFixed(3),onsets,energy,regions:merged,tempoWindows,variableTempo,swing,silent:false,candidates:candidates.map(x=>x.bpm),tempoCandidates:candidates.map(x=>({bpm:x.bpm,correlation:+x.score.toFixed(3)})),warnings,channels:ch.length,clippingRatio:clip/(length*ch.length)};
+  return {version:6,algorithm:'multiband-family-v6',duration,bpm:+bpm.toFixed(3),phase:+phase.toFixed(6),confidence:+confidence.toFixed(3),onsets,energy,regions:merged,tempoWindows,tempoMethod,pulseSupport,octaveAmbiguous,expressive,variableTempo,swing,silent:false,candidates:candidates.map(x=>x.bpm),tempoCandidates:candidates.map(x=>({bpm:x.bpm,correlation:+x.score.toFixed(3)})),warnings,channels:ch.length,clippingRatio:clip/(length*ch.length)};
 }
 
 const PROFILES=Object.freeze([
@@ -3942,6 +4389,13 @@ function inRegion(a,time){if(!a.regions?.length)return true;return a.regions.som
 function estimateTempoMap(analysis){
  const base=Math.max(40,Math.min(300,+analysis?.bpm||120)),duration=Math.max(.1,+analysis?.duration||0),wins=(analysis?.tempoWindows||[]).filter(w=>Number.isFinite(+w.bpm)&&+w.bpm>=20&&+w.bpm<=400&&Number.isFinite(+w.from)&&(+w.correlation||0)>=.24).sort((a,b)=>a.from-b.from);
  if(!wins.length||!analysis?.variableTempo)return [{time:0,bpm:+base.toFixed(3),confidence:+(analysis?.confidence||0).toFixed(3)}];
+ // A tracked grid already has common endpoints. Moving them to the
+ // centres of correlation windows would reintroduce drift after each phrase.
+ if(analysis.tempoMethod==='accents'&&wins.length===analysis.tempoWindows.length&&
+    wins.length<=512&&wins[0].from===0&&wins.every((w,i)=>w.bpm>=40&&w.bpm<=250&&
+      w.from>=0&&w.from<duration&&w.correlation<=1&&(!i||w.from>wins[i-1].from+.01))){
+   return wins.map(w=>({time:+w.from,bpm:+w.bpm,confidence:+w.correlation}));
+ }
  const normalize=b=>{let x=+b;while(x<base*.66)x*=2;while(x>base*1.55)x/=2;return Math.max(40,Math.min(300,x));};
  const raw=[{time:0,bpm:base,confidence:+(analysis?.confidence||0)}];
  for(const w of wins){const bpm=normalize(w.bpm),prev=raw.at(-1);if(Math.abs(Math.log(bpm/prev.bpm))<.025)continue;raw.push({time:Math.max(0,Math.min(duration,+w.from)),bpm,confidence:+w.correlation||0});}
@@ -3992,7 +4446,7 @@ function generateChartFamily(analysis,raw={}) {
  const opts=mappingOptions(raw);
  if(!analysis||analysis.silent||!Number.isFinite(analysis.duration)||analysis.duration<=0||analysis.duration>600.01||!Array.isArray(analysis.onsets)||analysis.onsets.length>60000)throw Error('Analyse musicale absente ou invalide.');
  const bpm=opts.bpm||analysis.bpm||120;if(!Number.isFinite(bpm)||bpm<40||bpm>300)throw Error('Tempo invalide dans l’analyse.');
- const beat=60/bpm,phase=opts.bpm?C.generationPhase(analysis.onsets,bpm):(analysis.phase||0),conf=analysis.confidence||0,tempoMap=opts.bpm?[{time:0,bpm:opts.bpm,confidence:1}]:estimateTempoMap(analysis),gridMap=gridTempoMap(tempoMap),quantize=opts.quantize&&(conf>=.42||opts.bpm!==undefined||tempoMap.some(x=>(x.confidence||0)>=.45));
+ const beat=60/bpm,phase=opts.bpm?C.generationPhase(analysis.onsets,bpm):(analysis.phase||0),conf=analysis.confidence||0,tempoMap=opts.bpm?[{time:0,bpm:opts.bpm,confidence:1}]:estimateTempoMap(analysis),gridMap=gridTempoMap(tempoMap),quantize=opts.quantize&&(!analysis.octaveAmbiguous||!!opts.bpm)&&(conf>=.42||opts.bpm!==undefined||tempoMap.some(x=>(x.confidence||0)>=.45));
  const rawEvents=analysis.onsets.filter(o=>Number.isFinite(o.time)&&Number.isFinite(o.strength)&&o.time>=0&&o.time<analysis.duration-.06&&o.strength>0&&inRegion(analysis,o.time)&&atEnergy(analysis,o.time)>=.018).sort((a,b)=>a.time-b.time);
  const rhythm=rhythmWindows(rawEvents,gridMap,phase),rhythmMap=new Map(rhythm.map(w=>[w.index,w]));
  const events=[];
@@ -4066,9 +4520,19 @@ function generateChartFamily(analysis,raw={}) {
  const sections=sectionDraft.map((s,i)=>{const prev=sectionDraft[i-1],next=sectionDraft[i+1];let role='verse';if(i===0)role='intro';else if(i===sectionDraft.length-1)role='outro';else if(s.energy>meanEnergy*1.18&&s.density>meanDensity*.95)role='chorus';else if(prev&&s.energy>prev.energy*1.22)role='build';else if(prev&&next&&s.energy<meanEnergy*.72&&s.energy<prev.energy*.82)role='break';else if(s.spectral>.48&&s.density>meanDensity*1.08)role='solo';const names={intro:'Intro',verse:'Couplet',chorus:'Refrain',build:'Montée',break:'Pont / calme',solo:'Solo',outro:'Final'};return {id:'auto-section-'+s.idx,label:`${names[role]} · ${i+1}`,from:s.from,to:s.to,role,energy:+s.energy.toFixed(4),density:+s.density.toFixed(4),confidence:+Math.min(.95,.45+Math.abs(s.energy-meanEnergy)*.7+Math.abs(s.density-meanDensity)*.08).toFixed(3)};});
  const familyId='family6-'+C.hashText(JSON.stringify([analysis.duration,bpm,phase,tempoMap,opts.seed,opts.density,opts.style,opts.focus,opts.quantize,opts.holds,opts.slides,opts.chords,base.map(e=>[e.time,e.birth,e.note.lane,e.note.type])])).toString(16);
  const charts=PROFILES.map((p,level)=>C.validateChart({title:opts.title||'Musique importée',id:C.uid(),bpm,tempoMap:gridTempoMap(tempoMap),gridOffset:phase,offset:0,difficulty:p.difficulty,source:'generated',notes:[...base.filter(e=>e.birth<=level).map(e=>({...e.note,approach:p.approach})),...extras.filter(n=>n.birth<=level).map(n=>({...n,approach:p.approach}))],sections:structuredClone(sections),generator:{version:6,algorithm:'coherent-family',familyId,seed:opts.seed,density:opts.density,style:opts.style,focus:opts.focus,quantize,requestedQuantize:opts.quantize,detectedBpm:analysis.bpm,usedBpm:bpm,confidence:conf,motifs:motifs.size,attacks:events.length,options:opts,warning:'Mapping heuristique local : vérifier à l’écoute. Pas une partition officielle.'}}));
- const report=measureFamily(charts,analysis,opts);report.rhythmWindows=rhythm;report.ternaryWindows=rhythm.filter(w=>w.division===6).length;report.algorithmRevision=19;
+ const report=measureFamily(charts,analysis,opts);report.rhythmWindows=rhythm;report.ternaryWindows=rhythm.filter(w=>w.division===6).length;report.algorithmRevision=20;
  if(report.ternaryWindows)report.warnings.push(`${report.ternaryWindows} phrase(s) à subdivision ternaire probable. Vérifier à l’écoute.`);
- for(const c of charts){c.generator.algorithmRevision=19;c.generator.rhythmWindows=structuredClone(rhythm);}
+ const timing={
+   version:1,method:opts.bpm?'manual':analysis.tempoMethod==='accents'?'accents':'correlation',
+   swing:!!analysis.swing,expressive:!!analysis.expressive,ambiguous:!!analysis.octaveAmbiguous,
+   alternatives:(analysis.candidates||[]).filter(n=>Number.isFinite(n)&&n>=20&&n<=400).slice(0,5),
+   segments:tempoMap.map(m=>({time:m.time,bpm:m.bpm,confidence:m.confidence||0}))
+ };
+ for(const c of charts){
+   c.generator.algorithmRevision=report.algorithmRevision;
+   c.generator.rhythmWindows=structuredClone(rhythm);
+   c.generator.timing=structuredClone(timing);
+ }
  for(const c of charts)c.generator.quality={...report.rows.find(r=>r.difficulty===c.difficulty),ok:report.ok,warnings:report.warnings};
  if(!report.ok)throw Error('Mapping refusé par le contrôle de jouabilité : '+report.errors.slice(0,3).join(' '));
  return {familyId,charts,report,analysis,options:opts};
@@ -9754,6 +10218,7 @@ class EditorV3 extends Base {
   constructor(app){super(app);this.selection=new Set();this.clipboard=[];this.metronome=false;this.nextClick=0;this.bindV3();}
   bindV3(){
     const on=(id,fn)=>$(id).addEventListener('click',()=>{try{const p=fn();p?.catch?.(e=>this.app.toast(e.message,true));}catch(e){this.app.toast(e.message,true);}});
+    this.bindPulses(on);
     C.LANE_NAMES.forEach((name,i)=>$('entryLane').add(new Option(C.LANES[i]+' · '+name,i)));
     const report=text=>$('entryReport').textContent=text;
     const ready=()=>{
@@ -9815,7 +10280,7 @@ class EditorV3 extends Base {
     on('applyLayout',()=>this.transform('layout',{pattern:$('layoutPattern').value}));
     on('editorMIDI',()=>{if(this.chart)S.download(new Blob([C.exportMIDI(this.chart)],{type:'audio/midi'}),this.chart.title+'.mid');});
     on('editorAudit',()=>this.app.auditDialog(this.chart));
-    on('tempoAdd',()=>this.setTempo(+$('tempoTime').value,+$('tempoBpm').value));
+    on('tempoAdd',()=>{if(ready())this.setTempo($('tempoTime').valueAsNumber,$('tempoBpm').valueAsNumber);});
     on('tempoAtCursor',()=>{$('tempoTime').value=Math.max(0,this.cursor-this.chart.offset).toFixed(3);$('tempoBpm').value=C.tempoAt(this.chart,this.cursor-this.chart.offset);});
     $('gridOrigin').addEventListener('change',()=>{const before=structuredClone(this.chart);this.chart.gridOffset=+$('gridOrigin').value;this.commit(before);});
     $('timelineScroll').addEventListener('input',()=>this.resetClick());
@@ -9826,7 +10291,83 @@ class EditorV3 extends Base {
     on('autoPV',()=>this.autoPV());
     for(const [id,key] of [['pvBlend','blend'],['videoOffset','videoOffset']])$(id).addEventListener('change',async()=>{if(id==='pvBlend')this.app.song.scene.blend=C.clamp(+$('pvBlend').value,0,3);else this.app.song.videoOffset=C.clamp(+$('videoOffset').value,-30,30);await this.app.saveSong();this.app.stage.blend=this.app.song.scene.blend;});
   }
-  load(chart){super.load(chart);this.selection?.clear();this.renderTempo();$('entryReport').textContent='';$('entryTime').value=0;}
+  bindPulses(on){
+    const show=text=>$('pulseFeedback').textContent=text;
+    const field=$('tempoBpm');
+    const suggest=value=>{
+      if(!Number.isFinite(value)||value<20||value>400)return show('Le tempo doit rester entre 20 et 400 BPM.');
+      field.value=+value.toFixed(2);
+      show('Proposition de '+field.value+' BPM. La grille reste inchangée avant validation.');
+    };
+    on('tempoHalf',()=>suggest(field.valueAsNumber/2));
+    on('tempoDouble',()=>suggest(field.valueAsNumber*2));
+    on('tempoTapReset',()=>{this.beatTaps=[];show('Frappe quatre temps réguliers.');});
+    on('tempoTap',()=>{
+      const now=performance.now(),last=this.beatTaps.at(-1);
+      if(last!==undefined&&now-last<90)return;
+      if(now-last>3200)this.beatTaps=[];
+      this.beatTaps=[...this.beatTaps.slice(-11),now];
+      const result=C.tapPeriod(this.beatTaps);
+      if(result.unstable)return show('Intervalles irréguliers ou hors plage. Reprends une pulsation stable.');
+      if(!result.bpm)return show(result.count+' sur 4 frappes.');
+      field.value=result.bpm;
+      show(result.bpm+' BPM proposés. '+result.agree+' intervalles cohérents sur '+result.total+'.');
+    });
+    const shift=delta=>{
+      if(!this.chart||this.listening||this.recording||this.drag)return show('Arrête la lecture ou la prise avant la correction.');
+      try{
+        const near=$('tempoTime').valueAsNumber,radius=+$('pulseRadius').value;
+        const before=this.chart,duration=this.app.song.duration;
+        if(!Number.isFinite(near)||near<0||near+before.offset>duration)return show('Choisis un instant dans la partition.');
+        if(delta===null)delta=near-C.shiftPulse(before,near,0,radius,duration).previous;
+        if(Math.abs(delta)<.000001)return show('La pulsation est déjà calée.');
+        const move=C.shiftPulse(before,near,delta,radius,duration);
+        this.chart=move.chart;
+        if(!this.commit(before))return;
+        $('editorBpm').value=this.chart.bpm;
+        $('tempoTime').value=+move.next.toFixed(6);
+        field.value=C.tempoAt(this.chart,move.next);
+        this.cursor=Math.max(0,move.next+this.chart.offset);
+        this.start=Math.max(0,this.cursor-this.zoom*.35);
+        this.resetClick();
+        this.draw();
+        const sec=time=>time.toLocaleString('fr-FR',{minimumFractionDigits:3,maximumFractionDigits:3});
+        show('Grille de '+sec(move.from)+' à '+sec(move.to)+' s. Temps déplacé de '+
+             sec(move.previous)+' à '+sec(move.next)+' s. Annulation disponible.');
+      }catch(error){show(error.message);}
+    };
+    on('pulseEarlier',()=>shift(-.010));
+    on('pulseLater',()=>shift(.010));
+    on('pulsePlace',()=>shift(null));
+  }
+  showPulseEstimate(){
+    const chart=this.chart,info=chart.generator?.timing;
+    const base=info?.version===1&&Array.isArray(info.segments)&&info.segments.length<=512;
+    const matches=new Map();
+    const manual='Carte définie dans le Studio ou importée. Aucun indice de détection disponible.';
+    if(!base||info.method==='manual'){
+      $('pulseAnalysis').textContent=manual;
+      return matches;
+    }
+    const parts=['Estimation initiale par '+(info.method==='accents'?'suivi des accents.':'corrélation.')];
+    if(info.swing)parts.push('Swing probable.');
+    if(info.expressive)parts.push('Rubato probable.');
+    if(info.ambiguous)parts.push('Pulsation double possible. Vérifie les deux vitesses.');
+    const choices=Array.isArray(info.alternatives)?info.alternatives.slice(0,5).filter(n=>Number.isFinite(n)&&n>=20&&n<=400):[];
+    if(choices.length)parts.push('Tempos à écouter en BPM · '+choices.join(' / ')+'.');
+    $('pulseAnalysis').textContent=parts.join(' ');
+    for(const s of info.segments){
+      if(Number.isFinite(s?.time)&&Number.isFinite(s.bpm)&&Number.isFinite(s.confidence)&&s.confidence>=0&&s.confidence<=1)
+        matches.set(s.time,{bpm:s.bpm,percent:Math.round(100*s.confidence)});
+    }
+    return matches;
+  }
+  load(chart){
+    this.beatTaps=[];
+    $('pulseFeedback').textContent='';
+    $('tempoTime').value=0;
+    $('tempoBpm').value=chart.bpm||120;
+    super.load(chart);this.selection?.clear();this.renderTempo();$('entryReport').textContent='';$('entryTime').value=0;}
   async open(){const wanted=this.app.chart;if(this.chart&&this.ownerId===this.app.song.id&&wanted&&wanted.id!==this.originalId&&wanted.id!==this.chart.id){await this.autosave();this.load(wanted);}await super.open();this.renderTempo();$('pvBlend').value=this.app.song.scene.blend??.5;$('videoOffset').value=this.app.song.videoOffset||0;}
   fill(){super.fill();this.renderTempo();}
   get selectedNotes(){const set=this.selection||new Set(this.selected?[this.selected]:[]);return this.chart?.notes.filter(n=>set.has(n.id))||[];}
@@ -9861,7 +10402,15 @@ class EditorV3 extends Base {
   }
   setTempo(time,bpm){if(!Number.isFinite(time)||time<0||time>7200||!Number.isFinite(bpm)||bpm<20||bpm>400)return this.app.toast('Temps ≥ 0 et BPM entre 20 et 400 attendus.',true);const before=structuredClone(this.chart);this.chart.tempoMap=this.chart.tempoMap.filter(m=>Math.abs(m.time-time)>1e-7);this.chart.tempoMap.push({time,bpm});if(time===0)this.chart.bpm=bpm;if(this.commit(before))$('editorBpm').value=this.chart.bpm;}
   renderTempo(){if(!this.chart||!$('tempoList'))return;const el=$('tempoList');el.replaceChildren();$('gridOrigin').value=this.chart.gridOffset||0;
-    for(const m of this.chart.tempoMap){const row=document.createElement('div');row.className='tempo-row';const label=document.createElement('button');label.textContent=`${m.time.toFixed(3)} s  /  ${m.bpm.toFixed(2)} BPM`;label.onclick=()=>{$('tempoTime').value=m.time;$('tempoBpm').value=m.bpm;this.cursor=m.time+this.chart.offset;this.start=Math.max(0,this.cursor-1);this.draw();};row.append(label);
+    const estimates=this.showPulseEstimate();
+    for(const m of this.chart.tempoMap){const row=document.createElement('div');row.className='tempo-row';const label=document.createElement('button');label.textContent=`${m.time.toFixed(3)} s  /  ${m.bpm.toFixed(2)} BPM`;
+      const estimate=estimates.get(m.time);
+      if(estimate&&estimate.bpm===m.bpm){
+        label.textContent+=' · '+estimate.percent+' %';
+        label.setAttribute('aria-label',label.textContent.replace(' · ',' · confiance initiale '));
+        label.title='Confiance initiale sur ce passage';
+      }
+      label.onclick=()=>{$('tempoTime').value=m.time;$('tempoBpm').value=m.bpm;this.cursor=m.time+this.chart.offset;this.start=Math.max(0,this.cursor-1);this.draw();};row.append(label);
       if(m.time>0){const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Supprimer le tempo à '+m.time+' secondes');del.onclick=()=>{const before=structuredClone(this.chart);this.chart.tempoMap=this.chart.tempoMap.filter(x=>x.time!==m.time);this.commit(before);};row.append(del);}el.append(row);
     }
   }
@@ -11735,7 +12284,23 @@ function install(app){
    if(pending){$('genConfirm').onclick=()=>this.run(()=>this.commitGeneration(),'Sauvegarde des niveaux…');$('genCancel').onclick=()=>{this.pendingGeneration=null;this.closeModal();};}else $('mapClose').onclick=()=>this.closeModal();
  };
  app.stopMappingPreview=function(){this.mappingListenSerial=(this.mappingListenSerial||0)+1;clearInterval(this.mappingListenTimer);if(this.mappingListening){this.audio.stop();this.mappingListening=false;}for(const o of this.mappingOscillators||[])try{o.stop();o.disconnect();}catch{}this.mappingOscillators=[];if($('mapListenStatus'))$('mapListenStatus').textContent='Écoute arrêtée.';};
- app.listenMapping=async function(chart,from=0,owner=this.song.id){if(owner!==this.song.id)throw Error('Le morceau a changé.');if(!Number.isFinite(from)||from<0||from>=this.song.duration)throw Error('Début d’écoute hors morceau.');this.stopMappingPreview();const serial=this.mappingListenSerial;await this.prepareAudio();if(serial!==this.mappingListenSerial||!$('modal').open)return;this.mappingListening=true;this.audio.play(this.buffer,from,1);this.mappingOscillators=[];const audio=this.audio,ctx=audio.ctx,end=Math.min(this.song.duration,from+12),notes=chart.notes.filter(n=>n.time+chart.offset>=from&&n.time+chart.offset<end);let index=0;
+ app.listenMapping=async function(chart,from=0,owner=this.song.id,source=this.song){
+   const selected=this.song;
+   if(owner!==selected.id||source!==selected&&!this.songs.includes(source))throw Error('Le morceau a changé.');
+   if(!Number.isFinite(from)||from<0||from>=source.duration)throw Error('Début d’écoute hors morceau.');
+   this.stopMappingPreview();
+   const serial=this.mappingListenSerial;
+   await this.audio.init();
+   if(serial!==this.mappingListenSerial||!$('modal').open||this.song!==selected)return;
+   const buffer=source===selected?await this.prepareAudio():await this.audioForComparison(source);
+   if(serial!==this.mappingListenSerial||!$('modal').open||this.song!==selected)return;
+   if(source!==selected&&!this.songs.includes(source))throw Error('Enregistrement source indisponible.');
+   this.audio.play(buffer,from,1);
+   this.mappingListening=true;
+   this.mappingOscillators=[];
+   const audio=this.audio,ctx=audio.ctx,end=Math.min(buffer.duration,from+12);
+   const notes=chart.notes.filter(n=>n.time+chart.offset>=from&&n.time+chart.offset<end);
+   let index=0;
    const tick=()=>{if(serial!==this.mappingListenSerial)return;const now=audio.time;if(now>=end){this.stopMappingPreview();return;}$('mapListenStatus').textContent=`${chart.difficulty} · ${now.toFixed(1)} / ${end.toFixed(1)} s`;while(index<notes.length&&notes[index].time+chart.offset<=now+.12){const n=notes[index++],when=ctx.currentTime+Math.max(0,n.time+chart.offset-now),o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=740+n.lane*130;o.connect(g);g.connect(audio.sfxGain);g.gain.setValueAtTime(.25,when);g.gain.exponentialRampToValueAtTime(.001,when+.045);o.start(when);o.stop(when+.05);this.mappingOscillators.push(o);o.onended=()=>{o.disconnect();g.disconnect();const i=this.mappingOscillators.indexOf(o);if(i>=0)this.mappingOscillators.splice(i,1);};}};
    tick();this.mappingListenTimer=setInterval(tick,30);
  };
@@ -16018,7 +16583,7 @@ root.PulseReliability={install};
             const key = await token(file);
             job.signal.throwIfAborted();
             if (key !== current.token) {
-                const reason = current.token ? 'Le dernier export complet était différent.'
+                const reason = current.token ? 'Cette copie est différente du dernier export complet.'
                     : 'Aucun export complet à comparer sur ce navigateur.';
                 draw('Archive intègre. ' + reason + ' Rappel inchangé. Tu peux importer le fichier en copies.');
                 return false;
@@ -16817,9 +17382,24 @@ function install(app){
   const out=await old(song,buffer,asset,original,signal);
   app.acousticCandidates.set(song.id,matches);app.renderLibrary();return out;
  });
+ // Reading a second recording must leave the selected song and playback cache intact.
+ app.audioForComparison=async function(song){
+  const cached=this.buffers.get(song.id);
+  if(cached)return cached;
+  if(song.builtin){
+   const demo=C.DEMOS.find(d=>d.id===song.demoId);
+   if(!demo)throw Error('Démo source absente.');
+   await this.audio.init();
+   const data=C.synthDemo(demo);
+   return this.audio.fromSamples(data.samples,data.sampleRate);
+  }
+  const media=await this.store.get('assets',song.audioAsset);
+  if(!media?.blob)throw Error('Audio absent.');
+  return this.audio.decode(media.blob);
+ };
  app.indexAcousticSong=async function(song,signal){
-  if(song.acoustic26){try{return A.validate(song.acoustic26);}catch{}}
-  let buffer=this.buffers.get(song.id);if(!buffer){if(song.builtin){const demo=C.DEMOS.find(d=>d.id===song.demoId);if(!demo)throw Error('Démo source absente.');await this.audio.init();const data=C.synthDemo(demo);buffer=this.audio.fromSamples(data.samples,data.sampleRate);}else{const media=await this.store.get('assets',song.audioAsset);if(!media?.blob)throw Error('Audio absent.');buffer=await this.audio.decode(media.blob);}}
+  if(song.acoustic26?.chroma&&song.acoustic26.detail){try{return A.validate(song.acoustic26);}catch{}}
+  const buffer=await this.audioForComparison(song);
   const fp=await this.fingerprintAudio(buffer,signal);if(signal?.aborted)throw new DOMException('Analyse annulée.','AbortError');const next={...song,acoustic26:fp};await this.store.put('songs',next);Object.assign(song,next);return fp;
  };
  $('audioIndex26').onclick=()=>app.run(async()=>{app.analysisAbort=new AbortController();$('cancelAnalysis').hidden=false;const log=[];for(const s of app.songs){if(app.analysisAbort.signal.aborted)break;try{$('busyText').textContent='Index acoustique : '+s.title;await app.indexAcousticSong(s,app.analysisAbort.signal);log.push({songId:s.id,title:s.title,ok:true});}catch(e){log.push({songId:s.id,title:s.title,ok:false,error:e.message});if(e.name==='AbortError')break;}}app.lastAcousticIndex=log;$('audioIndexStatus26').textContent=`${log.filter(x=>x.ok).length}/${log.length} morceaux indexés. ${log.filter(x=>!x.ok).map(x=>x.title+' : '+x.error).join(' · ')}`;},'Index local, sans modifier les partitions…');
@@ -16830,9 +17410,22 @@ function install(app){
   const owner=this.song,matches=this.acousticCandidates.get(owner.id)||[];
   this.openModal(`<div class="eyebrow">COMPARAISON LOCALE / ${esc(owner.title)}</div><h2>DES PARTITIONS À RÉUTILISER ?</h2><p>Une ressemblance acoustique n’est pas une identité vérifiée. Vérifie l’enregistrement et le timing. La copie ajoute des variantes, sans supprimer les niveaux source ou actuels.</p><p id="mapListenStatus" role="status"></p><div id="audioMatches26"></div><p id="audioMatchMessage26" role="status"></p>`);
   const host=$('audioMatches26');if(!matches.length)host.textContent='Aucune ressemblance suffisamment forte. Indexer les anciens morceaux peut fournir de nouveaux candidats.';
-  for(const m of matches){const source=this.songs.find(s=>s.id===m.songId);if(!source)continue;const row=document.createElement('section');row.className='match26-card';row.innerHTML=`<h3>${esc(source.title)}</h3><p>Indice de ressemblance : ${(m.score*100).toFixed(1)} / 100 · décalage proposé ${m.offset.toFixed(3)} s. Ce score n’est pas une probabilité d’identité.</p><p>${m.timing?m.timing.markers.length+' passages comparés · dérive mesurée '+m.timing.drift+' ms · pas de mesure 5 ms.':'Estimation sur grille de 50 ms. Vérifie plusieurs passages.'}</p><label>Décalage accepté, secondes<input data-match-offset type="number" value="${m.offset}" min="-2" max="2" step=".001"></label><div class="match26-charts">${source.charts.map(c=>`<label class="check"><input type="checkbox" data-chart="${esc(c.id)}">${esc(c.difficulty)} · ${c.notes.length} notes · ${esc(c.source)}</label>`).join('')}</div><label>Début de l’écoute (s)<input data-listen-start type="number" value="${Math.max(0,(source.charts[0]?.notes[0]?.time||0)-.8).toFixed(2)}" min="0" max="${Math.max(0,owner.duration-1)}" step=".1"></label><div class="buttons"><button data-match-listen>Écouter ces frappes sur le nouvel audio</button><button data-match-stop>Arrêter</button></div><p data-listen-status></p><label class="check"><input data-match-confirm type="checkbox">J’ai vérifié la version et le décalage ; créer des copies à contrôler.</label><button data-match-copy>Ajouter les partitions sélectionnées</button>`;
-   row.querySelector('[data-match-copy]').onclick=()=>this.run(async()=>{if(!row.querySelector('[data-match-confirm]').checked)throw Error('Confirmer la vérification du timing avant de copier.');const ids=Array.from(row.querySelectorAll('[data-chart]:checked')).map(x=>x.dataset.chart),delta=+row.querySelector('[data-match-offset]').value;await this.acceptAcousticCharts(owner,source,ids,delta);this.closeModal();this.toast('Copies ajoutées. Les partitions précédentes et le spectacle sont conservés.');},'Copie non destructive…');
-   row.querySelector('[data-match-listen]').onclick=()=>this.run(async()=>{const id=row.querySelector('[data-chart]:checked')?.dataset.chart||source.charts[0].id,chart=source.charts.find(c=>c.id===id),delta=+row.querySelector('[data-match-offset]').value;if(!Number.isFinite(delta)||Math.abs(delta)>2)throw Error('Décalage invalide.');await this.listenMapping({...chart,offset:(chart.offset||0)+delta},+row.querySelector('[data-listen-start]').value,owner.id);row.querySelector('[data-listen-status]').textContent='Écoute du nouvel audio + clics de la première partition cochée (12 secondes maximum).';},'Vérification des frappes…');row.querySelector('[data-match-stop]').onclick=()=>this.stopMappingPreview();host.append(row);
+  for(const m of matches){const source=this.songs.find(s=>s.id===m.songId);if(!source)continue;const row=document.createElement('section');row.className='match26-card';row.innerHTML=`<h3>${esc(source.title)}</h3><p>Indice de ressemblance : ${(m.score*100).toFixed(1)} / 100 · décalage proposé ${m.offset.toFixed(3)} s. Ce score n’est pas une probabilité d’identité.</p><p>${m.timing?m.timing.markers.length+' passages comparés · dérive mesurée '+m.timing.drift+' ms · enveloppe par pas de 5 ms.'+(m.timing.binOffset!==undefined?' Décalage affiné par interpolation.':''):'Estimation sur grille de 50 ms. Vérifie plusieurs passages.'}</p><p data-melody-check>${m.melody?'Hauteurs comparées par passages de 2 s. Écoute aussi la zone la moins proche, vers '+m.melody.at.toFixed(1)+' s.':'Ancien index ou trop peu de notes. Relance l’indexation locale pour comparer aussi les hauteurs.'}</p><label>Décalage accepté, secondes<input data-match-offset type="number" value="${m.offset}" min="-2" max="2" step=".001"></label><div class="match26-charts">${source.charts.map(c=>`<label class="check"><input type="checkbox" data-chart="${esc(c.id)}">${esc(c.difficulty)} · ${c.notes.length} notes · ${esc(c.source==='generated'?'AutoMap':c.source==='manual'?'manuelle':c.source==='demo'?'démo':c.source)}</label>`).join('')}</div><label>Début de l’écoute (s)<input data-listen-start type="number" value="${Math.max(0,(source.charts[0]?.notes[0]?.time||0)-.8).toFixed(2)}" min="0" max="${Math.max(0,owner.duration-1)}" step=".1"></label><div class="buttons"><button data-match-reference>Écouter la source</button><button data-match-listen>Écouter ces frappes sur le nouvel audio</button><button data-match-stop>Arrêter</button></div><p data-listen-status></p><label class="check"><input data-match-confirm type="checkbox">J’ai vérifié la version et le décalage ; créer des copies à contrôler.</label><button data-match-copy>Ajouter les partitions sélectionnées</button>`;
+   // Always invalidate the confirmation if the user changes a chart or its shift.
+   row.addEventListener('input',e=>{
+    if(e.target.matches('[data-match-offset],[data-chart]'))row.querySelector('[data-match-confirm]').checked=false;
+   });
+   const listenFrom=row.querySelector('[data-listen-start]');
+   if(m.melody)listenFrom.value=Math.min(m.melody.at,Math.max(0,owner.duration-1)).toFixed(2);
+   row.querySelector('[data-match-reference]').onclick=()=>this.run(async()=>{
+    const id=row.querySelector('[data-chart]:checked')?.dataset.chart||source.charts[0].id;
+    const chart=source.charts.find(c=>c.id===id),delta=row.querySelector('[data-match-offset]').valueAsNumber;
+    if(!Number.isFinite(delta)||Math.abs(delta)>2)throw Error('Décalage invalide.');
+    await this.listenMapping(chart,Math.max(0,+listenFrom.value-delta),owner.id,source);
+    row.querySelector('[data-listen-status]').textContent='Écoute de la source avec clics sur 12 secondes maximum.';
+   },'Écoute de la source…');
+   row.querySelector('[data-match-copy]').onclick=()=>this.run(async()=>{if(!row.querySelector('[data-match-confirm]').checked)throw Error('Confirmer la vérification du timing avant de copier.');const ids=Array.from(row.querySelectorAll('[data-chart]:checked')).map(x=>x.dataset.chart),delta=row.querySelector('[data-match-offset]').valueAsNumber;await this.acceptAcousticCharts(owner,source,ids,delta);this.closeModal();this.toast('Copies ajoutées. Les partitions précédentes et le spectacle sont conservés.');},'Copie non destructive…');
+   row.querySelector('[data-match-listen]').onclick=()=>this.run(async()=>{const id=row.querySelector('[data-chart]:checked')?.dataset.chart||source.charts[0].id,chart=source.charts.find(c=>c.id===id),delta=row.querySelector('[data-match-offset]').valueAsNumber;if(!Number.isFinite(delta)||Math.abs(delta)>2)throw Error('Décalage invalide.');await this.listenMapping({...chart,offset:(chart.offset||0)+delta},+row.querySelector('[data-listen-start]').value,owner.id);row.querySelector('[data-listen-status]').textContent='Écoute du nouvel audio + clics de la première partition cochée (12 secondes maximum).';},'Vérification des frappes…');row.querySelector('[data-match-stop]').onclick=()=>{this.stopMappingPreview();row.querySelector('[data-listen-status]').textContent='';};host.append(row);
   }
  };
  wrap('init',async old=>{await old();app.renderSettings();document.documentElement.dataset.v26Ready='true';});

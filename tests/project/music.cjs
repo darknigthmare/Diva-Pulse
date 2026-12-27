@@ -90,3 +90,38 @@ test('Public timing catalog is data-only, licensed and excluded from automatic m
     assert.throws(()=>jobs.estimate([{size:101*1048576}]));
     assert.equal(jobs.estimate([{size:25*1048576}]).review,true);
 });
+
+function overtone(frequency,delay=0){
+    // Diagnostic partial in one broad Fourier band. Both files keep the same
+    // WAV recording, envelope and rhythm, and differ only during seconds 7–11.
+    const shift=Math.round(delay*A.RATE);
+    const signal=Float32Array.from({length:pcm.length+shift},(_,i)=>{
+        const t=(i-shift)/A.RATE,f=t>7&&t<11?frequency:410;
+        const gain=Math.min(1,Math.max(0,Math.sin(Math.PI*((t*2)%1))*4));
+        return (pcm[i-shift]||0)+(t<0?0:gain*.08*Math.sin(2*Math.PI*f*t));
+    });
+    return A.analyze([signal]);
+}
+test('A short harmonic substitution with identical drums never transfers a chart',()=>{
+    const source=overtone(410),target=overtone(516);
+    const fit=A.compare(source,target);
+    assert.ok(!fit.candidate && !fit.identityVerified && fit.score>.99);
+    assert.ok(fit.melody.at>=6.8 && fit.melody.at<=9.1);
+    assert.throws(()=>A.copyCharts({id:'s',duration:19,charts:[chart],acoustic26:source},
+        {id:'t',duration:19,charts:[],acoustic26:target},['c'],0),/mélodie/);
+    const delayed=A.compare(source,overtone(410,.729));
+    assert.ok(delayed.candidate && Math.abs(delayed.offset-.729)<.005);
+    const old={...target};delete old.chroma;
+    const legacy=A.compare(source,old);
+    assert.equal(legacy.melody,undefined);
+    assert.ok(legacy.candidate&&!legacy.identityVerified);
+});
+test('Malformed additional acoustic data never bypasses the index reader',()=>{
+    assert.ok(a.chroma.levels.length===a.energy.length*12);
+    for(const bad of [{version:2},{rate:4},{levels:a.chroma.levels.slice(1)},
+            {levels:' '.repeat(a.chroma.levels.length)},{levels:null}]){
+        const corrupted={...a,chroma:{...a.chroma,...bad}};
+        assert.throws(()=>A.validate(corrupted),/mélodique/);
+        assert.throws(()=>A.compare(a,corrupted));
+    }
+});

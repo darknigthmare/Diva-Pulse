@@ -50,9 +50,24 @@ function install(app){
   const out=await old(song,buffer,asset,original,signal);
   app.acousticCandidates.set(song.id,matches);app.renderLibrary();return out;
  });
+ // Reading a second recording must leave the selected song and playback cache intact.
+ app.audioForComparison=async function(song){
+  const cached=this.buffers.get(song.id);
+  if(cached)return cached;
+  if(song.builtin){
+   const demo=C.DEMOS.find(d=>d.id===song.demoId);
+   if(!demo)throw Error('Démo source absente.');
+   await this.audio.init();
+   const data=C.synthDemo(demo);
+   return this.audio.fromSamples(data.samples,data.sampleRate);
+  }
+  const media=await this.store.get('assets',song.audioAsset);
+  if(!media?.blob)throw Error('Audio absent.');
+  return this.audio.decode(media.blob);
+ };
  app.indexAcousticSong=async function(song,signal){
-  if(song.acoustic26){try{return A.validate(song.acoustic26);}catch{}}
-  let buffer=this.buffers.get(song.id);if(!buffer){if(song.builtin){const demo=C.DEMOS.find(d=>d.id===song.demoId);if(!demo)throw Error('Démo source absente.');await this.audio.init();const data=C.synthDemo(demo);buffer=this.audio.fromSamples(data.samples,data.sampleRate);}else{const media=await this.store.get('assets',song.audioAsset);if(!media?.blob)throw Error('Audio absent.');buffer=await this.audio.decode(media.blob);}}
+  if(song.acoustic26?.chroma&&song.acoustic26.detail){try{return A.validate(song.acoustic26);}catch{}}
+  const buffer=await this.audioForComparison(song);
   const fp=await this.fingerprintAudio(buffer,signal);if(signal?.aborted)throw new DOMException('Analyse annulée.','AbortError');const next={...song,acoustic26:fp};await this.store.put('songs',next);Object.assign(song,next);return fp;
  };
  $('audioIndex26').onclick=()=>app.run(async()=>{app.analysisAbort=new AbortController();$('cancelAnalysis').hidden=false;const log=[];for(const s of app.songs){if(app.analysisAbort.signal.aborted)break;try{$('busyText').textContent='Index acoustique : '+s.title;await app.indexAcousticSong(s,app.analysisAbort.signal);log.push({songId:s.id,title:s.title,ok:true});}catch(e){log.push({songId:s.id,title:s.title,ok:false,error:e.message});if(e.name==='AbortError')break;}}app.lastAcousticIndex=log;$('audioIndexStatus26').textContent=`${log.filter(x=>x.ok).length}/${log.length} morceaux indexés. ${log.filter(x=>!x.ok).map(x=>x.title+' : '+x.error).join(' · ')}`;},'Index local, sans modifier les partitions…');
@@ -63,9 +78,22 @@ function install(app){
   const owner=this.song,matches=this.acousticCandidates.get(owner.id)||[];
   this.openModal(`<div class="eyebrow">COMPARAISON LOCALE / ${esc(owner.title)}</div><h2>DES PARTITIONS À RÉUTILISER ?</h2><p>Une ressemblance acoustique n’est pas une identité vérifiée. Vérifie l’enregistrement et le timing. La copie ajoute des variantes, sans supprimer les niveaux source ou actuels.</p><p id="mapListenStatus" role="status"></p><div id="audioMatches26"></div><p id="audioMatchMessage26" role="status"></p>`);
   const host=$('audioMatches26');if(!matches.length)host.textContent='Aucune ressemblance suffisamment forte. Indexer les anciens morceaux peut fournir de nouveaux candidats.';
-  for(const m of matches){const source=this.songs.find(s=>s.id===m.songId);if(!source)continue;const row=document.createElement('section');row.className='match26-card';row.innerHTML=`<h3>${esc(source.title)}</h3><p>Indice de ressemblance : ${(m.score*100).toFixed(1)} / 100 · décalage proposé ${m.offset.toFixed(3)} s. Ce score n’est pas une probabilité d’identité.</p><p>${m.timing?m.timing.markers.length+' passages comparés · dérive mesurée '+m.timing.drift+' ms · pas de mesure 5 ms.':'Estimation sur grille de 50 ms. Vérifie plusieurs passages.'}</p><label>Décalage accepté, secondes<input data-match-offset type="number" value="${m.offset}" min="-2" max="2" step=".001"></label><div class="match26-charts">${source.charts.map(c=>`<label class="check"><input type="checkbox" data-chart="${esc(c.id)}">${esc(c.difficulty)} · ${c.notes.length} notes · ${esc(c.source)}</label>`).join('')}</div><label>Début de l’écoute (s)<input data-listen-start type="number" value="${Math.max(0,(source.charts[0]?.notes[0]?.time||0)-.8).toFixed(2)}" min="0" max="${Math.max(0,owner.duration-1)}" step=".1"></label><div class="buttons"><button data-match-listen>Écouter ces frappes sur le nouvel audio</button><button data-match-stop>Arrêter</button></div><p data-listen-status></p><label class="check"><input data-match-confirm type="checkbox">J’ai vérifié la version et le décalage ; créer des copies à contrôler.</label><button data-match-copy>Ajouter les partitions sélectionnées</button>`;
-   row.querySelector('[data-match-copy]').onclick=()=>this.run(async()=>{if(!row.querySelector('[data-match-confirm]').checked)throw Error('Confirmer la vérification du timing avant de copier.');const ids=Array.from(row.querySelectorAll('[data-chart]:checked')).map(x=>x.dataset.chart),delta=+row.querySelector('[data-match-offset]').value;await this.acceptAcousticCharts(owner,source,ids,delta);this.closeModal();this.toast('Copies ajoutées. Les partitions précédentes et le spectacle sont conservés.');},'Copie non destructive…');
-   row.querySelector('[data-match-listen]').onclick=()=>this.run(async()=>{const id=row.querySelector('[data-chart]:checked')?.dataset.chart||source.charts[0].id,chart=source.charts.find(c=>c.id===id),delta=+row.querySelector('[data-match-offset]').value;if(!Number.isFinite(delta)||Math.abs(delta)>2)throw Error('Décalage invalide.');await this.listenMapping({...chart,offset:(chart.offset||0)+delta},+row.querySelector('[data-listen-start]').value,owner.id);row.querySelector('[data-listen-status]').textContent='Écoute du nouvel audio + clics de la première partition cochée (12 secondes maximum).';},'Vérification des frappes…');row.querySelector('[data-match-stop]').onclick=()=>this.stopMappingPreview();host.append(row);
+  for(const m of matches){const source=this.songs.find(s=>s.id===m.songId);if(!source)continue;const row=document.createElement('section');row.className='match26-card';row.innerHTML=`<h3>${esc(source.title)}</h3><p>Indice de ressemblance : ${(m.score*100).toFixed(1)} / 100 · décalage proposé ${m.offset.toFixed(3)} s. Ce score n’est pas une probabilité d’identité.</p><p>${m.timing?m.timing.markers.length+' passages comparés · dérive mesurée '+m.timing.drift+' ms · enveloppe par pas de 5 ms.'+(m.timing.binOffset!==undefined?' Décalage affiné par interpolation.':''):'Estimation sur grille de 50 ms. Vérifie plusieurs passages.'}</p><p data-melody-check>${m.melody?'Hauteurs comparées par passages de 2 s. Écoute aussi la zone la moins proche, vers '+m.melody.at.toFixed(1)+' s.':'Ancien index ou trop peu de notes. Relance l’indexation locale pour comparer aussi les hauteurs.'}</p><label>Décalage accepté, secondes<input data-match-offset type="number" value="${m.offset}" min="-2" max="2" step=".001"></label><div class="match26-charts">${source.charts.map(c=>`<label class="check"><input type="checkbox" data-chart="${esc(c.id)}">${esc(c.difficulty)} · ${c.notes.length} notes · ${esc(c.source==='generated'?'AutoMap':c.source==='manual'?'manuelle':c.source==='demo'?'démo':c.source)}</label>`).join('')}</div><label>Début de l’écoute (s)<input data-listen-start type="number" value="${Math.max(0,(source.charts[0]?.notes[0]?.time||0)-.8).toFixed(2)}" min="0" max="${Math.max(0,owner.duration-1)}" step=".1"></label><div class="buttons"><button data-match-reference>Écouter la source</button><button data-match-listen>Écouter ces frappes sur le nouvel audio</button><button data-match-stop>Arrêter</button></div><p data-listen-status></p><label class="check"><input data-match-confirm type="checkbox">J’ai vérifié la version et le décalage ; créer des copies à contrôler.</label><button data-match-copy>Ajouter les partitions sélectionnées</button>`;
+   // Always invalidate the confirmation if the user changes a chart or its shift.
+   row.addEventListener('input',e=>{
+    if(e.target.matches('[data-match-offset],[data-chart]'))row.querySelector('[data-match-confirm]').checked=false;
+   });
+   const listenFrom=row.querySelector('[data-listen-start]');
+   if(m.melody)listenFrom.value=Math.min(m.melody.at,Math.max(0,owner.duration-1)).toFixed(2);
+   row.querySelector('[data-match-reference]').onclick=()=>this.run(async()=>{
+    const id=row.querySelector('[data-chart]:checked')?.dataset.chart||source.charts[0].id;
+    const chart=source.charts.find(c=>c.id===id),delta=row.querySelector('[data-match-offset]').valueAsNumber;
+    if(!Number.isFinite(delta)||Math.abs(delta)>2)throw Error('Décalage invalide.');
+    await this.listenMapping(chart,Math.max(0,+listenFrom.value-delta),owner.id,source);
+    row.querySelector('[data-listen-status]').textContent='Écoute de la source avec clics sur 12 secondes maximum.';
+   },'Écoute de la source…');
+   row.querySelector('[data-match-copy]').onclick=()=>this.run(async()=>{if(!row.querySelector('[data-match-confirm]').checked)throw Error('Confirmer la vérification du timing avant de copier.');const ids=Array.from(row.querySelectorAll('[data-chart]:checked')).map(x=>x.dataset.chart),delta=row.querySelector('[data-match-offset]').valueAsNumber;await this.acceptAcousticCharts(owner,source,ids,delta);this.closeModal();this.toast('Copies ajoutées. Les partitions précédentes et le spectacle sont conservés.');},'Copie non destructive…');
+   row.querySelector('[data-match-listen]').onclick=()=>this.run(async()=>{const id=row.querySelector('[data-chart]:checked')?.dataset.chart||source.charts[0].id,chart=source.charts.find(c=>c.id===id),delta=row.querySelector('[data-match-offset]').valueAsNumber;if(!Number.isFinite(delta)||Math.abs(delta)>2)throw Error('Décalage invalide.');await this.listenMapping({...chart,offset:(chart.offset||0)+delta},+row.querySelector('[data-listen-start]').value,owner.id);row.querySelector('[data-listen-status]').textContent='Écoute du nouvel audio + clics de la première partition cochée (12 secondes maximum).';},'Vérification des frappes…');row.querySelector('[data-match-stop]').onclick=()=>{this.stopMappingPreview();row.querySelector('[data-listen-status]').textContent='';};host.append(row);
   }
  };
  wrap('init',async old=>{await old();app.renderSettings();document.documentElement.dataset.v26Ready='true';});

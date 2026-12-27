@@ -21,12 +21,26 @@ SETUP = """async()=>{
     const wav=await (await fetch('examples/CONTROLE_120_BPM.wav')).blob();
     window.revision=new File([wav],'Endurance.wav',{type:'audio/wav'});
     const watch=window.watch={started:0,ended:0,clock:0,voices:0,readback:0,maxWaitMs:0,loops:0,seconds:0};
-    const original=AudioBufferSourceNode.prototype.start;
-    AudioBufferSourceNode.prototype.start=function(...args){
-        this.addEventListener('ended',()=>watch.ended++,{once:true});
+    // Keep an observer on each native source only until its end event. A
+    // disconnected JS wrapper can otherwise be collected before delivery.
+    const pending=new Map(),api=AudioBufferSourceNode.prototype;
+    const original=api.start,stop=api.stop;
+    watch.peakPending=0;
+    api.start=function(...args){
+        this.addEventListener('ended',()=>{watch.ended++;pending.delete(this);},{once:true});
         const ok=original.apply(this,args);watch.started++;
+        pending.set(this,{index:watch.started,cycle:watch.readback+1,start:this.context.currentTime,
+            duration:this.buffer?.duration,args});
+        watch.peakPending=Math.max(watch.peakPending,pending.size);
         return ok;
     };
+    api.stop=function(...args){
+        const result=stop.apply(this,args);
+        if(pending.has(this))Object.assign(pending.get(this),{stoppedAt:this.context.currentTime,argsStop:args});
+        return result;
+    };
+    window.pendingSources=()=>({sources:[...pending.values()].slice(0,20),count:pending.size,
+        context:a.audio.ctx?.state,now:a.audio.ctx?.currentTime});
     window.inspectSession=()=>({
         ...watch,playing:a.audio.playing,source:!!a.audio.source,playingEditor:a.editor.listening,
         activeVoices:a.feedback33.sounds.voices.size,soundBuffers:a.feedback33.sounds.cache.size,
@@ -83,7 +97,11 @@ STEP = """async ([number,seconds])=>{
 
 
 def measure(page, session, step):
-    page.wait_for_function('watch.started===watch.ended',timeout=15000)
+    try:
+        page.wait_for_function('watch.started===watch.ended && pendingSources().count===0',timeout=15000)
+    except Exception:
+        print('Missing end events', step, page.evaluate('pendingSources()'), page.evaluate('inspectSession()'),flush=True)
+        raise
     state = page.evaluate('inspectSession()')
     check('All sources ended, no held input, no scores and one song after cycle '+str(step),
           not any(state[v] for v in ['playing','source','playingEditor','held','activeVoices','scoreCount','open'])

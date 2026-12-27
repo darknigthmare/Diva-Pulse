@@ -54,3 +54,20 @@
 #startupHelp .issue-actions{margin-top:22px}
 #startupHelp h1{font-size:clamp(24px,5vw,36px);line-height:1.13}
 #startupMessage{margin:20px auto;color:#ffd2df}
+
+/* Local tempo correction. Retain the timeline's horizontal room on phones. */
+.pulse-editor{margin-top:12px;padding:12px;border:1px solid #375563;border-radius:10px;background:#0d202c}
+.pulse-editor summary{cursor:pointer;color:#a8ffed;font-size:13px;font-weight:700}
+.pulse-editor p{margin:10px 0;color:#c1d5e0;font-size:13px;line-height:1.55}
+.pulse-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.pulse-controls label{font-size:12px}
+.pulse-controls button,.pulse-controls select{height:auto;min-height:42px;font-size:12px;touch-action:manipulation}
+#tempoTap{background:#a8ffed;color:#0c202a}
+#pulseFeedback{display:block;color:#ffdd9b;font-size:13px;line-height:1.5}
+.tempo-row{max-width:100%}
+.tempo-row button{min-height:36px}
+@media(max-width:600px){
+  .tempo-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tempo-toolbar label,.tempo-toolbar input,.tempo-toolbar button{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  .pulse-controls button,.pulse-controls label{flex:1 1 43%;padding:7px;min-width:0;white-space:normal}
+}

@@ -6,6 +6,7 @@ class EditorV3 extends Base {
   constructor(app){super(app);this.selection=new Set();this.clipboard=[];this.metronome=false;this.nextClick=0;this.bindV3();}
   bindV3(){
     const on=(id,fn)=>$(id).addEventListener('click',()=>{try{const p=fn();p?.catch?.(e=>this.app.toast(e.message,true));}catch(e){this.app.toast(e.message,true);}});
+    this.bindPulses(on);
     C.LANE_NAMES.forEach((name,i)=>$('entryLane').add(new Option(C.LANES[i]+' · '+name,i)));
     const report=text=>$('entryReport').textContent=text;
     const ready=()=>{
@@ -67,7 +68,7 @@ class EditorV3 extends Base {
     on('applyLayout',()=>this.transform('layout',{pattern:$('layoutPattern').value}));
     on('editorMIDI',()=>{if(this.chart)S.download(new Blob([C.exportMIDI(this.chart)],{type:'audio/midi'}),this.chart.title+'.mid');});
     on('editorAudit',()=>this.app.auditDialog(this.chart));
-    on('tempoAdd',()=>this.setTempo(+$('tempoTime').value,+$('tempoBpm').value));
+    on('tempoAdd',()=>{if(ready())this.setTempo($('tempoTime').valueAsNumber,$('tempoBpm').valueAsNumber);});
     on('tempoAtCursor',()=>{$('tempoTime').value=Math.max(0,this.cursor-this.chart.offset).toFixed(3);$('tempoBpm').value=C.tempoAt(this.chart,this.cursor-this.chart.offset);});
     $('gridOrigin').addEventListener('change',()=>{const before=structuredClone(this.chart);this.chart.gridOffset=+$('gridOrigin').value;this.commit(before);});
     $('timelineScroll').addEventListener('input',()=>this.resetClick());
@@ -78,7 +79,83 @@ class EditorV3 extends Base {
     on('autoPV',()=>this.autoPV());
     for(const [id,key] of [['pvBlend','blend'],['videoOffset','videoOffset']])$(id).addEventListener('change',async()=>{if(id==='pvBlend')this.app.song.scene.blend=C.clamp(+$('pvBlend').value,0,3);else this.app.song.videoOffset=C.clamp(+$('videoOffset').value,-30,30);await this.app.saveSong();this.app.stage.blend=this.app.song.scene.blend;});
   }
-  load(chart){super.load(chart);this.selection?.clear();this.renderTempo();$('entryReport').textContent='';$('entryTime').value=0;}
+  bindPulses(on){
+    const show=text=>$('pulseFeedback').textContent=text;
+    const field=$('tempoBpm');
+    const suggest=value=>{
+      if(!Number.isFinite(value)||value<20||value>400)return show('Le tempo doit rester entre 20 et 400 BPM.');
+      field.value=+value.toFixed(2);
+      show('Proposition de '+field.value+' BPM. La grille reste inchangée avant validation.');
+    };
+    on('tempoHalf',()=>suggest(field.valueAsNumber/2));
+    on('tempoDouble',()=>suggest(field.valueAsNumber*2));
+    on('tempoTapReset',()=>{this.beatTaps=[];show('Frappe quatre temps réguliers.');});
+    on('tempoTap',()=>{
+      const now=performance.now(),last=this.beatTaps.at(-1);
+      if(last!==undefined&&now-last<90)return;
+      if(now-last>3200)this.beatTaps=[];
+      this.beatTaps=[...this.beatTaps.slice(-11),now];
+      const result=C.tapPeriod(this.beatTaps);
+      if(result.unstable)return show('Intervalles irréguliers ou hors plage. Reprends une pulsation stable.');
+      if(!result.bpm)return show(result.count+' sur 4 frappes.');
+      field.value=result.bpm;
+      show(result.bpm+' BPM proposés. '+result.agree+' intervalles cohérents sur '+result.total+'.');
+    });
+    const shift=delta=>{
+      if(!this.chart||this.listening||this.recording||this.drag)return show('Arrête la lecture ou la prise avant la correction.');
+      try{
+        const near=$('tempoTime').valueAsNumber,radius=+$('pulseRadius').value;
+        const before=this.chart,duration=this.app.song.duration;
+        if(!Number.isFinite(near)||near<0||near+before.offset>duration)return show('Choisis un instant dans la partition.');
+        if(delta===null)delta=near-C.shiftPulse(before,near,0,radius,duration).previous;
+        if(Math.abs(delta)<.000001)return show('La pulsation est déjà calée.');
+        const move=C.shiftPulse(before,near,delta,radius,duration);
+        this.chart=move.chart;
+        if(!this.commit(before))return;
+        $('editorBpm').value=this.chart.bpm;
+        $('tempoTime').value=+move.next.toFixed(6);
+        field.value=C.tempoAt(this.chart,move.next);
+        this.cursor=Math.max(0,move.next+this.chart.offset);
+        this.start=Math.max(0,this.cursor-this.zoom*.35);
+        this.resetClick();
+        this.draw();
+        const sec=time=>time.toLocaleString('fr-FR',{minimumFractionDigits:3,maximumFractionDigits:3});
+        show('Grille de '+sec(move.from)+' à '+sec(move.to)+' s. Temps déplacé de '+
+             sec(move.previous)+' à '+sec(move.next)+' s. Annulation disponible.');
+      }catch(error){show(error.message);}
+    };
+    on('pulseEarlier',()=>shift(-.010));
+    on('pulseLater',()=>shift(.010));
+    on('pulsePlace',()=>shift(null));
+  }
+  showPulseEstimate(){
+    const chart=this.chart,info=chart.generator?.timing;
+    const base=info?.version===1&&Array.isArray(info.segments)&&info.segments.length<=512;
+    const matches=new Map();
+    const manual='Carte définie dans le Studio ou importée. Aucun indice de détection disponible.';
+    if(!base||info.method==='manual'){
+      $('pulseAnalysis').textContent=manual;
+      return matches;
+    }
+    const parts=['Estimation initiale par '+(info.method==='accents'?'suivi des accents.':'corrélation.')];
+    if(info.swing)parts.push('Swing probable.');
+    if(info.expressive)parts.push('Rubato probable.');
+    if(info.ambiguous)parts.push('Pulsation double possible. Vérifie les deux vitesses.');
+    const choices=Array.isArray(info.alternatives)?info.alternatives.slice(0,5).filter(n=>Number.isFinite(n)&&n>=20&&n<=400):[];
+    if(choices.length)parts.push('Tempos à écouter en BPM · '+choices.join(' / ')+'.');
+    $('pulseAnalysis').textContent=parts.join(' ');
+    for(const s of info.segments){
+      if(Number.isFinite(s?.time)&&Number.isFinite(s.bpm)&&Number.isFinite(s.confidence)&&s.confidence>=0&&s.confidence<=1)
+        matches.set(s.time,{bpm:s.bpm,percent:Math.round(100*s.confidence)});
+    }
+    return matches;
+  }
+  load(chart){
+    this.beatTaps=[];
+    $('pulseFeedback').textContent='';
+    $('tempoTime').value=0;
+    $('tempoBpm').value=chart.bpm||120;
+    super.load(chart);this.selection?.clear();this.renderTempo();$('entryReport').textContent='';$('entryTime').value=0;}
   async open(){const wanted=this.app.chart;if(this.chart&&this.ownerId===this.app.song.id&&wanted&&wanted.id!==this.originalId&&wanted.id!==this.chart.id){await this.autosave();this.load(wanted);}await super.open();this.renderTempo();$('pvBlend').value=this.app.song.scene.blend??.5;$('videoOffset').value=this.app.song.videoOffset||0;}
   fill(){super.fill();this.renderTempo();}
   get selectedNotes(){const set=this.selection||new Set(this.selected?[this.selected]:[]);return this.chart?.notes.filter(n=>set.has(n.id))||[];}
@@ -113,7 +190,15 @@ class EditorV3 extends Base {
   }
   setTempo(time,bpm){if(!Number.isFinite(time)||time<0||time>7200||!Number.isFinite(bpm)||bpm<20||bpm>400)return this.app.toast('Temps ≥ 0 et BPM entre 20 et 400 attendus.',true);const before=structuredClone(this.chart);this.chart.tempoMap=this.chart.tempoMap.filter(m=>Math.abs(m.time-time)>1e-7);this.chart.tempoMap.push({time,bpm});if(time===0)this.chart.bpm=bpm;if(this.commit(before))$('editorBpm').value=this.chart.bpm;}
   renderTempo(){if(!this.chart||!$('tempoList'))return;const el=$('tempoList');el.replaceChildren();$('gridOrigin').value=this.chart.gridOffset||0;
-    for(const m of this.chart.tempoMap){const row=document.createElement('div');row.className='tempo-row';const label=document.createElement('button');label.textContent=`${m.time.toFixed(3)} s  /  ${m.bpm.toFixed(2)} BPM`;label.onclick=()=>{$('tempoTime').value=m.time;$('tempoBpm').value=m.bpm;this.cursor=m.time+this.chart.offset;this.start=Math.max(0,this.cursor-1);this.draw();};row.append(label);
+    const estimates=this.showPulseEstimate();
+    for(const m of this.chart.tempoMap){const row=document.createElement('div');row.className='tempo-row';const label=document.createElement('button');label.textContent=`${m.time.toFixed(3)} s  /  ${m.bpm.toFixed(2)} BPM`;
+      const estimate=estimates.get(m.time);
+      if(estimate&&estimate.bpm===m.bpm){
+        label.textContent+=' · '+estimate.percent+' %';
+        label.setAttribute('aria-label',label.textContent.replace(' · ',' · confiance initiale '));
+        label.title='Confiance initiale sur ce passage';
+      }
+      label.onclick=()=>{$('tempoTime').value=m.time;$('tempoBpm').value=m.bpm;this.cursor=m.time+this.chart.offset;this.start=Math.max(0,this.cursor-1);this.draw();};row.append(label);
       if(m.time>0){const del=document.createElement('button');del.textContent='×';del.setAttribute('aria-label','Supprimer le tempo à '+m.time+' secondes');del.onclick=()=>{const before=structuredClone(this.chart);this.chart.tempoMap=this.chart.tempoMap.filter(x=>x.time!==m.time);this.commit(before);};row.append(del);}el.append(row);
     }
   }
