@@ -98,11 +98,16 @@
             const active=!this.blockFirst && !app.busy && !start && (
                 (app.view==='game' && !app.paused && !app.finishing && ['play','practice'].includes(app.mode)) ||
                 (app.view==='editor' && app.editor.recording));
-            const before=this.previous;
+            const before=this.previous, blocked=this.blockFirst;
             this.previous=held;
             this.start=pause;
             this.blockFirst=false;
             this.display(pads,pad,warning);
+            if(app.calibration){
+                // All simultaneous buttons on a controller represent one tap.
+                if(!blocked && [...held.keys()].some(key=>!before.has(key)))app.calibrationTap(performance.now(),'pad');
+                return;
+            }
             if(start && app.view==='game' && !app.busy && !app.finishing){
                 if(app.paused)app.resume().catch(error=>app.toast(error.message,true));
                 else app.pause();

@@ -173,3 +173,32 @@
 #shellDetails .buttons{display:flex;flex-wrap:wrap;gap:8px}
 #shellDetails button,#installGame{min-height:44px}
 #installGame{margin-top:12px}
+
+/* Latency calibration */
+.cal-studio{width:min(510px,100%);margin:auto;min-width:0}
+.cal-studio h2{margin-bottom:8px}
+.cal-studio p{font-size:13px;line-height:1.55;margin:9px 0}
+.cal-studio label{margin-bottom:.4rem}
+.cal-center{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:18px;margin-block:18px}
+.cal-center strong{font:700 26px/1.2 var(--mono,monospace);color:var(--ink)}
+.cal-center .eyebrow{margin-bottom:6px;line-height:1.4}
+#calTap{touch-action:none;user-select:none;position:relative;display:grid;place-items:center;isolation:isolate;border:1px solid #6be8d6;width:104px;height:104px;font-size:12px;letter-spacing:1px;padding:0;background:#0b252e;border-radius:50%;box-shadow:inset 0 0 0 6px #08161f}
+#calTap #calibrationPulse{position:absolute;inset:10px;width:auto;height:auto;margin:0;z-index:-1;background:#008b82;box-shadow:none}
+#calProgress{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:260px}
+#calProgress i{height:5px;border-radius:2px;background:#385364}
+#calProgress i.filled{background:#75efcf}
+.cal-scale{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px;color:#c6d9e8;background:#0b1722;border-radius:8px;font-size:11px}
+.cal-scale span:nth-of-type(2){text-align:center}
+.cal-scale span:last-child{text-align:right}
+#calDots{grid-column:1/-1;position:relative;min-height:16px;background:linear-gradient(to right,#62758a 0 100%) center/100% 1px no-repeat,linear-gradient(90deg,transparent 42%,#144e52 42% 58%,transparent 58%)}
+#calDots::before{content:'';position:absolute;left:50%;height:100%;border-left:1px solid #76efcd}
+#calDots i{position:absolute;top:50%;translate:-50% -50%;width:7px;height:7px;background:#f8cc77;border-radius:50%;box-shadow:0 0 0 1px #0e1c2b}
+#calDots i:last-child{background:white;outline:1px solid #76efcd;outline-offset:2px;z-index:1}
+#calAdvice{color:#92eadc}
+#calError{color:#ffb6bc}
+#latencyDetail,#latencyProfile{overflow-wrap:anywhere;max-width:100%}
+@media(max-width:440px){
+ .cal-center{gap:12px;grid-template-columns:80px minmax(0,1fr)}
+ #calTap{height:80px;width:80px;font-size:10px}
+ .cal-center .eyebrow{font-size:9px;letter-spacing:1px}
+}

@@ -127,7 +127,7 @@ function install(app){
  };
  ed.autoPV=function(){if(!this.chart)return;app.openModal('<div class="eyebrow">PV / MESURES MUSICALES</div><h2>UN MONTAGE À LA MESURE.</h2><p>Un nouveau plan toutes les quatre mesures, avec les signatures et changements de tempo du studio. Les anciens plans ne sont remplacés qu’après validation.</p><button id="confirmAutoPV" class="primary">CRÉER LE MONTAGE</button>');$('confirmAutoPV').onclick=()=>app.run(async()=>{const events=C.autoMetricPV(this.chart,app.song.duration,app.song.scene.stage),next={...app.song,scene:{...app.song.scene,events}};await app.store.put('songs',next);Object.assign(app.song,next);app.stage.events=events;this.renderEvents();app.closeModal();app.toast(`${events.length} plans créés selon la carte de mesures.`);},'Enregistrement du montage…');};
  // MIDI: explicit permission, no sysex, note-on/off and all-notes-off only.
- app.midiRouter=new C.MidiInputRouter({onPress:(key,lane,stamp)=>app.pressSource(key,lane,stamp),onRelease:(key,stamp)=>app.releaseSource(key,stamp)});
+ app.midiRouter=new C.MidiInputRouter({onPress:(key,lane,stamp)=>app.calibration?app.calibrationTap(stamp,'midi'):app.pressSource(key,lane,stamp),onRelease:(key,stamp)=>app.releaseSource(key,stamp)});
  app.renderMIDI=function(){if(!$('midiMapRows'))return;const available=!!navigator.requestMIDIAccess&&isSecureContext;$('connectMIDI').disabled=this.midiEnabled;$('disconnectMIDI').disabled=!this.midiEnabled;$('midiConfig').hidden=!this.midiEnabled;
    if(!this.midiEnabled){$('midiLiveStatus').textContent=available?'MIDI déconnecté. La connexion demandera ton autorisation.':'Web MIDI indisponible dans ce contexte. L’import de fichiers MIDI reste utilisable.';return;}
    const entries=[...this.midiAccess.inputs.values()].filter(p=>p.state==='connected');$('midiLiveStatus').textContent=entries.length?`${entries.length} entrée(s) connectée(s) · aucun envoi MIDI.`:'Autorisation accordée, mais aucune entrée MIDI connectée.';
@@ -139,7 +139,8 @@ function install(app){
    for(const port of this.midiAccess.inputs.values())if(port.state==='connected'){
      this.midiPorts.set(port.id,port);port.onmidimessage=e=>{if(!this.midiEnabled)return;const data=e.data;
        if(this.midiLearn!==null&&(data[0]&240)===144&&data[2]>0&&(this.settings.midiPort==='all'||this.settings.midiPort===port.id)&&(!this.settings.midiChannel||this.settings.midiChannel===(data[0]&15)+1)){const lane=this.midiLearn;this.midiLearn=null;this.setMIDINote(lane,data[1]).catch(err=>this.toast(err.message,true));return;}
-       const accepts=!this.busy&&!$('modal').open&&((this.view==='game'&&!this.paused&&['play','practice'].includes(this.mode))||(this.view==='editor'&&ed.recording))&&(this.settings.midiPort==='all'||this.settings.midiPort===port.id);
+       const playing=!$('modal').open&&((this.view==='game'&&!this.paused&&['play','practice'].includes(this.mode))||(this.view==='editor'&&ed.recording));
+       const accepts=!this.busy&&(!!this.calibration||playing)&&(this.settings.midiPort==='all'||this.settings.midiPort===port.id);
        const result=this.midiRouter.receive(port.id,data,e.timeStamp,accepts);if(result?.kind==='on'&&$('midiLiveStatus'))$('midiLiveStatus').textContent=`${port.name||'MIDI'} · canal ${result.channel} · note ${result.note} → ${C.LANES[result.lane]}`;
      };
    }

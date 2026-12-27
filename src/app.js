@@ -155,8 +155,13 @@
                 await this.importLyrics(f); });
             for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
-                    if (['reduceMotion', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering'].includes(id)) {
-                        const value = el.type==='checkbox'?el.checked:Number(el.value), disabled = el.disabled; el.disabled = true;
+                    if (['inputOffset', 'visualOffset', 'noFail', 'reduceMotion', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering'].includes(id)) {
+                        const value = el.type==='checkbox'?el.checked:Number(el.value), disabled = el.disabled;
+                        if (['inputOffset','visualOffset'].includes(id) && (!el.value || !el.validity.valid)) {
+                            el.value = this.settings[id];
+                            this.toast('Utilise un nombre entier de −500 à +500 ms.', true);
+                            return;
+                        } el.disabled = true;
                         try {
                             await this.savePreferences({[id]: value});
                             this.applySettings();
@@ -198,6 +203,7 @@
                 this.pause(); if (this.editor.recording)
                 this.editor.stop(); });
             document.addEventListener('visibilitychange', () => { if (document.hidden) {
+                if (this.calibration) root.PulseCalibration.interrupt(this);
                 if (this.view === 'game' && !this.paused)
                     this.pause();
                 if (this.editor.listening)
@@ -221,6 +227,7 @@
             $('cancelAnalysis').hidden = true;
         } }
         openModal(html) {
+            if (this.calibration) root.PulseCalibration.stop(this);
             const modal = $('modal');
             if (modal.open) modal.close();
             $('modalContent').innerHTML = `<div class="dialog">${html}</div>`;
@@ -228,13 +235,11 @@
             modal.setAttribute('aria-label', title?.textContent.trim() || 'Diva Pulse');
             modal.showModal();
         }
-        closeModal() { if (this.calibration) {
-            this.calibration.oscillators.forEach(o => { try {
-                o.stop();
-            }
-            catch (e) { } });
-            this.calibration = null;
-        } $('modal').close(); }
+        closeModal() {
+            this.calibrationRequest = null;
+            if (this.calibration) root.PulseCalibration.stop(this);
+            $('modal').close();
+        }
         async showView(view) { if (this.view === 'editor' && view !== 'editor')
             await this.editor.autosave(); if (this.view === 'game' && view !== 'game') {
             this.audio.stop();
@@ -334,6 +339,7 @@
             this.stage.reducedEffects = !!s.reducedEffects;
             this.stage.reduceMotion = s.reduceMotion; $('musicVolumeOut').textContent = Math.round(s.musicVolume * 100) + ' %'; $('touchControls').hidden = !s.showTouch || this.mode === 'pv'; }
         renderSettings() {
+            root.PulseCalibration.renderProfiles(this);
             const report = this.stage.diagnostics();
             $('renderReport').textContent = !report ? 'WebGL 2 indisponible. Affichage de secours actif.' :
                 report.percentiles ? `Dernière scène 3D · ${report.width} × ${report.height} · ${report.draws} appels de dessin. Sur ${report.frames} intervalles, médiane ${report.percentiles[0]} ms, p95 ${report.percentiles[1]} ms, p99 ${report.percentiles[2]} ms.` :
@@ -591,10 +597,11 @@
                 }, 'Enregistrement des commandes…');
                 return;
             }
-            if (this.calibration && (e.code === 'Space' || e.code === 'Enter')) {
+            if (this.calibration && !e.ctrlKey && !e.metaKey && !e.altKey &&
+                !e.target.closest?.('input,select,textarea,button:not(#calTap)') &&
+                (e.code === 'Space' || e.code === 'Enter' || this.settings.keys.includes(e.code))) {
                 e.preventDefault();
-                if (!e.repeat)
-                    this.calibrationTap(e.timeStamp);
+                if (!e.repeat) this.calibrationTap(e.timeStamp, 'key');
                 return;
             }
             // Allow Space to activate the focused native control instead of
@@ -989,24 +996,9 @@
         }
         capture() { if (!this.stage.available)
             return this.toast('Scène 3D indisponible.', true); const data = this.stage.screenshot(), a = document.createElement('a'); a.href = data; a.download = `DIVA_PULSE_${this.song.id}_${Date.now()}.png`; a.click(); this.toast('Capture de la scène 3D créée (sans la vidéo externe).'); }
-        async startCalibration() { await this.audio.init(); this.openModal(`<div class="eyebrow">LATENCY CALIBRATION</div><h2>TAPE SUR LE CLIC.</h2><p>Écoute quelques clics, puis appuie sur Espace ou le bouton en rythme. Utilise la même sortie audio que pour jouer.</p><div id="calibrationPulse"></div><p id="calibrationInfo">Écoute les deux premiers battements.</p><div class="buttons"><button id="calTap" class="secondary">TAPER</button><button id="calSave" class="primary" disabled>APPLIQUER</button></div>`); const ctx = this.audio.ctx, start = ctx.currentTime + .6, oscillators = []; for (let i = 0; i < 40; i++) {
-            const o = ctx.createOscillator(), g = ctx.createGain(), at = start + i * .5;
-            o.frequency.value = i % 4 === 0 ? 1100 : 800;
-            g.gain.setValueAtTime(0, ctx.currentTime);
-            g.gain.setValueAtTime(.18, at);
-            g.gain.exponentialRampToValueAtTime(.0001, at + .06);
-            o.connect(g);
-            g.connect(ctx.destination);
-            o.start(at);
-            o.stop(at + .07);
-            o.onended = () => { o.disconnect(); g.disconnect(); };
-            oscillators.push(o);
-        } this.calibration = { start, oscillators, taps: [], indices: new Set() }; $('calTap').onclick = e => this.calibrationTap(e.timeStamp); $('calSave').onclick = () => this.run(async () => { const taps = [...this.calibration.taps].sort((a, b) => a - b); await this.savePreferences({inputOffset: Math.round(taps[Math.floor(taps.length / 2)])}); this.closeModal(); this.renderSettings(); this.toast(`Compensation de saisie : ${this.settings.inputOffset} ms.`); }, 'Enregistrement de la calibration…'); }
-        calibrationTap(stamp) { const c = this.calibration; if (!c)
-            return; const dt = (this.audio.contextAt?this.audio.contextAt(stamp):this.audio.ctx.currentTime) - c.start, index = Math.round(dt / .5); if (index < 2 || index > 39 || c.indices.has(index))
-            return; const delta = (dt - index * .5) * 1000; c.indices.add(index); c.taps.push(delta); this.updateCalibration(); }
-        updateCalibration() { const c = this.calibration; if (!c || !$('calibrationPulse'))
-            return; let t = (this.audio.contextAt?this.audio.contextAt():this.audio.ctx.currentTime) - c.start, phase = ((t % .5) + .5) % .5; $('calibrationPulse').style.opacity = t >= 0 && phase < .12 ? '1' : '.15'; $('calibrationPulse').style.transform = `scale(${t >= 0 && phase < .10 ? 1.08 : 1})`; const taps = [...c.taps].sort((a, b) => a - b), median = taps.length ? taps[Math.floor(taps.length / 2)] : 0; $('calibrationInfo').textContent = `${taps.length} frappes · décalage médian ${median > 0 ? '+' : ''}${median.toFixed(0)} ms${t > 19.5 ? ' · série terminée' : ''}`; $('calSave').disabled = taps.length < 8; }
+        startCalibration() { return root.PulseCalibration.open(this); }
+        calibrationTap(stamp, source) { root.PulseCalibration.tap(this,stamp,source); }
+        updateCalibration() { root.PulseCalibration.draw(this); }
         async exportBackup() { for (const s of this.songs)
             await this.store.put('songs', s); const assets = await this.store.all('assets'); let total = assets.reduce((sum, a) => sum + (a.blob?.size || 0), 0); if (total > 180 * 1024 * 1024)
             throw Error('Sauvegarde supérieure à 180 Mo. Exporter séparément les partitions ; conserver les médias d’origine.'); const data = { format: 'DIVA-PULSE-LIBRARY', version: 2, created: new Date().toISOString(), songs: this.songs, settings: this.settings, scores: this.scores, assets: [] }; for (const a of assets)

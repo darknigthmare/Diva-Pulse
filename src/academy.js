@@ -428,6 +428,56 @@ function install(app){
   await app.startGame('practice',{from:2,to:drill?8:30,rate:drill ? .75 : 1,loop:false,
    academy:lesson.id,academyDrill:drill,countClicks:true,preservePitch:false});
  },'Préparation de la leçon…');
+ // A download request alone is not proof that the learner has a readable copy.
+ function archiveLesson(stage='choose',message=''){
+  const title=stage==='passed'?'COPIE VÉRIFIÉE.':stage==='failed'?'VÉRIFICATION À REPRENDRE.':'RETROUVE TON FICHIER.';
+  app.openModal('<div class="eyebrow">ACADÉMIE / SAUVEGARDE</div><h2>'+title+'</h2>'+
+   '<p id="academyProof" role="status"></p>'+
+   (stage==='passed'?'<p>La bibliothèque sur cet appareil est restée intacte. Garde aussi une copie du fichier sur un autre support.</p>':
+    '<p>Choisis le dernier fichier .pulsebundle téléchargé. Le jeu vérifie son contenu et ses médias sans importer de morceaux.</p>')+
+   '<p>Pour récupérer une bibliothèque, ouvre les réglages et sélectionne le fichier à restaurer. Les morceaux seront ajoutés en copies.</p>'+
+   '<input id="academyArchiveFile" type="file" accept=".pulsebundle" hidden>'+
+   '<div class="buttons academy-copy-actions"><button id="academyRead" class="primary">'+(stage==='passed'?'Vérifier une autre copie':'Vérifier sans importer')+'</button>'+
+   '<button id="academyNewCopy">Nouvel export</button>'+
+   '<button id="academyReturn">Retour aux leçons</button></div>');
+  const proof=$('academyProof');
+  proof.dataset.step=stage;
+  proof.textContent=message||'Aucune copie sélectionnée.';
+  $('academyRead').onclick=()=>$('academyArchiveFile').click();
+  $('academyArchiveFile').onchange=async e=>{
+   const file=e.target.files[0];if(!file||app.busy)return;
+   app.closeModal();
+   const result=await app.run(async()=>{
+    try{
+     const verified=await app.checkBackupCopy(file);
+     return [verified?'passed':'different',$('backupLog').textContent];
+    }catch(error){
+     return ['failed',error.name==='AbortError'?'Vérification annulée. Tu peux reprendre avec le même fichier.':
+      'Copie non validée. '+error.message+' Choisis le fichier complet ou exporte une nouvelle copie.'];
+    }
+   },'Contrôle de la sauvegarde…');
+   if(result&&!$('modal').open&&app.view==='library')archiveLesson(...result);
+  };
+  $('academyNewCopy').onclick=exportLesson;
+  $('academyReturn').onclick=()=>{
+   app.academyDialog();
+   const section=document.querySelector('#modal .academy-help');section.open=true;
+   $('academyCheck').focus();
+  };
+ }
+ async function exportLesson(){
+  if(app.busy)return;
+  app.closeModal();
+  const result=await app.run(async()=>{
+   try{
+    const blob=await app.exportBundle();
+    return ['choose','Téléchargement demandé · '+(blob.size/1048576).toFixed(2)+' Mio. Vérifie maintenant la copie enregistrée.'];
+   }catch(error){
+    return ['failed',error.name==='AbortError'?'Export annulé.':'Export non terminé. '+error.message];
+   }
+  },'Export de la bibliothèque…');
+  if(result&&!$('modal').open&&app.view==='library')archiveLesson(...result);
+ }
  app.academyDialog=function(){
   const medals=LESSONS.filter(l=>this.v5State.academy[l.id]?.completed).length;
   const windows=C.JUDGMENT_PROFILES[this.settings.judgmentProfile]||C.JUDGMENT_PROFILES.standard;
@@ -438,9 +488,19 @@ function install(app){
    <details class="academy-help"><summary>Timing, calibration et sauvegarde</summary>
     <p>Appuie quand les symboles se superposent. Vise COOL à ±${Math.round(windows[0]*1000)} ms ou FINE jusqu’à ±${Math.round(windows[1]*1000)} ms. Sur écran tactile, appuie sur les boutons du bas.</p>
     <p>Un écart négatif indique une frappe en avance, un écart positif une frappe en retard. Si le décalage se répète, calibre ta sortie audio. Laisse passer deux clics, puis frappe au moins huit fois. Seul « Appliquer » modifie la compensation de saisie.</p>
+    <fieldset id="academyClock">
+     <legend>Exercice · Sur une entrée réglée à 0 ms, tu frappes régulièrement 40 ms après le clic. Que faut-il essayer ?</legend>
+     <div class="buttons">
+      <button data-answer="early">Saisie −40 ms</button>
+      <button data-answer="visual">Visuel +40 ms</button>
+      <button data-answer="late">Saisie +40 ms</button>
+     </div>
+     <p id="academyClockHint" role="status">Choisis le réglage qui corrigera le retard.</p>
+    </fieldset>
     <button id="academyCalibrate">Calibrer les frappes</button>
     <p>${this.store.persistent?'Les médailles restent dans ce navigateur.':'Stockage temporaire. Exporte avant de fermer.'} Le fichier .pulsebundle conserve ta bibliothèque, les médias et les médailles. Réimporte-le depuis les réglages.</p>
-    <button id="academyExport">Exporter ma bibliothèque</button>
+    <div class="buttons"><button id="academyExport">Exporter ma bibliothèque</button>
+    <button id="academyCheck">Vérifier une copie</button></div>
    </details>
    <div class="academy-grid">${LESSONS.map(l=>{
     const p=this.v5State.academy[l.id];
@@ -463,7 +523,19 @@ function install(app){
    b.onclick=()=>playLesson(lesson,!!b.dataset.drill);
   });
   $('academyCalibrate').onclick=()=>this.run(()=>this.startCalibration(),'Préparation de la calibration…');
-  $('academyExport').onclick=()=>{this.closeModal();this.run(()=>this.exportBundle(),'Export de la bibliothèque…');};
+  const responses={
+   early:'Ce réglage ajouterait 40 ms au retard. Essaie une valeur positive.',
+   visual:'Le décalage visuel déplace les cibles à l’écran et ne change aucun jugement. Essaie la compensation de saisie.',
+   late:'Exact. En retirant 40 ms à chaque frappe, le jeu rapproche ton geste du clic. Mesure ensuite ta propre compensation.'
+  };
+  for(const button of $('academyClock').querySelectorAll('button')){
+   button.onclick=()=>{
+    $('academyClockHint').textContent=responses[button.dataset.answer];
+    $('academyClockHint').dataset.correct=String(button.dataset.answer==='late');
+   };
+  }
+  $('academyExport').onclick=exportLesson;
+  $('academyCheck').onclick=()=>archiveLesson();
  };
  // Use the existing subtitle slot only in guided practice, never over authored lyrics.
  const draw=app.drawGame.bind(app);

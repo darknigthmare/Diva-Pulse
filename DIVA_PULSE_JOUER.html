@@ -183,6 +183,35 @@ if(/^https?:$/.test(location.protocol)){
 #shellDetails button,#installGame{min-height:44px}
 #installGame{margin-top:12px}
 
+/* Latency calibration */
+.cal-studio{width:min(510px,100%);margin:auto;min-width:0}
+.cal-studio h2{margin-bottom:8px}
+.cal-studio p{font-size:13px;line-height:1.55;margin:9px 0}
+.cal-studio label{margin-bottom:.4rem}
+.cal-center{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:18px;margin-block:18px}
+.cal-center strong{font:700 26px/1.2 var(--mono,monospace);color:var(--ink)}
+.cal-center .eyebrow{margin-bottom:6px;line-height:1.4}
+#calTap{touch-action:none;user-select:none;position:relative;display:grid;place-items:center;isolation:isolate;border:1px solid #6be8d6;width:104px;height:104px;font-size:12px;letter-spacing:1px;padding:0;background:#0b252e;border-radius:50%;box-shadow:inset 0 0 0 6px #08161f}
+#calTap #calibrationPulse{position:absolute;inset:10px;width:auto;height:auto;margin:0;z-index:-1;background:#008b82;box-shadow:none}
+#calProgress{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;max-width:260px}
+#calProgress i{height:5px;border-radius:2px;background:#385364}
+#calProgress i.filled{background:#75efcf}
+.cal-scale{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:12px;color:#c6d9e8;background:#0b1722;border-radius:8px;font-size:11px}
+.cal-scale span:nth-of-type(2){text-align:center}
+.cal-scale span:last-child{text-align:right}
+#calDots{grid-column:1/-1;position:relative;min-height:16px;background:linear-gradient(to right,#62758a 0 100%) center/100% 1px no-repeat,linear-gradient(90deg,transparent 42%,#144e52 42% 58%,transparent 58%)}
+#calDots::before{content:'';position:absolute;left:50%;height:100%;border-left:1px solid #76efcd}
+#calDots i{position:absolute;top:50%;translate:-50% -50%;width:7px;height:7px;background:#f8cc77;border-radius:50%;box-shadow:0 0 0 1px #0e1c2b}
+#calDots i:last-child{background:white;outline:1px solid #76efcd;outline-offset:2px;z-index:1}
+#calAdvice{color:#92eadc}
+#calError{color:#ffb6bc}
+#latencyDetail,#latencyProfile{overflow-wrap:anywhere;max-width:100%}
+@media(max-width:440px){
+ .cal-center{gap:12px;grid-template-columns:80px minmax(0,1fr)}
+ #calTap{height:80px;width:80px;font-size:10px}
+ .cal-center .eyebrow{font-size:9px;letter-spacing:1px}
+}
+
 </style>
 <style id="liveLayout">/* Live readouts stay at the edges of the note field, even with touch controls. */
 #game{
@@ -855,6 +884,16 @@ button.career-badge,#careerButton.career-badge{
  #careerTarget{margin-top:5px;width:100%;white-space:normal}
 }
 
+#academyClock{min-width:0;padding:14px 16px 10px;margin:18px 0;border:1px solid #395467;border-radius:10px}
+#academyClock legend{font-weight:650;max-width:100%;padding-inline:6px;line-height:1.55}
+#academyClock .buttons{margin-top:0}
+#academyClockHint{font-size:14px}
+#academyClockHint[data-correct=false],#academyProof:is([data-step=failed],[data-step=different]){color:#ffd2a1}
+#academyClockHint[data-correct=true],#academyProof[data-step=passed]{color:#8df5d9}
+#academyProof{overflow-wrap:anywhere}
+.academy-copy-actions button{white-space:normal;height:auto;min-height:44px;min-width:0}
+@media(max-width:500px){.academy-copy-actions button{flex-basis:100%}}
+
 /* AutoMap uses the existing stage edition design language. */
 .automap-toggle{margin:0;gap:8px;font-size:12px;color:var(--muted,#a9becd)}.automap-settings{margin:24px 0;padding:26px;border:1px solid #294354;background:#0a1823;border-radius:18px}.automap-summary{font-size:12px;line-height:1.6;color:#8bead9;padding:8px 0}.mapping-facts{display:flex;flex-wrap:wrap;gap:14px;margin:20px 0}.mapping-facts>span{flex:1;min-width:120px;background:#122432;padding:14px;border:1px solid #284354;border-radius:12px;font-size:11px;color:#aebfcc}.mapping-facts strong{font-size:26px;display:block;color:#8ceadb}.mapping-good{border-left:3px solid #79e7da;padding:10px 14px;background:#102b2c;color:#b7f3e6}.mapping-warning{border-left:3px solid #ddbe81;background:#302a22;padding:10px 14px;color:#f0d5a3}.automap-row{grid-template-columns:1.2fr 1fr 1fr auto!important;gap:12px!important}.automap-row small{display:block;font-size:11px;color:#a4b9c8;margin-top:4px}.automap-row canvas{grid-column:1/-1;width:100%}.automap-row button{padding:9px 12px}.mapping-preview-controls{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:18px 0}.mapping-preview-controls label{max-width:180px}.mapping-preview-controls span{font-size:12px;flex:1;min-width:180px}.tempo-window-list{display:flex;gap:8px;flex-wrap:wrap;max-height:150px;overflow:auto}.tempo-window-list span{padding:5px 8px;border:1px solid #304354;font-size:12px}.import-results{display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow:auto}.import-result{display:flex;gap:14px;align-items:center;padding:14px;background:#13222f;border:1px solid #284253;border-radius:12px}.import-result>div{flex:1;min-width:0}.import-result strong{overflow-wrap:anywhere}.import-result small{display:block;color:#acbdc8;margin-top:6px;line-height:1.5}.import-result .tag{font-size:9px;white-space:normal;max-width:120px}.import-result button{padding:9px}#mappingProgress{width:100%;height:10px;accent-color:#79e7da;margin:14px 0}#autoMapReport{margin:0 0 10px}#mapExportReport{white-space:normal}#autoMapDensityValue{color:#83e9db}
 @media(max-width:680px){.automap-row{grid-template-columns:1fr 1fr!important;gap:9px!important}.automap-row canvas{grid-column:1/-1}.automap-toggle{font-size:11px}.mapping-facts>span{min-width:90px;padding:10px}.mapping-facts strong{font-size:22px}.import-result{flex-wrap:wrap}.import-result>div{flex-basis:100%}.mapping-preview-controls label{max-width:140px}.automap-settings{padding:18px 12px}}
@@ -1079,7 +1118,8 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
     </div>
     <p id="entryReport" role="status" aria-atomic="true"></p>
    </details><canvas id="timeline" aria-label="Partition graphique. Pour créer et parcourir les notes sans souris, ouvrir Édition au clavier."></canvas><input id="timelineScroll" type="range" min="0" max="60" step=".1" value="0" aria-label="Position dans la timeline"><div class="timeline-tips"><span>Maj+clic : sélection multiple · Alt+glisser : cadre · Ctrl+C/V : copier/coller · Ctrl+A : tout</span><span id="editorStats"></span></div><div class="editor-bottom"><button id="quantizeButton">Quantifier la sélection</button><button id="mirrorButton">Miroir visuel</button><button id="duplicateButton">Dupliquer</button><button id="deleteNoteButton" class="danger">Supprimer la note</button><button id="testChartButton">Tester la partition</button></div><div class="selection-tools group-tools"><label>Décaler (s)<input id="groupShift" type="number" step=".01" value="0.5"></label><button id="shiftNotes">Décaler le groupe</button><button id="swapLanes">Inverser les touches</button><label>Disposition<select id="layoutPattern"><option value="line">Ligne</option><option value="arc">Arc</option><option value="zigzag">Zigzag</option><option value="circle">Cercle</option></select></label><button id="applyLayout">Placer les cibles</button></div><details class="pv-director" open><summary>PV DIRECTOR — montage et chorégraphie</summary><div class="pv-tools"><label>À (s)<input id="eventTime" type="number" min="0" step=".01" value="0"></label><label>Caméra<select id="eventCamera"><option value="front">Face</option><option value="close">Portrait</option><option value="wide">Large</option><option value="orbit">Orbital</option><option value="high">Plongée</option></select></label><label>Mouvement<select id="eventDance"><option value="idol">Idol</option><option value="step">Step</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="reach">Reach</option><option value="spin">Spin</option><option value="pose">Pose</option></select></label><label>Scène<select id="eventStage"></select></label><button id="addEventButton">＋ Ajouter un plan</button><button id="importVideo">Associer une vidéo</button><button id="importLyrics">Paroles .lrc</button></div><div class="selection-tools"><button id="autoPV">Créer un montage rythmique</button><label>Transition des plans (s)<input id="pvBlend" type="number" min="0" max="3" step=".1" value="0.5"></label><label>Décalage vidéo (s)<input id="videoOffset" type="number" min="-30" max="30" step=".01" value="0"></label></div><div id="eventList" class="event-list"></div></details></div><aside class="note-inspector"><h3>CIBLE SÉLECTIONNÉE</h3><p id="noteEmpty" class="muted">Clique dans la timeline ou ouvre « Édition au clavier » pour ajouter ou sélectionner une note.</p><div id="noteFields"><label>Touche<select id="noteLane"></select></label><label>Type<select id="noteType"><option value="tap">Tap</option><option value="hold">Hold bonus</option><option value="slide">Slide</option><option value="chain">Chain slide</option></select></label><div class="two-col"><label>Temps (s)<input id="noteTime" type="number" min="0" step=".001"></label><label>Durée (s)<input id="noteDuration" type="number" min="0" max="30" step=".01"></label></div><div class="two-col"><label>X (0–1)<input id="noteX" type="number" min="-4" max="5" step=".001"></label><label>Y (0–1)<input id="noteY" type="number" min="-4" max="5" step=".001"></label></div><label>Approche (s)<input id="noteApproach" type="number" min=".08" max="15" step=".05"></label><div class="two-col"><label>Angle d’entrée (°)<input id="noteAngle" type="number" step="1" value="0"></label><label>Distance d’entrée<input id="noteDistance" type="number" min="0" max="4" step=".01" value=".65"></label></div><canvas id="placement" aria-label="Cliquer pour déplacer la cible sur l’écran"></canvas><p class="muted">Le rectangle représente la zone de jeu 16:9. Cliquer pour placer précisément la cible.</p></div></aside></div></section>
- <section id="settings" class="view settings-view"><div class="eyebrow">04 / SYSTEM SETTINGS</div><h1>À TON <em>TEMPO.</em></h1><div class="settings-grid"><section class="panel"><h3>AUDIO & SYNCHRONISATION</h3><label>Volume musique <output id="musicVolumeOut"></output><input id="musicVolume" type="range" min="0" max="1" step=".01"></label><label>Volume des touches<input id="sfxVolume" type="range" min="0" max=".6" step=".01"></label><div class="two-col"><label>Compensation saisie (ms)<input id="inputOffset" type="number" min="-500" max="500" step="1"></label><label>Décalage visuel (ms)<input id="visualOffset" type="number" min="-500" max="500" step="1"></label></div><p class="muted">Saisie positive : compense une frappe systématiquement tardive. Le décalage propre à chaque partition reste indépendant.</p><label class="check"><input id="outputClock" type="checkbox"> Synchroniser sur la sortie audio estimée</label><p id="clockInfo" class="muted"></p><button id="calibrateButton" class="secondary">Calibrer en rythme</button></section><section class="panel"><h3>AFFICHAGE & ACCESSIBILITÉ</h3><label class="check"><input id="contrastNotes" type="checkbox"> Fond assombri pour la lisibilité des notes</label><label class="check"><input id="hitSound" type="checkbox"> Sons sur les frappes manuelles</label><label class="check"><input id="earlyLate" type="checkbox"> Indicateur avance / retard</label><label>Vitesse d’approche<select id="approachSpeed"><option value=".75">0,75× · plus lent</option><option value="1">1× · partition originale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label>Qualité 3D<select id="graphicsQuality"><option value="0">Rythme prioritaire · scène figée en partie</option><option value="1">Économie</option><option value="1.5">Équilibrée</option><option value="2">Haute</option></select></label><label class="check"><input type="checkbox" id="cinematicLighting" aria-describedby="lightingHint"> Rendu cinéma</label><small id="lightingHint">Ombres et brume dès la qualité équilibrée, rayons volumétriques en haute qualité. Les effets réduits désactivent cet éclairage. Décoche pour retrouver la scène V37.</small>
+ <section id="settings" class="view settings-view"><div class="eyebrow">04 / SYSTEM SETTINGS</div><h1>À TON <em>TEMPO.</em></h1><div class="settings-grid"><section class="panel"><h3>AUDIO & SYNCHRONISATION</h3><label>Volume musique <output id="musicVolumeOut"></output><input id="musicVolume" type="range" min="0" max="1" step=".01"></label><label>Volume des touches<input id="sfxVolume" type="range" min="0" max=".6" step=".01"></label><div class="two-col"><label>Compensation saisie (ms)<input id="inputOffset" type="number" min="-500" max="500" step="1"></label><label>Décalage visuel (ms)<input id="visualOffset" type="number" min="-500" max="500" step="1"></label></div><p class="muted">Saisie positive : compense une frappe systématiquement tardive. Le décalage propre à chaque partition reste indépendant.</p><label class="check"><input id="outputClock" type="checkbox"> Synchroniser sur la sortie audio estimée</label><p id="clockInfo" class="muted"></p><button id="calibrateButton" class="secondary">Calibrer en rythme</button>
+<div id="latencyProfiles" hidden><label>Profils de compensation<select id="latencyProfile"></select></label><p class="muted" id="latencyDetail"></p><div class="buttons"><button id="recallLatency">Appliquer le profil</button><button id="removeLatency">Supprimer le profil</button></div></div></section><section class="panel"><h3>AFFICHAGE & ACCESSIBILITÉ</h3><label class="check"><input id="contrastNotes" type="checkbox"> Fond assombri pour la lisibilité des notes</label><label class="check"><input id="hitSound" type="checkbox"> Sons sur les frappes manuelles</label><label class="check"><input id="earlyLate" type="checkbox"> Indicateur avance / retard</label><label>Vitesse d’approche<select id="approachSpeed"><option value=".75">0,75× · plus lent</option><option value="1">1× · partition originale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label>Qualité 3D<select id="graphicsQuality"><option value="0">Rythme prioritaire · scène figée en partie</option><option value="1">Économie</option><option value="1.5">Équilibrée</option><option value="2">Haute</option></select></label><label class="check"><input type="checkbox" id="cinematicLighting" aria-describedby="lightingHint"> Rendu cinéma</label><small id="lightingHint">Ombres et brume dès la qualité équilibrée, rayons volumétriques en haute qualité. Les effets réduits désactivent cet éclairage. Décoche pour retrouver la scène V37.</small>
 <label class="check"><input type="checkbox" id="concertDetails" aria-describedby="concertHint"> Détails de concert en qualité Haute</label>
 <small id="concertHint">Reflets du sol, halos, ombres de contact et éclairage rythmé. Les détails se coupent si la fluidité baisse. Le mode adaptatif limite aussi la définition sur écran tactile.</small>
 <details id="concertOptics">
@@ -9427,7 +9467,7 @@ function install(app){
   wrap('renderLibrary',prev=>{prev();if(app.chart?.source==='midi-native')$('songSource').textContent='MIDI / PARTITION NATIVE';else if(app.chart?.source==='midi')$('songSource').textContent='MIDI / MAPPING ADAPTÉ';});
   wrap('applySettings',prev=>{for(const [k,v]of Object.entries(extraDefaults))app.settings[k]??=v;prev();document.documentElement.classList.toggle('contrast-notes',app.settings.contrastNotes);});
   wrap('renderSettings',prev=>{prev();for(const k of Object.keys(extraDefaults))$(k).checked=!!app.settings[k];$('clockInfo').textContent=app.settings.outputClock?'Horloge de sortie estimée active. Recalibre après un changement de mode ou de périphérique.':'Horloge V2 conservée. La compensation manuelle reste active.';});
-  for(const k of Object.keys(extraDefaults))$(k).addEventListener('change',()=>app.run(async()=>{app.settings[k]=$(k).checked;app.applySettings();try{await app.store.put('settings',app.settings);}finally{app.renderSettings();}},'Enregistrement du réglage…'));
+  for(const k of Object.keys(extraDefaults))$(k).addEventListener('change',()=>app.run(async()=>{try{await app.savePreferences({[k]:$(k).checked});app.applySettings();}finally{app.renderSettings();}},'Enregistrement du réglage…'));
   wrap('applyScene',async prev=>{await prev();app.stage.blend=app.song.scene.blend??.5;app.stage.lights=app.song.scene.lights!==false;app.stage.spacing=app.song.scene.spacing||1;app.stage.modelRotation=app.song.scene.modelRotation||0;app.stage.modelScale=app.song.scene.modelScale||1;});
   wrap('renderWardrobe',prev=>{prev();$('stageLights').checked=app.song.scene.lights!==false;$('castSpacing').value=app.song.scene.spacing||1;$('modelRotation').value=app.song.scene.modelRotation||0;$('modelScale').value=app.song.scene.modelScale||1;});
   for(const [id,key] of [['stageLights','lights'],['castSpacing','spacing'],['modelRotation','modelRotation'],['modelScale','modelScale']])$(id).addEventListener('change',async()=>{app.song.scene[key]=$(id).type==='checkbox'?$(id).checked:Number($(id).value);try{await app.saveSong();await app.applyScene();}catch(e){app.toast(e.message,true);}});
@@ -10170,7 +10210,7 @@ function install(app){
  };
  ed.autoPV=function(){if(!this.chart)return;app.openModal('<div class="eyebrow">PV / MESURES MUSICALES</div><h2>UN MONTAGE À LA MESURE.</h2><p>Un nouveau plan toutes les quatre mesures, avec les signatures et changements de tempo du studio. Les anciens plans ne sont remplacés qu’après validation.</p><button id="confirmAutoPV" class="primary">CRÉER LE MONTAGE</button>');$('confirmAutoPV').onclick=()=>app.run(async()=>{const events=C.autoMetricPV(this.chart,app.song.duration,app.song.scene.stage),next={...app.song,scene:{...app.song.scene,events}};await app.store.put('songs',next);Object.assign(app.song,next);app.stage.events=events;this.renderEvents();app.closeModal();app.toast(`${events.length} plans créés selon la carte de mesures.`);},'Enregistrement du montage…');};
  // MIDI: explicit permission, no sysex, note-on/off and all-notes-off only.
- app.midiRouter=new C.MidiInputRouter({onPress:(key,lane,stamp)=>app.pressSource(key,lane,stamp),onRelease:(key,stamp)=>app.releaseSource(key,stamp)});
+ app.midiRouter=new C.MidiInputRouter({onPress:(key,lane,stamp)=>app.calibration?app.calibrationTap(stamp,'midi'):app.pressSource(key,lane,stamp),onRelease:(key,stamp)=>app.releaseSource(key,stamp)});
  app.renderMIDI=function(){if(!$('midiMapRows'))return;const available=!!navigator.requestMIDIAccess&&isSecureContext;$('connectMIDI').disabled=this.midiEnabled;$('disconnectMIDI').disabled=!this.midiEnabled;$('midiConfig').hidden=!this.midiEnabled;
    if(!this.midiEnabled){$('midiLiveStatus').textContent=available?'MIDI déconnecté. La connexion demandera ton autorisation.':'Web MIDI indisponible dans ce contexte. L’import de fichiers MIDI reste utilisable.';return;}
    const entries=[...this.midiAccess.inputs.values()].filter(p=>p.state==='connected');$('midiLiveStatus').textContent=entries.length?`${entries.length} entrée(s) connectée(s) · aucun envoi MIDI.`:'Autorisation accordée, mais aucune entrée MIDI connectée.';
@@ -10182,7 +10222,8 @@ function install(app){
    for(const port of this.midiAccess.inputs.values())if(port.state==='connected'){
      this.midiPorts.set(port.id,port);port.onmidimessage=e=>{if(!this.midiEnabled)return;const data=e.data;
        if(this.midiLearn!==null&&(data[0]&240)===144&&data[2]>0&&(this.settings.midiPort==='all'||this.settings.midiPort===port.id)&&(!this.settings.midiChannel||this.settings.midiChannel===(data[0]&15)+1)){const lane=this.midiLearn;this.midiLearn=null;this.setMIDINote(lane,data[1]).catch(err=>this.toast(err.message,true));return;}
-       const accepts=!this.busy&&!$('modal').open&&((this.view==='game'&&!this.paused&&['play','practice'].includes(this.mode))||(this.view==='editor'&&ed.recording))&&(this.settings.midiPort==='all'||this.settings.midiPort===port.id);
+       const playing=!$('modal').open&&((this.view==='game'&&!this.paused&&['play','practice'].includes(this.mode))||(this.view==='editor'&&ed.recording));
+       const accepts=!this.busy&&(!!this.calibration||playing)&&(this.settings.midiPort==='all'||this.settings.midiPort===port.id);
        const result=this.midiRouter.receive(port.id,data,e.timeStamp,accepts);if(result?.kind==='on'&&$('midiLiveStatus'))$('midiLiveStatus').textContent=`${port.name||'MIDI'} · canal ${result.channel} · note ${result.note} → ${C.LANES[result.lane]}`;
      };
    }
@@ -10656,6 +10697,56 @@ function install(app){
   await app.startGame('practice',{from:2,to:drill?8:30,rate:drill ? .75 : 1,loop:false,
    academy:lesson.id,academyDrill:drill,countClicks:true,preservePitch:false});
  },'Préparation de la leçon…');
+ // A download request alone is not proof that the learner has a readable copy.
+ function archiveLesson(stage='choose',message=''){
+  const title=stage==='passed'?'COPIE VÉRIFIÉE.':stage==='failed'?'VÉRIFICATION À REPRENDRE.':'RETROUVE TON FICHIER.';
+  app.openModal('<div class="eyebrow">ACADÉMIE / SAUVEGARDE</div><h2>'+title+'</h2>'+
+   '<p id="academyProof" role="status"></p>'+
+   (stage==='passed'?'<p>La bibliothèque sur cet appareil est restée intacte. Garde aussi une copie du fichier sur un autre support.</p>':
+    '<p>Choisis le dernier fichier .pulsebundle téléchargé. Le jeu vérifie son contenu et ses médias sans importer de morceaux.</p>')+
+   '<p>Pour récupérer une bibliothèque, ouvre les réglages et sélectionne le fichier à restaurer. Les morceaux seront ajoutés en copies.</p>'+
+   '<input id="academyArchiveFile" type="file" accept=".pulsebundle" hidden>'+
+   '<div class="buttons academy-copy-actions"><button id="academyRead" class="primary">'+(stage==='passed'?'Vérifier une autre copie':'Vérifier sans importer')+'</button>'+
+   '<button id="academyNewCopy">Nouvel export</button>'+
+   '<button id="academyReturn">Retour aux leçons</button></div>');
+  const proof=$('academyProof');
+  proof.dataset.step=stage;
+  proof.textContent=message||'Aucune copie sélectionnée.';
+  $('academyRead').onclick=()=>$('academyArchiveFile').click();
+  $('academyArchiveFile').onchange=async e=>{
+   const file=e.target.files[0];if(!file||app.busy)return;
+   app.closeModal();
+   const result=await app.run(async()=>{
+    try{
+     const verified=await app.checkBackupCopy(file);
+     return [verified?'passed':'different',$('backupLog').textContent];
+    }catch(error){
+     return ['failed',error.name==='AbortError'?'Vérification annulée. Tu peux reprendre avec le même fichier.':
+      'Copie non validée. '+error.message+' Choisis le fichier complet ou exporte une nouvelle copie.'];
+    }
+   },'Contrôle de la sauvegarde…');
+   if(result&&!$('modal').open&&app.view==='library')archiveLesson(...result);
+  };
+  $('academyNewCopy').onclick=exportLesson;
+  $('academyReturn').onclick=()=>{
+   app.academyDialog();
+   const section=document.querySelector('#modal .academy-help');section.open=true;
+   $('academyCheck').focus();
+  };
+ }
+ async function exportLesson(){
+  if(app.busy)return;
+  app.closeModal();
+  const result=await app.run(async()=>{
+   try{
+    const blob=await app.exportBundle();
+    return ['choose','Téléchargement demandé · '+(blob.size/1048576).toFixed(2)+' Mio. Vérifie maintenant la copie enregistrée.'];
+   }catch(error){
+    return ['failed',error.name==='AbortError'?'Export annulé.':'Export non terminé. '+error.message];
+   }
+  },'Export de la bibliothèque…');
+  if(result&&!$('modal').open&&app.view==='library')archiveLesson(...result);
+ }
  app.academyDialog=function(){
   const medals=LESSONS.filter(l=>this.v5State.academy[l.id]?.completed).length;
   const windows=C.JUDGMENT_PROFILES[this.settings.judgmentProfile]||C.JUDGMENT_PROFILES.standard;
@@ -10666,9 +10757,19 @@ function install(app){
    <details class="academy-help"><summary>Timing, calibration et sauvegarde</summary>
     <p>Appuie quand les symboles se superposent. Vise COOL à ±${Math.round(windows[0]*1000)} ms ou FINE jusqu’à ±${Math.round(windows[1]*1000)} ms. Sur écran tactile, appuie sur les boutons du bas.</p>
     <p>Un écart négatif indique une frappe en avance, un écart positif une frappe en retard. Si le décalage se répète, calibre ta sortie audio. Laisse passer deux clics, puis frappe au moins huit fois. Seul « Appliquer » modifie la compensation de saisie.</p>
+    <fieldset id="academyClock">
+     <legend>Exercice · Sur une entrée réglée à 0 ms, tu frappes régulièrement 40 ms après le clic. Que faut-il essayer ?</legend>
+     <div class="buttons">
+      <button data-answer="early">Saisie −40 ms</button>
+      <button data-answer="visual">Visuel +40 ms</button>
+      <button data-answer="late">Saisie +40 ms</button>
+     </div>
+     <p id="academyClockHint" role="status">Choisis le réglage qui corrigera le retard.</p>
+    </fieldset>
     <button id="academyCalibrate">Calibrer les frappes</button>
     <p>${this.store.persistent?'Les médailles restent dans ce navigateur.':'Stockage temporaire. Exporte avant de fermer.'} Le fichier .pulsebundle conserve ta bibliothèque, les médias et les médailles. Réimporte-le depuis les réglages.</p>
-    <button id="academyExport">Exporter ma bibliothèque</button>
+    <div class="buttons"><button id="academyExport">Exporter ma bibliothèque</button>
+    <button id="academyCheck">Vérifier une copie</button></div>
    </details>
    <div class="academy-grid">${LESSONS.map(l=>{
     const p=this.v5State.academy[l.id];
@@ -10691,7 +10792,19 @@ function install(app){
    b.onclick=()=>playLesson(lesson,!!b.dataset.drill);
   });
   $('academyCalibrate').onclick=()=>this.run(()=>this.startCalibration(),'Préparation de la calibration…');
-  $('academyExport').onclick=()=>{this.closeModal();this.run(()=>this.exportBundle(),'Export de la bibliothèque…');};
+  const responses={
+   early:'Ce réglage ajouterait 40 ms au retard. Essaie une valeur positive.',
+   visual:'Le décalage visuel déplace les cibles à l’écran et ne change aucun jugement. Essaie la compensation de saisie.',
+   late:'Exact. En retirant 40 ms à chaque frappe, le jeu rapproche ton geste du clic. Mesure ensuite ta propre compensation.'
+  };
+  for(const button of $('academyClock').querySelectorAll('button')){
+   button.onclick=()=>{
+    $('academyClockHint').textContent=responses[button.dataset.answer];
+    $('academyClockHint').dataset.correct=String(button.dataset.answer==='late');
+   };
+  }
+  $('academyExport').onclick=exportLesson;
+  $('academyCheck').onclick=()=>archiveLesson();
  };
  // Use the existing subtitle slot only in guided practice, never over authored lyrics.
  const draw=app.drawGame.bind(app);
@@ -13493,11 +13606,16 @@ root.PulseAutoShowApp=install;
             const active=!this.blockFirst && !app.busy && !start && (
                 (app.view==='game' && !app.paused && !app.finishing && ['play','practice'].includes(app.mode)) ||
                 (app.view==='editor' && app.editor.recording));
-            const before=this.previous;
+            const before=this.previous, blocked=this.blockFirst;
             this.previous=held;
             this.start=pause;
             this.blockFirst=false;
             this.display(pads,pad,warning);
+            if(app.calibration){
+                // All simultaneous buttons on a controller represent one tap.
+                if(!blocked && [...held.keys()].some(key=>!before.has(key)))app.calibrationTap(performance.now(),'pad');
+                return;
+            }
             if(start && app.view==='game' && !app.busy && !app.finishing){
                 if(app.paused)app.resume().catch(error=>app.toast(error.message,true));
                 else app.pause();
@@ -13522,6 +13640,232 @@ root.PulseAutoShowApp=install;
     }
     root.PulseGamepad={PadHub,snapshot};
     if(typeof module!=='undefined')module.exports=root.PulseGamepad;
+})(globalThis);
+</script><script>/* Calibrate the complete listening and input path. Never persist hardware identifiers. */
+(function(root){
+    'use strict';
+    const $=id=>document.getElementById(id);
+    const SOURCE={key:'Clavier',pad:'Manette',touch:'Tactile',mouse:'Souris',pen:'Stylet',midi:'MIDI'};
+    const LIMIT=8;
+    const MIN_SAMPLES=8;
+    const COUNT=40;
+    const INTERVAL=.5;
+    const median=sorted=>(sorted[Math.floor(sorted.length/2)]+sorted[Math.floor((sorted.length-1)/2)])/2;
+    const ms=n=>(Math.round(n)>0?'+':'')+Math.round(n)+' ms';
+    function measure(taps){
+        if(!taps.length)return {offset:0,dispersion:0,ready:false};
+        const center=median([...taps].sort((a,b)=>a-b));
+        const dispersion=median(taps.map(t=>Math.abs(t-center)).sort((a,b)=>a-b));
+        return {offset:Math.round(center)||0,dispersion:Math.round(dispersion),ready:taps.length>=MIN_SAMPLES};
+    }
+    function sample(series,clock,source){
+        const dt=clock-series.start,index=Math.round(dt/INTERVAL);
+        if(!Object.hasOwn(SOURCE,source)||!Number.isFinite(dt)||index<2||index>=COUNT)return 'outside';
+        if(series.source&&series.source!==source)return 'mixed';
+        if(series.indices.has(index))return 'repeat';
+        series.source=source;
+        series.indices.add(index);
+        series.taps.push((dt-index*INTERVAL)*1000);
+        return 'tap';
+    }
+    function valid(raw){
+        return !!raw && raw.version===1 && Array.isArray(raw.items) && raw.items.length<=LIMIT &&
+            raw.items.every(p=>p && typeof p.name==='string' && p.name.length<=36 && p.name.trim()===p.name &&
+                p.name.length>0 && !/[\u0000-\u001f\u007f]/.test(p.name) &&
+                Number.isInteger(p.offset) && Math.abs(p.offset)<=250 && typeof p.outputClock==='boolean' &&
+                Object.hasOwn(SOURCE,p.source) && Number.isInteger(p.dispersion) && p.dispersion>=0 && p.dispersion<=250 &&
+                Number.isInteger(p.count) && p.count>=MIN_SAMPLES && p.count<=COUNT-2) &&
+            new Set(raw.items.map(p=>p.name.toLowerCase())).size===raw.items.length;
+    }
+    function prepare(settings,series,name){
+        const {offset,dispersion,ready}=measure(series.taps);
+        if(!ready)throw Error('Frappe sur au moins huit clics.');
+        const changes={inputOffset:offset};
+        const label=name.trim();
+        if(label){
+            const items=[...(settings.calibrations?.items||[])];
+            if(items.some(p=>p.name.toLowerCase()===label.toLowerCase()))throw Error('Ce nom est déjà utilisé. Choisis un autre nom ou laisse le champ vide.');
+            if(items.length>=LIMIT)throw Error('Huit profils existent déjà. Laisse le nom vide pour appliquer uniquement cette mesure.');
+            items.push({name:label,source:series.source,offset,dispersion,count:series.taps.length,outputClock:!!settings.outputClock});
+            changes.calibrations={version:1,items};
+            if(!valid(changes.calibrations))throw Error('Nom de profil invalide.');
+        }
+        return changes;
+    }
+    function renderProfiles(app){
+        const items=app.settings.calibrations?.items||[];
+        const container=$('latencyProfiles');
+        if(!container)return;
+        container.hidden=!items.length;
+        const el=$('latencyProfile'),previous=el.value;
+        el.replaceChildren(...items.map(p=>new Option(p.name+' · '+ms(p.offset),p.name)));
+        if(items.some(p=>p.name===previous))el.value=previous;
+        const selected=()=>items.find(p=>p.name===el.value);
+        el.onchange=()=>{
+            const p=selected();
+            $('latencyDetail').textContent=!p?'':SOURCE[p.source]+' · '+p.count+' frappes · dispersion '+p.dispersion+
+                ' ms · '+(p.outputClock?'sortie estimée':'horloge audio')+
+                (p.outputClock===!!app.settings.outputClock&&p.offset===app.settings.inputOffset?' · appliqué':'');
+        };
+        el.onchange();
+        $('recallLatency').onclick=()=>app.run(async()=>{
+            const p=selected();if(!p)return;
+            await app.savePreferences({inputOffset:p.offset,outputClock:p.outputClock});
+            app.applySettings();app.renderSettings();
+            app.toast('Profil appliqué · '+p.name+' · '+ms(p.offset));
+        },'Chargement du profil…');
+        $('removeLatency').onclick=()=>app.run(async()=>{
+            const p=selected();if(!p)return;
+            if(!root.confirm('Supprimer le profil « '+p.name+' » ? La compensation actuelle sera conservée.'))return;
+            await app.savePreferences({calibrations:{version:1,items:items.filter(i=>i!==p)}});
+            renderProfiles(app);
+            (items.length===1?$('calibrateButton'):el).focus();
+            app.toast('Profil supprimé. Compensation conservée.');
+        },'Suppression du profil…');
+    }
+
+    function markup(app){
+        return '<section class="cal-studio"><div class="eyebrow">RÉGLAGES AUDIO · 120 BPM</div>'+
+            '<h2>Frappe sur le clic.</h2><p>Écoute deux clics, puis marque au moins huit temps. Utilise Espace, une touche de jeu, la manette, un clavier MIDI connecté ou la cible tactile.</p>'+
+            '<div class="cal-center"><button id="calTap" type="button" aria-label="Frapper sur le clic" autofocus>'+
+            '<span id="calibrationPulse" aria-hidden="true"></span>FRAPPER</button>'+
+            '<div><div class="eyebrow">COMPENSATION ACTUELLE</div><strong>'+ms(app.settings.inputOffset)+'</strong>'+
+            '<p id="calibrationInfo"></p><div id="calProgress" aria-hidden="true">'+
+            '<i></i>'.repeat(MIN_SAMPLES)+'</div></div></div>'+
+            '<div class="cal-scale" aria-hidden="true"><div id="calDots"></div><span>En avance</span><span>Sur le temps</span><span>En retard</span></div>'+
+            '<p id="calAdvice" role="status"></p><p class="muted">Une valeur positive retire le retard de tes frappes. Le décalage visuel et les notes restent inchangés.</p>'+
+            '<label>Nom du profil (facultatif)<input id="calName" maxlength="36" placeholder="Par ex. Casque USB et manette" autocomplete="off"></label>'+
+            '<p class="muted">Un nom permet de retrouver cette mesure dans les réglages. Laisse vide pour appliquer sans créer de profil.</p>'+
+            '<p id="calError" role="alert" hidden></p>'+
+            '<div class="buttons"><button id="calSave" class="primary" disabled>Appliquer</button>'+
+            '<button id="calAgain">Recommencer</button></div></section>';
+    }
+    function stop(app){
+        if(!app.calibration)return;
+        const series=app.calibration;
+        app.calibration=null;
+        for(const node of series.oscillators){
+            try{node.stop();}catch(_){/* Already ended. */}
+            node.disconnect();
+        }
+        app.midiRouter?.clear();
+    }
+    async function open(app){
+        const request={};
+        app.calibrationRequest=request;
+        app.stopPreview?.();
+        await app.audio.init();
+        if(request!==app.calibrationRequest||document.hidden)return;
+        const ctx=app.audio.ctx;
+        if(ctx?.state!=='running')throw Error('Sortie audio suspendue. Réactive le son et relance la mesure.');
+        const name=app.calibration?$('calName')?.value:'';
+        stop(app);
+        app.midiLearn=null;
+        app.midiRouter?.clear();
+        app.openModal(markup(app));
+        $('calName').value=name||'';
+        const c=app.calibration={
+            start:ctx.currentTime+.6,oscillators:[],taps:[],indices:new Set(),source:null,
+            lastCount:-1,ended:false,invalid:false
+        };
+        for(let i=0;i<COUNT;i++){
+            const o=ctx.createOscillator(),g=ctx.createGain(),at=c.start+i*INTERVAL;
+            o.frequency.value=i%4===0?1100:800;
+            g.gain.setValueAtTime(0,ctx.currentTime);
+            g.gain.setValueAtTime(.18,at);
+            g.gain.exponentialRampToValueAtTime(.0001,at+.06);
+            o.connect(g);g.connect(ctx.destination);
+            o.onended=()=>{o.disconnect();g.disconnect();};
+            o.start(at);o.stop(at+.07);
+            c.oscillators.push(o);
+        }
+        const target=$('calTap');
+        target.onpointerdown=e=>{
+            if(e.button!==0||e.isPrimary===false)return;
+            e.preventDefault();
+            target.focus({preventScroll:true});
+            tap(app,e.timeStamp,Object.hasOwn(SOURCE,e.pointerType)?e.pointerType:'mouse');
+        };
+        // Keyboard/assistive clicks have no pointerdown.
+        target.onclick=e=>{if(e.detail===0)tap(app,e.timeStamp,'key');};
+        $('calAgain').onclick=()=>app.run(()=>open(app),'Nouvelle mesure…');
+        $('calSave').onclick=()=>app.run(async()=>{
+            if(app.calibration!==c || c.invalid)return;
+            const error=$('calError');
+            error.hidden=true;
+            try{
+                const changes=prepare(app.settings,c,$('calName').value);
+                await app.savePreferences(changes);
+                if(c===app.calibration){
+                    app.closeModal();
+                    app.renderSettings();
+                    app.toast('Compensation appliquée · '+ms(changes.inputOffset));
+                }
+            }catch(err){
+                if(c!==app.calibration)throw err;
+                error.textContent='Mesure non enregistrée. '+err.message;
+                error.hidden=false;
+                error.scrollIntoView({block:'nearest'});
+            }
+        },'Enregistrement de la calibration…');
+        draw(app);
+        target.focus({preventScroll:true});
+    }
+    function interrupt(app){
+        const c=app.calibration;
+        if(!c||c.invalid)return;
+        c.invalid=true;
+        for(const o of c.oscillators){try{o.stop();}catch(_){/* Ended. */}}
+        $('calAdvice').textContent='Mesure interrompue. Réactive le son puis choisis Recommencer.';
+        $('calSave').disabled=true;
+        $('calTap').disabled=true;
+        $('calibrationPulse').style.opacity='.18';
+    }
+    function tap(app,stamp,source='key'){
+        const c=app.calibration;
+        if(!c||c.invalid||app.busy)return;
+        if(document.hidden||app.audio.ctx?.state!=='running'){interrupt(app);return;}
+        const result=sample(c,app.audio.contextAt(stamp),source);
+        if(result==='mixed'){
+            const advice='Série au '+SOURCE[c.source].toLowerCase()+'. Recommence pour changer de périphérique.';
+            if($('calAdvice').textContent!==advice)$('calAdvice').textContent=advice;
+        }
+        if(result==='tap')draw(app);
+    }
+    function draw(app){
+        const c=app.calibration;
+        if(!c||c.invalid||!$('calibrationPulse'))return;
+        if(document.hidden||app.audio.ctx?.state!=='running'){interrupt(app);return;}
+        const t=app.audio.contextAt()-c.start;
+        const ended=t>=(COUNT-.5)*INTERVAL;
+        const pulse=t>=0&&!ended&&t%INTERVAL<.11&&!app.isMotionReduced?.();
+        if(pulse!==c.pulse){
+            c.pulse=pulse;
+            $('calibrationPulse').style.opacity=pulse?'1':'.2';
+        }
+        const n=c.taps.length;
+        if(c.lastCount===n&&c.ended===ended)return;
+        c.lastCount=n;c.ended=ended;
+        const {offset,dispersion,ready}=measure(c.taps);
+        $('calSave').disabled=!ready;
+        $('calibrationInfo').textContent=(n?SOURCE[c.source]+' · '+n+' frappe'+(n>1?'s':'')+' · médiane '+ms(offset)+' · dispersion '+dispersion+' ms':'Deux clics pour écouter')+
+            (ended?' · série terminée':'');
+        const message=!ready?(ended?'Série trop courte. Choisis Recommencer.':'Après les deux clics, garde un rythme régulier.'):
+            dispersion>35?'Les frappes sont dispersées. Essaie une nouvelle série avant de valider.':
+            'Mesure prête. Appliquer remplace la compensation de saisie.';
+        if($('calAdvice').textContent!==message)$('calAdvice').textContent=message;
+        const bars=$('calProgress').children;
+        for(let i=0;i<bars.length;i++)bars[i].classList.toggle('filled',i<n);
+        const dots=$('calDots');
+        if(dots.childElementCount<n){
+            const point=document.createElement('i');
+            point.style.left=(50+c.taps.at(-1)/5)+'%';
+            dots.append(point);
+        }
+    }
+    const api={measure,sample,valid,prepare,renderProfiles,open,stop,interrupt,tap,draw};
+    root.PulseCalibration=api;
+    if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 </script><script>/* V21 bounded local ZIP reader. Only data files are returned; no code is run. */
 (function(root){'use strict';
@@ -14851,6 +15195,7 @@ function preferences(raw={}, {strict=false}={}){
  if('keys'in raw&&(!Array.isArray(raw.keys)||raw.keys.length!==6||new Set(raw.keys).size!==6||raw.keys.some(k=>typeof k!=='string'||!/^(Key[A-Z]|Digit\d|Numpad\w+|Arrow(Left|Right|Up|Down)|Bracket(Left|Right)|Semicolon|Quote|Comma|Period|Slash|Backslash|Minus|Equal|Intl\w+)$/.test(k))))bad('keys',keys);
  if('midiMapping'in raw&&(!Array.isArray(raw.midiMapping)||raw.midiMapping.length!==6||new Set(raw.midiMapping).size!==6||raw.midiMapping.some(x=>!Number.isInteger(x)||x<0||x>127)))bad('midiMapping',[60,62,64,65,67,69]);
  for(const key of ['holdGauge','resultSound','crowdSound','concertBursts','cinematicLighting','concertDetails','hdrLighting','ambientOcclusion','contactShadows','deckReflections','adaptiveRendering','reduceMotion','showTouch','useVideo','noFail','outputClock','contrastNotes','hitSound','earlyLate','reducedEffects','padChords','autoMapImport','autoShowImport','autoFaceImport','audioMatchImport'])if(key in raw&&typeof raw[key]!=='boolean')bad(key,false);
+ if('calibrations'in raw&&!root.PulseCalibration?.valid(raw.calibrations))bad('calibrations',{version:1,items:[]});
  if('soundSpace'in raw&&!['flat','speakers','headphones'].includes(raw.soundSpace))bad('soundSpace','flat');
  if('hallPreset'in raw&&!['stage','arena','rooftop','sakura','orbital'].includes(raw.hallPreset))bad('hallPreset','stage');
  if('judgmentProfile'in raw&&!['standard','accessible','precision'].includes(raw.judgmentProfile))bad('judgmentProfile','standard');
@@ -17632,8 +17977,13 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 await this.importLyrics(f); });
             for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
-                    if (['reduceMotion', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering'].includes(id)) {
-                        const value = el.type==='checkbox'?el.checked:Number(el.value), disabled = el.disabled; el.disabled = true;
+                    if (['inputOffset', 'visualOffset', 'noFail', 'reduceMotion', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering'].includes(id)) {
+                        const value = el.type==='checkbox'?el.checked:Number(el.value), disabled = el.disabled;
+                        if (['inputOffset','visualOffset'].includes(id) && (!el.value || !el.validity.valid)) {
+                            el.value = this.settings[id];
+                            this.toast('Utilise un nombre entier de −500 à +500 ms.', true);
+                            return;
+                        } el.disabled = true;
                         try {
                             await this.savePreferences({[id]: value});
                             this.applySettings();
@@ -17675,6 +18025,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 this.pause(); if (this.editor.recording)
                 this.editor.stop(); });
             document.addEventListener('visibilitychange', () => { if (document.hidden) {
+                if (this.calibration) root.PulseCalibration.interrupt(this);
                 if (this.view === 'game' && !this.paused)
                     this.pause();
                 if (this.editor.listening)
@@ -17698,6 +18049,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             $('cancelAnalysis').hidden = true;
         } }
         openModal(html) {
+            if (this.calibration) root.PulseCalibration.stop(this);
             const modal = $('modal');
             if (modal.open) modal.close();
             $('modalContent').innerHTML = `<div class="dialog">${html}</div>`;
@@ -17705,13 +18057,11 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             modal.setAttribute('aria-label', title?.textContent.trim() || 'Diva Pulse');
             modal.showModal();
         }
-        closeModal() { if (this.calibration) {
-            this.calibration.oscillators.forEach(o => { try {
-                o.stop();
-            }
-            catch (e) { } });
-            this.calibration = null;
-        } $('modal').close(); }
+        closeModal() {
+            this.calibrationRequest = null;
+            if (this.calibration) root.PulseCalibration.stop(this);
+            $('modal').close();
+        }
         async showView(view) { if (this.view === 'editor' && view !== 'editor')
             await this.editor.autosave(); if (this.view === 'game' && view !== 'game') {
             this.audio.stop();
@@ -17811,6 +18161,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.stage.reducedEffects = !!s.reducedEffects;
             this.stage.reduceMotion = s.reduceMotion; $('musicVolumeOut').textContent = Math.round(s.musicVolume * 100) + ' %'; $('touchControls').hidden = !s.showTouch || this.mode === 'pv'; }
         renderSettings() {
+            root.PulseCalibration.renderProfiles(this);
             const report = this.stage.diagnostics();
             $('renderReport').textContent = !report ? 'WebGL 2 indisponible. Affichage de secours actif.' :
                 report.percentiles ? `Dernière scène 3D · ${report.width} × ${report.height} · ${report.draws} appels de dessin. Sur ${report.frames} intervalles, médiane ${report.percentiles[0]} ms, p95 ${report.percentiles[1]} ms, p99 ${report.percentiles[2]} ms.` :
@@ -18068,10 +18419,11 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 }, 'Enregistrement des commandes…');
                 return;
             }
-            if (this.calibration && (e.code === 'Space' || e.code === 'Enter')) {
+            if (this.calibration && !e.ctrlKey && !e.metaKey && !e.altKey &&
+                !e.target.closest?.('input,select,textarea,button:not(#calTap)') &&
+                (e.code === 'Space' || e.code === 'Enter' || this.settings.keys.includes(e.code))) {
                 e.preventDefault();
-                if (!e.repeat)
-                    this.calibrationTap(e.timeStamp);
+                if (!e.repeat) this.calibrationTap(e.timeStamp, 'key');
                 return;
             }
             // Allow Space to activate the focused native control instead of
@@ -18466,24 +18818,9 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
         }
         capture() { if (!this.stage.available)
             return this.toast('Scène 3D indisponible.', true); const data = this.stage.screenshot(), a = document.createElement('a'); a.href = data; a.download = `DIVA_PULSE_${this.song.id}_${Date.now()}.png`; a.click(); this.toast('Capture de la scène 3D créée (sans la vidéo externe).'); }
-        async startCalibration() { await this.audio.init(); this.openModal(`<div class="eyebrow">LATENCY CALIBRATION</div><h2>TAPE SUR LE CLIC.</h2><p>Écoute quelques clics, puis appuie sur Espace ou le bouton en rythme. Utilise la même sortie audio que pour jouer.</p><div id="calibrationPulse"></div><p id="calibrationInfo">Écoute les deux premiers battements.</p><div class="buttons"><button id="calTap" class="secondary">TAPER</button><button id="calSave" class="primary" disabled>APPLIQUER</button></div>`); const ctx = this.audio.ctx, start = ctx.currentTime + .6, oscillators = []; for (let i = 0; i < 40; i++) {
-            const o = ctx.createOscillator(), g = ctx.createGain(), at = start + i * .5;
-            o.frequency.value = i % 4 === 0 ? 1100 : 800;
-            g.gain.setValueAtTime(0, ctx.currentTime);
-            g.gain.setValueAtTime(.18, at);
-            g.gain.exponentialRampToValueAtTime(.0001, at + .06);
-            o.connect(g);
-            g.connect(ctx.destination);
-            o.start(at);
-            o.stop(at + .07);
-            o.onended = () => { o.disconnect(); g.disconnect(); };
-            oscillators.push(o);
-        } this.calibration = { start, oscillators, taps: [], indices: new Set() }; $('calTap').onclick = e => this.calibrationTap(e.timeStamp); $('calSave').onclick = () => this.run(async () => { const taps = [...this.calibration.taps].sort((a, b) => a - b); await this.savePreferences({inputOffset: Math.round(taps[Math.floor(taps.length / 2)])}); this.closeModal(); this.renderSettings(); this.toast(`Compensation de saisie : ${this.settings.inputOffset} ms.`); }, 'Enregistrement de la calibration…'); }
-        calibrationTap(stamp) { const c = this.calibration; if (!c)
-            return; const dt = (this.audio.contextAt?this.audio.contextAt(stamp):this.audio.ctx.currentTime) - c.start, index = Math.round(dt / .5); if (index < 2 || index > 39 || c.indices.has(index))
-            return; const delta = (dt - index * .5) * 1000; c.indices.add(index); c.taps.push(delta); this.updateCalibration(); }
-        updateCalibration() { const c = this.calibration; if (!c || !$('calibrationPulse'))
-            return; let t = (this.audio.contextAt?this.audio.contextAt():this.audio.ctx.currentTime) - c.start, phase = ((t % .5) + .5) % .5; $('calibrationPulse').style.opacity = t >= 0 && phase < .12 ? '1' : '.15'; $('calibrationPulse').style.transform = `scale(${t >= 0 && phase < .10 ? 1.08 : 1})`; const taps = [...c.taps].sort((a, b) => a - b), median = taps.length ? taps[Math.floor(taps.length / 2)] : 0; $('calibrationInfo').textContent = `${taps.length} frappes · décalage médian ${median > 0 ? '+' : ''}${median.toFixed(0)} ms${t > 19.5 ? ' · série terminée' : ''}`; $('calSave').disabled = taps.length < 8; }
+        startCalibration() { return root.PulseCalibration.open(this); }
+        calibrationTap(stamp, source) { root.PulseCalibration.tap(this,stamp,source); }
+        updateCalibration() { root.PulseCalibration.draw(this); }
         async exportBackup() { for (const s of this.songs)
             await this.store.put('songs', s); const assets = await this.store.all('assets'); let total = assets.reduce((sum, a) => sum + (a.blob?.size || 0), 0); if (total > 180 * 1024 * 1024)
             throw Error('Sauvegarde supérieure à 180 Mo. Exporter séparément les partitions ; conserver les médias d’origine.'); const data = { format: 'DIVA-PULSE-LIBRARY', version: 2, created: new Date().toISOString(), songs: this.songs, settings: this.settings, scores: this.scores, assets: [] }; for (const a of assets)

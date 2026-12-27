@@ -104,3 +104,13 @@ button.career-badge,#careerButton.career-badge{
  #careerDaily{display:flex;flex-direction:column;align-items:flex-start}
  #careerTarget{margin-top:5px;width:100%;white-space:normal}
 }
+
+#academyClock{min-width:0;padding:14px 16px 10px;margin:18px 0;border:1px solid #395467;border-radius:10px}
+#academyClock legend{font-weight:650;max-width:100%;padding-inline:6px;line-height:1.55}
+#academyClock .buttons{margin-top:0}
+#academyClockHint{font-size:14px}
+#academyClockHint[data-correct=false],#academyProof:is([data-step=failed],[data-step=different]){color:#ffd2a1}
+#academyClockHint[data-correct=true],#academyProof[data-step=passed]{color:#8df5d9}
+#academyProof{overflow-wrap:anywhere}
+.academy-copy-actions button{white-space:normal;height:auto;min-height:44px;min-width:0}
+@media(max-width:500px){.academy-copy-actions button{flex-basis:100%}}

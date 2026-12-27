@@ -165,6 +165,10 @@ with project(844,390,has_touch=True,is_mobile=True) as p:
         a.midiRouter.configure(a.settings.midiMapping,0);
         a.wireMIDIPorts();
         midi.onmidimessage({data:[144,a.settings.midiMapping[0],110],timeStamp:performance.now()});
+        aux.onmidimessage({data:[144,a.settings.midiMapping[0],110],timeStamp:performance.now()});
+        if(a.laneSources[0].size!==2 || a.engine.processed!==1)throw Error('MIDI overlap');
+        aux.onmidimessage({data:[144,a.settings.midiMapping[0],0],timeStamp:performance.now()});
+        if(a.laneSources[0].size!==1 || !a.engine.held.has(0))throw Error('MIDI overlap release');
         aux.state='disconnected';a.handleMIDIStateChange({port:aux});
     }""")
     check('Déconnexion MIDI inactive sans effet sur la piste tenue',
