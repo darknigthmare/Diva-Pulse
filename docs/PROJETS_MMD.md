@@ -221,3 +221,24 @@ Pour une chaîne de deux segments dont le premier pivote librement et dont le se
 | Kilo PMD | 448 / 448 | 32 | 0,00300 | 0,09108 |
 
 Sur ces 960 mesures, l’écart à la meilleure distance permise reste inférieur à 0,000001 unité. Une cible inaccessible peut donc encore produire un défaut visible. La source conserve ses déplacements, ses angles et ses hauteurs de bassin.
+
+## Corriger un appui dans l’atelier VMD
+
+1. Dans **Appuis et trajectoire de la racine**, choisis une proposition ou indique un pied, une image de début et une image de fin. Les bornes sont incluses. L’outil accepte jusqu’à 450 images par opération. Les propositions reposent sur la vitesse et la hauteur locales du contrôleur.
+2. Coche **Les deux pieds** pour une pose immobile. **Garder l’angle de la cheville** maintient l’orientation de la première image. **Ajuster le bassin** cherche la plus petite correction verticale permise pour atteindre les pieds. La correction est plafonnée à 0,35 unité MMD sur chaque image.
+3. Choisis **Essayer et mesurer**. La courbe donne, pour chaque image, la plus grande distance entre une cheville et son objectif fixé au début de la plage. La ligne pointillée décrit la source. La ligne continue décrit le résultat. Utilise les flèches du curseur puis **Voir la pose** pour examiner un instant. Le bouton **Revenir au brouillon** retire l’essai.
+4. Si le relevé indique un appui partiel, examine la première image signalée. Raccourcis la plage, rapproche la racine ou modifie la hauteur du centre. Une commande manuelle qui désactive l’IK interrompt toute l’opération. L’autre choix, **Figer la piste locale**, agit uniquement sur les translations du contrôleur.
+5. **Fixer l’appui** crée les clés dans le brouillon. Une seule annulation restaure toutes les pistes. **Télécharger le VMD** et **Enregistrer une copie** utilisent ce brouillon. Un essai encore à l’écran ne s’applique jamais à l’export.
+
+La cible reste fixe dans le repère du modèle, même lorsque son os racine tourne ou avance. Une formation Director qui déplace tout le modèle continue de le faire. L’outil traite les os avant dynamique secondaire et ignore la géométrie des décors. Aux limites, des clés de garde préservent les positions juste avant et juste après l’intervalle. La courbe entrante ou sortante peut être scindée et arrondie selon la précision de sept bits du VMD. Un mouvement brusque de reprise reste possible. Vérifie le pas suivant.
+
+### Mesures après export
+
+`PULSE_IK_DIR=/tmp node --test tests/project/stance.cjs` écrit six motions de contrôle et le [relevé par motion](validation/stance.json). Les deux modèles d’Orbite suivent chacun trois essais. Le premier immobilise une cheville pendant 61 images, le deuxième immobilise les deux pendant 240 images, le troisième ajoute une translation et une rotation à la racine et corrige 193 images. Le test réimporte les octets et utilise les matrices du lecteur pour suivre la cheville et deux points locaux de semelle. Il effectue 3 934 observations de pose espacées d’un quart d’image VMD.
+
+| Plus grand déplacement après relecture | Images entières | Avec les instants intermédiaires |
+|---|---:|---:|
+| Cheville | 0,00000144 | 0,000220 |
+| Points de semelle | 0,00000149 | 0,004142 |
+
+Les bornes indiquées sont arrondies vers le haut, en unités MMD. Les deux points de contrôle de la semelle servent de repères de rotation. Ils ne mesurent pas la déformation de chaque sommet de la chaussure. Le lecteur nanoem indiqué plus haut a aussi lu les six fichiers jusqu’au dernier octet, sans erreur de format. Le test de l’atelier dans Chromium vérifie la commande IK désactivée à l’image 38, l’essai, l’annulation, le rétablissement des cinq pistes du double appui et l’enregistrement de la copie.

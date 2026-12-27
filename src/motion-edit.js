@@ -225,7 +225,7 @@
         back(){if(this.undo.length){this.redo.push(this.current);this.current=this.undo.pop();}}
         forward(){if(this.redo.length){this.undo.push(this.current);this.current=this.redo.pop();}}
     }
-    const api={Session,channels,empty,initial,at,track,split,names,change,detectContacts,lockContact,rootMotion,closePose};
+    const api={Session,channels,empty,initial,at,track,split,names,change,detectContacts,lockContact,rootMotion,prefixCurve,closePose};
     root.PulseMotionEdit=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

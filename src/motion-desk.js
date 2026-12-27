@@ -53,15 +53,32 @@
         '<div class="md-fields" id="mdOffsets"></div><label class="check"><input type="checkbox" id="mdShowProp"> Visible</label>'+
         '<div class="buttons"><button id="mdPin">Inscrire l’attache</button><button id="mdUnpin">Supprimer cette clé</button></div></details>'+
         '<details id="mdFeet"><summary>Appuis et trajectoire de la racine</summary>'+
-        '<p>Les intervalles proposés utilisent les pistes IK des pieds. Vérifie le sol dans l’aperçu. La correction verticale du bassin est limitée à 0,35 unité MMD.</p>'+
+        '<p>Les appuis proposés viennent des pistes IK. Choisis au plus 450 images. Le verrouillage compense les déplacements de la racine dans le repère du modèle. La formation Director reste indépendante.</p>'+
         '<div class="md-row"><label>Appuis détectés<select id="mdDetected"></select></label>'+
         '<label>Pied<select id="mdFoot"></select></label><label>Début<input type="number" min="0" step="1" id="mdA" value="0"></label>'+
         '<label>Fin<input type="number" min="1" step="1" id="mdB" value="15"></label></div>'+
-        '<div class="buttons"><button id="mdPlant">Fixer le pied</button><button id="mdStill">Danser sur place</button>'+
+        '<div class="md-stance">'+
+        '<label><input id="mdTwin" type="checkbox"> Les deux pieds</label>'+
+        '<label><input id="mdSole" type="checkbox" checked> Garder l’angle de la cheville</label>'+
+        '<label><input id="mdPelvis" type="checkbox" checked> Ajuster le bassin (±0,35)</label></div>'+
+        '<div class="buttons"><button id="mdPlantTest">Essayer et mesurer</button>'+
+        '<button id="mdPlantReset" hidden>Revenir au brouillon</button>'+
+        '<button id="mdPlant" class="primary">Fixer l’appui</button></div>'+
+        '<p id="mdReading" hidden></p>'+
+        '<div id="mdMeasure" hidden><div class="md-legend"><strong>Écart à la cible</strong>'+
+        '<span class="md-before">Avant</span><span class="md-after">Après</span><span id="mdScale"></span></div>'+
+        '<svg id="mdDrift" viewBox="0 0 800 102" preserveAspectRatio="none" aria-hidden="true">'+
+        '<path d="M0 5H800 M0 50H800 M0 95H800" class="md-guide"/><path id="mdBeforeLine" class="md-before"/>'+
+        '<path id="mdAfterLine" class="md-after"/><path id="mdMark"/></svg>'+
+        '<input type="range" id="mdMeasureFrame" step="1" aria-label="Image mesurée de l’appui">'+
+        '<div class="md-sample"><span id="mdAtFrame"></span><button id="mdShowPose">Voir la pose</button></div></div>'+
+        '<details><summary>Autres corrections</summary>'+
+        '<p>Si le modèle cible ne possède pas le même contrôleur, recible le geste ou fige la position locale de la piste seule. Le pied peut alors suivre les mouvements de la racine.</p>'+
+        '<div class="buttons"><button id="mdLocalFoot">Figer la piste locale</button><button id="mdStill">Danser sur place</button>'+
         '<button id="mdLoop">Refermer la trajectoire</button></div>'+
         '<div class="md-row"><label>Raccord final (images)<input type="number" id="mdSeamFrames" step="1" value="8" min="2" max="60"></label>'+
         '<button id="mdSeam">Raccorder les os et le visage au début</button></div>'+
-        '<p>Le raccord remplace les clés finales de la danse. La caméra, la visibilité et les interrupteurs IK restent indépendants.</p></details>'+
+        '<p>Le raccord remplace les clés finales de la danse. La caméra, la visibilité et les interrupteurs IK restent indépendants.</p></details></details>'+
         '<div class="md-row"><label>Danseur Director<select id="mdSlot"></select></label>'+
         '<label class="check"><input type="checkbox" id="mdActivate"> Remplacer la référence à la motion choisie sur cette piste</label></div>'+
         '<p>Les originaux restent dans le pack. Une copie de caméra devient prioritaire pour la lecture VMD. Les clés Director manuelles restent prioritaires.</p>'+
@@ -84,7 +101,7 @@
             app.openModal(markup);
             const modal=$('modal'),status=$('mdStatus'),workspace=$('mdWorkspace');
             modal.classList.add('motion-modal');
-            let stage,session,model,source,sourceProfile,sourceName,slotTarget;
+            let stage,session,model,source,sourceProfile,sourceName,slotTarget,measurement;
             let kind='bones',name='',frame=0,last=60,clipboard=null,previewMotion,workingKey;
             let player=0,rest=false,fence=null,retryDraw=0,closed=false,loading=false;
             const propFiles=files.filter(f=>f.role==='accessory');
@@ -150,6 +167,7 @@
 
             const sampler=Object.create(root.PulseStage.Stage.prototype);
             function setMotion(motion=session.current){
+                clearReading();$('mdPlantReset').hidden=true;
                 previewMotion=M.compileMotions([motion]);
                 rest=false;$('mdRest').setAttribute('aria-pressed','false');
                 const actor=stage?.director?.models[0];
@@ -243,6 +261,7 @@
                 cv.setAttribute('aria-valuetext',label[kind]+' '+name+' · image '+frame);
                 $('mdSeek').max=last;$('mdSeek').value=frame;$('mdFrame').value=frame;
                 $('mdClock').textContent=(frame/30).toFixed(2)+' s';
+                if(measurement)locateSample();
             }
             function seek(value){
                 stop();frame=Math.max(0,Math.min(216000,Math.round(Number(value)||0)));
@@ -429,12 +448,16 @@
             function syncTools(){
                 const names=[...trackCache.get('bones').keys()];
                 choose($('mdFrom'),names.map(n=>[n,n]),$('mdFrom').value);calibration();
-                const feet=names.filter(n=>R.role(n)?.endsWith('footIK'));
+                const targets=new Set(model.bones.filter(root.PulseFootPlant.isFoot).map(b=>b.name));
+                const feet=names.filter(n=>R.role(n)?.endsWith('footIK')||targets.has(n));
                 choose($('mdFoot'),feet.map(n=>[n,n]),$('mdFoot').value);
-                $('mdPlant').disabled=!feet.length;
+                $('mdLocalFoot').disabled=$('mdPlant').disabled=$('mdPlantTest').disabled=!feet.length;
+                $('mdTwin').disabled=targets.size!==2;
+                if($('mdTwin').disabled)$('mdTwin').checked=false;
                 const contacts=E.detectContacts(session.current);
                 choose($('mdDetected'),[['Intervalle manuel',''],...contacts.map((c,i)=>[c.name+' · '+c.from+'–'+c.to,i])]);
                 $('mdDetected').onchange=()=>{
+                    resetPlant();
                     const item=contacts[$('mdDetected').value];if(!item)return;
                     $('mdA').value=item.from;$('mdB').value=item.to;$('mdFoot').value=item.name;seek(item.from);
                 };
@@ -598,10 +621,78 @@
             bind('mdFrom',()=>{calibration();select('bones',$('mdFrom').value);},'onchange');
             bind('mdAuto',()=>{edits.clear();calibration();setMotion();preview();});
             bind('mdTestRig',()=>remap(false));bind('mdBake',()=>remap(true));
-            bind('mdPlant',()=>{
-                const contact={name:$('mdFoot').value,from:$('mdA').valueAsNumber,to:$('mdB').valueAsNumber};
-                session.apply(E.lockContact(session.current,contact,sampler,true));
-                kind='bones';name=contact.name;frame=contact.from;refresh('Appui stabilisé sur la plage choisie.');
+            const contact=()=>({name:$('mdFoot').value,from:$('mdA').valueAsNumber,to:$('mdB').valueAsNumber,
+                both:$('mdTwin').checked,sole:$('mdSole').checked,pelvis:$('mdPelvis').checked});
+            const num=v=>v.toLocaleString('fr',{maximumFractionDigits:5});
+            function clearReading(){
+                $('mdMeasure').hidden=true;$('mdReading').hidden=true;measurement=null;
+            }
+            function resetPlant(){
+                if(!$('mdPlantReset').hidden){setMotion();preview();message('Retour au brouillon.');}
+                clearReading();
+            }
+            function locateSample(){
+                const input=$('mdMeasureFrame'),i=Math.min(measurement.length-1,Math.max(0,frame-measurement[0].frame));
+                const s=measurement[i],x=800*i/(measurement.length-1);
+                const text='Image '+s.frame+' · '+num(s.before)+' → '+num(s.after)+' · Bassin '+num(s.offset)+
+                    (s.missed?' · Limite atteinte':'');
+                $('mdMark').setAttribute('d','M'+x+' 0V102');
+                $('mdAtFrame').textContent=text;
+                input.value=s.frame;input.setAttribute('aria-valuetext',text);
+                $('mdMeasure').classList.toggle('is-outside',s.frame!==frame);
+            }
+            function measureDrift(result){
+                measurement=result.samples;
+                const {before,after,from,to}=result.report,peak=Math.max(before,after,.0001);
+                const line=key=>measurement.map((s,i)=>(i?'L':'M')+(i*800/(to-from)).toFixed(3)+
+                    ' '+(95-90*s[key]/peak).toFixed(3)).join('');
+                $('mdScale').textContent='0 – '+num(peak)+' MMD';
+                $('mdBeforeLine').setAttribute('d',line('before'));
+                $('mdAfterLine').setAttribute('d',line('after'));
+                const input=$('mdMeasureFrame');input.min=from;input.max=to;
+                $('mdMeasure').hidden=false;locateSample();
+            }
+            bind('mdMeasureFrame',()=>seek($('mdMeasureFrame').valueAsNumber),'oninput');
+            bind('mdShowPose',()=>{
+                seek($('mdMeasureFrame').valueAsNumber);
+                $('mdTracks').focus({preventScroll:true});
+                $('mdStage').scrollIntoView({block:'center'});
+            });
+            function plant(save){
+                const selection=contact(),readout=$('mdReading');
+                stop();resetPlant();
+                let result;
+                try{result=root.PulseFootPlant.plant(session.current,model,sampler,selection);}
+                catch(err){readout.textContent=err.message;readout.classList.add('path-alert');readout.hidden=false;throw err;}
+                const {report:r}=result;
+                const score=(r.frames-r.unreached)+'/'+r.frames+' images';
+                const word=r.unreached?'Appui partiel':'Appui stabilisé';
+                const text=word+' · '+score+(save?' dans le brouillon.':' en aperçu. Le brouillon reste intact.');
+                if(r.to>last){last=r.to;plotCache=null;}
+                if(save){
+                    session.apply(result.state);
+                    kind='bones';name=selection.name;frame=r.firstMiss??r.from;refresh(text);
+                }else{
+                    setMotion(result.state);seek(r.firstMiss??r.from);
+                    $('mdPlantReset').hidden=false;
+                }
+                message(text,!!r.unreached);
+                readout.textContent=(save?'Brouillon':'Essai')+' · '+r.from+'–'+r.to+' · '+score+
+                    ' · Écart maximal à la cible '+num(r.before)+' → '+num(r.after)+' unité MMD.'+
+                    (selection.sole?' Rotation résiduelle '+num(r.degrees)+'°.':'')+
+                    (selection.pelvis?(r.center?' Bassin déplacé sur '+r.corrections+' images, maximum '+num(r.maxPelvis)+'.':' Aucun bassin compatible.'):'')+
+                    (r.unreached?' Première limite à l’image '+r.firstMiss+'. Raccourcis la plage ou rapproche la racine.':'');
+                readout.classList.toggle('path-alert',!!r.unreached);readout.hidden=false;
+                measureDrift(result);
+            }
+            bind('mdPlantTest',()=>plant(false));bind('mdPlant',()=>plant(true));
+            bind('mdPlantReset',resetPlant);
+            for(const id of ['mdFoot','mdA','mdB','mdSole','mdTwin','mdPelvis'])
+                bind(id,resetPlant,'onchange');
+            bind('mdLocalFoot',()=>{
+                const selected=contact();
+                session.apply(E.lockContact(session.current,selected,sampler,false));
+                kind='bones';name=selected.name;frame=selected.from;refresh('Position locale figée. Vérifie le mouvement de la racine.');
             });
             for(const [id,mode] of [['mdStill','stationary'],['mdLoop','loop']])
                 bind(id,()=>{session.apply(E.rootMotion(session.current,mode,sampler));refresh('Trajectoire modifiée dans le brouillon.');});

@@ -102,9 +102,54 @@ with project(1120,830) as p:
     p.click('#mdRig summary')
     p.click('#mdFeet summary')
     check('Foot IK contact candidates found on the animated PMM source',p.locator('#mdDetected option').count()>1)
+    def stance_rows():
+        return p.evaluate("""()=>[...document.querySelectorAll('#mdName option')]
+          .filter(o=>['右足ＩＫ','左足ＩＫ','右足首','左足首','センター'].includes(o.value))
+          .map(o=>o.text).sort()""")
+    p.select_option('#mdKind','bones')
+    original_rows=stance_rows()
     p.select_option('#mdDetected','0')
+    p.check('#mdTwin')
     p.click('#mdPlant')
-    check('Baked contact is still a draft','stabilisé' in p.inner_text('#mdStatus'))
+    check('A disabled IK key is preserved and blocks a conflicting double stance',
+          'IK désactivée à l’image 38' in p.inner_text('#mdReading') and p.is_hidden('#mdPlantReset'))
+    p.fill('#mdB','37')
+    p.click('#mdPlantTest')
+    check('The preview shows measured drift without writing the stance',
+          p.is_visible('#mdPlantReset') and '38/38' in p.inner_text('#mdReading') and
+          p.evaluate('PulseApp.song.scene.mmdDirector.slots[0].motionAssetId===sourceId'))
+    p.click('#mdPlantReset')
+    check('Return restores the draft',p.is_hidden('#mdReading') and 'Retour' in p.inner_text('#mdStatus'))
+    p.click('#mdPlant')
+    check('Baked contact is still a draft','stabilisé' in p.inner_text('#mdStatus') and
+          '38/38' in p.inner_text('#mdReading') and p.is_hidden('#mdPlantReset'))
+    p.focus('#mdMeasureFrame')
+    p.keyboard.press('End')
+    check('Keyboard measurement and preview use the same end frame',p.input_value('#mdFrame')=='37' and
+          p.get_attribute('#mdMeasureFrame','aria-valuetext').startswith('Image 37') and
+          p.get_attribute('#mdBeforeLine','d').count('L')==37)
+    p.keyboard.press('ArrowLeft')
+    p.click('#mdShowPose')
+    check('Go to the pose returns focus to the keyboard timeline',p.input_value('#mdFrame')=='36'
+          and p.evaluate("document.activeElement.id==='mdTracks'"))
+    p.set_viewport_size(dict(width=390,height=844))
+    p.locator('#mdMeasure').evaluate("el=>el.scrollIntoView({block:'center'})")
+    check('The stance graph fits a portrait phone',p.evaluate("""()=>{
+        return ['modal','mdFeet','mdMeasure'].every(id=>{
+            const n=document.getElementById(id);
+            return n.scrollWidth<=n.clientWidth+1;
+        });
+    }"""))
+    p.screenshot(path=str(OUT/'motion-feet-phone.png'))
+    p.set_viewport_size(dict(width=1120,height=830))
+    p.locator('#mdFeet').evaluate("el=>el.scrollIntoView({block:'center'})")
+    p.screenshot(path=str(OUT/'motion-feet.png'))
+    baked_rows=stance_rows()
+    p.click('#mdUndo')
+    check('One undo removes the whole stance and its readout',p.is_hidden('#mdReading')
+          and len(original_rows)==5 and original_rows==stance_rows() and original_rows!=baked_rows)
+    p.click('#mdRedo')
+    check('One redo restores both feet, both ankles and the centre',stance_rows()==baked_rows)
     p.click('#mdFeet summary')
     p.click('#mdProps summary')
     p.fill('#mdFrame','32')
@@ -144,7 +189,9 @@ with project(1120,830) as p:
         const read=async id=>PulseMMD.parseVmd(await (await a.store.get('assets',id)).blob.arrayBuffer(),{full:true});
         const actor=await read(clip.motionAssetId),camera=await read(s.mmd.files.find(f=>f.role==='camera').id);
         const prop=s.mmd.files.find(f=>f.role==='accessory').info.attachment;
-        return prop.animation.some(k=>k.frame===32&&k.bone==='左手首'&&k.pos[2]===1.75)&&actor.morphs.some(m=>m.name==='あ'&&m.frame===38&&m.weight===.75)&&
+        const planted=['右足ＩＫ','左足ＩＫ','右足首','左足首','センター'].every(n=>
+            actor.bones.filter(k=>k.name===n&&k.frame<=37).length===38);
+        return planted&&prop.animation.some(k=>k.frame===32&&k.bone==='左手首'&&k.pos[2]===1.75)&&actor.morphs.some(m=>m.name==='あ'&&m.frame===38&&m.weight===.75)&&
             actor.displays.some(k=>k.frame===38&&!k.ik[1].enabled)&&actor.bones.some(k=>k.name==='左腕'&&k.frame===38)&&
             camera.cameras.some(c=>c.frame===38&&c.fov===44)&&camera.lights.some(k=>k.frame===38&&k.color[1]===.5);
     }"""))

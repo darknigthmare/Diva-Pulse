@@ -157,17 +157,37 @@ function hingeAngle(q,{axis,min,max}){
     angle+=Math.round(((min+max)*.5-angle)/(2*Math.PI))*2*Math.PI;
     return clamp(angle,min,max);
 }
-function reach(ik,pose,nodes,goal){
+function hingeProfile(ik,nodes){
     if(!ik.hasBend)return null;
-    const [lower,upper]=ik.links,{axis,min,max}=lower.hinge;
+    const lower=ik.links[0],{axis}=lower.hinge;
     const a=nodes[lower.bone].p,b=nodes[ik.target].p;
-    const d=Math.hypot(...sub(goal,pose.get(upper.bone).p));
     // |a + R(axis,angle)b|² = base + 2(x cos(angle) + y sin(angle)).
     const axial=dot(a,axis)*dot(b,axis);
     const x=dot(a,b)-axial,y=dot(axis,cross(b,a)),length=Math.hypot(x,y);
     if(length<1e-10)return null;
     const base=dot(a,a)+dot(b,b)+2*axial;
-    const phase=Math.atan2(y,x),delta=Math.acos(clamp((d*d-base)/(2*length),-1,1));
+    return {base,x,y,length,phase:Math.atan2(y,x)};
+}
+// Both endpoints and the two possible interior extrema bound the distance
+// from hip to ankle. Editing uses this same arc instead of stretching a bone.
+function limbSpan(ik,nodes){
+    const p=hingeProfile(ik,nodes);
+    if(!p)return null;
+    const {phase,x,y,base}=p,{min,max}=ik.links[0].hinge;
+    const positions=[min,max],turn=Math.PI*2;
+    for(const angle of [phase,phase+Math.PI]){
+        const first=angle+turn*Math.ceil((min-angle)/turn);
+        if(first<=max)positions.push(first);
+    }
+    const radii=positions.map(t=>Math.sqrt(Math.max(0,base+2*(x*Math.cos(t)+y*Math.sin(t)))));
+    return {min:Math.min(...radii),max:Math.max(...radii)};
+}
+function reach(ik,pose,nodes,goal){
+    const p=hingeProfile(ik,nodes);
+    if(!p)return null;
+    const [lower,upper]=ik.links,{min,max}=lower.hinge;
+    const d=Math.hypot(...sub(goal,pose.get(upper.bone).p));
+    const {phase,x,y,base,length}=p,delta=Math.acos(clamp((d*d-base)/(2*length),-1,1));
     const current=hingeAngle(nodes[lower.bone].q,lower.hinge);
     const turn=Math.PI*2;
     let angle=current,residual=Infinity;
@@ -282,6 +302,6 @@ function apply(bones,nodes,plan=compile(bones)){
     solve(bones,nodes,plan,{enabled});
     solve(bones,nodes,plan,{after:true,enabled});
 }
-root.PulseSkeleton={compile,apply,solve,axes,twist,rotate,reflectLimits,constrain,fromEuler,toEuler,power,multiply,normal};
+root.PulseSkeleton={compile,apply,solve,poseReader,limbSpan,axes,twist,rotate,reflectLimits,constrain,fromEuler,toEuler,power,multiply,normal};
 if(typeof module!=='undefined')module.exports=root.PulseSkeleton;
 })(typeof window!=='undefined'?window:globalThis);
