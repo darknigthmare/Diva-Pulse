@@ -6832,6 +6832,10 @@ const point=(m,p)=>[0,1,2].map(i=>m[i]*p[0]+m[i+4]*p[1]+m[i+8]*p[2]+m[i+12]);
 function slerp(a,b,t){let d=dot(a,b);if(d<0){b=b.map(v=>-v);d=-d;}if(d>.9995)return unit(a.map((v,i)=>v+(b[i]-v)*t));const th=Math.acos(Math.max(-1,Math.min(1,d))),s=Math.sin(th);return unit(a.map((v,i)=>(v*Math.sin((1-t)*th)+b[i]*Math.sin(t*th))/s));}
 // Test the columns of the original affine transform, before normalizing
 // them. Dual quaternions cannot represent scale, shear or reflection.
+function singular(m){
+ const det=m[0]*(m[5]*m[10]-m[6]*m[9])-m[4]*(m[1]*m[10]-m[2]*m[9])+m[8]*(m[1]*m[6]-m[2]*m[5]);
+ return !Number.isFinite(det)||Math.abs(det)<1e-8;
+}
 function rigid(m,k=0){
  const x=m[k],y=m[k+1],z=m[k+2],a=m[k+4],b=m[k+5],c=m[k+6],d=m[k+8],e=m[k+9],f=m[k+10];
  const det=x*(b*f-c*e)-a*(y*f-z*e)+d*(y*c-z*b);
@@ -6846,10 +6850,10 @@ function affine(p,n,matrices,w){
  const co=[cross(b,c),cross(c,a),cross(a,b)],det=dot(a,co[0]);
  const normal=n.map((_,i)=>(det<0?-1:1)*(co[0][i]*n[0]+co[1][i]*n[1]+co[2][i]*n[2]));
  const length=Math.hypot(...normal);
- return {position:point(m,p),normal:length>1e-8?normal.map(v=>v/length):[...n],fallback:'affine'};
+ return {position:point(m,p),normal:length>1e-8?normal.map(v=>v/length):Math.hypot(...n)>1e-8?[...n]:[0,1,0],fallback:'affine'};
 }
 function deform({position:p,normal=[0,1,0],matrices:m,weights:w,type=0,c=[0,0,0],r0=[0,0,0],r1=[0,0,0]}){
- if(type>=3&&w.some((weight,i)=>weight>0&&!rigid(m[i])))return affine(p,normal,m,w);
+ if(w.some((weight,i)=>weight>0&&!rigid(m[i])))return affine(p,normal,m,w);
  if(type===3&&(!w[0]||!w[1])){
   const j=w[0]?0:1;
   return {position:point(m[j],p),normal:rotate(rotation(m[j]),normal)};
@@ -6874,7 +6878,7 @@ bool rigidMatrix(mat3 m){
  return max(max(err.x,err.y),max(err.z,abs(determinant(m)-1.)))<.0002;
 }
 void advancedSkin(inout vec3 p,inout vec3 n){
- if(skinType>2.5&&!uRigidPalette){
+ if(!uRigidPalette){
   mat4 s=mat4(0.0);
   bool affine=false;
   for(int i=0;i<4;i++)if(weights[i]>0.0){
@@ -6900,7 +6904,7 @@ void advancedSkin(inout vec3 p,inout vec3 n){
  else if(skinType>3.5){vec4 qr=vec4(0.0),qd=vec4(0.0),ref=vec4(0.0);bool found=false;for(int i=0;i<4;i++){if(weights[i]<=0.0)continue;mat4 m=bone(int(joints[i]));vec4 q=matRotation(m);if(!found){ref=q;found=true;}float sg=dot(ref,q)<0.0?-1.0:1.0;qr+=q*weights[i]*sg;qd+=dqMul(vec4(m[3].xyz,0.0),q)*(.5*weights[i]*sg);}float len=length(qr);if(len>1e-8){qr/=len;qd/=len;qd-=qr*dot(qr,qd);p=dqRotate(qr,p)+2.0*dqMul(qd,vec4(-qr.xyz,qr.w)).xyz;n=dqRotate(qr,n);}}
  else{mat4 s=bone(int(joints.x))*weights.x+bone(int(joints.y))*weights.y+bone(int(joints.z))*weights.z+bone(int(joints.w))*weights.w;p=(s*vec4(p,1.0)).xyz;n=mat3(s)*n;}}
 `;
-root.PulseSkinning={deform,rotation,slerp,mul,rigid,glsl};if(typeof module!=='undefined')module.exports=root.PulseSkinning;
+root.PulseSkinning={deform,rotation,slerp,mul,rigid,singular,glsl};if(typeof module!=='undefined')module.exports=root.PulseSkinning;
 })(globalThis);
 
 /* Offscreen concert pass. The HUD is a separate canvas, never sampled here. */
@@ -8861,7 +8865,10 @@ mat4 bone(int j){return mat4(texelFetch(uBones,ivec2(0,j),0),texelFetch(uBones,i
 ${root.PulseSkinning.glsl}
 void main(){
     vec3 p=position,n=normal;
-    if(uSkinned)advancedSkin(p,n);
+    if(uSkinned){
+        advancedSkin(p,n);
+        if(dot(n,n)<1e-16)n=vec3(0.,1.,0.);
+    }
     mat4 model=uInstanced?instanceWorld:uModel;
     vec4 world=model*vec4(p,1.0);
     // uMVP is view-projection only for instanced geometry.
@@ -10089,9 +10096,13 @@ void main() {
                         matrices=n.skin._palette||=new Float32Array(n.skin.joints.length*16);
                         const inverse=inv(n.world);
                         n.skin.rigid=true;
+                        n.skin.singularCount=0;
                         for(let i=0;i<n.skin.joints.length;i++){
                             const bone=mul(mul(inverse,n.skin.joints[i].world),n.skin.inverse[i]);
-                            if(n.skin.advanced&&n.skin.rigid&&!root.PulseSkinning.rigid(bone))n.skin.rigid=false;
+                            if(n.skin.mmd&&!root.PulseSkinning.rigid(bone)){
+                                n.skin.rigid=false;
+                                if(root.PulseSkinning.singular(bone))n.skin.singularCount++;
+                            }
                             matrices.set(bone,i*16);
                         }
                         if(!n.skin.rigid)this.nonRigidPalettes++;
@@ -10344,7 +10355,7 @@ void main() {
                 edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)
             });
             const receipt={frame:null,surfaces:0,triangles:0,litSurfaces:0};
-            const geos=[shared],parts=[],skin={joints:bones,inverse,advanced:pmx.weightTypes?.some(t=>t===3||t===4)};
+            const geos=[shared],parts=[],skin={joints:bones,inverse,mmd:true};
             for(const mat of pmx.materials){
                 const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount);
                 const data=this.uploadMMDPart(shared,sub);
@@ -18704,8 +18715,10 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
         };
         const secondary=root.PulseSecondaryPhysics?.inspect(pmx.physics);
         const warnings=[...strings(m.warnings),...strings(secondary?.warnings)];
-        const rigid=parts.every(p=>!p.skin?.advanced||p.skin.rigid!==false);
-        if(!rigid)warnings.push('Palette non rigide. Les sommets SDEF et QDEF concernés utilisent le mélange de matrices.');
+        const rigid=parts.every(p=>p.skin?.rigid!==false);
+        const singularBones=parts[0]?.skin?.singularCount||0;
+        if(!rigid)warnings.push('Palette non rigide. Les sommets concernés utilisent le mélange de matrices et des normales corrigées.');
+        if(singularBones)warnings.push('Os aplatis ou presque singuliers · '+singularBones+'. Une normale peut être indéterminée.');
         if(anim?.ik.unreachable)warnings.push('Une cible dépasse la portée autorisée par la longueur des segments ou les limites articulaires. Vérifie les appuis et la hauteur du bassin dans l’atelier VMD.');
         if(anim?.ik.limited)warnings.push('Limite de calcul IK atteinte sur cette pose.');
         if(m.secondaryError)warnings.push('Dynamique interrompue · '+m.secondaryError);
@@ -18721,7 +18734,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
             textureBytes:m.textureBytes||0,textureReductions:m.textureReductions||0,
             diffuse:count(parts,p=>!!p.texture),sphere:count(parts,p=>!!p.sphereTexture),
             ramp:count(parts,p=>!!p.toonTexture),shared:count(parts,p=>!p.toonTexture&&p.ramp>0),
-            edges:submitted?trace.outlines:0,rigid,
+            edges:submitted?trace.outlines:0,rigid,singularBones,
             anim,attachment:prop?{keys:m.attachment?.length||0}:null,physics,
             bodies:secondary?.bodies||0,layers:secondary?.clothLayers||0,
             clothDeformed:!!m.clothActive,warnings:[...new Set(warnings)]

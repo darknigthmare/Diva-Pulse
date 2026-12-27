@@ -42,8 +42,10 @@
         };
         const secondary=root.PulseSecondaryPhysics?.inspect(pmx.physics);
         const warnings=[...strings(m.warnings),...strings(secondary?.warnings)];
-        const rigid=parts.every(p=>!p.skin?.advanced||p.skin.rigid!==false);
-        if(!rigid)warnings.push('Palette non rigide. Les sommets SDEF et QDEF concernés utilisent le mélange de matrices.');
+        const rigid=parts.every(p=>p.skin?.rigid!==false);
+        const singularBones=parts[0]?.skin?.singularCount||0;
+        if(!rigid)warnings.push('Palette non rigide. Les sommets concernés utilisent le mélange de matrices et des normales corrigées.');
+        if(singularBones)warnings.push('Os aplatis ou presque singuliers · '+singularBones+'. Une normale peut être indéterminée.');
         if(anim?.ik.unreachable)warnings.push('Une cible dépasse la portée autorisée par la longueur des segments ou les limites articulaires. Vérifie les appuis et la hauteur du bassin dans l’atelier VMD.');
         if(anim?.ik.limited)warnings.push('Limite de calcul IK atteinte sur cette pose.');
         if(m.secondaryError)warnings.push('Dynamique interrompue · '+m.secondaryError);
@@ -59,7 +61,7 @@
             textureBytes:m.textureBytes||0,textureReductions:m.textureReductions||0,
             diffuse:count(parts,p=>!!p.texture),sphere:count(parts,p=>!!p.sphereTexture),
             ramp:count(parts,p=>!!p.toonTexture),shared:count(parts,p=>!p.toonTexture&&p.ramp>0),
-            edges:submitted?trace.outlines:0,rigid,
+            edges:submitted?trace.outlines:0,rigid,singularBones,
             anim,attachment:prop?{keys:m.attachment?.length||0}:null,physics,
             bodies:secondary?.bodies||0,layers:secondary?.clothLayers||0,
             clothDeformed:!!m.clothActive,warnings:[...new Set(warnings)]

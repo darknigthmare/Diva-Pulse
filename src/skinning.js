@@ -16,6 +16,10 @@ const point=(m,p)=>[0,1,2].map(i=>m[i]*p[0]+m[i+4]*p[1]+m[i+8]*p[2]+m[i+12]);
 function slerp(a,b,t){let d=dot(a,b);if(d<0){b=b.map(v=>-v);d=-d;}if(d>.9995)return unit(a.map((v,i)=>v+(b[i]-v)*t));const th=Math.acos(Math.max(-1,Math.min(1,d))),s=Math.sin(th);return unit(a.map((v,i)=>(v*Math.sin((1-t)*th)+b[i]*Math.sin(t*th))/s));}
 // Test the columns of the original affine transform, before normalizing
 // them. Dual quaternions cannot represent scale, shear or reflection.
+function singular(m){
+ const det=m[0]*(m[5]*m[10]-m[6]*m[9])-m[4]*(m[1]*m[10]-m[2]*m[9])+m[8]*(m[1]*m[6]-m[2]*m[5]);
+ return !Number.isFinite(det)||Math.abs(det)<1e-8;
+}
 function rigid(m,k=0){
  const x=m[k],y=m[k+1],z=m[k+2],a=m[k+4],b=m[k+5],c=m[k+6],d=m[k+8],e=m[k+9],f=m[k+10];
  const det=x*(b*f-c*e)-a*(y*f-z*e)+d*(y*c-z*b);
@@ -30,10 +34,10 @@ function affine(p,n,matrices,w){
  const co=[cross(b,c),cross(c,a),cross(a,b)],det=dot(a,co[0]);
  const normal=n.map((_,i)=>(det<0?-1:1)*(co[0][i]*n[0]+co[1][i]*n[1]+co[2][i]*n[2]));
  const length=Math.hypot(...normal);
- return {position:point(m,p),normal:length>1e-8?normal.map(v=>v/length):[...n],fallback:'affine'};
+ return {position:point(m,p),normal:length>1e-8?normal.map(v=>v/length):Math.hypot(...n)>1e-8?[...n]:[0,1,0],fallback:'affine'};
 }
 function deform({position:p,normal=[0,1,0],matrices:m,weights:w,type=0,c=[0,0,0],r0=[0,0,0],r1=[0,0,0]}){
- if(type>=3&&w.some((weight,i)=>weight>0&&!rigid(m[i])))return affine(p,normal,m,w);
+ if(w.some((weight,i)=>weight>0&&!rigid(m[i])))return affine(p,normal,m,w);
  if(type===3&&(!w[0]||!w[1])){
   const j=w[0]?0:1;
   return {position:point(m[j],p),normal:rotate(rotation(m[j]),normal)};
@@ -58,7 +62,7 @@ bool rigidMatrix(mat3 m){
  return max(max(err.x,err.y),max(err.z,abs(determinant(m)-1.)))<.0002;
 }
 void advancedSkin(inout vec3 p,inout vec3 n){
- if(skinType>2.5&&!uRigidPalette){
+ if(!uRigidPalette){
   mat4 s=mat4(0.0);
   bool affine=false;
   for(int i=0;i<4;i++)if(weights[i]>0.0){
@@ -84,5 +88,5 @@ void advancedSkin(inout vec3 p,inout vec3 n){
  else if(skinType>3.5){vec4 qr=vec4(0.0),qd=vec4(0.0),ref=vec4(0.0);bool found=false;for(int i=0;i<4;i++){if(weights[i]<=0.0)continue;mat4 m=bone(int(joints[i]));vec4 q=matRotation(m);if(!found){ref=q;found=true;}float sg=dot(ref,q)<0.0?-1.0:1.0;qr+=q*weights[i]*sg;qd+=dqMul(vec4(m[3].xyz,0.0),q)*(.5*weights[i]*sg);}float len=length(qr);if(len>1e-8){qr/=len;qd/=len;qd-=qr*dot(qr,qd);p=dqRotate(qr,p)+2.0*dqMul(qd,vec4(-qr.xyz,qr.w)).xyz;n=dqRotate(qr,n);}}
  else{mat4 s=bone(int(joints.x))*weights.x+bone(int(joints.y))*weights.y+bone(int(joints.z))*weights.z+bone(int(joints.w))*weights.w;p=(s*vec4(p,1.0)).xyz;n=mat3(s)*n;}}
 `;
-root.PulseSkinning={deform,rotation,slerp,mul,rigid,glsl};if(typeof module!=='undefined')module.exports=root.PulseSkinning;
+root.PulseSkinning={deform,rotation,slerp,mul,rigid,singular,glsl};if(typeof module!=='undefined')module.exports=root.PulseSkinning;
 })(globalThis);

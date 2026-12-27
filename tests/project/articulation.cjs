@@ -135,3 +135,23 @@ test('SDEF and QDEF preserve nonuniform scale, shear and the sign of a mirrored 
         same(unused.position,args.position);
     }
 });
+
+test('BDEF1, BDEF2 and BDEF4 normals remain perpendicular to the transformed surface',()=>{
+    const K=require('../../src/skinning.js');
+    const scale=[2,0,0,0, .4,1,0,0, 0,0,-.5,0, 1,2,3,1];
+    const rigid=Array.from(require('../../src/stage.js').math.I());
+    const singular=scale.map(x=>0);
+    assert.ok(K.singular(singular)&&!K.singular(scale));
+    for(const [type,weights] of [[0,[1,0,0,0]],[1,[.4,.6,0,0]],[2,[.24,.23,.53,0]]]){
+        const sample=position=>K.deform({type,position,normal:[1,-1,1],
+            matrices:[scale,rigid,scale,singular],weights});
+        const root=sample([0,0,0]);
+        assert.equal(root.fallback,'affine');
+        for(const p of [[1,1,0],[0,1,1]]){
+            const v=sample(p).position.map((x,i)=>x-root.position[i]);
+            assert.ok(Math.abs(v.reduce((n,x,i)=>n+x*root.normal[i],0))<1e-8);
+        }
+        const collapsed=K.deform({type,position:[1,2,3],normal:origin,weights:[1],matrices:[singular]});
+        same(collapsed.normal,[0,1,0]);
+    }
+});

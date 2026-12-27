@@ -160,7 +160,10 @@ mat4 bone(int j){return mat4(texelFetch(uBones,ivec2(0,j),0),texelFetch(uBones,i
 ${root.PulseSkinning.glsl}
 void main(){
     vec3 p=position,n=normal;
-    if(uSkinned)advancedSkin(p,n);
+    if(uSkinned){
+        advancedSkin(p,n);
+        if(dot(n,n)<1e-16)n=vec3(0.,1.,0.);
+    }
     mat4 model=uInstanced?instanceWorld:uModel;
     vec4 world=model*vec4(p,1.0);
     // uMVP is view-projection only for instanced geometry.
@@ -1388,9 +1391,13 @@ void main() {
                         matrices=n.skin._palette||=new Float32Array(n.skin.joints.length*16);
                         const inverse=inv(n.world);
                         n.skin.rigid=true;
+                        n.skin.singularCount=0;
                         for(let i=0;i<n.skin.joints.length;i++){
                             const bone=mul(mul(inverse,n.skin.joints[i].world),n.skin.inverse[i]);
-                            if(n.skin.advanced&&n.skin.rigid&&!root.PulseSkinning.rigid(bone))n.skin.rigid=false;
+                            if(n.skin.mmd&&!root.PulseSkinning.rigid(bone)){
+                                n.skin.rigid=false;
+                                if(root.PulseSkinning.singular(bone))n.skin.singularCount++;
+                            }
                             matrices.set(bone,i*16);
                         }
                         if(!n.skin.rigid)this.nonRigidPalettes++;
@@ -1643,7 +1650,7 @@ void main() {
                 edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)
             });
             const receipt={frame:null,surfaces:0,triangles:0,litSurfaces:0};
-            const geos=[shared],parts=[],skin={joints:bones,inverse,advanced:pmx.weightTypes?.some(t=>t===3||t===4)};
+            const geos=[shared],parts=[],skin={joints:bones,inverse,mmd:true};
             for(const mat of pmx.materials){
                 const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount);
                 const data=this.uploadMMDPart(shared,sub);

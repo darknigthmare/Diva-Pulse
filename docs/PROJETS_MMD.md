@@ -170,7 +170,12 @@ python3 tools/torsion.py
 python3 build.py
 node --test tests/project/articulation.cjs
 python3 tests/twist_gpu.py
+python3 tests/skin_ensemble.py
 ```
+
+Le second contrôle suit les coudes, les genoux et des sommets BDEF sur deux squelettes de 25 os. Vela et Aube jouent [Relais](../examples/relais/Relais.vmd) avec deux chaînes IK. Le test lit les poids des PMX d’origine dans Python, puis fait varier les centres et les poids dans deux copies en mémoire. Il recompose chaque hiérarchie depuis les rotations, positions et échelles locales résolues dans le navigateur. Les rotations SDEF utilisent l’axe relatif des deux articulations et les translations QDEF utilisent un développement du produit entre paires de rotations. Le calcul de référence se passe de la palette et des fonctions de déformation du jeu.
+
+Le [relevé des 32 poses](validation/skin-ensemble.json) compare 23 392 positions à la fois sur processeur et dans WebGL. L’écart maximal est de 0,00000347 en unités du modèle. Pour les normales définies, la distance entre deux vecteurs unitaires atteint au plus 0,00000495. Sur 4 250 sommets soumis à une transformation non rigide, 1 264 perdent une dimension dans le test d’aplatissement volontaire. Dans ce cas, le contrôle vérifie que les valeurs restent finies et que le bilan signale les os aplatis. Il ne leur attribue aucune normale de référence. Les captures des deux modèles à trois instants et leur retour à la première pose sont vérifiés dans la même exécution.
 
 La comparaison porte sur ces déformations et sur le moteur graphique exécutant les tests. Elle ne certifie pas tous les squelettes ou tous les GPU.
 
