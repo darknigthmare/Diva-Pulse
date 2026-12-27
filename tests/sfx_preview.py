@@ -59,18 +59,19 @@ with serve_build() as url, sync_playwright() as pw:
             const old=PulseFeedback33;
             if(old===current || old.MAX_SPARKS)throw Error('Missing V37 reference');
             let count=0;
-            for(const type of ['tap','slide'])for(let lane=0;lane<6;lane++)
+            for(const type of ['tap','slide','hold','chain'])for(let lane=0;lane<6;lane++)
             for(const style of current.STYLES)for(const rating of ['COOL','FINE','SAFE','SAD','MISS','WRONG'])
             for(const rate of [44100,48000]){
                 const event={rating,note:{type,lane}};
-                const samples=api=>new Uint32Array(api.pcm(api.soundSpec(event,style),rate).buffer);
-                const a=samples(current), b=samples(old);
+                const samples=(api,cue)=>new Uint32Array(api.pcm(api.soundSpec(cue,style),rate).buffer);
+                const a=samples(current,current.referenceCue(event)), b=samples(old,event);
+                if(event.note.type!==type)throw Error('The playback cue mutated the chart');
                 if(a.length!==b.length || !a.every((sample,i)=>sample===b[i]))
                     throw Error([type,lane,style,rating,rate].join('/'));
                 count++;
             }
             return count;
         }''', reference)
-        assert compared == 432
-        print('PASS 432 bit-identical V37 tap and slide PCM comparisons')
+        assert compared == 864
+        print('PASS 864 bit-identical V37 tap, slide, hold and chain PCM comparisons')
     browser.close()

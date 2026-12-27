@@ -14,7 +14,7 @@ function preferences(raw={}, {strict=false}={}){
  if('soundSpace'in raw&&!['flat','speakers','headphones'].includes(raw.soundSpace))bad('soundSpace','flat');
  if('hallPreset'in raw&&!['stage','arena','rooftop','sakura','orbital'].includes(raw.hallPreset))bad('hallPreset','stage');
  if('judgmentProfile'in raw&&!['standard','accessible','precision'].includes(raw.judgmentProfile))bad('judgmentProfile','standard');
- if('hudSkin'in raw&&!['classic','dusk','contrast'].includes(raw.hudSkin))bad('hudSkin','classic');
+ if('hudSkin'in raw&&!['classic','v37','dusk','contrast'].includes(raw.hudSkin))bad('hudSkin','classic');
  if('touchLayout'in raw&&!['classic','large','split'].includes(raw.touchLayout))bad('touchLayout','classic');
  if('hudDetails'in raw&&typeof raw.hudDetails!=='boolean')bad('hudDetails',false);
  if(raw.chords){try{out.chords=C.validateChordBindings(raw.chords);if(out.chords.some(b=>(out.keys||keys).includes(b.code)))throw Error('Accord et touche unitaire en conflit.');}catch(e){bad('chords',[]);}}

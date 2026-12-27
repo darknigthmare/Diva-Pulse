@@ -30,7 +30,7 @@
     "test:project": "node --test --test-reporter=tap tests/project/*.cjs && python3 tests/library_integrity.py && python3 tests/bible_journey.py && python3 tests/mapping_worker.py && python3 tests/score_studio.py && python3 tests/orbit_stage.py && python3 tests/director_paths.py && python3 tests/motion_desk.py && python3 tests/tempo_motion.py && python3 tests/rehearsal.py && python3 tests/director_gestures.py && python3 tests/twist_gpu.py && python3 tests/dynamics_reference.py && python3 tests/parade.py && python3 tests/acting_desk.py && python3 tests/lumi.py && python3 tests/hdr_stage.py && python3 tests/house.py && python3 tests/session_report.py && python3 tests/room_audio.py",
     "test:quartet": "python3 tests/quartet.py",
     "test:engines": "python3 tests/other_engines.py",
-    "test:matrix": "python3 tests/scene_matrix.py",
+    "test:matrix": "python3 tests/scene_matrix.py && python3 tests/hud_matrix.py",
     "test:browser:records-replays": "python3 tests/v37_record_replay_browser.py"
   },
   "engines": {

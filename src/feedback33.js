@@ -55,6 +55,20 @@ function spray(ctx,c,x,y,rad,count){
  }
  ctx.stroke();
 }
+// V37 uses a tap for a HOLD and the slide envelope for a continuation.
+function referenceCue(event){
+ const note=event?.note;
+ if(note?.type!=='hold'&&note?.type!=='chain')return event;
+ return {...event,note:{...note,type:note.type==='hold'?'tap':'slide'}};
+}
+function referenceSparks(ctx,c,x,y,radius,count){
+ const r=radius+6,end=r+5*(1-c.progress);
+ for(let i=0;i<count;i++){
+  const angle=i/count*Math.PI*2+c.lane*.3,dx=Math.cos(angle),dy=Math.sin(angle);
+  ctx.beginPath();ctx.moveTo(x+dx*r,y+dy*r);
+  ctx.lineTo(x+dx*end,y+dy*end);ctx.stroke();
+ }
+}
 // Short, non-musical confirmation effects. One buffer and voice per result.
 const RESULT_SOUNDS=new Map([
  ['clear',[385,.12,1.35]],['record',[630,.17,1.9]],['perfect',[820,.22,2.1]]
@@ -242,7 +256,8 @@ function install(app){
  };
  app.consumeFeedback33=(event,now)=>{
   const c=effects.push(event,now);if(!c||app.paused)return;
-  sounds.play(c.milestone?{...event,milestone:c.milestone}:event,app.settings);
+  const sound=app.referenceHud?.active?referenceCue(event):c.milestone?{...event,milestone:c.milestone}:event;
+  sounds.play(sound,app.settings);
   if(c.milestone&&app.mode==='play'&&app.settings.crowdSound===true)
    sounds.play({crowd:c.milestone%50?'impact':'crowd'},app.settings);
  };
@@ -251,19 +266,23 @@ function install(app){
   const calm=reduced()||this.settings.graphicsQuality===0,intensity=opts.vfxIntensity;
   const palette=['#82f5ce','#ffb2db','#9fc5ff','#ffd0a3','#86edf3','#86edf3'];
   ctx.save();try{
+   const original=this.referenceHud?.active;
    let budget=MAX_SPARKS;
-   for(let i=list.length-1;i>=0;i--){const c=list[i],x=rect.x+c.x*rect.width,y=rect.y+c.y*rect.height,p=c.progress;
-    const good=['COOL','FINE'].includes(c.rating),color=c.milestone?'#ffde87':good?palette[c.lane]:c.rating==='SAFE'?'#ffe4a8':'#ff9dad';
+   for(let i=0;i<list.length;i++){const c=list[original?i:list.length-i-1],x=rect.x+c.x*rect.width,y=rect.y+c.y*rect.height,p=c.progress;
+    const good=['COOL','FINE'].includes(c.rating),color=!original&&c.milestone?'#ffde87':good?palette[c.lane]:c.rating==='SAFE'?'#ffe4a8':'#ff9dad';
     const radius=rad+5+(calm?0:p*(good?32:9));ctx.globalAlpha=(1-p)*intensity;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=calm?2:Math.max(1,2.6*(1-p));
     ctx.beginPath();
     if(good){ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
-     if(!calm&&this.settings.concertBursts===true&&(c.milestone||c.rating==='COOL')){
+     if(!original&&!calm&&this.settings.concertBursts===true&&(c.milestone||c.rating==='COOL')){
       // Two short, opposing shock arcs leave the centre of the note clear.
       const start=c.rotation+p*1.7,reach=radius+rad*(c.milestone?1.2:.55)*p+5;
       ctx.beginPath();ctx.arc(x,y,reach,start,start+1.3);ctx.stroke();
       ctx.beginPath();ctx.arc(x,y,reach,start+Math.PI,start+Math.PI+1.3);ctx.stroke();
      }
-     if(!calm&&budget&&(c.rating==='COOL'||c.milestone)){
+     if(original&&!calm&&budget&&c.rating==='COOL'){
+      const count=Math.min(budget,this.settings.graphicsQuality<1?4:8);
+      referenceSparks(ctx,c,x,y,radius,count);budget-=count;
+     }else if(!original&&!calm&&budget&&(c.rating==='COOL'||c.milestone)){
       const count=Math.min(budget,this.settings.graphicsQuality<1?4:c.milestone>=100?16:c.milestone?12:8);
       spray(ctx,c,x,y,rad,count);budget-=count;
      }
@@ -381,6 +400,6 @@ function install(app){
  };
  document.documentElement.dataset.feedback33Ready='true';
 }
-const api={MAX_EFFECTS,MAX_SPARKS,MAX_VOICES,MAX_CACHE,STYLES,options,cue,resultCue,Effects,soundSpec,pcm,audiencePCM,SoundBank,install};
+const api={MAX_EFFECTS,MAX_SPARKS,MAX_VOICES,MAX_CACHE,STYLES,options,cue,referenceCue,resultCue,Effects,soundSpec,pcm,audiencePCM,SoundBank,install};
 root.PulseFeedback33=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

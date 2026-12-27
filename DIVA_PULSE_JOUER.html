@@ -40,112 +40,6 @@
 #mediaAck34{display:flex;align-items:center;gap:10px;line-height:1.5}#mediaAck34 input{flex:0 0 auto}
 @media(max-width:600px){#mediaCandidates34~.buttons{display:grid;grid-template-columns:1fr;gap:8px}#mediaCandidates34~.buttons button{min-height:44px;white-space:normal}}
 
-/* Live readouts stay at the edges of the note field, even with touch controls. */
-#game{
- --hud-left:max(3.2vw,env(safe-area-inset-left));--hud-right:max(3.2vw,env(safe-area-inset-right));
- --hud-top:max(18px,env(safe-area-inset-top));--hud-bottom:max(14px,env(safe-area-inset-bottom));
- --control-size:56px;--control-space:0px;font-variant-numeric:tabular-nums
-}
-#game:has(#touchControls:not([hidden])){--control-space:calc(var(--control-size) + 10px)}
-#gameHUD{
- position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:clamp(12px,2vw,28px);
- padding:var(--hud-top) var(--hud-right) 28px var(--hud-left);pointer-events:none;
- background:linear-gradient(#050c1af5,#050c1abf 68%,transparent)
-}
-#pauseButton{width:44px;height:44px;padding:0;pointer-events:auto;flex:none;display:grid;place-items:center}
-#pauseButton::before{content:"";width:5px;height:16px;border-inline:4px solid currentColor}
-.hud-song{min-width:0;margin-right:auto}
-#gameHUD .tag,.hud-song h3{display:block;width:fit-content;max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
-.hud-song h3{font-size:clamp(15px,1.4vw,24px);margin:5px 0 0;letter-spacing:.025em}
-.hud-song small{font-size:11px;color:#c9d7ed;letter-spacing:.1em}
-.hud-center{display:grid;grid-template-columns:auto auto;gap:6px clamp(14px,1.8vw,32px);text-align:right;line-height:1;flex:none}
-.hud-center small,.hud-combo small{display:block;font-size:clamp(10px,.8vw,14px);font-weight:700;letter-spacing:.15em;color:#bed0e6}
-.hud-center strong{display:block;margin-top:3px;font-size:clamp(21px,2.1vw,38px);font-weight:750;letter-spacing:.025em}
-#gameAccuracy{color:var(--accent)}
-.hud-life{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:clamp(11px,.9vw,15px);font-weight:700;color:var(--accent)}
-.hud-center.low-life .hud-life{color:#ffa0b2}
-.life-track{position:relative;flex:1;background:#47546b;height:6px;overflow:hidden;border-radius:2px}
-.life-track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#0b1325 calc(10% - 2px) 10%)}
-#lifeFill{height:100%;background:currentColor}
-.hud-combo{line-height:1;text-align:right;font-size:clamp(35px,3.8vw,64px);font-style:italic;font-weight:850;letter-spacing:-.045em;text-shadow:0 2px 6px #030816}
-.hud-combo small{margin-top:4px;color:#ffcb90;letter-spacing:.2em}
-.game-bottom,#gameReadouts,#game #touchControls{position:absolute;left:var(--hud-left);right:var(--hud-right);z-index:5;align-items:center}
-.game-bottom{display:flex;gap:12px;bottom:var(--hud-bottom);color:#e1ebff;font:600 clamp(12px,1vw,16px)/1 monospace}
-.game-bottom::before{content:"";position:absolute;inset:-36px calc(-1 * var(--hud-right)) calc(-1 * var(--hud-bottom)) calc(-1 * var(--hud-left));background:linear-gradient(transparent,#050c1ae6);z-index:-1;pointer-events:none}
-.progress-track{height:4px;border-radius:2px;background:#46586a;flex:1}
-#gameProgress{height:100%;border-radius:2px;background:linear-gradient(90deg,#67cedc,var(--accent));width:0}
-#game #touchControls{display:flex;justify-content:center;bottom:calc(var(--hud-bottom) + 28px);gap:clamp(6px,2vw,32px);touch-action:none}
-#game #touchControls button{width:var(--control-size);height:var(--control-size);aspect-ratio:1;min-width:0}
-#gameReadouts{
- bottom:calc(var(--hud-bottom) + var(--control-space) + 28px);display:grid;
- grid-template-columns:1fr auto 1fr;gap:8px;align-items:end;pointer-events:none
-}
-#lyrics{grid-column:1/-1;justify-self:center;max-width:min(100%,65ch);background:#050c1ae6;padding:4px 10px;text-align:center;color:#fff;font-size:clamp(13px,1.35vw,22px);line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#lyrics:empty{display:none}
-#holdMeter34{grid-column:3;justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:240px}
-.hold-cell34{min-width:106px;white-space:nowrap}
-#hitReadout{
- grid-column:2;visibility:hidden;min-height:clamp(52px,4vw,70px);display:flex;align-items:center;gap:14px;padding:9px 16px;
- color:#91ffed;background:#050d1ef2;border-bottom:2px solid currentColor;border-radius:9px;
- box-shadow:0 4px 12px #0005
-}
-#hitReadout[data-rating=SAFE]{color:#ffe1a0}
-#hitReadout:is([data-rating=MISS],[data-rating=WRONG],[data-rating=SAD]){color:#ffa1b8}
-#judgment{font-size:clamp(22px,2vw,36px);line-height:1;font-weight:900;font-style:italic;letter-spacing:.045em}
-#timingFeedback{min-width:116px;font-size:clamp(11px,.95vw,16px);font-weight:750;letter-spacing:.06em;text-align:center;color:#f1f6ff}
-.timing-axis{position:relative;height:5px;margin:3px 4px 6px;border-radius:3px;background:#546078}
-.timing-axis::before,.timing-axis::after,.timing-axis i{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
-.timing-axis::before{width:var(--target);height:100%;background:#20b2a1}
-.timing-axis::after{width:1px;height:10px;background:#baf9f4}
-.timing-axis i{z-index:1;left:var(--marker);width:5px;height:11px;background:white;box-shadow:0 0 0 1px #031225;border-radius:2px}
-#game #practiceProgress{top:calc(var(--hud-top) + 66px);max-width:94vw}
-@media(max-width:800px),(max-height:520px){
- #game{--hud-top:max(10px,env(safe-area-inset-top));--hud-bottom:max(9px,env(safe-area-inset-bottom));--control-size:44px}
- #gameHUD{gap:10px;padding-bottom:18px}
- .hud-song h3{font-size:14px;margin-top:3px}
- #gameHUD .tag,.hud-song small{font-size:9px;letter-spacing:.045em}
- #gameHUD .tag{padding:3px 5px}
- .hud-center{gap:5px 10px}
- .hud-center strong{font-size:18px}
- .hud-center small,.hud-combo small{font-size:9px;letter-spacing:.09em}
- .hud-life{font-size:10px}
- #game #practiceProgress{top:calc(var(--hud-top) + 67px);font-size:10px;padding:5px 8px}
- #gameReadouts{gap:5px}
- #holdMeter34{gap:4px;max-width:192px}
- .hold-cell34{min-width:94px;font-size:10px;padding:4px 6px}
- #hitReadout{min-height:46px;padding:7px 12px;gap:10px}
- #judgment{font-size:20px}
-}
-@media(max-width:680px){
- #gameHUD{gap:7px}
- #gameHUD .tag{font-size:8px;white-space:normal;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
- .hud-center{column-gap:8px}
- .hud-center strong{font-size:clamp(14px,4.2vw,18px)}
- .hud-combo{position:absolute;right:var(--hud-right);top:calc(var(--hud-top) + 62px);font-size:30px}
- #game #practiceProgress{top:calc(var(--hud-top) + 76px);left:var(--hud-left);transform:none;max-width:68vw;text-align:left}
- #gameReadouts{display:flex;flex-direction:column;align-items:center}
- #hitReadout{order:1}
- #holdMeter34{max-width:100%;justify-content:center}
- #game #touchControls button{font-size:21px}
-}
-@media(max-height:520px) and (orientation:landscape){
- #game #touchControls{bottom:calc(var(--hud-bottom) + 22px)}
- #gameReadouts{bottom:calc(var(--hud-bottom) + var(--control-space) + 22px)}
- #hitReadout{min-height:42px;padding:5px 10px}
- #lyrics{font-size:12px}
-}
-/* Keep notes clear of feedback when the landscape screen is short. */
-@media(max-height:420px) and (min-aspect-ratio:5/3){
- .hud-combo{position:static;font-size:26px}
- #gameReadouts{display:grid;grid-template-columns:110px 1fr 110px;align-items:end}
- #lyrics{grid-area:1/2}
- #hitReadout{grid-area:1/1;flex-direction:column;gap:4px;padding:5px}
- #timingFeedback{min-width:94px;font-size:10px}
- #holdMeter34{grid-area:1/3;gap:2px}
- .hold-cell34{padding:2px 6px;line-height:1.1}
- .hold-bar34{height:2px;margin-top:1px}
-}
-
 /* Keep keyboard editing next to the timeline, including narrow windows. */
 #keyboardNotes{margin:8px 0 12px;border:1px solid var(--line);border-radius:8px;background:#0b1524}
 #keyboardNotes summary{cursor:pointer;padding:12px;color:var(--accent);font-weight:700}
@@ -158,15 +52,6 @@
 :where(button,summary,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 #keyboardNotes :focus-visible,.song-card:focus-visible{outline-offset:-3px}
 #renderReport{font-variant-numeric:tabular-nums;line-height:1.55}
-/* The thin combo track occupies no layout space in the HUD. */
-.hud-combo{--streak-color:#7df3db}
-.hud-combo small{position:relative}
-.hud-combo[data-band="25"]{--streak-color:#ffde87}
-.hud-combo[data-band="50"]{--streak-color:#ffbde7}
-.hud-combo[data-band="100"]{--streak-color:#adccff}
-.hud-combo:not([data-band="0"]) #combo{color:var(--streak-color)}
-.hud-combo small::after{content:"";position:absolute;inset:auto 0 -6px auto;height:3px;width:100%;border-radius:3px;background:linear-gradient(to right,var(--streak-color) var(--combo-progress,0%),#314353 var(--combo-progress,0%))}
-@media(max-width:800px){.hud-combo small::after{bottom:-4px;height:2px}}
 .result-rank[data-reward="record"]{color:#ffdc85}
 .result-rank[data-reward="perfect"]{color:#ffbde7}
 .result-counts div::after{content:"";display:block;margin:4px 10px 0 0;height:4px;border-radius:4px;background:linear-gradient(to right,var(--hit-color,#ffacbb) var(--share),#29384e var(--share))}
@@ -281,7 +166,169 @@
 #roomPanel label select,#roomPanel input{grid-column:1/-1;width:100%;margin:0;accent-color:var(--accent)}
 #roomPanel output{font-variant-numeric:tabular-nums;color:var(--accent)}
 
-.face25-modal{max-width:1050px;width:calc(100vw - 24px)}
+</style>
+<style id="liveLayout">/* Live readouts stay at the edges of the note field, even with touch controls. */
+#game{
+ --hud-left:max(3.2vw,env(safe-area-inset-left));--hud-right:max(3.2vw,env(safe-area-inset-right));
+ --hud-top:max(18px,env(safe-area-inset-top));--hud-bottom:max(14px,env(safe-area-inset-bottom));
+ --control-size:56px;--control-space:0px;font-variant-numeric:tabular-nums
+}
+#game:has(#touchControls:not([hidden])){--control-space:calc(var(--control-size) + 10px)}
+#gameHUD{
+ position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:clamp(12px,2vw,28px);
+ padding:var(--hud-top) var(--hud-right) 28px var(--hud-left);pointer-events:none;
+ background:linear-gradient(#050c1af5,#050c1abf 68%,transparent)
+}
+#pauseButton{width:44px;height:44px;padding:0;pointer-events:auto;flex:none;display:grid;place-items:center}
+#pauseButton::before{content:"";width:5px;height:16px;border-inline:4px solid currentColor}
+.hud-song{min-width:0;margin-right:auto}
+#gameHUD .tag,.hud-song h3{display:block;width:fit-content;max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.hud-song h3{font-size:clamp(15px,1.4vw,24px);margin:5px 0 0;letter-spacing:.025em}
+.hud-song small{font-size:11px;color:#c9d7ed;letter-spacing:.1em}
+.hud-center{display:grid;grid-template-columns:auto auto;gap:6px clamp(14px,1.8vw,32px);text-align:right;line-height:1;flex:none}
+.hud-center small,.hud-combo small{display:block;font-size:clamp(10px,.8vw,14px);font-weight:700;letter-spacing:.15em;color:#bed0e6}
+.hud-center strong{display:block;margin-top:3px;font-size:clamp(21px,2.1vw,38px);font-weight:750;letter-spacing:.025em}
+#gameAccuracy{color:var(--accent)}
+.hud-life{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:clamp(11px,.9vw,15px);font-weight:700;color:var(--accent)}
+.hud-center.low-life .hud-life{color:#ffa0b2}
+.life-track{position:relative;flex:1;background:#47546b;height:6px;overflow:hidden;border-radius:2px}
+.life-track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#0b1325 calc(10% - 2px) 10%)}
+#lifeFill{height:100%;background:currentColor}
+.hud-combo{line-height:1;text-align:right;font-size:clamp(35px,3.8vw,64px);font-style:italic;font-weight:850;letter-spacing:-.045em;text-shadow:0 2px 6px #030816}
+.hud-combo small{margin-top:4px;color:#ffcb90;letter-spacing:.2em}
+.game-bottom,#gameReadouts,#game #touchControls{position:absolute;left:var(--hud-left);right:var(--hud-right);z-index:5;align-items:center}
+.game-bottom{display:flex;gap:12px;bottom:var(--hud-bottom);color:#e1ebff;font:600 clamp(12px,1vw,16px)/1 monospace}
+.game-bottom::before{content:"";position:absolute;inset:-36px calc(-1 * var(--hud-right)) calc(-1 * var(--hud-bottom)) calc(-1 * var(--hud-left));background:linear-gradient(transparent,#050c1ae6);z-index:-1;pointer-events:none}
+.progress-track{height:4px;border-radius:2px;background:#46586a;flex:1}
+#gameProgress{height:100%;border-radius:2px;background:linear-gradient(90deg,#67cedc,var(--accent));width:0}
+#game #touchControls{display:flex;justify-content:center;bottom:calc(var(--hud-bottom) + 28px);gap:clamp(6px,2vw,32px);touch-action:none}
+#game #touchControls button{width:var(--control-size);height:var(--control-size);aspect-ratio:1;min-width:0}
+#gameReadouts{
+ bottom:calc(var(--hud-bottom) + var(--control-space) + 28px);display:grid;
+ grid-template-columns:1fr auto 1fr;gap:8px;align-items:end;pointer-events:none
+}
+#lyrics{grid-column:1/-1;justify-self:center;max-width:min(100%,65ch);background:#050c1ae6;padding:4px 10px;text-align:center;color:#fff;font-size:clamp(13px,1.35vw,22px);line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#lyrics:empty{display:none}
+#holdMeter34{grid-column:3;justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:240px}
+.hold-cell34{min-width:106px;white-space:nowrap}
+#hitReadout{
+ grid-column:2;visibility:hidden;min-height:clamp(52px,4vw,70px);display:flex;align-items:center;gap:14px;padding:9px 16px;
+ color:#91ffed;background:#050d1ef2;border-bottom:2px solid currentColor;border-radius:9px;
+ box-shadow:0 4px 12px #0005
+}
+#hitReadout[data-rating=SAFE]{color:#ffe1a0}
+#hitReadout:is([data-rating=MISS],[data-rating=WRONG],[data-rating=SAD]){color:#ffa1b8}
+#judgment{font-size:clamp(22px,2vw,36px);line-height:1;font-weight:900;font-style:italic;letter-spacing:.045em}
+#timingFeedback{min-width:116px;font-size:clamp(11px,.95vw,16px);font-weight:750;letter-spacing:.06em;text-align:center;color:#f1f6ff}
+.timing-axis{position:relative;height:5px;margin:3px 4px 6px;border-radius:3px;background:#546078}
+.timing-axis::before,.timing-axis::after,.timing-axis i{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.timing-axis::before{width:var(--target);height:100%;background:#20b2a1}
+.timing-axis::after{width:1px;height:10px;background:#baf9f4}
+.timing-axis i{z-index:1;left:var(--marker);width:5px;height:11px;background:white;box-shadow:0 0 0 1px #031225;border-radius:2px}
+#game #practiceProgress{top:calc(var(--hud-top) + 66px);max-width:94vw}
+@media(max-width:800px),(max-height:520px){
+ #game{--hud-top:max(10px,env(safe-area-inset-top));--hud-bottom:max(9px,env(safe-area-inset-bottom));--control-size:44px}
+ #gameHUD{gap:10px;padding-bottom:18px}
+ .hud-song h3{font-size:14px;margin-top:3px}
+ #gameHUD .tag,.hud-song small{font-size:9px;letter-spacing:.045em}
+ #gameHUD .tag{padding:3px 5px}
+ .hud-center{gap:5px 10px}
+ .hud-center strong{font-size:18px}
+ .hud-center small,.hud-combo small{font-size:9px;letter-spacing:.09em}
+ .hud-life{font-size:10px}
+ #game #practiceProgress{top:calc(var(--hud-top) + 67px);font-size:10px;padding:5px 8px}
+ #gameReadouts{gap:5px}
+ #holdMeter34{gap:4px;max-width:192px}
+ .hold-cell34{min-width:94px;font-size:10px;padding:4px 6px}
+ #hitReadout{min-height:46px;padding:7px 12px;gap:10px}
+ #judgment{font-size:20px}
+}
+@media(max-width:680px){
+ #gameHUD{gap:7px}
+ #gameHUD .tag{font-size:8px;white-space:normal;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .hud-center{column-gap:8px}
+ .hud-center strong{font-size:clamp(14px,4.2vw,18px)}
+ .hud-combo{position:absolute;right:var(--hud-right);top:calc(var(--hud-top) + 62px);font-size:30px}
+ #game #practiceProgress{top:calc(var(--hud-top) + 76px);left:var(--hud-left);transform:none;max-width:68vw;text-align:left}
+ #gameReadouts{display:flex;flex-direction:column;align-items:center}
+ #hitReadout{order:1}
+ #holdMeter34{max-width:100%;justify-content:center}
+ #game #touchControls button{font-size:21px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #game #touchControls{bottom:calc(var(--hud-bottom) + 22px)}
+ #gameReadouts{bottom:calc(var(--hud-bottom) + var(--control-space) + 22px)}
+ #hitReadout{min-height:42px;padding:5px 10px}
+ #lyrics{font-size:12px}
+}
+/* Keep notes clear of feedback when the landscape screen is short. */
+@media(max-height:420px) and (min-aspect-ratio:5/3){
+ .hud-combo{position:static;font-size:26px}
+ #gameReadouts{display:grid;grid-template-columns:110px 1fr 110px;align-items:end}
+ #lyrics{grid-area:1/2}
+ #hitReadout{grid-area:1/1;flex-direction:column;gap:4px;padding:5px}
+ #timingFeedback{min-width:94px;font-size:10px}
+ #holdMeter34{grid-area:1/3;gap:2px}
+ .hold-cell34{padding:2px 6px;line-height:1.1}
+ .hold-bar34{height:2px;margin-top:1px}
+}
+
+/* The thin combo track occupies no layout space in the HUD. */
+.hud-combo{--streak-color:#7df3db}
+.hud-combo small{position:relative}
+.hud-combo[data-band="25"]{--streak-color:#ffde87}
+.hud-combo[data-band="50"]{--streak-color:#ffbde7}
+.hud-combo[data-band="100"]{--streak-color:#adccff}
+.hud-combo:not([data-band="0"]) #combo{color:var(--streak-color)}
+.hud-combo small::after{content:"";position:absolute;inset:auto 0 -6px auto;height:3px;width:100%;border-radius:3px;background:linear-gradient(to right,var(--streak-color) var(--combo-progress,0%),#314353 var(--combo-progress,0%))}
+@media(max-width:800px){.hud-combo small::after{bottom:-4px;height:2px}}
+</style>
+<style id="referenceLayout" media="not all">/* Layout of the V37 take from main (ea1c815), reusing the active game elements. */
+#gameHUD{position:absolute;left:4%;right:4%;top:max(20px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:20px;z-index:5}
+.hud-song h3{font-size:17px;margin:9px 0 4px;letter-spacing:.03em}
+.hud-song small{font-size:9px;color:#c2cede}
+.hud-center{text-align:right;margin-left:auto;min-width:160px}
+.hud-center #gameScore{font-size:26px;font-weight:600;letter-spacing:.09em;font-variant-numeric:tabular-nums}
+.hud-center #gameAccuracy{font:11px monospace;color:var(--accent)}
+.life-track{height:5px;background:#283045;border-radius:5px;margin:8px 0;overflow:hidden}
+.life-track>div{background:var(--accent);height:100%;width:50%;transition:width .1s}
+.game-bottom{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:4%;right:4%;display:flex;align-items:center;gap:15px;font:10px monospace;color:#a9c3d5;z-index:5}
+.progress-track{height:2px;background:#385368;flex:1}
+.progress-track>div{height:100%;background:var(--accent);width:0}
+#judgment{position:absolute;left:50%;top:67%;transform:translateX(-50%);font-size:25px;font-weight:850;letter-spacing:.16em;z-index:4;text-shadow:0 2px 10px #000;pointer-events:none}
+#combo{position:absolute;right:6%;top:28%;font-size:42px;line-height:1;text-align:right;color:#effbff;font-weight:800;z-index:4;text-shadow:0 3px 9px #000}
+#combo small{display:block;font-size:9px;letter-spacing:.22em;font-weight:500;margin-top:8px}
+#lyrics{position:absolute;bottom:16%;left:15%;right:15%;text-align:center;color:white;font-size:16px;text-shadow:0 2px 9px #000;z-index:4;pointer-events:none}
+#touchControls{position:absolute;bottom:8%;left:8%;right:8%;display:flex;justify-content:center;gap:clamp(9px,3vw,40px);z-index:6;touch-action:none}
+@media(max-width:800px){
+ #gameHUD{left:4%;right:4%;gap:9px;top:max(18px,env(safe-area-inset-top))}
+ .hud-song h3{font-size:12px;letter-spacing:0;max-width:170px}
+ .hud-song .tag{font-size:7px;padding:4px}
+ .hud-song small{font-size:8px}
+ .hud-center{min-width:100px}
+ .hud-center #gameScore{font-size:18px}
+ .hud-center #gameAccuracy{font-size:9px}
+ #pauseButton{padding:7px 10px}
+ .game-view #touchControls{left:3%;right:3%;gap:8px;bottom:8%}
+ #touchControls button{width:45px;height:49px;font-size:21px;border-radius:12px}
+ #combo{font-size:31px;right:5%;top:22%}
+ #judgment{font-size:21px;top:72%}
+ #lyrics{font-size:12px;bottom:18%;left:5%;right:5%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #touchControls{bottom:9%;gap:22px}
+ #touchControls button{width:41px;height:41px;font-size:20px}
+ #gameHUD{top:12px}
+ .hud-song h3{font-size:12px}
+ .hud-center #gameScore{font-size:19px}
+ #judgment{top:63%;font-size:20px}
+ #combo{font-size:30px}
+ .game-bottom{bottom:10px}
+}
+#holdMeter34{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:130px;z-index:16;display:grid;grid-template-columns:repeat(2,minmax(85px,1fr));gap:6px;max-width:230px;pointer-events:none}
+@media(max-width:600px){#holdMeter34{bottom:155px;max-width:190px;right:8px}.hold-cell34{font-size:10px;padding:5px 8px}}
+</style>
+<style>.face25-modal{max-width:1050px;width:calc(100vw - 24px)}
 .face25-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
 .face25-options label{min-width:0}.face25-options select{width:100%}
 #visemePanel{margin:14px 0;padding:12px;border:1px solid #324951;border-radius:10px}
@@ -14189,7 +14236,7 @@ function preferences(raw={}, {strict=false}={}){
  if('soundSpace'in raw&&!['flat','speakers','headphones'].includes(raw.soundSpace))bad('soundSpace','flat');
  if('hallPreset'in raw&&!['stage','arena','rooftop','sakura','orbital'].includes(raw.hallPreset))bad('hallPreset','stage');
  if('judgmentProfile'in raw&&!['standard','accessible','precision'].includes(raw.judgmentProfile))bad('judgmentProfile','standard');
- if('hudSkin'in raw&&!['classic','dusk','contrast'].includes(raw.hudSkin))bad('hudSkin','classic');
+ if('hudSkin'in raw&&!['classic','v37','dusk','contrast'].includes(raw.hudSkin))bad('hudSkin','classic');
  if('touchLayout'in raw&&!['classic','large','split'].includes(raw.touchLayout))bad('touchLayout','classic');
  if('hudDetails'in raw&&typeof raw.hudDetails!=='boolean')bad('hudDetails',false);
  if(raw.chords){try{out.chords=C.validateChordBindings(raw.chords);if(out.chords.some(b=>(out.keys||keys).includes(b.code)))throw Error('Accord et touche unitaire en conflit.');}catch(e){bad('chords',[]);}}
@@ -15520,6 +15567,20 @@ function spray(ctx,c,x,y,rad,count){
  }
  ctx.stroke();
 }
+// V37 uses a tap for a HOLD and the slide envelope for a continuation.
+function referenceCue(event){
+ const note=event?.note;
+ if(note?.type!=='hold'&&note?.type!=='chain')return event;
+ return {...event,note:{...note,type:note.type==='hold'?'tap':'slide'}};
+}
+function referenceSparks(ctx,c,x,y,radius,count){
+ const r=radius+6,end=r+5*(1-c.progress);
+ for(let i=0;i<count;i++){
+  const angle=i/count*Math.PI*2+c.lane*.3,dx=Math.cos(angle),dy=Math.sin(angle);
+  ctx.beginPath();ctx.moveTo(x+dx*r,y+dy*r);
+  ctx.lineTo(x+dx*end,y+dy*end);ctx.stroke();
+ }
+}
 // Short, non-musical confirmation effects. One buffer and voice per result.
 const RESULT_SOUNDS=new Map([
  ['clear',[385,.12,1.35]],['record',[630,.17,1.9]],['perfect',[820,.22,2.1]]
@@ -15707,7 +15768,8 @@ function install(app){
  };
  app.consumeFeedback33=(event,now)=>{
   const c=effects.push(event,now);if(!c||app.paused)return;
-  sounds.play(c.milestone?{...event,milestone:c.milestone}:event,app.settings);
+  const sound=app.referenceHud?.active?referenceCue(event):c.milestone?{...event,milestone:c.milestone}:event;
+  sounds.play(sound,app.settings);
   if(c.milestone&&app.mode==='play'&&app.settings.crowdSound===true)
    sounds.play({crowd:c.milestone%50?'impact':'crowd'},app.settings);
  };
@@ -15716,19 +15778,23 @@ function install(app){
   const calm=reduced()||this.settings.graphicsQuality===0,intensity=opts.vfxIntensity;
   const palette=['#82f5ce','#ffb2db','#9fc5ff','#ffd0a3','#86edf3','#86edf3'];
   ctx.save();try{
+   const original=this.referenceHud?.active;
    let budget=MAX_SPARKS;
-   for(let i=list.length-1;i>=0;i--){const c=list[i],x=rect.x+c.x*rect.width,y=rect.y+c.y*rect.height,p=c.progress;
-    const good=['COOL','FINE'].includes(c.rating),color=c.milestone?'#ffde87':good?palette[c.lane]:c.rating==='SAFE'?'#ffe4a8':'#ff9dad';
+   for(let i=0;i<list.length;i++){const c=list[original?i:list.length-i-1],x=rect.x+c.x*rect.width,y=rect.y+c.y*rect.height,p=c.progress;
+    const good=['COOL','FINE'].includes(c.rating),color=!original&&c.milestone?'#ffde87':good?palette[c.lane]:c.rating==='SAFE'?'#ffe4a8':'#ff9dad';
     const radius=rad+5+(calm?0:p*(good?32:9));ctx.globalAlpha=(1-p)*intensity;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=calm?2:Math.max(1,2.6*(1-p));
     ctx.beginPath();
     if(good){ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
-     if(!calm&&this.settings.concertBursts===true&&(c.milestone||c.rating==='COOL')){
+     if(!original&&!calm&&this.settings.concertBursts===true&&(c.milestone||c.rating==='COOL')){
       // Two short, opposing shock arcs leave the centre of the note clear.
       const start=c.rotation+p*1.7,reach=radius+rad*(c.milestone?1.2:.55)*p+5;
       ctx.beginPath();ctx.arc(x,y,reach,start,start+1.3);ctx.stroke();
       ctx.beginPath();ctx.arc(x,y,reach,start+Math.PI,start+Math.PI+1.3);ctx.stroke();
      }
-     if(!calm&&budget&&(c.rating==='COOL'||c.milestone)){
+     if(original&&!calm&&budget&&c.rating==='COOL'){
+      const count=Math.min(budget,this.settings.graphicsQuality<1?4:8);
+      referenceSparks(ctx,c,x,y,radius,count);budget-=count;
+     }else if(!original&&!calm&&budget&&(c.rating==='COOL'||c.milestone)){
       const count=Math.min(budget,this.settings.graphicsQuality<1?4:c.milestone>=100?16:c.milestone?12:8);
       spray(ctx,c,x,y,rad,count);budget-=count;
      }
@@ -15846,7 +15912,7 @@ function install(app){
  };
  document.documentElement.dataset.feedback33Ready='true';
 }
-const api={MAX_EFFECTS,MAX_SPARKS,MAX_VOICES,MAX_CACHE,STYLES,options,cue,resultCue,Effects,soundSpec,pcm,audiencePCM,SoundBank,install};
+const api={MAX_EFFECTS,MAX_SPARKS,MAX_VOICES,MAX_CACHE,STYLES,options,cue,referenceCue,resultCue,Effects,soundSpec,pcm,audiencePCM,SoundBank,install};
 root.PulseFeedback33=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
 </script><script>/* V34 media inventory: conservative reachability, explicit selection, no automatic
@@ -15993,6 +16059,78 @@ function install(app){
 }
 const api={inspect,selection,recheck,Vault,roots,install,MAX_NODES,MAX_ASSETS};root.PulseMediaVault=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
+</script><script>/* V37 presentation from ea1c815. Use one live game, one set of controls and one
+ * score. Only the arrangement of the existing readouts changes at the switch. */
+(function(root){
+    'use strict';
+    function reference(app,$){
+        const score=$('gameScore'),life=$('lifeFill'),meter=life.parentElement;
+        const accuracy=$('gameAccuracy'),stats=$('gameStats'),slots=[...stats.children];
+        const streak=$('combo'),label=document.createElement('small'),verdict=$('judgment');
+        const panel=$('comboBox'),result=$('hitReadout'),button=$('pauseButton');
+        label.textContent='COMBO';
+        let active=false,number=-1,previous=null;
+        function select(enabled){
+            if(active===enabled)return;
+            active=enabled;
+            $('liveLayout').media=enabled?'not all':'all';
+            $('referenceLayout').media=enabled?'all':'not all';
+            button.textContent=enabled?'Ⅱ':'';
+            panel.hidden=true;
+            streak.replaceChildren();
+            verdict.textContent='';
+            verdict.style.removeProperty('opacity');
+            verdict.style.removeProperty('color');
+            life.style.removeProperty('background');
+            result.style.visibility=enabled?'visible':'hidden';
+            $('timingFeedback').hidden=true;
+            if(enabled){
+                stats.replaceChildren(score,meter,accuracy);
+                stats.hidden=false;
+                $('notesCanvas').after(verdict);
+                $('countdown').after(streak);
+                number=-1;previous=null;
+            }else{
+                slots[0].append(accuracy);
+                slots[1].append(score);
+                slots[2].querySelector('#lifeValue').before(meter);
+                stats.replaceChildren(...slots);
+                panel.prepend(streak);
+                result.prepend(verdict);
+                stats.hidden=!app.engine;
+            }
+        }
+        function draw(ts){
+            const e=app.engine,hit=app.lastJudgment;
+            if(e){
+                const total=String(e.score+e.holdBonus).padStart(8,'0');
+                if(total!==score.textContent)score.textContent=total;
+                const text=e.processed?(e.score/(e.processed*1000)*100).toFixed(2)+'%':'—';
+                if(text!==accuracy.textContent)accuracy.textContent=text;
+                if(previous!==e||meter.getAttribute('aria-valuenow')!==String(e.life)){
+                    meter.setAttribute('aria-valuenow',e.life);
+                    life.style.width=(e.life/255*100)+'%';
+                    life.style.background=e.life<60?'#ff8ca4':'#70f0dc';
+                }
+            }
+            if(previous!==e||number!==e?.combo){
+                number=e?.combo;
+                if(number>1)streak.replaceChildren(String(number),label);
+                else streak.replaceChildren();
+            }
+            previous=e;
+            if(hit&&ts-hit.when<520){
+                const late=app.settings.earlyLate&&['COOL','FINE','SAFE','SAD'].includes(hit.rating)&&Math.abs(hit.error)>.005;
+                const text=hit.rating+(late?(hit.error<0?' · AVANCE':' · RETARD'):'');
+                if(verdict.textContent!==text)verdict.textContent=text;
+                verdict.style.color=['COOL','FINE'].includes(hit.rating)?'#91ffed':'#ffa1b8';
+                verdict.style.opacity=1-(ts-hit.when)/700;
+            }else if(verdict.textContent)verdict.textContent='';
+        }
+        return {select,draw,get active(){return active}};
+    }
+    root.PulseHudV37={reference};
+})(globalThis);
 </script><script>/* V34: informational hold gauge and audio-interruption handling. No score writes.
  * A hidden document never resumes automatically. Cosmetic sounds remain optional.
  */
@@ -16021,17 +16159,19 @@ function installHudOptions(app,$,wrap){
   <h2>REPÈRES DE JEU</h2>
   <div class="hud-preferences">
    <label>Habillage du HUD<select id="hudSkin">
-    <option value="classic">Classique · V37</option><option value="dusk">Crépuscule · rose et indigo</option><option value="contrast">Contraste · or sur noir</option>
+    <option value="classic">Classique · repères latéraux</option><option value="v37">V37 · HUD, éclats et frappes d’origine</option><option value="dusk">Crépuscule · rose et indigo</option><option value="contrast">Contraste · or sur noir</option>
    </select></label>
    <label>Commandes tactiles<select id="touchLayout">
     <option value="classic">Classiques · V37</option><option value="large">Grandes touches</option><option value="split">Deux pouces · 3 + 3</option>
    </select></label>
   </div>
   <div id="hudSample" aria-hidden="true"><div>APERÇU <b>98.50%</b></div><i></i><strong>COOL</strong></div>
+  <p id="hudReferenceHelp" hidden>V37 reprend les boutons et les effets de frappe d’origine. Sur un petit écran, les paroles peuvent croiser le jugement. Choisis « Classique » pour les séparer et personnaliser les positions. Le bilan reste disponible après la partie.</p>
   <p>Les couleurs des six touches restent celles des notes. Active « Afficher les commandes tactiles » pour les utiliser en jeu.</p>
   <label class="check"><input type="checkbox" id="hudDetails"> Afficher les notes jugées en direct et le bilan par touche après la partie</label>
   <button id="hudReset" class="secondary">Rétablir les repères V37</button>`;
  $('settings').append(panel);
+ const reference=app.referenceHud=root.PulseHudV37?.reference(app,$);
  const link=document.createElement('button');
  link.textContent='HUD';
  link.onclick=()=>{$('hudSkin').focus({preventScroll:true});panel.scrollIntoView({block:'start'});};
@@ -16042,8 +16182,11 @@ function installHudOptions(app,$,wrap){
   $('touchLayout').value=touchLayout;
   $('hudDetails').checked=hudDetails;
   $('game').dataset.hudSkin=$('hudSample').dataset.hudSkin=hudSkin;
-  $('game').dataset.touchLayout=touchLayout;
-  $('hudCount').hidden=!hudDetails||!app.engine;
+  reference?.select(hudSkin==='v37');
+  if(reference)$('hudReferenceHelp').hidden=!reference.active;
+  $('game').dataset.touchLayout=reference?.active?'classic':touchLayout;
+  $('touchLayout').disabled=!!reference?.active;
+  $('hudCount').hidden=!!reference?.active||!hudDetails||!app.engine;
  }
  async function save(changes){
   const controls=panel.querySelectorAll('input,select,button');
@@ -16052,8 +16195,8 @@ function installHudOptions(app,$,wrap){
   try{await app.savePreferences(changes);}
   catch(error){app.toast(error.message,true);}
   finally{
-   sync();
    for(const el of controls)el.disabled=false;
+   sync();
    if(document.activeElement===document.body&&panel.contains(focused))focused.focus({preventScroll:true});
   }
  }
@@ -16109,6 +16252,7 @@ function installHud(app,$){
  const stats=$('gameStats'),life=$('lifeFill'),combo=$('comboBox'),readout=$('hitReadout'),timing=$('timingFeedback');
  let engine,score,processed,streak,health,shown;
  app.drawLiveHud=ts=>{
+  if(app.referenceHud?.active){engine=undefined;app.referenceHud.draw(ts);return;}
   const e=app.engine;
   if(engine!==e){
    engine=e;score=processed=streak=health=shown=undefined;
