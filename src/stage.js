@@ -1369,6 +1369,20 @@ void main() {
                     try{gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);}
                     finally{gl.cullFace(gl.BACK);gl.disable(gl.CULL_FACE);}
                 }else gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);
+                // Count each submitted colour surface just once, even when
+                // mixed alpha textures require a second pass. This does not
+                // establish on-screen coverage or artistic fidelity.
+                if(!depth&&n.receipt&&n.lastSubmission!==this.frame&&n.color[3]>=.02&&geo.count){
+                    const record=n.receipt;
+                    if(record.frame!==this.frame){
+                        record.frame=this.frame;
+                        record.triangles=record.surfaces=record.litSurfaces=record.outlines=0;
+                    }
+                    record.surfaces++;
+                    record.triangles+=geo.count/3;
+                    if(Math.max(n.color[0],n.color[1],n.color[2])>.88)record.litSurfaces++;
+                    n.lastSubmission=this.frame;
+                }
                 const edge = n.surface?.edge;
                 if (!depth && layer !== 6 && cinema && edge && n.color[3] >= .98 && geo.count) {
                     this.trianglesSubmitted+=geo.count/3;
@@ -1382,6 +1396,7 @@ void main() {
                     try {
                         gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);
                         this.edgeDraws++;
+                        if(n.receipt)n.receipt.outlines++;
                     } finally {
                         gl.uniform3f(this.u.Outline, 0, 0, 0);
                         gl.uniform1i(this.u.Material, n.material || 0);
@@ -1463,10 +1478,14 @@ void main() {
             }
             gl.depthMask(true);
             gl.bindVertexArray(null);
+            this.contactGain=nativeEffects?.has('shadow')?1.25:1;
+            this.frameCinema=!!cinema;
+            this.framePost=!!post;
+            this.frameEffects=nativeEffects;
             if(post){
                 this.postWeights=[
                     this.haloIntensity*((nativeEffects?.has('bloom')?1.35:1)+(nativeEffects?.has('diffusion') ? .2 : 0)),
-                    this.ambientOcclusion?(nativeEffects?.has('ssao')?1.35:nativeEffects?.has('shadow')?1.15:1):0,
+                    this.ambientOcclusion?(nativeEffects?.has('ssao')?1.35:1):0,
                     this.deckReflections?1:0
                 ];
                 post.compose(this,vp,inv(vp));
@@ -1587,6 +1606,7 @@ void main() {
                 sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,
                 edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)
             });
+            const receipt={frame:null,surfaces:0,triangles:0,litSurfaces:0};
             const geos=[shared],parts=[],skin={joints:bones,inverse,advanced:pmx.weightTypes?.some(t=>t===3||t===4)};
             for(const mat of pmx.materials){
                 const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount);
@@ -1595,6 +1615,7 @@ void main() {
                 geos.push(data);
                 const part=add(modelRoot,node('mmd-material'));
                 part.geo=data;
+                part.receipt=receipt;
                 part.surface=surface.baseMaterial(mat);
                 part.color=[...part.surface.diffuse];
                 const texture=i=>i>=0&&i<pmx.textures.length?textures[i]||null:null;
@@ -1630,7 +1651,7 @@ void main() {
             let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<pmx.positions.length;i+=3)for(let k=0;k<3;k++){min[k]=Math.min(min[k],pmx.positions[i+k]);max[k]=Math.max(max[k],pmx.positions[i+k])}const scale=3/(max[1]-min[1]||1);modelRoot.s=[scale,scale,scale];modelRoot.p=[-(min[0]+max[0])/2*scale,-min[1]*scale,-(min[2]+max[2])/2*scale];
             const measured={decodeMs:parsedAt-startLoad,lodMs:lodEnd-lodStart,
                 loadMs:performance.now()-startLoad,lodTriangles:counts};
-            const loaded={kind:'mmd',measured,root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,textureReductions,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
+            const loaded={kind:'mmd',measured,receipt,root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,textureReductions,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
             if(!preserve){this.clearCustom();this.custom=loaded;}this.applyMMDPose(loaded);return {name:pmx.name||name,triangles:loaded.triangles,bones:bones.length,morphs:pmx.morphs.length,motions:motions.length,warnings,model:loaded};
         }
         applyMMDPose(m){if(!m?.pose?.entries)return;const map=new Map(m.bones.map(b=>[b.name,b]));for(const e of m.pose.entries){const b=map.get(e.name);if(!b)continue;b.p=b.baseP.map((x,i)=>x+e.pos[i]);b.q=e.rot}}
@@ -1657,6 +1678,9 @@ void main() {
             const sceneFrame=this.reduceMotion?0:D.sceneFrame(motion,samples?time:local,loop,frame);
             m.sceneLight=keyAt?.(motion.lightTracks,sceneFrame,true);
             m.sceneShadow=keyAt?.(motion.shadowTracks,sceneFrame,true);
+            m.sampledMotion=motion===m?null:motion;
+            m.sampledFrame=frame;
+            m.sampledScene=sceneFrame;
             const pose=this._mmdPose(m,motion,frame);
             if(samples?.previous&&samples.alpha<1){
                 const prev=samples.previous,old=this._mmdPose(m,prev.motion,D.motionFrame(prev.motion,prev.local,prev.loop)),a=samples.alpha;
@@ -1666,8 +1690,10 @@ void main() {
             root.PulseFace?.apply(m,pose,this.faceTrack,time,{current:motion,previous:samples?.previous?.motion,slot:m.directorSlot??0,lead:this.faceLead??0,reduceMotion:this.reduceMotion});
             for(let i=0;i<m.bones.length;i++){m.bones[i].p=pose.transforms[i].p;m.bones[i].q=pose.transforms[i].q;}
             const weights=root.PulseMMDSurface.expand(m,pose.morphs);
+            m.activeExpressions=0;
             let work=null;
             for(const [morph,weight] of weights){
+                if(morph.items.length&&(morph.type===1||morph.type===2||morph.type===3||morph.type===4&&m.pmx.subUV||morph.type===8))m.activeExpressions++;
                 if(morph.type===1){if(!work){work=m.vertexScratch||=new Float32Array(m.pmx.positions.length);work.set(m.pmx.positions);}for(const it of morph.items){const k=it.index*3;if(k+2>=work.length)continue;for(let j=0;j<3;j++)work[k+j]+=it.offset[j]*weight;}}
                 if(morph.type===2)for(const it of morph.items){const b=m.bones[it.index];if(!b)continue;b.p=b.p.map((v,i)=>v+it.translation[i]*weight);b.q=norm(qmul(b.q,slerp([0,0,0,1],it.rotation,weight)));}
             }

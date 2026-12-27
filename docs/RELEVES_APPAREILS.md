@@ -51,3 +51,14 @@ Les relevés [Firefox](validation/firefox.json) et [WebKitGTK](validation/webkit
 ### Compatibilité des médias IndexedDB
 
 Les enregistrements existants continuent d’utiliser les champs Blob natifs. Si le navigateur refuse précisément la préparation des Blob/File avec une erreur IndexedDB `UnknownError`, le magasin attend l’annulation de la transaction puis essaie le lot entier avec un champ interne `buffer-v1`. Les octets, le type et les métadonnées du fichier sont restitués à la lecture. Les appels suivants attendent la fin de cette conversion et le droit d’écriture est revérifié. Les quotas, refus de droit et autres erreurs ne déclenchent pas ce repli. La base conserve la version 2 et les sauvegardes exportées conservent le format de la bibliothèque. Le champ interne de secours nécessite cette version du lecteur. Sur un profil éphémère, exporter avant la fermeture du navigateur.
+
+## Endurance de l’éditeur et du transport
+
+Le [relevé de 600 cycles](validation/long-session.json) concerne le build identifié par son SHA-256 dans le fichier, sous Linux et Chromium 156.0.8078.79. La session utilise le fond fixe, la réduction des mouvements et l’audio spatial. Chaque cycle importe le témoin WAV local, modifie et enregistre la première cible, joue en boucle en entraînement, déclenche un son de jugement, passe par pause et reprise, quitte la partie puis exporte et relit une archive dans le stockage privé du navigateur. Les cinq passages d’échauffement sont inclus dans les compteurs d’activité.
+
+- La phase de mesure dure 67 min 04 s. L’horloge Web Audio a avancé de 60 min 14,6 s en lecture cumulée, avec 600 retours de boucle. Les 605 réouvertures d’archives ont restitué la position attendue et l’audio.
+- Les 2 415 sources démarrées ont toutes signalé leur arrêt. Les 61 points de contrôle indiquent un document, 411 écouteurs, quatre abonnements au stockage, au plus 3 982 nœuds, 66 tampons d’effets et un tampon de morceau. Aucun lecteur actif ni touche maintenue à ces points.
+- Après collecte du ramasse-miettes, le tas JavaScript passe de 4,92 à 6,60 Mio, et les tampons passent de 2,99 à 2,96 Mio. Sur 3 869 mesures Linux, la mémoire PSS cumulée des processus initiaux de Chromium atteint 505,05 Mio au maximum et 451,44 Mio en médiane. Le relevé montre une hausse du tas de 1,68 Mio sur cette durée. Il ne garantit pas une consommation constante sur plusieurs jours.
+- Le plus long délai observé pour avancer de 50 ms a été de 1 517 ms sous charge partagée. Ce test contrôle les ressources, la reprise et la progression. La cadence, les interruptions audibles et les performances d’une scène 3D doivent être mesurées à part.
+
+Pour reproduire sur Linux, lance `PULSE_CYCLES=600 PULSE_PLAY_SECONDS=6 npm run test:endurance` dans le projet reconstruit. Le navigateur a un profil temporaire distinct. La durée varie avec la machine. Le rapport est écrit dans `PULSE_QA_DIR` si cette variable est définie.

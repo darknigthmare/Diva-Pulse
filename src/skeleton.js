@@ -58,12 +58,7 @@ function hinge(link,basis){
 }
 function bounded(q,limit,frame){
     if(limit.hinge){
-        const {axis,min,max}=limit.hinge;
-        const t=twist(q,axis);
-        let angle=2*Math.atan2(dot(t,axis),t[3]);
-        // Pick the representative closest to the allowed interval.
-        angle+=Math.round(((min+max)*.5-angle)/(2*Math.PI))*2*Math.PI;
-        q=axisAngle(axis,clamp(angle,min,max));
+        q=axisAngle(limit.hinge.axis,hingeAngle(q,limit.hinge));
     }else if(limit.limited){
         const basis=frame?.basis;
         if(basis)q=multiply(inverse(basis),multiply(q,basis));
@@ -106,7 +101,10 @@ function compile(bones){
                 l={...l,limited:true,min:[0,0,0],max:[Math.PI-.0001,0,0]};
             return {...l,hinge:hinge(l,frames[l.bone].basis)};
         });
-        job.ik={...ik,links};
+        const hasBend=!!(links.length===2&&links[0].hinge&&!links[1].limited&&
+            !frames[links[0].bone].fixed&&!frames[links[1].bone].fixed&&
+            bones[ik.target].parent===links[0].bone&&bones[links[0].bone].parent===links[1].bone);
+        job.ik={...ik,links,hasBend};
         return job;
     });
     function visit(i){
@@ -149,6 +147,44 @@ function poseReader(bones,nodes,stats){
     }
     return {get,changed(){revision++;}};
 }
+// A free upper joint plus a single-axis knee/elbow has a closed-form
+// distance constraint. The bind vectors need not be collinear or perpendicular
+// to the actual (possibly rotated) hinge. Solve for the closest legal bend
+// before aiming the full limb. Rotations still consume the file's per-pass cap.
+function hingeAngle(q,{axis,min,max}){
+    const t=twist(q,axis);
+    let angle=2*Math.atan2(dot(t,axis),t[3]);
+    angle+=Math.round(((min+max)*.5-angle)/(2*Math.PI))*2*Math.PI;
+    return clamp(angle,min,max);
+}
+function reach(ik,pose,nodes,goal){
+    if(!ik.hasBend)return null;
+    const [lower,upper]=ik.links,{axis,min,max}=lower.hinge;
+    const a=nodes[lower.bone].p,b=nodes[ik.target].p;
+    const d=Math.hypot(...sub(goal,pose.get(upper.bone).p));
+    // |a + R(axis,angle)b|² = base + 2(x cos(angle) + y sin(angle)).
+    const axial=dot(a,axis)*dot(b,axis);
+    const x=dot(a,b)-axial,y=dot(axis,cross(b,a)),length=Math.hypot(x,y);
+    if(length<1e-10)return null;
+    const base=dot(a,a)+dot(b,b)+2*axial;
+    const phase=Math.atan2(y,x),delta=Math.acos(clamp((d*d-base)/(2*length),-1,1));
+    const current=hingeAngle(nodes[lower.bone].q,lower.hinge);
+    const turn=Math.PI*2;
+    let angle=current,residual=Infinity;
+    function evaluate(t){
+        const err=Math.abs(Math.sqrt(Math.max(0,base+2*(x*Math.cos(t)+y*Math.sin(t))))-d);
+        if(err<residual-1e-10||(Math.abs(err-residual)<1e-10&&Math.abs(t-current)<Math.abs(angle-current))){
+            angle=t;residual=err;
+        }
+    }
+    evaluate(min);
+    evaluate(max);
+    for(const root of [phase+delta,phase-delta]){
+        const left=Math.ceil((min-root)/turn),right=Math.floor((max-root)/turn);
+        if(left<=right)evaluate(root+turn*clamp(Math.round((current-root)/turn),left,right));
+    }
+    return {angle,residual};
+}
 function solveIK(job,pose,nodes,frames,stats){
     const {ik,id}=job;
     const steps=Math.min(64,ik.loops),cap=Math.min(ik.limit,Math.PI);
@@ -162,6 +198,7 @@ function solveIK(job,pose,nodes,frames,stats){
         n.q=bounded(n.q,l,frames[l.bone]);
     }
     pose.changed();
+    const bend=reach(ik,pose,nodes,goal);
     const best=ik.links.map(l=>nodes[l.bone].q);
     let smallest=error(),stalls=0,passes=0;
     for(let pass=0;pass<steps&&smallest>1e-4;pass++){
@@ -177,7 +214,11 @@ function solveIK(job,pose,nodes,frames,stats){
             const inv=inverse(pivot.q),e=rotate(inv,eff),g=rotate(inv,aim);
             const axis=l.hinge?.axis||frames[l.bone].fixed;
             let turn;
-            if(axis){
+            if(j===0&&bend){
+                const angle=bend.angle-hingeAngle(n.q,l.hinge);
+                if(Math.abs(angle)<1e-9)continue;
+                turn=axisAngle(axis,clamp(angle,-cap,cap));
+            }else if(axis){
                 const x=dot(e,g)-dot(axis,e)*dot(axis,g),y=dot(axis,cross(e,g));
                 let angle=Math.atan2(y,x);
                 if(x<0&&Math.abs(y)<1e-10&&l.hinge?.max<=0)angle=-Math.PI;
@@ -208,11 +249,12 @@ function solveIK(job,pose,nodes,frames,stats){
             }
         }
         stalls=progress?0:stalls+1;
-        if(stalls>=4)break;
+        if(bend&&smallest<=bend.residual+1e-7||stalls>=4)break;
     }
     ik.links.forEach((l,j)=>nodes[l.bone].q=best[j]);
     pose.changed();
-    stats.chains.push({bone:id,after:job.late,passes,residual:smallest,converged:smallest<=1e-4});
+    stats.chains.push({bone:id,after:job.late,passes,residual:smallest,converged:smallest<=1e-4,
+        ...(bend?{minimum:bend.residual,outOfReach:bend.residual>1e-4}:{})});
 }
 function solve(bones,nodes,plan,{after=false,enabled=()=>true,stats}={}){
     const tasks=after?plan.after:plan.before;

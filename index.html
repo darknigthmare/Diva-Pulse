@@ -1268,6 +1268,33 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
 .mmd-import-modal #modalContent>.dialog{width:100%;max-width:none;padding:30px}
 @media(max-width:600px){.mmd-import-modal #modalContent>.dialog{padding:24px 18px}}
 .motion-sync-modal{width:min(920px,96vw);max-height:90vh}.motion-sync-modal #modalContent>.dialog{width:100%;max-width:none}.sync-row{min-width:0;margin:14px 0;border:1px solid #405568;border-radius:10px;padding:14px}.sync-row legend{overflow-wrap:anywhere;max-width:100%;font-weight:700}.sync-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.sync-fields input{width:100%;min-width:0}.sync-fields label{min-width:0}#motionSyncError{color:#ffadb8}@media(max-width:600px){.sync-fields{grid-template-columns:1fr}.sync-row{padding:10px}}
+
+/* Latest frame and local diagnostics, including inactive files in the pack. */
+#inspectSummary{margin:18px 0 10px;color:#75ebdd;font-weight:700;line-height:1.55}
+#inspectModels{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;overflow-wrap:anywhere}
+.inspection-grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(345px,100%),1fr));align-items:start}
+.inspection-card,.inspection-looks{min-width:0;padding:19px;border:1px solid #335571;border-radius:14px;background:#0d1a2e}
+.inspection-looks{background:linear-gradient(112deg,#123046,#18213b)}
+.inspection-looks h3,.inspection-card h3{margin:0 0 10px;font-size:1.05rem;line-height:1.45;text-transform:none;letter-spacing:normal}
+.inspection-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.inspection-id{font-weight:750;color:#c6d8ed;font-size:.81rem}
+.inspection-state{background:#483954;color:#ffe0b6;border-radius:7px;padding:5px 8px;font-size:.8rem;font-weight:700}
+.inspection-state.drawn{color:#8efbe0;background:#164645}
+.inspection-stats{display:grid;grid-template-columns:minmax(90px,31%) minmax(0,1fr);gap:0;margin:6px 0 0}
+.inspection-stats>*{margin:0;line-height:1.55;padding:7px 0;border-top:1px solid #bedfff1e;color:#eff8ff;font-size:.9rem;font-variant-numeric:tabular-nums}
+.inspection-stats dt{color:#b6cbe3;padding-right:10px;font-weight:600}
+.inspection-stats dd{min-width:0}
+#inspectModels details{color:#cbddf0;font-size:.89rem;line-height:1.6}
+#inspectModels summary{cursor:pointer;min-height:44px;padding:12px 0 7px;font-weight:700;color:#7fe5e2}
+#inspectModels ul{margin:0;padding-left:1.2em}
+#inspectModels li+li{margin-top:7px}
+#inspectModels .inspection-ignored{color:#ffd799}
+@media(max-width:500px){
+ .inspection-card,.inspection-looks{padding:14px}
+ .inspection-stats{grid-template-columns:minmax(0,1fr)}
+ .inspection-stats dt{font-size:.82rem;padding:8px 0 0}
+ .inspection-stats dd{border-top:none;padding:0 0 8px}
+}
 </style></head><body>
 <main id="startupHelp" hidden>
  <div class="eyebrow">DIVA PULSE</div><h1>Le démarrage n’a pas abouti.</h1>
@@ -5285,12 +5312,7 @@ function hinge(link,basis){
 }
 function bounded(q,limit,frame){
     if(limit.hinge){
-        const {axis,min,max}=limit.hinge;
-        const t=twist(q,axis);
-        let angle=2*Math.atan2(dot(t,axis),t[3]);
-        // Pick the representative closest to the allowed interval.
-        angle+=Math.round(((min+max)*.5-angle)/(2*Math.PI))*2*Math.PI;
-        q=axisAngle(axis,clamp(angle,min,max));
+        q=axisAngle(limit.hinge.axis,hingeAngle(q,limit.hinge));
     }else if(limit.limited){
         const basis=frame?.basis;
         if(basis)q=multiply(inverse(basis),multiply(q,basis));
@@ -5333,7 +5355,10 @@ function compile(bones){
                 l={...l,limited:true,min:[0,0,0],max:[Math.PI-.0001,0,0]};
             return {...l,hinge:hinge(l,frames[l.bone].basis)};
         });
-        job.ik={...ik,links};
+        const hasBend=!!(links.length===2&&links[0].hinge&&!links[1].limited&&
+            !frames[links[0].bone].fixed&&!frames[links[1].bone].fixed&&
+            bones[ik.target].parent===links[0].bone&&bones[links[0].bone].parent===links[1].bone);
+        job.ik={...ik,links,hasBend};
         return job;
     });
     function visit(i){
@@ -5376,6 +5401,44 @@ function poseReader(bones,nodes,stats){
     }
     return {get,changed(){revision++;}};
 }
+// A free upper joint plus a single-axis knee/elbow has a closed-form
+// distance constraint. The bind vectors need not be collinear or perpendicular
+// to the actual (possibly rotated) hinge. Solve for the closest legal bend
+// before aiming the full limb. Rotations still consume the file's per-pass cap.
+function hingeAngle(q,{axis,min,max}){
+    const t=twist(q,axis);
+    let angle=2*Math.atan2(dot(t,axis),t[3]);
+    angle+=Math.round(((min+max)*.5-angle)/(2*Math.PI))*2*Math.PI;
+    return clamp(angle,min,max);
+}
+function reach(ik,pose,nodes,goal){
+    if(!ik.hasBend)return null;
+    const [lower,upper]=ik.links,{axis,min,max}=lower.hinge;
+    const a=nodes[lower.bone].p,b=nodes[ik.target].p;
+    const d=Math.hypot(...sub(goal,pose.get(upper.bone).p));
+    // |a + R(axis,angle)b|² = base + 2(x cos(angle) + y sin(angle)).
+    const axial=dot(a,axis)*dot(b,axis);
+    const x=dot(a,b)-axial,y=dot(axis,cross(b,a)),length=Math.hypot(x,y);
+    if(length<1e-10)return null;
+    const base=dot(a,a)+dot(b,b)+2*axial;
+    const phase=Math.atan2(y,x),delta=Math.acos(clamp((d*d-base)/(2*length),-1,1));
+    const current=hingeAngle(nodes[lower.bone].q,lower.hinge);
+    const turn=Math.PI*2;
+    let angle=current,residual=Infinity;
+    function evaluate(t){
+        const err=Math.abs(Math.sqrt(Math.max(0,base+2*(x*Math.cos(t)+y*Math.sin(t))))-d);
+        if(err<residual-1e-10||(Math.abs(err-residual)<1e-10&&Math.abs(t-current)<Math.abs(angle-current))){
+            angle=t;residual=err;
+        }
+    }
+    evaluate(min);
+    evaluate(max);
+    for(const root of [phase+delta,phase-delta]){
+        const left=Math.ceil((min-root)/turn),right=Math.floor((max-root)/turn);
+        if(left<=right)evaluate(root+turn*clamp(Math.round((current-root)/turn),left,right));
+    }
+    return {angle,residual};
+}
 function solveIK(job,pose,nodes,frames,stats){
     const {ik,id}=job;
     const steps=Math.min(64,ik.loops),cap=Math.min(ik.limit,Math.PI);
@@ -5389,6 +5452,7 @@ function solveIK(job,pose,nodes,frames,stats){
         n.q=bounded(n.q,l,frames[l.bone]);
     }
     pose.changed();
+    const bend=reach(ik,pose,nodes,goal);
     const best=ik.links.map(l=>nodes[l.bone].q);
     let smallest=error(),stalls=0,passes=0;
     for(let pass=0;pass<steps&&smallest>1e-4;pass++){
@@ -5404,7 +5468,11 @@ function solveIK(job,pose,nodes,frames,stats){
             const inv=inverse(pivot.q),e=rotate(inv,eff),g=rotate(inv,aim);
             const axis=l.hinge?.axis||frames[l.bone].fixed;
             let turn;
-            if(axis){
+            if(j===0&&bend){
+                const angle=bend.angle-hingeAngle(n.q,l.hinge);
+                if(Math.abs(angle)<1e-9)continue;
+                turn=axisAngle(axis,clamp(angle,-cap,cap));
+            }else if(axis){
                 const x=dot(e,g)-dot(axis,e)*dot(axis,g),y=dot(axis,cross(e,g));
                 let angle=Math.atan2(y,x);
                 if(x<0&&Math.abs(y)<1e-10&&l.hinge?.max<=0)angle=-Math.PI;
@@ -5435,11 +5503,12 @@ function solveIK(job,pose,nodes,frames,stats){
             }
         }
         stalls=progress?0:stalls+1;
-        if(stalls>=4)break;
+        if(bend&&smallest<=bend.residual+1e-7||stalls>=4)break;
     }
     ik.links.forEach((l,j)=>nodes[l.bone].q=best[j]);
     pose.changed();
-    stats.chains.push({bone:id,after:job.late,passes,residual:smallest,converged:smallest<=1e-4});
+    stats.chains.push({bone:id,after:job.late,passes,residual:smallest,converged:smallest<=1e-4,
+        ...(bend?{minimum:bend.residual,outOfReach:bend.residual>1e-4}:{})});
 }
 function solve(bones,nodes,plan,{after=false,enabled=()=>true,stats}={}){
     const tasks=after?plan.after:plan.before;
@@ -5536,12 +5605,12 @@ if(typeof module!=='undefined')module.exports=root.PulseSkeleton;
         };
         const fast=moving(speeds[0],speeds[2])||moving(speeds[0],speeds[3])||
             moving(speeds[1],speeds[2])||moving(speeds[1],speeds[3]);
-        if(fast&&stats.edgeSweeps<budgets.sweeps){
-            stats.edgeSweeps++;
-            let time=0,last=null;
+        if(fast){
+            // Cull separated edges on their own separating plane. Axis-aligned
+            // swept boxes overlap often near a moving, diagonally pleated hem.
+            // Reserve iterative work only if the plane can close in this step.
+            let sample=nearest(a.old,b.old,c.old,d.old),time=0,last=null;
             for(let step=0;step<16;step++){
-                const v=points.map((p,i)=>add(p.old,mul(speeds[i],time)));
-                const sample=nearest(...v);
                 if(sample.distance<=gap+1e-8)return hit(points,sample,gap,time,last);
                 const n=last=mul(sample.delta,1/sample.distance);
                 const closing=Math.max(dot(n,speeds[2]),dot(n,speeds[3]))-
@@ -5549,8 +5618,14 @@ if(typeof module!=='undefined')module.exports=root.PulseSkeleton;
                 if(closing<=1e-10)return null;
                 time+=(sample.distance-gap)/closing;
                 if(time>1+1e-9)return null;
+                if(!step){
+                    if(stats.edgeSweeps>=budgets.sweeps){stats.edgeSweepBudgetReached=true;break;}
+                    stats.edgeSweeps++;
+                }
+                if(step===15)break;
+                sample=nearest(...points.map((p,i)=>add(p.old,mul(speeds[i],time))));
             }
-        }else if(fast)stats.edgeSweepBudgetReached=true;
+        }
         const end=nearest(a.p,b.p,c.p,d.p);
         if(end.distance>=gap)return null;
         const before=sub(lerp(a.old,b.old,end.s),lerp(c.old,d.old,end.t));
@@ -6573,6 +6648,7 @@ out vec4 frag;
 uniform int pass;
 uniform sampler2D image, glow, wideGlow;
 uniform bool hdr, broad, contacts, compact;
+uniform float contactGain;
 uniform vec3 lightDir,stageTint;
 uniform highp sampler2D depth;
 uniform mat4 vp, inverseVP;
@@ -6774,7 +6850,7 @@ void main(){
         if(optics.y && z<1.)base.rgb=lens(base.rgb,p);
         if(z<1. && area>.0000001){
             if(strength.y>0.)base.rgb*=1.-strength.y*occlusion(p,n);
-            if(contacts)base.rgb*=1.-contact(p,n);
+            if(contacts)base.rgb*=1.-contactGain*contact(p,n);
             if(strength.z>0.)base.rgb+=strength.z*reflection(p,n);
         }
         vec3 halo=strength.x*texture(glow,uv).rgb;
@@ -6804,7 +6880,7 @@ class StagePost {
             gl.linkProgram(this.program);
             if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));
             this.u={};
-            for(const key of ['pass','image','glow','wideGlow','depth','hdr','broad','lightDir','stageTint','contacts','compact','vp','inverseVP','eye','focus','optics','strength','pixel'])
+            for(const key of ['pass','image','glow','wideGlow','depth','hdr','broad','lightDir','stageTint','contacts','contactGain','compact','vp','inverseVP','eye','focus','optics','strength','pixel'])
                 this.u[key]=gl.getUniformLocation(this.program,key);
         } catch(e){gl.deleteProgram(this.program);throw e;}
         this.targets=[];
@@ -6914,6 +6990,7 @@ class StagePost {
             gl.uniform3fv(u.lightDir,stage.vmdDirection||[-1/3,2/3,2/3]);
             gl.uniform3fv(u.stageTint,stage.concertTint||[.4,.85,.98]);
             gl.uniform1i(u.contacts,stage.contactShadows!==false&&!!stage.shadow);
+            gl.uniform1f(u.contactGain,stage.contactGain??1);
             gl.uniformMatrix4fv(u.vp,false,vp);
             gl.uniformMatrix4fv(u.inverseVP,false,inverseVP);
             gl.uniform3fv(u.eye,stage.eye);
@@ -9658,6 +9735,20 @@ void main() {
                     try{gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);}
                     finally{gl.cullFace(gl.BACK);gl.disable(gl.CULL_FACE);}
                 }else gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);
+                // Count each submitted colour surface just once, even when
+                // mixed alpha textures require a second pass. This does not
+                // establish on-screen coverage or artistic fidelity.
+                if(!depth&&n.receipt&&n.lastSubmission!==this.frame&&n.color[3]>=.02&&geo.count){
+                    const record=n.receipt;
+                    if(record.frame!==this.frame){
+                        record.frame=this.frame;
+                        record.triangles=record.surfaces=record.litSurfaces=record.outlines=0;
+                    }
+                    record.surfaces++;
+                    record.triangles+=geo.count/3;
+                    if(Math.max(n.color[0],n.color[1],n.color[2])>.88)record.litSurfaces++;
+                    n.lastSubmission=this.frame;
+                }
                 const edge = n.surface?.edge;
                 if (!depth && layer !== 6 && cinema && edge && n.color[3] >= .98 && geo.count) {
                     this.trianglesSubmitted+=geo.count/3;
@@ -9671,6 +9762,7 @@ void main() {
                     try {
                         gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);
                         this.edgeDraws++;
+                        if(n.receipt)n.receipt.outlines++;
                     } finally {
                         gl.uniform3f(this.u.Outline, 0, 0, 0);
                         gl.uniform1i(this.u.Material, n.material || 0);
@@ -9752,10 +9844,14 @@ void main() {
             }
             gl.depthMask(true);
             gl.bindVertexArray(null);
+            this.contactGain=nativeEffects?.has('shadow')?1.25:1;
+            this.frameCinema=!!cinema;
+            this.framePost=!!post;
+            this.frameEffects=nativeEffects;
             if(post){
                 this.postWeights=[
                     this.haloIntensity*((nativeEffects?.has('bloom')?1.35:1)+(nativeEffects?.has('diffusion') ? .2 : 0)),
-                    this.ambientOcclusion?(nativeEffects?.has('ssao')?1.35:nativeEffects?.has('shadow')?1.15:1):0,
+                    this.ambientOcclusion?(nativeEffects?.has('ssao')?1.35:1):0,
                     this.deckReflections?1:0
                 ];
                 post.compose(this,vp,inv(vp));
@@ -9876,6 +9972,7 @@ void main() {
                 sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,
                 edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)
             });
+            const receipt={frame:null,surfaces:0,triangles:0,litSurfaces:0};
             const geos=[shared],parts=[],skin={joints:bones,inverse,advanced:pmx.weightTypes?.some(t=>t===3||t===4)};
             for(const mat of pmx.materials){
                 const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount);
@@ -9884,6 +9981,7 @@ void main() {
                 geos.push(data);
                 const part=add(modelRoot,node('mmd-material'));
                 part.geo=data;
+                part.receipt=receipt;
                 part.surface=surface.baseMaterial(mat);
                 part.color=[...part.surface.diffuse];
                 const texture=i=>i>=0&&i<pmx.textures.length?textures[i]||null:null;
@@ -9919,7 +10017,7 @@ void main() {
             let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<pmx.positions.length;i+=3)for(let k=0;k<3;k++){min[k]=Math.min(min[k],pmx.positions[i+k]);max[k]=Math.max(max[k],pmx.positions[i+k])}const scale=3/(max[1]-min[1]||1);modelRoot.s=[scale,scale,scale];modelRoot.p=[-(min[0]+max[0])/2*scale,-min[1]*scale,-(min[2]+max[2])/2*scale];
             const measured={decodeMs:parsedAt-startLoad,lodMs:lodEnd-lodStart,
                 loadMs:performance.now()-startLoad,lodTriangles:counts};
-            const loaded={kind:'mmd',measured,root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,textureReductions,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
+            const loaded={kind:'mmd',measured,receipt,root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,textureReductions,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
             if(!preserve){this.clearCustom();this.custom=loaded;}this.applyMMDPose(loaded);return {name:pmx.name||name,triangles:loaded.triangles,bones:bones.length,morphs:pmx.morphs.length,motions:motions.length,warnings,model:loaded};
         }
         applyMMDPose(m){if(!m?.pose?.entries)return;const map=new Map(m.bones.map(b=>[b.name,b]));for(const e of m.pose.entries){const b=map.get(e.name);if(!b)continue;b.p=b.baseP.map((x,i)=>x+e.pos[i]);b.q=e.rot}}
@@ -9946,6 +10044,9 @@ void main() {
             const sceneFrame=this.reduceMotion?0:D.sceneFrame(motion,samples?time:local,loop,frame);
             m.sceneLight=keyAt?.(motion.lightTracks,sceneFrame,true);
             m.sceneShadow=keyAt?.(motion.shadowTracks,sceneFrame,true);
+            m.sampledMotion=motion===m?null:motion;
+            m.sampledFrame=frame;
+            m.sampledScene=sceneFrame;
             const pose=this._mmdPose(m,motion,frame);
             if(samples?.previous&&samples.alpha<1){
                 const prev=samples.previous,old=this._mmdPose(m,prev.motion,D.motionFrame(prev.motion,prev.local,prev.loop)),a=samples.alpha;
@@ -9955,8 +10056,10 @@ void main() {
             root.PulseFace?.apply(m,pose,this.faceTrack,time,{current:motion,previous:samples?.previous?.motion,slot:m.directorSlot??0,lead:this.faceLead??0,reduceMotion:this.reduceMotion});
             for(let i=0;i<m.bones.length;i++){m.bones[i].p=pose.transforms[i].p;m.bones[i].q=pose.transforms[i].q;}
             const weights=root.PulseMMDSurface.expand(m,pose.morphs);
+            m.activeExpressions=0;
             let work=null;
             for(const [morph,weight] of weights){
+                if(morph.items.length&&(morph.type===1||morph.type===2||morph.type===3||morph.type===4&&m.pmx.subUV||morph.type===8))m.activeExpressions++;
                 if(morph.type===1){if(!work){work=m.vertexScratch||=new Float32Array(m.pmx.positions.length);work.set(m.pmx.positions);}for(const it of morph.items){const k=it.index*3;if(k+2>=work.length)continue;for(let j=0;j<3;j++)work[k+j]+=it.offset[j]*weight;}}
                 if(morph.type===2)for(const it of morph.items){const b=m.bones[it.index];if(!b)continue;b.p=b.p.map((v,i)=>v+it.translation[i]*weight);b.q=norm(qmul(b.q,slerp([0,0,0,1],it.rotation,weight)));}
             }
@@ -13571,6 +13674,7 @@ async function applyDirector(app,scene){
    const used=out.reduce((sum,m)=>sum+(m.textureBytes||0),0);
    const info=await app.stage.loadMMD(await model.blob.arrayBuffer(),[],pose?M.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,true,used),m=info.model;
    out.push(m);
+   m.packId=scene.mmd.id;
    m.useIK=scene.mmd.ik!==false&&slot.ik!==false;m.directorTransform={...slot,x:positions[i][0],y:positions[i][1],z:positions[i][2]};
    const targetRig=meta.get(model.id).info?.rig||(root.PulseRigMap&&m.pmx&&root.PulseRigMap.profile(m.pmx));
    const mapped=new Map();
@@ -13600,6 +13704,7 @@ async function applyDirector(app,scene){
    const used=[...out,...accessories].reduce((sum,m)=>sum+(m.textureBytes||0),0);
    const {model}=await app.stage.loadMMD(await a.blob.arrayBuffer(),[],null,textures,a.name,true,used);
    accessories.push(model);
+   model.packId=scene.mmd.id;
    vertices+=model.pmx.vertexCount;triangles+=model.triangles;
    if(vertices>180000||triangles>250000)throw Error('Budget de géométrie des accessoires dépassé.');
    model.attachment=animation;
@@ -13692,7 +13797,10 @@ function install(app){
   const m=app.song?.scene?.mmd;const info=$('mmdInfo');info.replaceChildren();
   for(const f of m?.files||[]){const span=document.createElement('span');span.className='mmd-chip';span.textContent=f.role+' · '+f.name;info.append(span);}
   if(!m)info.textContent='Aucun pack MMD associé.';
-  $('mmdRuntime').textContent=(app.lastMMDDiagnostic?.join(' ')||'PMX/PMD, VMD, VPD, TGA/RLE. Physique Bullet absente, SDEF/QDEF et toon partiels.');
+  const warnings=m?app.lastMMDDiagnostic||[]:[];
+  $('mmdRuntime').textContent=!m?'PMX ou PMD pour le modèle, VMD pour la danse et VPD pour la pose.':
+    (warnings.find(w=>/non chargé|secours|erreur/i.test(w))||
+    'Ouvre le diagnostic du pack pour vérifier le dessin, les pistes et la physique de chaque modèle.');
   for(const [id,key] of [['mmdOffset','offsetMs'],['mmdRate','rate']])$(id).value=m?.[key]??(key==='rate'?1:0);
   for(const [id,key] of [['mmdCamera','useCamera'],['mmdIk','ik'],['mmdLoop','loop']])$(id).checked=key==='loop'?!!m?.[key]:m?.[key]!==false;
  }
@@ -16767,6 +16875,221 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
     }
     root.PulseMotionDesk={install};
 })(globalThis);
+</script><script>/* One snapshot of the current pack. Readiness, submitted geometry, animation,
+   secondary physics and optional passes are separate observations. */
+(function(root){
+    'use strict';
+    const list=a=>Array.isArray(a)?a:[];
+    const strings=a=>list(a).filter(s=>typeof s==='string').slice(0,200);
+    const count=(arr,test)=>arr.reduce((n,x)=>n+Number(test(x)),0);
+    const changed=(a,b)=>{
+        if(a.weight!==undefined)return Math.abs(a.weight-b.weight)>1e-6;
+        if(a.pos?.some((x,i)=>Math.abs(x-b.pos[i])>1e-6))return true;
+        if(!a.rot)return false;
+        // Antipodal unit quaternions describe the same rotation.
+        return a.rot.some((x,i)=>Math.abs(x-b.rot[i])>1e-6)&&
+            a.rot.some((x,i)=>Math.abs(x+b.rot[i])>1e-6);
+    };
+    function trackInfo(tracks,targets){
+        let total=0,matched=0,moving=0;
+        for(const [name,keys] of tracks||[]){
+            if(!keys.length)continue;
+            total++;
+            if(!targets?.has(name))continue;
+            matched++;
+            if(keys.length>1&&keys.some(k=>changed(keys[0],k)))moving++;
+        }
+        return {total,matched,moving};
+    }
+    function describe(m,stage,slot,prop){
+        const pmx=m.pmx,parts=m.parts,trace=m.receipt;
+        const submitted=!!(stage.available&&trace?.frame!=null&&trace.frame===stage.frame);
+        const chains=list(m.ikStats?.chains),clip=m.sampledMotion||m;
+        const anim=prop||m.sampledFrame==null?null:{
+            frame:m.sampledFrame,sceneFrame:m.sampledScene,
+            procedural:!!clip.procedural,
+            bones:trackInfo(clip.boneTracks,m.boneIndexes||new Map(m.bones.map(b=>[b.name,b]))),
+            expressions:trackInfo(clip.morphTracks,m.morphByName),
+            activeExpressions:m.activeExpressions||0,
+            ik:{chains:chains.length,converged:count(chains,k=>k.converged),limited:!!m.ikStats?.limited,
+                unreachable:count(chains,k=>!!k.outOfReach),
+                residual:chains.reduce((n,k)=>Math.max(n,k.residual),0),
+                details:chains.map(k=>({...k,name:m.bones[k.bone]?.name||''}))},
+            camera:!!m.activeCamera,light:!!m.sceneLight,shadow:m.sceneShadow?.mode??null
+        };
+        const secondary=root.PulseSecondaryPhysics?.inspect(pmx.physics);
+        const warnings=[...strings(m.warnings),...strings(secondary?.warnings)];
+        const rigid=parts.every(p=>!p.skin?.advanced||p.skin.rigid!==false);
+        if(!rigid)warnings.push('Palette non rigide. Les sommets SDEF et QDEF concernés utilisent le mélange de matrices.');
+        if(anim?.ik.unreachable)warnings.push('Une cible dépasse la portée autorisée par la longueur des segments ou les limites articulaires. Vérifie les appuis et la hauteur du bassin dans l’atelier VMD.');
+        if(anim?.ik.limited)warnings.push('Limite de calcul IK atteinte sur cette pose.');
+        if(m.secondaryError)warnings.push('Dynamique interrompue · '+m.secondaryError);
+        if(submitted&&!stage.frameCinema)warnings.push('Éclairage cinéma inactif. Matériaux et contours simplifiés.');
+        const physics=prop?'prop':!secondary?.bodies&&!secondary?.softBodies?'absent':
+            m.secondaryError?'error':!secondary.canSimulate?'unsupported':
+            m.secondaryWorld&&m.secondaryWorld.settings?.strength>0?'active':'off';
+        return {
+            slot,prop,state:!stage.available?'offline':m.root?.hidden?'hidden':submitted?'drawn':'loaded',
+            lastSubmission:trace?.frame??null,
+            surfaces:submitted?trace.surfaces:0,triangles:submitted?trace.triangles:0,
+            sourceTriangles:m.triangles,materials:parts.length,
+            textureBytes:m.textureBytes||0,textureReductions:m.textureReductions||0,
+            diffuse:count(parts,p=>!!p.texture),sphere:count(parts,p=>!!p.sphereTexture),
+            ramp:count(parts,p=>!!p.toonTexture),shared:count(parts,p=>!p.toonTexture&&p.ramp>0),
+            edges:submitted?trace.outlines:0,rigid,
+            anim,attachment:prop?{keys:m.attachment?.length||0}:null,physics,
+            bodies:secondary?.bodies||0,layers:secondary?.clothLayers||0,
+            clothDeformed:!!m.clothActive,warnings:[...new Set(warnings)]
+        };
+    }
+    function snapshot(pack,stage){
+        const report=pack.compatibilityReport||{};
+        const files=list(pack.files).filter(f=>f.role==='model'||f.role==='accessory');
+        const actors=stage.director?.models||[stage.custom],props=stage.director?.accessories||[];
+        const submitted=stage.available&&!stage.gl?.isContextLost?.();
+        const models=files.map(file=>{
+            const prop=file.role==='accessory';
+            const check=list(prop?report.accessories:report.models).find(x=>x.name===file.name);
+            const slots=[];
+            if(submitted)(prop?props:actors).forEach((m,i)=>{
+                if(m?.pmx&&m.packId===pack.id&&file.name===m.name)slots.push(describe(m,stage,i+1,prop));
+            });
+            return {name:file.name,format:String(file.kind||'').toUpperCase(),prop,
+                imported:true,checked:!!check,missingTextures:check?.missingTextures??null,
+                warnings:strings(check?.warnings),slots};
+        });
+        const slots=models.flatMap(m=>m.slots);
+        const drawn=slots.filter(s=>s.state==='drawn').length;
+        const post=!!(drawn&&stage.framePost),lit=!!(drawn&&stage.frameCinema);
+        const isOn=key=>lit&&stage.frameEffects?.has(key);
+        const source=list(report.project?.effects);
+        const passes={
+            ssao:post&&stage.postWeights?.[1]>0,
+            shadow:post&&!!stage.shadow&&stage.contactShadows&&stage.contactGain>1,
+            bloom:post&&stage.postWeights?.[0]>0,diffusion:post&&stage.postWeights?.[0]>0,
+            toon:lit,autoluminous:lit&&actors.concat(props).some(m=>m?.packId===pack.id&&
+                m.receipt?.frame===stage.frame&&m.receipt?.litSurfaces>0)
+        };
+        const effects=source.filter(key=>Object.hasOwn(passes,key)).map(key=>({
+            key,name:root.PulseMMDProject.available[key],
+            state:!list(pack.nativeEffects).includes(key)?'disabled':isOn(key)&&passes[key]?'active':'inactive'
+        }));
+        return {version:1,game:root.PulseCore?.VERSION,frame:stage.frame||0,webgl:!!submitted,
+            drawn,instances:slots.length,cinema:lit,post,models,effects,
+            ignored:strings(report.project?.ignoredEffects),remarks:strings(report.project?.warnings)};
+    }
+    const display=n=>n.toLocaleString('fr');
+    const quantity=(n,unit)=>display(n)+' '+unit+(n>1?'s':'');
+    const status={drawn:'Envoyé au GPU',hidden:'Masqué à cet instant',loaded:'Chargé, dessin non observé',
+        offline:'Indisponible',unused:'En réserve'};
+    const dynamics={prop:'Suit son ancrage',absent:'Aucun corps physique',error:'Calcul interrompu',
+        unsupported:'Simulation non prise en charge',active:'Simulation active',off:'Simulation inactive'};
+    const stateLabels={active:'Actif',inactive:'Inactif sur cette image',disabled:'Désactivé à l’import'};
+    function add(parent,tag,text='',cls=''){
+        const el=document.createElement(tag);
+        if(cls)el.className=cls;
+        el.textContent=text;
+        parent.append(el);
+        return el;
+    }
+    function stats(panel,rows){
+        const dl=add(panel,'dl','','inspection-stats');
+        for(const [label,value] of rows){
+            add(dl,'dt',label);add(dl,'dd',value);
+        }
+    }
+    function notes(panel,items){
+        if(!items.length)return;
+        const block=add(panel,'details');
+        add(block,'summary','Détails et limites · '+items.length);
+        const ul=add(block,'ul');
+        for(const text of items)add(ul,'li',text);
+    }
+    function instance(host,m,s,webgl){
+        const card=add(host,'article','','inspection-card');
+        const caption=add(card,'div','','inspection-top');
+        const slot=s?(m.prop?'Accessoire ':'Danseur ')+s.slot:(m.prop?'Accessoire':'Modèle');
+        add(caption,'span',slot+' · '+m.format,'inspection-id');
+        const word=s?.state||(webgl?'unused':'offline');
+        add(caption,'span',status[word],'inspection-state '+word);
+        add(card,'h3',m.name);
+        const missing=m.missingTextures;
+        const rows=[['Import',!m.checked?'Enregistré · ancien contrôle':missing?'Enregistré · '+quantity(missing,'texture')+' à compléter':'Enregistré · ressources vérifiées']];
+        if(s){
+            rows.push(['Dessin',s.state==='drawn'?display(s.triangles)+' / '+display(s.sourceTriangles)+' triangles · '+s.surfaces+' surfaces':
+                'Aucun envoi sur la dernière image']);
+            const a=s.anim;
+            if(a){
+                const tracks=a.bones.moving+a.expressions.moving;
+                const origin=a.procedural?'Danse générée':a.bones.total+a.expressions.total?'VMD':'Pose';
+                rows.push(['Animation',origin+' · '+quantity(tracks,'piste')+' avec variation · image '+display(Math.floor(a.frame))],
+                    ['Associations',a.bones.matched+'/'+a.bones.total+' os · '+a.expressions.matched+'/'+a.expressions.total+' expressions']);
+                if(a.ik.chains){
+                    rows.push(['IK',a.ik.converged+'/'+a.ik.chains+' cibles atteintes'+
+                        (a.ik.unreachable?' · '+a.ik.unreachable+' hors de portée':'')]);
+                    if(a.ik.residual>.0001)rows.push(['Écart maximal',
+                        a.ik.residual.toLocaleString('fr',{maximumFractionDigits:5})+' en unités du modèle']);
+                }
+                if(a.activeExpressions)rows.push(['Expressions',quantity(a.activeExpressions,'expression')+' en cours']);
+                if(a.camera||a.light||a.shadow!==null)rows.push(['Scène VMD',
+                    [a.camera&&'caméra',a.light&&'lumière',a.shadow!==null&&'ombres '+a.shadow].filter(Boolean).join(' · ')]);
+            }else if(s.attachment)rows.push(['Animation',quantity(s.attachment.keys,'clé')+' de fixation']);
+            else rows.push(['Animation','Pas encore échantillonnée']);
+            rows.push(['Physique',dynamics[s.physics]+(s.bodies?' · '+s.bodies+' corps':'')+
+                (s.layers?' · '+quantity(s.layers,'nappe')+(s.clothDeformed?' en mouvement':''):'')],
+                ['Matières',s.diffuse+' avec texture · '+quantity(s.sphere,'sphère')+' · '+quantity(s.edges,'contour')],
+                ['Dégradés',s.ramp+' en fichier · '+s.shared+' en commun'],
+                ['Textures GPU',(s.textureBytes/1048576).toLocaleString('fr',{maximumFractionDigits:2})+' Mio · '+quantity(s.textureReductions,'réduction')]);
+        }else rows.push(['Scène',webgl?'Aucune instance chargée pour ce fichier.':'WebGL 2 indisponible sur cet appareil.']);
+        stats(card,rows);
+        notes(card,[...new Set([...m.warnings,...(s?.warnings||[])])]);
+    }
+    function open(app){
+        const pack=app.song?.scene?.mmd;
+        if(!pack)return app.toast('Ajoute un pack MMD à ce morceau pour consulter son diagnostic.');
+        app.openModal('<div class="eyebrow">MMD / SUR CET APPAREIL</div><h2>DIAGNOSTIC DU PACK</h2>'+
+            '<p>Un envoi au GPU confirme une commande de dessin. Vérifie le cadrage et le mouvement dans l’aperçu.</p>'+
+            '<div class="buttons"><button id="inspectRefresh">Actualiser le relevé</button>'+
+            '<button id="inspectExport">Exporter le relevé JSON</button></div>'+
+            '<p id="inspectSummary" role="status"></p><div id="inspectModels"></div>');
+        document.getElementById('modal').classList.add('mmd-import-modal');
+        const host=document.getElementById('inspectModels'),summary=document.getElementById('inspectSummary');
+        let data;
+        function read(){
+            if(app.song?.scene?.mmd!==pack)return app.closeModal();
+            data=snapshot(pack,app.stage);
+            summary.textContent='Image '+display(data.frame)+' · '+quantity(data.models.length,'fichier')+' · GPU '+data.drawn+' / '+data.instances;
+            host.replaceChildren();
+            const top=add(host,'section','','inspection-looks');
+            add(top,'h3','Éclairage et effets');
+            add(top,'p',!data.webgl?'Scène de secours':!data.drawn?'Aucun dessin MMD observé sur cette image.':
+                (data.cinema?'Éclairage cinéma':'Éclairage classique')+(data.post?' · détails de concert':''));
+            if(data.effects.length)stats(top,data.effects.map(e=>[e.name,stateLabels[e.state]]));
+            if(data.ignored.length)add(top,'p','Effets ignorés · '+data.ignored.join(', '),'inspection-ignored');
+            notes(top,data.remarks);
+            const grid=add(host,'div','','inspection-grid');
+            for(const model of data.models){
+                if(!model.slots.length)instance(grid,model,null,data.webgl);
+                for(const slot of model.slots)instance(grid,model,slot,data.webgl);
+            }
+            if(pack.compatibilityReport){
+                const raw=add(host,'details');
+                add(raw,'summary','Contrôle d’origine à l’import');
+                raw.ontoggle=()=>{
+                    if(raw.open&&!raw.querySelector('pre'))add(raw,'pre',JSON.stringify(pack.compatibilityReport,null,2),'mmd-report');
+                };
+            }
+        }
+        document.getElementById('inspectRefresh').onclick=read;
+        document.getElementById('inspectExport').onclick=()=>root.PulseServices.download(JSON.stringify({
+            observation:data,import:pack.compatibilityReport||null
+        },null,2),'DIVA_PULSE_RELEVE_MMD.json');
+        read();
+    }
+    const api={describe,snapshot,open};
+    root.PulseMMDInspection=api;
+    if(typeof module==='object'&&module.exports)module.exports=api;
+})(typeof globalThis==='undefined'?window:globalThis);
 </script><script>/* V21 explicit preflight, local ZIP, disposable renderer preview and reusable cast. */
 (function(root){'use strict';
 const C=root.PulseCore,M=root.PulseMMD,K=root.PulseMMDCompat,P=root.PulseMMDPackage,A=root.PulseMMDAudit,$=id=>document.getElementById(id),MB=1024*1024;
@@ -17077,7 +17400,16 @@ function install(app){
    const stage=preview;const info=await stage.loadMMD(await m.blob.arrayBuffer(),v?[await v.blob.arrayBuffer()]:[],null,textures,m.name,false,0,[v?.info]);if(active!==plan||preview!==stage){stage.clearCustom();stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();return;}stage.custom.useIK=true;stage.custom.loop=true;
    if(!v)Object.assign(stage.custom,root.PulseAutoShow.proceduralMotion(stage.custom.bones,'wave',.5));
    animatePreview(stage);
-   app.lastMMDPreview={name:m.name,bones:info.bones,rendered:true,glError:stage.gl.getError()};$('miMessage').textContent='Aperçu technique à 120 BPM : '+info.bones+' os. '+(v?'VMD : '+v.name:'Mouvement procédural sur les os reconnus.')+' Rien n’est enregistré.';
+   const details=root.PulseMMDInspection.describe(info.model,stage,1,false);
+   const glError=stage.gl.getError(),rendered=!glError&&details.state==='drawn';
+   app.lastMMDPreview={name:m.name,bones:info.bones,rendered,glError,details};
+   const motion=details.anim;
+   const state=rendered?details.surfaces+' surfaces envoyées au GPU':
+    glError?'Erreur WebGL · '+glError:'Aucun dessin observé à cette image';
+   $('miMessage').textContent=state+' · '+info.bones+' os. '+(v?'VMD · '+v.name:'Danse de contrôle à 120 BPM')+
+    (motion?' · '+motion.bones.matched+' pistes d’os et '+motion.expressions.matched+' pistes d’expression associées.':'')+
+    ' Rien n’est enregistré.';
+
   },'Test de rendu MMD…');updateButton();return plan;
  }
  const panel=$('mmdPanel');panel.insertAdjacentHTML('beforeend',`<section class="mmd-import-guide"><h3>IMPORTER UN MODÈLE TÉLÉCHARGÉ</h3><p>ZIP ou dossier complet, textures incluses. RAR/7z : décompresser d’abord. Joins le PMM aux modèles et aux fichiers .x. Accessoires rigides en texte ou binaire sans compression. Un fichier EMM peut proposer des effets natifs. Aucun script exécuté.</p><div class="buttons"><button id="importMmdZip">＋ Importer un ZIP MMD</button><label>Noms dans les ZIP anciens<select id="mmdZipEncoding"><option value="auto">Auto UTF-8 / japonais</option><option value="utf-8">UTF-8</option><option value="shift-jis">Japonais Shift-JIS</option></select></label><button id="showMmdAudit">Diagnostic du pack actuel</button></div><input id="mmdZipInput" type="file" accept=".zip" hidden><div class="buttons"><button id="setDefaultMmd">Utiliser cette troupe pour les futures musiques</button><button id="clearDefaultMmd">Ne plus réutiliser automatiquement</button></div><p id="mmdDefaultStatus" role="status"></p></section>`);
@@ -17092,7 +17424,7 @@ function install(app){
   },'Contrôle local des animations MMD…');
  };
  $('mmdInput').accept='.pmx,.pmd,.pmm,.x,.emm,.vmd,.vpd,.png,.jpg,.jpeg,.bmp,.tga,.sph,.spa,.webp,.zip';$('importMmdZip').onclick=()=>$('mmdZipInput').click();
- $('showMmdAudit').onclick=()=>{const r=app.song?.scene?.mmd?.compatibilityReport;if(!r)return app.toast('Réimporte ce pack pour obtenir le contrôle V21.');app.openModal('<h2>DIAGNOSTIC DU PACK</h2><p>Contrôle à l’import, non certification visuelle. Les limites de rendu restent applicables.</p><pre class="mmd-report">'+esc(JSON.stringify(r,null,2))+'</pre>');};
+ $('showMmdAudit').onclick=()=>root.PulseMMDInspection.open(app);
  function renderDefault(){const source=app.songs.find(s=>s.id===app.settings.mmdDefaultSourceId);$('mmdDefaultStatus').textContent=source?.scene?.mmd?'Nouvelles musiques → troupe de « '+source.title+' ». Les scènes déjà créées ne changent pas.':'Aucune troupe automatique. Choisis un morceau contenant ton pack puis active ce réglage.';}
  wrap('renderMMD',old=>{old();renderDefault();});wrap('renderLibrary',old=>{old();renderDefault();});
  $('setDefaultMmd').onclick=()=>app.run(async()=>{if(!app.song?.scene?.mmd)throw Error('Importer un pack MMD avant de le choisir.');const prefs={...app.settings,mmdDefaultSourceId:app.song.id};await app.store.put('settings',prefs);app.settings=prefs;renderDefault();},'Choix de la troupe…');
@@ -21282,7 +21614,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.stage.setStage(scene.stage); this.stage.setCast(scene.cast, scene.costumes); this.stage.cameraMode = scene.camera; this.stage.dance = scene.dance; this.stage.events = scene.events;
             if(root.PulseV10&&await root.PulseV10.applyDirector(this,scene)) return;
 
-            if(scene.mmd?.assetIds?.length){const key='mmd:'+scene.mmd.id+':'+scene.mmd.assetIds.join(',');if(this.modelLoaded!==key){try{const assets=[];for(const id of scene.mmd.assetIds){const a=await this.store.get('assets',id);if(a?.blob)assets.push(a)}const meta=new Map((scene.mmd.files||[]).map(f=>[f.id,f]));const model=assets.find(a=>meta.get(a.id)?.role==='model'),motions=[assets.find(a=>meta.get(a.id)?.role==='motion'),...root.PulseMMD.sceneFiles(assets,meta)].filter(Boolean),pose=assets.find(a=>meta.get(a.id)?.role==='pose'),textures=assets.filter(a=>meta.get(a.id)?.role==='texture').map(a=>({name:a.name,blob:a.blob}));if(!model)throw Error('modèle PMX/PMD absent');if(!/\.(pmx|pmd)$/i.test(model.name))throw Error('modèle PMX/PMD attendu');const info=await this.stage.loadMMD(await model.blob.arrayBuffer(),await Promise.all(motions.map(a=>a.blob.arrayBuffer())),pose?root.PulseMMD.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,false,0,motions.map(a=>meta.get(a.id)?.info));this.lastMMDDiagnostic=info.warnings||[];this.modelLoaded=key;this.toast(`MMD chargé : ${info.bones} os · ${info.motions} motion(s).`)}catch(e){this.stage.clearCustom();this.modelLoaded=null;this.toast('MMD non chargé : '+e.message,true)}}if(this.stage.custom?.kind==='mmd'){this.stage.custom.offsetMs=scene.mmd.offsetMs||0;this.stage.custom.rate=scene.mmd.rate||1;this.stage.custom.useCamera=scene.mmd.useCamera!==false;this.stage.custom.useIK=scene.mmd.ik!==false;this.stage.custom.loop=!!scene.mmd.loop;}}
+            if(scene.mmd?.assetIds?.length){const key='mmd:'+scene.mmd.id+':'+scene.mmd.assetIds.join(',');if(this.modelLoaded!==key){try{const assets=[];for(const id of scene.mmd.assetIds){const a=await this.store.get('assets',id);if(a?.blob)assets.push(a)}const meta=new Map((scene.mmd.files||[]).map(f=>[f.id,f]));const model=assets.find(a=>meta.get(a.id)?.role==='model'),motions=[assets.find(a=>meta.get(a.id)?.role==='motion'),...root.PulseMMD.sceneFiles(assets,meta)].filter(Boolean),pose=assets.find(a=>meta.get(a.id)?.role==='pose'),textures=assets.filter(a=>meta.get(a.id)?.role==='texture').map(a=>({name:a.name,blob:a.blob}));if(!model)throw Error('modèle PMX/PMD absent');if(!/\.(pmx|pmd)$/i.test(model.name))throw Error('modèle PMX/PMD attendu');const info=await this.stage.loadMMD(await model.blob.arrayBuffer(),await Promise.all(motions.map(a=>a.blob.arrayBuffer())),pose?root.PulseMMD.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,false,0,motions.map(a=>meta.get(a.id)?.info));info.model.packId=scene.mmd.id;this.lastMMDDiagnostic=info.warnings||[];this.modelLoaded=key;this.toast(`MMD chargé : ${info.bones} os · ${info.motions} motion(s).`)}catch(e){this.stage.clearCustom();this.modelLoaded=null;this.toast('MMD non chargé : '+e.message,true)}}if(this.stage.custom?.kind==='mmd'){this.stage.custom.offsetMs=scene.mmd.offsetMs||0;this.stage.custom.rate=scene.mmd.rate||1;this.stage.custom.useCamera=scene.mmd.useCamera!==false;this.stage.custom.useIK=scene.mmd.ik!==false;this.stage.custom.loop=!!scene.mmd.loop;}}
             else if (scene.modelAsset) {if (this.modelLoaded !== scene.modelAsset) {let asset = await this.store.get('assets', scene.modelAsset);if (asset?.blob) {try {await this.stage.loadGLB(await asset.blob.arrayBuffer(), asset.name);this.modelLoaded = asset.id;}catch (e) {this.toast('Modèle non chargé : ' + e.message, true);this.modelLoaded = null;}}}if (this.stage.custom&&this.stage.custom.kind!=='mmd')this.stage.custom.clipIndex = C.clamp(scene.modelClip || 0, 0, this.stage.custom.clips.length - 1);}
             else {this.stage.clearCustom();this.modelLoaded = null;} }
         renderWardrobe() { const s = this.song.scene, slot = +$('castSlot').value, grid = $('avatarGrid'); grid.replaceChildren(); for (const a of P.AVATARS) {

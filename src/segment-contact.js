@@ -63,12 +63,12 @@
         };
         const fast=moving(speeds[0],speeds[2])||moving(speeds[0],speeds[3])||
             moving(speeds[1],speeds[2])||moving(speeds[1],speeds[3]);
-        if(fast&&stats.edgeSweeps<budgets.sweeps){
-            stats.edgeSweeps++;
-            let time=0,last=null;
+        if(fast){
+            // Cull separated edges on their own separating plane. Axis-aligned
+            // swept boxes overlap often near a moving, diagonally pleated hem.
+            // Reserve iterative work only if the plane can close in this step.
+            let sample=nearest(a.old,b.old,c.old,d.old),time=0,last=null;
             for(let step=0;step<16;step++){
-                const v=points.map((p,i)=>add(p.old,mul(speeds[i],time)));
-                const sample=nearest(...v);
                 if(sample.distance<=gap+1e-8)return hit(points,sample,gap,time,last);
                 const n=last=mul(sample.delta,1/sample.distance);
                 const closing=Math.max(dot(n,speeds[2]),dot(n,speeds[3]))-
@@ -76,8 +76,14 @@
                 if(closing<=1e-10)return null;
                 time+=(sample.distance-gap)/closing;
                 if(time>1+1e-9)return null;
+                if(!step){
+                    if(stats.edgeSweeps>=budgets.sweeps){stats.edgeSweepBudgetReached=true;break;}
+                    stats.edgeSweeps++;
+                }
+                if(step===15)break;
+                sample=nearest(...points.map((p,i)=>add(p.old,mul(speeds[i],time))));
             }
-        }else if(fast)stats.edgeSweepBudgetReached=true;
+        }
         const end=nearest(a.p,b.p,c.p,d.p);
         if(end.distance>=gap)return null;
         const before=sub(lerp(a.old,b.old,end.s),lerp(c.old,d.old,end.t));

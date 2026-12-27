@@ -14,6 +14,7 @@ out vec4 frag;
 uniform int pass;
 uniform sampler2D image, glow, wideGlow;
 uniform bool hdr, broad, contacts, compact;
+uniform float contactGain;
 uniform vec3 lightDir,stageTint;
 uniform highp sampler2D depth;
 uniform mat4 vp, inverseVP;
@@ -215,7 +216,7 @@ void main(){
         if(optics.y && z<1.)base.rgb=lens(base.rgb,p);
         if(z<1. && area>.0000001){
             if(strength.y>0.)base.rgb*=1.-strength.y*occlusion(p,n);
-            if(contacts)base.rgb*=1.-contact(p,n);
+            if(contacts)base.rgb*=1.-contactGain*contact(p,n);
             if(strength.z>0.)base.rgb+=strength.z*reflection(p,n);
         }
         vec3 halo=strength.x*texture(glow,uv).rgb;
@@ -245,7 +246,7 @@ class StagePost {
             gl.linkProgram(this.program);
             if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));
             this.u={};
-            for(const key of ['pass','image','glow','wideGlow','depth','hdr','broad','lightDir','stageTint','contacts','compact','vp','inverseVP','eye','focus','optics','strength','pixel'])
+            for(const key of ['pass','image','glow','wideGlow','depth','hdr','broad','lightDir','stageTint','contacts','contactGain','compact','vp','inverseVP','eye','focus','optics','strength','pixel'])
                 this.u[key]=gl.getUniformLocation(this.program,key);
         } catch(e){gl.deleteProgram(this.program);throw e;}
         this.targets=[];
@@ -355,6 +356,7 @@ class StagePost {
             gl.uniform3fv(u.lightDir,stage.vmdDirection||[-1/3,2/3,2/3]);
             gl.uniform3fv(u.stageTint,stage.concertTint||[.4,.85,.98]);
             gl.uniform1i(u.contacts,stage.contactShadows!==false&&!!stage.shadow);
+            gl.uniform1f(u.contactGain,stage.contactGain??1);
             gl.uniformMatrix4fv(u.vp,false,vp);
             gl.uniformMatrix4fv(u.inverseVP,false,inverseVP);
             gl.uniform3fv(u.eye,stage.eye);

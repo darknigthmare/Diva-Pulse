@@ -38,6 +38,7 @@ async function applyDirector(app,scene){
    const used=out.reduce((sum,m)=>sum+(m.textureBytes||0),0);
    const info=await app.stage.loadMMD(await model.blob.arrayBuffer(),[],pose?M.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,true,used),m=info.model;
    out.push(m);
+   m.packId=scene.mmd.id;
    m.useIK=scene.mmd.ik!==false&&slot.ik!==false;m.directorTransform={...slot,x:positions[i][0],y:positions[i][1],z:positions[i][2]};
    const targetRig=meta.get(model.id).info?.rig||(root.PulseRigMap&&m.pmx&&root.PulseRigMap.profile(m.pmx));
    const mapped=new Map();
@@ -67,6 +68,7 @@ async function applyDirector(app,scene){
    const used=[...out,...accessories].reduce((sum,m)=>sum+(m.textureBytes||0),0);
    const {model}=await app.stage.loadMMD(await a.blob.arrayBuffer(),[],null,textures,a.name,true,used);
    accessories.push(model);
+   model.packId=scene.mmd.id;
    vertices+=model.pmx.vertexCount;triangles+=model.triangles;
    if(vertices>180000||triangles>250000)throw Error('Budget de géométrie des accessoires dépassé.');
    model.attachment=animation;
@@ -159,7 +161,10 @@ function install(app){
   const m=app.song?.scene?.mmd;const info=$('mmdInfo');info.replaceChildren();
   for(const f of m?.files||[]){const span=document.createElement('span');span.className='mmd-chip';span.textContent=f.role+' · '+f.name;info.append(span);}
   if(!m)info.textContent='Aucun pack MMD associé.';
-  $('mmdRuntime').textContent=(app.lastMMDDiagnostic?.join(' ')||'PMX/PMD, VMD, VPD, TGA/RLE. Physique Bullet absente, SDEF/QDEF et toon partiels.');
+  const warnings=m?app.lastMMDDiagnostic||[]:[];
+  $('mmdRuntime').textContent=!m?'PMX ou PMD pour le modèle, VMD pour la danse et VPD pour la pose.':
+    (warnings.find(w=>/non chargé|secours|erreur/i.test(w))||
+    'Ouvre le diagnostic du pack pour vérifier le dessin, les pistes et la physique de chaque modèle.');
   for(const [id,key] of [['mmdOffset','offsetMs'],['mmdRate','rate']])$(id).value=m?.[key]??(key==='rate'?1:0);
   for(const [id,key] of [['mmdCamera','useCamera'],['mmdIk','ik'],['mmdLoop','loop']])$(id).checked=key==='loop'?!!m?.[key]:m?.[key]!==false;
  }

@@ -56,12 +56,17 @@ with project(880,620) as p:
             g.readPixels(0,0,w,h,g.RGBA,g.UNSIGNED_BYTE,data);return data;
         };
         const off=frame(false),left=frame(true,[-.8,.6,0]),right=frame(true,[.8,.6,0]);
-        let changed=0,alternate=0;
+        s.contactGain=1.25;
+        const strong=frame(true,[-.8,.6,0]),stillOff=frame(false);
+        s.contactGain=1;
+        let changed=0,alternate=0,enhanced=0;
         for(let i=0;i<off.length;i+=4){
             if(off[i+3]!==left[i+3]||off[i+3]!==right[i+3])throw Error('Contact coverage');
             let a=0,b=0;
             for(let k=i;k<i+3;k++){
                 if(left[k]>off[k]||right[k]>off[k])throw Error('Brighter contact');
+                if(stillOff[k]!==off[k]||strong[k]>left[k])throw Error('Shadow override ignored settings');
+                if(strong[k]<left[k])enhanced++;
                 a+=off[k]-left[k]; b+=Math.abs(left[k]-right[k]);
             }
             if(a)changed++;
@@ -103,13 +108,15 @@ with project(880,620) as p:
         post.resize(1440,810,{hdr:true,compact:true});
         const capped=post.fallback,bytes=post.bytes;
         post.release();
-        return {shot,peak,above,full,changed,alternate,direct,compact,disabled,missing,failed,capped,bytes};
+        return {shot,peak,above,full,changed,alternate,enhanced,direct,compact,disabled,missing,failed,capped,bytes};
     }""")
     (OUT/'hdr-arena.png').write_bytes(base64.b64decode(result.pop('shot').split(',')[1]))
     (OUT/'hdr.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
     check(f"Scene peak {result['peak']:.2f} with {result['above']} pixels over white",result['above']>100)
     check(f"Directional contact darkens {result['changed']} pixels, {result['alternate']} change with direction",
           result['changed']>100 and result['alternate']>100)
+    check('MME Shadow increases directional contact separately from occlusion and respects off',
+          result['enhanced']>100)
     for name,broad,passes in [('full',True,7),('compact',False,4),('direct',True,1)]:
         d=result[name]
         w,h=d['width'],d['height']

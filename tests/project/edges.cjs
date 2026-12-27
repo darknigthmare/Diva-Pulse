@@ -154,3 +154,23 @@ test('Oriented boxes stop thin strands crossing between samples, even if the box
     near(w.items[0].p[1],.16-.4*Math.sqrt(1-w.settings.damping)*Math.pow(1-strand.linearDamping,1/120));
     assert.equal(w.stats.strandImpacts,0);
 });
+test('Separated diagonal seams preserve continuous tests for the actual crossing',()=>{
+    const s=stats();
+    for(let i=0;i<1500;i++){
+        const d=.08+i/3000;
+        // The bounding boxes overlap on every axis. The endpoints move
+        // rapidly along the diagonal, with only 1 cm of closing speed.
+        const first=[point([.2,.19+d,0],[0,d,0]),point([1.2,1.19+d,0],[1,1+d,0])];
+        const second=[point([0,0,0]),point([1,1,0])];
+        assert.equal(C.contact(...first,...second,.04,s),null);
+    }
+    assert.equal(s.edgeTests,1500);
+    assert.equal(s.edgeSweeps,0);
+    assert.ok(!s.edgeSweepBudgetReached);
+    const r=C.contact(...cross(),.04,s);
+    near(r.time,.06/.22);
+    assert.equal(s.edgeSweeps,1);
+    const sustained=C.contact(...cross(.03,-.20),.04,s);
+    assert.equal(sustained.time,0);
+    assert.equal(s.edgeSweeps,1);
+});

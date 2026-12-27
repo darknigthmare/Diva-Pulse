@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "frames": 240,
+  "threshold": 0.0001,
+  "models": [
+    {
+      "name": "Vela.pmx",
+      "sha256": "f541a60c65985b99cd63ba0edb2d64d02e0dbc525acca4e4ba2ce067b636b0fc",
+      "reached": 440,
+      "unreachable": 40,
+      "meanResidual": 0.003255548882857079,
+      "maxResidual": 0.0941558570311157,
+      "worstErrorOverMinimum": 2.8435583831733384e-15,
+      "meanPasses": 1.4
+    },
+    {
+      "name": "Kilo.pmd",
+      "sha256": "f107f39877676c83d5fa3ee304cd2204dead40796b1693825a3d21456d6d8a3e",
+      "reached": 448,
+      "unreachable": 32,
+      "meanResidual": 0.002999392778573842,
+      "maxResidual": 0.09108198377971641,
+      "worstErrorOverMinimum": 2.810860189311129e-15,
+      "meanPasses": 1.875
+    }
+  ]
+}

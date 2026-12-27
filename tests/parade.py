@@ -47,7 +47,7 @@ with project(880,620) as p:
         const {s,m}=parade,w=m.secondaryWorld;
         const pose=()=>w.cloths.flatMap(l=>l.points.flatMap(p=>p.p)).concat(w.items.flatMap(b=>b.p));
         const img=()=>s.canvas.toDataURL(),start=pose();
-        let contacts=0,edges=0,total=0,stretch=0,norm=0,budget=0,maxPair=0,maxTest=0,sweeps=0;
+        let maxSweeps=0,contacts=0,edges=0,total=0,stretch=0,norm=0,budget=0,maxPair=0,maxTest=0,sweeps=0;
         const times=[];
         for(let i=1;i<=120;i++){
             const t=performance.now();
@@ -57,6 +57,7 @@ with project(880,620) as p:
             contacts+=w.stats.contacts;edges+=w.stats.edgeContacts;
             maxPair=Math.max(maxPair,w.stats.edgePairs);maxTest=Math.max(maxTest,w.stats.edgeTests);
             if(w.stats.edgeBudgetReached||w.stats.faceBudgetReached)budget++;
+            maxSweeps=Math.max(maxSweeps,w.stats.edgeSweeps);
             if(w.stats.edgeSweepBudgetReached||w.stats.sweepBudgetReached)sweeps++;
             for(const l of w.cloths){
                 for(const {a,b,rest,flex} of l.links)if(!flex){
@@ -76,7 +77,7 @@ with project(880,620) as p:
         s.render(0,120,{preview:true});
         const rewind=changed(pose(),start),err=s.gl.getError();
         times.sort((a,b)=>a-b);
-        return {steps,held,rewind,err,contacts,edges,stretch,norm,total,budget,maxPair,maxTest,sweeps,
+        return {steps,held,rewind,err,contacts,edges,stretch,norm,total,budget,maxPair,maxTest,sweeps,maxSweeps,
             movement:changed(end,start),median:times[60],p95:times[114],shot:parade.shot,reset:img()};
     }""")
     for label in ('shot','reset'):
@@ -87,4 +88,4 @@ with project(880,620) as p:
           data['edges']>0 and data['total']>10000 and 0<data['stretch']<2 and 0<data['norm']<24)
     check('Bounded collision work, exact pause and deterministic rewind without GL error',
           data['sweeps']==data['budget']==0 and data['maxPair']<=12288 and data['maxTest']<=2048 and data['held']==data['err']==0
-          and data['rewind']<.000001)
+          and data['rewind']<.000001 and 0<data['maxSweeps']<=256)
