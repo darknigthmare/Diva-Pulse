@@ -43,12 +43,12 @@ function validateModel(m){
  for(const index of m.indices)if(index<0||index>=m.vertexCount)throw Error('Index de sommet MMD invalide.');
  for(let i=0;i<m.joints.length;i++)if(m.weights[i]>0&&(m.joints[i]<0||m.joints[i]>=m.bones.length))throw Error('Poids lié à un os absent.');
  for(let i=0;i<m.weights.length;i+=4){const sum=m.weights[i]+m.weights[i+1]+m.weights[i+2]+m.weights[i+3];if(Math.abs(sum-1)>.025)throw Error('Somme des poids de sommet invalide.');}for(const mat of m.materials)if(mat.diffuse.some(x=>!Number.isFinite(x)))throw Error('Couleur de matériau non finie.');
- (root.PulseSkeleton||(typeof require==='function'?require('./skeleton.js'):null))?.compile(m.bones);
+ const plan=(root.PulseSkeleton||(typeof require==='function'?require('./skeleton.js'):null))?.compile(m.bones);
  const state=new Uint8Array(m.bones.length);
  for(let i=0;i<m.bones.length;i++){let j=i,visited=[];while(j>=0){if(j>=m.bones.length)throw Error('Parent MMD absent.');if(state[j]===1)throw Error('Cycle dans le squelette MMD.');if(state[j]===2)break;state[j]=1;visited.push(j);const b=m.bones[j];if(b.pos.some(v=>!Number.isFinite(v)))throw Error('Position d’os non finie.');j=b.parent;}for(const k of visited)state[k]=2;}
  let total=0;for(const mat of m.materials){if(!Number.isInteger(mat.indexCount)||mat.indexCount<0||mat.indexCount%3)throw Error('Plage de matériau invalide.');total+=mat.indexCount;}
  if(total!==m.indices.length)throw Error('Les matériaux ne couvrent pas les indices.');
- (root.PulseMMDSurface||(typeof require==='function'?require('./mmd-surface.js'):null))?.validate(m);const warnings=[];if(m.weightTypes?.some(t=>t===3||t===4))warnings.push('SDEF/QDEF actifs pour transformations rigides ; fidélité complète sur modèles complexes non certifiée.');
+ (root.PulseMMDSurface||(typeof require==='function'?require('./mmd-surface.js'):null))?.validate(m);const warnings=[...(plan?.warnings||[])];if(m.weightTypes?.some(t=>t===3||t===4))warnings.push('SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.');
  if(m.morphs?.some(x=>![0,1,2,3,8].includes(x.type)))warnings.push('Morphs UV supplémentaires/flip/impulsion non appliqués.');if(m.morphs?.some(x=>x.type===8))warnings.push('Morphs matériau partiels : diffuse RGBA et teintes texture/sphère actives ; specular, ambient et toon non appliqués.');
  if(m.materials.some(mat=>mat.flags&0x10))warnings.push('Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.');
  warnings.push('Dynamique secondaire expérimentale, sans Bullet. Toon simplifié.');

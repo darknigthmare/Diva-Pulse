@@ -1963,7 +1963,14 @@ function keyAt(track,frame,blend=false){
  const mix=k=>a[k].map((x,i)=>x+(b[k][i]-x)*t);
  return {color:mix('color'),direction:mix('direction')};
 }
-function parsePmx(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<17||String.fromCharCode(...v.slice(0,4))!=='PMX ')throw Error('PMX invalide.');const dv=new DataView(buf),version=dv.getFloat32(4,true),headerSize=v[8];if(version<2||version>2.1||headerSize<8)throw Error('Version PMX non prise en charge.');const globals=Array.from(v.slice(9,9+headerSize)),enc=globals[0]===0?'utf-16le':'utf-8',dec=textDecoder(enc),addUV=globals[1],vertexIndexSize=globals[2],textureIndexSize=globals[3],materialIndexSize=globals[4],boneIndexSize=globals[5],morphIndexSize=globals[6],rigidIndexSize=globals[7];if(globals[0]>1||addUV>4||![vertexIndexSize,textureIndexSize,materialIndexSize,boneIndexSize,morphIndexSize,rigidIndexSize].every(s=>[1,2,4].includes(s)))throw Error('Paramètres d’en-tête PMX invalides.');let o=9+headerSize;function need(n){if(!Number.isSafeInteger(n)||n<0||o+n>v.length)throw Error('PMX tronqué.')}function str(){need(4);let n=dv.getInt32(o,true);o+=4;if(n<0||o+n>v.length)throw Error('Chaîne PMX invalide.');let s=dec.decode(v.slice(o,o+n));o+=n;return s}function f(){need(4);let x=dv.getFloat32(o,true);o+=4;return x}function idx(size,signed=true){need(size);let x=readIndex(dv,o,size,signed);o+=size;return x}const name=str(),nameEn=str(),comment=str(),commentEn=str();if(!full)return {kind:'pmx',version,name,nameEn,comment,commentEn};need(4);const vertexCount=dv.getInt32(o,true);o+=4;if(vertexCount<0||vertexCount>350000||vertexCount>Math.floor((v.length-o)/37))throw Error('PMX trop complexe ou tronqué.');const positions=new Float32Array(vertexCount*3),normals=new Float32Array(vertexCount*3),uv=new Float32Array(vertexCount*2),joints=new Float32Array(vertexCount*4),weights=new Float32Array(vertexCount*4),weightTypes=new Uint8Array(vertexCount),edgeScales=new Float32Array(vertexCount),sdefC=new Float32Array(vertexCount*3),sdefR0=new Float32Array(vertexCount*3),sdefR1=new Float32Array(vertexCount*3);for(let i=0;i<vertexCount;i++){positions.set([f(),f(),-f()],i*3);normals.set([f(),f(),-f()],i*3);uv.set([f(),1-f()],i*2);for(let k=0;k<addUV*4;k++)f();need(1);const type=v[o++];weightTypes[i]=type;let js=[0,0,0,0],ws=[0,0,0,0];if(type===0){js[0]=idx(boneIndexSize);ws[0]=1}else if(type===1||type===3){js[0]=idx(boneIndexSize);js[1]=idx(boneIndexSize);ws[0]=f();ws[1]=1-ws[0];if(type===3){sdefC.set([f(),f(),-f()],i*3);sdefR0.set([f(),f(),-f()],i*3);sdefR1.set([f(),f(),-f()],i*3)}}else if(type===2||type===4){for(let k=0;k<4;k++)js[k]=idx(boneIndexSize);for(let k=0;k<4;k++)ws[k]=f()}else throw Error('Type de poids PMX inconnu : '+type);for(let k=0;k<4;k++){joints[i*4+k]=Math.max(0,js[k]);weights[i*4+k]=Math.max(0,ws[k])}edgeScales[i]=f()}need(4);const indexCount=dv.getInt32(o,true);o+=4;if(indexCount<0||indexCount>1500000||indexCount%3||indexCount>(v.length-o)/vertexIndexSize)throw Error('Indices PMX invalides.');const indices=new Uint32Array(indexCount);for(let i=0;i<indexCount;i++)indices[i]=idx(vertexIndexSize,false);need(4);const textureCount=dv.getInt32(o,true);o+=4;if(textureCount<0||textureCount>10000)throw Error('Textures PMX invalides.');const textures=[];for(let i=0;i<textureCount;i++)textures.push(str().replace(/\\/g,'/'));need(4);const materialCount=dv.getInt32(o,true);o+=4;if(materialCount<0||materialCount>4096||materialCount>(v.length-o)/70)throw Error('Nombre de matériaux PMX invalide.');const materials=[];let indexStart=0;for(let i=0;i<materialCount;i++){const mn=str(),mnEn=str(),diffuse=[f(),f(),f(),f()],specular=[f(),f(),f()],specPower=f(),ambient=[f(),f(),f()];need(1);const flags=v[o++],edgeColor=[f(),f(),f(),f()],edgeSize=f(),texture=idx(textureIndexSize),sphere=idx(textureIndexSize);need(1);const sphereMode=v[o++];need(1);const toonFlag=v[o++];const toon=toonFlag===0?idx(textureIndexSize):(need(1),v[o++]);const memo=str();need(4);const count=dv.getInt32(o,true);o+=4;materials.push({name:mn,nameEn:mnEn,diffuse,specular,specPower,ambient,flags,edgeColor,edgeSize,texture,sphere,sphereMode,toonFlag,toon,memo,indexStart,indexCount:count});indexStart+=count}need(4);const boneCount=dv.getInt32(o,true);o+=4;if(boneCount<0||boneCount>4096)throw Error('Trop d’os PMX.');const bones=[];for(let i=0;i<boneCount;i++){const bn=str(),bnEn=str(),pos=[f(),f(),-f()],parent=idx(boneIndexSize);need(4);const layer=dv.getInt32(o,true);o+=4;need(2);const flags=dv.getUint16(o,true);o+=2;let connection;if(flags&1)connection=idx(boneIndexSize);else connection=[f(),f(),-f()];let grant=null;if(flags&(0x100|0x200))grant={parent:idx(boneIndexSize),ratio:f(),rotation:!!(flags&0x100),translation:!!(flags&0x200)};if(flags&0x400){f();f();f()}if(flags&0x800){for(let k=0;k<6;k++)f()}if(flags&0x2000){need(4);o+=4}let ik=null;if(flags&0x20){const target=idx(boneIndexSize);need(8);const loops=dv.getInt32(o,true);o+=4;const limit=f();need(4);const links=dv.getInt32(o,true);o+=4;if(links<0||links>4096||links>(v.length-o)/(boneIndexSize+1))throw Error('Chaîne IK PMX invalide.');ik={target,loops,limit,links:[]};for(let k=0;k<links;k++){const bone=idx(boneIndexSize);need(1);const limited=!!v[o++];let min=null,max=null;if(limited){const lo=[f(),f(),f()],hi=[f(),f(),f()];if([...lo,...hi].some(v=>!Number.isFinite(v))||lo.some((v,k)=>v>hi[k]))throw Error("Limites IK PMX invalides.");min=[-hi[0],-hi[1],lo[2]];max=[-lo[0],-lo[1],hi[2]]}ik.links.push({bone,limited,min,max})}}bones.push({name:bn,nameEn:bnEn,pos,parent,layer,flags,connection,grant,ik})}let morphCount=0,morphs=[];if(o+4<=v.length){morphCount=dv.getInt32(o,true);o+=4;if(morphCount<0||morphCount>10000)throw Error('Morphs PMX invalides.');for(let i=0;i<morphCount;i++){const mn=str(),mnEn=str();need(2);const panel=v[o++],type=v[o++];need(4);const count=dv.getInt32(o,true);o+=4;if(count<0||count>1000000||count>(v.length-o)/4)throw Error('Nombre d’éléments de morph PMX invalide.');const items=[];for(let k=0;k<count;k++){if(type===0){const mi=idx(morphIndexSize),weight=f();if(full)items.push({index:mi,weight})}else if(type===1){const vi=idx(vertexIndexSize,false),offset=[f(),f(),-f()];if(full)items.push({index:vi,offset})}else if(type===2){const bi=idx(boneIndexSize),translation=[f(),f(),-f()],rotation=[-f(),-f(),f(),f()];if(full)items.push({index:bi,translation,rotation})}else if(type>=3&&type<=7){const vi=idx(vertexIndexSize,false),offset=[f(),f(),f(),f()];items.push({index:vi,offset});}else if(type===8){const mi=idx(materialIndexSize);need(1);const operation=v[o++],diffuse=[f(),f(),f(),f()],specular=[f(),f(),f()],specPower=f(),ambient=[f(),f(),f()],edgeColor=[f(),f(),f(),f()],edgeSize=f(),textureTint=[f(),f(),f(),f()],sphereTint=[f(),f(),f(),f()],toonTint=[f(),f(),f(),f()];items.push({index:mi,operation,diffuse,specular,specPower,ambient,edgeColor,edgeSize,textureTint,sphereTint,toonTint});}else if(type===9){idx(morphIndexSize);f()}else if(type===10){idx(rigidIndexSize);need(1);o++;for(let q=0;q<6;q++)f()}else throw Error('Morph PMX non reconnu : '+type)}morphs.push({name:mn,nameEn:mnEn,panel,type,items})}}
+function parsePmx(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<17||String.fromCharCode(...v.slice(0,4))!=='PMX ')throw Error('PMX invalide.');const dv=new DataView(buf),version=dv.getFloat32(4,true),headerSize=v[8];if(!Number.isFinite(version)||version<2||version>2.1||headerSize<8||9+headerSize>v.length)throw Error('Version PMX non prise en charge.');const globals=Array.from(v.slice(9,9+headerSize)),enc=globals[0]===0?'utf-16le':'utf-8',dec=textDecoder(enc),addUV=globals[1],vertexIndexSize=globals[2],textureIndexSize=globals[3],materialIndexSize=globals[4],boneIndexSize=globals[5],morphIndexSize=globals[6],rigidIndexSize=globals[7];if(globals[0]>1||addUV>4||![vertexIndexSize,textureIndexSize,materialIndexSize,boneIndexSize,morphIndexSize,rigidIndexSize].every(s=>[1,2,4].includes(s)))throw Error('Paramètres d’en-tête PMX invalides.');let o=9+headerSize;function need(n){if(!Number.isSafeInteger(n)||n<0||o+n>v.length)throw Error('PMX tronqué.')}function str(){need(4);let n=dv.getInt32(o,true);o+=4;if(n<0||o+n>v.length)throw Error('Chaîne PMX invalide.');let s=dec.decode(v.slice(o,o+n));o+=n;return s}function f(){need(4);let x=dv.getFloat32(o,true);o+=4;if(!Number.isFinite(x))throw Error('Valeur PMX non finie.');return x}function idx(size,signed=true){need(size);let x=readIndex(dv,o,size,signed);o+=size;return x}const name=str(),nameEn=str(),comment=str(),commentEn=str();if(!full)return {kind:'pmx',version,name,nameEn,comment,commentEn};need(4);const vertexCount=dv.getInt32(o,true);o+=4;if(vertexCount<0||vertexCount>350000||vertexCount>Math.floor((v.length-o)/37))throw Error('PMX trop complexe ou tronqué.');const positions=new Float32Array(vertexCount*3),normals=new Float32Array(vertexCount*3),uv=new Float32Array(vertexCount*2),joints=new Float32Array(vertexCount*4),weights=new Float32Array(vertexCount*4),weightTypes=new Uint8Array(vertexCount),edgeScales=new Float32Array(vertexCount),sdefC=new Float32Array(vertexCount*3),sdefR0=new Float32Array(vertexCount*3),sdefR1=new Float32Array(vertexCount*3);for(let i=0;i<vertexCount;i++){positions.set([f(),f(),-f()],i*3);normals.set([f(),f(),-f()],i*3);uv.set([f(),1-f()],i*2);for(let k=0;k<addUV*4;k++)f();need(1);const type=v[o++];weightTypes[i]=type;let js=[0,0,0,0],ws=[0,0,0,0];if(type===0){js[0]=idx(boneIndexSize);ws[0]=1}else if(type===1||type===3){js[0]=idx(boneIndexSize);js[1]=idx(boneIndexSize);ws[0]=f();ws[1]=1-ws[0];if(type===3){sdefC.set([f(),f(),-f()],i*3);sdefR0.set([f(),f(),-f()],i*3);sdefR1.set([f(),f(),-f()],i*3)}}else if(type===2||type===4){for(let k=0;k<4;k++)js[k]=idx(boneIndexSize);for(let k=0;k<4;k++)ws[k]=f()}else throw Error('Type de poids PMX inconnu : '+type);for(let k=0;k<4;k++){joints[i*4+k]=Math.max(0,js[k]);weights[i*4+k]=Math.max(0,ws[k])}edgeScales[i]=f()}need(4);const indexCount=dv.getInt32(o,true);o+=4;if(indexCount<0||indexCount>1500000||indexCount%3||indexCount>(v.length-o)/vertexIndexSize)throw Error('Indices PMX invalides.');const indices=new Uint32Array(indexCount);for(let i=0;i<indexCount;i++)indices[i]=idx(vertexIndexSize,false);need(4);const textureCount=dv.getInt32(o,true);o+=4;if(textureCount<0||textureCount>10000)throw Error('Textures PMX invalides.');const textures=[];for(let i=0;i<textureCount;i++)textures.push(str().replace(/\\/g,'/'));need(4);const materialCount=dv.getInt32(o,true);o+=4;if(materialCount<0||materialCount>4096||materialCount>(v.length-o)/70)throw Error('Nombre de matériaux PMX invalide.');const materials=[];let indexStart=0;for(let i=0;i<materialCount;i++){const mn=str(),mnEn=str(),diffuse=[f(),f(),f(),f()],specular=[f(),f(),f()],specPower=f(),ambient=[f(),f(),f()];need(1);const flags=v[o++],edgeColor=[f(),f(),f(),f()],edgeSize=f(),texture=idx(textureIndexSize),sphere=idx(textureIndexSize);need(1);const sphereMode=v[o++];need(1);const toonFlag=v[o++];const toon=toonFlag===0?idx(textureIndexSize):(need(1),v[o++]);const memo=str();need(4);const count=dv.getInt32(o,true);o+=4;materials.push({name:mn,nameEn:mnEn,diffuse,specular,specPower,ambient,flags,edgeColor,edgeSize,texture,sphere,sphereMode,toonFlag,toon,memo,indexStart,indexCount:count});indexStart+=count}need(4);const boneCount=dv.getInt32(o,true);o+=4;if(boneCount<0||boneCount>4096)throw Error('Trop d’os PMX.');const bones=[];for(let i=0;i<boneCount;i++){const bn=str(),bnEn=str(),pos=[f(),f(),-f()],parent=idx(boneIndexSize);need(4);const layer=dv.getInt32(o,true);o+=4;need(2);const flags=dv.getUint16(o,true);o+=2;let connection;if(flags&1)connection=idx(boneIndexSize);else connection=[f(),f(),-f()];let grant=null;if(flags&(0x100|0x200))grant={parent:idx(boneIndexSize),ratio:f(),rotation:!!(flags&0x100),translation:!!(flags&0x200)};
+ // Reflect Z in model and local space. The third column of an orientation
+ // changes sign a second time, so cross(Z,X) still yields the local Y axis.
+ const fixedAxis=flags&0x400?[f(),f(),-f()]:null;
+ const localAxes=flags&0x800?{x:[f(),f(),-f()],z:[-f(),-f(),f()]}:null;
+ const externalParentKey=flags&0x2000?idx(4):null;
+ let ik=null;if(flags&0x20){const target=idx(boneIndexSize);need(8);const loops=dv.getInt32(o,true);o+=4;const limit=f();need(4);const links=dv.getInt32(o,true);o+=4;if(links<0||links>4096||links>(v.length-o)/(boneIndexSize+1))throw Error('Chaîne IK PMX invalide.');ik={target,loops,limit,links:[]};for(let k=0;k<links;k++){const bone=idx(boneIndexSize);need(1);const limited=!!v[o++];let min=null,max=null;if(limited){const lo=[f(),f(),f()],hi=[f(),f(),f()];if([...lo,...hi].some(v=>!Number.isFinite(v))||lo.some((v,k)=>v>hi[k]))throw Error("Limites IK PMX invalides.");min=[-hi[0],-hi[1],lo[2]];max=[-lo[0],-lo[1],hi[2]]}ik.links.push({bone,limited,min,max})}}bones.push({name:bn,nameEn:bnEn,pos,parent,layer,flags,connection,grant,ik,
+  ...(fixedAxis?{fixedAxis}:{}),...(localAxes?{localAxes}:{}),...(externalParentKey!==null?{externalParentKey}:{})})}let morphCount=0,morphs=[];if(o+4<=v.length){morphCount=dv.getInt32(o,true);o+=4;if(morphCount<0||morphCount>10000)throw Error('Morphs PMX invalides.');for(let i=0;i<morphCount;i++){const mn=str(),mnEn=str();need(2);const panel=v[o++],type=v[o++];need(4);const count=dv.getInt32(o,true);o+=4;if(count<0||count>1000000||count>(v.length-o)/4)throw Error('Nombre d’éléments de morph PMX invalide.');const items=[];for(let k=0;k<count;k++){if(type===0){const mi=idx(morphIndexSize),weight=f();if(full)items.push({index:mi,weight})}else if(type===1){const vi=idx(vertexIndexSize,false),offset=[f(),f(),-f()];if(full)items.push({index:vi,offset})}else if(type===2){const bi=idx(boneIndexSize),translation=[f(),f(),-f()],rotation=[-f(),-f(),f(),f()];if(full)items.push({index:bi,translation,rotation})}else if(type>=3&&type<=7){const vi=idx(vertexIndexSize,false),offset=[f(),f(),f(),f()];items.push({index:vi,offset});}else if(type===8){const mi=idx(materialIndexSize);need(1);const operation=v[o++],diffuse=[f(),f(),f(),f()],specular=[f(),f(),f()],specPower=f(),ambient=[f(),f(),f()],edgeColor=[f(),f(),f(),f()],edgeSize=f(),textureTint=[f(),f(),f(),f()],sphereTint=[f(),f(),f(),f()],toonTint=[f(),f(),f(),f()];items.push({index:mi,operation,diffuse,specular,specPower,ambient,edgeColor,edgeSize,textureTint,sphereTint,toonTint});}else if(type===9){idx(morphIndexSize);f()}else if(type===10){idx(rigidIndexSize);need(1);o++;for(let q=0;q<6;q++)f()}else throw Error('Morph PMX non reconnu : '+type)}morphs.push({name:mn,nameEn:mnEn,panel,type,items})}}
 const physics=PhysicsData?.readPmx(buf,o,{enc,boneSize:boneIndexSize,morphSize:morphIndexSize,rigidSize:rigidIndexSize,bones,version,materialIndexSize,vertexIndexSize,positions,joints,weights,weightTypes,materials,indices})||null;return {kind:'pmx',version,name,nameEn,comment,commentEn,physics,trailingBytes:v.length-o,globals:{enc,addUV,vertexIndexSize,textureIndexSize,materialIndexSize,boneIndexSize,morphIndexSize,rigidIndexSize},vertexCount,positions,normals,uv,joints,weights,weightTypes,edgeScales,sdefC,sdefR0,sdefR1,indices,textures,materials,bones,morphs,morphCount};}
 function parsePmd(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<283||readAscii(v,0,3)!=='Pmd')throw Error('PMD invalide.');const dv=new DataView(buf),version=dv.getFloat32(3,true),dec=decSJIS(),name=fixed(v,7,20,dec),comment=fixed(v,27,256,dec);if(!full)return {kind:'pmd',version,name,comment};let o=283;const need=n=>{if(!Number.isSafeInteger(n)||n<0||o+n>v.length)throw Error('PMD tronqué.')};need(4);const vertexCount=dv.getUint32(o,true);o+=4;if(vertexCount>350000||vertexCount>Math.floor((v.length-o)/38))throw Error('PMD trop complexe ou tronqué.');const positions=new Float32Array(vertexCount*3),normals=new Float32Array(vertexCount*3),uv=new Float32Array(vertexCount*2),joints=new Float32Array(vertexCount*4),weights=new Float32Array(vertexCount*4),weightTypes=new Uint8Array(vertexCount),edgeScales=new Float32Array(vertexCount);for(let i=0;i<vertexCount;i++){need(38);positions.set([dv.getFloat32(o,true),dv.getFloat32(o+4,true),-dv.getFloat32(o+8,true)],i*3);normals.set([dv.getFloat32(o+12,true),dv.getFloat32(o+16,true),-dv.getFloat32(o+20,true)],i*3);uv.set([dv.getFloat32(o+24,true),1-dv.getFloat32(o+28,true)],i*2);const b0=dv.getUint16(o+32,true),b1=dv.getUint16(o+34,true),w=dv.getUint8(o+36)/100;joints.set([b0,b1,0,0],i*4);weights.set([w,1-w,0,0],i*4);weightTypes[i]=1;edgeScales[i]=v[o+37]?0:1;o+=38}need(4);const indexCount=dv.getUint32(o,true);o+=4;if(indexCount>1500000||indexCount%3||indexCount>(v.length-o)/2)throw Error('Indices PMD invalides.');const indices=new Uint32Array(indexCount);for(let i=0;i<indexCount;i++){need(2);indices[i]=dv.getUint16(o,true);o+=2}need(4);const materialCount=dv.getUint32(o,true);o+=4;if(materialCount>4096||materialCount>(v.length-o)/70)throw Error('Matériaux PMD invalides.');const materials=[],textures=[];let indexStart=0;for(let i=0;i<materialCount;i++){need(70);const diffuse=[dv.getFloat32(o,true),dv.getFloat32(o+4,true),dv.getFloat32(o+8,true),dv.getFloat32(o+12,true)],specPower=dv.getFloat32(o+16,true),specular=[dv.getFloat32(o+20,true),dv.getFloat32(o+24,true),dv.getFloat32(o+28,true)],ambient=[dv.getFloat32(o+32,true),dv.getFloat32(o+36,true),dv.getFloat32(o+40,true)],toon=v[o+44],edge=v[o+45],count=dv.getUint32(o+46,true),raw=fixed(v,o+50,20,dec);o+=70;let texture=-1,sphere=-1,sphereMode=0;for(const part of raw.split('*').filter(Boolean)){let idx=textures.indexOf(part);if(idx<0){idx=textures.length;textures.push(part)}if(/\.sph$/i.test(part)){sphere=idx;sphereMode=1}else if(/\.spa$/i.test(part)){sphere=idx;sphereMode=2}else texture=idx}materials.push({name:'material-'+i,diffuse,specular,specPower,ambient,flags:edge?0x10:0,edgeColor:[0,0,0,1],edgeSize:edge?1:0,texture,sphere,sphereMode,toonFlag:1,toon,indexStart,indexCount:count});indexStart+=count}need(2);const boneCount=dv.getUint16(o,true);o+=2;const bones=[];for(let i=0;i<boneCount;i++){need(39);const bn=fixed(v,o,20,dec),parent=dv.getUint16(o+20,true),tail=dv.getUint16(o+22,true),type=v[o+24],ikParent=dv.getUint16(o+25,true),pos=[dv.getFloat32(o+27,true),dv.getFloat32(o+31,true),-dv.getFloat32(o+35,true)];bones.push({name:bn,nameEn:'',pos,parent:parent===0xffff?-1:parent,layer:0,flags:0,connection:tail===0xffff?-1:tail,grant:null,ik:null,pmdType:type,ikParent});o+=39}need(2);const ikCount=dv.getUint16(o,true);o+=2;for(let i=0;i<ikCount;i++){need(11);const bone=dv.getUint16(o,true),target=dv.getUint16(o+2,true),links=v[o+4],loops=dv.getUint16(o+5,true),limit=dv.getFloat32(o+7,true);o+=11;const arr=[];for(let k=0;k<links;k++){need(2);arr.push({bone:dv.getUint16(o,true),limited:false,min:null,max:null});o+=2}if(bones[bone])bones[bone].ik={target,loops,limit,links:arr}}const morphs=[],pmmMorphNames=[];let rawMorphCount=0;
 // PMD facial morph indices reference the base morph, not the vertex array.
@@ -3161,12 +3168,12 @@ function validateModel(m){
  for(const index of m.indices)if(index<0||index>=m.vertexCount)throw Error('Index de sommet MMD invalide.');
  for(let i=0;i<m.joints.length;i++)if(m.weights[i]>0&&(m.joints[i]<0||m.joints[i]>=m.bones.length))throw Error('Poids lié à un os absent.');
  for(let i=0;i<m.weights.length;i+=4){const sum=m.weights[i]+m.weights[i+1]+m.weights[i+2]+m.weights[i+3];if(Math.abs(sum-1)>.025)throw Error('Somme des poids de sommet invalide.');}for(const mat of m.materials)if(mat.diffuse.some(x=>!Number.isFinite(x)))throw Error('Couleur de matériau non finie.');
- (root.PulseSkeleton||(typeof require==='function'?require('./skeleton.js'):null))?.compile(m.bones);
+ const plan=(root.PulseSkeleton||(typeof require==='function'?require('./skeleton.js'):null))?.compile(m.bones);
  const state=new Uint8Array(m.bones.length);
  for(let i=0;i<m.bones.length;i++){let j=i,visited=[];while(j>=0){if(j>=m.bones.length)throw Error('Parent MMD absent.');if(state[j]===1)throw Error('Cycle dans le squelette MMD.');if(state[j]===2)break;state[j]=1;visited.push(j);const b=m.bones[j];if(b.pos.some(v=>!Number.isFinite(v)))throw Error('Position d’os non finie.');j=b.parent;}for(const k of visited)state[k]=2;}
  let total=0;for(const mat of m.materials){if(!Number.isInteger(mat.indexCount)||mat.indexCount<0||mat.indexCount%3)throw Error('Plage de matériau invalide.');total+=mat.indexCount;}
  if(total!==m.indices.length)throw Error('Les matériaux ne couvrent pas les indices.');
- (root.PulseMMDSurface||(typeof require==='function'?require('./mmd-surface.js'):null))?.validate(m);const warnings=[];if(m.weightTypes?.some(t=>t===3||t===4))warnings.push('SDEF/QDEF actifs pour transformations rigides ; fidélité complète sur modèles complexes non certifiée.');
+ (root.PulseMMDSurface||(typeof require==='function'?require('./mmd-surface.js'):null))?.validate(m);const warnings=[...(plan?.warnings||[])];if(m.weightTypes?.some(t=>t===3||t===4))warnings.push('SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.');
  if(m.morphs?.some(x=>![0,1,2,3,8].includes(x.type)))warnings.push('Morphs UV supplémentaires/flip/impulsion non appliqués.');if(m.morphs?.some(x=>x.type===8))warnings.push('Morphs matériau partiels : diffuse RGBA et teintes texture/sphère actives ; specular, ambient et toon non appliqués.');
  if(m.materials.some(mat=>mat.flags&0x10))warnings.push('Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.');
  warnings.push('Dynamique secondaire expérimentale, sans Bullet. Toon simplifié.');
@@ -3176,10 +3183,8 @@ function validateModel(m){
 root.PulseMMDCompat={parseTGA,pathKey,resolveTexture,validateModel};
 if(typeof module!=='undefined')module.exports=root.PulseMMDCompat;
 })(typeof window!=='undefined'?window:globalThis);
-</script><script>/* V24: deterministic append transforms and bounded XYZ IK limits.
- * Independent implementation; coordinate convention matches PulseStage (Z reflected).
- * Local/world append and post-physics dependencies stay diagnosed, not approximated silently.
- */
+</script><script>/* PMX and PMD, Z reflected. The solver runs in model coordinates. A
+ * formation, a camera or a model's presentation scale never enters IK. */
 (function(root){'use strict';
 const ident=()=>[0,0,0,1], clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function normal(q){const l=Math.hypot(...q);if(!Number.isFinite(l)||l<1e-9)throw Error('Quaternion de squelette invalide.');return q.map(x=>x/l);}
@@ -3190,25 +3195,238 @@ function toEuler(q){const [x,y,z,w]=normal(q),m13=2*(x*z+y*w),m23=2*(y*z-x*w),m3
 function limits(min,max){if(!Array.isArray(min)||!Array.isArray(max)||min.length!==3||max.length!==3||[...min,...max].some(x=>!Number.isFinite(x))||min.some((v,i)=>v>max[i]))throw Error('Limites IK invalides.');return {min:[...min],max:[...max]};}
 function reflectLimits(min,max){limits(min,max);return {min:[-max[0],-max[1],min[2]],max:[-min[0],-min[1],max[2]]};}
 function constrain(q,min,max){limits(min,max);const e=toEuler(q),nearest=(x,a,b)=>{const candidates=[x,x-2*Math.PI,x+2*Math.PI];let best=clamp(x,a,b),distance=Infinity;for(const c of candidates){const bounded=clamp(c,a,b),d=Math.abs(c-bounded);if(d<distance){best=bounded;distance=d;}}return best;};return normal(fromEuler(e.map((v,i)=>nearest(v,min[i],max[i]))));}
+
+const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+const add=(a,b)=>a.map((v,i)=>v+b[i]);
+const scale=(v,s)=>v.map(x=>x*s);
+const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const inverse=q=>[-q[0],-q[1],-q[2],q[3]];
+const axisAngle=(axis,t)=>[...scale(axis,Math.sin(t/2)),Math.cos(t/2)];
+const unit=v=>{
+    if(!Array.isArray(v)||v.length!==3||!v.every(Number.isFinite))throw Error('Axe PMX invalide.');
+    const length=Math.hypot(...v);
+    return length<1e-8?null:scale(v,1/length);
+};
+function rotate(q,v){
+    const t=cross(q,v),s=cross(q,t);
+    return v.map((x,i)=>x+2*(q[3]*t[i]+s[i]));
+}
+function align(a,b){
+    const d=clamp(dot(a,b),-1,1);
+    if(d>1-1e-11)return ident();
+    if(d< -1+1e-10)return [...unit(cross(a,Math.abs(a[0])<.9?[1,0,0]:[0,1,0])),0];
+    return normal([...cross(a,b),1+d]);
+}
+function axes({x,z}){
+    x=unit(x);z=unit(z);
+    if(!x||!z)return null;
+    const y=unit(cross(z,x));
+    if(!y)return null;
+    const q=align([1,0,0],x);
+    const v=rotate(q,[0,1,0]);
+    const angle=Math.atan2(dot(cross(v,y),x),dot(v,y));
+    return multiply(axisAngle(x,angle),q);
+}
+// Extract the twist, preserving sign and treating an orthogonal half-turn
+// as zero twist. This is stable even when Euler Y is singular.
+function twist(q,axis){
+    const v=dot(q,axis),length=Math.hypot(v,q[3]);
+    return length<1e-9?ident():[...scale(axis,v/length),q[3]/length];
+}
+function hinge(link,basis){
+    if(!link.limited)return null;
+    const indices=[0,1,2].filter(i=>link.min[i]!==0||link.max[i]!==0);
+    if(indices.length!==1)return null;
+    const i=indices[0],axis=[0,0,0];axis[i]=1;
+    return {axis:basis?rotate(basis,axis):axis,min:link.min[i],max:link.max[i]};
+}
+function bounded(q,limit,frame){
+    if(limit.hinge){
+        const {axis,min,max}=limit.hinge;
+        const t=twist(q,axis);
+        let angle=2*Math.atan2(dot(t,axis),t[3]);
+        // Pick the representative closest to the allowed interval.
+        angle+=Math.round(((min+max)*.5-angle)/(2*Math.PI))*2*Math.PI;
+        q=axisAngle(axis,clamp(angle,min,max));
+    }else if(limit.limited){
+        const basis=frame?.basis;
+        if(basis)q=multiply(inverse(basis),multiply(q,basis));
+        q=constrain(q,limit.min,limit.max);
+        if(basis)q=multiply(basis,multiply(q,inverse(basis)));
+    }
+    return frame?.fixed?twist(q,frame.fixed):q;
+}
 function compile(bones){
- if(!Array.isArray(bones)||bones.length>1024)throw Error('Squelette hors limite.');const state=new Uint8Array(bones.length),order=[],warnings=[];
- for(let i=0;i<bones.length;i++){
-  const b=bones[i],g=b.grant;
-  if(g&&(!Number.isInteger(g.parent)||g.parent<0||g.parent>=bones.length||g.parent===i||!Number.isFinite(g.ratio)||Math.abs(g.ratio)>100))throw Error('Héritage MMD invalide : '+b.name);
-  if(g&&(b.flags&0x80))warnings.push('Héritage local/monde non appliqué : '+b.name);
-  if(g&&(b.flags&0x1000))warnings.push('Héritage après physique évalué sans physique : '+b.name);
-  if(b.localAxes)warnings.push('Axes locaux spécifiques non reproduits : '+b.name);
-  if(b.ik){const ik=b.ik;if(!Number.isInteger(ik.target)||ik.target<0||ik.target>=bones.length||!Number.isInteger(ik.loops)||ik.loops<0||ik.loops>10000||!Number.isFinite(ik.limit)||ik.limit<0||!Array.isArray(ik.links))throw Error('Chaîne IK invalide : '+b.name);for(const l of ik.links){if(!Number.isInteger(l.bone)||l.bone<0||l.bone>=bones.length)throw Error('Lien IK absent.');if(l.limited)limits(l.min,l.max);}}
- }
- function visit(i){if(state[i]===2)return;if(state[i]===1)throw Error('Cycle dans les héritages MMD.');state[i]=1;const g=bones[i].grant;if(g)visit(g.parent);state[i]=2;order.push(i);}
- [...bones.keys()].sort((a,b)=>(bones[a].layer||0)-(bones[b].layer||0)||a-b).forEach(visit);return {order,warnings};
+    if(!Array.isArray(bones)||bones.length>1024)throw Error('Squelette hors limite.');
+    const state=new Uint8Array(bones.length),order=[],warnings=[];
+    const frames=bones.map(b=>{
+        const fixed=b.fixedAxis&&unit(b.fixedAxis),basis=b.localAxes&&axes(b.localAxes);
+        if(b.fixedAxis&&!fixed)warnings.push('Axe fixe nul, rotation libre · '+b.name);
+        if(b.localAxes&&!basis)warnings.push('Axes locaux dégénérés, repère standard · '+b.name);
+        if(b.externalParentKey!==undefined)warnings.push('Parent externe au modèle indisponible · '+b.name);
+        return {fixed,basis};
+    });
+    let count=0;
+    const jobs=bones.map((b,i)=>{
+        const g=b.grant,ik=b.ik;
+        if(g&&(!Number.isInteger(g.parent)||g.parent<0||g.parent>=bones.length||
+                g.parent===i||!Number.isFinite(g.ratio)||Math.abs(g.ratio)>100))
+            throw Error('Héritage MMD invalide · '+b.name);
+        // Legacy descriptors sometimes carried bit 7 without either append
+        // channel. Preserve the old fallback for those incomplete descriptors.
+        const local=!!(b.flags&0x80);
+        const invalid=!!g&&local&&!(b.flags&0x300);
+        if(invalid)warnings.push('Héritage local sans canal PMX ignoré · '+b.name);
+        const job={id:i,late:!!(b.flags&0x1000),local,grant:invalid?null:g,fixed:frames[i].fixed};
+        if(!ik)return job;
+        if(!Number.isInteger(ik.target)||ik.target<0||ik.target>=bones.length||
+            !Number.isInteger(ik.loops)||ik.loops<0||ik.loops>10000||!Number.isFinite(ik.limit)||
+            ik.limit<0||!Array.isArray(ik.links)||ik.links.length>1024||(count+=ik.links.length)>4096)
+            throw Error('Chaîne IK invalide ou trop complexe · '+b.name);
+        const links=ik.links.map(l=>{
+            if(!Number.isInteger(l.bone)||l.bone<0||l.bone>=bones.length)throw Error('Lien IK absent.');
+            if(l.limited)limits(l.min,l.max);
+            if(!l.limited&&b.pmdType!==undefined&&/(ひざ|膝|knee)/i.test(bones[l.bone].name))
+                l={...l,limited:true,min:[0,0,0],max:[Math.PI-.0001,0,0]};
+            return {...l,hinge:hinge(l,frames[l.bone].basis)};
+        });
+        job.ik={...ik,links};
+        return job;
+    });
+    function visit(i){
+        if(state[i]===2)return;
+        if(state[i]===1)throw Error('Cycle dans les héritages MMD.');
+        state[i]=1;
+        const job=jobs[i],g=job.grant;
+        if(g){
+            visit(g.parent);
+            if(jobs[g.parent].late)job.late=true;
+        }
+        state[i]=2;
+        order.push(i);
+    }
+    [...bones.keys()].sort((a,b)=>(bones[a].layer||0)-(bones[b].layer||0)||a-b).forEach(visit);
+    const tasks=order.map(i=>jobs[i]).filter(j=>j.ik||j.fixed||j.grant);
+    return {order,frames,warnings,before:tasks.filter(j=>!j.late),after:tasks.filter(j=>j.late)};
+}
+
+// Resolve just the required chain. Invalidate after a joint changes, so a
+// large cast does not rebuild every skinned mesh and every world matrix in CCD.
+function poseReader(bones,nodes,stats){
+    const matrices=Array(nodes.length),path=[],stamp=new Uint32Array(nodes.length);
+    let revision=1;
+    function get(i){
+        let index=i;
+        while(index>=0&&stamp[index]!==revision){
+            if(path.length>=nodes.length||index>=nodes.length)throw Error('Cycle ou parent absent dans le squelette.');
+            path.push(index);
+            index=bones[index].parent??-1;
+        }
+        let base=index>=0?matrices[index]:null;
+        stats.transforms+=path.length;
+        while(path.length){
+            const j=path.pop(),n=nodes[j];
+            base=matrices[j]=base?{p:add(base.p,rotate(base.q,n.p)),q:multiply(base.q,n.q)}:{p:n.p,q:n.q};
+            stamp[j]=revision;
+        }
+        return matrices[i];
+    }
+    return {get,changed(){revision++;}};
+}
+function solveIK(job,pose,nodes,frames,stats){
+    const {ik,id}=job;
+    const steps=Math.min(64,ik.loops),cap=Math.min(ik.limit,Math.PI);
+    if(!steps||!ik.links.length||!cap)return;
+    const goal=pose.get(id).p;
+    const error=()=>Math.hypot(...sub(pose.get(ik.target).p,goal));
+    // Include the starting pose in the search, after projecting it into the
+    // legal region. An unreachable target must never undo a joint constraint.
+    for(const l of ik.links)if(l.limited){
+        const n=nodes[l.bone];
+        n.q=bounded(n.q,l,frames[l.bone]);
+    }
+    pose.changed();
+    const best=ik.links.map(l=>nodes[l.bone].q);
+    let smallest=error(),stalls=0,passes=0;
+    for(let pass=0;pass<steps&&smallest>1e-4;pass++){
+        if(stats.steps>=4096||stats.transforms>32768){stats.limited=true;break;}
+        passes++;
+        let progress=false;
+        for(const [j,l] of ik.links.entries()){
+            if(stats.steps>=4096||stats.transforms>32768){stats.limited=true;break;}
+            stats.steps++;
+            const n=nodes[l.bone],pivot=pose.get(l.bone),end=pose.get(ik.target);
+            const eff=sub(end.p,pivot.p),aim=sub(goal,pivot.p);
+            if(Math.hypot(...sub(eff,aim))<1e-4)break;
+            const inv=inverse(pivot.q),e=rotate(inv,eff),g=rotate(inv,aim);
+            const axis=l.hinge?.axis||frames[l.bone].fixed;
+            let turn;
+            if(axis){
+                const x=dot(e,g)-dot(axis,e)*dot(axis,g),y=dot(axis,cross(e,g));
+                let angle=Math.atan2(y,x);
+                if(x<0&&Math.abs(y)<1e-10&&l.hinge?.max<=0)angle=-Math.PI;
+                // A straight two-segment limb aimed directly inward has zero
+                // CCD gradient. Start in the legal direction of flexion.
+                if(pass===0&&j===0&&ik.links.length===2&&l.hinge&&Math.abs(y)<1e-8){
+                    const base=pose.get(ik.links[1].bone).p;
+                    const u=sub(pivot.p,base),a=Math.hypot(...u),b=Math.hypot(...eff),d=Math.hypot(...sub(goal,base));
+                    if(a*b>1e-8&&dot(u,eff)>.99999*a*b&&d<a+b-1e-5){
+                        angle=Math.acos(clamp((d*d-a*a-b*b)/(2*a*b),-1,1))*(l.hinge.max<=0?-1:1);
+                    }
+                }
+                if(Math.abs(angle)<1e-9)continue;
+                turn=axisAngle(axis,clamp(angle,-cap,cap));
+            }else{
+                const a=unit(e),b=unit(g);
+                if(!a||!b)continue;
+                const angle=Math.acos(clamp(dot(a,b),-1,1));
+                if(angle<1e-8)continue;
+                turn=power(align(a,b),Math.min(1,cap/angle));
+            }
+            n.q=bounded(multiply(n.q,turn),l,frames[l.bone]);
+            pose.changed();
+            const distance=error();
+            if(distance<smallest-1e-9){
+                progress=true;smallest=distance;
+                for(let k=0;k<best.length;k++)best[k]=nodes[ik.links[k].bone].q;
+            }
+        }
+        stalls=progress?0:stalls+1;
+        if(stalls>=4)break;
+    }
+    ik.links.forEach((l,j)=>nodes[l.bone].q=best[j]);
+    pose.changed();
+    stats.chains.push({bone:id,after:job.late,passes,residual:smallest,converged:smallest<=1e-4});
+}
+function solve(bones,nodes,plan,{after=false,enabled=()=>true,stats}={}){
+    const tasks=after?plan.after:plan.before;
+    const result=stats||{steps:0,transforms:0,limited:false,chains:[]};
+    if(!tasks.length)return result;
+    const pose=poseReader(bones,nodes,result);
+    for(const job of tasks){
+        const {id,grant:g,fixed,ik,local}=job,n=nodes[id];
+        if(g){
+            // PMX 0x80 refers to a model-space displacement from the absolute
+            // bind pose. Standard inheritance uses the source's local offset.
+            const source=local?pose.get(g.parent):nodes[g.parent];
+            const origin=local?bones[g.parent].pos:source.baseP;
+            if(g.rotation)n.q=multiply(n.q,power(source.q,g.ratio));
+            if(g.translation)n.p=add(n.p,scale(sub(source.p,origin),g.ratio));
+        }
+        if(fixed)n.q=twist(n.q,fixed);
+        if(fixed||g)pose.changed();
+        if(ik&&enabled(id))solveIK(job,pose,nodes,plan.frames,result);
+    }
+    return result;
 }
 function apply(bones,nodes,plan=compile(bones)){
- // Called once after the unmodified animated/morphed pose has been installed each frame.
- // Sources already evaluated in this pass include chained non-local append transforms.
- for(const i of plan.order){const b=bones[i],g=b.grant,n=nodes[i];if(!g||(b.flags&0x80))continue;const source=nodes[g.parent];if(g.rotation)n.q=multiply(n.q,power(source.q,g.ratio));if(g.translation)n.p=n.p.map((v,k)=>v+(source.p[k]-source.baseP[k])*g.ratio);}
+    const enabled=()=>false;
+    solve(bones,nodes,plan,{enabled});
+    solve(bones,nodes,plan,{after:true,enabled});
 }
-root.PulseSkeleton={compile,apply,reflectLimits,constrain,fromEuler,toEuler,power,multiply,normal};if(typeof module!=='undefined')module.exports=root.PulseSkeleton;
+root.PulseSkeleton={compile,apply,solve,axes,twist,rotate,reflectLimits,constrain,fromEuler,toEuler,power,multiply,normal};
+if(typeof module!=='undefined')module.exports=root.PulseSkeleton;
 })(typeof window!=='undefined'?window:globalThis);
 
 /* V27 secondary dynamics: bounded, model-local position based dynamics.
@@ -3792,7 +4010,30 @@ function rotation(m){const c=[0,4,8].map(i=>Math.hypot(m[i],m[i+1],m[i+2])||1),a
 const rotate=(q,p)=>mul(mul(q,[...p,0]),[-q[0],-q[1],-q[2],q[3]]).slice(0,3);
 const point=(m,p)=>[0,1,2].map(i=>m[i]*p[0]+m[i+4]*p[1]+m[i+8]*p[2]+m[i+12]);
 function slerp(a,b,t){let d=dot(a,b);if(d<0){b=b.map(v=>-v);d=-d;}if(d>.9995)return unit(a.map((v,i)=>v+(b[i]-v)*t));const th=Math.acos(Math.max(-1,Math.min(1,d))),s=Math.sin(th);return unit(a.map((v,i)=>(v*Math.sin((1-t)*th)+b[i]*Math.sin(t*th))/s));}
+// Test the columns of the original affine transform, before normalizing
+// them. Dual quaternions cannot represent scale, shear or reflection.
+function rigid(m,k=0){
+ const x=m[k],y=m[k+1],z=m[k+2],a=m[k+4],b=m[k+5],c=m[k+6],d=m[k+8],e=m[k+9],f=m[k+10];
+ const det=x*(b*f-c*e)-a*(y*f-z*e)+d*(y*c-z*b);
+ return Math.max(Math.abs(x*x+y*y+z*z-1),Math.abs(a*a+b*b+c*c-1),Math.abs(d*d+e*e+f*f-1),
+  Math.abs(x*a+y*b+z*c),Math.abs(x*d+y*e+z*f),Math.abs(a*d+b*e+c*f),Math.abs(det-1))<.0002;
+}
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+function affine(p,n,matrices,w){
+ const m=Array(16).fill(0);
+ for(let i=0;i<w.length;i++)if(w[i]>0)for(let k=0;k<16;k++)m[k]+=w[i]*matrices[i][k];
+ const a=m.slice(0,3),b=m.slice(4,7),c=m.slice(8,11);
+ const co=[cross(b,c),cross(c,a),cross(a,b)],det=dot(a,co[0]);
+ const normal=n.map((_,i)=>(det<0?-1:1)*(co[0][i]*n[0]+co[1][i]*n[1]+co[2][i]*n[2]));
+ const length=Math.hypot(...normal);
+ return {position:point(m,p),normal:length>1e-8?normal.map(v=>v/length):[...n],fallback:'affine'};
+}
 function deform({position:p,normal=[0,1,0],matrices:m,weights:w,type=0,c=[0,0,0],r0=[0,0,0],r1=[0,0,0]}){
+ if(type>=3&&w.some((weight,i)=>weight>0&&!rigid(m[i])))return affine(p,normal,m,w);
+ if(type===3&&(!w[0]||!w[1])){
+  const j=w[0]?0:1;
+  return {position:point(m[j],p),normal:rotate(rotation(m[j]),normal)};
+ }
  if(type===3){const b=w[1],a=w[0],r=c.map((_,i)=>r0[i]*a+r1[i]*b),x=point(m[0],c.map((v,i)=>v+(r0[i]-r[i])*.5)),y=point(m[1],c.map((v,i)=>v+(r1[i]-r[i])*.5)),q=slerp(rotation(m[0]),rotation(m[1]),b),v=rotate(q,p.map((v,i)=>v-c[i]));return {position:v.map((v,i)=>v+a*x[i]+b*y[i]),normal:rotate(q,normal)};}
  if(type===4){let qr=[0,0,0,0],qd=[0,0,0,0],ref=null;for(let i=0;i<w.length;i++){if(!w[i])continue;let q=rotation(m[i]);ref||=q;const sign=dot(ref,q)<0?-1:1,d=mul([...m[i].slice(12,15),0],q).map(v=>v*.5);for(let k=0;k<4;k++){qr[k]+=sign*w[i]*q[k];qd[k]+=sign*w[i]*d[k];}}const len=Math.hypot(...qr);if(len<1e-10)return {position:[...p],normal:[...normal]};qr=qr.map(v=>v/len);qd=qd.map(v=>v/len);const x=dot(qr,qd);qd=qd.map((v,i)=>v-qr[i]*x);const t=mul(qd,[-qr[0],-qr[1],-qr[2],qr[3]]);return {position:rotate(qr,p).map((v,i)=>v+2*t[i]),normal:rotate(qr,normal)};}
  const out=[0,0,0],n=[0,0,0];for(let i=0;i<w.length;i++){if(!w[i])continue;const v=point(m[i],p);for(let j=0;j<3;j++){out[j]+=w[i]*v[j];n[j]+=w[i]*(m[i][j]*normal[0]+m[i][j+4]*normal[1]+m[i][j+8]*normal[2]);}}return {position:out,normal:n};
@@ -3806,12 +4047,40 @@ vec4 matRotation(mat4 m){mat3 r=mat3(m);r[0]=normalize(r[0]);r[1]=normalize(r[1]
  else if(r[1][1]>r[2][2]){s=sqrt(1.0+r[1][1]-r[0][0]-r[2][2])*2.0;q=vec4((r[1][0]+r[0][1])/s,s*.25,(r[2][1]+r[1][2])/s,(r[2][0]-r[0][2])/s);}
  else{s=sqrt(1.0+r[2][2]-r[0][0]-r[1][1])*2.0;q=vec4((r[2][0]+r[0][2])/s,(r[2][1]+r[1][2])/s,s*.25,(r[0][1]-r[1][0])/s);}return normalize(q);}
 vec4 quatMix(vec4 a,vec4 b,float t){float d=dot(a,b);if(d<0.0){b=-b;d=-d;}if(d>.9995)return normalize(mix(a,b,t));float th=acos(clamp(d,-1.0,1.0));return normalize(a*sin((1.0-t)*th)+b*sin(t*th));}
+uniform bool uRigidPalette;
+bool rigidMatrix(mat3 m){
+ mat3 gram=transpose(m)*m-mat3(1.);
+ vec3 err=max(abs(gram[0]),max(abs(gram[1]),abs(gram[2])));
+ return max(max(err.x,err.y),max(err.z,abs(determinant(m)-1.)))<.0002;
+}
 void advancedSkin(inout vec3 p,inout vec3 n){
+ if(skinType>2.5&&!uRigidPalette){
+  mat4 s=mat4(0.0);
+  bool affine=false;
+  for(int i=0;i<4;i++)if(weights[i]>0.0){
+   mat4 m=bone(int(joints[i]));
+   s+=m*weights[i];
+   if(!rigidMatrix(mat3(m)))affine=true;
+  }
+  if(affine){
+   p=(s*vec4(p,1.)).xyz;
+   mat3 m=mat3(s);
+   mat3 co=mat3(cross(m[1],m[2]),cross(m[2],m[0]),cross(m[0],m[1]));
+   vec3 transformed=(co*n)*(determinant(m)<0.?-1.:1.);
+   if(dot(transformed,transformed)>1e-16)n=normalize(transformed);
+   return;
+  }
+ }
+ if(skinType>2.5&&skinType<3.5&&min(weights.x,weights.y)<=0.){
+  mat4 m=bone(int(weights.x>0.?joints.x:joints.y));
+  p=(m*vec4(p,1.)).xyz;n=mat3(m)*n;
+  return;
+ }
  if(skinType>2.5&&skinType<3.5){mat4 a=bone(int(joints.x)),b=bone(int(joints.y));float w0=weights.x,w1=weights.y;vec3 rw=sdefR0*w0+sdefR1*w1;vec3 c0=sdefC+(sdefR0-rw)*.5,c1=sdefC+(sdefR1-rw)*.5;vec4 q=quatMix(matRotation(a),matRotation(b),w1);p=dqRotate(q,p-sdefC)+(a*vec4(c0,1.0)).xyz*w0+(b*vec4(c1,1.0)).xyz*w1;n=dqRotate(q,n);}
  else if(skinType>3.5){vec4 qr=vec4(0.0),qd=vec4(0.0),ref=vec4(0.0);bool found=false;for(int i=0;i<4;i++){if(weights[i]<=0.0)continue;mat4 m=bone(int(joints[i]));vec4 q=matRotation(m);if(!found){ref=q;found=true;}float sg=dot(ref,q)<0.0?-1.0:1.0;qr+=q*weights[i]*sg;qd+=dqMul(vec4(m[3].xyz,0.0),q)*(.5*weights[i]*sg);}float len=length(qr);if(len>1e-8){qr/=len;qd/=len;qd-=qr*dot(qr,qd);p=dqRotate(qr,p)+2.0*dqMul(qd,vec4(-qr.xyz,qr.w)).xyz;n=dqRotate(qr,n);}}
  else{mat4 s=bone(int(joints.x))*weights.x+bone(int(joints.y))*weights.y+bone(int(joints.z))*weights.z+bone(int(joints.w))*weights.w;p=(s*vec4(p,1.0)).xyz;n=mat3(s)*n;}}
 `;
-root.PulseSkinning={deform,rotation,slerp,mul,glsl};if(typeof module!=='undefined')module.exports=root.PulseSkinning;
+root.PulseSkinning={deform,rotation,slerp,mul,rigid,glsl};if(typeof module!=='undefined')module.exports=root.PulseSkinning;
 })(globalThis);
 
 /* Offscreen concert pass. The HUD is a separate canvas, never sampled here. */
@@ -4546,7 +4815,6 @@ root.PulseStagePost=StagePost;
         return norm(a.map((v, i) => v + (b[i] - v) * t)); let angle = Math.acos(Math.min(1, d)), s = Math.sin(angle); return a.map((v, i) => (Math.sin((1 - t) * angle) * v + Math.sin(t * angle) * b[i]) / s); }
     const rgb = (hex) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
     const qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
-    function qfrom(a,b,maxAngle=Math.PI){a=norm(a);b=norm(b);let d=Math.max(-1,Math.min(1,dot(a,b)));if(d>.99999)return[0,0,0,1];let axis=cross(a,b),l=Math.hypot(...axis);if(l<1e-6)axis=Math.abs(a[0])<.8?norm(cross(a,[1,0,0])):norm(cross(a,[0,1,0]));else axis=axis.map(x=>x/l);let ang=Math.min(Math.acos(d),maxAngle),s=Math.sin(ang/2);return[axis[0]*s,axis[1]*s,axis[2]*s,Math.cos(ang/2)]}
     function node(name = '', p = [0, 0, 0], s = [1, 1, 1]) { return { name, p: [...p], q: [0, 0, 0, 1], s: [...s], children: [], world: I() }; }
     function add(parent, child) { parent.children.push(child); child.parent = parent; return child; }
     function world(n, parent = I()) { n.world = mul(parent, n.matrix || trs(n.p, n.q, n.s)); for (const ch of n.children)
@@ -4882,7 +5150,7 @@ void main() {
         }
         initGL() { const gl = this.gl; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
             throw Error(gl.getShaderInfoLog(s)); return s; } const vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'NativeToon', 'Material', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'Shafts'])
+            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'RigidPalette', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'NativeToon', 'Material', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'Shafts'])
             this.u[k] = gl.getUniformLocation(p, 'u' + k); gl.useProgram(p); gl.uniform1i(this.u.Map, 0); gl.uniform1i(this.u.Bones, 1); gl.uniform1i(this.u.SphereMap, 2); this.boneCapacity=Math.min(1024,gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.boneTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, this.boneCapacity, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
             this.shadow = null;
             this.shadowUnavailable = false;
@@ -5405,6 +5673,8 @@ void main() {
         diagnostics() {
             if (!this.available) return null;
             return { width: this.canvas.width, height: this.canvas.height, draws: this.drawCalls || 0,
+                nonRigidPalettes:this.nonRigidPalettes||0,
+                ik:(this.director?.models||[this.custom]).map(m=>m?.ikStats).filter(Boolean),
                 shadowSize: this.shadow?.size || 0, shadowUnavailable: this.shadowUnavailable,
                 textureBytes:(this.director?.models||[this.custom]).reduce((total,m)=>total+(m?.textureBytes||0),0),
                 effectBytes: (this.post?.bytes||0) + (this.shadow?.size||0)**2 * 4,
@@ -5572,7 +5842,7 @@ void main() {
                 this.director.accessories?.forEach(m=>collect(m.root));
             } else collect(this.custom ? this.custom.root : this.performers);
             this.edgeDraws = 0;
-            this.paletteUploads=0;const palettes=new Map();let lastPalette=null;
+            this.nonRigidPalettes=0;this.paletteUploads=0;const palettes=new Map();let lastPalette=null;
             const draw = (n, matrix, depth, layer=0) => {
                 if(depth&&n.skipShadow)return;
                 gl.bindVertexArray(n.geo.vao);
@@ -5602,7 +5872,19 @@ void main() {
                 gl.uniform1i(this.u.Skinned, !!n.skin);
                 if (n.skin) {
                     let matrices=palettes.get(n.skin);
-                    if(!matrices){matrices=n.skin._palette||=new Float32Array(n.skin.joints.length*16);const inverse=inv(n.world);for(let i=0;i<n.skin.joints.length;i++)matrices.set(mul(mul(inverse,n.skin.joints[i].world),n.skin.inverse[i]),i*16);palettes.set(n.skin,matrices);}
+                    if(!matrices){
+                        matrices=n.skin._palette||=new Float32Array(n.skin.joints.length*16);
+                        const inverse=inv(n.world);
+                        n.skin.rigid=true;
+                        for(let i=0;i<n.skin.joints.length;i++){
+                            const bone=mul(mul(inverse,n.skin.joints[i].world),n.skin.inverse[i]);
+                            if(n.skin.advanced&&n.skin.rigid&&!root.PulseSkinning.rigid(bone))n.skin.rigid=false;
+                            matrices.set(bone,i*16);
+                        }
+                        if(!n.skin.rigid)this.nonRigidPalettes++;
+                        palettes.set(n.skin,matrices);
+                    }
+                    gl.uniform1i(this.u.RigidPalette,n.skin.rigid);
                     gl.activeTexture(gl.TEXTURE1);
                     gl.bindTexture(gl.TEXTURE_2D, this.boneTex);
                     if(lastPalette!==n.skin){gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 4, n.skin.joints.length, gl.RGBA, gl.FLOAT, matrices);lastPalette=n.skin;this.paletteUploads++;}
@@ -5788,7 +6070,7 @@ void main() {
                 }
             }
             if(!this.available||generation!==(this.contextGeneration||0)){uploaded.forEach(t=>gl.deleteTexture(t));throw Error('Chargement MMD annulé : contexte graphique renouvelé.');}
-            const shared=this.upload({positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)});const geos=[shared],parts=[],skin={joints:bones,inverse};for(const mat of pmx.materials){const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount),data=this.uploadMMDPart(shared,sub);data.basePositions=pmx.positions;geos.push(data);const part=add(modelRoot,node('mmd-material'));part.geo=data;part.color=[...mat.diffuse];part.surface=root.PulseMMDSurface.baseMaterial(mat);part.texture=textures[mat.texture]||null;part.sphereTexture=(mat.sphereMode===1||mat.sphereMode===2)?(textures[mat.sphere]||null):null;part.sphereMode=part.sphereTexture?mat.sphereMode:0;part.glow=0;part.skin=skin;parts.push(part)}
+            const shared=this.upload({positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)});const geos=[shared],parts=[],skin={joints:bones,inverse,advanced:pmx.weightTypes?.some(t=>t===3||t===4)};for(const mat of pmx.materials){const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount),data=this.uploadMMDPart(shared,sub);data.basePositions=pmx.positions;geos.push(data);const part=add(modelRoot,node('mmd-material'));part.geo=data;part.color=[...mat.diffuse];part.surface=root.PulseMMDSurface.baseMaterial(mat);part.texture=textures[mat.texture]||null;part.sphereTexture=(mat.sphereMode===1||mat.sphereMode===2)?(textures[mat.sphere]||null):null;part.sphereMode=part.sphereTexture?mat.sphereMode:0;part.glow=0;part.skin=skin;parts.push(part)}
             for(const p of parts){
                 p.alphaTexture=!!p.texture&&!opaque.has(p.texture);
                 p.depthSamples=root.PulseMMDSurface.depthSamples(pmx,p.geo.indices);
@@ -5849,28 +6131,20 @@ void main() {
             m.uvMorphed=!!surface.uv;
             if(surface.materials||m.materialMorphed)m.parts.forEach((p,i)=>{p.surface=surface.materials?.[i]||root.PulseMMDSurface.baseMaterial(m.pmx.materials[i]);p.color=[...p.surface.diffuse];});
             m.materialMorphed=!!surface.materials;
-            m.appendPlan||=root.PulseSkeleton.compile(m.pmx.bones);root.PulseSkeleton.apply(m.pmx.bones,m.bones,m.appendPlan);world(m.root);
-            if(m.useIK!==false)for(let bi=0;bi<m.pmx.bones.length;bi++){
-                const ik=m.pmx.bones[bi].ik;if(!ik||!m.bones[ik.target])continue;
-                if(keyAt?.(motion.ikTracks?.get(m.bones[bi].name),frame)?.enabled===false)continue;
-                const goal=m.bones[bi],eff=m.bones[ik.target];
-                for(let pass=0;pass<Math.min(ik.loops,32);pass++)for(const link of ik.links){
-                    const ln=m.bones[link.bone];if(!ln)continue;world(m.root);
-                    const invL=inv(ln.world),ep=point(invL,[eff.world[12],eff.world[13],eff.world[14]]),gp=point(invL,[goal.world[12],goal.world[13],goal.world[14]]);
-                    if(Math.hypot(...vsub(ep,gp))<1e-4)break;
-                    ln.q=norm(qmul(ln.q,qfrom(ep,gp,Math.min(ik.limit,Math.PI))));
-                    if(link.limited)ln.q=root.PulseSkeleton.constrain(ln.q,link.min,link.max);
-                }
-            }
-            world(m.root);
+            const skeleton=root.PulseSkeleton;
+            const plan=m.appendPlan||=skeleton.compile(m.pmx.bones);
+            const enabled=i=>m.useIK!==false&&keyAt?.(motion.ikTracks?.get(m.bones[i].name),frame)?.enabled!==false;
+            const stats=skeleton.solve(m.pmx.bones,m.bones,plan,{enabled});
             const settings=this.secondarySettings;
             if(settings?.enabled&&!m.root.hidden&&root.PulseSecondaryPhysics){
                 const key=JSON.stringify(settings);if(m.secondaryKey!==key){m.secondaryWorld?.dispose();m.secondaryWorld=null;m.secondaryError=null;m.secondaryKey=key;}
                 if(!m.secondaryError)try{
                     if(!m.secondaryWorld&&root.PulseSecondaryPhysics.inspect(m.pmx.physics).canSimulate)m.secondaryWorld=new root.PulseSecondaryPhysics.World(m.pmx.physics,m.pmx.bones,settings);
-                    if(m.secondaryWorld){const result=m.secondaryWorld.update(time,m.bones.map(b=>({p:b.p,q:b.q})));for(let i=0;i<m.bones.length;i++){m.bones[i].p=result[i].p;m.bones[i].q=result[i].q;}world(m.root);}
+                    if(m.secondaryWorld){const result=m.secondaryWorld.update(time,m.bones.map(b=>({p:b.p,q:b.q})));for(let i=0;i<m.bones.length;i++){m.bones[i].p=result[i].p;m.bones[i].q=result[i].q;}}
                 }catch(e){m.secondaryWorld?.dispose();m.secondaryWorld=null;m.secondaryError=e.message;}
             }else if(m.secondaryWorld){m.secondaryWorld.dispose();m.secondaryWorld=null;m.secondaryKey=null;}
+            m.ikStats=skeleton.solve(m.pmx.bones,m.bones,plan,{enabled,after:true,stats});
+            world(m.root);
             const physics=m.secondaryWorld;
             if (m.clothActive || physics?.cloth) {
                 const geometry=m.geos[0],gl=this.gl;
@@ -10687,7 +10961,11 @@ function auditModel(m,name,files=[]){
  const types=Array.from({length:5},(_,type)=>Array.from(m.weightTypes||[]).filter(t=>t===type).length);
  if(types[3])warnings.push(types[3]+' sommets SDEF : déformation sphérique active, à contrôler sur ce modèle.');if(types[4])warnings.push(types[4]+' sommets QDEF : quaternions duaux actifs, à contrôler sur ce modèle.');
  const grants=m.bones.filter(b=>b.grant).length,limited=m.bones.filter(b=>b.ik?.links?.some(l=>l.limited)).length;
- if(grants)warnings.push(grants+' os à héritage : append standard actif ; héritage local/monde et interactions après IK/physique non exhaustifs.');if(limited)warnings.push(limited+' chaînes IK à limites XYZ actives, jusqu’à 32 itérations ; fidélité complète non certifiée.');
+ const axes=m.bones.filter(b=>b.localAxes).length,fixed=m.bones.filter(b=>b.fixedAxis).length;
+ const late=m.bones.filter(b=>b.flags&0x1000).length,local=m.bones.filter(b=>b.grant&&(b.flags&0x80)).length;
+ const plan=blockers.length?null:root.PulseSkeleton?.compile(m.bones);
+ if(plan?.warnings.length)warnings.push(...plan.warnings);
+ if(limited)warnings.push(limited+' chaînes IK à limites actives. Maximum 64 passes par chaîne et 4 096 corrections par pose.');
  const unsupported=[...new Set(m.morphs.filter(x=>![0,1,2,3,8].includes(x.type)).map(x=>x.type))];if(unsupported.length)warnings.push('Morphs UV supplémentaires/flip/impulsions non appliqués (types '+unsupported.join(', ')+').');
  const physics=root.PulseSecondaryPhysics?.inspect(m.physics);if(physics?.bodies||physics?.softBodies)warnings.push(physics.bodies+' corps rigides, '+physics.clothLayers+'/'+physics.softBodies+' nappes, '+physics.clothVertices+' sommets de tissu et '+physics.clothAnchors+' ancres, dynamique secondaire optionnelle. '+physics.warnings.join(' '));if(m.physics?.trailingBytes)warnings.push('Données finales non interprétées : '+m.physics.trailingBytes+' octets.');
  const tex=m.textures.map(path=>{const r=K.resolveTexture(files,name,path);return {path,resolved:r.file?.name||null,warning:r.warning||null,decodeError:r.file?.decodeError||null};});
@@ -10713,7 +10991,7 @@ function auditModel(m,name,files=[]){
  if(compatibleMotions.length&&!compatibleMotions.some(x=>x.matched||x.aliases||x.matchedMorphs))
   warnings.push('Aucun os ou morph compatible reconnu dans les VMD. Ouvre l’atelier pour associer les os manuellement.');
  const missingTextures=tex.filter(t=>!t.resolved||t.decodeError).length;
- return {name,physics,format:m.kind.toUpperCase(),status:blockers.length?'blocked':warnings.length?'partial':'importable',blockers,warnings,textures:tex,missingTextures,compatibleMotions,stats:{vertices:m.vertexCount,triangles:m.indices.length/3,bones:m.bones.length,materials:m.materials.length,morphs:m.morphs.length,skinTypes:types,proceduralBones:procedural,estimatedGeometryBytes:m.vertexCount*64+m.indices.length*4},boneNames,morphNames};
+ return {name,physics,format:m.kind.toUpperCase(),status:blockers.length?'blocked':warnings.length?'partial':'importable',blockers,warnings,textures:tex,missingTextures,compatibleMotions,stats:{grants,local,fixed,axes,late,limited,vertices:m.vertexCount,triangles:m.indices.length/3,bones:m.bones.length,materials:m.materials.length,morphs:m.morphs.length,skinTypes:types,proceduralBones:procedural,estimatedGeometryBytes:m.vertexCount*64+m.indices.length*4},boneNames,morphNames};
 }
 function selectedReport(report,chosen){const names=new Set(chosen),models=report.models.filter(m=>names.has(m.name));if(!models.length)throw Error('Choisir au moins un modèle importable.');if(models.length>4)throw Error('Choisir quatre modèles maximum pour la troupe.');for(const m of models)if(m.blockers.length)throw Error(m.name+' : '+m.blockers.join(' '));return models;}
 function attachDefault(song,source){
@@ -11833,7 +12111,7 @@ function install(app){
  async function showPreflight(files,opts={}){
   const plan=await app.prepareMMDImport(files,opts);
   if(plan.append)return showSupplement(plan);
-  app.openModal(`<div class="eyebrow">MMD / CONTRÔLE AVANT IMPORT</div><h2>TON MODÈLE, AVANT LA SCÈNE.</h2><p>Un PMX/PMD contient le modèle. Les textures doivent l’accompagner ; les VMD sont des animations séparées. Aucun fichier de ce pack n’est encore enregistré.</p><p class="muted">${esc(plan.report.notice)}</p>${plan.report.project?.effects.length?'<label class="check"><input type="checkbox" id="miEffects" checked> Activer les équivalents natifs avec les détails de concert.</label>':''}${!app.stage.available?'<p class="mmd-alert">WebGL2 indisponible : édition et sauvegarde possibles, mais pas de personnages 3D ici.</p>':''}<div class="mmd-model-audits">${plan.report.models.map((m,i)=>`<article class="mmd-model-audit ${m.status}"><label class="check"><input type="checkbox" data-import-model value="${esc(m.name)}" ${!m.blockers.length&&i<4?'checked':''} ${m.blockers.length?'disabled':''}><strong>${esc(m.name)}</strong></label><p>${m.blockers.length?'REFUSÉ':m.status==='partial'?'IMPORTABLE AVEC LIMITES':'STRUCTURE IMPORTABLE · à vérifier visuellement'}</p>${m.stats?`<p>${m.stats.vertices.toLocaleString('fr')} sommets · ${m.stats.triangles.toLocaleString('fr')} triangles · ${m.stats.bones} os · ${m.stats.materials} matériaux<br>Danse auto : ${m.stats.proceduralBones} os reconnus. Textures à compléter : ${m.missingTextures}.${m.physics?.bodies||m.physics?.softBodies?'<br>'+m.physics.bodies+' corps, '+m.physics.joints+' articulations, '+m.physics.clothLayers+'/'+m.physics.softBodies+' nappes, '+m.physics.clothVertices+' sommets de tissu et '+m.physics.clothAnchors+' ancres. Dynamique secondaire optionnelle.':''}</p>`:''}${m.blockers.map(e=>`<p class="mmd-alert">${esc(e)}</p>`).join('')}<details ${m.missingTextures?'open':''}><summary>${m.warnings.length} avertissement(s) & compatibilité des motions</summary>${m.warnings.map(e=>`<p>${esc(e)}</p>`).join('')}${m.compatibleMotions.map(v=>`<p>VMD ${esc(v.name)} : ${v.matched}/${v.total} noms d’os correspondants · ${v.matchedMorphs||0}/${v.totalMorphs||0} morphs correspondants. Ce ratio ne certifie pas une chorégraphie adaptée.</p>`).join('')}</details></article>`).join('')}</div>${plan.report.invalidFiles.length?`<p class="mmd-alert">Motions/poses invalides exclues : ${plan.report.invalidFiles.map(f=>esc(f.name)+' — '+esc(f.error)).join('; ')}</p>`:''}<p>${plan.report.ignored.length} fichier(s) hors runtime ignoré(s) ; aucun script ni effet MME exécuté.</p><label class="check"><input id="miMissing" type="checkbox"> J’accepte les textures absentes/illisibles : rendu incomplet, matériaux de secours.</label><p id="miCount"></p><div class="buttons"><button id="miPreview">Tester un modèle en 3D sans enregistrer</button><button id="miExport">Exporter le diagnostic JSON</button><button id="miCommit" class="primary">${app.song.scene.mmd?'Remplacer le pack et sa timeline':'Importer la sélection'}</button><button id="miCancel">Annuler sans modifier le morceau</button></div>${app.song.scene.mmd?'<p class="mmd-alert">Ce remplacement détache la timeline MMD précédente. Exporte le morceau pour la conserver. Les partitions restent intactes.</p>':''}<p id="miMessage" role="status"></p><canvas id="miCanvas" width="800" height="450" hidden aria-label="Aperçu technique du modèle MMD"></canvas>`);
+  app.openModal(`<div class="eyebrow">MMD / CONTRÔLE AVANT IMPORT</div><h2>TON MODÈLE, AVANT LA SCÈNE.</h2><p>Un PMX/PMD contient le modèle. Les textures doivent l’accompagner ; les VMD sont des animations séparées. Aucun fichier de ce pack n’est encore enregistré.</p><p class="muted">${esc(plan.report.notice)}</p>${plan.report.project?.effects.length?'<label class="check"><input type="checkbox" id="miEffects" checked> Activer les équivalents natifs avec les détails de concert.</label>':''}${!app.stage.available?'<p class="mmd-alert">WebGL2 indisponible : édition et sauvegarde possibles, mais pas de personnages 3D ici.</p>':''}<div class="mmd-model-audits">${plan.report.models.map((m,i)=>`<article class="mmd-model-audit ${m.status}"><label class="check"><input type="checkbox" data-import-model value="${esc(m.name)}" ${!m.blockers.length&&i<4?'checked':''} ${m.blockers.length?'disabled':''}><strong>${esc(m.name)}</strong></label><p>${m.blockers.length?'REFUSÉ':m.status==='partial'?'IMPORTABLE AVEC LIMITES':'STRUCTURE IMPORTABLE · à vérifier visuellement'}</p>${m.stats?`<p>${m.stats.vertices.toLocaleString('fr')} sommets · ${m.stats.triangles.toLocaleString('fr')} triangles · ${m.stats.bones} os · ${m.stats.materials} matériaux<br>${m.stats.grants} héritages dont ${m.stats.local} en repère modèle · ${m.stats.fixed} axes fixes · ${m.stats.axes} repères locaux · ${m.stats.late} os après physique<br>Danse auto : ${m.stats.proceduralBones} os reconnus. Textures à compléter : ${m.missingTextures}.${m.physics?.bodies||m.physics?.softBodies?'<br>'+m.physics.bodies+' corps, '+m.physics.joints+' articulations, '+m.physics.clothLayers+'/'+m.physics.softBodies+' nappes, '+m.physics.clothVertices+' sommets de tissu et '+m.physics.clothAnchors+' ancres. Dynamique secondaire optionnelle.':''}</p>`:''}${m.blockers.map(e=>`<p class="mmd-alert">${esc(e)}</p>`).join('')}<details ${m.missingTextures?'open':''}><summary>${m.warnings.length} avertissement(s) & compatibilité des motions</summary>${m.warnings.map(e=>`<p>${esc(e)}</p>`).join('')}${m.compatibleMotions.map(v=>`<p>VMD ${esc(v.name)} : ${v.matched}/${v.total} noms d’os correspondants · ${v.matchedMorphs||0}/${v.totalMorphs||0} morphs correspondants. Ce ratio ne certifie pas une chorégraphie adaptée.</p>`).join('')}</details></article>`).join('')}</div>${plan.report.invalidFiles.length?`<p class="mmd-alert">Motions/poses invalides exclues : ${plan.report.invalidFiles.map(f=>esc(f.name)+' — '+esc(f.error)).join('; ')}</p>`:''}<p>${plan.report.ignored.length} fichier(s) hors runtime ignoré(s) ; aucun script ni effet MME exécuté.</p><label class="check"><input id="miMissing" type="checkbox"> J’accepte les textures absentes/illisibles : rendu incomplet, matériaux de secours.</label><p id="miCount"></p><div class="buttons"><button id="miPreview">Tester un modèle en 3D sans enregistrer</button><button id="miExport">Exporter le diagnostic JSON</button><button id="miCommit" class="primary">${app.song.scene.mmd?'Remplacer le pack et sa timeline':'Importer la sélection'}</button><button id="miCancel">Annuler sans modifier le morceau</button></div>${app.song.scene.mmd?'<p class="mmd-alert">Ce remplacement détache la timeline MMD précédente. Exporte le morceau pour la conserver. Les partitions restent intactes.</p>':''}<p id="miMessage" role="status"></p><canvas id="miCanvas" width="800" height="450" hidden aria-label="Aperçu technique du modèle MMD"></canvas>`);
   active=plan;$('modal').classList.add('mmd-import-modal');for(const e of $('modal').querySelectorAll('[data-import-model],#miMissing'))e.onchange=updateButton;
   $('miCancel').onclick=()=>app.closeModal();$('miExport').onclick=()=>root.PulseServices.download(JSON.stringify(plan.report,null,2),'DIVA_PULSE_DIAGNOSTIC_MMD.json');
   $('miCommit').onclick=()=>app.run(async()=>{await app.commitMMDImport(plan,{models:chosen(),allowMissing:$('miMissing').checked,nativeEffects:$('miEffects')?.checked!==false});app.closeModal();},'Enregistrement atomique du pack MMD…');

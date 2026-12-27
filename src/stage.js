@@ -59,7 +59,6 @@
         return norm(a.map((v, i) => v + (b[i] - v) * t)); let angle = Math.acos(Math.min(1, d)), s = Math.sin(angle); return a.map((v, i) => (Math.sin((1 - t) * angle) * v + Math.sin(t * angle) * b[i]) / s); }
     const rgb = (hex) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
     const qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
-    function qfrom(a,b,maxAngle=Math.PI){a=norm(a);b=norm(b);let d=Math.max(-1,Math.min(1,dot(a,b)));if(d>.99999)return[0,0,0,1];let axis=cross(a,b),l=Math.hypot(...axis);if(l<1e-6)axis=Math.abs(a[0])<.8?norm(cross(a,[1,0,0])):norm(cross(a,[0,1,0]));else axis=axis.map(x=>x/l);let ang=Math.min(Math.acos(d),maxAngle),s=Math.sin(ang/2);return[axis[0]*s,axis[1]*s,axis[2]*s,Math.cos(ang/2)]}
     function node(name = '', p = [0, 0, 0], s = [1, 1, 1]) { return { name, p: [...p], q: [0, 0, 0, 1], s: [...s], children: [], world: I() }; }
     function add(parent, child) { parent.children.push(child); child.parent = parent; return child; }
     function world(n, parent = I()) { n.world = mul(parent, n.matrix || trs(n.p, n.q, n.s)); for (const ch of n.children)
@@ -395,7 +394,7 @@ void main() {
         }
         initGL() { const gl = this.gl; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
             throw Error(gl.getShaderInfoLog(s)); return s; } const vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'NativeToon', 'Material', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'Shafts'])
+            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'RigidPalette', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'NativeToon', 'Material', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'Shafts'])
             this.u[k] = gl.getUniformLocation(p, 'u' + k); gl.useProgram(p); gl.uniform1i(this.u.Map, 0); gl.uniform1i(this.u.Bones, 1); gl.uniform1i(this.u.SphereMap, 2); this.boneCapacity=Math.min(1024,gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.boneTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, this.boneCapacity, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
             this.shadow = null;
             this.shadowUnavailable = false;
@@ -918,6 +917,8 @@ void main() {
         diagnostics() {
             if (!this.available) return null;
             return { width: this.canvas.width, height: this.canvas.height, draws: this.drawCalls || 0,
+                nonRigidPalettes:this.nonRigidPalettes||0,
+                ik:(this.director?.models||[this.custom]).map(m=>m?.ikStats).filter(Boolean),
                 shadowSize: this.shadow?.size || 0, shadowUnavailable: this.shadowUnavailable,
                 textureBytes:(this.director?.models||[this.custom]).reduce((total,m)=>total+(m?.textureBytes||0),0),
                 effectBytes: (this.post?.bytes||0) + (this.shadow?.size||0)**2 * 4,
@@ -1085,7 +1086,7 @@ void main() {
                 this.director.accessories?.forEach(m=>collect(m.root));
             } else collect(this.custom ? this.custom.root : this.performers);
             this.edgeDraws = 0;
-            this.paletteUploads=0;const palettes=new Map();let lastPalette=null;
+            this.nonRigidPalettes=0;this.paletteUploads=0;const palettes=new Map();let lastPalette=null;
             const draw = (n, matrix, depth, layer=0) => {
                 if(depth&&n.skipShadow)return;
                 gl.bindVertexArray(n.geo.vao);
@@ -1115,7 +1116,19 @@ void main() {
                 gl.uniform1i(this.u.Skinned, !!n.skin);
                 if (n.skin) {
                     let matrices=palettes.get(n.skin);
-                    if(!matrices){matrices=n.skin._palette||=new Float32Array(n.skin.joints.length*16);const inverse=inv(n.world);for(let i=0;i<n.skin.joints.length;i++)matrices.set(mul(mul(inverse,n.skin.joints[i].world),n.skin.inverse[i]),i*16);palettes.set(n.skin,matrices);}
+                    if(!matrices){
+                        matrices=n.skin._palette||=new Float32Array(n.skin.joints.length*16);
+                        const inverse=inv(n.world);
+                        n.skin.rigid=true;
+                        for(let i=0;i<n.skin.joints.length;i++){
+                            const bone=mul(mul(inverse,n.skin.joints[i].world),n.skin.inverse[i]);
+                            if(n.skin.advanced&&n.skin.rigid&&!root.PulseSkinning.rigid(bone))n.skin.rigid=false;
+                            matrices.set(bone,i*16);
+                        }
+                        if(!n.skin.rigid)this.nonRigidPalettes++;
+                        palettes.set(n.skin,matrices);
+                    }
+                    gl.uniform1i(this.u.RigidPalette,n.skin.rigid);
                     gl.activeTexture(gl.TEXTURE1);
                     gl.bindTexture(gl.TEXTURE_2D, this.boneTex);
                     if(lastPalette!==n.skin){gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 4, n.skin.joints.length, gl.RGBA, gl.FLOAT, matrices);lastPalette=n.skin;this.paletteUploads++;}
@@ -1301,7 +1314,7 @@ void main() {
                 }
             }
             if(!this.available||generation!==(this.contextGeneration||0)){uploaded.forEach(t=>gl.deleteTexture(t));throw Error('Chargement MMD annulé : contexte graphique renouvelé.');}
-            const shared=this.upload({positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)});const geos=[shared],parts=[],skin={joints:bones,inverse};for(const mat of pmx.materials){const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount),data=this.uploadMMDPart(shared,sub);data.basePositions=pmx.positions;geos.push(data);const part=add(modelRoot,node('mmd-material'));part.geo=data;part.color=[...mat.diffuse];part.surface=root.PulseMMDSurface.baseMaterial(mat);part.texture=textures[mat.texture]||null;part.sphereTexture=(mat.sphereMode===1||mat.sphereMode===2)?(textures[mat.sphere]||null):null;part.sphereMode=part.sphereTexture?mat.sphereMode:0;part.glow=0;part.skin=skin;parts.push(part)}
+            const shared=this.upload({positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)});const geos=[shared],parts=[],skin={joints:bones,inverse,advanced:pmx.weightTypes?.some(t=>t===3||t===4)};for(const mat of pmx.materials){const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount),data=this.uploadMMDPart(shared,sub);data.basePositions=pmx.positions;geos.push(data);const part=add(modelRoot,node('mmd-material'));part.geo=data;part.color=[...mat.diffuse];part.surface=root.PulseMMDSurface.baseMaterial(mat);part.texture=textures[mat.texture]||null;part.sphereTexture=(mat.sphereMode===1||mat.sphereMode===2)?(textures[mat.sphere]||null):null;part.sphereMode=part.sphereTexture?mat.sphereMode:0;part.glow=0;part.skin=skin;parts.push(part)}
             for(const p of parts){
                 p.alphaTexture=!!p.texture&&!opaque.has(p.texture);
                 p.depthSamples=root.PulseMMDSurface.depthSamples(pmx,p.geo.indices);
@@ -1362,28 +1375,20 @@ void main() {
             m.uvMorphed=!!surface.uv;
             if(surface.materials||m.materialMorphed)m.parts.forEach((p,i)=>{p.surface=surface.materials?.[i]||root.PulseMMDSurface.baseMaterial(m.pmx.materials[i]);p.color=[...p.surface.diffuse];});
             m.materialMorphed=!!surface.materials;
-            m.appendPlan||=root.PulseSkeleton.compile(m.pmx.bones);root.PulseSkeleton.apply(m.pmx.bones,m.bones,m.appendPlan);world(m.root);
-            if(m.useIK!==false)for(let bi=0;bi<m.pmx.bones.length;bi++){
-                const ik=m.pmx.bones[bi].ik;if(!ik||!m.bones[ik.target])continue;
-                if(keyAt?.(motion.ikTracks?.get(m.bones[bi].name),frame)?.enabled===false)continue;
-                const goal=m.bones[bi],eff=m.bones[ik.target];
-                for(let pass=0;pass<Math.min(ik.loops,32);pass++)for(const link of ik.links){
-                    const ln=m.bones[link.bone];if(!ln)continue;world(m.root);
-                    const invL=inv(ln.world),ep=point(invL,[eff.world[12],eff.world[13],eff.world[14]]),gp=point(invL,[goal.world[12],goal.world[13],goal.world[14]]);
-                    if(Math.hypot(...vsub(ep,gp))<1e-4)break;
-                    ln.q=norm(qmul(ln.q,qfrom(ep,gp,Math.min(ik.limit,Math.PI))));
-                    if(link.limited)ln.q=root.PulseSkeleton.constrain(ln.q,link.min,link.max);
-                }
-            }
-            world(m.root);
+            const skeleton=root.PulseSkeleton;
+            const plan=m.appendPlan||=skeleton.compile(m.pmx.bones);
+            const enabled=i=>m.useIK!==false&&keyAt?.(motion.ikTracks?.get(m.bones[i].name),frame)?.enabled!==false;
+            const stats=skeleton.solve(m.pmx.bones,m.bones,plan,{enabled});
             const settings=this.secondarySettings;
             if(settings?.enabled&&!m.root.hidden&&root.PulseSecondaryPhysics){
                 const key=JSON.stringify(settings);if(m.secondaryKey!==key){m.secondaryWorld?.dispose();m.secondaryWorld=null;m.secondaryError=null;m.secondaryKey=key;}
                 if(!m.secondaryError)try{
                     if(!m.secondaryWorld&&root.PulseSecondaryPhysics.inspect(m.pmx.physics).canSimulate)m.secondaryWorld=new root.PulseSecondaryPhysics.World(m.pmx.physics,m.pmx.bones,settings);
-                    if(m.secondaryWorld){const result=m.secondaryWorld.update(time,m.bones.map(b=>({p:b.p,q:b.q})));for(let i=0;i<m.bones.length;i++){m.bones[i].p=result[i].p;m.bones[i].q=result[i].q;}world(m.root);}
+                    if(m.secondaryWorld){const result=m.secondaryWorld.update(time,m.bones.map(b=>({p:b.p,q:b.q})));for(let i=0;i<m.bones.length;i++){m.bones[i].p=result[i].p;m.bones[i].q=result[i].q;}}
                 }catch(e){m.secondaryWorld?.dispose();m.secondaryWorld=null;m.secondaryError=e.message;}
             }else if(m.secondaryWorld){m.secondaryWorld.dispose();m.secondaryWorld=null;m.secondaryKey=null;}
+            m.ikStats=skeleton.solve(m.pmx.bones,m.bones,plan,{enabled,after:true,stats});
+            world(m.root);
             const physics=m.secondaryWorld;
             if (m.clothActive || physics?.cloth) {
                 const geometry=m.geos[0],gl=this.gl;

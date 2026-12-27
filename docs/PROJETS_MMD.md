@@ -94,3 +94,26 @@ Sur une proposition automatique, change le soliste ou le geste d’un interprèt
 - Un glisser sur la chronologie ou sur une poignée peut être interrompu avec Échap. Une perte de capture, la sortie de la fenêtre active ou l’arrivée d’un second pointeur annulent le déplacement. Une validation physique au doigt, au stylet et avec un lecteur d’écran reste à mener.
 
 Les scénarios de DIR-05, DIR-12 à DIR-14, ANI-04, ANI-05 et ANI-09 à ANI-12 s’exécutent avec `npm run test:project`. Le test de cadrage projette les enveloppes aux formats 9:21, carré et 21:9 sur trois séquences. Les essais tactiles injectent les événements dans Chromium sur un écran émulé de 390 × 844. Les 32 combinaisons de protections traversent IndexedDB. Le cas avec les cinq pistes protégées vérifie aussi l’archive.
+
+## Articulations, ordre de calcul et contrôle des surfaces
+
+Pour MMD-03 et MMD-04, la pose, les clés VMD et les morphs d’os précèdent le traitement du squelette. Les contraintes fixes conservent la torsion autour de l’axe indiqué. Les limites IK utilisent le repère local orthonormalisé. Un repère nul ou dégénéré est signalé à l’import. En PMD, les genoux reconnus reçoivent une limite de flexion lorsque la chaîne ne fournit aucun intervalle.
+
+L’héritage standard recopie l’écart local de l’os source. Le drapeau PMX 0x80 utilise sa rotation dans le modèle et son déplacement depuis la pose de repos. Les couches ordonnent les opérations, avec priorité aux dépendances. Les os marqués 0x1000 passent après la simulation secondaire. Un parent externe 0x2000 reste signalé et ne pilote pas le modèle. Conventions vérifiées dans [nanoem, axes de l’os](https://github.com/hkrn/nanoem/blob/30acffaa29f5d2eb9e997d69418f2e4b97b5894f/emapp/src/model/Bone.cc) et [Babylon MMD, héritages](https://github.com/noname0310/babylon-mmd/blob/6ee0f5d1e2fd293901b916d618655b64ceddc2db/src/Runtime/appendTransformSolver.ts). Le moteur livré reste autonome.
+
+Le solveur IK rapproche l’extrémité de la cible par rotations successives des articulations. Il retient la meilleure pose admissible rencontrée. Une jambe initialement droite peut se plier du côté autorisé. Une cible hors de portée ou le budget de calcul peuvent laisser une erreur résiduelle. Les diagnostics de scène exposent `ik` (résidu, convergence et nombre de passes) et `nonRigidPalettes`. Le budget atteint au plus 64 passes par chaîne et 4 096 essais de correction par pose. Une absence de convergence n’arrête pas la musique.
+
+### Reproduire le contrôle des torsions
+
+Dans le dossier [torsion](../examples/torsion), associe alternativement **Verriere-SDEF.pmx** et **Verriere-QDEF.pmx** à **Torsion.vmd**. Ces deux sculptures et leur geste de six secondes sont originaux. Leur générateur est [tools/torsion.py](../tools/torsion.py). Chaque surface comprend 888 sommets répartis sur quatre os avec des poids allant de zéro à un. Les deux modèles couvrent les héritages, les axes fixes et la phase après physique.
+
+Le test MMD-05/MMD-06 réutilise le programme de sommets actif de la scène WebGL et lit les positions et normales par retour de transformation. Le contrôle Python indépendant projette les sections dans le plan complexe XZ, interpole les torsions SDEF et calcule la translation axiale QDEF par somme de demi-angles. Il teste la pose au repos, deux torsions opposées, un retour arrière, une échelle non uniforme et une réflexion. L’écart maximal admis est de 0,00002 en unités du modèle ou sur les normales unitaires. Les sommets liés à des transformations non rigides utilisent un mélange de matrices avec correction des normales par cofacteurs. Les os réduits à une dimension peuvent perdre l’information de normale.
+
+```sh
+python3 tools/torsion.py
+python3 build.py
+node --test tests/project/articulation.cjs
+python3 tests/twist_gpu.py
+```
+
+La comparaison porte sur ces déformations et sur le moteur graphique exécutant les tests. Elle ne certifie pas tous les squelettes ou tous les GPU.
