@@ -5,6 +5,7 @@
     const MeshLOD=root.PulseMeshLOD||(typeof require==='function'?require('./mesh-lod.js'):null);
     const Resources=root.PulseResources||(typeof require==='function'?require('./scene-resources.js'):null);
     root.PulseHouse ||= typeof require==='function'?require('./concert-house.js'):null;
+    root.PulseCameraBounds ||= typeof require==='function'?require('./camera-bounds.js'):null;
     root.PulsePath ||= typeof require==='function'?require('./stage-path.js'):null;
     root.PulseSkinning ||= typeof require==='function'?require('./skinning.js'):null;
     root.PulseSkeleton ||= typeof require==='function'?require('./skeleton.js'):null;
@@ -1026,7 +1027,7 @@ void main() {
             // Cache by the layout objects replaced by applyScene; never sample a moving
             // performer or edit the authored camera/formation tracks to calm the view.
             const plan=this.directorPreview===undefined&&this.autoShowPlan?.mode!=='off'?this.autoShowPlan:null,config=this.director?.config;
-            const key=[aspect,plan,config,this.rigs,this.cast,this.custom,this.spacing,this.modelScale];
+            const key=[aspect,plan,config,this.rigs,this.cast,this.custom,this.spacing,this.modelScale,this.modelRotation];
             if(this.reducedCameraCache?.key.every((v,i)=>v===key[i]))return this.reducedCameraCache.pose;
             const min=[0,0,0],max=[0,0,0],include=p=>{if(!p)return;for(let i=0;i<3;i++)if(Number.isFinite(p[i])){min[i]=Math.min(min[i],p[i]);max[i]=Math.max(max[i],p[i]);}};
             for(const r of this.rigs||[])include([r.baseX*(this.spacing||1),0,r.baseZ]);
@@ -1040,7 +1041,12 @@ void main() {
             const target=[(min[0]+max[0])/2,(min[1]+max[1]+3.2*scale)/2,(min[2]+max[2])/2];
             const depth=(max[2]-min[2])/2+margin;
             const distance=Math.max(9,((max[0]-min[0])/2+margin)/(Math.tan(fov/2)*Math.max(.1,aspect)),((max[1]-min[1]+3.2*scale)/2+.5*scale)/Math.tan(fov/2))+depth;
-            const pose={eye:[target[0],target[1],target[2]+distance],target,fov,far:Math.max(150,distance+depth+10)};
+            const base={eye:[target[0],target[1],target[2]+distance],target,fov,far:Math.max(150,distance+depth+10)};
+            const scene=this.director||(this.custom?.kind==='mmd'?{
+                models:[{...this.custom,directorTransform:{scale:this.modelScale,rotationY:this.modelRotation}}],
+                config:{formations:[]}
+            }:null);
+            const pose=root.PulseCameraBounds.still(base,scene,aspect);
             this.reducedCameraCache={key,pose};return pose;
         }
         diagnostics() {
@@ -1220,12 +1226,18 @@ void main() {
               let mix=C.clamp((time-event.time)/this.blend,0,1);mix=mix*mix*(3-2*mix);
               const old=pose(previous,time);current={eye:current.eye.map((v,i)=>old.eye[i]+(v-old.eye[i])*mix),target:current.target.map((v,i)=>old.target[i]+(v-old.target[i])*mix)};
             }
-            if(show&&!plan.overrides.camera&&show.camera)current={eye:show.camera.eye,target:show.camera.target};
+            if(show&&!plan.overrides.camera&&show.camera){
+                if(!this.reduceMotion&&(this.director||this.custom?.kind==='mmd')){
+                    const actors=this.director?.models||[this.custom];
+                    show.camera=root.PulseCameraBounds.follow(show.camera,actors,this.director?.accessories,w/h);
+                }
+                current={eye:show.camera.eye,target:show.camera.target};
+            }
             const calmCamera=this.reduceMotion?this.reducedCamera(w/h):null;
             if(calmCamera)current=calmCamera;
             this.eye=current.eye;this.target=current.target;this.frame++;
             const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
-            let viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,calmCamera?.far??150),viewMatrix);
+            let viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,activeMmdCam?.far??150),viewMatrix);
             if(lod!==this.sceneryLOD)this.prepareInstances(this.environment,lod);
             const rig=this.director?.models?.find(m=>m.sceneLight)||this.custom;
             const shade=this.director?.models?.find(m=>m.sceneShadow)?.sceneShadow||this.custom?.sceneShadow;
@@ -1289,7 +1301,9 @@ void main() {
             if(auditorium){
                 const models=this.director?.models?.map(m=>m.root)||
                     (this.custom?[this.custom.root]:this.rigs);
-                const actors=models.filter(n=>!n.hidden).map(n=>[n.world[12],n.world[13]+1.24,n.world[14]]);
+                const motions=this.director?.models||(this.custom?.kind==='mmd'?[this.custom]:null);
+                const actors=motions?motions.map(m=>root.PulseCameraBounds.worldBox(m)?.centre).filter(Boolean):
+                    models.filter(n=>!n.hidden).map(n=>[n.world[12],n.world[13]+1.24,n.world[14]]);
                 if(!actors.length)actors.push(this.target);
                 const cheer=root.PulseHouse.response(audienceLog,time,combo);
                 this.houseReport=this.house.animate(beat,decorEnergy,cheer,actors,level,adaptive&&this.touchDisplay,vp);
@@ -1670,10 +1684,13 @@ void main() {
                 }
             }
             const morphByName=new Map(pmx.morphs.map(m=>[m.name,m]));
-            let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<pmx.positions.length;i+=3)for(let k=0;k<3;k++){min[k]=Math.min(min[k],pmx.positions[i+k]);max[k]=Math.max(max[k],pmx.positions[i+k])}const scale=3/(max[1]-min[1]||1);modelRoot.s=[scale,scale,scale];modelRoot.p=[-(min[0]+max[0])/2*scale,-min[1]*scale,-(min[2]+max[2])/2*scale];
+            const cameraBounds=root.PulseCameraBounds.bind(pmx);
+            const {lo:min,hi:max}=cameraBounds.rest;
+            const scale=3/(max[1]-min[1]||1);
+            modelRoot.s=[scale,scale,scale];modelRoot.p=[-(min[0]+max[0])/2*scale,-min[1]*scale,-(min[2]+max[2])/2*scale];
             const measured={decodeMs:parsedAt-startLoad,lodMs:lodEnd-lodStart,
                 loadMs:performance.now()-startLoad,lodTriangles:counts};
-            const loaded={kind:'mmd',generation,measured,receipt,root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,textureReductions,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
+            const loaded={kind:'mmd',cameraBounds,generation,measured,receipt,root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,textureReductions,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
             if(!preserve){this.clearCustom();this.custom=loaded;}this.applyMMDPose(loaded);return {name:pmx.name||name,triangles:loaded.triangles,bones:bones.length,morphs:pmx.morphs.length,motions:motions.length,warnings,model:loaded};
         }
         applyMMDPose(m){if(!m?.pose?.entries)return;const map=new Map(m.bones.map(b=>[b.name,b]));for(const e of m.pose.entries){const b=map.get(e.name);if(!b)continue;b.p=b.baseP.map((x,i)=>x+e.pos[i]);b.q=e.rot}}
@@ -1714,9 +1731,22 @@ void main() {
             const weights=root.PulseMMDSurface.expand(m,pose.morphs);
             m.activeExpressions=0;
             let work=null;
+            m.morphReach=0;
             for(const [morph,weight] of weights){
                 if(morph.items.length&&(morph.type===1||morph.type===2||morph.type===3||morph.type===4&&m.pmx.subUV||morph.type===8))m.activeExpressions++;
-                if(morph.type===1){if(!work){work=m.vertexScratch||=new Float32Array(m.pmx.positions.length);work.set(m.pmx.positions);}for(const it of morph.items){const k=it.index*3;if(k+2>=work.length)continue;for(let j=0;j<3;j++)work[k+j]+=it.offset[j]*weight;}}
+                if(morph.type===1){
+                    if(!work){work=m.vertexScratch||=new Float32Array(m.pmx.positions.length);work.set(m.pmx.positions);}
+                    for(const it of morph.items){
+                        const k=it.index*3;if(k+2>=work.length)continue;
+                        let squared=0;
+                        for(let j=0;j<3;j++){
+                            work[k+j]+=it.offset[j]*weight;
+                            const delta=work[k+j]-m.pmx.positions[k+j];
+                            squared+=delta*delta;
+                        }
+                        if(squared>m.morphReach*m.morphReach)m.morphReach=Math.sqrt(squared);
+                    }
+                }
                 if(morph.type===2)for(const it of morph.items){const b=m.bones[it.index];if(!b)continue;b.p=b.p.map((v,i)=>v+it.translation[i]*weight);b.q=norm(qmul(b.q,slerp([0,0,0,1],it.rotation,weight)));}
             }
             if(work||m.vertexMorphed)for(const buffer of new Set(m.geos.map(g=>g.positionBuffer))){this.gl.bindBuffer(this.gl.ARRAY_BUFFER,buffer);this.gl.bufferSubData(this.gl.ARRAY_BUFFER,0,work||m.pmx.positions);}

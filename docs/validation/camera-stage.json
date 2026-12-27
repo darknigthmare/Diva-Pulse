@@ -1,0 +1,196 @@
+{
+  "scenario": "python3 tests/camera_stage.py",
+  "renderer": "Chromium, SwiftShader WebGL 2",
+  "cast": [
+    [
+      "Vela",
+      11920
+    ],
+    [
+      "Kilo",
+      4266
+    ],
+    [
+      "Vela",
+      11920
+    ],
+    [
+      "Kilo",
+      4266
+    ]
+  ],
+  "seconds": [
+    3,
+    0,
+    1.5,
+    4.125,
+    7.99,
+    3
+  ],
+  "before": {
+    "sha256": "86d8480894e3df6de853b65a5b3414a7c1c070d8c4663ced50ad9fa42b229fad",
+    "projections": 1165392,
+    "outside": 345498,
+    "pastMargin": 372561,
+    "views": [
+      {
+        "aspect": [
+          800,
+          450
+        ],
+        "reduced": false,
+        "identicalPose": false,
+        "projections": 194232,
+        "outside": 68266,
+        "pastMargin": 72515,
+        "maxNdc": 3.2024142
+      },
+      {
+        "aspect": [
+          800,
+          450
+        ],
+        "reduced": true,
+        "identicalPose": true,
+        "projections": 194232,
+        "outside": 30031,
+        "pastMargin": 39367,
+        "maxNdc": 1.8123974
+      },
+      {
+        "aspect": [
+          390,
+          844
+        ],
+        "reduced": false,
+        "identicalPose": false,
+        "projections": 194232,
+        "outside": 67828,
+        "pastMargin": 71321,
+        "maxNdc": 3.049397
+      },
+      {
+        "aspect": [
+          390,
+          844
+        ],
+        "reduced": true,
+        "identicalPose": true,
+        "projections": 194232,
+        "outside": 58180,
+        "pastMargin": 62389,
+        "maxNdc": 2.0871671
+      },
+      {
+        "aspect": [
+          480,
+          480
+        ],
+        "reduced": false,
+        "identicalPose": false,
+        "projections": 194232,
+        "outside": 68288,
+        "pastMargin": 70857,
+        "maxNdc": 4.2855417
+      },
+      {
+        "aspect": [
+          480,
+          480
+        ],
+        "reduced": true,
+        "identicalPose": true,
+        "projections": 194232,
+        "outside": 52905,
+        "pastMargin": 56112,
+        "maxNdc": 2.1652183
+      }
+    ]
+  },
+  "after": {
+    "sha256": "9febd4d355c4ec71d9abf246ff07a0d0e7c945157eccef34a95ef4571a53a509",
+    "projections": 1165392,
+    "outside": 0,
+    "pastMargin": 0,
+    "views": [
+      {
+        "aspect": [
+          800,
+          450
+        ],
+        "reduced": false,
+        "identicalPose": false,
+        "projections": 194232,
+        "outside": 0,
+        "pastMargin": 0,
+        "maxNdc": 0.8995361
+      },
+      {
+        "aspect": [
+          800,
+          450
+        ],
+        "reduced": true,
+        "identicalPose": true,
+        "projections": 194232,
+        "outside": 0,
+        "pastMargin": 0,
+        "maxNdc": 0.8793552
+      },
+      {
+        "aspect": [
+          390,
+          844
+        ],
+        "reduced": false,
+        "identicalPose": false,
+        "projections": 194232,
+        "outside": 0,
+        "pastMargin": 0,
+        "maxNdc": 0.9239379
+      },
+      {
+        "aspect": [
+          390,
+          844
+        ],
+        "reduced": true,
+        "identicalPose": true,
+        "projections": 194232,
+        "outside": 0,
+        "pastMargin": 0,
+        "maxNdc": 0.9241144
+      },
+      {
+        "aspect": [
+          480,
+          480
+        ],
+        "reduced": false,
+        "identicalPose": false,
+        "projections": 194232,
+        "outside": 0,
+        "pastMargin": 0,
+        "maxNdc": 0.9133271
+      },
+      {
+        "aspect": [
+          480,
+          480
+        ],
+        "reduced": true,
+        "identicalPose": true,
+        "projections": 194232,
+        "outside": 0,
+        "pastMargin": 0,
+        "maxNdc": 0.904269
+      }
+    ]
+  },
+  "accessory": {
+    "before": 0,
+    "after": 0.3858895170788559,
+    "hidden": true,
+    "manual": true
+  }
+}
