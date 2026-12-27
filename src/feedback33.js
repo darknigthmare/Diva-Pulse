@@ -3,7 +3,7 @@
  */
 (function(root){
 'use strict';
-const MAX_EFFECTS=48,MAX_VOICES=12,MAX_CACHE=96;
+const MAX_EFFECTS=48,MAX_SPARKS=96,MAX_VOICES=12,MAX_CACHE=96;
 const STYLES=['pulse','arcade','soft'];
 const RATINGS=['COOL','FINE','SAFE','SAD','MISS','WRONG'];
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
@@ -18,14 +18,16 @@ function cue(event,when){
  return {rating:event.rating,lane:Number.isInteger(lane)&&lane>=0&&lane<6?lane:0,
   x:Number.isFinite(n?.x)?clamp(n.x,0,1):.5,y:Number.isFinite(n?.y)?clamp(n.y,0,1):.5,
   visible:!!n&&Number.isFinite(n.x)&&Number.isFinite(n.y),slide:n?.type==='slide'||n?.type==='chain',
+  hold:n?.type==='hold',chain:n?.type==='chain',
   when,duration:['MISS','WRONG'].includes(event.rating)?230:360};
 }
 class Effects{
  constructor(){this.clear();this.dropped=0;}
- clear(){this.items=[];this.combo=0;this.milestone=0;}
+ clear(combo=0){this.items=[];this.combo=combo;this.milestone=0;}
  push(event,when){const c=cue(event,when);if(!c)return null;
   this.combo=['COOL','FINE'].includes(c.rating)?this.combo+1:0;
   c.milestone=this.combo>0&&this.combo%25===0?this.combo:0;
+  c.rotation=c.lane*.3+(this.combo%13)*.47;
   if(c.milestone)this.milestone=c.milestone;
   if(this.items.length>=MAX_EFFECTS){this.items.shift();this.dropped++;}
   if(c.visible)this.items.push(c);return c;
@@ -35,10 +37,30 @@ class Effects{
   return this.items.map(c=>({...c,progress:(now-c.when)/c.duration}));
  }
 }
+// Closed-form trajectories keep the same spray at any frame rate. Each
+// segment follows the velocity tangent, including the slide's lateral push.
+function spray(ctx,c,x,y,rad,count){
+ const drift=c.slide?(c.lane===4?-1:1)*rad:0;
+ const reach=rad*(c.milestone?3:2.1);
+ ctx.beginPath();ctx.lineCap='round';
+ for(let i=0;i<count;i++){
+  const u=c.progress*(1+.09*(i%4));
+  if(u>=1)continue;
+  const a=c.rotation+i*2.39996323,dx=Math.cos(a),dy=Math.sin(a);
+  const speed=reach*(.7+.1*(i*3%5)),vx=dx*speed+drift,vy=dy*speed-rad;
+  const px=x+dx*(rad+9)+vx*u,py=y+dy*(rad+9)+vy*u+1.6*rad*u*u;
+  const tail=.15*(1-u);
+  ctx.moveTo(px-vx*tail,py-(vy+3.2*rad*u)*tail);
+  ctx.lineTo(px,py);
+ }
+ ctx.stroke();
+}
 function soundSpec(event,style='pulse'){
  const c=cue(event,0);if(!c)return null;style=STYLES.includes(style)?style:'pulse';
  const good=['COOL','FINE'].includes(c.rating),bad=['SAD','MISS','WRONG'].includes(c.rating);
- return {frequency:bad?145+(c.lane*9):520+c.lane*82,duration:bad?.085:c.slide?.11:.075,
+ const texture=good&&c.hold?'latch':good&&c.chain?'tick':'';
+ return {frequency:bad?145+(c.lane*9):520+c.lane*82,duration:bad?.085:texture==='latch'?.14:texture==='tick'?.055:c.slide?.11:.075,
+  texture,
   brightness:style==='arcade'?.26:style==='soft'?.03:.12,
   sweep:bad?.65:c.slide?1.55:.67,harmonic:c.rating==='COOL'?.22:0,
   attack:style==='soft'?.006:.0025,level:good?.8:.55};
@@ -47,11 +69,21 @@ function pcm(spec,sampleRate){
  if(!spec||!Number.isFinite(sampleRate)||sampleRate<8000||sampleRate>192000)throw Error('Fréquence audio hors plage.');
  for(const k of ['frequency','duration','brightness','sweep','harmonic','attack','level'])if(!Number.isFinite(spec[k]))throw Error('Son invalide.');
  if(spec.frequency<20||spec.frequency>4000||spec.duration<=0||spec.duration>.25||spec.attack<=0||spec.attack>=spec.duration||spec.sweep<=0||spec.sweep>4)throw Error('Son hors plage.');
- const out=new Float32Array(Math.ceil(sampleRate*spec.duration));let phase=0;
+ const out=new Float32Array(Math.ceil(sampleRate*spec.duration));let phase=0,seed=731,noise=0;
+ const latch=spec.texture==='latch',tick=spec.texture==='tick';
  for(let i=0;i<out.length;i++){
   const t=i/sampleRate,u=i/Math.max(1,out.length-1);phase+=2*Math.PI*spec.frequency*(1+(spec.sweep-1)*u)/sampleRate;
   const attack=Math.min(1,t/spec.attack),release=(1-u)*(1-u),env=attack*release;
-  const wave=Math.sin(phase)+spec.brightness*Math.sin(phase*3)+spec.harmonic*Math.sin(phase*2);
+  let wave=Math.sin(phase)+spec.brightness*Math.sin(phase*3)+spec.harmonic*Math.sin(phase*2);
+  // A low mechanical latch for HOLD and a short high-passed tick for
+  // chains, mixed into the same mono sample without an extra voice.
+  if(latch||tick){
+   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+   const white=seed/2147483648-1;
+   noise+=Math.min(1,6000/sampleRate)*(white-noise);
+   const transient=latch?noise:white-noise;
+   wave=wave*.72+transient*(.3+spec.brightness)*Math.max(0,1-t/(latch?.07:.018));
+  }
   out[i]=clamp(wave/(1+Math.abs(spec.brightness)+Math.abs(spec.harmonic))*env*clamp(spec.level,0,1),-1,1);
  }
  out[0]=out[out.length-1]=0;return out;
@@ -71,7 +103,10 @@ class SoundBank{
  prewarm(settings={}){
   const ctx=this.audio.ctx;if(!ctx||ctx.state!=='running')return 0;
   this.prepareContext(ctx);const style=options(settings).sfxStyle;let count=0;
-  for(const rating of RATINGS)for(let lane=0;lane<6;lane++)for(const type of ['tap','slide']){this.bufferFor(ctx,{rating,note:{lane,type}},style);count++;}
+  for(const rating of RATINGS)for(let lane=0;lane<6;lane++){
+   const types=['COOL','FINE'].includes(rating)?['tap','slide','hold','chain']:['tap','slide'];
+   for(const type of types){this.bufferFor(ctx,{rating,note:{lane,type}},style);count++;}
+  }
   return count;
  }
  _play(event,settings){
@@ -83,6 +118,7 @@ class SoundBank{
   if(this.voices.size>=MAX_VOICES){this.stats.dropped++;return false;}
   const buffer=this.bufferFor(ctx,event,opts.sfxStyle);
   const source=ctx.createBufferSource(),gain=ctx.createGain();gain.gain.value=.12;source.buffer=buffer;
+  if(event.milestone&&source.playbackRate)source.playbackRate.value=1.18;
   const v={source,cleanup:()=>{source.onended=null;try{source.disconnect();gain.disconnect();}catch{}this.voices.delete(v);}};
   try{source.connect(gain);gain.connect(a.sfxGain);source.onended=v.cleanup;this.voices.add(v);source.start();this.stats.played++;return true;}
   catch{v.cleanup();this.stats.dropped++;return false;}
@@ -96,18 +132,22 @@ function install(app){
  const reduced=()=>motion.matches||app.settings.reduceMotion===true;
  app.isMotionReduced=reduced;
  const reset=()=>{effects.clear();sounds.stop();};
- app.consumeFeedback33=(event,now)=>{const c=effects.push(event,now);if(c&&!app.paused)sounds.play(event,app.settings);};
+ app.consumeFeedback33=(event,now)=>{const c=effects.push(event,now);if(c&&!app.paused)sounds.play(c.milestone?{...event,milestone:c.milestone}:event,app.settings);};
  app.drawFeedback33=function(ctx,rect,rad,now,time){
   const list=effects.frame(now),opts=options(this.settings);if(this.settings.reducedEffects||opts.vfxIntensity<=0)return;
   const calm=reduced()||this.settings.graphicsQuality===0,intensity=opts.vfxIntensity;
   const palette=['#82f5ce','#ffb2db','#9fc5ff','#ffd0a3','#86edf3','#86edf3'];
   ctx.save();try{
-   for(const c of list){const x=rect.x+c.x*rect.width,y=rect.y+c.y*rect.height,p=c.progress;
-    const good=['COOL','FINE'].includes(c.rating),color=good?palette[c.lane]:c.rating==='SAFE'?'#ffe4a8':'#ff9dad';
+   let budget=MAX_SPARKS;
+   for(let i=list.length-1;i>=0;i--){const c=list[i],x=rect.x+c.x*rect.width,y=rect.y+c.y*rect.height,p=c.progress;
+    const good=['COOL','FINE'].includes(c.rating),color=c.milestone?'#ffde87':good?palette[c.lane]:c.rating==='SAFE'?'#ffe4a8':'#ff9dad';
     const radius=rad+5+(calm?0:p*(good?32:9));ctx.globalAlpha=(1-p)*intensity;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=calm?2:Math.max(1,2.6*(1-p));
     ctx.beginPath();
     if(good){ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
-     if(!calm&&c.rating==='COOL'){const sparks=this.settings.graphicsQuality<1?4:8;for(let i=0;i<sparks;i++){const angle=i/sparks*Math.PI*2+(c.lane*.3),r=radius+6;ctx.beginPath();ctx.moveTo(x+Math.cos(angle)*r,y+Math.sin(angle)*r);ctx.lineTo(x+Math.cos(angle)*(r+5*(1-p)),y+Math.sin(angle)*(r+5*(1-p)));ctx.stroke();}}
+     if(!calm&&budget&&(c.rating==='COOL'||c.milestone)){
+      const count=Math.min(budget,this.settings.graphicsQuality<1?4:8);
+      spray(ctx,c,x,y,rad,count);budget-=count;
+     }
      if(c.slide&&!calm){ctx.beginPath();const d=c.lane===4?-1:1;ctx.moveTo(x-d*(radius+12),y-6);ctx.lineTo(x-d*radius,y);ctx.lineTo(x-d*(radius+12),y+6);ctx.stroke();}
     }else{ctx.moveTo(x-7,y-7);ctx.lineTo(x+7,y+7);ctx.moveTo(x+7,y-7);ctx.lineTo(x-7,y+7);ctx.stroke();}
    }
@@ -117,7 +157,20 @@ function install(app){
    }
   }finally{ctx.restore();}
  };
- $('settings').insertAdjacentHTML('beforeend',`<section class="settings-card" id="feedbackSettings33"><div class="eyebrow">33 / RESSENTI DU LIVE</div><h2>CHAQUE FRAPPE COMPTE.</h2><p>Halo précis pour COOL, anneau pour FINE, croix discrète pour une erreur et jauge de maintien. Aucun changement de score ni de fenêtre de jugement.</p><label>Intensité des effets<input id="vfxIntensity" type="range" min="0" max="1" step=".05"><output id="vfxIntensityOut"></output></label><label>Signature sonore<select id="sfxStyle"><option value="pulse">Pulse · cristal</option><option value="arcade">Arcade · harmonique</option><option value="soft">Soft · doux</option></select></label><label class="check"><input id="missSound" type="checkbox"> Signaler les erreurs par un son discret</label><button id="testFeedback33">Écouter le son de réussite</button><p id="motionPreference33" role="status"></p><p>Les effets respectent « Réduire les éclats », « Réduire les mouvements » et la préférence du système. Au maximum 48 impacts et 12 sons simultanés ; aucun flash plein écran.</p></section>`);
+ $('settings').insertAdjacentHTML('beforeend',`<section class="settings-card" id="feedbackSettings33">
+  <div class="eyebrow">33 / RESSENTI DU LIVE</div><h2>CHAQUE FRAPPE COMPTE.</h2>
+  <p>Les frappes COOL projettent des étincelles. Tous les 25 coups de combo, le halo se dore et le son devient plus aigu. Les maintiens et les chaînes ont chacun leur timbre.</p>
+  <label>Intensité des effets<input id="vfxIntensity" type="range" min="0" max="1" step=".05"><output id="vfxIntensityOut"></output></label>
+  <label>Signature sonore<select id="sfxStyle"><option value="pulse">Pulse · cristal</option><option value="arcade">Arcade · harmonique</option><option value="soft">Soft · doux</option></select></label>
+  <label class="check"><input id="missSound" type="checkbox"> Signaler les erreurs par un son discret</label>
+  <label>Son à tester<select id="soundPreview33">
+   <option value="tap">Frappe</option><option value="hold">Maintien</option><option value="slide">Glissé</option>
+   <option value="chain">Chaîne</option><option value="combo">Combo ×25</option>
+  </select></label>
+  <button id="testFeedback33">Écouter le son</button>
+  <p id="motionPreference33" role="status"></p>
+  <p>Les effets respectent « Réduire les éclats », « Réduire les mouvements » et la préférence du système. Au maximum 48 impacts, 96 étincelles et 12 sons simultanés. Aucun flash plein écran.</p>
+ </section>`);
  const sync=()=>{const o=options(app.settings);$('vfxIntensity').value=o.vfxIntensity;$('vfxIntensityOut').textContent=Math.round(o.vfxIntensity*100)+' %';$('sfxStyle').value=o.sfxStyle;$('missSound').checked=o.missSound;$('motionPreference33').textContent=reduced()?'Mouvements réduits : halos fixes, sans particules.':'Effets localisés actifs ; symboles et timing prioritaires.';};
  wrap('applySettings',prev=>{Object.assign(app.settings,options(app.settings));prev();syncMotion();
   if(app.audio.sfxGain)app.audio.sfxGain.gain.setTargetAtTime(app.audio.sfxVolume,app.audio.ctx.currentTime,.01);
@@ -127,15 +180,23 @@ function install(app){
   const candidate={...app.settings,[id]:id==='missSound'?$(id).checked:id==='vfxIntensity'?Number($(id).value):$(id).value};
   try{await app.store.put('settings',candidate);app.settings=candidate;app.applySettings();}finally{sync();}
  },'Enregistrement du ressenti…');
- $('testFeedback33').onclick=()=>app.run(async()=>{await app.audio.init();const played=sounds.play({rating:'COOL',note:{lane:0,type:'tap'}},app.settings);app.toast(played?'Son de réussite joué.':'Sons désactivés ou volume nul : aucun son joué.');},'Essai sonore…');
+ $('testFeedback33').onclick=()=>app.run(async()=>{
+  const example=$('soundPreview33').value;
+  await app.audio.init();
+  if(app.view!=='settings')return;
+  const lane=example==='slide'||example==='chain'?4:0;
+  const note={lane,type:example==='combo'?'tap':example};
+  const played=sounds.play({rating:'COOL',note,milestone:example==='combo'?25:0},app.settings);
+  app.toast(played?'Son joué.':'Vérifiez les sons de frappe et leur volume.');
+ },'Essai sonore…');
  // Some browsers defer media-query change events while a surface is busy.
  // Reconcile before the existing frame as well, never after stage rendering.
- const syncMotion=()=>{const value=reduced();document.documentElement.dataset.reducedMotion=String(value);if(app.stage.reduceMotion!==value){effects.clear();app.stage.reduceMotion=value;sync();}};
+ const syncMotion=()=>{const value=reduced();document.documentElement.dataset.reducedMotion=String(value);if(app.stage.reduceMotion!==value){effects.clear(effects.combo);app.stage.reduceMotion=value;sync();}};
  motion.addEventListener?.('change',syncMotion);
  wrap('frame',(prev,ts)=>{syncMotion();return prev(ts);});
  wrap('startGame',async(prev,...args)=>{reset();return prev(...args);});
  wrap('showView',(prev,view,...args)=>{if(view!=='game')reset();return prev(view,...args);});
- wrap('pause',prev=>{reset();return prev();});
+ wrap('pause',prev=>{effects.clear(effects.combo);sounds.stop();return prev();});
  wrap('finish',(...args)=>{reset();const [prev,...rest]=args;return prev(...rest);});
  if(app.restartPracticeLoop)wrap('restartPracticeLoop',(...args)=>{reset();const [prev,...rest]=args;return prev(...rest);});
  // A released pointer capture is a release of that source, never of a second device.
@@ -146,6 +207,6 @@ function install(app){
  };
  document.documentElement.dataset.feedback33Ready='true';
 }
-const api={MAX_EFFECTS,MAX_VOICES,MAX_CACHE,STYLES,options,cue,Effects,soundSpec,pcm,SoundBank,install};
+const api={MAX_EFFECTS,MAX_SPARKS,MAX_VOICES,MAX_CACHE,STYLES,options,cue,Effects,soundSpec,pcm,SoundBank,install};
 root.PulseFeedback33=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

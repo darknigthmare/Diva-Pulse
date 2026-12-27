@@ -114,21 +114,155 @@
         return { positions: new Float32Array(p), normals: new Float32Array(n), uv: new Float32Array(uv), indices: new Uint32Array(idx) };
     }
     const AVATARS = [{ id: 'miku', name: 'MIKU', full: 'Hatsune Miku', hair: '#42dbcd', accent: '#29e5d1', style: 'twintails', outfit: 'skirt', skin: '#ffe5d4' }, { id: 'rin', name: 'RIN', full: 'Kagamine Rin', hair: '#ffd76b', accent: '#ffbc40', style: 'bow', outfit: 'shorts', skin: '#ffe7d7' }, { id: 'len', name: 'LEN', full: 'Kagamine Len', hair: '#ffe079', accent: '#ffce50', style: 'spikes', outfit: 'shorts', skin: '#ffe4ce' }, { id: 'luka', name: 'LUKA', full: 'Megurine Luka', hair: '#f2a6cf', accent: '#ed92ca', style: 'long', outfit: 'dress', skin: '#ffe5db' }, { id: 'kaito', name: 'KAITO', full: 'KAITO', hair: '#508ee5', accent: '#51a5ff', style: 'short', outfit: 'coat', skin: '#ffe6d2' }, { id: 'meiko', name: 'MEIKO', full: 'MEIKO', hair: '#874d46', accent: '#f36f80', style: 'bob', outfit: 'skirt', skin: '#ffe1c9' }];
+    // Scene colours only fill in when neither Director nor Auto Show specifies a light.
+    const FILL = {
+        arena: [1,1,1], rooftop: [.78,.86,1], sakura: [1,.82,.77], orbital: [.84,.79,1]
+    };
     const STAGES = [{ id: 'arena', name: 'NEON ARENA', sub: 'Scène de concert', a: '#57efe6', b: '#bb7eff' }, { id: 'rooftop', name: 'MIDNIGHT CITY', sub: 'Toits de la ville', a: '#82bdff', b: '#ff84c1' }, { id: 'sakura', name: 'SAKURA GARDEN', sub: 'Jardin suspendu', a: '#ffa8d5', b: '#86edda' }, { id: 'orbital', name: 'GLASS ORBIT', sub: 'Observatoire orbital', a: '#bc9aff', b: '#68d9ff' }];
     const VERT = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 position; layout(location=1) in vec3 normal; layout(location=2) in vec2 uv; layout(location=3) in vec4 joints; layout(location=4) in vec4 weights;
-uniform mat4 uMVP,uModel; uniform bool uSkinned; uniform sampler2D uBones;
+uniform mat4 uMVP,uModel,uView; uniform bool uSkinned; uniform sampler2D uBones;
 layout(location=5) in float skinType; layout(location=6) in vec3 sdefC; layout(location=7) in vec3 sdefR0; layout(location=8) in vec3 sdefR1;
-out vec3 vNormal; out vec3 vWorld; out vec2 vUV;
+layout(location=9) in mat4 instanceWorld;
+layout(location=13) in vec4 instanceTint;
+layout(location=14) in float edgeScale;
+uniform vec3 uOutline;
+uniform bool uInstanced;
+uniform vec4 uColor;
+uniform float uGlow;
+out vec3 vNormal; out vec3 vWorld; out vec2 vUV; flat out vec4 vTint;
 mat4 bone(int j){return mat4(texelFetch(uBones,ivec2(0,j),0),texelFetch(uBones,ivec2(1,j),0),texelFetch(uBones,ivec2(2,j),0),texelFetch(uBones,ivec2(3,j),0));}
 ${root.PulseSkinning.glsl}
-void main(){vec3 p=position,n=normal;if(uSkinned)advancedSkin(p,n);gl_Position=uMVP*vec4(p,1.0);vWorld=(uModel*vec4(p,1.0)).xyz;vNormal=normalize(mat3(transpose(inverse(uModel)))*n);vUV=uv;}`;
+void main(){
+    vec3 p=position,n=normal;
+    if(uSkinned)advancedSkin(p,n);
+    mat4 model=uInstanced?instanceWorld:uModel;
+    vec4 world=model*vec4(p,1.0);
+    // uMVP is view-projection only for instanced geometry.
+    gl_Position=uMVP*(uInstanced?world:vec4(p,1.0));
+    vWorld=world.xyz; vNormal=normalize(mat3(transpose(inverse(model)))*n); vUV=uv;
+    vTint=uInstanced?instanceTint:vec4(uColor.rgb,uGlow);
+    if(uOutline.z>0. && gl_Position.w>0.) {
+        // Expand in CSS pixels after skinning, with bounded perspective falloff.
+        vec2 dir=(mat3(uView)*vNormal).xy;
+        float falloff=clamp(7.5/gl_Position.w,.5,1.5);
+        float px=min(5.,uOutline.z*clamp(edgeScale,0.,8.)*falloff);
+        gl_Position.xy+=dir/max(length(dir),.0001)*uOutline.xy*px*gl_Position.w;
+    }
+}`;
     const FRAG = `#version 300 es
 precision highp float;
-in vec3 vNormal,vWorld; in vec2 vUV; uniform vec4 uColor,uTexMul,uTexAdd,uSphereMul,uSphereAdd; uniform vec3 uEye,uAccent; uniform float uGlow,uLightIntensity; uniform vec3 uLightColor; uniform mat4 uView; uniform bool uTexture,uSphere; uniform int uSphereMode; uniform sampler2D uMap,uSphereMap; out vec4 frag;
+in vec3 vNormal, vWorld;
+in vec2 vUV;
+flat in vec4 vTint;
+uniform vec4 uColor, uTexMul, uTexAdd, uSphereMul, uSphereAdd;
+uniform vec3 uEye, uAccent, uLightColor;
+uniform float uLightIntensity;
+uniform mat4 uView, uLightVP;
+uniform bool uTexture, uSphere, uDepthPass, uCinema, uShafts;
+uniform int uSphereMode, uMaterial;
+uniform sampler2D uMap, uSphereMap;
+uniform highp sampler2D uDepth;
+uniform float uTexel;
+out vec4 frag;
+
+const vec3 key = vec3(-1., 2., 2.) / 3.;
 vec3 tint(vec3 c,vec4 m,vec4 a){vec3 q=mix(vec3(1.0),c*m.rgb,m.a);return clamp(q+(q-vec3(1.0))*a.a,0.0,1.0)+a.rgb;}
-void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(tint(tex.rgb,uTexMul,uTexAdd),tex.a);}if(base.a<.02)discard;vec3 n=normalize(vNormal);float light=max(dot(n,normalize(vec3(-.5,1.0,1.0))),0.0);light=.35+floor(light*4.0)/4.0*.65;float rim=pow(1.0-abs(dot(n,normalize(uEye-vWorld))),3.0);vec3 color=base.rgb*light*uLightColor*uLightIntensity+uAccent*rim*.20+base.rgb*uGlow;if(uSphere){vec3 viewNormal=normalize(mat3(uView)*n);vec2 suv=viewNormal.xy*.5+.5;vec3 sp=tint(texture(uSphereMap,suv).rgb,uSphereMul,uSphereAdd);if(uSphereMode==1)color*=sp;else if(uSphereMode==2)color+=sp;}float fog=1.0-exp(-length(uEye-vWorld)*.007);color=mix(color,vec3(.025,.03,.065),fog);frag=vec4(color,base.a);}`;
+vec3 linearRGB(vec3 c) {
+    return mix(c/12.92, pow(max((c+.055)/1.055,vec3(0.)),vec3(2.4)), step(.04045,c));
+}
+vec3 filmic(vec3 c) {
+    // Fitted ACES curve, followed by display transfer. Preserve alpha separately.
+    vec3 x = max(c,vec3(0.)) * .82;
+    x = clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
+    return mix(12.92*x, 1.055*pow(x,vec3(1./2.4))-.055, step(.0031308,x));
+}
+bool inMap(vec3 q) {
+    return all(greaterThan(q,vec3(0.))) && all(lessThan(q,vec3(1.)));
+}
+float visibility(vec3 q, float incidence, out float thickness) {
+    thickness = 0.;
+    if (uTexel == 0. || !inMap(q)) return 1.;
+    float z = q.z - (.00065 + .0013*(1.-max(incidence,0.)));
+    vec2 d = vec2(.65,-.65)*uTexel;
+    vec4 depths = vec4(texture(uDepth,q.xy+d.xx).r,texture(uDepth,q.xy+d.xy).r,
+                       texture(uDepth,q.xy+d.yx).r,texture(uDepth,q.xy+d.yy).r);
+    thickness = max(0.,q.z-dot(depths,vec4(.25)))*28.;
+    return dot(step(vec4(z),depths),vec4(.25));
+}
+vec3 air(vec3 radiance, vec3 view, vec3 q, float distanceToEye) {
+    // Single scattering in a height-dependent haze, with directional forward scattering.
+    float density = exp(-.28*max(0.,(uEye.y+vWorld.y)*.5));
+    float opacity = 1.-exp(-.025*density*distanceToEye);
+    float phase = .75*(1.+pow(abs(dot(view,key)),2.));
+    float forward = 1./pow(max(.25,1.36+1.2*dot(view,key)),1.5);
+    float shaft = 1.;
+    if (uShafts && uTexel>0.) {
+        // Integrate light visibility along the last six metres of the camera ray.
+        vec3 stride = mat3(uLightVP)*view*(min(distanceToEye,6.)/12.);
+        for (int i=0;i<6;i++) {
+            vec3 probe = q + stride*(float(i)+.5);
+            if (inMap(probe) && probe.z>texture(uDepth,probe.xy).r+.001) shaft-=1./6.;
+        }
+    }
+    vec3 scatter = (.038*phase*linearRGB(uAccent) + .032*forward*uLightColor*shaft)*uLightIntensity;
+    return mix(radiance,scatter,opacity);
+}
+void main() {
+    vec4 tex = uTexture ? texture(uMap,vUV) : vec4(1.);
+    float alpha = uColor.a*tex.a;
+    if (alpha < (uDepthPass ? .5 : .02)) discard;
+    if (uDepthPass) { frag=vec4(0.); return; }
+    if (uMaterial==4) {
+        if (tex.a<.98) discard;
+        frag=uColor;
+        return;
+    }
+    vec3 pigment = uTexture ? tint(tex.rgb,uTexMul,uTexAdd) : vec3(1.);
+    vec3 n=normalize(vNormal), view=normalize(uEye-vWorld);
+    float ndl=dot(n,key), facing=clamp(abs(dot(n,view)),0.,1.);
+    float rim=pow(1.-facing,3.), distanceToEye=length(uEye-vWorld);
+    vec3 color;
+    if (!uCinema) {
+        vec3 base=vTint.rgb*pigment;
+        float light=.35+floor(max(ndl,0.)*4.)/4.*.65;
+        color=base*light*uLightColor*uLightIntensity+uAccent*rim*.20+base*vTint.a;
+    } else {
+        // glTF baseColorFactor is linear. Palette colours and texture texels are sRGB.
+        vec3 albedo=(uMaterial==3 ? vTint.rgb : linearRGB(vTint.rgb))*linearRGB(pigment);
+        if (uMaterial==2) {
+            // Light shafts fade towards the cone boundary and the floor.
+            float column=pow(facing,1.8)*smoothstep(0.,.26,vUV.y);
+            frag=vec4(filmic(albedo*uLightColor*1.6),column*(.035+.16*vUV.y)*min(uLightIntensity,1.5));
+            return;
+        }
+        vec3 q=(uLightVP*vec4(vWorld,1.)).xyz*.5+.5;
+        float thickness;
+        float lit=visibility(q,ndl,thickness);
+        float diffuse=mix(.22,.96,max(0.,ndl)*lit);
+        vec3 lighting=vec3(diffuse);
+        if (uMaterial==1) {
+            // Thin skin approximation: warm wrapped diffuse and depth-limited transmission.
+            float wrap=max(0.,(ndl+.45)/1.45);
+            vec3 transmission=exp(-thickness*vec3(5.,12.,24.))*max(0.,-ndl);
+            lighting+=vec3(.32,.13,.06)*(wrap-max(ndl,0.))*lit+vec3(.42,.14,.08)*transmission;
+        }
+        color=albedo*(lighting*uLightColor*uLightIntensity+vTint.a)
+              +linearRGB(uAccent)*rim*.065*uLightIntensity;
+        color=air(color,view,q,distanceToEye);
+    }
+    if(uSphere) {
+        vec3 viewNormal=normalize(mat3(uView)*n);
+        vec3 sp=tint(texture(uSphereMap,viewNormal.xy*.5+.5).rgb,uSphereMul,uSphereAdd);
+        if(uCinema)sp=linearRGB(sp);
+        if(uSphereMode==1)color*=sp;else if(uSphereMode==2)color+=sp;
+    }
+    if(uCinema)color=filmic(color);
+    else color=mix(color,vec3(.025,.03,.065),1.-exp(-distanceToEye*.007));
+    frag=vec4(color,alpha);
+}
+`;
     class Stage {
         constructor(canvas) {
             this.canvas = canvas;
@@ -142,6 +276,7 @@ void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(
             this.cameraMode = 'auto';
             this.dance = 'idol';
             this.quality = 1.5;
+            this.cinematicLighting = true;
             this.reduceMotion = false;
             this.events = [];this.blend=.5;this.lights=true;this.spacing=1;this.modelRotation=0;this.modelScale=1;
             this.frame = 0;
@@ -156,9 +291,23 @@ void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(
         }
         initGL() { const gl = this.gl; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
             throw Error(gl.getShaderInfoLog(s)); return s; } const vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity'])
-            this.u[k] = gl.getUniformLocation(p, 'u' + k); gl.useProgram(p); gl.uniform1i(this.u.Map, 0); gl.uniform1i(this.u.Bones, 1); gl.uniform1i(this.u.SphereMap, 2); this.boneCapacity=Math.min(1024,gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.boneTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, this.boneCapacity, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE); }
-        upload(data) { const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao); const buffers = [],attributes=[]; for (const [loc, array, size] of [[0, data.positions, 3], [1, data.normals, 3], [2, data.uv, 2], [3, data.joints, 4], [4, data.weights, 4], [5,data.skinTypes,1], [6,data.sdefC,3], [7,data.sdefR0,3], [8,data.sdefR1,3]]) {
+            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'Material', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'Shafts'])
+            this.u[k] = gl.getUniformLocation(p, 'u' + k); gl.useProgram(p); gl.uniform1i(this.u.Map, 0); gl.uniform1i(this.u.Bones, 1); gl.uniform1i(this.u.SphereMap, 2); this.boneCapacity=Math.min(1024,gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.boneTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, this.boneCapacity, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
+            this.shadow = null;
+            this.shadowUnavailable = false;
+            const ortho = I();
+            ortho[0] = ortho[5] = 1/5;
+            ortho[10] = -2/28;
+            ortho[14] = -1;
+            this.lightVP = mul(ortho, lookAt([-5,11,10],[0,1,0]));
+            gl.uniformMatrix4fv(this.u.LightVP,false,this.lightVP);
+            gl.uniform1i(this.u.Depth,3);
+            this.u.Instanced = gl.getUniformLocation(p, 'uInstanced');
+            this.u.Outline = gl.getUniformLocation(p, 'uOutline');
+            this.instanceBase = I();
+            this.instancing = typeof gl.drawElementsInstanced === 'function' && typeof gl.vertexAttribDivisor === 'function';
+        }
+        upload(data) { const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao); const buffers = [],attributes=[]; for (const [loc, array, size] of [[0, data.positions, 3], [1, data.normals, 3], [2, data.uv, 2], [3, data.joints, 4], [4, data.weights, 4], [5,data.skinTypes,1], [6,data.sdefC,3], [7,data.sdefR0,3], [8,data.sdefR1,3], [14,data.edgeScales,1]]) {
             if (!array) {
                 gl.disableVertexAttribArray(loc);
                 gl.vertexAttrib4f(loc, 0, 0, 0, loc === 4 ? 1 : 0);
@@ -170,10 +319,10 @@ void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(
             gl.bufferData(gl.ARRAY_BUFFER, array, gl.STATIC_DRAW);
             gl.enableVertexAttribArray(loc);
             gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
-        } const ib = gl.createBuffer(); buffers.push(ib); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW); gl.bindVertexArray(null); return { ...data, vao, buffers, attributes, positionBuffer:buffers[0]||null, uvBuffer:data.uv?buffers[2]:null, count: data.indices.length }; }
+        } const ib = gl.createBuffer(); buffers.push(ib); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW); gl.bindVertexArray(null); return { ...data, vao, buffers, attributes, indexBuffer:ib, positionBuffer:buffers[0]||null, uvBuffer:data.uv?buffers[2]:null, count: data.indices.length }; }
         uploadMMDPart(shared, indices) {
             const gl=this.gl,vao=gl.createVertexArray();gl.bindVertexArray(vao);
-            for(let loc=0;loc<9;loc++){const a=shared.attributes[loc];if(a){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,a.size,gl.FLOAT,false,0,0);}else{gl.disableVertexAttribArray(loc);gl.vertexAttrib4f(loc,0,0,0,loc===4?1:0);}}
+            for(const loc of [0,1,2,3,4,5,6,7,8,14]){const a=shared.attributes[loc];if(a){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,a.size,gl.FLOAT,false,0,0);}else{gl.disableVertexAttribArray(loc);gl.vertexAttrib4f(loc,0,0,0,loc===4?1:0);}}
             const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);gl.bindVertexArray(null);
             return {...shared,vao,buffers:[ib],indices,count:indices.length,sharedVertexBuffers:true};
         }
@@ -183,7 +332,11 @@ void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(
         rig(id, costume) {
             let a = AVATARS.find(a => a.id === id) || AVATARS[0], r = node(id), skin = a.skin, hair = a.hair, accent = a.accent, dark = costume === 'snow' ? '#f4f4ff' : costume === 'noir' ? '#17151f' : '#252839', cloth = costume === 'neon' ? '#253247' : costume === 'snow' ? '#f0f3ff' : costume === 'noir' ? '#30263c' : a.id === 'meiko' ? '#bb4259' : a.id === 'kaito' ? '#eff2ff' : '#c8d2e2';
             let body = add(r, node('hip', [0, 1.33, 0])), torso = add(body, node('torso', [0, .39, 0]));
-            const m = (par, k, c, p, s, g = 0) => this.mesh(par, k, c, p, s, g);
+            const m = (par, k, c, p, s, g = 0) => {
+                const part = this.mesh(par, k, c, p, s, g);
+                if (c === skin) part.material = 1;
+                return part;
+            };
             m(torso, 'sphere', cloth, [0, .14, 0], [.65, .94, .38]);
             m(body, 'sphere', dark, [0, -.015, 0], [.64, .35, .37]);
             m(torso, 'cylinder', skin, [0, .67, 0], [.16, .25, .16]);
@@ -298,6 +451,99 @@ void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(
         setCast(ids, costume = this.costume) { this.cast = ids.slice(0, 3); this.costume = costume; if (!this.available)
             return; this.performers = node('performers'); this.rigs = []; this.cast.forEach((id, i) => { let r = this.rig(id, Array.isArray(costume) ? costume[i] || 'classic' : costume); r.p = [this.cast.length === 1 ? 0 : this.cast.length === 2 ? (i === 0 ? -.75 : .75) : [0, -1.65, 1.65][i], 0, this.cast.length === 3 && i > 0 ? -.35 : 0]; if (this.cast.length === 3)
             r.s = [.91, .91, .91]; r.baseX=r.p[0];r.baseZ=r.p[2];add(this.performers, r); this.rigs.push(r); }); }
+        // One VAO and stream per repeated primitive, retained across stage changes.
+        // Ordinary meshes (including actors) keep their original, non-instanced VAOs.
+        prepareInstances(root) {
+            this.instanceBatches = [];
+            if (!this.instancing) return;
+            const gl = this.gl, groups = new Map();
+            function visit(n) {
+                if (n.geo && n.color[3] === 1 && !n.material && !n.texture && !n.sphereTexture && !n.skin && !n.surface) {
+                    if (!groups.has(n.geo)) groups.set(n.geo, []);
+                    groups.get(n.geo).push(n);
+                }
+                n.children.forEach(visit);
+            }
+            visit(root);
+            for (const [geo, nodes] of groups) {
+                if (nodes.length < 2) continue;
+                let batch = geo.instanceBatch;
+                if (!batch) {
+                    const vao = gl.createVertexArray(), buffer = gl.createBuffer();
+                    if (!vao || !buffer) {
+                        if (vao) gl.deleteVertexArray(vao);
+                        if (buffer) gl.deleteBuffer(buffer);
+                        continue;
+                    }
+                    gl.bindVertexArray(vao);
+                    geo.attributes.forEach(({buffer, size}, loc) => {
+                        gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+                        gl.enableVertexAttribArray(loc);
+                        gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+                    });
+                    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, geo.indexBuffer);
+                    gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+                    // Four world matrix columns and an opaque RGB + glow per instance.
+                    for (let i = 0; i < 5; i++) {
+                        gl.enableVertexAttribArray(9+i);
+                        gl.vertexAttribPointer(9+i, 4, gl.FLOAT, false, 80, 16*i);
+                        gl.vertexAttribDivisor(9+i, 1);
+                    }
+                    gl.bindVertexArray(null);
+                    batch = geo.instanceBatch = { vao, buffer, indices: geo.count };
+                }
+                if (!batch.data || batch.data.length < nodes.length * 20) {
+                    batch.data = new Float32Array(nodes.length * 20);
+                    gl.bindBuffer(gl.ARRAY_BUFFER, batch.buffer);
+                    gl.bufferData(gl.ARRAY_BUFFER, batch.data.byteLength, gl.DYNAMIC_DRAW);
+                }
+                for (const n of nodes) n.instanceBatch = batch;
+                this.instanceBatches.push(batch);
+            }
+            gl.bindBuffer(gl.ARRAY_BUFFER, null);
+        }
+        drawInstances(vp, list) {
+            this.instanceCount = this.instanceDraws = 0;
+            // Explicit V37 mode keeps the original CPU matrix multiplication and draw order.
+            if (!this.instancing || !this.cinematicLighting || !this.instanceBatches.length) return;
+            for (const batch of this.instanceBatches) batch.count = 0;
+            // Compact only visible, opaque scenery. Preserve all transparent draw order.
+            let keep = 0;
+            for (const n of list) {
+                const batch = n.instanceBatch;
+                if (!batch || n.color[3] !== 1) {
+                    list[keep++] = n;
+                    continue;
+                }
+                const offset = batch.count++ * 20, data = batch.data;
+                data.set(n.world, offset);
+                data.set(n.color, offset+16);
+                data[offset+19] = n.glow;
+            }
+            this.instanceCount = list.length - keep;
+            list.length = keep;
+            if (!this.instanceCount) return;
+            const gl = this.gl, u = this.u;
+            gl.depthMask(true);
+            gl.uniform1i(u.Instanced, 1);
+            gl.uniform1i(u.Skinned, 0);
+            gl.uniform1i(u.Texture, 0);
+            gl.uniform1i(u.Sphere, 0);
+            gl.uniform1i(u.Material, 0);
+            gl.uniform4f(u.Color, 1, 1, 1, 1);
+            gl.uniformMatrix4fv(u.Model, false, this.instanceBase);
+            gl.uniformMatrix4fv(u.MVP, false, vp);
+            for (const batch of this.instanceBatches) {
+                if (!batch.count) continue;
+                gl.bindVertexArray(batch.vao);
+                gl.bindBuffer(gl.ARRAY_BUFFER, batch.buffer);
+                gl.bufferSubData(gl.ARRAY_BUFFER, 0, batch.data, 0, batch.count * 20);
+                gl.drawElementsInstanced(gl.TRIANGLES, batch.indices, gl.UNSIGNED_INT, 0, batch.count);
+                this.instanceDraws++;
+            }
+            gl.uniform1i(u.Instanced, 0);
+            gl.bindBuffer(gl.ARRAY_BUFFER, null);
+        }
         setStage(id) {
             this.stageId = STAGES.some(x => x.id === id) ? id : 'arena';
             if (!this.available)
@@ -311,6 +557,7 @@ void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(
               for(let i=0;i<6;i++){const pivot=add(this.concertFX,node('spotlight',[(i-2.5)*1.25,4.6,-3.3]));
                 this.mesh(pivot,'box','#283347',[0,0,0],[.3,.25,.35]);
                 const beam=this.mesh(pivot,'cone',i%2?preset.a:preset.b,[0,-2.5,0],[2.0,5,2.0],.8,.05);
+                beam.material = 2;
                 this.beams.push({pivot,beam,index:i});
               }
               for(let i=0;i<34;i++){const x=(i%17-8)*.5,z=3.8+Math.floor(i/17)*.7;
@@ -384,6 +631,7 @@ void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(
                     let beam = m('cylinder', i % 2 ? preset.a : preset.b, [side * (3 + i * .7), 3, -3], [.025, 6, .025], .8);
                     beam.q = quatEuler(0, 0, side * (.20 + i * .08));
                 }
+            this.prepareInstances(r);
         }
         eventAt(time) { let event = null; for (const e of this.events || [])
             if (e.time <= time && (!event || e.time >= event.time))
@@ -443,6 +691,38 @@ void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(
             const pose={eye:[target[0],target[1],target[2]+distance],target,fov,far:Math.max(150,distance+depth+10)};
             this.reducedCameraCache={key,pose};return pose;
         }
+        shadowTarget(size) {
+            const gl = this.gl;
+            if (this.shadow?.size === size) return this.shadow;
+            if (this.shadow) {
+                gl.deleteTexture(this.shadow.texture);
+                gl.deleteFramebuffer(this.shadow.framebuffer);
+                this.shadow = null;
+            }
+            if (!size || this.shadowUnavailable) return null;
+            const texture = gl.createTexture(), framebuffer = gl.createFramebuffer();
+            if (texture && framebuffer) {
+                gl.activeTexture(gl.TEXTURE3);
+                gl.bindTexture(gl.TEXTURE_2D, texture);
+                gl.texStorage2D(gl.TEXTURE_2D, 1, gl.DEPTH_COMPONENT24, size, size);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+                gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+                gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, texture, 0);
+                gl.drawBuffers([gl.NONE]);
+                gl.readBuffer(gl.NONE);
+                const ready = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+                gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+                gl.bindTexture(gl.TEXTURE_2D, null);
+                if (ready) return this.shadow = { size, texture, framebuffer };
+            }
+            gl.deleteFramebuffer(framebuffer);
+            gl.deleteTexture(texture);
+            this.shadowUnavailable = true;
+            return null;
+        }
         render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, energy = .4,beat=time*bpm/60 } = {}) {
             if (!this.available)
                 return;
@@ -497,9 +777,12 @@ void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(
             if(calmCamera)current=calmCamera;
             this.eye=current.eye;this.target=current.target;this.frame++;
             const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
-            const viewMatrix=lookAt(this.eye,this.target),vp=mul(perspective(activeMmdCam?activeMmdCam.fov:.64,w/h,.1,calmCamera?.far??150),viewMatrix);gl.uniformMatrix4fv(this.u.View,false,viewMatrix);
+            const viewMatrix=lookAt(this.eye,this.target),vp=mul(perspective(activeMmdCam?activeMmdCam.fov:.64,w/h,.1,calmCamera?.far??150),viewMatrix);
             let preset = STAGES.find(x => x.id === this.stageId);
-            const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight);gl.uniform3fv(this.u.LightColor,light?.color||[1,1,1]);gl.uniform1f(this.u.LightIntensity,light?.intensity??1);
+            const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
+            const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight);
+            gl.uniform3fv(this.u.LightColor,light?.color || (cinema ? FILL[preset.id] : FILL.arena));
+            gl.uniform1f(this.u.LightIntensity,light?.intensity??1);
             gl.uniform3fv(this.u.Eye, this.eye);
             gl.uniform3fv(this.u.Accent, rgb(preset.a));
             const decorTime=this.reduceMotion?0:time,decorEnergy=this.reduceMotion?.4:energy;
@@ -531,20 +814,28 @@ void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(
             function collect(n) {if(n.hidden)return; if (n.geo)
                 list.push(n); n.children.forEach(collect); }
             collect(this.environment);
+            const firstActor = list.length;
             if(this.director?.models?.length)this.director.models.forEach(m=>collect(m.root)); else collect(this.custom ? this.custom.root : this.performers);
-            list.sort((a, b) => (b.color?.[3] ?? 1) - (a.color?.[3] ?? 1));
+            this.edgeDraws = 0;
             this.paletteUploads=0;const palettes=new Map();let lastPalette=null;
-            for (const n of list) {
+            const draw = (n, matrix, depth) => {
                 gl.bindVertexArray(n.geo.vao);
-                gl.uniformMatrix4fv(this.u.Model, false, n.world);
-                gl.uniformMatrix4fv(this.u.MVP, false, mul(vp, n.world));
+                gl.uniformMatrix4fv(this.u.MVP, false, mul(matrix, n.world));
                 gl.uniform4fv(this.u.Color, n.color || [1, 1, 1, 1]);
-                gl.uniform4fv(this.u.TexMul,n.surface?.textureMul||[1,1,1,1]);gl.uniform4fv(this.u.TexAdd,n.surface?.textureAdd||[0,0,0,0]);gl.uniform4fv(this.u.SphereMul,n.surface?.sphereMul||[1,1,1,1]);gl.uniform4fv(this.u.SphereAdd,n.surface?.sphereAdd||[0,0,0,0]);gl.uniform1f(this.u.Glow, n.glow || 0);
                 gl.uniform1i(this.u.Texture, !!n.texture);
                 if (n.texture) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, n.texture); }
-                gl.uniform1i(this.u.Sphere, !!n.sphereTexture);
-                gl.uniform1i(this.u.SphereMode, n.sphereMode||0);
-                if(n.sphereTexture){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,n.sphereTexture);}
+                if (!depth) {
+                    gl.uniform1i(this.u.Material, n.material || 0);
+                    gl.uniform4fv(this.u.TexMul,n.surface?.textureMul||[1,1,1,1]);
+                    gl.uniform4fv(this.u.TexAdd,n.surface?.textureAdd||[0,0,0,0]);
+                    gl.uniform4fv(this.u.SphereMul,n.surface?.sphereMul||[1,1,1,1]);
+                    gl.uniform4fv(this.u.SphereAdd,n.surface?.sphereAdd||[0,0,0,0]);
+                    gl.uniform1f(this.u.Glow, n.glow || 0);
+                    gl.uniform1i(this.u.Sphere, !!n.sphereTexture);
+                    gl.uniform1i(this.u.SphereMode, n.sphereMode||0);
+                    if(n.sphereTexture){gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,n.sphereTexture);}
+                    gl.depthMask((n.color?.[3] ?? 1) >= .98);
+                }
                 gl.uniform1i(this.u.Skinned, !!n.skin);
                 if (n.skin) {
                     let matrices=palettes.get(n.skin);
@@ -553,12 +844,66 @@ void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(
                     gl.bindTexture(gl.TEXTURE_2D, this.boneTex);
                     if(lastPalette!==n.skin){gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 4, n.skin.joints.length, gl.RGBA, gl.FLOAT, matrices);lastPalette=n.skin;this.paletteUploads++;}
                 }
-                gl.depthMask((n.color?.[3] ?? 1) >= .98);
                 gl.drawElements(gl.TRIANGLES, n.geo.count, gl.UNSIGNED_INT, 0);
+                const edge = n.surface?.edge;
+                if (!depth && cinema && edge && n.color[3] >= .98 && n.geo.count) {
+                    // The PMX/PMD Z reflection reverses winding. Keep CCW back faces
+                    // and reuse the part's VAO, texture and current bone palette.
+                    gl.enable(gl.CULL_FACE);
+                    gl.depthMask(false);
+                    gl.uniform1i(this.u.Material, 4);
+                    gl.uniform4fv(this.u.Color, edge.color);
+                    gl.uniform3f(this.u.Outline, 2/w, 2/h, edge.size);
+                    try {
+                        gl.drawElements(gl.TRIANGLES, n.geo.count, gl.UNSIGNED_INT, 0);
+                        this.edgeDraws++;
+                    } finally {
+                        gl.uniform3f(this.u.Outline, 0, 0, 0);
+                        gl.uniform1i(this.u.Material, n.material || 0);
+                        gl.uniform4fv(this.u.Color, n.color);
+                        gl.depthMask(true);
+                        gl.disable(gl.CULL_FACE);
+                    }
+                }
+            };
+            const shadow = this.shadowTarget(cinema && this.lights && list.length > firstActor ? (this.quality >= 2 ? 1024 : 512) : 0);
+            this.shadowDraws = 0;
+            if (shadow) {
+                // Both passes share the animated geometry, palette cache and alpha cutouts.
+                gl.activeTexture(gl.TEXTURE3);
+                gl.bindTexture(gl.TEXTURE_2D, null);
+                gl.bindFramebuffer(gl.FRAMEBUFFER, shadow.framebuffer);
+                gl.viewport(0, 0, shadow.size, shadow.size);
+                gl.clear(gl.DEPTH_BUFFER_BIT);
+                gl.uniform1i(this.u.DepthPass, 1);
+                try {
+                    for (let i=firstActor; i<list.length; i++) {
+                        const n = list[i];
+                        if ((n.color?.[3] ?? 1) < .98) continue;
+                        draw(n, this.lightVP, true);
+                        this.shadowDraws++;
+                    }
+                } finally {
+                    gl.uniform1i(this.u.DepthPass, 0);
+                    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+                    gl.viewport(0, 0, this.canvas.width, this.canvas.height);
+                }
+                gl.activeTexture(gl.TEXTURE3);
+                gl.bindTexture(gl.TEXTURE_2D, shadow.texture);
+            }
+            gl.uniformMatrix4fv(this.u.View, false, viewMatrix);
+            gl.uniform1i(this.u.Cinema, !!cinema);
+            gl.uniform1i(this.u.Shafts, !!shadow && this.quality >= 2);
+            gl.uniform1f(this.u.Texel, shadow ? 1/shadow.size : 0);
+            list.sort((a, b) => (b.color?.[3] ?? 1) - (a.color?.[3] ?? 1));
+            this.drawInstances(vp, list);
+            for (const n of list) {
+                gl.uniformMatrix4fv(this.u.Model, false, n.world);
+                draw(n, vp, false);
             }
             gl.depthMask(true);
             gl.bindVertexArray(null);
-            this.drawCalls = list.length;
+            this.drawCalls = list.length + this.instanceDraws + this.shadowDraws + this.edgeDraws;
         }
 
         async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false) {
@@ -580,7 +925,7 @@ void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(
             const gl=this.gl, textures=[], warnings=[...compatibilityWarnings];
             for(const path of pmx.textures){const resolved=root.PulseMMDCompat.resolveTexture(textureFiles,name,path);if(resolved.warning)warnings.push(resolved.warning);const file=resolved.file;if(!file){textures.push(null);continue}let tex=null;try{const blob=file.blob||file,isTGA=/\.tga$/i.test(path),image=isTGA?await tgaOf(blob):await bitmapOf(blob);/* No texture binding may span an await: live rendering can change the active unit and bind the float bone palette. */tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex);if(isTGA){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,image.width,image.height,0,gl.RGBA,gl.UNSIGNED_BYTE,image.data)}else{gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);image.close?.()}gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.generateMipmap(gl.TEXTURE_2D);textures.push(tex)}catch(e){if(tex)gl.deleteTexture(tex);textures.push(null);warnings.push('Texture non chargée : '+path+' ('+e.message+')')}}
             if(!this.available||generation!==(this.contextGeneration||0)){textures.filter(Boolean).forEach(t=>gl.deleteTexture(t));throw Error('Chargement MMD annulé : contexte graphique renouvelé.');}
-            const shared=this.upload({positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,indices:new Uint32Array(0)});const geos=[shared],parts=[],skin={joints:bones,inverse};for(const mat of pmx.materials){const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount),data=this.uploadMMDPart(shared,sub);data.basePositions=pmx.positions;geos.push(data);const part=add(modelRoot,node('mmd-material'));part.geo=data;part.color=[...mat.diffuse];part.surface=root.PulseMMDSurface.baseMaterial(mat);part.texture=textures[mat.texture]||null;part.sphereTexture=(mat.sphereMode===1||mat.sphereMode===2)?(textures[mat.sphere]||null):null;part.sphereMode=part.sphereTexture?mat.sphereMode:0;part.glow=0;part.skin=skin;parts.push(part)}
+            const shared=this.upload({positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)});const geos=[shared],parts=[],skin={joints:bones,inverse};for(const mat of pmx.materials){const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount),data=this.uploadMMDPart(shared,sub);data.basePositions=pmx.positions;geos.push(data);const part=add(modelRoot,node('mmd-material'));part.geo=data;part.color=[...mat.diffuse];part.surface=root.PulseMMDSurface.baseMaterial(mat);part.texture=textures[mat.texture]||null;part.sphereTexture=(mat.sphereMode===1||mat.sphereMode===2)?(textures[mat.sphere]||null):null;part.sphereMode=part.sphereTexture?mat.sphereMode:0;part.glow=0;part.skin=skin;parts.push(part)}
             const motions=motionBuffers.map((b,i)=>root.PulseMMD.parseVmd(b,{full:true}));
             const boneTracks=new Map(),morphTracks=new Map(),cameraTracks=[];for(const m of motions){for(const k of m.bones){if(!boneTracks.has(k.name))boneTracks.set(k.name,[]);boneTracks.get(k.name).push(k)}for(const k of m.morphs){if(!morphTracks.has(k.name))morphTracks.set(k.name,[]);morphTracks.get(k.name).push(k)}cameraTracks.push(...m.cameras)}for(const arr of [...boneTracks.values(),...morphTracks.values()])arr.sort((a,b)=>a.frame-b.frame);cameraTracks.sort((a,b)=>a.frame-b.frame);
             const pose=poseText?root.PulseMMD.parseVpd(poseText,{full:true}):null;
@@ -815,6 +1160,7 @@ void main(){vec4 base=uColor;if(uTexture){vec4 tex=texture(uMap,vUV);base*=vec4(
                     let part = add(nodes[i], node('primitive'));
                     part.geo = data;
                     let material = json.materials?.[pr.material] || {}, pbr = material.pbrMetallicRoughness || {};
+                    part.material = 3;
                     part.color = pbr.baseColorFactor || [.8, .8, .8, 1];
                     part.texture = textures[pbr.baseColorTexture?.index];
                     part.glow = material.extensions?.KHR_materials_unlit ? .5 : 0;

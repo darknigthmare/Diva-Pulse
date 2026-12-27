@@ -6,9 +6,15 @@ Jeu de rythme autonome : cinq difficultés, partitions éditables, AutoMap, Auto
 
 Lancer `LANCER_WINDOWS.bat` sous Windows ou `LANCER_MAC_LINUX.command` sous macOS/Linux. Python 3 doit être disponible. Autre possibilité : `python3 lancer.py`. Les données de bibliothèque restent dans le navigateur ; exporter un `.pulsebundle` avant migration ou nettoyage du stockage.
 
-## Version proposée — V37
+## Scène et retours en jeu
 
-La [PR #2](https://github.com/darknigthmare/Diva-Pulse/pull/2) poursuit l’application des guides gamedev au rythme, au cycle audio, aux sauvegardes et à la fiabilité des prises. `main` reste sur V34, intégrée par la [PR #1](https://github.com/darknigthmare/Diva-Pulse/pull/1).
+Dans **Réglages → Affichage & accessibilité**, le **Rendu cinéma** ajoute les ombres et la brume dès la qualité Équilibrée. Choisir Haute pour les rayons volumétriques ou décocher l’option pour retrouver l’éclairage classique. Les sons de frappe se testent séparément dans les réglages. L’Académie propose un essai guidé à 75 % avant chaque leçon.
+
+[Rendu, HUD, sons et comparaisons V37](docs/SCENE_ET_RETOURS_V37.md) · [Provenance des contenus](docs/PROVENANCE_SCENE_V37.md)
+
+## Version V37
+
+La [PR #2](https://github.com/darknigthmare/Diva-Pulse/pull/2) a intégré les améliorations du rythme, du cycle audio, des sauvegardes et de la fiabilité des prises à `main`.
 
 - La finalisation d’une prise conserve ses options moteur, sa partition, ses entrées et son résultat avant toute attente du stockage. Les modes assistés restent séparés des records normaux.
 - Une écriture tardive ne rouvre pas un ancien résultat et ne modifie pas une nouvelle partie. Les records et l’historique sont enregistrés dans un ordre cohérent.

@@ -1,7 +1,7 @@
 (function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
-    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
+    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
     const sceneDefault = stage => ({ cast: ['miku'], costumes: ['classic', 'classic', 'classic'], stage: stage || 'arena', camera: 'auto', dance: 'idol', events: [], modelAsset: null, blend:.5,lights:true,spacing:1,modelRotation:0,modelScale:1 });
     function cleanScene(raw, fallback = 'arena') { if(raw?.secondaryPhysics27)raw={...raw,secondaryPhysics27:root.PulseSecondaryPhysics.normalize(raw.secondaryPhysics27)}; if(raw?.faceTrack)raw={...raw,faceTrack:root.PulseFace.validate(raw.faceTrack)}; const s = { ...sceneDefault(fallback), ...(raw || {}) }, ids = P.AVATARS.map(x => x.id), stages = P.STAGES.map(x => x.id), cameras = ['auto', 'front', 'close', 'wide', 'orbit', 'high'], dances = ['idol', 'step', 'wave', 'clap', 'reach', 'spin', 'pose']; s.cast = Array.isArray(s.cast) ? s.cast.filter(x => ids.includes(x)).slice(0, 3) : ['miku']; if (!s.cast.length)
         s.cast = ['miku']; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
@@ -111,15 +111,33 @@
             on('importLyrics', 'click', () => $('lyricsInput').click());
             on('lyricsInput', 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 await this.importLyrics(f); });
-            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
+            // Both toggles persist the entire settings record. Snapshot after the
+            // previous commit, even if it failed, so a quick second click is safe.
+            let displayWrite;
+            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
-                    if (id === 'reduceMotion') {
+                    if (id === 'reduceMotion' || id === 'cinematicLighting') {
                         const value = el.checked, disabled = el.disabled; el.disabled = true;
-                        try { await this.store.put('settings', { ...this.settings, reduceMotion: value }); this.settings.reduceMotion = value; this.applySettings(); }
-                        finally { el.checked = this.settings.reduceMotion === true; el.disabled = disabled; }
+                        const save = async () => {
+                            await this.store.put('settings', { ...this.settings, [id]: value });
+                            this.settings[id] = value;
+                            this.applySettings();
+                        };
+                        const pending = displayWrite ? displayWrite.then(save, save) : save();
+                        displayWrite = pending;
+                        try { await pending; }
+                        finally {
+                            if (displayWrite === pending) displayWrite = null;
+                            el.checked = this.settings[id] === true;
+                            el.disabled = disabled;
+                        }
                         return;
                     }
-                    this.settings[id] = el.type === 'checkbox' ? el.checked : Number(el.value); this.applySettings(); await this.store.put('settings', this.settings); });
+                    this.settings[id] = el.type === 'checkbox' ? el.checked : Number(el.value);
+                    this.applySettings();
+                    if (displayWrite) await displayWrite.catch(() => {});
+                    await this.store.put('settings', this.settings);
+                });
             on('calibrateButton', 'click', () => this.startCalibration());
             on('resetBindings', 'click', async () => { this.settings.keys = [...DEFAULTS.keys]; await this.store.put('settings', this.settings); this.renderSettings(); });
             for (const id of ['backupButton', 'exportLibrary'])
@@ -240,7 +258,10 @@
             b.onclick = () => this.run(async () => { s.stage = st.id; await this.saveSong(); this.stage.setStage(st.id); this.renderWardrobe(); }, 'Changement de scène…');
             stages.append(b);
         } $('sceneCamera').value = s.camera; $('sceneDance').value = s.dance; let clips = $('modelClips'); clips.replaceChildren(); this.stage.custom?.clips?.forEach((c, i) => clips.add(new Option(c.name, i))); clips.hidden = !this.stage.custom?.clips?.length; clips.value = this.stage.custom?.clipIndex || 0; $('modelInfo').textContent = this.stage.custom ? `${this.stage.custom.name} · ${this.stage.custom.triangles.toLocaleString('fr-FR')} triangles · ${this.stage.custom.clips.length} animations` : 'Aucun modèle externe associé.'; }
-        applySettings() { const s = this.settings; s.musicVolume = C.clamp(C.finite(s.musicVolume, .65), 0, 1); s.sfxVolume = C.clamp(C.finite(s.sfxVolume, .18), 0, .6); s.inputOffset = C.clamp(C.finite(s.inputOffset), -500, 500); s.visualOffset = C.clamp(C.finite(s.visualOffset), -500, 500); this.audio.setVolume(s.musicVolume); this.audio.sfxVolume = s.sfxVolume; s.graphicsQuality = C.clamp(C.finite(s.graphicsQuality, 1.5), 0, 2); s.approachSpeed = C.clamp(C.finite(s.approachSpeed, 1), .5, 2); this.stage.quality = Math.max(1, s.graphicsQuality); this.stage.reduceMotion = s.reduceMotion; $('musicVolumeOut').textContent = Math.round(s.musicVolume * 100) + ' %'; $('touchControls').hidden = !s.showTouch || this.mode === 'pv'; }
+        applySettings() { const s = this.settings; s.musicVolume = C.clamp(C.finite(s.musicVolume, .65), 0, 1); s.sfxVolume = C.clamp(C.finite(s.sfxVolume, .18), 0, .6); s.inputOffset = C.clamp(C.finite(s.inputOffset), -500, 500); s.visualOffset = C.clamp(C.finite(s.visualOffset), -500, 500); this.audio.setVolume(s.musicVolume); this.audio.sfxVolume = s.sfxVolume; s.graphicsQuality = C.clamp(C.finite(s.graphicsQuality, 1.5), 0, 2); s.approachSpeed = C.clamp(C.finite(s.approachSpeed, 1), .5, 2); this.stage.quality = Math.max(1, s.graphicsQuality);
+            this.stage.cinematicLighting = s.cinematicLighting !== false;
+            this.stage.reducedEffects = !!s.reducedEffects;
+            this.stage.reduceMotion = s.reduceMotion; $('musicVolumeOut').textContent = Math.round(s.musicVolume * 100) + ' %'; $('touchControls').hidden = !s.showTouch || this.mode === 'pv'; }
         renderSettings() { for (const key of Object.keys(DEFAULTS)) {
             let el = $(key);
             if (!el)
@@ -689,27 +710,11 @@
             }
             ctx.globalAlpha = 1;
             this.drawFeedback33?.(ctx,rect,rad,ts,time-this.settings.inputOffset/1000*this.audio.rate);
-            const e = this.engine;
-            if (e) {
-                $('gameScore').textContent = String(e.score + e.holdBonus).padStart(8, '0');
-                $('lifeFill').style.width = (e.life / 255 * 100) + '%';
-                $('lifeFill').style.background = e.life < 60 ? '#ff8ca4' : '#70f0dc';
-                $('gameAccuracy').textContent = e.processed ? (e.score / (e.processed * 1000) * 100).toFixed(2) + '%' : '—';
-                $('combo').innerHTML = e.combo > 1 ? `${e.combo}<small>COMBO</small>` : '';
-            }
-            else
-                $('combo').textContent = '';
-            if (this.lastJudgment && ts - this.lastJudgment.when < 520) {
-                $('judgment').textContent = this.lastJudgment.rating + (this.settings.earlyLate&&['COOL','FINE','SAFE','SAD'].includes(this.lastJudgment.rating)&&Math.abs(this.lastJudgment.error)>.005?(this.lastJudgment.error<0?' · AVANCE':' · RETARD'):'');
-                $('judgment').style.color = ['COOL', 'FINE'].includes(this.lastJudgment.rating) ? '#91ffed' : '#ffa1b8';
-                $('judgment').style.opacity = 1 - (ts - this.lastJudgment.when) / 700;
-            }
-            else
-                $('judgment').textContent = '';
+            this.drawLiveHud?.(ts);
             const from = this.practice?.from || 0;
             $('countdown').textContent = time < from ? String(Math.ceil(from - time)) : time < from + .30 ? 'GO!' : '';
             $('gameClock').textContent = this.formatTime(time);
-            $('gameProgress').style.width = (Math.max(0, time) / (this.song.duration || 1) * 100) + '%';
+            $('gameProgress').style.width = (C.clamp(time / (this.song.duration || 1), 0, 1) * 100) + '%';
             const line = (this.song.lyrics || []).findLast(l => l.time <= time);
             $('lyrics').textContent = line?.text || '';
         }

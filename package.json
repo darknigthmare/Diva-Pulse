@@ -23,6 +23,7 @@
     "test:browser:archives": "python3 tests/v36_archive_browser.py",
     "test:browser:motion": "python3 tests/v36_motion_browser.py",
     "test:browser:recovery": "python3 tests/v37_recovery_browser.py",
+    "test:browser:scene": "python3 tests/stage_instancing.py && python3 tests/stage_lighting.py && python3 tests/mmd_contours.py && python3 tests/hud-live.py && python3 tests/sfx_preview.py && python3 tests/academy_feedback.py",
     "test:browser:records-replays": "python3 tests/v37_record_replay_browser.py"
   },
   "engines": {

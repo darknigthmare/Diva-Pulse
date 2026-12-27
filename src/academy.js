@@ -5,9 +5,9 @@ const C=root.PulseCore||(typeof require==='function'?require('./core.js'):null);
 const LESSONS=[
  {id:'pulse',title:'01 · Trouver la pulsation',difficulty:'EASY',hint:'Frappe × lorsque la note rejoint sa cible. Écoute la pulsation régulière.',goal:'90 % de précision, sans MISS ni WRONG.'},
  {id:'alternation',title:'02 · Les quatre symboles',difficulty:'NORMAL',hint:'Alterner △, □, × et ○. Garde les yeux sur les prochaines cibles, pas sur le clavier.',goal:'90 % de précision, sans MISS ni WRONG.'},
- {id:'chords',title:'03 · Les accords',difficulty:'HARD',hint:'Les cibles reliées se frappent ensemble. Deux mains ou des raccourcis d’accords conviennent.',goal:'90 % de précision, sans MISS ni WRONG.'},
- {id:'holds',title:'04 · Tenir le HOLD',difficulty:'HARD',hint:'Maintiens la première touche pendant que tu frappes les autres symboles. Relâcher coupe seulement le bonus.',goal:'90 %, aucun MISS/WRONG et au moins 1 600 points de bonus HOLD.',holdGoal:1600},
- {id:'slides',title:'05 · Slides et chaînes',difficulty:'HARD',hint:'Frappe la tête de chaîne, puis conserve la direction jusqu’au bout. Relâche avant la chaîne suivante.',goal:'90 % de précision, sans MISS ni WRONG.'},
+ {id:'chords',title:'03 · Les accords',difficulty:'HARD',hint:'Appuie sur les deux symboles reliés en même temps. Sur écran tactile, utilise deux doigts.',goal:'90 % de précision, sans MISS ni WRONG.'},
+ {id:'holds',title:'04 · Tenir le HOLD',difficulty:'HARD',hint:'Vise COOL ou FINE sur △ et tiens trois temps. Continue à jouer les autres symboles. Relâcher tôt arrête le bonus.',goal:'90 %, aucun MISS/WRONG et au moins 1 600 points de bonus HOLD.',holdGoal:1600},
+ {id:'slides',title:'05 · Slides et chaînes',difficulty:'HARD',hint:'Appuie sur ‹ ou › au contact. Un COOL ou FINE lance la chaîne. Garde la touche enfoncée pendant trois maillons, puis relâche.',goal:'90 % de précision, sans MISS ni WRONG.'},
  {id:'finale',title:'06 · Premier concert',difficulty:'EXTREME',hint:'Combine alternances, doubles frappes, slides et maintiens. La régularité compte davantage que la vitesse.',goal:'90 % de précision, sans MISS ni WRONG.'}
 ];
 function academyChart(lesson) {
@@ -51,9 +51,86 @@ function install(app){
   const data=academyAudio(),blob=new Blob([data.bytes],{type:'audio/wav'}),hash=await S.fingerprint(blob),id=C.uid(),audioId=C.uid();const song={id,title:'L’ATELIER DU RYTHME',artist:'DIVA PULSE · instrumental original',duration:32,bpm:120,accent:'#ebbc82',audioAsset:audioId,audioHash:hash,charts:LESSONS.map(academyChart),scene:this.cleanSceneV3({stage:'arena',cast:['miku'],camera:'wide',dance:'step'}),lyrics:[],favorite:false,academyVersion:1};
   await this.store.atomic([['assets',{id:audioId,kind:'audio',name:'ATELIER_DU_RYTHME_120BPM.wav',blob,hash}],['songs',song]]);this.songs.push(song);this.renderLibrary();return song;
  };
- app.academyDialog=function(){this.openModal(`<div class="eyebrow">ACADÉMIE / CRÉATIONS ORIGINALES</div><h2>TES PREMIERS CONCERTS.</h2><p>Six leçons sur un instrumental de 120 BPM. Elles sont toutes accessibles. Les médailles se valident à 100 % de vitesse ; les ralentis restent disponibles dans l’entraînement.</p><div class="academy-grid">${LESSONS.map(l=>{const p=this.v5State.academy[l.id];return `<article class="lesson-card"><div class="lesson-medal">${p?.completed?'◆':'◇'}</div><h3>${l.title}</h3><p>${l.hint}</p><small>${l.goal}</small><div class="lesson-best">${p?`Meilleure précision : ${p.accuracy.toFixed(2)} % · ${p.attempts} tentative(s)`:'Pas encore jouée'}</div><button class="secondary" data-lesson="${l.id}">JOUER LA LEÇON</button></article>`;}).join('')}</div><p class="muted">Les leçons sont ajoutées à ta bibliothèque au premier lancement. Aucun média officiel n’est utilisé.</p>`);
-  document.querySelectorAll('[data-lesson]').forEach(b=>b.onclick=()=>this.run(async()=>{const lesson=LESSONS.find(l=>l.id===b.dataset.lesson),song=await this.installAcademy();await this.selectSong(song.id);this.selectedChartId=`academy-v5-${lesson.id}`;this.difficulty=lesson.difficulty;this.activeLesson=lesson;this.closeModal();await this.startGame('practice',{from:2,to:30,rate:1,loop:false,academy:lesson.id,countClicks:true,preservePitch:false});},'Préparation de la leçon…'));
+ const playLesson=(lesson,drill=false)=>app.run(async()=>{
+  const song=await app.installAcademy();
+  await app.selectSong(song.id);
+  app.selectedChartId='academy-v5-'+lesson.id;
+  app.difficulty=lesson.difficulty;
+  app.activeLesson=lesson;
+  app.closeModal();
+  // Six chart seconds at 75% give eight seconds of play after the count-in.
+  await app.startGame('practice',{from:2,to:drill?8:30,rate:drill ? .75 : 1,loop:false,
+   academy:lesson.id,academyDrill:drill,countClicks:true,preservePitch:false});
+ },'Préparation de la leçon…');
+ app.academyDialog=function(){
+  const medals=LESSONS.filter(l=>this.v5State.academy[l.id]?.completed).length;
+  const windows=C.JUDGMENT_PROFILES[this.settings.judgmentProfile]||C.JUDGMENT_PROFILES.standard;
+  this.openModal(`<div class="eyebrow">ACADÉMIE / <span id="academyMedals">${medals} / 6 MÉDAILLES</span></div>
+   <h2>TES PREMIERS CONCERTS.</h2>
+   <p>Essaie 8 secondes à 75 % après le décompte. Seule la leçon complète à vitesse normale compte pour la médaille.</p>
+   <div id="academyKeys" aria-label="Touches actuelles"></div>
+   <details class="academy-help"><summary>Timing, calibration et sauvegarde</summary>
+    <p>Appuie quand les symboles se superposent. Vise COOL à ±${Math.round(windows[0]*1000)} ms ou FINE jusqu’à ±${Math.round(windows[1]*1000)} ms. Sur écran tactile, appuie sur les boutons du bas.</p>
+    <p>Un écart négatif indique une frappe en avance, un écart positif une frappe en retard. Si le décalage se répète, calibre ta sortie audio. Laisse passer deux clics, puis frappe au moins huit fois. Seul « Appliquer » modifie la compensation de saisie.</p>
+    <button id="academyCalibrate">Calibrer les frappes</button>
+    <p>${this.store.persistent?'Les médailles restent dans ce navigateur.':'Stockage temporaire. Exporte avant de fermer.'} Le fichier .pulsebundle conserve ta bibliothèque, les médias et les médailles. Réimporte-le depuis les réglages.</p>
+    <button id="academyExport">Exporter ma bibliothèque</button>
+   </details>
+   <div class="academy-grid">${LESSONS.map(l=>{
+    const p=this.v5State.academy[l.id];
+    return `<article class="lesson-card">
+     <div class="lesson-medal" role="img" aria-label="${p?.completed?'Médaille obtenue':'Médaille à gagner'}">${p?.completed?'◆':'◇'}</div>
+     <h3>${l.title}</h3><p>${l.hint}</p><small>${l.goal}</small>
+     <div class="lesson-best">${p?`Meilleure précision · ${p.accuracy.toFixed(2)} % · ${p.attempts} tentative${p.attempts===1?'':'s'}`:'Pas encore jouée'}</div>
+     <div class="academy-actions">
+      <button data-drill="${l.id}" aria-label="Essai guidé à 75 % · ${l.title}">Essai · 75 %</button>
+      <button class="secondary" data-lesson="${l.id}" aria-label="Jouer la leçon · ${l.title}">Jouer · 100 %</button>
+     </div></article>`;
+   }).join('')}</div>`);
+  C.LANES.forEach((symbol,i)=>{
+   const key=document.createElement('kbd');
+   key.textContent=symbol+' · '+String(this.settings.keys[i]).replace(/^Key/,'');
+   $('academyKeys').append(key);
+  });
+  document.querySelectorAll('[data-lesson], [data-drill]').forEach(b=>{
+   const lesson=LESSONS.find(l=>l.id===(b.dataset.lesson||b.dataset.drill));
+   b.onclick=()=>playLesson(lesson,!!b.dataset.drill);
+  });
+  $('academyCalibrate').onclick=()=>this.run(()=>this.startCalibration(),'Préparation de la calibration…');
+  $('academyExport').onclick=()=>{this.closeModal();this.run(()=>this.exportBundle(),'Export de la bibliothèque…');};
  };
+ // Use the existing subtitle slot only in guided practice, never over authored lyrics.
+ const draw=app.drawGame.bind(app);
+ app.drawGame=function(time,ts){
+  draw(time,ts);
+  if(!this.practice?.academyDrill||!this.activeLesson||!this.engine||$('lyrics').textContent)return;
+  const e=this.engine,hit=this.lastJudgment,n=e.notes[e.cursor],lane=n?.lane;
+  let hint='';
+  if(hit&&ts-hit.when<600&&hit.rating==='WRONG')hint='Regarde le symbole de la cible.';
+  else if(hit&&ts-hit.when<600&&hit.rating==='MISS')hint=hit.note?.type==='chain'?'Garde la direction enfoncée.':'Reprends sur la prochaine cible.';
+  else if(hit&&ts-hit.when<600&&Math.abs(hit.error)>e.windows[0])hint=hit.error<0?'En avance · attends un peu.':'En retard · frappe un peu plus tôt.';
+  else if(this.activeLesson.id==='slides'&&n?.state==='pending'&&n.type==='chain')hint=e.chainArmed.has(lane)?'Garde la direction pour les maillons.':'Appuie sur '+C.LANES[lane]+' au prochain maillon.';
+  else if(e.activeHolds.get(0)?.note.type==='hold')hint='Tiens △ et joue les autres symboles.';
+  else if(e.activeHolds.get(2)?.note.type==='hold')hint='Tiens × jusqu’au bout du maintien.';
+  else if(n?.state==='pending'){
+   const next=e.notes[e.cursor+1];
+   hint=next?.time===n.time?C.LANES[lane]+' + '+C.LANES[next.lane]+' ensemble':
+    n.type==='hold'?'Maintiens '+C.LANES[lane]+' au contact.':
+    n.type==='slide'?'Appuie sur '+C.LANES[lane]+' au contact.':'Frappe '+C.LANES[lane]+' au contact.';
+  }
+  $('lyrics').textContent=hint;
+ };
+ function advice(lesson,chart,result,drill){
+  const misses=new Set(result.log.filter(x=>x.rating==='MISS').map(x=>x.noteId));
+  if(chart.notes.some(n=>n.type==='chain'&&misses.has(n.id)))return 'Maillon manqué. Après un COOL ou FINE sur la tête, tiens la direction sans retaper.';
+  if(result.counts.WRONG)return 'Mauvais symbole. Vérifie les touches indiquées dans l’académie.';
+  if(result.counts.MISS)return lesson.id==='chords'?'Joue chaque paire reliée avec deux doigts au même instant.':'Cible manquée. Attends que les deux symboles se rejoignent.';
+  // The drill contains two 1.5 s holds at 200 points per chart second.
+  if(lesson.holdGoal&&result.holdBonus<(drill?600:lesson.holdGoal))return `Bonus HOLD de ${result.holdBonus} points. Tiens △ pendant trois temps sans interrompre les autres frappes.`;
+  const timing=C.timingStats(result.errors);
+  if(timing.n>=3&&Math.abs(timing.median)>15)return `Frappes en ${timing.median<0?'avance':'retard'} de ${Math.abs(Math.round(timing.median))} ms en médiane. Si cela se répète, essaie la calibration.`;
+  return result.accuracy>=90?'Garde ce rythme à vitesse normale.':'Vise davantage de COOL en suivant le rythme.';
+ }
  $('academyButton').onclick=()=>app.academyDialog();
  const start=app.startGame.bind(app);app.startGame=async function(mode,practice){if(!practice?.academy)this.activeLesson=null;return start(mode,practice);};
  const finish=app.finish.bind(app);app.finish=async function(){
@@ -62,18 +139,34 @@ function install(app){
   if(!completion?.result)return completion;
   const {mode,chart,practice,result}=completion;
   if(!lesson||mode!=='practice'||chart.id!=='academy-v5-'+lesson.id)return completion;
-  const passed=lessonPassed(lesson,result,practice.rate);
+  const drill=!!practice.academyDrill,passed=!drill&&lessonPassed(lesson,result,practice.rate);
   const write=async()=>{
    const old=this.v5State.academy[lesson.id]||{accuracy:0,completed:false,attempts:0};
    const next={...this.v5State,academy:{...this.v5State.academy,[lesson.id]:{accuracy:Math.max(old.accuracy,result.accuracy),completed:old.completed||passed,attempts:Math.min(1000000,old.attempts+1)}}};
    await this.store.put('settings',next);this.v5State={...this.v5State,academy:next.academy};
   };
-  const pending=(this.academyWrite||Promise.resolve()).catch(()=>{}).then(write);this.academyWrite=pending;
-  let saved=true;try{await pending;}catch(e){saved=false;this.toast('Progression non sauvegardée : '+e.message,true);}
+  let saved=false;
+  if(!drill){
+   const pending=(this.academyWrite||Promise.resolve()).catch(()=>{}).then(write);this.academyWrite=pending;
+   try{await pending;saved=true;}catch(e){this.toast('Progression non sauvegardée : '+e.message,true);}
+  }
   if(!completion.current())return completion;
   const box=document.createElement('div');box.className='academy-result';
-  box.innerHTML='<h3>'+(passed?'◆ LEÇON VALIDÉE':'◇ CONTINUE À T’ENTRAÎNER')+'</h3><p>'+lesson.title+' · '+(passed?'Objectif atteint.':lesson.goal)+'</p><small>'+(saved?(this.store.persistent?'Progression enregistrée localement.':'Progression temporaire : exporter le pack avant fermeture.'):'Progression non sauvegardée.')+'</small><button id="backAcademy">Retour à l’académie</button>';
-  $('performanceStats').append(box);$('backAcademy').onclick=async()=>{await this.showView('library');this.academyDialog();};
+  const next=passed&&saved&&LESSONS.find(l=>!this.v5State.academy[l.id]?.completed);
+  const title=drill?'ESSAI GUIDÉ':passed?'◆ LEÇON VALIDÉE':'◇ CONTINUE À T’ENTRAÎNER';
+  const status=drill?'Cet essai ne change ni tes médailles ni ta meilleure précision.':!saved?'Progression non sauvegardée.':
+   this.store.persistent?'Progression enregistrée localement.':'Progression temporaire. Exporte ta bibliothèque avant de fermer.';
+  box.innerHTML=`<h3>${title}</h3><p>${lesson.title} · ${drill?'Essai à 75 %':passed?'Objectif atteint.':lesson.goal}</p>
+   <p id="academyAdvice">${advice(lesson,chart,result,drill)}</p><small>${status}</small>
+   <div class="academy-actions">
+    <button id="academyRetry">Essai guidé · 75 %</button>
+    <button id="academyContinue" class="secondary">${next?'Suite · '+next.title:'Jouer la leçon · 100 %'}</button>
+    <button id="backAcademy">Retour à l’académie</button>
+   </div>`;
+  $('performanceStats').append(box);
+  $('academyRetry').onclick=()=>playLesson(lesson,true);
+  $('academyContinue').onclick=()=>playLesson(next||lesson);
+  $('backAcademy').onclick=async()=>{await this.showView('library');this.academyDialog();};
   return completion;
  };
 }

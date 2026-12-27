@@ -10,8 +10,62 @@ function holds(engine,time){
   return [{lane,id:h.note.id,start:h.start,end:h.end,progress:Math.max(0,Math.min(1,(time-h.start)/(h.end-h.start)))}];
  });
 }
+// Use the engine's signed error in chart seconds. A held chain can advance
+// automatically, so its zero error is not evidence of a perfectly timed press.
+function showTiming(el,hit,windows){
+ const ms=Math.round(Math.abs(hit.error)*1000),late=windows[3];
+ const direction=ms===0?'JUSTE':hit.error<0?'AVANCE':'RETARD';
+ el.style.setProperty('--target',100*windows[0]/late+'%');
+ el.style.setProperty('--marker',50+50*Math.max(-1,Math.min(1,hit.error/late))+'%');
+ document.getElementById('timingValue').textContent=direction+' · '+ms+' ms';
+}
+function installHud(app,$){
+ const stats=$('gameStats'),life=$('lifeFill'),combo=$('comboBox'),readout=$('hitReadout'),timing=$('timingFeedback');
+ let engine,score,processed,streak,health,shown;
+ app.drawLiveHud=ts=>{
+  const e=app.engine;
+  if(engine!==e){
+   engine=e;score=processed=streak=health=shown=undefined;
+   stats.hidden=!e;combo.hidden=true;readout.style.visibility='hidden';
+  }
+  if(!e)return;
+  // HOLD points can accrue between judgments without changing accuracy.
+  if(score!==e.score+e.holdBonus){
+   score=e.score+e.holdBonus;
+   $('gameScore').textContent=String(score).padStart(8,'0');
+  }
+  if(processed!==e.processed){
+   processed=e.processed;
+   $('gameAccuracy').textContent=processed?(e.score/(processed*1000)*100).toFixed(2)+'%':'—';
+  }
+  if(health!==e.life){
+   health=e.life;
+   const low=health<60;
+   life.style.width=health/255*100+'%';
+   life.parentElement.setAttribute('aria-valuenow',health);
+   stats.classList.toggle('low-life',low);
+   $('lifeLabel').textContent=low?'VIE !':'VIE';
+   $('lifeValue').textContent=health===1?'<1%':Math.round(health/255*100)+'%';
+  }
+  if(streak!==e.combo){
+   streak=e.combo;combo.hidden=streak<2;
+   $('combo').textContent=combo.hidden?'':streak;
+  }
+  const hit=app.lastJudgment&&ts-app.lastJudgment.when<520?app.lastJudgment:null;
+  if(hit===shown)return;
+  // Reserve the verdict slot so lyrics and active HOLD gauges stay still between hits.
+  shown=hit;readout.style.visibility=hit?'visible':'hidden';
+  $('judgment').textContent=hit?.rating||'';
+  if(!hit)return;
+  readout.dataset.rating=hit.rating;
+  timing.hidden=!app.settings.earlyLate||app.mode==='autoplay'||!hit.note||hit.note.type==='chain'||
+   !['COOL','FINE','SAFE','SAD'].includes(hit.rating)||!Number.isFinite(hit.error);
+  if(!timing.hidden)showTiming(timing,hit,e.windows);
+ };
+}
 function install(app){
  const $=id=>document.getElementById(id),wrap=(key,fn)=>{const old=app[key].bind(app);app[key]=(...a)=>fn(old,...a);};
+ installHud(app,$);
  let boundContext=null,epoch=0,takeEpoch=0,lastPaint=0;
  const stopPreview=()=>{
   epoch++;
@@ -36,7 +90,7 @@ function install(app){
   const el=document.createElement('div');el.className='hold-cell34';el.hidden=true;
   const text=document.createElement('span'),bar=document.createElement('span'),fill=document.createElement('i');bar.className='hold-bar34';bar.append(fill);el.append(text,bar);content.append(el);cells.push({el,text,fill,last:-1});
  }
- $('game').append(content);
+ $('gameReadouts').append(content);
  $('feedbackSettings33').insertAdjacentHTML('beforeend','<label class="check"><input id="holdGauge34" type="checkbox"> Jauges de maintien lisibles, même sans éclats</label><p>La jauge suit le maintien réel. Elle n’attribue aucun bonus supplémentaire et reste immobile en pause. Une interruption audio impose une reprise manuelle.</p>');
  const sync=()=>{$('holdGauge34').checked=app.settings.holdGauge!==false;};
  wrap('applySettings',old=>{old();sync();if(app.settings.holdGauge===false)content.hidden=true;});

@@ -38,7 +38,7 @@ function resolveTexture(files,modelPath,requested){
 function validateModel(m){
  if(!m.vertexCount||m.vertexCount>350000||!m.indices?.length||m.indices.length%3||m.indices.length>1500000)throw Error('Géométrie MMD hors limite ou vide.');
  if(!m.bones?.length||m.bones.length>1024)throw Error('Le runtime attend de 1 à 1024 os.');
- for(const array of [m.positions,m.normals,m.uv,m.weights,m.joints,...[m.sdefC,m.sdefR0,m.sdefR1].filter(Boolean)])for(const v of array)if(!Number.isFinite(v))throw Error('Géométrie MMD non finie.');
+ for(const array of [m.positions,m.normals,m.uv,m.weights,m.joints,...[m.sdefC,m.sdefR0,m.sdefR1,m.edgeScales].filter(Boolean)])for(const v of array)if(!Number.isFinite(v))throw Error('Géométrie MMD non finie.');
  if(m.weightTypes?.some(t=>t===3)&&![m.sdefC,m.sdefR0,m.sdefR1].every(a=>a?.length===m.vertexCount*3))throw Error('Données SDEF manquantes.');
  for(const index of m.indices)if(index<0||index>=m.vertexCount)throw Error('Index de sommet MMD invalide.');
  for(let i=0;i<m.joints.length;i++)if(m.weights[i]>0&&(m.joints[i]<0||m.joints[i]>=m.bones.length))throw Error('Poids lié à un os absent.');
@@ -49,7 +49,8 @@ function validateModel(m){
  let total=0;for(const mat of m.materials){if(!Number.isInteger(mat.indexCount)||mat.indexCount<0||mat.indexCount%3)throw Error('Plage de matériau invalide.');total+=mat.indexCount;}
  if(total!==m.indices.length)throw Error('Les matériaux ne couvrent pas les indices.');
  (root.PulseMMDSurface||(typeof require==='function'?require('./mmd-surface.js'):null))?.validate(m);const warnings=[];if(m.weightTypes?.some(t=>t===3||t===4))warnings.push('SDEF/QDEF actifs pour transformations rigides ; fidélité complète sur modèles complexes non certifiée.');
- if(m.morphs?.some(x=>![0,1,2,3,8].includes(x.type)))warnings.push('Morphs UV supplémentaires/flip/impulsion non appliqués.');if(m.morphs?.some(x=>x.type===8))warnings.push('Morphs matériau partiels : diffuse RGBA et teintes texture/sphère actives ; specular, ambient, edge et toon non appliqués.');
+ if(m.morphs?.some(x=>![0,1,2,3,8].includes(x.type)))warnings.push('Morphs UV supplémentaires/flip/impulsion non appliqués.');if(m.morphs?.some(x=>x.type===8))warnings.push('Morphs matériau partiels : diffuse RGBA et teintes texture/sphère actives ; specular, ambient et toon non appliqués.');
+ if(m.materials.some(mat=>mat.flags&0x10))warnings.push('Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.');
  warnings.push('Physique Bullet et soft bodies non intégrés ; toon simplifié.');
  return warnings;
 }

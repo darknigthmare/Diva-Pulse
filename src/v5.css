@@ -8,3 +8,13 @@
 #modal:has(.academy-grid){width:min(1120px,calc(100vw - 36px));max-width:calc(100vw - 36px)}
 @media(min-width:1000px){.academy-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #modal:has(.academy-grid) #modalContent>.dialog{width:100%;max-width:none}
+#academyKeys,.academy-actions{display:flex;flex-wrap:wrap;gap:8px}
+#academyKeys kbd{padding:6px 12px;border:1px solid #395467;border-radius:6px;background:#102633;font:600 14px system-ui;color:#89edda;overflow-wrap:anywhere}
+.academy-help{margin:16px 0 24px;line-height:1.55}
+.academy-help summary{cursor:pointer;color:#a6e9da;font-weight:700}
+.lesson-card{display:flex;flex-direction:column;min-width:0}
+.lesson-card .academy-actions{margin-top:auto}
+.academy-actions button{flex:1 1 auto;margin:0;padding:10px;font-size:12px;min-height:44px}
+.academy-result .academy-actions{margin-top:14px}
+#performanceStats .academy-result small{font-size:12px;letter-spacing:normal}
+#academyAdvice{color:#8adccc;line-height:1.5}
