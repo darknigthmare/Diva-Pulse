@@ -2,6 +2,8 @@
 
 Le [guide des concerts](CONCERT_V37.md) détaille les plafonds tactiles, les tournées, la piste de voyelles et le traitement Haute. Les repères ci-dessous complètent le [guide du rendu et des retours](SCENE_ET_RETOURS_V37.md). Les identifiants renvoient au [suivi V37](../planning/BACKLOG_V37.json). Les preuves automatisées couvrent des situations précises. Les validations de terrain restent ouvertes.
 
+Le [protocole de mesure sur appareil](RELEVES_APPAREILS.md) explique les trois budgets, l’export d’une partie et les résultats des quatre modèles sous SwiftShader.
+
 ## 1. Fluidité du décor · PER-01, PER-02, QA-08
 
 Dans **Réglages → Affichage & accessibilité**, **Adapter le rendu 3D à la fluidité** est coché par défaut. Avec le rendu cinéma en qualité Équilibrée ou Haute, le jeu réduit la charge du décor en deux étapes. Décocher l’adaptation pour conserver la définition choisie, par exemple pour comparer des captures. Les dimensions du HUD et le temps musical restent indépendants de ce réglage.

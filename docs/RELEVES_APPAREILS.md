@@ -1,0 +1,53 @@
+# Mesurer une partie et une scène dense
+
+Ce protocole couvre PER-01, PER-02, MMD-15, MMD-16, QA-02 et QA-03. Les échantillons joints proviennent de Linux dans le cloud. Ils ne valident ni la fluidité sur GPU physique, ni les navigateurs mobiles Apple et Android.
+
+## Relever les temps en jeu
+
+1. Dans **Réglages → Mesurer une partie sur cet appareil**, indiquer les conditions réelles ou laisser « Non précisées ». Cocher **Mesurer la prochaine partie**.
+2. Jouer, faire une pause, reprendre et terminer. Pour tester une déconnexion, utiliser une manette physique et la débrancher pendant un maintien. Répéter sur une scène simple et sur le même passage chargé.
+3. Revenir aux réglages. **Exporter le relevé JSON** enregistre localement le dernier relevé. **Effacer le relevé** efface sa copie en mémoire. Un rechargement la supprime aussi.
+
+Le rapport `diva-pulse.session` version 1 ne contient ni le titre, ni les fichiers, ni les codes de touche. La catégorie de matériel est déclarative. Chaque distribution conserve la médiane, le p95 et le p99 des 4 096 derniers intervalles, avec le maximum et le nombre d’intervalles au-delà de 50 ms pour toute la partie. Les pauses et passages en arrière-plan interrompent la mesure.
+
+- **displayMs** mesure les intervalles entre rappels du navigateur. **sceneMs** mesure les intervalles entre demandes de rendu de la 3D.
+- **animationMs** et **submissionMs** mesurent les temps CPU de préparation et d’envoi à WebGL. Ils ne mesurent pas la durée d’exécution des commandes sur la carte graphique.
+- **skippedSceneFrames** compte les images 3D reportées parce que le GPU travaille encore. Les entrées, le calcul du score et le HUD restent servis. Le contrôle utilise une attente WebGL de durée nulle, avec une seule barrière en vol.
+- **audio** contient la différence entre les compteurs exposés par le navigateur au début et à la fin de la partie. Une valeur nulle au sens JSON (`null`) signifie que la mesure manque. **contextInterruptions** compte séparément les suspensions et interruptions du contexte. Un résultat nul sur ce dernier indicateur ne garantit pas une sortie sonore continue.
+- **peakModelAndEffectBytes** estime les buffers des modèles, leurs textures, les cartes d’ombres et le post-traitement. Les allocations du pilote, le compositeur, les buffers audio et l’espace de travail transitoire du décodeur ne sont pas inclus.
+
+## Choix du niveau de détail
+
+| Profil | Déclencheur | Textures | Côté maximum | Géométrie | Triangles | Corps |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Léger | Mémoire déclarée ≤ 2 Gio | 72 Mio | 1 024 | 28 Mio | 110 000 | 20 |
+| Compact | Tactile ou mémoire déclarée ≤ 4 Gio | 128 Mio | 2 048 | 64 Mio | 220 000 | 42 |
+| Bureau | Autres appareils | 384 Mio | 8 192 | 160 Mio | 620 000 | 96 |
+
+Ces seuils sont des choix du moteur. Ils ne prétendent pas mesurer la VRAM. Avant validation d’un import, la sélection indique le nombre de triangles et une borne supérieure pour la géométrie des modèles et accessoires concernés. Les textures peuvent être réduites au chargement, en conservant leur rapport de forme et les originaux dans la bibliothèque. Le calcul inclut les niveaux de mipmap MMD. Une texture impossible à charger est signalée. La sélection d’un même modèle dans plusieurs pistes est comptée une fois par instance effectivement chargée.
+
+En mode adaptatif, atteindre 85 % du plus fort ratio impose au moins le palier 1, atteindre 155 % impose le palier 2. La cadence mesurée peut encore réduire la définition. Désactiver l’adaptation récupère la géométrie originale. La limite mémoire des textures reste active.
+
+Le [simplificateur](../src/mesh-lod.js) construit deux jeux d’indices pour les PMX et PMD d’au moins 45 000 triangles. Il travaille sur des zones rigides BDEF1, par matériau opaque, avec contrôle du voisinage, de l’orientation et de l’aire. Il protège les bords, les influences complexes, les points de tissu et les morphs de position et d’UV. Les contours et les ombres partagent le niveau de la passe couleur. Les alternatives utilisent les mêmes buffers de sommets, d’os et d’UV. Un modèle composé surtout de petites pièces déformables peut conserver tous ses triangles.
+
+## Quatuor sur le rendu logiciel
+
+Le [test](../tests/quartet.py) fabrique quatre exemplaires distincts du costume original Vela Parade, avec 48 segments par forme, quatre palettes, un PMM commun et une texture locale. Exécuter `PULSE_PERF_FRAMES=16 npm run test:quartet` après compilation. Les 377 712 sommets, 36 corps et huit nappes passent par le véritable import ZIP, le stockage et le rendu. Le test vérifie l’avertissement avant écriture, les ressources physiques, les trois profils, le retour au détail complet et la libération des buffers. Le [relevé complet](validation/quatuor.json) contient les temps de décodage, les compteurs et les mesures de mémoire V8.
+
+| Palier | Triangles actifs des quatre modèles | Dessins par image | Médiane avec relecture GPU | p95 avec relecture GPU |
+| --- | ---: | ---: | ---: | ---: |
+| Fixe | 682 384 | 123 | 1 844,2 ms | 1 979,4 ms |
+| Adaptatif bureau | 536 240 | 116 | 2 391,2 ms | 2 627,1 ms |
+| Adaptatif compact | 343 480 | 78 | 1 249,1 ms | 1 367,0 ms |
+
+Cette mesure force la lecture d’un pixel par image sur SwiftShader. Elle sérialise CPU et rendu logiciel. Le palier intermédiaire a ralenti dans cet essai malgré la réduction des triangles. Le dernier palier réduit la géométrie de 49,7 % et supprime la carte d’ombres. Aucun de ces profils n’atteint un temps réel fluide sur cette machine. Les trois jeux d’indices et les attributs utilisent ensemble 59 516 640 octets côté GPU. Ils restent stables entre paliers. Les tableaux CPU suivis représentent 68 082 960 octets. Les 16 échantillons par profil suffisent pour déceler une régression importante, pas pour établir une performance commerciale.
+
+## Comparer les moteurs
+
+Sur Linux, installer Firefox ESR avec WebDriver BiDi, WebKitGTK avec son MiniBrowser et WebKitWebDriver, Node 22 et Python 3. Exécuter `xvfb-run -a npm run test:engines` dans un environnement sans écran. Les variables `FIREFOX_BIN` et `WEBKIT_MINIBROWSER` permettent de spécifier les chemins des binaires. Le serveur écoute uniquement sur la boucle locale. Les profils et leurs données sont temporaires.
+
+Les relevés [Firefox](validation/firefox.json) et [WebKitGTK](validation/webkitgtk.json) vérifient chacun la lecture et l’écriture IndexedDB, le rendu d’une impulsion isolée dans Web Audio, une partition de 58 notes en lecture automatique, deux personnages et un micro animés dans Orbite, les ombres, le HDR, le retour arrière et la réouverture. Les pixels sont comparés dans un même moteur. WebKitGTK sous Linux n’est pas Safari sur macOS ou iOS.
+
+### Compatibilité des médias IndexedDB
+
+Les enregistrements existants continuent d’utiliser les champs Blob natifs. Si le navigateur refuse précisément la préparation des Blob/File avec une erreur IndexedDB `UnknownError`, le magasin attend l’annulation de la transaction puis essaie le lot entier avec un champ interne `buffer-v1`. Les octets, le type et les métadonnées du fichier sont restitués à la lecture. Les appels suivants attendent la fin de cette conversion et le droit d’écriture est revérifié. Les quotas, refus de droit et autres erreurs ne déclenchent pas ce repli. La base conserve la version 2 et les sauvegardes exportées conservent le format de la bibliothèque. Le champ interne de secours nécessite cette version du lecteur. Sur un profil éphémère, exporter avant la fermeture du navigateur.

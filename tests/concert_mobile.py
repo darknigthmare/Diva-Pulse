@@ -44,7 +44,7 @@ def check(p,url):
         await a.startGame('practice',{from:0,to:10,rate:1,loop:false,countClicks:false});
         a.audio.pause();
         const original=window.requestAnimationFrame, render=a.stage.render, hud=a.drawLiveHud;
-        const stamp=performance.now();
+        const stamp=performance.now(),gate=a.stage.frameGate;
         let draws=0,frames=0;
         try{
             window.requestAnimationFrame=()=>0;
@@ -59,16 +59,35 @@ def check(p,url):
                 if(i===15||i===45){a.pressSource('check',i===15?0:1);a.releaseSource('check');}
                 a.frame(stamp+i*1000/60);
             }
-            return [draws,frames,a.engine.score,document.getElementById('gameScore').textContent,!!a.frameError];
+            const first=[draws,frames,a.engine.score,document.getElementById('gameScore').textContent,!!a.frameError];
+            // Simulate an unsignalled previous GPU frame. There must be no blocking
+            // wait or accumulated scene submissions. Input and HUD keep running.
+            const fake={TIMEOUT_EXPIRED:1,clientWaitSync(sync,flags,ms){
+                if(ms)throw Error('Blocking on the GPU');return 1
+            },deleteSync(){}};
+            const limit=a.stage.frameGate=new PulseResources.FrameGate(fake);
+            limit.token={};limit.time=stamp+1000;
+            a.gameChart=PulseCore.validateChart({id:'stalled',title:'Stalled GPU',notes:[
+              {id:'1',time:1.25,lane:0},{id:'2',time:1.75,lane:1},{id:'3',time:4,lane:2}]});
+            a.engine=new PulseCore.JudgeEngine(a.gameChart);
+            for(let i=61;i<=119;i++){
+                a.audio.pausedAt=i/60;
+                if(i===75||i===105){a.pressSource('check',i===75?0:1);a.releaseSource('check');}
+                a.frame(stamp+i*1000/60);
+            }
+            if(draws!==30||frames!==119||a.engine.score!==2000||limit.skipped<56||a.frameError)
+                throw Error('Stalled GPU blocked game '+[draws,frames,a.engine.score,limit.skipped]);
+            return first;
         }finally{
             window.requestAnimationFrame=original;
-            a.stage.render=render;a.drawLiveHud=hud;
+            a.stage.frameGate=gate;a.stage.render=render;a.drawLiveHud=hud;
             a.pause();
         }
     }""")
     assert live==[30,60,2000,'00002000',False],live
     assert not errors,errors
     print('PASS 60 HUD updates, 30 scene requests and two judged notes at simulated 60 Hz')
+    print('PASS Stalled GPU skips only the 3D layer, 59 more HUD frames and two judgments')
 
 
 if __name__=='__main__':

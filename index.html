@@ -268,6 +268,12 @@
 #venuePanel .venue-row input{min-width:0;flex:1}
 #venueSave{width:100%;margin:12px 0 6px;background:#13383b;color:var(--accent)}
 #venueStatus{font-size:12px;line-height:1.55}
+#sessionPanel{margin:14px 0;padding:0 14px;border:1px solid var(--line);border-radius:10px;grid-column:1/-1}
+#sessionPanel summary{padding:14px 0;cursor:pointer;font-size:13px;font-weight:650;color:var(--accent)}
+#sessionPanel p{color:#bbcadc;font-size:13px;line-height:1.55;max-width:70ch}
+#sessionPanel label{font-size:13px;margin:12px 0}
+#sessionPanel select{display:block;width:100%;margin-top:5px}
+#sessionPanel .buttons{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 
 .face25-modal{max-width:1050px;width:calc(100vw - 24px)}
 .face25-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
@@ -822,7 +828,19 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
 </details>
 <label class="check"><input type="checkbox" id="adaptiveRendering" aria-describedby="adaptiveHint"> Adapter le rendu 3D à la fluidité</label>
 <small id="adaptiveHint">Si la scène ralentit, le jeu réduit les rayons, les ombres et la résolution du décor. Les notes et le son conservent leurs réglages. Décoche pour garder la qualité choisie.</small>
-<p id="renderReport" class="muted"></p><label class="check"><input type="checkbox" id="reduceMotion"> Réduire les mouvements de caméra</label><label class="check"><input type="checkbox" id="showTouch"> Afficher les commandes tactiles</label><label class="check"><input type="checkbox" id="useVideo"> Utiliser le clip vidéo lorsqu’il est associé</label><label class="check"><input type="checkbox" id="noFail"> Désactiver l’échec (records désactivés)</label></section><section class="panel"><h3>COMMANDES</h3><div id="keyBindings" class="bindings"></div><p class="muted">Clique sur une touche pour la réassigner. Échap : pause. Manette standard : boutons de façade / croix directionnelle ; L1 et R1 ou stick horizontal pour les slides.</p><p id="gamepadStatus" class="tag" role="status">Aucune manette détectée</p><button id="resetBindings">Réinitialiser les touches</button></section><section class="panel"><h3>BIBLIOTHÈQUE & CONFIDENTIALITÉ</h3><p>Audio, modèles et partitions restent dans le navigateur. Aucune connexion à un catalogue officiel ni téléchargement automatique de chansons.</p><button id="loadReplay">Importer un replay</button><button id="persistentStorage">Demander un stockage durable</button><p id="storageInfo" class="muted"></p><div class="two-col"><button id="exportLibrary" class="secondary">Exporter .pulsepack</button><button id="restoreLibrary">Importer .pulsepack</button></div><h3>RECORDS</h3><div id="globalStats" class="stats-inline"></div><p class="muted">Autoplay, entraînement, désactivation de l’échec et modifications de partition ne remplacent jamais un record normal.</p></section></div></section>
+<p id="renderReport" class="muted"></p>
+<details id="sessionPanel">
+<summary>Mesurer une partie sur cet appareil</summary>
+<p>Le relevé garde les durées, la taille de l’écran et les types de commandes. Aucun titre, nom de fichier ou touche individuelle n’est enregistré. Rien n’est envoyé.</p>
+<label>Conditions du test<select id="runDevice">
+<option value="unspecified">Non précisées</option><option value="hardware">Appareil physique déclaré</option>
+<option value="emulated">Émulation ou machine virtuelle</option>
+</select></label>
+<label class="check"><input type="checkbox" id="captureRun"> Mesurer la prochaine partie</label>
+<p id="runSummary" role="status"></p>
+<div class="buttons"><button id="runReport" disabled>Exporter le relevé JSON</button>
+<button id="clearRunReport">Effacer le relevé</button></div>
+</details><label class="check"><input type="checkbox" id="reduceMotion"> Réduire les mouvements de caméra</label><label class="check"><input type="checkbox" id="showTouch"> Afficher les commandes tactiles</label><label class="check"><input type="checkbox" id="useVideo"> Utiliser le clip vidéo lorsqu’il est associé</label><label class="check"><input type="checkbox" id="noFail"> Désactiver l’échec (records désactivés)</label></section><section class="panel"><h3>COMMANDES</h3><div id="keyBindings" class="bindings"></div><p class="muted">Clique sur une touche pour la réassigner. Échap : pause. Manette standard : boutons de façade / croix directionnelle ; L1 et R1 ou stick horizontal pour les slides.</p><p id="gamepadStatus" class="tag" role="status">Aucune manette détectée</p><button id="resetBindings">Réinitialiser les touches</button></section><section class="panel"><h3>BIBLIOTHÈQUE & CONFIDENTIALITÉ</h3><p>Audio, modèles et partitions restent dans le navigateur. Aucune connexion à un catalogue officiel ni téléchargement automatique de chansons.</p><button id="loadReplay">Importer un replay</button><button id="persistentStorage">Demander un stockage durable</button><p id="storageInfo" class="muted"></p><div class="two-col"><button id="exportLibrary" class="secondary">Exporter .pulsepack</button><button id="restoreLibrary">Importer .pulsepack</button></div><h3>RECORDS</h3><div id="globalStats" class="stats-inline"></div><p class="muted">Autoplay, entraînement, désactivation de l’échec et modifications de partition ne remplacent jamais un record normal.</p></section></div></section>
  <section id="game" class="view game-view">
   <div id="gameHUD" role="group" aria-label="Suivi du morceau" aria-live="off">
    <div class="hud-song"><span id="gameModeLabel" class="tag"></span><h3 id="gameTitle"></h3><small id="gameDifficulty"></small></div>
@@ -5463,7 +5481,328 @@ class StagePost {
 root.PulseStagePost=StagePost;
 })(globalThis);
 
-/* Seeded scenery and audience cues. Time and scoring remain owned by the rhythm engine. */
+/* Conservative indexed LOD for dense PMX/PMD surfaces. Reuse the original
+ * position, normal, UV, skin and morph buffers. Collapse only rigid neighbours. */
+(function(root){
+    'use strict';
+    function topology(m){
+        const {positions:p,normals:n,uv,joints,weightTypes,edgeScales,vertexCount:N}=m;
+        const fixed=new Uint8Array(N);
+        let low=Infinity,high=-Infinity;
+        for(let i=0;i<N;i++){
+            // BDEF1 rings only. Any potentially non-rigid influence is a boundary.
+            if(weightTypes?.[i])fixed[i]=1;
+            low=Math.min(low,p[3*i+1]);high=Math.max(high,p[3*i+1]);
+        }
+        for(const morph of m.morphs||[]){
+            if(morph.type===1||morph.type>=3&&morph.type<=7)
+                for(const item of morph.items||[])fixed[item.index]=1;
+        }
+        for(const cloth of m.physics?.cloths||[])
+            for(const [a,b] of cloth.runs||[])fixed.fill(1,Math.floor(a/3),Math.ceil(b/3));
+        const first=new Int32Array(N).fill(-1),locked=new Uint8Array(N),destination=new Int32Array(N);
+        const mark=new Uint32Array(N),frequency=new Uint8Array(N);
+        const fan=new Int32Array(64),adjacent=new Int32Array(64);
+        const height=high-low;
+        let stamp=0;
+        function simplify(input,level){
+            const next=new Int32Array(input.length),active=new Uint32Array(input.length);
+            let count=0;
+            for(let i=0;i<input.length;i++){
+                const v=input[i];
+                if(first[v]<0){
+                    active[count++]=v;destination[v]=v;locked[v]=fixed[v];
+                }
+                next[i]=first[v];first[v]=i;
+            }
+            function ring(v,list){
+                ++stamp;
+                let size=0,faces=0;
+                for(let i=first[v];i!==-1;i=next[i]){
+                    if(++faces>32)return 0;
+                    const start=i-i%3;
+                    for(let k=1;k<=2;k++){
+                        const b=input[start+(i+k)%3];
+                        if(b===v||fixed[b]||joints[4*b]!==joints[4*v])return 0;
+                        if(mark[b]!==stamp){
+                            mark[b]=stamp;frequency[b]=1;list[size++]=b;
+                        }else if(++frequency[b]>2)return 0;
+                    }
+                }
+                if(size<4||size!==faces)return 0;
+                for(let i=0;i<size;i++)if(frequency[list[i]]!==2)return 0;
+                return size;
+            }
+            // Keep at least a fifth of the projected area of each surviving face.
+            function preserves(a,b){
+                let deleted=0;
+                for(let i=first[a];i!==-1;i=next[i]){
+                    const t=i-i%3,u=input[t+(i+1)%3],v=input[t+(i+2)%3];
+                    if(b===u||b===v){deleted++;continue}
+                    const x=v*3,y=u*3;
+                    const dx=p[x]-p[y],dy=p[x+1]-p[y+1],dz=p[x+2]-p[y+2];
+                    const ax=p[a*3]-p[y],ay=p[a*3+1]-p[y+1],az=p[a*3+2]-p[y+2];
+                    const bx=p[b*3]-p[y],by=p[b*3+1]-p[y+1],bz=p[b*3+2]-p[y+2];
+                    const nx=dy*az-dz*ay,ny=dz*ax-dx*az,nz=dx*ay-dy*ax;
+                    const old=nx*nx+ny*ny+nz*nz;
+                    const dot=nx*(dy*bz-dz*by)+ny*(dz*bx-dx*bz)+nz*(dx*by-dy*bx);
+                    if(!(old>1e-18&&dot>.2*old))return false;
+                }
+                return deleted===2;
+            }
+            const maxDistance=(height/(level===1?80:47))**2;
+            const maxError=height/(level===1?1250:660);
+            for(let i=0;i<count;i++){
+                const a=active[i];
+                if(locked[a])continue;
+                const m=ring(a,fan);
+                let best=-1,score=maxDistance;
+                for(let j=0;j<m;j++){
+                    const b=fan[j],x=3*a,y=3*b;
+                    if(locked[b]||edgeScales&&edgeScales[a]!==edgeScales[b])continue;
+                    const dx=p[x]-p[y],dy=p[x+1]-p[y+1],dz=p[x+2]-p[y+2];
+                    const distance=dx*dx+dy*dy+dz*dz;
+                    if(distance<=0||distance>=score)continue;
+                    if(Math.abs(n[x]*dx+n[x+1]*dy+n[x+2]*dz)>maxError)continue;
+                    if(n[x]*n[y]+n[x+1]*n[y+1]+n[x+2]*n[y+2]<.965)continue;
+                    if(uv&&(Math.abs(uv[a*2]-uv[b*2])>.06||Math.abs(uv[a*2+1]-uv[b*2+1])>.06))continue;
+                    // The intersection of the two links must be exactly the two
+                    // opposite vertices. This also rejects open or branched edges.
+                    const q=ring(b,adjacent);
+                    if(!q)continue;
+                    let common=0;
+                    for(let k=0;k<m;k++)if(mark[fan[k]]===stamp)common++;
+                    if(common!==2||!preserves(a,b))continue;
+                    best=b;score=distance;
+                }
+                if(best<0)continue;
+                destination[a]=best;
+                locked[a]=1;
+                // Two substitutions must never alter the same triangle in a pass.
+                for(let j=0;j<m;j++)locked[fan[j]]=1;
+            }
+            for(let i=0;i<count;i++)first[active[i]]=-1;
+            const out=new Uint32Array(input.length);
+            let cursor=0;
+            for(let i=0;i<input.length;i+=3){
+                const a=destination[input[i]],b=destination[input[i+1]],c=destination[input[i+2]];
+                if(a===b||b===c||c===a){
+                    // Retain original degenerates, which can be intentional strip separators.
+                    if(input[i]!==input[i+1]&&input[i+1]!==input[i+2]&&input[i+2]!==input[i])continue;
+                }
+                out[cursor++]=a;out[cursor++]=b;out[cursor++]=c;
+            }
+            return cursor===input.length?input:out.slice(0,cursor);
+        }
+        return {simplify,fixed};
+    }
+    const pause=()=>root.scheduler?.yield?root.scheduler.yield():new Promise(resolve=>setTimeout(resolve,0));
+    async function prepare(m,current=()=>true){
+        if(m.indices.length<135000||!m.vertexCount||!m.joints||!m.normals)return [];
+        const {simplify}=topology(m);
+        const levels=[];
+        let last=performance.now();
+        for(const mat of m.materials){
+            const set=[];
+            levels.push(set);
+            if(mat.indexCount<3000||mat.diffuse?.[3]<.98)continue;
+            let source=m.indices.subarray(mat.indexStart,mat.indexStart+mat.indexCount);
+            for(const tier of [1,2]){
+                const chunks=[];
+                let size=0;
+                for(let start=0;start<source.length;start+=36000){
+                    if(!current())return [];
+                    const part=source.subarray(start,Math.min(start+36000,source.length));
+                    let group=simplify(part,tier);
+                    if(tier===2&&group.length<.88*part.length)group=simplify(group,tier);
+                    chunks.push(group);size+=group.length;
+                    if(performance.now()-last>=7){await pause();last=performance.now()}
+                }
+                if(size>.96*source.length)continue;
+                source=new Uint32Array(size);
+                let offset=0;
+                for(const group of chunks){source.set(group,offset);offset+=group.length}
+                set[tier]=source;
+            }
+        }
+        return levels;
+    }
+    const api={topology,prepare};
+    root.PulseMeshLOD=api;
+    if(typeof module==='object'&&module.exports)module.exports=api;
+})(typeof globalThis==='undefined'?window:globalThis);
+</script><script>/* PER-01/02. Counts allocations owned by the stage, not the browser or GPU driver. */
+(function(root){
+    'use strict';
+    const MiB=1048576;
+    function profile(touch,memoryGiB){
+        const compact=!!touch||(memoryGiB>0&&memoryGiB<=4);
+        const small=memoryGiB>0&&memoryGiB<=2;
+        return {name:small?'léger':compact?'compact':'bureau',
+            textureLimit:(small?72:compact?128:384)*MiB,
+            geometryLimit:(small?28:compact?64:160)*MiB,
+            triangles:small?110000:compact?220000:620000,
+            dynamics:small?20:compact?42:96,
+            size:small?1024:compact?2048:8192};
+    }
+    function mipBytes(w,h,mipmaps=true){
+        if(!Number.isSafeInteger(w)||!Number.isSafeInteger(h)||w<1||h<1||w>32768||h>32768)
+            throw Error('Dimensions de texture invalides.');
+        let bytes=0;
+        for(;;){
+            bytes+=w*h*4;
+            if(!mipmaps||w===1&&h===1)return bytes;
+            w=Math.max(1,w>>1);h=Math.max(1,h>>1);
+        }
+    }
+    function fit(w,h,max,available,mipmaps=true){
+        // Keep aspect and halve both axes together. Account for all mip levels.
+        let bytes=mipBytes(w,h,mipmaps),lod=0;
+        while(w>max||h>max||bytes>available){
+            if(w===1&&h===1)return null;
+            w=Math.max(1,w>>1);h=Math.max(1,h>>1);lod++;
+            bytes=mipBytes(w,h,mipmaps);
+        }
+        return {w,h,bytes,lod};
+    }
+    async function resample(image,target,tga){
+        if(!target?.lod)return image;
+        const {w,h}=target;
+        if(!tga&&root.createImageBitmap){
+            try{
+                const bitmap=await root.createImageBitmap(image,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'});
+                if(bitmap.width===w&&bitmap.height===h)return bitmap;
+                bitmap.close();
+            }catch(_){/* Some WebKit releases only implement the basic overload. */}
+        }
+        const canvas=(width,height)=>{
+            const c=root.document.createElement('canvas');
+            c.width=width;c.height=height;
+            return c;
+        };
+        let source=image;
+        if(tga){
+            source=canvas(image.width,image.height);
+            source.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(image.data.buffer,
+                image.data.byteOffset,image.data.byteLength),image.width,image.height),0,0);
+        }
+        const dest=canvas(w,h),ctx=dest.getContext('2d',{alpha:true});
+        ctx.imageSmoothingQuality='high';
+        ctx.drawImage(source,0,0,w,h);
+        return tga?{width:w,height:h,data:ctx.getImageData(0,0,w,h).data,hasAlpha:image.hasAlpha}:dest;
+    }
+    const number=x=>Number.isFinite(x)&&x>0?x:0;
+    function pressure(metrics,limits){
+        const {geometryBytes=0,textureBytes=0,triangles=0,dynamics=0}=metrics;
+        const max=Math.max(geometryBytes/limits.geometryLimit,textureBytes/limits.textureLimit,
+            triangles/limits.triangles,dynamics/limits.dynamics);
+        const minimum=max>=1.55?2:max>=.85?1:0;
+        const warnings=[];
+        if(geometryBytes>=limits.geometryLimit*.85)warnings.push('géométrie');
+        if(textureBytes>=limits.textureLimit*.85)warnings.push('textures');
+        if(triangles>=limits.triangles*.85)warnings.push('triangles');
+        if(dynamics>=limits.dynamics*.85)warnings.push('corps physiques');
+        const message=warnings.length?
+            'Budget '+limits.name+' proche ou dépassé pour '+warnings.join(', ')+'. Palier adaptatif minimal '+minimum+'/2.':'';
+        return {minimum,message};
+    }
+    function forecast(reports,limits){
+        let geometryBytes=0,triangles=0,dynamics=0,vertices=0;
+        for(const m of reports){
+            const s=m?.stats;
+            if(!s)continue;
+            vertices+=number(s.vertices);triangles+=number(s.triangles);
+            // Position, normal, UV, 4 indices, weights, type, SDEF and possible edge width.
+            geometryBytes+=number(s.vertices)*108+number(s.triangles)*(s.triangles>=45000?36:12);
+            dynamics+=number(m.physics?.bodies);
+        }
+        const metrics={vertices,triangles,geometryBytes,dynamics};
+        return {profile:limits.name,...metrics,...pressure(metrics,limits)};
+    }
+    function countGeos(list){
+        let geometryBytes=0,instanceBytes=0;
+        for(const g of new Set(list)){
+            geometryBytes+=number(g.bufferBytes);
+            instanceBytes+=number(g.instanceBatch?.data?.byteLength);
+        }
+        return {geometryBytes,instanceBytes};
+    }
+    function census(models){
+        const owners=new Set(models.filter(Boolean));
+        const buffers=new Set();
+        let textureBytes=0,triangles=0,vertices=0,dynamics=0,bones=0,cpuArrays=0,textureReductions=0;
+        const geos=[];
+        function count(a){
+            if(!ArrayBuffer.isView(a)||buffers.has(a.buffer))return;
+            buffers.add(a.buffer);
+            cpuArrays+=a.buffer.byteLength;
+        }
+        for(const m of owners){
+            textureBytes+=number(m.textureBytes);
+            textureReductions+=number(m.textureReductions);
+            triangles+=number(m.triangles);
+            dynamics+=number(m.pmx?.physics?.bodies?.length);
+            bones+=number(m.bones?.length);
+            for(const g of m.geos||[]){
+                if(!g.sharedVertexBuffers)vertices+=number(g.positions?.length)/3;
+                geos.push(g);
+                for(const v of Object.values(g))count(v);
+            }
+            if(m.pmx)for(const v of Object.values(m.pmx))count(v);
+        }
+        return {models:owners.size,loads:[...owners].map(m=>m.measured).filter(Boolean),textureBytes,textureReductions,...countGeos(geos),vertices,triangles,dynamics,bones,cpuArrays};
+    }
+    function lower(kind,tier){
+        if(!tier)return kind;
+        if(kind==='sphere')return tier>1?'pebble':'orb';
+        if(kind==='cylinder')return tier>1?'rod':'tube';
+        if(kind==='ring')return tier>1?'halo-low':'halo-mid';
+        return kind;
+    }
+    function describe(m){
+        const mb=n=>(n/MiB).toFixed(1);
+        return m.models+' modèle(s) · '+m.vertices.toLocaleString('fr')+' sommets · '+
+            m.triangles.toLocaleString('fr')+' triangles · '+m.dynamics+' corps. '+
+            'Géométrie GPU '+mb(m.geometryBytes)+' Mio · textures '+mb(m.textureBytes)+
+            ' Mio · tableaux CPU suivis '+mb(m.cpuArrays)+' Mio.';
+    }
+    // Never block the audio and input loop on a previous 3D frame. A lost
+    // context invalidates pending fences, so the owner replaces this gate.
+    class FrameGate{
+        constructor(gl){
+            this.gl=gl;this.token=null;this.skipped=0;this.forced=0;
+        }
+        begin(now,active){
+            const gl=this.gl;
+            if(!this.token)return true;
+            if(active){
+                const result=gl.clientWaitSync(this.token,0,0);
+                if(result===gl.TIMEOUT_EXPIRED&&now>=this.time&&now-this.time<1000){
+                    this.skipped++;return false;
+                }
+                if(result===gl.TIMEOUT_EXPIRED||result===gl.WAIT_FAILED)this.forced++;
+            }
+            this.clear();
+            return true;
+        }
+        end(now){
+            const gl=this.gl;
+            if(this.token||!gl.fenceSync||!gl.clientWaitSync||gl.isContextLost?.())return;
+            this.time=now;
+            this.token=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+            if(this.token)gl.flush();
+        }
+        clear(){
+            if(!this.token)return;
+            if(!this.gl.isContextLost?.())this.gl.deleteSync(this.token);
+            this.token=null;
+        }
+    }
+    const api={FrameGate,profile,mipBytes,fit,resample,pressure,forecast,countGeos,census,lower,describe};
+    root.PulseResources=api;
+    if(typeof module==='object'&&module.exports)module.exports=api;
+})(typeof globalThis==='undefined'?window:globalThis);
+</script><script>/* Seeded scenery and audience cues. Time and scoring remain owned by the rhythm engine. */
 (function(root){
     'use strict';
     const LOOKS=Object.freeze({
@@ -6139,6 +6478,8 @@ root.PulseStagePost=StagePost;
 (function (root) {
     'use strict';
     const C = root.PulseCore;
+    const MeshLOD=root.PulseMeshLOD||(typeof require==='function'?require('./mesh-lod.js'):null);
+    const Resources=root.PulseResources||(typeof require==='function'?require('./scene-resources.js'):null);
     root.PulseHouse ||= typeof require==='function'?require('./concert-house.js'):null;
     root.PulsePath ||= typeof require==='function'?require('./stage-path.js'):null;
     root.PulseSkinning ||= typeof require==='function'?require('./skinning.js'):null;
@@ -6212,8 +6553,8 @@ root.PulseStagePost=StagePost;
                 idx.push(a, a + 1, a + 2, a, a + 2, a + 3);
             }
         }
-        else if (kind === 'sphere' || kind==='pebble') {
-            let rings = kind==='pebble'?5:18, segments = kind==='pebble'?8:24;
+        else if (kind === 'sphere' || kind==='orb' || kind==='pebble') {
+            let rings = kind==='pebble'?5:kind==='orb'?10:18, segments = kind==='pebble'?8:kind==='orb'?14:24;
             for (let y = 0; y <= rings; y++) {
                 let a = y / rings * Math.PI;
                 for (let x = 0; x <= segments; x++) {
@@ -6227,8 +6568,8 @@ root.PulseStagePost=StagePost;
                     idx.push(a, b, a + 1, b, b + 1, a + 1);
                 }
         }
-        else if (kind === 'ring') {
-            let seg = 80, tube = 8;
+        else if (kind === 'ring'||kind==='halo-mid'||kind==='halo-low') {
+            let seg=kind==='ring'?80:kind==='halo-mid'?56:36, tube=kind==='ring'?8:kind==='halo-mid'?6:4;
             for (let i = 0; i <= seg; i++) {
                 let a = i / seg * 2 * Math.PI;
                 for (let j = 0; j <= tube; j++) {
@@ -6243,7 +6584,7 @@ root.PulseStagePost=StagePost;
                 }
         }
         else {
-            const seg = kind==='rod'?7:24, top = kind === 'cone' ? .06 : .5;
+            const seg = kind==='rod'?7:kind==='tube'?12:24, top = kind === 'cone' ? .06 : .5;
             for (let i = 0; i <= seg; i++) {
                 let a = i / seg * 2 * Math.PI;
                 for (let y = 0; y < 2; y++) {
@@ -6575,30 +6916,51 @@ void main() {
             gl.uniform1i(this.u.MetalMap,7);
             this.u.Instanced = gl.getUniformLocation(p, 'uInstanced');
             this.u.Outline = gl.getUniformLocation(p, 'uOutline');
+            this.lastOwners=null;this.sceneryLOD=0;this.forcedTier=0;
+            this.frameGate=new Resources.FrameGate(gl);
             this.instanceBase = I();
             this.instancing = typeof gl.drawElementsInstanced === 'function' && typeof gl.vertexAttribDivisor === 'function';
         }
-        upload(data) { const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao); const buffers = [],attributes=[]; for (const [loc, array, size] of [[0, data.positions, 3], [1, data.normals, 3], [2, data.uv, 2], [3, data.joints, 4], [4, data.weights, 4], [5,data.skinTypes,1], [6,data.sdefC,3], [7,data.sdefR0,3], [8,data.sdefR1,3], [14,data.edgeScales,1]]) {
+        upload(data) { const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao); let bufferBytes=data.indices.byteLength;
+        const buffers = [],attributes=[]; for (const [loc, array, size] of [[0, data.positions, 3], [1, data.normals, 3], [2, data.uv, 2], [3, data.joints, 4], [4, data.weights, 4], [5,data.skinTypes,1], [6,data.sdefC,3], [7,data.sdefR0,3], [8,data.sdefR1,3], [14,data.edgeScales,1]]) {
             if (!array) {
                 gl.disableVertexAttribArray(loc);
                 gl.vertexAttrib4f(loc, 0, 0, 0, loc === 4 ? 1 : 0);
                 continue;
             }
             let b = gl.createBuffer();
-            buffers.push(b);attributes[loc]={buffer:b,size};
+            buffers.push(b);attributes[loc]={buffer:b,size};bufferBytes+=array.byteLength;
             gl.bindBuffer(gl.ARRAY_BUFFER, b);
             gl.bufferData(gl.ARRAY_BUFFER, array, gl.STATIC_DRAW);
             gl.enableVertexAttribArray(loc);
             gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
-        } const ib = gl.createBuffer(); buffers.push(ib); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW); gl.bindVertexArray(null); return { ...data, vao, buffers, attributes, indexBuffer:ib, positionBuffer:buffers[0]||null, uvBuffer:data.uv?buffers[2]:null, count: data.indices.length }; }
+        } const ib = gl.createBuffer(); buffers.push(ib); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW); gl.bindVertexArray(null); return { ...data, vao, buffers, attributes, bufferBytes, indexBuffer:ib, positionBuffer:buffers[0]||null, uvBuffer:data.uv?buffers[2]:null, count: data.indices.length }; }
         uploadMMDPart(shared, indices) {
             const gl=this.gl,vao=gl.createVertexArray();gl.bindVertexArray(vao);
             for(const loc of [0,1,2,3,4,5,6,7,8,14]){const a=shared.attributes[loc];if(a){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,a.size,gl.FLOAT,false,0,0);}else{gl.disableVertexAttribArray(loc);gl.vertexAttrib4f(loc,0,0,0,loc===4?1:0);}}
             const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);gl.bindVertexArray(null);
-            return {...shared,vao,buffers:[ib],indices,count:indices.length,sharedVertexBuffers:true};
+            return {...shared,vao,buffers:[ib],bufferBytes:indices.byteLength,indexBuffer:ib,indices,count:indices.length,sharedVertexBuffers:true};
         }
         geo(name) { if (!this.geos.has(name))
-            this.geos.set(name, this.upload(geometry(name))); return this.geos.get(name); }
+            this.geos.set(name, this.upload({...geometry(name),primitive:name})); return this.geos.get(name); }
+        resourceLimits(){
+            return Resources.profile(this.touchDisplay,root.navigator?.deviceMemory);
+        }
+        resources(){
+            const models=this.director?[...this.director.models,...(this.director.accessories||[])]:this.custom?[this.custom]:[];
+            if(!this.lastOwners||models.length!==this.lastOwners.length||models.some((v,i)=>v!==this.lastOwners[i])){
+                this.lastOwners=models;
+                this.resourceMetrics=Resources.census(models);
+            }
+            return this.resourceMetrics;
+        }
+        lodMesh(n,tier){
+            if(tier&&n.geo.variants)return n.geo.variants[tier]||n.geo.variants[1]||n.geo;
+            const name=n.geo.primitive;
+            if(!name||!tier)return n.geo;
+            const key=Resources.lower(name,tier);
+            return key===name?n.geo:this.geo(key);
+        }
         mesh(parent, kind, color, p = [0, 0, 0], s = [1, 1, 1], glow = 0, alpha = 1) { let n = add(parent, node(kind, p, s)); n.geo = typeof kind === 'string' ? this.geo(kind) : kind; n.color = [...rgb(color), alpha]; n.glow = glow; return n; }
         rig(id, costume) {
             let a = AVATARS.find(a => a.id === id) || AVATARS[0], r = node(id), skin = a.skin, hair = a.hair, accent = a.accent, dark = costume === 'snow' ? '#f4f4ff' : costume === 'noir' ? '#17151f' : '#252839', cloth = costume === 'neon' ? '#253247' : costume === 'snow' ? '#f0f3ff' : costume === 'noir' ? '#30263c' : a.id === 'meiko' ? '#bb4259' : a.id === 'kaito' ? '#eff2ff' : '#c8d2e2';
@@ -6726,17 +7088,20 @@ void main() {
             r.s = [.91, .91, .91]; r.baseX=r.p[0];r.baseZ=r.p[2];add(this.performers, r); this.rigs.push(r); }); }
         // One VAO and stream per repeated primitive, retained across stage changes.
         // Ordinary meshes (including actors) keep their original, non-instanced VAOs.
-        prepareInstances(root) {
+        prepareInstances(root,tier=this.sceneryLOD||0) {
+            this.sceneryLOD=tier;
             this.instanceBatches = [];
             if (!this.instancing) return;
             const gl = this.gl, groups = new Map();
-            function visit(n) {
+            const visit=n=>{
+                n.instanceBatch=null;
                 if (n.geo && n.color[3] === 1 && !n.material && !n.texture && !n.sphereTexture && !n.skin && !n.surface) {
-                    if (!groups.has(n.geo)) groups.set(n.geo, []);
-                    groups.get(n.geo).push(n);
+                    const geo=this.lodMesh(n,tier);
+                    if (!groups.has(geo)) groups.set(geo, []);
+                    groups.get(geo).push(n);
                 }
                 n.children.forEach(visit);
-            }
+            };
             visit(root);
             for (const [geo, nodes] of groups) {
                 if (nodes.length < 2) continue;
@@ -6788,6 +7153,8 @@ void main() {
                     list[keep++] = n;
                     continue;
                 }
+                this.trianglesSubmitted+=batch.indices/3;
+                this.trianglesSaved+=(n.geo.count-batch.indices)/3;
                 const offset = batch.count++ * 20, data = batch.data;
                 data.set(n.world, offset);
                 data.set(n.color, offset+16);
@@ -7084,14 +7451,18 @@ void main() {
                 nonRigidPalettes:this.nonRigidPalettes||0,
                 ik:(this.director?.models||[this.custom]).map(m=>m?.ikStats).filter(Boolean),
                 shadowSize: this.shadow?.size || 0, shadowUnavailable: this.shadowUnavailable,
-                textureBytes:(this.director?.models||[this.custom]).reduce((total,m)=>total+(m?.textureBytes||0),0),
+                textureBytes:this.resources().textureBytes,
+                resources:{...this.resources(),limits:this.resourceLimits(),builtins:Resources.countGeos(this.geos.values()),
+                    warning:this.resourceWarning||'',forcedTier:this.forcedTier||0,lod:this.lod||0,
+                    trianglesSubmitted:this.trianglesSubmitted||0,trianglesSaved:this.trianglesSaved||0},
                 effectBytes: (this.post?.bytes||0) + (this.shadow?.size||0)**2 * 4,
                 details: !!this.post?.bytes, detailsUnavailable: !!this.postError, touchDisplay: !!this.touchDisplay,
-                audience:this.houseReport,
+                skippedSceneFrames:this.frameGate.skipped,expiredSceneFences:this.frameGate.forced,
+                audience:this.houseReport,animationMs:this.animationMs||0,submissionMs:this.submissionMs||0,
                 hdr: !!this.post?.hdr, hdrFallback:this.post?.bytes?this.post.fallback:'',
                 postPasses:this.post?.calls||0,postBytes:this.post?.bytes||0,
                 contacts:!!(this.post?.bytes&&this.contactShadows&&this.shadow),
-                level: this.budget.level, frames: this.budget.count, percentiles: this.budget.percentiles() };
+                level: Math.max(this.budget.level,this.forcedTier||0), frames: this.budget.count, percentiles: this.budget.percentiles() };
         }
         concertTarget(enabled) {
             const {width:w,height:h}=this.canvas;
@@ -7195,7 +7566,14 @@ void main() {
             const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
             const nativeEffects=cinema&&this.concertDetails?this.nativeEffects:null;
             const adaptive = cinema && this.adaptiveRendering && this.directorPreview === undefined;
-            const level = adaptive ? this.budget.level : 0;
+            const limits=this.resourceLimits(),metrics=this.resources();
+            const pressure=Resources.pressure(metrics,limits);
+            this.resourceWarning=pressure.message;
+            this.forcedTier=adaptive?pressure.minimum:0;
+            const level = adaptive ? Math.max(this.budget.level,this.forcedTier) : 0;
+            const lod=adaptive?Math.max(level,this.touchDisplay?1:0):0;
+            this.lod=lod;
+            this.trianglesSubmitted=this.trianglesSaved=0;
             // Cap the preview framebuffer independently from material and lighting quality.
             const ratio=preview&&this.previewLimit
                 ? Math.min(root.devicePixelRatio||1,this.previewLimit[0]/w,this.previewLimit[1]/h)
@@ -7210,6 +7588,7 @@ void main() {
             let event = menu ? null : this.eventAt(time), mode = event?.camera || this.cameraMode, dance = event?.dance || this.dance;
             if (!this.reduceMotion && event?.stage && event.stage !== this.stageId && (!show||plan.overrides.stage))
                 this.setStage(event.stage);
+            const animationStart=performance.now();
             if(this.director?.models?.length)this.animateDirector(Math.max(0,time));
             if(this.custom?.kind==='mmd'){this.animateMMD(this.custom,Math.max(0,time));const m=this.custom,rot=quatEuler(0,(this.modelRotation||0)*Math.PI/180,0),f=this.modelScale||1;m.root.s=m.baseScale.map(v=>v*f);m.root.q=rot;m.root.p=point(trs([0,0,0],rot,[f,f,f]),m.basePosition);world(m.root);}
             if(this.director&&!menu&&!this.director.activeCamera){const cut=[...(this.director.config.cuts||[])].reverse().find(c=>c.time<=time);if(cut)mode=cut.camera;}
@@ -7248,6 +7627,7 @@ void main() {
             this.eye=current.eye;this.target=current.target;this.frame++;
             const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
             let viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,calmCamera?.far??150),viewMatrix);
+            if(lod!==this.sceneryLOD)this.prepareInstances(this.environment,lod);
             const rig=this.director?.models?.find(m=>m.sceneLight||m.sceneShadow)||this.custom;
             const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight)||rig?.sceneLight;
             // MMD stores the incoming light vector. Keep the shadow camera aligned with it.
@@ -7307,6 +7687,8 @@ void main() {
                 this.houseReport=this.house.animate(beat,decorEnergy,cheer,actors,level,adaptive&&this.touchDisplay,vp);
             }
             world(this.environment);
+            const submitStart=performance.now();
+            this.animationMs=submitStart-animationStart;
             let list = [];
             function collect(n) {if(n.hidden)return; if (n.geo)
                 list.push(n); n.children.forEach(collect); }
@@ -7316,11 +7698,30 @@ void main() {
                 this.director.models.forEach(m=>collect(m.root));
                 this.director.accessories?.forEach(m=>collect(m.root));
             } else collect(this.custom ? this.custom.root : this.performers);
+            // Both the depth pass and colour pass use the same selected mesh.
+            // Imported levels only re-index rigid islands. The palette, split
+            // seams, cloth and morph targets always use the source attributes.
+            const focal=this.canvas.height*.5*Math.hypot(vp[1],vp[5],vp[9]);
+            for(let i=0;i<list.length;i++){
+                const n=list[i];let detail=lod;
+                if(adaptive&&i>=firstActor&&n.geo.primitive){
+                    const m=n.world;
+                    const z=vp[3]*m[12]+vp[7]*m[13]+vp[11]*m[14]+vp[15];
+                    const size=Math.max(Math.hypot(m[0],m[1],m[2]),Math.hypot(m[4],m[5],m[6]),Math.hypot(m[8],m[9],m[10]));
+                    const projected=focal*size/Math.max(.05,z);
+                    // Keep the face and large shapes round on close-ups, including mobile.
+                    detail=projected<11?2:projected<42?Math.max(1,lod):Math.min(1,level);
+                }
+                n.renderGeo=this.lodMesh(n,detail);
+            }
             this.edgeDraws = 0;
             this.nonRigidPalettes=0;this.paletteUploads=0;const palettes=new Map();let lastPalette=null;
             const draw = (n, matrix, depth, layer=0) => {
                 if(depth&&n.skipShadow)return;
-                gl.bindVertexArray(n.geo.vao);
+                const geo=n.renderGeo;
+                this.trianglesSubmitted+=geo.count/3;
+                this.trianglesSaved+=(n.geo.count-geo.count)/3;
+                gl.bindVertexArray(geo.vao);
                 gl.uniformMatrix4fv(this.u.MVP, false, mul(matrix, n.world));
                 gl.uniform4fv(this.u.Color, n.color || [1, 1, 1, 1]);
                 gl.uniform1i(this.u.Texture, !!n.texture);
@@ -7364,9 +7765,10 @@ void main() {
                     gl.bindTexture(gl.TEXTURE_2D, this.boneTex);
                     if(lastPalette!==n.skin){gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 4, n.skin.joints.length, gl.RGBA, gl.FLOAT, matrices);lastPalette=n.skin;this.paletteUploads++;}
                 }
-                gl.drawElements(gl.TRIANGLES, n.geo.count, gl.UNSIGNED_INT, 0);
+                gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);
                 const edge = n.surface?.edge;
-                if (!depth && layer !== 6 && cinema && edge && n.color[3] >= .98 && n.geo.count) {
+                if (!depth && layer !== 6 && cinema && edge && n.color[3] >= .98 && geo.count) {
+                    this.trianglesSubmitted+=geo.count/3;
                     // The PMX/PMD Z reflection reverses winding. Keep CCW back faces
                     // and reuse the part's VAO, texture and current bone palette.
                     gl.enable(gl.CULL_FACE);
@@ -7375,7 +7777,7 @@ void main() {
                     gl.uniform4fv(this.u.Color, edge.color);
                     gl.uniform3f(this.u.Outline, 2/w, 2/h, edge.size);
                     try {
-                        gl.drawElements(gl.TRIANGLES, n.geo.count, gl.UNSIGNED_INT, 0);
+                        gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);
                         this.edgeDraws++;
                     } finally {
                         gl.uniform3f(this.u.Outline, 0, 0, 0);
@@ -7466,6 +7868,7 @@ void main() {
                 ];
                 post.compose(this,vp,inv(vp));
             }
+            this.submissionMs=performance.now()-submitStart;
             this.drawCalls = (post?.calls||0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
         }
 
@@ -7473,8 +7876,10 @@ void main() {
             if (!this.available) throw Error('WebGL 2 indisponible pour MMD.');
             if (!root.PulseMMD) throw Error('Runtime MMD absent.');
             const generation=this.contextGeneration||0;
-            const sig=String.fromCharCode(...new Uint8Array(modelBuffer).slice(0,4)),pmx=sig.startsWith('PMX ')?root.PulseMMD.parsePmx(modelBuffer,{full:true}):root.PulseMMD.parsePmd(modelBuffer,{full:true});
+            const startLoad=performance.now();
+            const sig=String.fromCharCode(...new Uint8Array(modelBuffer,0,Math.min(modelBuffer.byteLength,4))),pmx=sig.startsWith('PMX ')?root.PulseMMD.parsePmx(modelBuffer,{full:true}):root.PulseMMD.parsePmd(modelBuffer,{full:true});
             const compatibilityWarnings=root.PulseMMDCompat.validateModel(pmx);
+            const parsedAt=performance.now();
             if (pmx.bones.length > this.boneCapacity) throw Error(`Ce modèle MMD contient ${pmx.bones.length} os ; limite du renderer : ${this.boneCapacity}.`);
             if (pmx.vertexCount > 350000 || pmx.indices.length/3 > 500000) throw Error('Modèle MMD trop complexe pour le runtime temps réel.');
             const motions=motionBuffers.map((b,i)=>{
@@ -7495,6 +7900,8 @@ void main() {
             async function tgaOf(blob){return root.PulseMMDCompat.parseTGA(await blob.arrayBuffer());}
             const gl=this.gl, textures=[], warnings=[...compatibilityWarnings], opaque=new Set();
             const uploaded=new Map(), limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+            const limits=this.resourceLimits();
+            let textureReductions=0;
             let textureBytes=0;
             const current=()=>this.available&&generation===(this.contextGeneration||0);
             for(const path of pmx.textures){
@@ -7509,17 +7916,22 @@ void main() {
                 let tex=null;
                 try {
                     const blob=source,isTGA=/\.tga$/i.test(path);
-                    const image=isTGA?await tgaOf(blob):await bitmapOf(blob);
-                    // Include all mip levels, also for very narrow textures.
-                    let bytes=0;
-                    for(let w=image.width,h=image.height;;w=Math.max(1,w>>1),h=Math.max(1,h>>1)){
-                        bytes+=w*h*4;
-                        if(w===1&&h===1)break;
-                    }
+                    let image=isTGA?await tgaOf(blob):await bitmapOf(blob);
                     if(!current()){image.close?.();break;}
-                    if(image.width>limit||image.height>limit||previousTextureBytes+textureBytes+bytes>384*1024*1024){
+                    const left=limits.textureLimit-previousTextureBytes-textureBytes;
+                    const target=Resources.fit(image.width,image.height,Math.min(limit,limits.size),left);
+                    if(!target||target.lod&&Math.max(target.w,target.h)<4){
                         image.close?.();throw Error('Limite de texture ou de mémoire graphique dépassée.');
                     }
+                    if(target.lod){
+                        const original=image;
+                        try{image=await Resources.resample(original,target,isTGA)}
+                        finally{original.close?.()}
+                        textureReductions++;
+                        warnings.push('Texture adaptée à la scène · '+path+' · '+target.w+' × '+target.h);
+                    }
+                    const bytes=target.bytes;
+                    if(!current()){image.close?.();break;}
                     // Finish decoding before binding. Live rendering also uses the texture units.
                     tex=gl.createTexture();
                     gl.activeTexture(gl.TEXTURE0);
@@ -7547,14 +7959,38 @@ void main() {
                 }
             }
             if(!this.available||generation!==(this.contextGeneration||0)){uploaded.forEach(t=>gl.deleteTexture(t));throw Error('Chargement MMD annulé : contexte graphique renouvelé.');}
+            const lodStart=performance.now();
+            let alternates=[];
+            if(MeshLOD&&pmx.indices.length>=135000){
+                try{alternates=await MeshLOD.prepare(pmx,current)}
+                catch(e){warnings.push('Détail original conservé · '+e.message)}
+            }
+            if(!current()){
+                uploaded.forEach(t=>gl.deleteTexture(t));
+                throw Error('Chargement MMD annulé, contexte graphique renouvelé.');
+            }
+            const lodEnd=performance.now();
             const shared=this.upload({positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)});const geos=[shared],parts=[],skin={joints:bones,inverse,advanced:pmx.weightTypes?.some(t=>t===3||t===4)};for(const mat of pmx.materials){const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount),data=this.uploadMMDPart(shared,sub);data.basePositions=pmx.positions;geos.push(data);const part=add(modelRoot,node('mmd-material'));part.geo=data;part.color=[...mat.diffuse];part.surface=root.PulseMMDSurface.baseMaterial(mat);part.texture=textures[mat.texture]||null;part.sphereTexture=(mat.sphereMode===1||mat.sphereMode===2)?(textures[mat.sphere]||null):null;part.sphereMode=part.sphereTexture?mat.sphereMode:0;part.glow=0;part.skin=skin;parts.push(part)}
-            for(const p of parts){
+            const counts=[0,0,0];
+            for(let i=0;i<parts.length;i++){
+                const p=parts[i],g=p.geo;
                 p.alphaTexture=!!p.texture&&!opaque.has(p.texture);
-                p.depthSamples=root.PulseMMDSurface.depthSamples(pmx,p.geo.indices);
+                p.depthSamples=root.PulseMMDSurface.depthSamples(pmx,g.indices);
+                counts[0]+=g.count/3;
+                for(let tier=1;tier<=2;tier++){
+                    const sub=alternates[i]?.[tier];
+                    if(sub){
+                        const v=this.uploadMMDPart(shared,sub);
+                        (g.variants||=[])[tier]=v;geos.push(v);
+                    }
+                    counts[tier]+=this.lodMesh(p,tier).count/3;
+                }
             }
             const morphByName=new Map(pmx.morphs.map(m=>[m.name,m]));
             let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<pmx.positions.length;i+=3)for(let k=0;k<3;k++){min[k]=Math.min(min[k],pmx.positions[i+k]);max[k]=Math.max(max[k],pmx.positions[i+k])}const scale=3/(max[1]-min[1]||1);modelRoot.s=[scale,scale,scale];modelRoot.p=[-(min[0]+max[0])/2*scale,-min[1]*scale,-(min[2]+max[2])/2*scale];
-            const loaded={kind:'mmd',root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
+            const measured={decodeMs:parsedAt-startLoad,lodMs:lodEnd-lodStart,
+                loadMs:performance.now()-startLoad,lodTriangles:counts};
+            const loaded={kind:'mmd',measured,root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,textureReductions,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
             if(!preserve){this.clearCustom();this.custom=loaded;}this.applyMMDPose(loaded);return {name:pmx.name||name,triangles:loaded.triangles,bones:bones.length,morphs:pmx.morphs.length,motions:motions.length,warnings,model:loaded};
         }
         applyMMDPose(m){if(!m?.pose?.entries)return;const map=new Map(m.bones.map(b=>[b.name,b]));for(const e of m.pose.entries){const b=map.get(e.name);if(!b)continue;b.p=b.baseP.map((x,i)=>x+e.pos[i]);b.q=e.rot}}
@@ -7671,7 +8107,7 @@ void main() {
                 }
             }
         }
-        _disposeCustom(m){if(!m)return;m.secondaryWorld?.dispose();m.secondaryWorld=null;for(const g of m.geos||[]){this.gl.deleteVertexArray(g.vao);(g.buffers||[]).forEach(b=>this.gl.deleteBuffer(b));}(m.textures||[]).forEach(t=>this.gl.deleteTexture(t));}
+        _disposeCustom(m){this.lastOwners=null;if(!m)return;m.secondaryWorld?.dispose();m.secondaryWorld=null;for(const g of m.geos||[]){this.gl.deleteVertexArray(g.vao);(g.buffers||[]).forEach(b=>this.gl.deleteBuffer(b));}(m.textures||[]).forEach(t=>this.gl.deleteTexture(t));}
         animateDirector(time){
             if(!this.director)return;const {models,config}=this.director,D=root.PulseDirector;let cam=null;
             const forms=config.formations||[],active=[...forms].reverse().find(f=>f.time<=time)||forms[0];
@@ -7739,8 +8175,9 @@ void main() {
                 } return out; }
             const textures = [], images=new Map(), geos = [];
             const generation=this.contextGeneration, limit=this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE);
-            let textureBytes=0;
+            let textureBytes=0,textureReductions=0;
             try {
+                const limits=this.resourceLimits();
                 for (const t of json.textures || []) {
                     this.onTextureProgress?.(textures.length+1,json.textures.length);
                     if(images.has(t.source)){textures.push(images.get(t.source));continue;}
@@ -7755,9 +8192,15 @@ void main() {
                     else
                         bitmap = await new Promise((resolve, reject) => { let im = new Image(), url = URL.createObjectURL(blob); im.onload = () => { URL.revokeObjectURL(url); resolve(im); }; im.onerror = () => { URL.revokeObjectURL(url); reject(Error('Texture illisible.')); }; im.src = url; });
                     try {
-                        textureBytes+=bitmap.width*bitmap.height*4;
+                        const target=Resources.fit(bitmap.width,bitmap.height,Math.min(limit,limits.size),limits.textureLimit-textureBytes,false);
+                        if(!target||target.lod&&Math.max(target.w,target.h)<4)throw Error('Limite de texture ou de mémoire graphique dépassée.');
+                        if(target.lod){
+                            const original=bitmap;
+                            bitmap=await Resources.resample(original,target,false);
+                            original.close?.();textureReductions++;
+                        }
+                        textureBytes+=target.bytes;
                         if(!this.available||generation!==this.contextGeneration)throw Error('Contexte graphique renouvelé.');
-                        if(bitmap.width>limit||bitmap.height>limit||textureBytes>384*1024*1024)throw Error('Limite de texture ou de mémoire graphique dépassée.');
                         const gl = this.gl, tex = gl.createTexture();
                         images.set(t.source,tex);
                         gl.activeTexture(gl.TEXTURE0);
@@ -7865,7 +8308,7 @@ void main() {
                     throw Error('Animations LINEAR ou STEP uniquement : convertir les clés CUBICSPLINE.'); if (!['translation', 'rotation', 'scale'].includes(ch.target.path))
                     throw Error('Piste d’animation GLB non prise en charge.'); const times = acc(s.input), values = acc(s.output), dim = ch.target.path === 'rotation' ? 4 : 3; if (!nodes[ch.target.node] || !times.length || values.length !== times.length * dim || times.some((t, i) => !Number.isFinite(t) || t < 0 || (i > 0 && t <= times[i - 1])) || values.some(v => !Number.isFinite(v)))
                     throw Error('Clés d’animation GLB invalides.'); return { node: nodes[ch.target.node], path: ch.target.path, times, values, interpolation: s.interpolation || 'LINEAR' }; }); return { name: a.name || `Animation ${i + 1}`, duration: Math.max(0, ...channels.map(c => c.times.at(-1))), channels }; });
-                const loaded = { root: rootNode,baseScale:[...rootNode.s],basePosition:[...rootNode.p], nodes, clips, clipIndex: 0, textures:[...images.values()], textureBytes, geos, name, triangles };
+                const loaded = { root: rootNode,baseScale:[...rootNode.s],basePosition:[...rootNode.p], nodes, clips, clipIndex: 0, textures:[...images.values()], textureBytes, textureReductions, geos, name, triangles };
                 const info = { name, triangles, clips: clips.map(c => c.name), skinned: skins.length > 0 };
                 // A replacement is published only after the owner's transaction commits.
                 if (prepare) return { ...info, model:loaded };
@@ -7888,7 +8331,7 @@ void main() {
             delete c.node.matrix;
             c.node[c.path === 'translation' ? 'p' : c.path === 'rotation' ? 'q' : 's'] = v;
         } }
-        clearCustom() { this.custom?.secondaryWorld?.dispose(); if (!this.custom)
+        clearCustom() { this.lastOwners=null;this.custom?.secondaryWorld?.dispose(); if (!this.custom)
             return; for (const g of this.custom.geos) {
             this.gl.deleteVertexArray(g.vao);
             g.buffers.forEach(b => this.gl.deleteBuffer(b));
@@ -7949,8 +8392,57 @@ void main() {
         }
         remember(store,value){if(['songs','settings'].includes(store))this.lastCommitted.set(store+':'+value.id,structuredClone(value));}
         committed(store,id){const v=this.lastCommitted.get(store+':'+id);return v===undefined?undefined:structuredClone(v);}
-        async get(store,id){this.guard(store);let value;if(!this.db)value=structuredClone(this.memory[store].get(id));else value=await new Promise((resolve,reject)=>{const tx=this.db.transaction(store),req=tx.objectStore(store).get(id);let result;req.onsuccess=()=>result=req.result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||Error('Lecture impossible.'));tx.onabort=()=>reject(tx.error||Error('Lecture interrompue.'));});if(value)this.remember(store,value);return value;}
-        async all(store){this.guard(store);let values;if(!this.db)values=structuredClone([...this.memory[store].values()]);else values=await new Promise((resolve,reject)=>{const tx=this.db.transaction(store),req=tx.objectStore(store).getAll();let result;req.onsuccess=()=>result=req.result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||Error('Lecture impossible.'));tx.onabort=()=>reject(tx.error||Error('Lecture interrompue.'));});for(const value of values)this.remember(store,value);return values;}
+        // Some ephemeral WebKit profiles allow an IDB transaction but reject all
+        // Blob fields. Keep this storage representation private to the asset store.
+        decodeAsset(row){
+            const part=row?.blob;
+            if(part?.pulseStorage!=='buffer-v1')return row;
+            if(!(part.bytes instanceof ArrayBuffer)||part.bytes.byteLength!==part.length)
+                throw Error('Média local incomplet. Restaurer la sauvegarde du morceau.');
+            const opts={type:part.type||''};
+            const blob=part.name&&typeof File==='function'?
+                new File([part.bytes],part.name,{...opts,lastModified:part.lastModified}):new Blob([part.bytes],opts);
+            return {...row,blob};
+        }
+        async writeDatabase(db,staged,deletes,hasMedia){
+            const commit=rows=>new Promise((resolve,reject)=>{
+                this.guard();this.assertWritable();
+                if(!this.db||db!==this.db)throw Error('Connexion de stockage renouvelée. Réessayer.');
+                const tx=db.transaction([...new Set([...rows,...deletes].map(r=>r[0]))],'readwrite');
+                let cause;
+                tx.oncomplete=()=>resolve();
+                tx.onerror=e=>{cause ||= e.target.error;};
+                tx.onabort=()=>reject(cause||tx.error||Error('Sauvegarde annulée.'));
+                try{
+                    for(const [store,id]of deletes)tx.objectStore(store).delete(id);
+                    for(const [store,value]of rows)tx.objectStore(store).put(value);
+                }catch(e){try{tx.abort();}catch{}reject(e);}
+            });
+            if(!hasMedia||!this.binaryMedia){
+                try{return await commit(staged)}
+                catch(e){
+                    // Neither quota errors nor generic aborts can be retried.
+                    if(!hasMedia||e.name!=='UnknownError'||!/preparing Blob\/File data/i.test(e.message))throw e;
+                    this.binaryMedia=true;
+                }
+            }
+            const encoded=[];
+            for(const [store,value] of staged){
+                const blob=value.blob;
+                if(store!=='assets'||!(blob instanceof Blob)){encoded.push([store,value]);continue}
+                const bytes=await blob.arrayBuffer();
+                if(bytes.byteLength!==blob.size)throw Error('Lecture du média incomplète.');
+                encoded.push([store,{...value,blob:{pulseStorage:'buffer-v1',bytes,length:blob.size,
+                    type:blob.type,name:blob.name,lastModified:blob.lastModified}}]);
+            }
+            // No await inside the transaction. Every attachment, deletion and song
+            // reference still belongs to the same commit, after complete conversion.
+            return commit(encoded);
+        }
+        async get(store,id){this.guard(store);if(this.mediaBarrier)await this.mediaBarrier;this.guard(store);let value;if(!this.db)value=structuredClone(this.memory[store].get(id));else value=await new Promise((resolve,reject)=>{const tx=this.db.transaction(store),req=tx.objectStore(store).get(id);let result;req.onsuccess=()=>result=req.result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||Error('Lecture impossible.'));tx.onabort=()=>reject(tx.error||Error('Lecture interrompue.'));});if(store==='assets')value=this.decodeAsset(value);
+            if(value)this.remember(store,value);return value;}
+        async all(store){this.guard(store);if(this.mediaBarrier)await this.mediaBarrier;this.guard(store);let values;if(!this.db)values=structuredClone([...this.memory[store].values()]);else values=await new Promise((resolve,reject)=>{const tx=this.db.transaction(store),req=tx.objectStore(store).getAll();let result;req.onsuccess=()=>result=req.result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||Error('Lecture impossible.'));tx.onabort=()=>reject(tx.error||Error('Lecture interrompue.'));});if(store==='assets')values=values.map(v=>this.decodeAsset(v));
+            for(const value of values)this.remember(store,value);return values;}
         assertWritable(){
             if(this.persistent&&(this.readOnly||this.lease?.released)){
                 const e=Error('Lecture seule : une autre fenêtre utilise cette bibliothèque, ou cette page a été suspendue. Exporter les brouillons, fermer les autres fenêtres puis recharger.');e.code='PULSE_READ_ONLY';throw e;
@@ -7968,15 +8460,19 @@ void main() {
             try{
                 this.assertWritable();
                 if(!this.db){for(const [store,id]of deletes)this.memory[store].delete(id);for(const [store,value]of staged)this.memory[store].set(value.id,value);}
-                else await new Promise((resolve,reject)=>{
-                    const tx=this.db.transaction([...new Set([...staged,...deletes].map(r=>r[0]))],'readwrite');
-                    let cause;
-                    tx.oncomplete=()=>resolve();
-                    tx.onerror=e=>{cause ||= e.target.error;};
-                    tx.onabort=()=>reject(cause||tx.error||Error('Sauvegarde annulée.'));
-                    try{for(const [store,id]of deletes)tx.objectStore(store).delete(id);for(const [store,value]of staged)tx.objectStore(store).put(value);}
-                    catch(e){try{tx.abort();}catch{}reject(e);}
-                });
+                else{
+                    const db=this.db;
+                    const media=typeof Blob==='function'&&staged.some(([n,v])=>n==='assets'&&v.blob instanceof Blob);
+                    const write=()=>this.writeDatabase(db,staged,deletes,media);
+                    const job=this.mediaBarrier?this.mediaBarrier.then(write):write();
+                    if(media||this.mediaBarrier){
+                        // Preserve API invocation order even while decoding blobs. A
+                        // failed job must not prevent a later independent write.
+                        const barrier=this.mediaBarrier=job.catch(()=>{});
+                        try{await job}
+                        finally{if(this.mediaBarrier===barrier)this.mediaBarrier=null}
+                    }else await job;
+                }
                 // Only the complete event may promote snapshots or signal success.
                 for(const [store,id]of deletes)this.lastCommitted.delete(store+':'+id);
                 for(const [store,value]of staged)this.remember(store,value);
@@ -8615,6 +9111,7 @@ function install(app){
     const t=this.audio.timeAt(stamp)-this.settings.inputOffset/1000*this.audio.rate;
     if(this.view==='editor'&&this.editor.recording){this.editor.recordPress(lane,this.audio.timeAt(stamp));return;}
     if(this.view==='game'&&!this.paused&&!['autoplay','pv','replay'].includes(this.mode)){
+      this.runMeter?.input(source);
       if(this.mode==='play')this.replayInputs.push({time:t,lane,down:true});
       this.engine?.press(lane,t);if(this.settings.hitSound&&!this.consumeFeedback33)this.audio.sfx(lane);
     }
@@ -13524,6 +14021,7 @@ function install(app){
    await new Promise(r=>setTimeout(r,0));
   }
   const report={version:21,archive:archive?.archive||null,encoding:archive?.encoding||null,models,ignored,invalidFiles,rendererAvailable:app.stage.available,limits:{bones:1024,vertices:350000,triangles:500000,models:4},notice:'Contrôle technique, fidélité non certifiée. Tissus PMX 2.1 limités à quatre nappes BDEF1, BDEF2 ou BDEF4 épinglées ou ancrées. Toon simplifié. Bullet et effets MME non exécutés.'};
+  report.budget=root.PulseResources.forecast([...models.slice(0,4),...accessories],app.stage.resourceLimits());
   if(conversion){
    report.project=conversion.special;
    report.accessories=accessories;
@@ -13554,7 +14052,13 @@ function install(app){
  // Keep the programmatic API while making the UI a two-phase preflight/commit flow.
  app.importMMDFiles=async function(files,opts={}){return this.commitMMDImport(await this.prepareMMDImport(files,opts),opts);};
  function chosen(){return [...$('modal').querySelectorAll('[data-import-model]:checked')].map(e=>e.value);}
- function updateButton(){if(!active)return;const models=active.report.models.filter(m=>chosen().includes(m.name)),bad=!models.length||models.length>4||models.some(m=>m.blockers.length)||[...models,...(active.report.accessories||[])].some(m=>m.missingTextures)&&!$('miMissing').checked;$('miCommit').disabled=bad;$('miPreview').disabled=models.length!==1||!app.stage.available;$('miCount').textContent=models.length+' modèle(s) choisi(s) / 4 maximum';}
+ function updateButton(){if(!active)return;const models=active.report.models.filter(m=>chosen().includes(m.name)),bad=!models.length||models.length>4||models.some(m=>m.blockers.length)||[...models,...(active.report.accessories||[])].some(m=>m.missingTextures)&&!$('miMissing').checked;$('miCommit').disabled=bad;$('miPreview').disabled=models.length!==1||!app.stage.available;$('miCount').textContent=models.length+' modèle(s) choisi(s) / 4 maximum';
+  const estimate=root.PulseResources.forecast([...models,...(active.report.accessories||[])],app.stage.resourceLimits());
+  const info=$('miBudget');
+  info.textContent=estimate.triangles.toLocaleString('fr')+' triangles · jusqu’à '+(estimate.geometryBytes/1048576).toFixed(1)+
+      ' Mio de géométrie GPU hors textures. Profil '+estimate.profile+'. '+estimate.message;
+  info.className=estimate.message?'mmd-alert':'muted';
+ }
  function showSupplement(plan){
   const {entries,report}=plan,labels={motion:'Danse ou expressions',camera:'Caméra et éclairage',pose:'Pose'};
   const details=entries.map(f=>{
@@ -13588,7 +14092,7 @@ function install(app){
  async function showPreflight(files,opts={}){
   const plan=await app.prepareMMDImport(files,opts);
   if(plan.append)return showSupplement(plan);
-  app.openModal(`<div class="eyebrow">MMD / CONTRÔLE AVANT IMPORT</div><h2>TON MODÈLE, AVANT LA SCÈNE.</h2><p>Un PMX/PMD contient le modèle. Les textures doivent l’accompagner ; les VMD sont des animations séparées. Aucun fichier de ce pack n’est encore enregistré.</p><p class="muted">${esc(plan.report.notice)}</p>${plan.report.project?.effects.length?'<label class="check"><input type="checkbox" id="miEffects" checked> Activer les équivalents natifs avec les détails de concert.</label>':''}${!app.stage.available?'<p class="mmd-alert">WebGL2 indisponible : édition et sauvegarde possibles, mais pas de personnages 3D ici.</p>':''}<div class="mmd-model-audits">${plan.report.models.map((m,i)=>`<article class="mmd-model-audit ${m.status}"><label class="check"><input type="checkbox" data-import-model value="${esc(m.name)}" ${!m.blockers.length&&i<4?'checked':''} ${m.blockers.length?'disabled':''}><strong>${esc(m.name)}</strong></label><p>${m.blockers.length?'REFUSÉ':m.status==='partial'?'IMPORTABLE AVEC LIMITES':'STRUCTURE IMPORTABLE · à vérifier visuellement'}</p>${m.stats?`<p>${m.stats.vertices.toLocaleString('fr')} sommets · ${m.stats.triangles.toLocaleString('fr')} triangles · ${m.stats.bones} os · ${m.stats.materials} matériaux<br>${m.stats.grants} héritages dont ${m.stats.local} en repère modèle · ${m.stats.fixed} axes fixes · ${m.stats.axes} repères locaux · ${m.stats.late} os après physique<br>Danse auto : ${m.stats.proceduralBones} os reconnus. Textures à compléter : ${m.missingTextures}.${m.physics?.bodies||m.physics?.softBodies?'<br>'+m.physics.bodies+' corps, '+m.physics.joints+' articulations, '+m.physics.clothLayers+'/'+m.physics.softBodies+' nappes, '+m.physics.clothVertices+' sommets de tissu et '+m.physics.clothAnchors+' ancres. Dynamique secondaire optionnelle.':''}</p>`:''}${m.blockers.map(e=>`<p class="mmd-alert">${esc(e)}</p>`).join('')}<details ${m.missingTextures?'open':''}><summary>${m.warnings.length} avertissement(s) & compatibilité des motions</summary>${m.warnings.map(e=>`<p>${esc(e)}</p>`).join('')}${m.compatibleMotions.map(v=>`<p>VMD ${esc(v.name)} : ${v.matched}/${v.total} noms d’os correspondants · ${v.matchedMorphs||0}/${v.totalMorphs||0} morphs correspondants. Ce ratio ne certifie pas une chorégraphie adaptée.</p>`).join('')}</details></article>`).join('')}</div>${plan.report.invalidFiles.length?`<p class="mmd-alert">Motions/poses invalides exclues : ${plan.report.invalidFiles.map(f=>esc(f.name)+' — '+esc(f.error)).join('; ')}</p>`:''}<p>${plan.report.ignored.length} fichier(s) hors runtime ignoré(s) ; aucun script ni effet MME exécuté.</p><label class="check"><input id="miMissing" type="checkbox"> J’accepte les textures absentes/illisibles : rendu incomplet, matériaux de secours.</label><p id="miCount"></p><div class="buttons"><button id="miPreview">Tester un modèle en 3D sans enregistrer</button><button id="miExport">Exporter le diagnostic JSON</button><button id="miCommit" class="primary">${app.song.scene.mmd?'Remplacer le pack et sa timeline':'Importer la sélection'}</button><button id="miCancel">Annuler sans modifier le morceau</button></div>${app.song.scene.mmd?'<p class="mmd-alert">Ce remplacement détache la timeline MMD précédente. Exporte le morceau pour la conserver. Les partitions restent intactes.</p>':''}<p id="miMessage" role="status"></p><canvas id="miCanvas" width="800" height="450" hidden aria-label="Aperçu technique du modèle MMD"></canvas>`);
+  app.openModal(`<div class="eyebrow">MMD / CONTRÔLE AVANT IMPORT</div><h2>TON MODÈLE, AVANT LA SCÈNE.</h2><p id="miBudget" role="status"></p><p>Un PMX/PMD contient le modèle. Les textures doivent l’accompagner ; les VMD sont des animations séparées. Aucun fichier de ce pack n’est encore enregistré.</p><p class="muted">${esc(plan.report.notice)}</p>${plan.report.project?.effects.length?'<label class="check"><input type="checkbox" id="miEffects" checked> Activer les équivalents natifs avec les détails de concert.</label>':''}${!app.stage.available?'<p class="mmd-alert">WebGL2 indisponible : édition et sauvegarde possibles, mais pas de personnages 3D ici.</p>':''}<div class="mmd-model-audits">${plan.report.models.map((m,i)=>`<article class="mmd-model-audit ${m.status}"><label class="check"><input type="checkbox" data-import-model value="${esc(m.name)}" ${!m.blockers.length&&i<4?'checked':''} ${m.blockers.length?'disabled':''}><strong>${esc(m.name)}</strong></label><p>${m.blockers.length?'REFUSÉ':m.status==='partial'?'IMPORTABLE AVEC LIMITES':'STRUCTURE IMPORTABLE · à vérifier visuellement'}</p>${m.stats?`<p>${m.stats.vertices.toLocaleString('fr')} sommets · ${m.stats.triangles.toLocaleString('fr')} triangles · ${m.stats.bones} os · ${m.stats.materials} matériaux<br>${m.stats.grants} héritages dont ${m.stats.local} en repère modèle · ${m.stats.fixed} axes fixes · ${m.stats.axes} repères locaux · ${m.stats.late} os après physique<br>Danse auto : ${m.stats.proceduralBones} os reconnus. Textures à compléter : ${m.missingTextures}.${m.physics?.bodies||m.physics?.softBodies?'<br>'+m.physics.bodies+' corps, '+m.physics.joints+' articulations, '+m.physics.clothLayers+'/'+m.physics.softBodies+' nappes, '+m.physics.clothVertices+' sommets de tissu et '+m.physics.clothAnchors+' ancres. Dynamique secondaire optionnelle.':''}</p>`:''}${m.blockers.map(e=>`<p class="mmd-alert">${esc(e)}</p>`).join('')}<details ${m.missingTextures?'open':''}><summary>${m.warnings.length} avertissement(s) & compatibilité des motions</summary>${m.warnings.map(e=>`<p>${esc(e)}</p>`).join('')}${m.compatibleMotions.map(v=>`<p>VMD ${esc(v.name)} : ${v.matched}/${v.total} noms d’os correspondants · ${v.matchedMorphs||0}/${v.totalMorphs||0} morphs correspondants. Ce ratio ne certifie pas une chorégraphie adaptée.</p>`).join('')}</details></article>`).join('')}</div>${plan.report.invalidFiles.length?`<p class="mmd-alert">Motions/poses invalides exclues : ${plan.report.invalidFiles.map(f=>esc(f.name)+' — '+esc(f.error)).join('; ')}</p>`:''}<p>${plan.report.ignored.length} fichier(s) hors runtime ignoré(s) ; aucun script ni effet MME exécuté.</p><label class="check"><input id="miMissing" type="checkbox"> J’accepte les textures absentes/illisibles : rendu incomplet, matériaux de secours.</label><p id="miCount"></p><div class="buttons"><button id="miPreview">Tester un modèle en 3D sans enregistrer</button><button id="miExport">Exporter le diagnostic JSON</button><button id="miCommit" class="primary">${app.song.scene.mmd?'Remplacer le pack et sa timeline':'Importer la sélection'}</button><button id="miCancel">Annuler sans modifier le morceau</button></div>${app.song.scene.mmd?'<p class="mmd-alert">Ce remplacement détache la timeline MMD précédente. Exporte le morceau pour la conserver. Les partitions restent intactes.</p>':''}<p id="miMessage" role="status"></p><canvas id="miCanvas" width="800" height="450" hidden aria-label="Aperçu technique du modèle MMD"></canvas>`);
   active=plan;$('modal').classList.add('mmd-import-modal');for(const e of $('modal').querySelectorAll('[data-import-model],#miMissing'))e.onchange=updateButton;
   $('miCancel').onclick=()=>app.closeModal();$('miExport').onclick=()=>root.PulseServices.download(JSON.stringify(plan.report,null,2),'DIVA_PULSE_DIAGNOSTIC_MMD.json');
   $('miCommit').onclick=()=>app.run(async()=>{await app.commitMMDImport(plan,{models:chosen(),allowMissing:$('miMissing').checked,nativeEffects:$('miEffects')?.checked!==false});app.closeModal();},'Enregistrement atomique du pack MMD…');
@@ -15139,14 +15643,18 @@ class Vault{
  constructor(store,getRoots=()=>[]){this.store=store;this.getRoots=getRoots;this.revision=0;this.reviews=new WeakMap();this.unwatch=store.watch(e=>{if(e.type==='commit'||e.type==='unavailable')this.revision++;});}
  dispose(){this.unwatch();}
  transact(mode,callback){
-  const s=this.store;s.guard();if(mode==='readwrite')s.assertWritable();
+  const s=this.store;s.guard();
+  if(s.mediaBarrier)return s.mediaBarrier.then(()=>this.transact(mode,callback));
+  if(mode==='readwrite')s.assertWritable();
   if(!s.db){const data=Object.fromEntries(STORES.map(n=>[n,[...s.memory[n].values()]]));return Promise.resolve(callback(data,id=>s.memory.assets.delete(id)));}
   return new Promise((resolve,reject)=>{
    const tx=s.db.transaction(STORES,mode);let pending=STORES.length,result,cause;const data={};
    tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(cause||tx.error||Error('Lecture du stockage impossible.'));
    tx.onabort=()=>reject(cause||tx.error||Error('Nettoyage annulé : aucune suppression validée.'));
    for(const name of STORES){const req=tx.objectStore(name).getAll();req.onsuccess=()=>{
-    data[name]=req.result;if(--pending)return;
+    try{data[name]=name==='assets'&&s.decodeAsset?req.result.map(v=>s.decodeAsset(v)):req.result}
+    catch(e){cause=e;tx.abort();return}
+    if(--pending)return;
     // No await here: deletion requests must be queued in the active IDB task.
     try{result=callback(data,id=>tx.objectStore('assets').delete(id));}catch(e){cause=e;tx.abort();}
    };}
@@ -15431,6 +15939,157 @@ function install(app){
 }
 root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=root.PulseLive34;
 })(globalThis);
+</script><script>/* Voluntary, in-memory timing report. Never schedules playback or reads song data. */
+(function(root){
+    'use strict';
+    class Samples{
+        constructor(size=4096){
+            this.values=new Float32Array(size);
+            this.total=0;this.max=0;this.stalls=0;
+        }
+        add(ms){
+            if(!Number.isFinite(ms)||ms<0)return;
+            this.values[this.total%this.values.length]=ms;
+            this.max=Math.max(this.max,ms);this.total++;
+            if(ms>50)this.stalls++;
+        }
+        summary(){
+            const ordered=this.values.slice(0,Math.min(this.total,this.values.length)).sort();
+            const p=x=>ordered.length?Math.round(ordered[Math.ceil(x*ordered.length)-1]*100)/100:null;
+            return {total:this.total,window:ordered.length,p50:p(.5),p95:p(.95),p99:p(.99),
+                max:this.total?Math.round(this.max*100)/100:null,over50:this.stalls};
+        }
+    }
+    function audioStats(ctx){
+        try{
+            const counters=ctx?.playbackStats;
+            if(!counters)return null;
+            const result={};
+            for(const k of ['underrunDuration','underrunEvents','glitchDuration','glitchCount','totalDuration','totalFramesDuration'])
+                if(Number.isFinite(counters[k]))result[k]=counters[k];
+            return Object.keys(result).length?result:null;
+        }catch{return null}
+    }
+    class Session{
+        constructor(app,classification){
+            this.classification=classification;
+            this.ctx=app.audio.ctx;
+            this.start=audioStats(this.ctx);
+            this.mode=app.mode;
+            this.pauses=this.interruptions=this.disconnects=0;
+            this.display=new Samples();this.animation=new Samples();this.submit=new Samples();
+            this.sceneInterval=new Samples();
+            this.tiers=[0,0,0];this.peakBytes=0;this.draws=0;this.lodSavings=0;
+            this.previous=this.previousScene=null;
+            this.frame=app.stage.frame;
+            this.skipped=app.stage.frameGate?.skipped||0;
+            this.inputs=new Set();
+            this.onPad=()=>this.disconnects++;
+            this.state=()=>{if(this.ctx?.state==='suspended'||this.ctx?.state==='interrupted')this.interruptions++};
+            root.addEventListener?.('gamepaddisconnected',this.onPad);
+            this.ctx?.addEventListener?.('statechange',this.state);
+        }
+        input(source){
+            const name=String(source).split(/[:\-]/)[0];
+            this.inputs.add(['keyboard','key','touch','pad','pointer','midi','gamepad','mouse'].includes(name)?name:'autre');
+        }
+        suspend(){this.previous=this.previousScene=null;this.pauses++}
+        sample(ts,app){
+            if(app.paused||app.busy||root.document?.hidden){
+                this.previous=this.previousScene=null;
+                return;
+            }
+            if(this.previous!==null)this.display.add(ts-this.previous);
+            this.previous=ts;
+            const s=app.stage;
+            if(!s.available||this.frame===s.frame)return;
+            this.frame=s.frame;
+            if(this.previousScene!==null)this.sceneInterval.add(ts-this.previousScene);
+            this.previousScene=ts;
+            this.animation.add(s.animationMs);
+            this.submit.add(s.submissionMs);
+            const tier=Math.max(s.forcedTier||0,s.adaptiveRendering?s.budget.level:0);
+            this.tiers[tier]++;
+            this.draws=Math.max(this.draws,s.drawCalls||0);
+            this.lodSavings+=s.trianglesSaved||0;
+            const m=s.resources();
+            this.peakBytes=Math.max(this.peakBytes,m.geometryBytes+m.textureBytes+
+                (s.post?.bytes||0)+(s.shadow?.size||0)**2*4);
+        }
+        end(app,reason){
+            root.removeEventListener?.('gamepaddisconnected',this.onPad);
+            this.ctx?.removeEventListener?.('statechange',this.state);
+            const after=audioStats(this.ctx);
+            let audio=null;
+            if(this.start&&after&&this.ctx===app.audio.ctx){
+                const values={};
+                for(const key of Object.keys(this.start)){
+                    const delta=after[key]-this.start[key];
+                    if(Number.isFinite(delta)&&delta>=0)values[key]=delta;
+                }
+                if(Object.keys(values).length)audio=values;
+            }
+            return {format:'diva-pulse.session',version:1,classification:this.classification,
+                viewport:[root.innerWidth,root.innerHeight],dpr:root.devicePixelRatio||1,
+                touch:!!app.stage.touchDisplay,mode:this.mode,reason,
+                inputs:[...this.inputs],disconnects:this.disconnects,pauses:this.pauses,
+                contextInterruptions:this.interruptions,sampleRate:this.ctx?.sampleRate||null,
+                audio,displayMs:this.display.summary(),sceneMs:this.sceneInterval.summary(),
+                animationMs:this.animation.summary(),submissionMs:this.submit.summary(),
+                skippedSceneFrames:Math.max(0,(app.stage.frameGate?.skipped||0)-this.skipped),
+                levels:this.tiers,peakModelAndEffectBytes:this.peakBytes,maxDrawCalls:this.draws,
+                trianglesSaved:this.lodSavings,models:app.stage.available?app.stage.resources().models:0};
+        }
+    }
+    function install(app){
+        const $=id=>root.document.getElementById(id);
+        const box=$('captureRun');
+        const output=$('runSummary');
+        let session=null,last=null;
+        const show=()=>{
+            $('runReport').disabled=!last;
+            if(!last){output.textContent=box.checked?'La prochaine partie sera mesurée.':'Aucun relevé dans cette fenêtre.';return}
+            const d=last.displayMs,scene=last.sceneMs;
+            const values=[d.p50,d.p95,d.p99].map(x=>x??'—').join(' / ');
+            const audio=last.audio?.underrunEvents??last.audio?.glitchCount;
+            output.textContent=d.total?
+                d.total+' intervalles affichés · médiane / p95 / p99 en ms sur les '+d.window+' derniers · '+values+
+                '. Scène 3D p95 · '+(scene.p95??'—')+' ms. Images par palier · '+last.levels.join(' / ')+
+                '. Pauses · '+last.pauses+'. Interruptions du contexte audio · '+last.contextInterruptions+
+                (audio==null?'. Sous-alimentations audio non mesurables ici.':'. Incidents audio signalés · '+audio+'.'):
+                'Partie trop courte pour mesurer la cadence.';
+        };
+        function stop(reason){
+            if(!session)return;
+            const done=session;session=null;
+            try{last=done.end(app,reason);show()}
+            catch{output.textContent='Mesure interrompue. Relancer le relevé pour la prochaine partie.'}
+        }
+        app.runMeter={
+            begin(){
+                stop('restart');
+                if(!box.checked)return;
+                session=new Session(app,$('runDevice').value);
+                box.checked=false;
+            },
+            sample(ts){
+                if(!session)return;
+                if(app.view!=='game')stop('exit');
+                else session.sample(ts,app);
+            },
+            input:source=>session?.input(source),pause:()=>session?.suspend(),stop
+        };
+        box.addEventListener('change',show);
+        $('clearRunReport').onclick=()=>{last=null;box.checked=false;show()};
+        $('runReport').onclick=()=>{
+            if(last)root.PulseServices.download(JSON.stringify(last,null,2),'DIVA_PULSE_SESSION.json');
+        };
+        show();
+    }
+    const api={Session,Samples,audioStats,install};
+    root.PulseSessionMeter=api;
+    if(typeof module==='object'&&module.exports)module.exports=api;
+})(typeof globalThis==='undefined'?window:globalThis);
 </script><script>(function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
@@ -15780,6 +16439,14 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 (report.details ? (report.hdr?' Calcul HDR 16 bits.':' Calcul 8 bits.') +
                   (report.hdrFallback?' Repli · '+report.hdrFallback+'.':'') +
                   ' Post-traitement · '+report.postPasses+' passe(s).':'');
+            if(report?.resources){
+                const m=report.resources;
+                $('renderReport').textContent+=' Profil '+m.limits.name+' · palier '+report.level+'/2. '+
+                    m.trianglesSubmitted.toLocaleString('fr')+' triangles dessinés, '+
+                    m.trianglesSaved.toLocaleString('fr')+' évités par le niveau de détail. '+
+                    (m.models?root.PulseResources.describe(m)+' ':'')+
+                    (m.textureReductions?m.textureReductions+' texture(s) adaptées à la scène. ':'')+m.warning;
+            }
             for (const key of Object.keys(DEFAULTS)) {
             let el = $(key);
             if (!el)
@@ -15898,6 +16565,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.audio.play(this.buffer, from - 1.7, this.practice?.rate || 1);
             $('pvVideo').playbackRate = this.practice?.rate || 1;
             this.view = 'game'; $('app').className = 'mode-game';
+            this.runMeter?.begin();
             document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'game'));
             $('gameTitle').textContent = song.title;
             $('gameDifficulty').textContent = mode === 'pv' ? 'PV VIEWER' : this.gameChart.difficulty;
@@ -15967,7 +16635,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
         } if (!lyrics.length)
             throw Error('Aucun horodatage [mm:ss.xx] trouvé.'); this.song.lyrics = lyrics.sort((a, b) => a.time - b.time); await this.saveSong(); this.toast(`${lyrics.length} lignes de paroles associées.`); }
         pause() { if (this.view !== 'game' || this.paused || this.finishing)
-            return; this.paused = true; this.audio.pause(); $('pvVideo').pause(); this.clearSources(); this.engine?.clearInputs(); this.openModal(`<div class="eyebrow">LIVE PAUSED</div><h2>ON GARDE LE TEMPO.</h2><p>${esc(this.song.title)} · ${this.formatTime(this.audio.time)}</p><div class="buttons"><button id="resumeGame" class="primary">REPRENDRE</button><button id="restartGame">RECOMMENCER</button><button id="leaveGame">QUITTER</button></div>`); $('resumeGame').onclick = () => this.resume(); $('restartGame').onclick = () => { this.closeModal(); this.run(() => this.startGame(this.mode, this.practice), 'Reprise du morceau…'); }; $('leaveGame').onclick = () => { this.closeModal(); this.showView('library'); }; }
+            return; this.paused = true; this.runMeter?.pause(); this.audio.pause(); $('pvVideo').pause(); this.clearSources(); this.engine?.clearInputs(); this.openModal(`<div class="eyebrow">LIVE PAUSED</div><h2>ON GARDE LE TEMPO.</h2><p>${esc(this.song.title)} · ${this.formatTime(this.audio.time)}</p><div class="buttons"><button id="resumeGame" class="primary">REPRENDRE</button><button id="restartGame">RECOMMENCER</button><button id="leaveGame">QUITTER</button></div>`); $('resumeGame').onclick = () => this.resume(); $('restartGame').onclick = () => { this.closeModal(); this.run(() => this.startGame(this.mode, this.practice), 'Reprise du morceau…'); }; $('leaveGame').onclick = () => { this.closeModal(); this.showView('library'); }; }
         async resume() { if (!this.paused || this.view !== 'game' || this.finishing)
             return; const chart = this.gameChart, epoch=this.liveEpoch34?.(); await this.audio.init();
             if (!this.paused || this.view !== 'game' || this.finishing || this.gameChart !== chart || document.hidden || this.audio.ctx?.state!=='running' || this.liveEpoch34?.()!==epoch) return;
@@ -16143,14 +16811,6 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 if (!liveScene || document.hidden || this.busy || (isGame && this.paused) || this.stage.directorPreview !== undefined)
                     budget.previous = null;
                 else budget.observe(ts, isGame, this.stage.adaptiveRendering);
-                const touchCap = isGame && this.stage.adaptiveRendering && this.stage.touchDisplay;
-                if (liveScene && ts - this.lastStageFrame > (touchCap ? 32 : isGame ? 15 : 30)) {
-                    this.stage.render(time, bpm, { menu: this.view === 'library' || this.view === 'wardrobe', preview: this.view === 'wardrobe', pv: this.mode === 'pv', energy: isGame ? .5 : .2,
-                        audienceLog:isGame?this.engine?.log:null,combo:isGame?this.engine?.combo:0,
-                        beat:activeChart?C.timeToBeat(activeChart,time-activeChart.offset):time*bpm/60 });
-                    this.lastStageFrame = ts;
-                    this.frozenStageRendered = isGame;
-                }
                 if (isGame && !this.finishing) {
                     if (!this.paused) {
                         const eTime = time - this.settings.inputOffset / 1000 * this.audio.rate;
@@ -16177,6 +16837,21 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                     }
                     this.drawGame(time, ts);
                 }
+                const touchCap = isGame && this.stage.adaptiveRendering && this.stage.touchDisplay;
+                // Judge and draw the HUD first. Only the 3D layer can wait for the GPU.
+                const gate=this.stage.frameGate;
+                const adaptiveGame=isGame&&this.stage.adaptiveRendering&&!this.paused&&!this.finishing;
+                if(!adaptiveGame)gate?.clear();
+                if (liveScene && (!isGame||this.view==='game'&&!this.finishing) && ts - this.lastStageFrame > (touchCap ? 32 : isGame ? 15 : 30)
+                    && (!gate||gate.begin(ts,adaptiveGame))) {
+                    const previousFrame=this.stage.frame;
+                    this.stage.render(time, bpm, { menu: this.view === 'library' || this.view === 'wardrobe', preview: this.view === 'wardrobe', pv: this.mode === 'pv', energy: isGame ? .5 : .2,
+                        audienceLog:isGame?this.engine?.log:null,combo:isGame?this.engine?.combo:0,
+                        beat:activeChart?C.timeToBeat(activeChart,time-activeChart.offset):time*bpm/60 });
+                    if(adaptiveGame&&this.stage.frame!==previousFrame)gate?.end(ts);
+                    this.lastStageFrame = ts;
+                    this.frozenStageRendered = isGame;
+                }
                 if (this.view === 'editor')
                     this.editor.update();
                 if (this.calibration)
@@ -16191,6 +16866,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                         this.pause();
                 }
             }
+            this.runMeter?.sample(ts);
             this.lastFrame = ts;
             requestAnimationFrame(t => this.frame(t));
         }
@@ -16319,6 +16995,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
         async finish() {
             if (this.finishing) return;
             this.finishing = true;
+            this.runMeter?.stop('finish');
             const mode = this.mode, engine = this.engine, token = this.takeToken, epoch = this.liveTakeEpoch?.();
             const current = () => this.takeToken === token && this.engine === engine && this.liveTakeEpoch?.() === epoch && (this.view === 'game' || this.view === 'results');
             this.audio.pause(); $('pvVideo').pause(); $('pvVideo').hidden = true;
@@ -16444,6 +17121,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
     root.PulseMediaVault.install(app);
     root.PulseLive34.install(app);
     root.PulseBackupReminder.install(app);
+    root.PulseSessionMeter.install(app);
     app.init().catch(e => { console.error(e); document.body.innerHTML = `<div style="padding:40px;font-family:system-ui;color:#eef;background:#102;min-height:100vh"><h1>DIVA PULSE</h1><h2>Le démarrage n’a pas abouti.</h2><p>${esc(e.message)}</p><p>Utiliser le lanceur local fourni, puis un navigateur récent. Les données existantes ne sont pas supprimées.</p></div>`; });
 })(globalThis);
 </script>

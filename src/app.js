@@ -347,6 +347,14 @@
                 (report.details ? (report.hdr?' Calcul HDR 16 bits.':' Calcul 8 bits.') +
                   (report.hdrFallback?' Repli · '+report.hdrFallback+'.':'') +
                   ' Post-traitement · '+report.postPasses+' passe(s).':'');
+            if(report?.resources){
+                const m=report.resources;
+                $('renderReport').textContent+=' Profil '+m.limits.name+' · palier '+report.level+'/2. '+
+                    m.trianglesSubmitted.toLocaleString('fr')+' triangles dessinés, '+
+                    m.trianglesSaved.toLocaleString('fr')+' évités par le niveau de détail. '+
+                    (m.models?root.PulseResources.describe(m)+' ':'')+
+                    (m.textureReductions?m.textureReductions+' texture(s) adaptées à la scène. ':'')+m.warning;
+            }
             for (const key of Object.keys(DEFAULTS)) {
             let el = $(key);
             if (!el)
@@ -465,6 +473,7 @@
             this.audio.play(this.buffer, from - 1.7, this.practice?.rate || 1);
             $('pvVideo').playbackRate = this.practice?.rate || 1;
             this.view = 'game'; $('app').className = 'mode-game';
+            this.runMeter?.begin();
             document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'game'));
             $('gameTitle').textContent = song.title;
             $('gameDifficulty').textContent = mode === 'pv' ? 'PV VIEWER' : this.gameChart.difficulty;
@@ -534,7 +543,7 @@
         } if (!lyrics.length)
             throw Error('Aucun horodatage [mm:ss.xx] trouvé.'); this.song.lyrics = lyrics.sort((a, b) => a.time - b.time); await this.saveSong(); this.toast(`${lyrics.length} lignes de paroles associées.`); }
         pause() { if (this.view !== 'game' || this.paused || this.finishing)
-            return; this.paused = true; this.audio.pause(); $('pvVideo').pause(); this.clearSources(); this.engine?.clearInputs(); this.openModal(`<div class="eyebrow">LIVE PAUSED</div><h2>ON GARDE LE TEMPO.</h2><p>${esc(this.song.title)} · ${this.formatTime(this.audio.time)}</p><div class="buttons"><button id="resumeGame" class="primary">REPRENDRE</button><button id="restartGame">RECOMMENCER</button><button id="leaveGame">QUITTER</button></div>`); $('resumeGame').onclick = () => this.resume(); $('restartGame').onclick = () => { this.closeModal(); this.run(() => this.startGame(this.mode, this.practice), 'Reprise du morceau…'); }; $('leaveGame').onclick = () => { this.closeModal(); this.showView('library'); }; }
+            return; this.paused = true; this.runMeter?.pause(); this.audio.pause(); $('pvVideo').pause(); this.clearSources(); this.engine?.clearInputs(); this.openModal(`<div class="eyebrow">LIVE PAUSED</div><h2>ON GARDE LE TEMPO.</h2><p>${esc(this.song.title)} · ${this.formatTime(this.audio.time)}</p><div class="buttons"><button id="resumeGame" class="primary">REPRENDRE</button><button id="restartGame">RECOMMENCER</button><button id="leaveGame">QUITTER</button></div>`); $('resumeGame').onclick = () => this.resume(); $('restartGame').onclick = () => { this.closeModal(); this.run(() => this.startGame(this.mode, this.practice), 'Reprise du morceau…'); }; $('leaveGame').onclick = () => { this.closeModal(); this.showView('library'); }; }
         async resume() { if (!this.paused || this.view !== 'game' || this.finishing)
             return; const chart = this.gameChart, epoch=this.liveEpoch34?.(); await this.audio.init();
             if (!this.paused || this.view !== 'game' || this.finishing || this.gameChart !== chart || document.hidden || this.audio.ctx?.state!=='running' || this.liveEpoch34?.()!==epoch) return;
@@ -710,14 +719,6 @@
                 if (!liveScene || document.hidden || this.busy || (isGame && this.paused) || this.stage.directorPreview !== undefined)
                     budget.previous = null;
                 else budget.observe(ts, isGame, this.stage.adaptiveRendering);
-                const touchCap = isGame && this.stage.adaptiveRendering && this.stage.touchDisplay;
-                if (liveScene && ts - this.lastStageFrame > (touchCap ? 32 : isGame ? 15 : 30)) {
-                    this.stage.render(time, bpm, { menu: this.view === 'library' || this.view === 'wardrobe', preview: this.view === 'wardrobe', pv: this.mode === 'pv', energy: isGame ? .5 : .2,
-                        audienceLog:isGame?this.engine?.log:null,combo:isGame?this.engine?.combo:0,
-                        beat:activeChart?C.timeToBeat(activeChart,time-activeChart.offset):time*bpm/60 });
-                    this.lastStageFrame = ts;
-                    this.frozenStageRendered = isGame;
-                }
                 if (isGame && !this.finishing) {
                     if (!this.paused) {
                         const eTime = time - this.settings.inputOffset / 1000 * this.audio.rate;
@@ -744,6 +745,21 @@
                     }
                     this.drawGame(time, ts);
                 }
+                const touchCap = isGame && this.stage.adaptiveRendering && this.stage.touchDisplay;
+                // Judge and draw the HUD first. Only the 3D layer can wait for the GPU.
+                const gate=this.stage.frameGate;
+                const adaptiveGame=isGame&&this.stage.adaptiveRendering&&!this.paused&&!this.finishing;
+                if(!adaptiveGame)gate?.clear();
+                if (liveScene && (!isGame||this.view==='game'&&!this.finishing) && ts - this.lastStageFrame > (touchCap ? 32 : isGame ? 15 : 30)
+                    && (!gate||gate.begin(ts,adaptiveGame))) {
+                    const previousFrame=this.stage.frame;
+                    this.stage.render(time, bpm, { menu: this.view === 'library' || this.view === 'wardrobe', preview: this.view === 'wardrobe', pv: this.mode === 'pv', energy: isGame ? .5 : .2,
+                        audienceLog:isGame?this.engine?.log:null,combo:isGame?this.engine?.combo:0,
+                        beat:activeChart?C.timeToBeat(activeChart,time-activeChart.offset):time*bpm/60 });
+                    if(adaptiveGame&&this.stage.frame!==previousFrame)gate?.end(ts);
+                    this.lastStageFrame = ts;
+                    this.frozenStageRendered = isGame;
+                }
                 if (this.view === 'editor')
                     this.editor.update();
                 if (this.calibration)
@@ -758,6 +774,7 @@
                         this.pause();
                 }
             }
+            this.runMeter?.sample(ts);
             this.lastFrame = ts;
             requestAnimationFrame(t => this.frame(t));
         }
@@ -886,6 +903,7 @@
         async finish() {
             if (this.finishing) return;
             this.finishing = true;
+            this.runMeter?.stop('finish');
             const mode = this.mode, engine = this.engine, token = this.takeToken, epoch = this.liveTakeEpoch?.();
             const current = () => this.takeToken === token && this.engine === engine && this.liveTakeEpoch?.() === epoch && (this.view === 'game' || this.view === 'results');
             this.audio.pause(); $('pvVideo').pause(); $('pvVideo').hidden = true;
@@ -1011,5 +1029,6 @@
     root.PulseMediaVault.install(app);
     root.PulseLive34.install(app);
     root.PulseBackupReminder.install(app);
+    root.PulseSessionMeter.install(app);
     app.init().catch(e => { console.error(e); document.body.innerHTML = `<div style="padding:40px;font-family:system-ui;color:#eef;background:#102;min-height:100vh"><h1>DIVA PULSE</h1><h2>Le démarrage n’a pas abouti.</h2><p>${esc(e.message)}</p><p>Utiliser le lanceur local fourni, puis un navigateur récent. Les données existantes ne sont pas supprimées.</p></div>`; });
 })(globalThis);

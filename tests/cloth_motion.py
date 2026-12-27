@@ -17,7 +17,7 @@ with sync_playwright() as pw:
     page = browser.new_page()
     page.set_content('<canvas style="width:480px;height:270px"></canvas>')
     for module in ('core', 'skinning', 'skeleton', 'physics-data', 'segment-contact', 'secondary-physics',
-                   'mmd-core', 'mmd-compat', 'mmd-surface', 'stage-path', 'stage-framing', 'director-core', 'stage'):
+                   'mmd-core', 'mmd-compat', 'mmd-surface', 'stage-path', 'scene-resources', 'stage-framing', 'director-core', 'stage'):
         page.add_script_tag(path=ROOT / 'src' / (module + '.js'))
     result = page.evaluate('''async ([bdef2,bdef4,motion]) => {
         const decode = s => Uint8Array.from(atob(s),x=>x.charCodeAt(0)).buffer;

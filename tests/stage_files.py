@@ -104,6 +104,14 @@ with serve_build() as url, sync_playwright() as pw:
             throw Error('GLB rollback');
         s.clearCustom();
         if(g.isTexture(tex)||s.diagnostics().textureBytes)throw Error('Texture retained');
+        const limits=s.resourceLimits.bind(s);
+        s.resourceLimits=()=>({...limits(),size:96});
+        try{
+            await s.loadGLB(bytes(f.glb));draw(0);
+            const tiny=s.diagnostics();
+            if(tiny.textureBytes!==96*96*4||tiny.resources.textureReductions!==1)
+                throw Error('Texture downscale or cache accounting');
+        }finally{s.resourceLimits=limits;s.clearCustom()}
         s.concertDetails=true;draw(2.2);
         let params;const compose=s.post.compose.bind(s.post);
         s.post.compose=(...args)=>{params=args;compose(...args)};

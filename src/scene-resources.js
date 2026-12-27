@@ -1,0 +1,171 @@
+/* PER-01/02. Counts allocations owned by the stage, not the browser or GPU driver. */
+(function(root){
+    'use strict';
+    const MiB=1048576;
+    function profile(touch,memoryGiB){
+        const compact=!!touch||(memoryGiB>0&&memoryGiB<=4);
+        const small=memoryGiB>0&&memoryGiB<=2;
+        return {name:small?'léger':compact?'compact':'bureau',
+            textureLimit:(small?72:compact?128:384)*MiB,
+            geometryLimit:(small?28:compact?64:160)*MiB,
+            triangles:small?110000:compact?220000:620000,
+            dynamics:small?20:compact?42:96,
+            size:small?1024:compact?2048:8192};
+    }
+    function mipBytes(w,h,mipmaps=true){
+        if(!Number.isSafeInteger(w)||!Number.isSafeInteger(h)||w<1||h<1||w>32768||h>32768)
+            throw Error('Dimensions de texture invalides.');
+        let bytes=0;
+        for(;;){
+            bytes+=w*h*4;
+            if(!mipmaps||w===1&&h===1)return bytes;
+            w=Math.max(1,w>>1);h=Math.max(1,h>>1);
+        }
+    }
+    function fit(w,h,max,available,mipmaps=true){
+        // Keep aspect and halve both axes together. Account for all mip levels.
+        let bytes=mipBytes(w,h,mipmaps),lod=0;
+        while(w>max||h>max||bytes>available){
+            if(w===1&&h===1)return null;
+            w=Math.max(1,w>>1);h=Math.max(1,h>>1);lod++;
+            bytes=mipBytes(w,h,mipmaps);
+        }
+        return {w,h,bytes,lod};
+    }
+    async function resample(image,target,tga){
+        if(!target?.lod)return image;
+        const {w,h}=target;
+        if(!tga&&root.createImageBitmap){
+            try{
+                const bitmap=await root.createImageBitmap(image,{resizeWidth:w,resizeHeight:h,resizeQuality:'high'});
+                if(bitmap.width===w&&bitmap.height===h)return bitmap;
+                bitmap.close();
+            }catch(_){/* Some WebKit releases only implement the basic overload. */}
+        }
+        const canvas=(width,height)=>{
+            const c=root.document.createElement('canvas');
+            c.width=width;c.height=height;
+            return c;
+        };
+        let source=image;
+        if(tga){
+            source=canvas(image.width,image.height);
+            source.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(image.data.buffer,
+                image.data.byteOffset,image.data.byteLength),image.width,image.height),0,0);
+        }
+        const dest=canvas(w,h),ctx=dest.getContext('2d',{alpha:true});
+        ctx.imageSmoothingQuality='high';
+        ctx.drawImage(source,0,0,w,h);
+        return tga?{width:w,height:h,data:ctx.getImageData(0,0,w,h).data,hasAlpha:image.hasAlpha}:dest;
+    }
+    const number=x=>Number.isFinite(x)&&x>0?x:0;
+    function pressure(metrics,limits){
+        const {geometryBytes=0,textureBytes=0,triangles=0,dynamics=0}=metrics;
+        const max=Math.max(geometryBytes/limits.geometryLimit,textureBytes/limits.textureLimit,
+            triangles/limits.triangles,dynamics/limits.dynamics);
+        const minimum=max>=1.55?2:max>=.85?1:0;
+        const warnings=[];
+        if(geometryBytes>=limits.geometryLimit*.85)warnings.push('géométrie');
+        if(textureBytes>=limits.textureLimit*.85)warnings.push('textures');
+        if(triangles>=limits.triangles*.85)warnings.push('triangles');
+        if(dynamics>=limits.dynamics*.85)warnings.push('corps physiques');
+        const message=warnings.length?
+            'Budget '+limits.name+' proche ou dépassé pour '+warnings.join(', ')+'. Palier adaptatif minimal '+minimum+'/2.':'';
+        return {minimum,message};
+    }
+    function forecast(reports,limits){
+        let geometryBytes=0,triangles=0,dynamics=0,vertices=0;
+        for(const m of reports){
+            const s=m?.stats;
+            if(!s)continue;
+            vertices+=number(s.vertices);triangles+=number(s.triangles);
+            // Position, normal, UV, 4 indices, weights, type, SDEF and possible edge width.
+            geometryBytes+=number(s.vertices)*108+number(s.triangles)*(s.triangles>=45000?36:12);
+            dynamics+=number(m.physics?.bodies);
+        }
+        const metrics={vertices,triangles,geometryBytes,dynamics};
+        return {profile:limits.name,...metrics,...pressure(metrics,limits)};
+    }
+    function countGeos(list){
+        let geometryBytes=0,instanceBytes=0;
+        for(const g of new Set(list)){
+            geometryBytes+=number(g.bufferBytes);
+            instanceBytes+=number(g.instanceBatch?.data?.byteLength);
+        }
+        return {geometryBytes,instanceBytes};
+    }
+    function census(models){
+        const owners=new Set(models.filter(Boolean));
+        const buffers=new Set();
+        let textureBytes=0,triangles=0,vertices=0,dynamics=0,bones=0,cpuArrays=0,textureReductions=0;
+        const geos=[];
+        function count(a){
+            if(!ArrayBuffer.isView(a)||buffers.has(a.buffer))return;
+            buffers.add(a.buffer);
+            cpuArrays+=a.buffer.byteLength;
+        }
+        for(const m of owners){
+            textureBytes+=number(m.textureBytes);
+            textureReductions+=number(m.textureReductions);
+            triangles+=number(m.triangles);
+            dynamics+=number(m.pmx?.physics?.bodies?.length);
+            bones+=number(m.bones?.length);
+            for(const g of m.geos||[]){
+                if(!g.sharedVertexBuffers)vertices+=number(g.positions?.length)/3;
+                geos.push(g);
+                for(const v of Object.values(g))count(v);
+            }
+            if(m.pmx)for(const v of Object.values(m.pmx))count(v);
+        }
+        return {models:owners.size,loads:[...owners].map(m=>m.measured).filter(Boolean),textureBytes,textureReductions,...countGeos(geos),vertices,triangles,dynamics,bones,cpuArrays};
+    }
+    function lower(kind,tier){
+        if(!tier)return kind;
+        if(kind==='sphere')return tier>1?'pebble':'orb';
+        if(kind==='cylinder')return tier>1?'rod':'tube';
+        if(kind==='ring')return tier>1?'halo-low':'halo-mid';
+        return kind;
+    }
+    function describe(m){
+        const mb=n=>(n/MiB).toFixed(1);
+        return m.models+' modèle(s) · '+m.vertices.toLocaleString('fr')+' sommets · '+
+            m.triangles.toLocaleString('fr')+' triangles · '+m.dynamics+' corps. '+
+            'Géométrie GPU '+mb(m.geometryBytes)+' Mio · textures '+mb(m.textureBytes)+
+            ' Mio · tableaux CPU suivis '+mb(m.cpuArrays)+' Mio.';
+    }
+    // Never block the audio and input loop on a previous 3D frame. A lost
+    // context invalidates pending fences, so the owner replaces this gate.
+    class FrameGate{
+        constructor(gl){
+            this.gl=gl;this.token=null;this.skipped=0;this.forced=0;
+        }
+        begin(now,active){
+            const gl=this.gl;
+            if(!this.token)return true;
+            if(active){
+                const result=gl.clientWaitSync(this.token,0,0);
+                if(result===gl.TIMEOUT_EXPIRED&&now>=this.time&&now-this.time<1000){
+                    this.skipped++;return false;
+                }
+                if(result===gl.TIMEOUT_EXPIRED||result===gl.WAIT_FAILED)this.forced++;
+            }
+            this.clear();
+            return true;
+        }
+        end(now){
+            const gl=this.gl;
+            if(this.token||!gl.fenceSync||!gl.clientWaitSync||gl.isContextLost?.())return;
+            this.time=now;
+            this.token=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+            if(this.token)gl.flush();
+        }
+        clear(){
+            if(!this.token)return;
+            if(!this.gl.isContextLost?.())this.gl.deleteSync(this.token);
+            this.token=null;
+        }
+    }
+    const api={FrameGate,profile,mipBytes,fit,resample,pressure,forecast,countGeos,census,lower,describe};
+    root.PulseResources=api;
+    if(typeof module==='object'&&module.exports)module.exports=api;
+})(typeof globalThis==='undefined'?window:globalThis);

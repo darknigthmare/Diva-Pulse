@@ -266,3 +266,9 @@
 #venuePanel .venue-row input{min-width:0;flex:1}
 #venueSave{width:100%;margin:12px 0 6px;background:#13383b;color:var(--accent)}
 #venueStatus{font-size:12px;line-height:1.55}
+#sessionPanel{margin:14px 0;padding:0 14px;border:1px solid var(--line);border-radius:10px;grid-column:1/-1}
+#sessionPanel summary{padding:14px 0;cursor:pointer;font-size:13px;font-weight:650;color:var(--accent)}
+#sessionPanel p{color:#bbcadc;font-size:13px;line-height:1.55;max-width:70ch}
+#sessionPanel label{font-size:13px;margin:12px 0}
+#sessionPanel select{display:block;width:100%;margin-top:5px}
+#sessionPanel .buttons{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}

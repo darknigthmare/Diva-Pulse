@@ -48,8 +48,57 @@
         }
         remember(store,value){if(['songs','settings'].includes(store))this.lastCommitted.set(store+':'+value.id,structuredClone(value));}
         committed(store,id){const v=this.lastCommitted.get(store+':'+id);return v===undefined?undefined:structuredClone(v);}
-        async get(store,id){this.guard(store);let value;if(!this.db)value=structuredClone(this.memory[store].get(id));else value=await new Promise((resolve,reject)=>{const tx=this.db.transaction(store),req=tx.objectStore(store).get(id);let result;req.onsuccess=()=>result=req.result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||Error('Lecture impossible.'));tx.onabort=()=>reject(tx.error||Error('Lecture interrompue.'));});if(value)this.remember(store,value);return value;}
-        async all(store){this.guard(store);let values;if(!this.db)values=structuredClone([...this.memory[store].values()]);else values=await new Promise((resolve,reject)=>{const tx=this.db.transaction(store),req=tx.objectStore(store).getAll();let result;req.onsuccess=()=>result=req.result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||Error('Lecture impossible.'));tx.onabort=()=>reject(tx.error||Error('Lecture interrompue.'));});for(const value of values)this.remember(store,value);return values;}
+        // Some ephemeral WebKit profiles allow an IDB transaction but reject all
+        // Blob fields. Keep this storage representation private to the asset store.
+        decodeAsset(row){
+            const part=row?.blob;
+            if(part?.pulseStorage!=='buffer-v1')return row;
+            if(!(part.bytes instanceof ArrayBuffer)||part.bytes.byteLength!==part.length)
+                throw Error('Média local incomplet. Restaurer la sauvegarde du morceau.');
+            const opts={type:part.type||''};
+            const blob=part.name&&typeof File==='function'?
+                new File([part.bytes],part.name,{...opts,lastModified:part.lastModified}):new Blob([part.bytes],opts);
+            return {...row,blob};
+        }
+        async writeDatabase(db,staged,deletes,hasMedia){
+            const commit=rows=>new Promise((resolve,reject)=>{
+                this.guard();this.assertWritable();
+                if(!this.db||db!==this.db)throw Error('Connexion de stockage renouvelée. Réessayer.');
+                const tx=db.transaction([...new Set([...rows,...deletes].map(r=>r[0]))],'readwrite');
+                let cause;
+                tx.oncomplete=()=>resolve();
+                tx.onerror=e=>{cause ||= e.target.error;};
+                tx.onabort=()=>reject(cause||tx.error||Error('Sauvegarde annulée.'));
+                try{
+                    for(const [store,id]of deletes)tx.objectStore(store).delete(id);
+                    for(const [store,value]of rows)tx.objectStore(store).put(value);
+                }catch(e){try{tx.abort();}catch{}reject(e);}
+            });
+            if(!hasMedia||!this.binaryMedia){
+                try{return await commit(staged)}
+                catch(e){
+                    // Neither quota errors nor generic aborts can be retried.
+                    if(!hasMedia||e.name!=='UnknownError'||!/preparing Blob\/File data/i.test(e.message))throw e;
+                    this.binaryMedia=true;
+                }
+            }
+            const encoded=[];
+            for(const [store,value] of staged){
+                const blob=value.blob;
+                if(store!=='assets'||!(blob instanceof Blob)){encoded.push([store,value]);continue}
+                const bytes=await blob.arrayBuffer();
+                if(bytes.byteLength!==blob.size)throw Error('Lecture du média incomplète.');
+                encoded.push([store,{...value,blob:{pulseStorage:'buffer-v1',bytes,length:blob.size,
+                    type:blob.type,name:blob.name,lastModified:blob.lastModified}}]);
+            }
+            // No await inside the transaction. Every attachment, deletion and song
+            // reference still belongs to the same commit, after complete conversion.
+            return commit(encoded);
+        }
+        async get(store,id){this.guard(store);if(this.mediaBarrier)await this.mediaBarrier;this.guard(store);let value;if(!this.db)value=structuredClone(this.memory[store].get(id));else value=await new Promise((resolve,reject)=>{const tx=this.db.transaction(store),req=tx.objectStore(store).get(id);let result;req.onsuccess=()=>result=req.result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||Error('Lecture impossible.'));tx.onabort=()=>reject(tx.error||Error('Lecture interrompue.'));});if(store==='assets')value=this.decodeAsset(value);
+            if(value)this.remember(store,value);return value;}
+        async all(store){this.guard(store);if(this.mediaBarrier)await this.mediaBarrier;this.guard(store);let values;if(!this.db)values=structuredClone([...this.memory[store].values()]);else values=await new Promise((resolve,reject)=>{const tx=this.db.transaction(store),req=tx.objectStore(store).getAll();let result;req.onsuccess=()=>result=req.result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||Error('Lecture impossible.'));tx.onabort=()=>reject(tx.error||Error('Lecture interrompue.'));});if(store==='assets')values=values.map(v=>this.decodeAsset(v));
+            for(const value of values)this.remember(store,value);return values;}
         assertWritable(){
             if(this.persistent&&(this.readOnly||this.lease?.released)){
                 const e=Error('Lecture seule : une autre fenêtre utilise cette bibliothèque, ou cette page a été suspendue. Exporter les brouillons, fermer les autres fenêtres puis recharger.');e.code='PULSE_READ_ONLY';throw e;
@@ -67,15 +116,19 @@
             try{
                 this.assertWritable();
                 if(!this.db){for(const [store,id]of deletes)this.memory[store].delete(id);for(const [store,value]of staged)this.memory[store].set(value.id,value);}
-                else await new Promise((resolve,reject)=>{
-                    const tx=this.db.transaction([...new Set([...staged,...deletes].map(r=>r[0]))],'readwrite');
-                    let cause;
-                    tx.oncomplete=()=>resolve();
-                    tx.onerror=e=>{cause ||= e.target.error;};
-                    tx.onabort=()=>reject(cause||tx.error||Error('Sauvegarde annulée.'));
-                    try{for(const [store,id]of deletes)tx.objectStore(store).delete(id);for(const [store,value]of staged)tx.objectStore(store).put(value);}
-                    catch(e){try{tx.abort();}catch{}reject(e);}
-                });
+                else{
+                    const db=this.db;
+                    const media=typeof Blob==='function'&&staged.some(([n,v])=>n==='assets'&&v.blob instanceof Blob);
+                    const write=()=>this.writeDatabase(db,staged,deletes,media);
+                    const job=this.mediaBarrier?this.mediaBarrier.then(write):write();
+                    if(media||this.mediaBarrier){
+                        // Preserve API invocation order even while decoding blobs. A
+                        // failed job must not prevent a later independent write.
+                        const barrier=this.mediaBarrier=job.catch(()=>{});
+                        try{await job}
+                        finally{if(this.mediaBarrier===barrier)this.mediaBarrier=null}
+                    }else await job;
+                }
                 // Only the complete event may promote snapshots or signal success.
                 for(const [store,id]of deletes)this.lastCommitted.delete(store+':'+id);
                 for(const [store,value]of staged)this.remember(store,value);

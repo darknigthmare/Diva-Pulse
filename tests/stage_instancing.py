@@ -16,7 +16,7 @@ with sync_playwright() as pw:
         args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
     page = browser.new_page()
     page.set_content('<canvas style="width:480px;height:270px"></canvas>')
-    for source in ('core.js', 'skinning.js', 'skeleton.js', 'stage.js'):
+    for source in ('core.js', 'skinning.js', 'skeleton.js', 'scene-resources.js', 'stage.js'):
         page.add_script_tag(path=ROOT / 'src' / source)
     stats = page.evaluate('''async () => {
         const s = new PulseStage.Stage(document.querySelector('canvas'));

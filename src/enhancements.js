@@ -38,6 +38,7 @@ function install(app){
     const t=this.audio.timeAt(stamp)-this.settings.inputOffset/1000*this.audio.rate;
     if(this.view==='editor'&&this.editor.recording){this.editor.recordPress(lane,this.audio.timeAt(stamp));return;}
     if(this.view==='game'&&!this.paused&&!['autoplay','pv','replay'].includes(this.mode)){
+      this.runMeter?.input(source);
       if(this.mode==='play')this.replayInputs.push({time:t,lane,down:true});
       this.engine?.press(lane,t);if(this.settings.hitSound&&!this.consumeFeedback33)this.audio.sfx(lane);
     }

@@ -2,6 +2,8 @@
 (function (root) {
     'use strict';
     const C = root.PulseCore;
+    const MeshLOD=root.PulseMeshLOD||(typeof require==='function'?require('./mesh-lod.js'):null);
+    const Resources=root.PulseResources||(typeof require==='function'?require('./scene-resources.js'):null);
     root.PulseHouse ||= typeof require==='function'?require('./concert-house.js'):null;
     root.PulsePath ||= typeof require==='function'?require('./stage-path.js'):null;
     root.PulseSkinning ||= typeof require==='function'?require('./skinning.js'):null;
@@ -75,8 +77,8 @@
                 idx.push(a, a + 1, a + 2, a, a + 2, a + 3);
             }
         }
-        else if (kind === 'sphere' || kind==='pebble') {
-            let rings = kind==='pebble'?5:18, segments = kind==='pebble'?8:24;
+        else if (kind === 'sphere' || kind==='orb' || kind==='pebble') {
+            let rings = kind==='pebble'?5:kind==='orb'?10:18, segments = kind==='pebble'?8:kind==='orb'?14:24;
             for (let y = 0; y <= rings; y++) {
                 let a = y / rings * Math.PI;
                 for (let x = 0; x <= segments; x++) {
@@ -90,8 +92,8 @@
                     idx.push(a, b, a + 1, b, b + 1, a + 1);
                 }
         }
-        else if (kind === 'ring') {
-            let seg = 80, tube = 8;
+        else if (kind === 'ring'||kind==='halo-mid'||kind==='halo-low') {
+            let seg=kind==='ring'?80:kind==='halo-mid'?56:36, tube=kind==='ring'?8:kind==='halo-mid'?6:4;
             for (let i = 0; i <= seg; i++) {
                 let a = i / seg * 2 * Math.PI;
                 for (let j = 0; j <= tube; j++) {
@@ -106,7 +108,7 @@
                 }
         }
         else {
-            const seg = kind==='rod'?7:24, top = kind === 'cone' ? .06 : .5;
+            const seg = kind==='rod'?7:kind==='tube'?12:24, top = kind === 'cone' ? .06 : .5;
             for (let i = 0; i <= seg; i++) {
                 let a = i / seg * 2 * Math.PI;
                 for (let y = 0; y < 2; y++) {
@@ -438,30 +440,51 @@ void main() {
             gl.uniform1i(this.u.MetalMap,7);
             this.u.Instanced = gl.getUniformLocation(p, 'uInstanced');
             this.u.Outline = gl.getUniformLocation(p, 'uOutline');
+            this.lastOwners=null;this.sceneryLOD=0;this.forcedTier=0;
+            this.frameGate=new Resources.FrameGate(gl);
             this.instanceBase = I();
             this.instancing = typeof gl.drawElementsInstanced === 'function' && typeof gl.vertexAttribDivisor === 'function';
         }
-        upload(data) { const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao); const buffers = [],attributes=[]; for (const [loc, array, size] of [[0, data.positions, 3], [1, data.normals, 3], [2, data.uv, 2], [3, data.joints, 4], [4, data.weights, 4], [5,data.skinTypes,1], [6,data.sdefC,3], [7,data.sdefR0,3], [8,data.sdefR1,3], [14,data.edgeScales,1]]) {
+        upload(data) { const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao); let bufferBytes=data.indices.byteLength;
+        const buffers = [],attributes=[]; for (const [loc, array, size] of [[0, data.positions, 3], [1, data.normals, 3], [2, data.uv, 2], [3, data.joints, 4], [4, data.weights, 4], [5,data.skinTypes,1], [6,data.sdefC,3], [7,data.sdefR0,3], [8,data.sdefR1,3], [14,data.edgeScales,1]]) {
             if (!array) {
                 gl.disableVertexAttribArray(loc);
                 gl.vertexAttrib4f(loc, 0, 0, 0, loc === 4 ? 1 : 0);
                 continue;
             }
             let b = gl.createBuffer();
-            buffers.push(b);attributes[loc]={buffer:b,size};
+            buffers.push(b);attributes[loc]={buffer:b,size};bufferBytes+=array.byteLength;
             gl.bindBuffer(gl.ARRAY_BUFFER, b);
             gl.bufferData(gl.ARRAY_BUFFER, array, gl.STATIC_DRAW);
             gl.enableVertexAttribArray(loc);
             gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
-        } const ib = gl.createBuffer(); buffers.push(ib); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW); gl.bindVertexArray(null); return { ...data, vao, buffers, attributes, indexBuffer:ib, positionBuffer:buffers[0]||null, uvBuffer:data.uv?buffers[2]:null, count: data.indices.length }; }
+        } const ib = gl.createBuffer(); buffers.push(ib); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW); gl.bindVertexArray(null); return { ...data, vao, buffers, attributes, bufferBytes, indexBuffer:ib, positionBuffer:buffers[0]||null, uvBuffer:data.uv?buffers[2]:null, count: data.indices.length }; }
         uploadMMDPart(shared, indices) {
             const gl=this.gl,vao=gl.createVertexArray();gl.bindVertexArray(vao);
             for(const loc of [0,1,2,3,4,5,6,7,8,14]){const a=shared.attributes[loc];if(a){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,a.size,gl.FLOAT,false,0,0);}else{gl.disableVertexAttribArray(loc);gl.vertexAttrib4f(loc,0,0,0,loc===4?1:0);}}
             const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);gl.bindVertexArray(null);
-            return {...shared,vao,buffers:[ib],indices,count:indices.length,sharedVertexBuffers:true};
+            return {...shared,vao,buffers:[ib],bufferBytes:indices.byteLength,indexBuffer:ib,indices,count:indices.length,sharedVertexBuffers:true};
         }
         geo(name) { if (!this.geos.has(name))
-            this.geos.set(name, this.upload(geometry(name))); return this.geos.get(name); }
+            this.geos.set(name, this.upload({...geometry(name),primitive:name})); return this.geos.get(name); }
+        resourceLimits(){
+            return Resources.profile(this.touchDisplay,root.navigator?.deviceMemory);
+        }
+        resources(){
+            const models=this.director?[...this.director.models,...(this.director.accessories||[])]:this.custom?[this.custom]:[];
+            if(!this.lastOwners||models.length!==this.lastOwners.length||models.some((v,i)=>v!==this.lastOwners[i])){
+                this.lastOwners=models;
+                this.resourceMetrics=Resources.census(models);
+            }
+            return this.resourceMetrics;
+        }
+        lodMesh(n,tier){
+            if(tier&&n.geo.variants)return n.geo.variants[tier]||n.geo.variants[1]||n.geo;
+            const name=n.geo.primitive;
+            if(!name||!tier)return n.geo;
+            const key=Resources.lower(name,tier);
+            return key===name?n.geo:this.geo(key);
+        }
         mesh(parent, kind, color, p = [0, 0, 0], s = [1, 1, 1], glow = 0, alpha = 1) { let n = add(parent, node(kind, p, s)); n.geo = typeof kind === 'string' ? this.geo(kind) : kind; n.color = [...rgb(color), alpha]; n.glow = glow; return n; }
         rig(id, costume) {
             let a = AVATARS.find(a => a.id === id) || AVATARS[0], r = node(id), skin = a.skin, hair = a.hair, accent = a.accent, dark = costume === 'snow' ? '#f4f4ff' : costume === 'noir' ? '#17151f' : '#252839', cloth = costume === 'neon' ? '#253247' : costume === 'snow' ? '#f0f3ff' : costume === 'noir' ? '#30263c' : a.id === 'meiko' ? '#bb4259' : a.id === 'kaito' ? '#eff2ff' : '#c8d2e2';
@@ -589,17 +612,20 @@ void main() {
             r.s = [.91, .91, .91]; r.baseX=r.p[0];r.baseZ=r.p[2];add(this.performers, r); this.rigs.push(r); }); }
         // One VAO and stream per repeated primitive, retained across stage changes.
         // Ordinary meshes (including actors) keep their original, non-instanced VAOs.
-        prepareInstances(root) {
+        prepareInstances(root,tier=this.sceneryLOD||0) {
+            this.sceneryLOD=tier;
             this.instanceBatches = [];
             if (!this.instancing) return;
             const gl = this.gl, groups = new Map();
-            function visit(n) {
+            const visit=n=>{
+                n.instanceBatch=null;
                 if (n.geo && n.color[3] === 1 && !n.material && !n.texture && !n.sphereTexture && !n.skin && !n.surface) {
-                    if (!groups.has(n.geo)) groups.set(n.geo, []);
-                    groups.get(n.geo).push(n);
+                    const geo=this.lodMesh(n,tier);
+                    if (!groups.has(geo)) groups.set(geo, []);
+                    groups.get(geo).push(n);
                 }
                 n.children.forEach(visit);
-            }
+            };
             visit(root);
             for (const [geo, nodes] of groups) {
                 if (nodes.length < 2) continue;
@@ -651,6 +677,8 @@ void main() {
                     list[keep++] = n;
                     continue;
                 }
+                this.trianglesSubmitted+=batch.indices/3;
+                this.trianglesSaved+=(n.geo.count-batch.indices)/3;
                 const offset = batch.count++ * 20, data = batch.data;
                 data.set(n.world, offset);
                 data.set(n.color, offset+16);
@@ -947,14 +975,18 @@ void main() {
                 nonRigidPalettes:this.nonRigidPalettes||0,
                 ik:(this.director?.models||[this.custom]).map(m=>m?.ikStats).filter(Boolean),
                 shadowSize: this.shadow?.size || 0, shadowUnavailable: this.shadowUnavailable,
-                textureBytes:(this.director?.models||[this.custom]).reduce((total,m)=>total+(m?.textureBytes||0),0),
+                textureBytes:this.resources().textureBytes,
+                resources:{...this.resources(),limits:this.resourceLimits(),builtins:Resources.countGeos(this.geos.values()),
+                    warning:this.resourceWarning||'',forcedTier:this.forcedTier||0,lod:this.lod||0,
+                    trianglesSubmitted:this.trianglesSubmitted||0,trianglesSaved:this.trianglesSaved||0},
                 effectBytes: (this.post?.bytes||0) + (this.shadow?.size||0)**2 * 4,
                 details: !!this.post?.bytes, detailsUnavailable: !!this.postError, touchDisplay: !!this.touchDisplay,
-                audience:this.houseReport,
+                skippedSceneFrames:this.frameGate.skipped,expiredSceneFences:this.frameGate.forced,
+                audience:this.houseReport,animationMs:this.animationMs||0,submissionMs:this.submissionMs||0,
                 hdr: !!this.post?.hdr, hdrFallback:this.post?.bytes?this.post.fallback:'',
                 postPasses:this.post?.calls||0,postBytes:this.post?.bytes||0,
                 contacts:!!(this.post?.bytes&&this.contactShadows&&this.shadow),
-                level: this.budget.level, frames: this.budget.count, percentiles: this.budget.percentiles() };
+                level: Math.max(this.budget.level,this.forcedTier||0), frames: this.budget.count, percentiles: this.budget.percentiles() };
         }
         concertTarget(enabled) {
             const {width:w,height:h}=this.canvas;
@@ -1058,7 +1090,14 @@ void main() {
             const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
             const nativeEffects=cinema&&this.concertDetails?this.nativeEffects:null;
             const adaptive = cinema && this.adaptiveRendering && this.directorPreview === undefined;
-            const level = adaptive ? this.budget.level : 0;
+            const limits=this.resourceLimits(),metrics=this.resources();
+            const pressure=Resources.pressure(metrics,limits);
+            this.resourceWarning=pressure.message;
+            this.forcedTier=adaptive?pressure.minimum:0;
+            const level = adaptive ? Math.max(this.budget.level,this.forcedTier) : 0;
+            const lod=adaptive?Math.max(level,this.touchDisplay?1:0):0;
+            this.lod=lod;
+            this.trianglesSubmitted=this.trianglesSaved=0;
             // Cap the preview framebuffer independently from material and lighting quality.
             const ratio=preview&&this.previewLimit
                 ? Math.min(root.devicePixelRatio||1,this.previewLimit[0]/w,this.previewLimit[1]/h)
@@ -1073,6 +1112,7 @@ void main() {
             let event = menu ? null : this.eventAt(time), mode = event?.camera || this.cameraMode, dance = event?.dance || this.dance;
             if (!this.reduceMotion && event?.stage && event.stage !== this.stageId && (!show||plan.overrides.stage))
                 this.setStage(event.stage);
+            const animationStart=performance.now();
             if(this.director?.models?.length)this.animateDirector(Math.max(0,time));
             if(this.custom?.kind==='mmd'){this.animateMMD(this.custom,Math.max(0,time));const m=this.custom,rot=quatEuler(0,(this.modelRotation||0)*Math.PI/180,0),f=this.modelScale||1;m.root.s=m.baseScale.map(v=>v*f);m.root.q=rot;m.root.p=point(trs([0,0,0],rot,[f,f,f]),m.basePosition);world(m.root);}
             if(this.director&&!menu&&!this.director.activeCamera){const cut=[...(this.director.config.cuts||[])].reverse().find(c=>c.time<=time);if(cut)mode=cut.camera;}
@@ -1111,6 +1151,7 @@ void main() {
             this.eye=current.eye;this.target=current.target;this.frame++;
             const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
             let viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,calmCamera?.far??150),viewMatrix);
+            if(lod!==this.sceneryLOD)this.prepareInstances(this.environment,lod);
             const rig=this.director?.models?.find(m=>m.sceneLight||m.sceneShadow)||this.custom;
             const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight)||rig?.sceneLight;
             // MMD stores the incoming light vector. Keep the shadow camera aligned with it.
@@ -1170,6 +1211,8 @@ void main() {
                 this.houseReport=this.house.animate(beat,decorEnergy,cheer,actors,level,adaptive&&this.touchDisplay,vp);
             }
             world(this.environment);
+            const submitStart=performance.now();
+            this.animationMs=submitStart-animationStart;
             let list = [];
             function collect(n) {if(n.hidden)return; if (n.geo)
                 list.push(n); n.children.forEach(collect); }
@@ -1179,11 +1222,30 @@ void main() {
                 this.director.models.forEach(m=>collect(m.root));
                 this.director.accessories?.forEach(m=>collect(m.root));
             } else collect(this.custom ? this.custom.root : this.performers);
+            // Both the depth pass and colour pass use the same selected mesh.
+            // Imported levels only re-index rigid islands. The palette, split
+            // seams, cloth and morph targets always use the source attributes.
+            const focal=this.canvas.height*.5*Math.hypot(vp[1],vp[5],vp[9]);
+            for(let i=0;i<list.length;i++){
+                const n=list[i];let detail=lod;
+                if(adaptive&&i>=firstActor&&n.geo.primitive){
+                    const m=n.world;
+                    const z=vp[3]*m[12]+vp[7]*m[13]+vp[11]*m[14]+vp[15];
+                    const size=Math.max(Math.hypot(m[0],m[1],m[2]),Math.hypot(m[4],m[5],m[6]),Math.hypot(m[8],m[9],m[10]));
+                    const projected=focal*size/Math.max(.05,z);
+                    // Keep the face and large shapes round on close-ups, including mobile.
+                    detail=projected<11?2:projected<42?Math.max(1,lod):Math.min(1,level);
+                }
+                n.renderGeo=this.lodMesh(n,detail);
+            }
             this.edgeDraws = 0;
             this.nonRigidPalettes=0;this.paletteUploads=0;const palettes=new Map();let lastPalette=null;
             const draw = (n, matrix, depth, layer=0) => {
                 if(depth&&n.skipShadow)return;
-                gl.bindVertexArray(n.geo.vao);
+                const geo=n.renderGeo;
+                this.trianglesSubmitted+=geo.count/3;
+                this.trianglesSaved+=(n.geo.count-geo.count)/3;
+                gl.bindVertexArray(geo.vao);
                 gl.uniformMatrix4fv(this.u.MVP, false, mul(matrix, n.world));
                 gl.uniform4fv(this.u.Color, n.color || [1, 1, 1, 1]);
                 gl.uniform1i(this.u.Texture, !!n.texture);
@@ -1227,9 +1289,10 @@ void main() {
                     gl.bindTexture(gl.TEXTURE_2D, this.boneTex);
                     if(lastPalette!==n.skin){gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 4, n.skin.joints.length, gl.RGBA, gl.FLOAT, matrices);lastPalette=n.skin;this.paletteUploads++;}
                 }
-                gl.drawElements(gl.TRIANGLES, n.geo.count, gl.UNSIGNED_INT, 0);
+                gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);
                 const edge = n.surface?.edge;
-                if (!depth && layer !== 6 && cinema && edge && n.color[3] >= .98 && n.geo.count) {
+                if (!depth && layer !== 6 && cinema && edge && n.color[3] >= .98 && geo.count) {
+                    this.trianglesSubmitted+=geo.count/3;
                     // The PMX/PMD Z reflection reverses winding. Keep CCW back faces
                     // and reuse the part's VAO, texture and current bone palette.
                     gl.enable(gl.CULL_FACE);
@@ -1238,7 +1301,7 @@ void main() {
                     gl.uniform4fv(this.u.Color, edge.color);
                     gl.uniform3f(this.u.Outline, 2/w, 2/h, edge.size);
                     try {
-                        gl.drawElements(gl.TRIANGLES, n.geo.count, gl.UNSIGNED_INT, 0);
+                        gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);
                         this.edgeDraws++;
                     } finally {
                         gl.uniform3f(this.u.Outline, 0, 0, 0);
@@ -1329,6 +1392,7 @@ void main() {
                 ];
                 post.compose(this,vp,inv(vp));
             }
+            this.submissionMs=performance.now()-submitStart;
             this.drawCalls = (post?.calls||0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
         }
 
@@ -1336,8 +1400,10 @@ void main() {
             if (!this.available) throw Error('WebGL 2 indisponible pour MMD.');
             if (!root.PulseMMD) throw Error('Runtime MMD absent.');
             const generation=this.contextGeneration||0;
-            const sig=String.fromCharCode(...new Uint8Array(modelBuffer).slice(0,4)),pmx=sig.startsWith('PMX ')?root.PulseMMD.parsePmx(modelBuffer,{full:true}):root.PulseMMD.parsePmd(modelBuffer,{full:true});
+            const startLoad=performance.now();
+            const sig=String.fromCharCode(...new Uint8Array(modelBuffer,0,Math.min(modelBuffer.byteLength,4))),pmx=sig.startsWith('PMX ')?root.PulseMMD.parsePmx(modelBuffer,{full:true}):root.PulseMMD.parsePmd(modelBuffer,{full:true});
             const compatibilityWarnings=root.PulseMMDCompat.validateModel(pmx);
+            const parsedAt=performance.now();
             if (pmx.bones.length > this.boneCapacity) throw Error(`Ce modèle MMD contient ${pmx.bones.length} os ; limite du renderer : ${this.boneCapacity}.`);
             if (pmx.vertexCount > 350000 || pmx.indices.length/3 > 500000) throw Error('Modèle MMD trop complexe pour le runtime temps réel.');
             const motions=motionBuffers.map((b,i)=>{
@@ -1358,6 +1424,8 @@ void main() {
             async function tgaOf(blob){return root.PulseMMDCompat.parseTGA(await blob.arrayBuffer());}
             const gl=this.gl, textures=[], warnings=[...compatibilityWarnings], opaque=new Set();
             const uploaded=new Map(), limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+            const limits=this.resourceLimits();
+            let textureReductions=0;
             let textureBytes=0;
             const current=()=>this.available&&generation===(this.contextGeneration||0);
             for(const path of pmx.textures){
@@ -1372,17 +1440,22 @@ void main() {
                 let tex=null;
                 try {
                     const blob=source,isTGA=/\.tga$/i.test(path);
-                    const image=isTGA?await tgaOf(blob):await bitmapOf(blob);
-                    // Include all mip levels, also for very narrow textures.
-                    let bytes=0;
-                    for(let w=image.width,h=image.height;;w=Math.max(1,w>>1),h=Math.max(1,h>>1)){
-                        bytes+=w*h*4;
-                        if(w===1&&h===1)break;
-                    }
+                    let image=isTGA?await tgaOf(blob):await bitmapOf(blob);
                     if(!current()){image.close?.();break;}
-                    if(image.width>limit||image.height>limit||previousTextureBytes+textureBytes+bytes>384*1024*1024){
+                    const left=limits.textureLimit-previousTextureBytes-textureBytes;
+                    const target=Resources.fit(image.width,image.height,Math.min(limit,limits.size),left);
+                    if(!target||target.lod&&Math.max(target.w,target.h)<4){
                         image.close?.();throw Error('Limite de texture ou de mémoire graphique dépassée.');
                     }
+                    if(target.lod){
+                        const original=image;
+                        try{image=await Resources.resample(original,target,isTGA)}
+                        finally{original.close?.()}
+                        textureReductions++;
+                        warnings.push('Texture adaptée à la scène · '+path+' · '+target.w+' × '+target.h);
+                    }
+                    const bytes=target.bytes;
+                    if(!current()){image.close?.();break;}
                     // Finish decoding before binding. Live rendering also uses the texture units.
                     tex=gl.createTexture();
                     gl.activeTexture(gl.TEXTURE0);
@@ -1410,14 +1483,38 @@ void main() {
                 }
             }
             if(!this.available||generation!==(this.contextGeneration||0)){uploaded.forEach(t=>gl.deleteTexture(t));throw Error('Chargement MMD annulé : contexte graphique renouvelé.');}
+            const lodStart=performance.now();
+            let alternates=[];
+            if(MeshLOD&&pmx.indices.length>=135000){
+                try{alternates=await MeshLOD.prepare(pmx,current)}
+                catch(e){warnings.push('Détail original conservé · '+e.message)}
+            }
+            if(!current()){
+                uploaded.forEach(t=>gl.deleteTexture(t));
+                throw Error('Chargement MMD annulé, contexte graphique renouvelé.');
+            }
+            const lodEnd=performance.now();
             const shared=this.upload({positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)});const geos=[shared],parts=[],skin={joints:bones,inverse,advanced:pmx.weightTypes?.some(t=>t===3||t===4)};for(const mat of pmx.materials){const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount),data=this.uploadMMDPart(shared,sub);data.basePositions=pmx.positions;geos.push(data);const part=add(modelRoot,node('mmd-material'));part.geo=data;part.color=[...mat.diffuse];part.surface=root.PulseMMDSurface.baseMaterial(mat);part.texture=textures[mat.texture]||null;part.sphereTexture=(mat.sphereMode===1||mat.sphereMode===2)?(textures[mat.sphere]||null):null;part.sphereMode=part.sphereTexture?mat.sphereMode:0;part.glow=0;part.skin=skin;parts.push(part)}
-            for(const p of parts){
+            const counts=[0,0,0];
+            for(let i=0;i<parts.length;i++){
+                const p=parts[i],g=p.geo;
                 p.alphaTexture=!!p.texture&&!opaque.has(p.texture);
-                p.depthSamples=root.PulseMMDSurface.depthSamples(pmx,p.geo.indices);
+                p.depthSamples=root.PulseMMDSurface.depthSamples(pmx,g.indices);
+                counts[0]+=g.count/3;
+                for(let tier=1;tier<=2;tier++){
+                    const sub=alternates[i]?.[tier];
+                    if(sub){
+                        const v=this.uploadMMDPart(shared,sub);
+                        (g.variants||=[])[tier]=v;geos.push(v);
+                    }
+                    counts[tier]+=this.lodMesh(p,tier).count/3;
+                }
             }
             const morphByName=new Map(pmx.morphs.map(m=>[m.name,m]));
             let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<pmx.positions.length;i+=3)for(let k=0;k<3;k++){min[k]=Math.min(min[k],pmx.positions[i+k]);max[k]=Math.max(max[k],pmx.positions[i+k])}const scale=3/(max[1]-min[1]||1);modelRoot.s=[scale,scale,scale];modelRoot.p=[-(min[0]+max[0])/2*scale,-min[1]*scale,-(min[2]+max[2])/2*scale];
-            const loaded={kind:'mmd',root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
+            const measured={decodeMs:parsedAt-startLoad,lodMs:lodEnd-lodStart,
+                loadMs:performance.now()-startLoad,lodTriangles:counts};
+            const loaded={kind:'mmd',measured,root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,textureReductions,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
             if(!preserve){this.clearCustom();this.custom=loaded;}this.applyMMDPose(loaded);return {name:pmx.name||name,triangles:loaded.triangles,bones:bones.length,morphs:pmx.morphs.length,motions:motions.length,warnings,model:loaded};
         }
         applyMMDPose(m){if(!m?.pose?.entries)return;const map=new Map(m.bones.map(b=>[b.name,b]));for(const e of m.pose.entries){const b=map.get(e.name);if(!b)continue;b.p=b.baseP.map((x,i)=>x+e.pos[i]);b.q=e.rot}}
@@ -1534,7 +1631,7 @@ void main() {
                 }
             }
         }
-        _disposeCustom(m){if(!m)return;m.secondaryWorld?.dispose();m.secondaryWorld=null;for(const g of m.geos||[]){this.gl.deleteVertexArray(g.vao);(g.buffers||[]).forEach(b=>this.gl.deleteBuffer(b));}(m.textures||[]).forEach(t=>this.gl.deleteTexture(t));}
+        _disposeCustom(m){this.lastOwners=null;if(!m)return;m.secondaryWorld?.dispose();m.secondaryWorld=null;for(const g of m.geos||[]){this.gl.deleteVertexArray(g.vao);(g.buffers||[]).forEach(b=>this.gl.deleteBuffer(b));}(m.textures||[]).forEach(t=>this.gl.deleteTexture(t));}
         animateDirector(time){
             if(!this.director)return;const {models,config}=this.director,D=root.PulseDirector;let cam=null;
             const forms=config.formations||[],active=[...forms].reverse().find(f=>f.time<=time)||forms[0];
@@ -1602,8 +1699,9 @@ void main() {
                 } return out; }
             const textures = [], images=new Map(), geos = [];
             const generation=this.contextGeneration, limit=this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE);
-            let textureBytes=0;
+            let textureBytes=0,textureReductions=0;
             try {
+                const limits=this.resourceLimits();
                 for (const t of json.textures || []) {
                     this.onTextureProgress?.(textures.length+1,json.textures.length);
                     if(images.has(t.source)){textures.push(images.get(t.source));continue;}
@@ -1618,9 +1716,15 @@ void main() {
                     else
                         bitmap = await new Promise((resolve, reject) => { let im = new Image(), url = URL.createObjectURL(blob); im.onload = () => { URL.revokeObjectURL(url); resolve(im); }; im.onerror = () => { URL.revokeObjectURL(url); reject(Error('Texture illisible.')); }; im.src = url; });
                     try {
-                        textureBytes+=bitmap.width*bitmap.height*4;
+                        const target=Resources.fit(bitmap.width,bitmap.height,Math.min(limit,limits.size),limits.textureLimit-textureBytes,false);
+                        if(!target||target.lod&&Math.max(target.w,target.h)<4)throw Error('Limite de texture ou de mémoire graphique dépassée.');
+                        if(target.lod){
+                            const original=bitmap;
+                            bitmap=await Resources.resample(original,target,false);
+                            original.close?.();textureReductions++;
+                        }
+                        textureBytes+=target.bytes;
                         if(!this.available||generation!==this.contextGeneration)throw Error('Contexte graphique renouvelé.');
-                        if(bitmap.width>limit||bitmap.height>limit||textureBytes>384*1024*1024)throw Error('Limite de texture ou de mémoire graphique dépassée.');
                         const gl = this.gl, tex = gl.createTexture();
                         images.set(t.source,tex);
                         gl.activeTexture(gl.TEXTURE0);
@@ -1728,7 +1832,7 @@ void main() {
                     throw Error('Animations LINEAR ou STEP uniquement : convertir les clés CUBICSPLINE.'); if (!['translation', 'rotation', 'scale'].includes(ch.target.path))
                     throw Error('Piste d’animation GLB non prise en charge.'); const times = acc(s.input), values = acc(s.output), dim = ch.target.path === 'rotation' ? 4 : 3; if (!nodes[ch.target.node] || !times.length || values.length !== times.length * dim || times.some((t, i) => !Number.isFinite(t) || t < 0 || (i > 0 && t <= times[i - 1])) || values.some(v => !Number.isFinite(v)))
                     throw Error('Clés d’animation GLB invalides.'); return { node: nodes[ch.target.node], path: ch.target.path, times, values, interpolation: s.interpolation || 'LINEAR' }; }); return { name: a.name || `Animation ${i + 1}`, duration: Math.max(0, ...channels.map(c => c.times.at(-1))), channels }; });
-                const loaded = { root: rootNode,baseScale:[...rootNode.s],basePosition:[...rootNode.p], nodes, clips, clipIndex: 0, textures:[...images.values()], textureBytes, geos, name, triangles };
+                const loaded = { root: rootNode,baseScale:[...rootNode.s],basePosition:[...rootNode.p], nodes, clips, clipIndex: 0, textures:[...images.values()], textureBytes, textureReductions, geos, name, triangles };
                 const info = { name, triangles, clips: clips.map(c => c.name), skinned: skins.length > 0 };
                 // A replacement is published only after the owner's transaction commits.
                 if (prepare) return { ...info, model:loaded };
@@ -1751,7 +1855,7 @@ void main() {
             delete c.node.matrix;
             c.node[c.path === 'translation' ? 'p' : c.path === 'rotation' ? 'q' : 's'] = v;
         } }
-        clearCustom() { this.custom?.secondaryWorld?.dispose(); if (!this.custom)
+        clearCustom() { this.lastOwners=null;this.custom?.secondaryWorld?.dispose(); if (!this.custom)
             return; for (const g of this.custom.geos) {
             this.gl.deleteVertexArray(g.vao);
             g.buffers.forEach(b => this.gl.deleteBuffer(b));

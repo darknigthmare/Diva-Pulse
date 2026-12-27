@@ -1,0 +1,30 @@
+{
+  "engine": "firefox",
+  "version": "153.5.1",
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64; rv:153.0) Gecko/20100101 Firefox/153.0",
+  "loaded": 3,
+  "stored": 1.55,
+  "audio": 0.5,
+  "webgl": true,
+  "error": "",
+  "worker": true,
+  "scene": {
+    "score": 58000,
+    "notes": 58,
+    "hits": 58,
+    "slots": 2,
+    "pmm": 2,
+    "actors": 2,
+    "props": 1,
+    "views": [
+      560,
+      252
+    ],
+    "move": 137462,
+    "repeat": 0,
+    "hdr": true,
+    "fallback": "",
+    "shadows": 1024
+  },
+  "reload": true
+}
