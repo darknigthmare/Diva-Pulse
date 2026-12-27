@@ -340,13 +340,14 @@ const PROFILES=Object.freeze([
  {difficulty:'EX EXTREME',gap:.0875,sameGap:.0875,peak:13,sustained:8,target:6.5,fraction:1,approach:1.3,maxChord:4}
 ]);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const controls=root.PulsePatterns||(typeof require==='function'?require('./pattern-controls.js'):null);
 function mappingOptions(opts={}){
  const density=Number(opts.density??1),bpm=opts.bpm==null||opts.bpm===''?undefined:Number(opts.bpm),seed=Number(opts.seed??1),style=opts.style||'ribbon',focus=opts.focus||'balanced';
  if(!Number.isFinite(density)||density<.5||density>1.5)throw Error('Densité attendue entre 0,5 et 1,5.');
  if(bpm!==undefined&&(!Number.isFinite(bpm)||bpm<40||bpm>300))throw Error('BPM imposé attendu entre 40 et 300.');
  if(!Number.isSafeInteger(seed)||Math.abs(seed)>2147483647)throw Error('Graine entière attendue (±2 147 483 647).');
  if(!['ribbon','arc','orbit'].includes(style)||!['balanced','percussive','bright'].includes(focus))throw Error('Profil musical ou disposition inconnu.');
- return {...opts,density,bpm,seed,style,focus,quantize:opts.quantize!==false,holds:opts.holds!==false,slides:opts.slides!==false,chords:opts.chords!==false};
+ return {...opts,density,bpm,seed,style,focus,device:controls.profile(opts.device),quantize:opts.quantize!==false,holds:opts.holds!==false,slides:opts.slides!==false,chords:opts.chords!==false};
 }
 function atEnergy(a,time){if(!a.energy?.length)return 1;let i=C.lowerBound(a.energy,time);return Math.max(a.energy[Math.min(i,a.energy.length-1)]?.value||0,a.energy[Math.max(0,i-1)]?.value||0);}
 function inRegion(a,time){if(!a.regions?.length)return true;return a.regions.some(r=>time>=r.from-.018&&time<=r.to+.018);}
@@ -450,10 +451,11 @@ function generateChartFamily(analysis,raw={}) {
  for(const [phrase,group] of phrases){const rhythm=Array(32).fill(0);for(const e of group){const slot=((Math.round(e.beat*4)%32)+32)%32;rhythm[slot]=Math.max(rhythm[slot],Math.round(e.strength*2)+1);}const key=rhythm.join('');if(!motifs.has(key))motifs.set(key,C.hashText(key+':'+opts.seed));for(const e of group)e.motif=motifs.get(key);}
  let lastLane=-1,run=0;
  for(let i=0;i<base.length;i++){
-  const e=base[i],slot=((Math.round(e.beat*4)%32)+32)%32,hash=C.hashText(`${e.motif}:${slot}`),pool=e.birth===0?[0,2]:[0,1,2,3];
+  const e=base[i],slot=((Math.round(e.beat*4)%32)+32)%32,hash=C.hashText(`${e.motif}:${slot}`),pool=e.birth===0?(opts.device==='thumbs'?[0,3]:[0,2]):[0,1,2,3];
   let lane=pool[hash%pool.length];if(lane===lastLane&&run>=2)lane=pool[(pool.indexOf(lane)+1)%pool.length];
   const gap=i?e.time-base[i-1].time:1;
   if(opts.slides&&e.birth>=2&&e.bands[2]>.38&&hash%5===0&&gap>=.15)lane=hash%2?4:5;
+  lane=controls.chooseLane(opts.device,lane,lastLane,gap,hash);
   run=lane===lastLane?run+1:1;lastLane=lane;
   const motion=e.beat*Math.PI/8,x=opts.style==='orbit'?.5+Math.cos(motion)*.23:.5+Math.sin(motion)*.25,y=opts.style==='ribbon'?.46+Math.sin(e.beat*Math.PI/4)*.11:opts.style==='arc'?.53-Math.abs(Math.sin(motion))*.18:.48+Math.sin(motion)*.18;
   e.note={id:e.eventId,eventId:e.eventId,audioTime:e.audioTime,time:e.time,lane,type:lane>3?'slide':'tap',x:+x.toFixed(5),y:+y.toFixed(5),duration:0,angle:Math.sin(motion)*70-90,distance:.56};
@@ -468,10 +470,15 @@ function generateChartFamily(analysis,raw={}) {
  // Add accents without consuming unbounded note budgets. A chord uses another
  // face button; no opposite-direction double-slide is synthesized.
  for(let level=2;level<5;level++)if(opts.chords){const p=PROFILES[level];
-  for(const e of base){if(e.birth>level||e.note.lane>3||e.note.type==='hold'||e.strength<.38||C.hashText(e.eventId+opts.seed)%(level===2?11:level===3?7:5)!==0)continue;
+  for(const [index,e] of base.entries()){if(e.birth>level||e.note.lane>3||e.note.type==='hold'||e.strength<.38||C.hashText(e.eventId+opts.seed)%(level===2?11:level===3?7:5)!==0)continue;
    const g=[e.note,...(chordGroups.get(e.eventId)||[])];if(g.length>=p.maxChord)continue;
-   const lane=[0,1,2,3].find(l=>!g.some(n=>n.lane===l)&&!base.some(x=>x!==e&&x.note.lane===l&&(Math.abs(x.time-e.time)<p.sameGap||x.note.type==='hold'&&x.time<e.time&&x.time+x.note.duration+.08>e.time)));
-   if(lane===undefined||extras.some(n=>n.lane===lane&&n.eventId!==e.eventId&&Math.abs(n.time-e.time)<p.sameGap))continue;const n={...e.note,id:e.eventId+'-'+lane,lane,type:'tap',duration:0,birth:level};
+   const previous=e.time-(base[index-1]?.time??-Infinity),next=(base[index+1]?.time??Infinity)-e.time;
+   const safe=opts.device==='original'?p.sameGap:Math.max(p.sameGap,.11);
+   const from=C.lowerBound(base,e.time-5),to=C.lowerBound(base,e.time+safe);
+   const lane=[0,1,2,3].find(l=>controls.allowChord(opts.device,g,l,previous,next)&&
+     !g.some(n=>n.lane===l)&&!base.slice(from,to).some(x=>x!==e&&x.note.lane===l&&
+        (Math.abs(x.time-e.time)<safe||x.note.type==='hold'&&x.time<e.time&&x.time+x.note.duration+.08>e.time)));
+   if(lane===undefined||extras.some(n=>n.lane===lane&&n.eventId!==e.eventId&&Math.abs(n.time-e.time)<safe))continue;const n={...e.note,id:e.eventId+'-'+lane,lane,type:'tap',duration:0,birth:level};
    let ok=true;for(let tier=level;tier<5&&ok;tier++){const limitProfile=PROFILES[tier],list=tierNotes[tier],lo=C.lowerBound(list,n.time-4.00001),hi=C.lowerBound(list,n.time+4.00001),test=list.slice(lo,hi);test.splice(C.lowerBound(test,n.time),0,n);for(const [win,limit] of [[1,limitProfile.peak],[4,Math.ceil(limitProfile.sustained*4)]])for(let i=0,j=0;i<test.length;i++){while(test[i].time-test[j].time>win+1e-8)j++;if(i-j+1>limit){ok=false;break;}}}
    if(ok){extras.push(n);if(!chordGroups.has(n.eventId))chordGroups.set(n.eventId,[]);chordGroups.get(n.eventId).push(n);for(let tier=level;tier<5;tier++){const list=tierNotes[tier];list.splice(C.lowerBound(list,n.time),0,n);}}
   }
@@ -482,10 +489,18 @@ function generateChartFamily(analysis,raw={}) {
  const sectionDraft=[];for(const [idx,group] of phrases){if(sectionDraft.length>=200)break;const from=Math.max(0,timeAtBeat(gridMap,idx*8,phase)),to=Math.min(analysis.duration,timeAtBeat(gridMap,(idx+1)*8,phase));if(to-from<=.1)continue;const density=group.length/Math.max(1,to-from),energy=group.reduce((a,e)=>a+e.strength,0)/Math.max(1,group.length),spectral=group.reduce((a,e)=>a+(e.bands?.[2]||0),0)/Math.max(1,group.length);sectionDraft.push({idx,from,to,density,energy,spectral});}
  const meanEnergy=sectionDraft.reduce((a,s)=>a+s.energy,0)/Math.max(1,sectionDraft.length),meanDensity=sectionDraft.reduce((a,s)=>a+s.density,0)/Math.max(1,sectionDraft.length);
  const sections=sectionDraft.map((s,i)=>{const prev=sectionDraft[i-1],next=sectionDraft[i+1];let role='verse';if(i===0)role='intro';else if(i===sectionDraft.length-1)role='outro';else if(s.energy>meanEnergy*1.18&&s.density>meanDensity*.95)role='chorus';else if(prev&&s.energy>prev.energy*1.22)role='build';else if(prev&&next&&s.energy<meanEnergy*.72&&s.energy<prev.energy*.82)role='break';else if(s.spectral>.48&&s.density>meanDensity*1.08)role='solo';const names={intro:'Intro',verse:'Couplet',chorus:'Refrain',build:'Montée',break:'Pont / calme',solo:'Solo',outro:'Final'};return {id:'auto-section-'+s.idx,label:`${names[role]} · ${i+1}`,from:s.from,to:s.to,role,energy:+s.energy.toFixed(4),density:+s.density.toFixed(4),confidence:+Math.min(.95,.45+Math.abs(s.energy-meanEnergy)*.7+Math.abs(s.density-meanDensity)*.08).toFixed(3)};});
- const familyId='family6-'+C.hashText(JSON.stringify([analysis.duration,bpm,phase,tempoMap,opts.seed,opts.density,opts.style,opts.focus,opts.quantize,opts.holds,opts.slides,opts.chords,base.map(e=>[e.time,e.birth,e.note.lane,e.note.type])])).toString(16);
+ const familyId='family6-'+C.hashText(JSON.stringify([analysis.duration,bpm,phase,tempoMap,opts.seed,opts.density,opts.style,opts.focus,opts.quantize,opts.holds,opts.slides,opts.chords,...(opts.device!=='original'?[opts.device]:[]),base.map(e=>[e.time,e.birth,e.note.lane,e.note.type])])).toString(16);
  const charts=PROFILES.map((p,level)=>C.validateChart({title:opts.title||'Musique importée',id:C.uid(),bpm,tempoMap:gridTempoMap(tempoMap),gridOffset:phase,offset:0,difficulty:p.difficulty,source:'generated',notes:[...base.filter(e=>e.birth<=level).map(e=>({...e.note,approach:p.approach})),...extras.filter(n=>n.birth<=level).map(n=>({...n,approach:p.approach}))],sections:structuredClone(sections),generator:{version:6,algorithm:'coherent-family',familyId,seed:opts.seed,density:opts.density,style:opts.style,focus:opts.focus,quantize,requestedQuantize:opts.quantize,detectedBpm:analysis.bpm,usedBpm:bpm,confidence:conf,motifs:motifs.size,attacks:events.length,options:opts,warning:'Mapping heuristique local : vérifier à l’écoute. Pas une partition officielle.'}}));
+ if(opts.device!=='original')controls.place(charts,PROFILES,true);
  const report=measureFamily(charts,analysis,opts);report.rhythmWindows=rhythm;report.ternaryWindows=rhythm.filter(w=>w.division===6).length;report.algorithmRevision=20;
  if(report.ternaryWindows)report.warnings.push(`${report.ternaryWindows} phrase(s) à subdivision ternaire probable. Vérifier à l’écoute.`);
+ if(opts.device!=='original'){
+   report.device=opts.device;
+   report.playability=charts.map(c=>{
+    const {hints,...reach}=controls.audit(c.notes);
+    return {difficulty:c.difficulty,...reach};
+   });
+ }
  const timing={
    version:1,method:opts.bpm?'manual':analysis.tempoMethod==='accents'?'accents':'correlation',
    swing:!!analysis.swing,expressive:!!analysis.expressive,ambiguous:!!analysis.octaveAmbiguous,

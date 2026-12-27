@@ -11,6 +11,7 @@
     "test:launcher": "python3 tests/launcher_test.py",
     "test:browser:mmd": "python3 tests/v28_native_mmd_browser.py",
     "test:browser:regression": "python3 tests/run_browser_regressions.py",
+    "test:controls": "node tests/control_matrix.cjs",
     "test:music": "node tests/music_corpus.cjs",
     "test:bundle-benchmark": "node tests/v25_bundle_benchmark.cjs",
     "test:physics-benchmark": "node tests/v27_benchmark.cjs",

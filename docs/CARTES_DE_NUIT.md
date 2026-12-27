@@ -9,8 +9,8 @@ Choisis **PV** pour voir le clip ou **Entraînement** pour travailler un passage
 | Titre | Durée | Pulsation | Mesure | EASY | NORMAL | HARD | EXTREME | EX EXTREME |
 | --- | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | Dernier quai | 64,50 s | 96 BPM | 4/4 | 45 | 89 | 141 | 196 | 219 |
-| Parhélie | 61,00 s | 124 à 144 BPM | 4/4 | 60 | 121 | 193 | 261 | 386 |
-| Verre filé | 70,55 s | 72 à 112 BPM | 3/4 | 52 | 104 | 182 | 228 | 312 |
+| Parhélie | 61,00 s | 124 à 144 BPM | 4/4 | 60 | 121 | 193 | 259 | 314 |
+| Verre filé | 70,55 s | 72 à 112 BPM | 3/4 | 52 | 104 | 182 | 225 | 280 |
 
 - **Dernier quai** suit la marche de la contrebasse. Le piano électrique répond sur la dernière subdivision du triolet. Les balais s’arrêtent une noire avant le retour du thème.
 - **Parhélie** monte de 4 BPM par mesure avant le refrain. La voix utilise des harmoniques et trois résonances calculées pour chaque voyelle. Les mêmes voyelles pilotent les panneaux lumineux de Prisme.
@@ -22,7 +22,7 @@ Choisis **PV** pour voir le clip ou **Entraînement** pour travailler un passage
 | NORMAL | Tenir une note en poursuivant la pulsation | Six à dix maintiens, sans obligation de réappuyer sur la touche occupée. |
 | HARD | Anticiper la subdivision et tenir une flèche jusqu’au maillon | De quatre à huit maillons et cinq à huit accords par morceau. |
 | EXTREME | Alterner appels, réponses et accents simultanés | Au moins 121 ms entre événements, sept notes par seconde au plus. |
-| EX EXTREME | Lire les contretemps et les passages denses | Le pic atteint onze notes par seconde sur Parhélie. Le plus court intervalle est de 104 ms. |
+| EX EXTREME | Lire les contretemps et les passages denses | Le pic atteint neuf notes par seconde sur Parhélie et Verre filé. Le plus court intervalle est de 104 ms. |
 
 Le placement s’effectue sur la famille entière. Un niveau hérite des identifiants, temps, positions, types et durées des notes déjà apprises. La vitesse d’approche varie avec le niveau. Pour éviter la superposition au réglage par défaut, chaque emplacement reste réservé jusqu’au terme de la fenêtre de jugement la plus large. Le test vérifie les distances à 320 pixels et les déplacements entre frappes espacées de moins de 250 ms.
 

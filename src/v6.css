@@ -46,3 +46,21 @@
 @media(max-width:800px){
  #library .song-detail::before { inset-inline:-4% }
 }
+
+#mapPlayability{margin:12px 0}
+#mapPlayability summary{font-weight:700;cursor:pointer}
+#mapPlayability table{width:100%;margin-top:12px;border-collapse:collapse;line-height:1.35;font-size:12px}
+#mapPlayability th,#mapPlayability td{padding:5px 2px;text-align:center;border-bottom:1px solid #334656}
+#mapPlayability thead th{color:#c1d5e0;font-size:11px}
+#mapPlayability th:first-child{text-align:left}
+#mapPlayability td.clear{color:#8ef6c5}
+#mapPlayability td.warning{color:#ffe28d}
+#mapPlayability td button{width:42px;height:40px;padding:0;background:#163949;color:#a8ffed}
+#mapPlayability .map-listen-peak::before{content:"";display:inline-block;width:0;height:0;
+ margin:3px 0 0 3px;border-block:7px solid transparent;border-left:11px solid currentColor}
+#mapPlayability p{font-size:13px;line-height:1.45}
+@media(max-width:370px){
+ #mapPlayability{padding:9px}
+ #mapPlayability table{font-size:10px}
+ #mapPlayability thead th{font-size:10px}
+}

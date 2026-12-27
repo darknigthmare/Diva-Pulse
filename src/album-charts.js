@@ -3,6 +3,7 @@
 (function(root){
     'use strict';
     const C=root.PulseCore||(typeof require==='function'?require('./automap-core.js'):null);
+    const patterns=root.PulsePatterns||(typeof require==='function'?require('./pattern-controls.js'):null);
     const rounded=v=>Math.round(v*1e6)/1e6;
     const plans={
         // Lane call and response in four-bar phrases. Each row is a bar.
@@ -69,6 +70,7 @@
         for(const n of near){
             const gap=Math.abs(n.time-t);
             if(gap>1e-6&&gap<profile.gap-1e-6)return false;
+            if(gap<.14-1e-6&&(n.lane<3)===(extra.lane<3))return false;
             if(n.lane!==extra.lane)continue;
             const earlier=n.time<t?n:extra;
             if(gap<Math.max(.16,earlier.duration+.065)-1e-6)return false;
@@ -79,117 +81,6 @@
                 if(times[i]-times[i-limit]<=span+.000001)return false;
         }
         return true;
-    }
-
-    function place(charts){
-        // Assign positions once in chronological order across the whole family.
-        // Late targets remain reserved through the widest judgment window.
-        const first=new Map(),placed=new Map(),last=[];
-        const points=[];
-        for(let x=0;x<7;x++)for(let y=0;y<3;y++){
-            points.push({x:rounded(.14+.12*x),y:rounded(.259+.218*y+.016*Math.sin(x*1.21))});
-        }
-        for(const [tier,c] of charts.entries())for(const n of c.notes){
-            if(!first.has(n.id))first.set(n.id,tier);
-        }
-        const distance=(p,q)=>Math.hypot(p.x-q.x,(p.y-q.y)*.5625);
-        const queue=[];
-        for(const n of charts.at(-1).notes){
-            const tier=first.get(n.id);
-            while(queue.length&&n.time-queue[0].time>2.6)queue.shift();
-            const busy=new Set(queue.filter(k=>n.time-k.time<
-                C.AUTOMAP_PROFILES[Math.max(k.tier,tier)].approach+.185).map(k=>k.point));
-            let best=Infinity,point;
-            for(const p of points){
-                if(busy.has(p))continue;
-                // Prefer a short arc from the preceding target on each level.
-                // Simultaneous hits read best in a horizontal pair.
-                let cost=0;
-                for(let l=tier;l<charts.length;l++){
-                    const prev=last[l];
-                    if(!prev){
-                        cost+=distance(p,{x:.18,y:.43});
-                        continue;
-                    }
-                    const dt=n.time-prev.time;
-                    const d=distance(prev.point,p);
-                    const chord=dt<.00001;
-                    const target=chord?.15:.145+Math.min(.102,dt*.12);
-                    cost+=chord?3*Math.abs(d-target)+Math.abs(prev.point.y-p.y):
-                        Math.abs(target-d)/(.1+dt)+Math.max(0,d-.41)*2/(.02+dt);
-                }
-                if(cost<best){point=p;best=cost;}
-            }
-            if(!point)throw Error('Zone de lecture saturée.');
-            const now={time:n.time,tier,point};
-            for(let l=tier;l<charts.length;l++)last[l]=now;
-            queue.push(now);
-            placed.set(n.id,point);
-        }
-        // A fast move may end up at the far end of the grid when the
-        // nearest cells are still occupied. Consider each legal alternative
-        // (including exchanging places) against both its incoming and outgoing
-        // transitions on all five charts.
-        const crowd=new Map(),edges=new Map();
-        for(const n of charts.at(-1).notes){
-            crowd.set(n.id,new Set());
-            edges.set(n.id,[]);
-        }
-        for(const c of charts){
-            const ns=c.notes;
-            for(let i=0;i<ns.length;i++){
-                const n=ns[i],p=ns[i-1];
-                for(let j=i-1;j>=0&&n.time-ns[j].time<n.approach+.185;j--){
-                    crowd.get(n.id).add(ns[j].id);
-                    crowd.get(ns[j].id).add(n.id);
-                }
-                if(!p)continue;
-                const dt=n.time-p.time;
-                for(const [x,y] of [[n,p],[p,n]])edges.get(x.id).push({next:y.id,dt});
-            }
-        }
-        function cost(id){
-            const p=placed.get(id);
-            let sum=0;
-            for(const {next,dt} of edges.get(id)){
-                const q=placed.get(next),d=distance(p,q);
-                if(dt<.00001)sum+=Math.abs(d-.15)*8+Math.abs(p.y-q.y)*4+30000*Math.max(0,d-.29)**2;
-                else{
-                    sum+=Math.abs(d-.163)/(.12+dt);
-                    if(dt<.25)sum+=100000*Math.max(0,d-.33)**2;
-                    if(dt<.45)sum+=46000*Math.max(0,d-.43)**2;
-                }
-            }
-            return sum;
-        }
-        for(let pass=0;pass<4;pass++){
-            let changed=false;
-            for(const [id,conflicts] of crowd){
-                const current=placed.get(id);
-                const before=cost(id);
-                if(before<25)continue;
-                let replace=null,delta=0;
-                for(const p of points){
-                    if(p===current)continue;
-                    const used=[...conflicts].filter(k=>placed.get(k)===p);
-                    const swap=used[0];
-                    if(used.length>1||swap&&[...crowd.get(swap)].some(k=>k!==id&&placed.get(k)===current))continue;
-                    const baseline=before+(swap?cost(swap):0);
-                    if(swap)placed.set(swap,current);
-                    placed.set(id,p);
-                    const change=cost(id)+(swap?cost(swap):0)-baseline;
-                    if(swap)placed.set(swap,p);
-                    placed.set(id,current);
-                    if(change<delta-1e-6){replace={swap,p};delta=change;}
-                }
-                if(!replace)continue;
-                if(replace.swap)placed.set(replace.swap,current);
-                placed.set(id,replace.p);
-                changed=true;
-            }
-            if(!changed)break;
-        }
-        for(const c of charts)for(const n of c.notes)Object.assign(n,placed.get(n.id));
     }
 
     function arrange(score){
@@ -252,7 +143,7 @@
                 author:track.artist
             }));
         }
-        place(charts);
+        patterns.place(charts,C.AUTOMAP_PROFILES);
         return charts;
     }
     const api={arrange};

@@ -1085,6 +1085,24 @@ button.career-badge,#careerButton.career-badge{
  #library .song-detail::before { inset-inline:-4% }
 }
 
+#mapPlayability{margin:12px 0}
+#mapPlayability summary{font-weight:700;cursor:pointer}
+#mapPlayability table{width:100%;margin-top:12px;border-collapse:collapse;line-height:1.35;font-size:12px}
+#mapPlayability th,#mapPlayability td{padding:5px 2px;text-align:center;border-bottom:1px solid #334656}
+#mapPlayability thead th{color:#c1d5e0;font-size:11px}
+#mapPlayability th:first-child{text-align:left}
+#mapPlayability td.clear{color:#8ef6c5}
+#mapPlayability td.warning{color:#ffe28d}
+#mapPlayability td button{width:42px;height:40px;padding:0;background:#163949;color:#a8ffed}
+#mapPlayability .map-listen-peak::before{content:"";display:inline-block;width:0;height:0;
+ margin:3px 0 0 3px;border-block:7px solid transparent;border-left:11px solid currentColor}
+#mapPlayability p{font-size:13px;line-height:1.45}
+@media(max-width:370px){
+ #mapPlayability{padding:9px}
+ #mapPlayability table{font-size:10px}
+ #mapPlayability thead th{font-size:10px}
+}
+
 #mmdPanel{margin-top:1rem;border:1px solid rgba(112,240,220,.22);border-radius:14px;padding:.8rem;background:rgba(9,16,27,.52)}#mmdPanel summary{cursor:pointer;font-weight:800;letter-spacing:.04em}.mmd-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin:.7rem 0}.mmd-info{padding:.7rem;border-radius:10px;background:rgba(255,255,255,.035);line-height:1.55}.mmd-runtime{font-size:.78rem;color:#83f4b9}.mmd-runtime.warn{color:#ffcf78}.mmd-chip{display:inline-block;padding:.18rem .42rem;border:1px solid rgba(255,255,255,.15);border-radius:999px;margin:.15rem .2rem .15rem 0;font-size:.72rem}.mmd-chip.model{color:#83f4b9}.mmd-chip.motion{color:#dda7ff}.mmd-chip.camera{color:#86c3ff}.mmd-chip.pose{color:#ffdf80}
 
 .dir-slot{border:1px solid rgba(255,255,255,.13);border-radius:12px;margin:12px 0;padding:12px}.dir-slot legend{font-weight:800;letter-spacing:.08em}.mmd-director-badge{color:#79f4dd}
@@ -3239,7 +3257,326 @@ function role(info){if(info.kind==='pmx'||info.kind==='pmd')return'model';if(inf
 function validateProject(p){const warnings=[];if(!p.model)warnings.push('Aucun modèle PMX/PMD.');if(!p.motion)warnings.push('Aucune motion VMD : le modèle restera en pose.');if(p.motion?.cameraCount)warnings.push('Le VMD contient aussi une caméra : elle peut être activée séparément.');if(p.motion?.duration&&p.songDuration&&Math.abs(p.motion.duration-p.songDuration)>3)warnings.push(`Motion ${p.motion.duration.toFixed(1)} s / morceau ${p.songDuration.toFixed(1)} s : vérifie l’offset ou la vitesse.`);return warnings}
 root.PulseMMD={ext,inspect,role,validateProject,parseVmd,sceneFiles,withRig,compileMotions,keyAt,parsePmx,parsePmd,parseVpd,decodeVpdBytes};if(typeof module!=='undefined')module.exports=root.PulseMMD;
 })(typeof window!=='undefined'?window:globalThis);
-</script><script id="music-creator">/* DIVA PULSE 3 · creation tools. Pure functions, also tested under Node. */
+</script><script id="music-creator">/* Control profiles and note readability. Pure functions shared by the
+ * AutoMap worker and the chart inspector. Times below are chart seconds. */
+(function(root){
+    'use strict';
+    const EPS=1e-7;
+    const profiles=Object.freeze({
+        original:'Disposition libre',keyboard:'Clavier',pad:'Manette',thumbs:'Deux pouces'
+    });
+    function profile(value='original'){
+        if(typeof value!=='string'||!Object.hasOwn(profiles,value))throw Error('Profil de commandes inconnu.');
+        return value;
+    }
+    const side=lane=>lane<3?0:1;
+    const reach=lane=>lane<4?'face':'shoulder';
+    const cap=Object.freeze({original:4,keyboard:3,pad:2,thumbs:2});
+    const freeHand=.14;
+    const retrigger=.11;
+    const minRead=.35;
+
+    function chooseLane(device,wanted,last,gap,alternate){
+        if(device==='original'||last<0)return wanted;
+        if(device==='thumbs'&&gap<freeHand-EPS&&side(last)===side(wanted)){
+            return side(last)===0?3:alternate%3;
+        }
+        if(gap<retrigger-EPS&&wanted===last){
+            return wanted>=4?alternate%4:(wanted+1+alternate%3)%4;
+        }
+        return wanted;
+    }
+    function allowChord(device,group,lane,before,after){
+        if(group.length>=cap[device])return false;
+        if(device==='original'||device==='keyboard')return true;
+        if(Math.min(before,after)<freeHand-EPS)return false;
+        return device!=='thumbs'||side(group[0].lane)!==side(lane);
+    }
+
+    // Work in fractions of the 16:9 playfield width, just like drawNotes.
+    // The positions of both incoming symbols are linear in chart time.
+    // Minimize squared relative distance during their common flight.
+    function flight(n,approach=n.approach){
+        const angle=(n.angle??((n.lane*57+n.time*19)%360-180))*Math.PI/180;
+        const speed=(n.distance??.65)/approach;
+        return {x:n.x,y:n.y*9/16,u:Math.sin(angle)*speed,v:-Math.cos(angle)*speed,
+            time:n.time,from:n.time-approach};
+    }
+    function crossing(a,b){
+        const start=Math.max(a.from,b.from),end=Math.min(a.time,b.time)-.008;
+        if(end<=start)return false;
+        const du=a.u-b.u,dv=a.v-b.v;
+        const x=a.x+(a.time-start)*a.u-b.x-(b.time-start)*b.u;
+        const y=a.y+(a.time-start)*a.v-b.y-(b.time-start)*b.v;
+        const dt=Math.max(0,Math.min(end-start,(x*du+y*dv)/(du*du+dv*dv||1)));
+        const dx=x-dt*du,dy=y-dt*dv;
+        if(dx*dx+dy*dy>.04*.04)return false;
+        // Include the symbol radius near an edge, identically in either order.
+        const px=(a.x+(a.time-start-dt)*a.u+b.x+(b.time-start-dt)*b.u)/2;
+        const py=(a.y+(a.time-start-dt)*a.v+b.y+(b.time-start-dt)*b.v)/2;
+        return px>=-.023&&px<=1.023&&py>=-.023&&py<=9/16+.023;
+    }
+
+    // Retain every chart's birth level, position and timeline. Choose an
+    // approach angle only once, testing it at each speed that can show it.
+    function direct(notes,levels){
+        const arrivals=levels.map(()=>[]);
+        for(const {note:n,birth} of notes){
+            let best=Infinity,angle=0;
+            const original=n.angle??((n.lane*57+n.time*19)%360-180);
+            let distance=n.distance??.56;
+            for(let t=birth;t<levels.length;t++){
+                const flights=arrivals[t];
+                while(flights.length&&flights[0].time<=n.time-levels[t].approach)flights.shift();
+            }
+            choose:for(const length of [distance,.42,.29,.2]){
+              n.distance=length;
+              for(const step of [0,25,-25,55,-55,85,-85,115,-115,145,-145,180]){
+                n.angle=original+step;
+                let collisions=0;
+                for(let t=birth;t<levels.length&&collisions<best;t++){
+                    const next=flight(n,levels[t].approach);
+                    for(const prev of arrivals[t]){
+                        if(crossing(next,prev))collisions++;
+                        if(collisions>=best)break;
+                    }
+                }
+                if(collisions<best){best=collisions;angle=n.angle;distance=length;}
+                if(!best)break choose;
+              }
+            }
+            n.angle=angle;
+            n.distance=distance;
+            for(let t=birth;t<levels.length;t++)arrivals[t].push(flight(n,levels[t].approach));
+        }
+    }
+
+    function place(charts,levels,follow=false){
+        const rounded=v=>Math.round(v*1e6)/1e6;
+        // Assign positions once in chronological order across the whole family.
+        // Late targets remain reserved through the widest judgment window.
+        const first=new Map(),placed=new Map(),last=[];
+        const points=[];
+        for(let x=0;x<7;x++)for(let y=0;y<(follow?4:3);y++){
+            points.push({x:rounded(.14+.12*x),y:rounded((follow?.233+.174*y:.259+.218*y)+.016*Math.sin(x*1.21))});
+        }
+        for(const [tier,c] of charts.entries())for(const n of c.notes){
+            if(!first.has(n.id))first.set(n.id,tier);
+        }
+        const distance=(p,q)=>Math.hypot(p.x-q.x,(p.y-q.y)*.5625);
+        const queue=[];
+        for(const n of charts.at(-1).notes){
+            const tier=first.get(n.id);
+            while(queue.length&&n.time-queue[0].time>2.6)queue.shift();
+            const busy=new Set(queue.filter(k=>n.time-k.time<
+                levels[Math.max(k.tier,tier)].approach+.185).map(k=>k.point));
+            let best=Infinity,point;
+            for(const p of points){
+                if(busy.has(p))continue;
+                // Prefer a short arc from the preceding target on each level.
+                // Simultaneous hits read best in a horizontal pair.
+                let cost=follow?2.5*distance(p,n):0;
+                for(let l=tier;l<charts.length;l++){
+                    const prev=last[l];
+                    if(!prev){
+                        cost+=distance(p,{x:.18,y:.43});
+                        continue;
+                    }
+                    const dt=n.time-prev.time;
+                    const d=distance(prev.point,p);
+                    const chord=dt<.00001;
+                    const target=chord?.15:.145+Math.min(.102,dt*.12);
+                    cost+=chord?3*Math.abs(d-target)+Math.abs(prev.point.y-p.y):
+                        Math.abs(target-d)/(.1+dt)+Math.max(0,d-.41)*2/(.02+dt);
+                }
+                if(cost<best){point=p;best=cost;}
+            }
+            if(!point)throw Error('Zone de lecture saturée.');
+            const now={time:n.time,tier,point};
+            for(let l=tier;l<charts.length;l++)last[l]=now;
+            queue.push(now);
+            placed.set(n.id,point);
+        }
+        // A fast move may end up at the far end of the grid when the
+        // nearest cells are still occupied. Consider each legal alternative
+        // (including exchanging places) against both its incoming and outgoing
+        // transitions on all five charts.
+        const crowd=new Map(),edges=new Map();
+        for(const n of charts.at(-1).notes){
+            crowd.set(n.id,new Set());
+            edges.set(n.id,[]);
+        }
+        for(const c of charts){
+            const ns=c.notes;
+            for(let i=0;i<ns.length;i++){
+                const n=ns[i],p=ns[i-1];
+                for(let j=i-1;j>=0&&n.time-ns[j].time<n.approach+.185;j--){
+                    crowd.get(n.id).add(ns[j].id);
+                    crowd.get(ns[j].id).add(n.id);
+                }
+                if(!p)continue;
+                const dt=n.time-p.time;
+                for(const [x,y] of [[n,p],[p,n]])edges.get(x.id).push({next:y.id,dt});
+            }
+        }
+        function cost(id){
+            const p=placed.get(id);
+            let sum=0;
+            for(const {next,dt} of edges.get(id)){
+                const q=placed.get(next),d=distance(p,q);
+                if(dt<.00001)sum+=Math.abs(d-.15)*8+Math.abs(p.y-q.y)*4+30000*Math.max(0,d-.29)**2;
+                else{
+                    sum+=Math.abs(d-.163)/(.12+dt);
+                    if(dt<.25)sum+=100000*Math.max(0,d-.33)**2;
+                    if(dt<.45)sum+=46000*Math.max(0,d-.43)**2;
+                }
+            }
+            return sum;
+        }
+        for(let pass=0;pass<4;pass++){
+            let changed=false;
+            for(const [id,conflicts] of crowd){
+                const current=placed.get(id);
+                const before=cost(id);
+                if(before<25)continue;
+                let replace=null,delta=0;
+                for(const p of points){
+                    if(p===current)continue;
+                    const used=[...conflicts].filter(k=>placed.get(k)===p);
+                    const swap=used[0];
+                    if(used.length>1||swap&&[...crowd.get(swap)].some(k=>k!==id&&placed.get(k)===current))continue;
+                    const baseline=before+(swap?cost(swap):0);
+                    if(swap)placed.set(swap,current);
+                    placed.set(id,p);
+                    const change=cost(id)+(swap?cost(swap):0)-baseline;
+                    if(swap)placed.set(swap,p);
+                    placed.set(id,current);
+                    if(change<delta-1e-6){replace={swap,p};delta=change;}
+                }
+                if(!replace)continue;
+                if(replace.swap)placed.set(replace.swap,current);
+                placed.set(id,replace.p);
+                changed=true;
+            }
+            if(!changed)break;
+        }
+        const notes=charts.at(-1).notes;
+        for(const n of notes)Object.assign(n,placed.get(n.id));
+        direct(notes.map(n=>({note:n,birth:first.get(n.id)})),levels);
+        for(const n of notes)placed.set(n.id,{x:n.x,y:n.y,angle:n.angle,distance:n.distance});
+        for(const c of charts)for(const n of c.notes)Object.assign(n,placed.get(n.id));
+    }
+
+    function chainEnds(notes){
+        const next=new Map(),ends=new Map();
+        for(let i=notes.length-1;i>=0;i--){
+            const n=notes[i];
+            if(n.lane>=4&&(n.type==='chain'||n.type==='slide')){
+                const end=n.type==='chain'?n.time+Math.min(n.duration||.3,5):n.time;
+                // Each later link on the same arrow replaces its predecessor.
+                ends.set(n,next.get(n.lane)??end);
+            }
+            if(n.lane>=4&&n.type==='chain')next.set(n.lane,ends.get(n));
+            else next.delete(n.lane);
+        }
+        return ends;
+    }
+
+    function audit(notes){
+        const result={peak:0,thumb:0,pad:0,keyboard:0,shortRead:0,travel:0,rapid:0,
+            crossings:0,obscured:0,arrows:0,links:0,overlaps:0,limited:false,hints:[]};
+        const holds=new Map(),ends=chainEnds(notes),previous=new Map(),hands=[null,null];
+        const flights=[];
+        function hint(n,code,message){
+            if(result.hints.length>=80){result.limited=true;return;}
+            result.hints.push({noteId:n.id,time:n.time,code,message,severity:'info'});
+        }
+        for(let i=0;i<notes.length;){
+            const first=notes[i],lanes=new Set(),pressed=new Set();
+            for(const [lane,end] of holds){
+                if(end<=first.time+EPS)holds.delete(lane);else lanes.add(lane);
+            }
+            do{
+                const n=notes[i++],lane=n.lane,hand=side(lane);
+                const prev=previous.get(lane);
+                const linked=lane>=4&&n.type==='chain'&&prev&&['chain','slide'].includes(prev.type);
+                if(linked)result.links++;
+                if(pressed.has(lane)||lanes.has(lane)&&!linked){
+                    result.overlaps++;
+                    hint(n,'OCCUPIED','Une commande est déjà tenue. Termine le maintien plus tôt ou change la touche de la nouvelle note.');
+                }
+                if(!linked){
+                    const last=hands[hand];
+                    if(last&&n.time>last.time+EPS&&n.time-last.time<freeHand-EPS){
+                        result.travel++;
+                        hint(n,'THUMB_TRAVEL','Deux pouces · alterne les côtés ou laisse au moins 140 ms au même pouce.');
+                    }
+                    if(prev&&n.time>prev.time+EPS&&n.time-prev.time<retrigger-EPS){
+                        result.rapid++;
+                        hint(n,'RETRIGGER','Deux frappes rapprochées sur une touche. Choisis une autre touche ou espace les frappes de 110 ms.');
+                    }
+                    hands[hand]=n;
+                }
+                previous.set(lane,n);pressed.add(lane);lanes.add(lane);
+                if(n.type==='hold')holds.set(lane,n.time+Math.min(n.duration||5,5));
+                if(ends.has(n)){
+                    if(n.type==='slide')result.arrows++;
+                    // A chain pressed as a head uses the manual 5 s fallback.
+                    // An automatic link on the same lane can replace it earlier.
+                    const release=n.type==='chain'&&!linked&&!n.duration?
+                        Math.max(ends.get(n),n.time+5):ends.get(n);
+                    if(release>n.time)holds.set(lane,release);
+                }
+                if(n.approach<minRead){
+                    result.shortRead++;
+                    hint(n,'READ_TIME','Lecture · allonge l’approche du symbole à 350 ms ou plus.');
+                }
+                const f=flight(n);
+                if(flights.length>=48){
+                    if(flights[0].time>f.from)result.limited=true;
+                    flights.shift();
+                }
+                let near=false,blocked=false;
+                for(const other of flights){
+                    if(other.time<=f.from)continue;
+                    if(!near&&crossing(other,f))near=true;
+                    const x=f.x-other.x,y=f.y-other.y;
+                    if(n.time-other.time<.35&&x*x+y*y<.05*.05)blocked=true;
+                }
+                if(near){
+                    result.crossings++;
+                    hint(n,'FLIGHT_CROSS','Trajectoires proches · tourne une flèche d’approche pour séparer les symboles.');
+                }
+                if(blocked){
+                    result.obscured++;
+                    hint(n,'READ_TARGET','Cibles superposées à moins de 350 ms. Décale la seconde cible sur la scène.');
+                }
+                flights.push(f);
+            }while(i<notes.length&&notes[i].time-first.time<EPS);
+            result.peak=Math.max(result.peak,lanes.size);
+            const left=[...lanes].filter(l=>!side(l)).length;
+            if(left>1||lanes.size-left>1){
+                result.thumb++;
+                hint(first,'TWO_THUMBS','Deux pouces · répartis les frappes de chaque côté ou prévois un troisième doigt.');
+            }
+            if([...lanes].filter(l=>reach(l)==='face').length>2){
+                result.pad++;
+                hint(first,'PAD_GRIP','Manette · répartis les formes entre croix et boutons ou prépare un raccourci d’accord.');
+            }
+            if(lanes.size>3){
+                result.keyboard++;
+                hint(first,'KEY_ROLLOVER','Clavier · teste les touches simultanées ou crée un raccourci pour cet accord.');
+            }
+        }
+        return result;
+    }
+
+    const api={profiles,profile,chooseLane,allowChord,place,audit};
+    root.PulsePatterns=api;
+    if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
+
+/* DIVA PULSE 3 · creation tools. Pure functions, also tested under Node. */
 (function (root) {
 'use strict';
 const C=root.PulseCore || (typeof require==='function' ? require('./core.js') : null);
@@ -3369,39 +3706,7 @@ function pasteNotes(chart,notes,at) {
   for(const n of notes){const id=C.uid();ids.push(id);next.notes.push({...structuredClone(n),id,time:n.time-first+at});}
   return {chart:C.validateChart(next),ids};
 }
-// Advisory ergonomics for the default controls. Chord macros and personal
-// grip can make individual combinations easier. Never change note times.
-function handAudit(notes) {
-  const hints=[],holds=new Map();
-  let peak=0,thumb=0,pad=0,keyboard=0;
-  for(let i=0;i<notes.length;){
-    const first=notes[i],lanes=new Set();
-    for(const [lane,end] of holds)if(end<=first.time+EPS)holds.delete(lane);else lanes.add(lane);
-    do {
-      const n=notes[i++];
-      lanes.add(n.lane);
-      if(n.type==='hold')holds.set(n.lane,n.time+Math.min(n.duration,5));
-    }while(i<notes.length && notes[i].time-first.time<EPS);
-    peak=Math.max(peak,lanes.size);
-    const left=[...lanes].filter(l=>l<3).length;
-    const hint=(code,message)=>{
-      if(hints.length<80)hints.push({noteId:first.id,time:first.time,code,message,severity:'info'});
-    };
-    if(left>1||lanes.size-left>1){
-      thumb++;
-      hint('TWO_THUMBS','Deux pouces · répartis les frappes de chaque côté ou prévois un troisième doigt.');
-    }
-    if([...lanes].filter(l=>l<4).length>2){
-      pad++;
-      hint('PAD_GRIP','Manette · répartis les formes entre croix et boutons ou prépare un raccourci d’accord.');
-    }
-    if(lanes.size>3){
-      keyboard++;
-      hint('KEY_ROLLOVER','Clavier · teste les touches simultanées ou crée un raccourci pour cet accord.');
-    }
-  }
-  return {peak,thumb,pad,keyboard,hints};
-}
+const patterns=root.PulsePatterns||(typeof require==='function'?require('./pattern-controls.js'):null);
 function auditChart(chart,duration=Infinity) {
   const c=C.validateChart(chart), notes=c.notes, issues=[],counts={error:0,warning:0,info:0};
   const add=(severity,code,n,message)=>{counts[severity]++;if(issues.length<500)issues.push({severity,code,noteId:n?.id||null,time:n?.time||0,message});};
@@ -3428,7 +3733,7 @@ function auditChart(chart,duration=Infinity) {
   if(stats.peakNps>limit)add('warning','DENSITY',notes[0],`Pic de ${stats.peakNps} notes/s, élevé pour ${c.difficulty}.`);
   const segments=[];
   for(let t=0;t<Math.min(Number.isFinite(duration)?duration:stats.duration+1,7200);t+=8){const ns=notes.filter(n=>n.time+c.offset>=t&&n.time+c.offset<t+8);segments.push({from:t,to:Math.min(t+8,duration),notes:ns.length,nps:ns.length/8});}
-  return {reach:handAudit(notes),counts,issues,truncated:Object.values(counts).reduce((a,b)=>a+b,0)>issues.length,stats,segments,ok:counts.error===0};
+  return {reach:patterns.audit(notes),counts,issues,truncated:Object.values(counts).reduce((a,b)=>a+b,0)>issues.length,stats,segments,ok:counts.error===0};
 }
 function timingStats(errors=[]) {
   const a=errors.filter(Number.isFinite).sort((a,b)=>a-b),n=a.length,mean=n?a.reduce((s,x)=>s+x,0)/n:0;
@@ -4376,13 +4681,14 @@ const PROFILES=Object.freeze([
  {difficulty:'EX EXTREME',gap:.0875,sameGap:.0875,peak:13,sustained:8,target:6.5,fraction:1,approach:1.3,maxChord:4}
 ]);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const controls=root.PulsePatterns||(typeof require==='function'?require('./pattern-controls.js'):null);
 function mappingOptions(opts={}){
  const density=Number(opts.density??1),bpm=opts.bpm==null||opts.bpm===''?undefined:Number(opts.bpm),seed=Number(opts.seed??1),style=opts.style||'ribbon',focus=opts.focus||'balanced';
  if(!Number.isFinite(density)||density<.5||density>1.5)throw Error('Densité attendue entre 0,5 et 1,5.');
  if(bpm!==undefined&&(!Number.isFinite(bpm)||bpm<40||bpm>300))throw Error('BPM imposé attendu entre 40 et 300.');
  if(!Number.isSafeInteger(seed)||Math.abs(seed)>2147483647)throw Error('Graine entière attendue (±2 147 483 647).');
  if(!['ribbon','arc','orbit'].includes(style)||!['balanced','percussive','bright'].includes(focus))throw Error('Profil musical ou disposition inconnu.');
- return {...opts,density,bpm,seed,style,focus,quantize:opts.quantize!==false,holds:opts.holds!==false,slides:opts.slides!==false,chords:opts.chords!==false};
+ return {...opts,density,bpm,seed,style,focus,device:controls.profile(opts.device),quantize:opts.quantize!==false,holds:opts.holds!==false,slides:opts.slides!==false,chords:opts.chords!==false};
 }
 function atEnergy(a,time){if(!a.energy?.length)return 1;let i=C.lowerBound(a.energy,time);return Math.max(a.energy[Math.min(i,a.energy.length-1)]?.value||0,a.energy[Math.max(0,i-1)]?.value||0);}
 function inRegion(a,time){if(!a.regions?.length)return true;return a.regions.some(r=>time>=r.from-.018&&time<=r.to+.018);}
@@ -4486,10 +4792,11 @@ function generateChartFamily(analysis,raw={}) {
  for(const [phrase,group] of phrases){const rhythm=Array(32).fill(0);for(const e of group){const slot=((Math.round(e.beat*4)%32)+32)%32;rhythm[slot]=Math.max(rhythm[slot],Math.round(e.strength*2)+1);}const key=rhythm.join('');if(!motifs.has(key))motifs.set(key,C.hashText(key+':'+opts.seed));for(const e of group)e.motif=motifs.get(key);}
  let lastLane=-1,run=0;
  for(let i=0;i<base.length;i++){
-  const e=base[i],slot=((Math.round(e.beat*4)%32)+32)%32,hash=C.hashText(`${e.motif}:${slot}`),pool=e.birth===0?[0,2]:[0,1,2,3];
+  const e=base[i],slot=((Math.round(e.beat*4)%32)+32)%32,hash=C.hashText(`${e.motif}:${slot}`),pool=e.birth===0?(opts.device==='thumbs'?[0,3]:[0,2]):[0,1,2,3];
   let lane=pool[hash%pool.length];if(lane===lastLane&&run>=2)lane=pool[(pool.indexOf(lane)+1)%pool.length];
   const gap=i?e.time-base[i-1].time:1;
   if(opts.slides&&e.birth>=2&&e.bands[2]>.38&&hash%5===0&&gap>=.15)lane=hash%2?4:5;
+  lane=controls.chooseLane(opts.device,lane,lastLane,gap,hash);
   run=lane===lastLane?run+1:1;lastLane=lane;
   const motion=e.beat*Math.PI/8,x=opts.style==='orbit'?.5+Math.cos(motion)*.23:.5+Math.sin(motion)*.25,y=opts.style==='ribbon'?.46+Math.sin(e.beat*Math.PI/4)*.11:opts.style==='arc'?.53-Math.abs(Math.sin(motion))*.18:.48+Math.sin(motion)*.18;
   e.note={id:e.eventId,eventId:e.eventId,audioTime:e.audioTime,time:e.time,lane,type:lane>3?'slide':'tap',x:+x.toFixed(5),y:+y.toFixed(5),duration:0,angle:Math.sin(motion)*70-90,distance:.56};
@@ -4504,10 +4811,15 @@ function generateChartFamily(analysis,raw={}) {
  // Add accents without consuming unbounded note budgets. A chord uses another
  // face button; no opposite-direction double-slide is synthesized.
  for(let level=2;level<5;level++)if(opts.chords){const p=PROFILES[level];
-  for(const e of base){if(e.birth>level||e.note.lane>3||e.note.type==='hold'||e.strength<.38||C.hashText(e.eventId+opts.seed)%(level===2?11:level===3?7:5)!==0)continue;
+  for(const [index,e] of base.entries()){if(e.birth>level||e.note.lane>3||e.note.type==='hold'||e.strength<.38||C.hashText(e.eventId+opts.seed)%(level===2?11:level===3?7:5)!==0)continue;
    const g=[e.note,...(chordGroups.get(e.eventId)||[])];if(g.length>=p.maxChord)continue;
-   const lane=[0,1,2,3].find(l=>!g.some(n=>n.lane===l)&&!base.some(x=>x!==e&&x.note.lane===l&&(Math.abs(x.time-e.time)<p.sameGap||x.note.type==='hold'&&x.time<e.time&&x.time+x.note.duration+.08>e.time)));
-   if(lane===undefined||extras.some(n=>n.lane===lane&&n.eventId!==e.eventId&&Math.abs(n.time-e.time)<p.sameGap))continue;const n={...e.note,id:e.eventId+'-'+lane,lane,type:'tap',duration:0,birth:level};
+   const previous=e.time-(base[index-1]?.time??-Infinity),next=(base[index+1]?.time??Infinity)-e.time;
+   const safe=opts.device==='original'?p.sameGap:Math.max(p.sameGap,.11);
+   const from=C.lowerBound(base,e.time-5),to=C.lowerBound(base,e.time+safe);
+   const lane=[0,1,2,3].find(l=>controls.allowChord(opts.device,g,l,previous,next)&&
+     !g.some(n=>n.lane===l)&&!base.slice(from,to).some(x=>x!==e&&x.note.lane===l&&
+        (Math.abs(x.time-e.time)<safe||x.note.type==='hold'&&x.time<e.time&&x.time+x.note.duration+.08>e.time)));
+   if(lane===undefined||extras.some(n=>n.lane===lane&&n.eventId!==e.eventId&&Math.abs(n.time-e.time)<safe))continue;const n={...e.note,id:e.eventId+'-'+lane,lane,type:'tap',duration:0,birth:level};
    let ok=true;for(let tier=level;tier<5&&ok;tier++){const limitProfile=PROFILES[tier],list=tierNotes[tier],lo=C.lowerBound(list,n.time-4.00001),hi=C.lowerBound(list,n.time+4.00001),test=list.slice(lo,hi);test.splice(C.lowerBound(test,n.time),0,n);for(const [win,limit] of [[1,limitProfile.peak],[4,Math.ceil(limitProfile.sustained*4)]])for(let i=0,j=0;i<test.length;i++){while(test[i].time-test[j].time>win+1e-8)j++;if(i-j+1>limit){ok=false;break;}}}
    if(ok){extras.push(n);if(!chordGroups.has(n.eventId))chordGroups.set(n.eventId,[]);chordGroups.get(n.eventId).push(n);for(let tier=level;tier<5;tier++){const list=tierNotes[tier];list.splice(C.lowerBound(list,n.time),0,n);}}
   }
@@ -4518,10 +4830,18 @@ function generateChartFamily(analysis,raw={}) {
  const sectionDraft=[];for(const [idx,group] of phrases){if(sectionDraft.length>=200)break;const from=Math.max(0,timeAtBeat(gridMap,idx*8,phase)),to=Math.min(analysis.duration,timeAtBeat(gridMap,(idx+1)*8,phase));if(to-from<=.1)continue;const density=group.length/Math.max(1,to-from),energy=group.reduce((a,e)=>a+e.strength,0)/Math.max(1,group.length),spectral=group.reduce((a,e)=>a+(e.bands?.[2]||0),0)/Math.max(1,group.length);sectionDraft.push({idx,from,to,density,energy,spectral});}
  const meanEnergy=sectionDraft.reduce((a,s)=>a+s.energy,0)/Math.max(1,sectionDraft.length),meanDensity=sectionDraft.reduce((a,s)=>a+s.density,0)/Math.max(1,sectionDraft.length);
  const sections=sectionDraft.map((s,i)=>{const prev=sectionDraft[i-1],next=sectionDraft[i+1];let role='verse';if(i===0)role='intro';else if(i===sectionDraft.length-1)role='outro';else if(s.energy>meanEnergy*1.18&&s.density>meanDensity*.95)role='chorus';else if(prev&&s.energy>prev.energy*1.22)role='build';else if(prev&&next&&s.energy<meanEnergy*.72&&s.energy<prev.energy*.82)role='break';else if(s.spectral>.48&&s.density>meanDensity*1.08)role='solo';const names={intro:'Intro',verse:'Couplet',chorus:'Refrain',build:'Montée',break:'Pont / calme',solo:'Solo',outro:'Final'};return {id:'auto-section-'+s.idx,label:`${names[role]} · ${i+1}`,from:s.from,to:s.to,role,energy:+s.energy.toFixed(4),density:+s.density.toFixed(4),confidence:+Math.min(.95,.45+Math.abs(s.energy-meanEnergy)*.7+Math.abs(s.density-meanDensity)*.08).toFixed(3)};});
- const familyId='family6-'+C.hashText(JSON.stringify([analysis.duration,bpm,phase,tempoMap,opts.seed,opts.density,opts.style,opts.focus,opts.quantize,opts.holds,opts.slides,opts.chords,base.map(e=>[e.time,e.birth,e.note.lane,e.note.type])])).toString(16);
+ const familyId='family6-'+C.hashText(JSON.stringify([analysis.duration,bpm,phase,tempoMap,opts.seed,opts.density,opts.style,opts.focus,opts.quantize,opts.holds,opts.slides,opts.chords,...(opts.device!=='original'?[opts.device]:[]),base.map(e=>[e.time,e.birth,e.note.lane,e.note.type])])).toString(16);
  const charts=PROFILES.map((p,level)=>C.validateChart({title:opts.title||'Musique importée',id:C.uid(),bpm,tempoMap:gridTempoMap(tempoMap),gridOffset:phase,offset:0,difficulty:p.difficulty,source:'generated',notes:[...base.filter(e=>e.birth<=level).map(e=>({...e.note,approach:p.approach})),...extras.filter(n=>n.birth<=level).map(n=>({...n,approach:p.approach}))],sections:structuredClone(sections),generator:{version:6,algorithm:'coherent-family',familyId,seed:opts.seed,density:opts.density,style:opts.style,focus:opts.focus,quantize,requestedQuantize:opts.quantize,detectedBpm:analysis.bpm,usedBpm:bpm,confidence:conf,motifs:motifs.size,attacks:events.length,options:opts,warning:'Mapping heuristique local : vérifier à l’écoute. Pas une partition officielle.'}}));
+ if(opts.device!=='original')controls.place(charts,PROFILES,true);
  const report=measureFamily(charts,analysis,opts);report.rhythmWindows=rhythm;report.ternaryWindows=rhythm.filter(w=>w.division===6).length;report.algorithmRevision=20;
  if(report.ternaryWindows)report.warnings.push(`${report.ternaryWindows} phrase(s) à subdivision ternaire probable. Vérifier à l’écoute.`);
+ if(opts.device!=='original'){
+   report.device=opts.device;
+   report.playability=charts.map(c=>{
+    const {hints,...reach}=controls.audit(c.notes);
+    return {difficulty:c.difficulty,...reach};
+   });
+ }
  const timing={
    version:1,method:opts.bpm?'manual':analysis.tempoMethod==='accents'?'accents':'correlation',
    swing:!!analysis.swing,expressive:!!analysis.expressive,ambiguous:!!analysis.octaveAmbiguous,
@@ -10577,8 +10897,8 @@ function install(app){
   bind('persistentStorage',async()=>{if(!navigator.storage?.persist)return app.toast('La demande de stockage durable n’est pas disponible ici.',true);const ok=await navigator.storage.persist();app.toast(ok?'Stockage durable accordé par le navigateur. Conserve une sauvegarde externe.':'Stockage durable non accordé. Exporte régulièrement la bibliothèque.',!ok);});
   // Audit is informative. It never silently repairs or re-quantizes an imported chart.
   app.auditDialog=function(chart){if(!chart)return this.toast('Aucune partition sélectionnée.',true);const audit=C.auditChart(chart,this.song.duration);this.lastAudit=audit;
-    this.openModal(`<div class="eyebrow">CHART CHECK / NON DESTRUCTIF</div><h2>${audit.ok?'PARTITION CONTRÔLÉE':'POINTS À CORRIGER'}</h2><div class="audit-summary"><b>${audit.counts.error} erreurs</b><b>${audit.counts.warning} avertissements</b><b>${audit.counts.info} indications</b></div><p>${audit.stats.notes} notes · pic ${audit.stats.peakNps}/s. Ces règles détectent des risques, pas la qualité artistique d’un mapping.</p><details id="auditHands"><summary>Ergonomie · jusqu’à ${audit.reach.peak} touches simultanées</summary><p>Passages à essayer avec les commandes par défaut, maintiens compris. Deux pouces · ${audit.reach.thumb}. Manette · ${audit.reach.pad}. Clavier · ${audit.reach.keyboard}.</p><div id="handHints" class="audit-list"></div></details><div id="auditList" class="audit-list"></div><button id="downloadAudit" class="secondary">Exporter le contrôle JSON</button>`);
-    const list=$('auditList');for(const issue of [...audit.issues,...audit.reach.hints]){const row=document.createElement('button');row.className='audit-item '+issue.severity;row.textContent=`${this.formatTime(issue.time+chart.offset,true)} · ${issue.message}`;row.onclick=async()=>{this.closeModal();await this.showView('editor');if(this.editor.chart.id!==chart.id)this.editor.load(chart);this.editor.selected=issue.noteId;this.editor.selection=new Set(issue.noteId?[issue.noteId]:[]);this.editor.cursor=issue.time+chart.offset;this.editor.start=Math.max(0,this.editor.cursor-1);this.editor.renderFields();this.editor.draw();};(audit.reach.hints.includes(issue)?$('handHints'):list).append(row);}if(!audit.issues.length)list.textContent='Aucune anomalie détectée par les règles actuelles.';$('downloadAudit').onclick=()=>S.download(JSON.stringify({chartId:chart.id,signature:C.chartSignature(chart),...audit},null,2),'DIVA_PULSE_CONTROLE_PARTITION.json');
+    this.openModal(`<div class="eyebrow">CHART CHECK / NON DESTRUCTIF</div><h2>${audit.ok?'PARTITION CONTRÔLÉE':'POINTS À CORRIGER'}</h2><div class="audit-summary"><b>${audit.counts.error} erreurs</b><b>${audit.counts.warning} avertissements</b><b>${audit.counts.info} indications</b></div><p>${audit.stats.notes} notes · pic ${audit.stats.peakNps}/s. Ces règles détectent des risques, pas la qualité artistique d’un mapping.</p><details id="auditHands"><summary>Ergonomie · jusqu’à ${audit.reach.peak} touches simultanées</summary><p>Passages à essayer avec les commandes par défaut, maintiens compris. Deux pouces · ${audit.reach.thumb}. Manette · ${audit.reach.pad}. Clavier · ${audit.reach.keyboard}.</p><p>Directions tenues · ${audit.reach.arrows} slides et ${audit.reach.links} maillons. ${audit.reach.overlaps} commandes déjà occupées. ${audit.reach.travel} retours rapides du même pouce.</p><p>Lecture à vitesse normale · ${audit.reach.crossings} trajectoires proches, ${audit.reach.obscured} cibles masquées et ${audit.reach.shortRead} approches de moins de 350 ms.</p><p>Choisis un conseil pour retrouver la note dans le Studio. Un rythme rapide, une disposition personnelle ou la taille de l’écran peuvent changer le confort de lecture.</p>${audit.reach.limited?'<p>La liste est limitée à 80 conseils. Les trajectoires comparent jusqu’aux 48 symboles précédents.</p>':''}<div id="handHints" class="audit-list"></div></details><div id="auditList" class="audit-list"></div><button id="downloadAudit" class="secondary">Exporter le contrôle JSON</button>`);
+    const list=$('auditList');for(const issue of [...audit.issues,...audit.reach.hints]){const row=document.createElement('button');row.className='audit-item '+issue.severity;row.textContent=`${this.formatTime(issue.time+chart.offset,true)} · ${issue.message}`;row.onclick=async()=>{this.closeModal();if(this.view!=='editor')await this.showView('editor');if(this.editor.chart.id!==chart.id)this.editor.load(chart);this.editor.selected=issue.noteId;this.editor.selection=new Set(issue.noteId?[issue.noteId]:[]);this.editor.cursor=issue.time+chart.offset;this.editor.start=Math.max(0,this.editor.cursor-1);this.editor.renderFields();this.editor.resetClick();this.editor.status();this.editor.draw();};(audit.reach.hints.includes(issue)?$('handHints'):list).append(row);}if(!audit.issues.length)list.textContent='Aucune anomalie détectée par les règles actuelles.';$('downloadAudit').onclick=()=>S.download(JSON.stringify({chartId:chart.id,signature:C.chartSignature(chart),...audit},null,2),'DIVA_PULSE_CONTROLE_PARTITION.json');
   };
   bind('libraryAudit',()=>app.auditDialog(app.chart));
   wrap('importChart',async(prev,file)=>{
@@ -12140,17 +12460,70 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const abortError=()=>Object.assign(Error('Import / analyse annulé. Aucune nouvelle partition ajoutée.'),{name:'AbortError'});
 const check=signal=>{if(signal?.aborted)throw abortError();};
 const yieldTask=()=>new Promise(r=>setTimeout(r,0));
+const devices=root.PulsePatterns.profiles;
+function deviceSelect(id){
+ const field='<select id="'+id+'">'+Object.entries(devices)
+   .map(([value,label])=>'<option value="'+value+'">'+label+'</option>').join('')+'</select>';
+ return '<label>Commandes de jeu'+field+'</label>';
+}
+function controlInfo(host,report,charts,listen){
+ const data=report?.playability,device=report?.device;
+ if(!Array.isArray(data)||!Object.hasOwn(devices,device))return;
+ const section=document.createElement('details'),title=document.createElement('summary');
+ section.id='mapPlayability';
+ title.textContent='Gestes et lecture · '+devices[device];
+ section.append(title);
+ const table=document.createElement('table');
+ table.innerHTML='<thead><tr><th>Niveau</th><th>Touches</th><th>Alertes</th><th>Écoute</th></tr></thead><tbody></tbody>';
+ section.append(table);
+ for(const chart of charts.slice(0,5)){
+  const row=data.find(r=>r?.difficulty===chart.difficulty);
+  if(!row)continue;
+  const conflicts=device==='thumbs'?row.thumb+row.travel:device==='pad'?row.pad:row.keyboard;
+  const level=table.tBodies[0].insertRow();
+  const label=document.createElement('th');
+  label.scope='row';label.textContent=row.difficulty;level.append(label);
+  level.insertCell().textContent=row.peak;
+  const risks=level.insertCell();
+  risks.textContent=conflicts+row.rapid+row.crossings+row.obscured+row.shortRead+row.overlaps;
+  risks.className=risks.textContent==='0'?'clear':'warning';
+  const peak=document.createElement('button');
+  peak.className='map-listen-peak';
+  peak.setAttribute('aria-label','Écouter le passage le plus dense en '+row.difficulty);
+  peak.disabled=!chart.notes.length;
+  peak.onclick=()=>{
+   let maximum=0,from=0;
+   for(let i=0,first=0;i<chart.notes.length;i++){
+    while(chart.notes[i].time-chart.notes[first].time>8)first++;
+    if(i+1-first>maximum){
+     maximum=i+1-first;
+     from=Math.max(0,chart.notes[first].time+chart.offset-1);
+    }
+   }
+   $('mapListenFrom').value=+from.toFixed(3);
+   listen(chart,from);
+  };
+  level.insertCell().append(peak);
+ }
+ const note=document.createElement('p');
+ note.textContent='Les touches indiquent le maximum à tenir ensemble. Les alertes signalent des gestes difficiles ou des symboles trop proches. Écoute les huit secondes les plus denses avec un peu de marge.';
+ const stop=document.createElement('button');
+ stop.textContent='Arrêter l’écoute';
+ stop.onclick=()=>$('mapStop').click();
+ section.append(note,stop);
+ host.before(section);
+}
 function install(app){
  const wrap=(name,fn)=>{const old=app[name].bind(app);app[name]=(...args)=>fn(old,...args);};
  const bind=(id,fn,event='click')=>$(id)?.addEventListener(event,e=>{try{Promise.resolve(fn(e)).catch(err=>app.toast(err.message,true));}catch(err){app.toast(err.message,true);}});
  // Fallback preserves exact file identity even when SubtleCrypto is absent.
  S.fingerprint=async function(file){const bytes=await file.arrayBuffer();if(root.crypto?.subtle){const digest=await root.crypto.subtle.digest('SHA-256',bytes);return 'sha256:'+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');}return new Promise((res,rej)=>{let worker,url,timer;const done=(err,value)=>{worker?.terminate();if(url)URL.revokeObjectURL(url);clearTimeout(timer);err?rej(err):res('sha256:'+value);};try{url=URL.createObjectURL(new Blob([`onmessage=e=>{try{postMessage({hash:(${C.sha256Hex.toString()})(e.data)});}catch(e){postMessage({error:e.message});}}`],{type:'application/javascript'}));worker=new Worker(url);worker.onmessage=e=>done(e.data.error?Error(e.data.error):null,e.data.hash);worker.onerror=e=>done(Error('Calcul SHA-256 impossible : '+e.message));timer=setTimeout(()=>done(Error('Calcul de l’empreinte trop long.')),30000);worker.postMessage(bytes,[bytes]);}catch(e){done(e);}});};
  S.wave=function(buffer,bins=1600){const channels=Array.from({length:Math.min(buffer.numberOfChannels,2)},(_,i)=>buffer.getChannelData(i)),span=Math.max(1,Math.floor(buffer.length/bins)),out=[];for(let b=0;b<bins;b++){let peak=0;for(let i=b*span;i<Math.min(buffer.length,(b+1)*span);i+=4)for(const ch of channels)peak=Math.max(peak,Math.abs(ch[i]));out.push(peak);}return out;};
- const defaults={autoMapImport:true,autoMapCatalog:true,autoMapDensity:1,autoMapFocus:'balanced',autoMapQuantize:true};
+ const defaults={autoMapImport:true,autoMapCatalog:true,autoMapDensity:1,autoMapFocus:'balanced',autoMapDevice:'original',autoMapQuantize:true};
  $('addAudio').parentElement.insertAdjacentHTML('afterend','<div class="automap-importbar"><label class="check automap-toggle"><input id="autoMapQuick" type="checkbox" checked> 5 difficultés automatiques</label><span>Dépose tes audios ou utilise ＋</span></div>');
  $('generateButton').textContent='Générer / compléter les niveaux';
  $('playModes').insertAdjacentHTML('afterend','<div id="autoMapSummary" class="automap-summary" hidden></div><button id="autoMapReport" class="subtle" hidden>Voir le contrôle du mapping</button>');
- $('settings').insertAdjacentHTML('beforeend',`<section class="settings-card automap-settings"><div class="eyebrow">06 / AUTOMAP IMPORT</div><h2>TA MUSIQUE. CINQ NIVEAUX.</h2><label class="check"><input id="autoMapImport" type="checkbox" checked> Générer les difficultés manquantes après import audio</label><label class="check"><input id="autoMapCatalog" type="checkbox" checked> Réutiliser d’abord les partitions du catalogue pour le même fichier audio</label><div class="two-col"><label>Profil musical<select id="autoMapFocus"><option value="balanced">Équilibré · attaques du mix</option><option value="percussive">Accents graves et percussifs</option><option value="bright">Accents médiums et aigus</option></select></label><label>Densité souhaitée <output id="autoMapDensityValue">1×</output><input id="autoMapDensity" type="range" min=".5" max="1.5" step=".1" value="1"></label></div><label class="check"><input id="autoMapQuantize" type="checkbox" checked> Rapprocher d’une grille fiable les attaques à moins de 25 ms</label><p>Activé par défaut : importer un audio prépare EASY, NORMAL, HARD, EXTREME et EX EXTREME. Une partition déjà présente n’est jamais remplacée. Les difficultés générées partagent les mêmes repères ; les niveaux source restent indépendants.</p><p class="muted">Les profils décrivent des bandes de fréquences, pas une séparation voix/instruments. Une analyse incertaine conserve les attaques sans imposer une grille. La correction musicale absolue sur toute chanson n’est pas garantie.</p><div class="buttons"><button id="autoMapFillLibrary">Compléter les morceaux sans niveaux</button><button id="autoMapImportLog">Rapport du dernier import</button></div></section>`);
+ $('settings').insertAdjacentHTML('beforeend',`<section class="settings-card automap-settings"><div class="eyebrow">06 / AUTOMAP IMPORT</div><h2>TA MUSIQUE. CINQ NIVEAUX.</h2><label class="check"><input id="autoMapImport" type="checkbox" checked> Générer les difficultés manquantes après import audio</label><label class="check"><input id="autoMapCatalog" type="checkbox" checked> Réutiliser d’abord les partitions du catalogue pour le même fichier audio</label><div class="two-col"><label>Profil musical<select id="autoMapFocus"><option value="balanced">Équilibré · attaques du mix</option><option value="percussive">Accents graves et percussifs</option><option value="bright">Accents médiums et aigus</option></select></label>${deviceSelect('autoMapDevice')}<label>Densité souhaitée <output id="autoMapDensityValue">1×</output><input id="autoMapDensity" type="range" min=".5" max="1.5" step=".1" value="1"></label></div><label class="check"><input id="autoMapQuantize" type="checkbox" checked> Rapprocher d’une grille fiable les attaques à moins de 25 ms</label><p>Activé par défaut : importer un audio prépare EASY, NORMAL, HARD, EXTREME et EX EXTREME. Une partition déjà présente n’est jamais remplacée. Les difficultés générées partagent les mêmes repères ; les niveaux source restent indépendants.</p><p class="muted">Les profils décrivent des bandes de fréquences, pas une séparation voix/instruments. Une analyse incertaine conserve les attaques sans imposer une grille. La correction musicale absolue sur toute chanson n’est pas garantie.</p><div class="buttons"><button id="autoMapFillLibrary">Compléter les morceaux sans niveaux</button><button id="autoMapImportLog">Rapport du dernier import</button></div></section>`);
  $('busyText').insertAdjacentHTML('afterend','<progress id="mappingProgress" max="1" value="0" hidden aria-label="Progression de l’import musical"></progress>');
  const audioInput=$('audioInput');audioInput.multiple=true;
  audioInput.addEventListener('change',e=>{e.stopImmediatePropagation();const files=Array.from(e.target.files||[]);e.target.value='';if(files.length)Import.queue(app,files).catch(e=>app.toast(e.message,true));},true);
@@ -12158,11 +12531,11 @@ function install(app){
  const isAudio=f=>(f.type||'').startsWith('audio/')||/\.(wav|mp3|ogg|oga|m4a|aac|flac|aiff|opus)$/i.test(f.name||'');
  document.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault();});
  document.addEventListener('drop',e=>{if(!e.dataTransfer?.files.length)return;const fs=Array.from(e.dataTransfer.files).filter(isAudio);if(!fs.length)return;e.preventDefault();if(app.busy)return app.toast('Un import est déjà en cours.',true);if(app.view!=='library'||$('modal').open)return app.toast('Revenir à la bibliothèque avant de déposer des musiques.');Import.queue(app,fs).catch(e=>app.toast(e.message,true));});
- wrap('applySettings',old=>{for(const [key,v] of Object.entries(defaults))app.settings[key]??=v;app.settings.autoMapDensity=C.clamp(C.finite(app.settings.autoMapDensity,1),.5,1.5);if(!['balanced','percussive','bright'].includes(app.settings.autoMapFocus))app.settings.autoMapFocus='balanced';old();});
+ wrap('applySettings',old=>{for(const [key,v] of Object.entries(defaults))app.settings[key]??=v;app.settings.autoMapDensity=C.clamp(C.finite(app.settings.autoMapDensity,1),.5,1.5);if(!['balanced','percussive','bright'].includes(app.settings.autoMapFocus))app.settings.autoMapFocus='balanced';if(!Object.hasOwn(devices,app.settings.autoMapDevice))app.settings.autoMapDevice='original';old();});
  wrap('renderSettings',old=>{old();for(const key of Object.keys(defaults)){const el=$(key);if(el.type==='checkbox')el.checked=!!app.settings[key];else el.value=app.settings[key];}$('autoMapQuick').checked=!!app.settings.autoMapImport;$('autoMapDensityValue').textContent=app.settings.autoMapDensity+'×';});
  for(const key of [...Object.keys(defaults),'autoMapQuick'])bind(key,async()=>{const field=key==='autoMapQuick'?'autoMapImport':key,el=$(key),v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value,next={...app.settings,[field]:v};try{await app.store.put('settings',next);app.settings=next;}finally{app.renderSettings();}},'change');
  wrap('init',async old=>{await old();app.renderSettings();app.renderLibrary();document.documentElement.dataset.v6Ready='true';});
- app.mappingOptions=function(extra={}){return C.mappingOptions({seed:1,density:this.settings.autoMapDensity||1,focus:this.settings.autoMapFocus||'balanced',quantize:this.settings.autoMapQuantize!==false,...extra});};
+ app.mappingOptions=function(extra={}){return C.mappingOptions({seed:1,density:this.settings.autoMapDensity||1,focus:this.settings.autoMapFocus||'balanced',device:this.settings.autoMapDevice||'original',quantize:this.settings.autoMapQuantize!==false,...extra});};
  app.mappingProgress=function(value,text){$('mappingProgress').hidden=false;$('mappingProgress').value=value;$('busyText').textContent=text;};
  wrap('run',async(old,...args)=>{try{return await old(...args);}finally{if(!app.busy)$('mappingProgress').hidden=true;}});
  // Resample channels separately with the browser's offline audio resampler.
@@ -12260,18 +12633,37 @@ function install(app){
  wrap('renderLibrary',old=>{old();if(!app.song)return;const q=app.chart?.source==='generated'?app.chart?.generator?.quality:null,missing=C.missingDifficulties(app.song);$('autoMapSummary').hidden=!q&&!app.song.importState;
    $('autoMapSummary').textContent=q?`AUTOMAP · ${q.stars}★ estimées · ${q.nps} notes/s · ${q.peakNps} au pic · ${missing.length?missing.length+' difficulté(s) absente(s)':'5 difficultés disponibles'}`:app.song.importState?.message||(!missing.length?'5 difficultés disponibles':'Niveaux à compléter');
    $('autoMapReport').hidden=!app.song.mappingReport&&!q;$('autoMapReport').textContent=q?'Voir le contrôle du mapping':'Voir la famille générée (hors variante)';if(app.chart?.source?.startsWith('manual')&&app.chart?.generator?.version===6)$('autoMapSummary').textContent='Variante manuelle : le contrôle AutoMap d’origine ne valide pas les modifications.';
-   if(app.chart?.source==='generated'&&app.chart?.generator?.version===6)$('songSource').textContent='AUTOMAP V6 / FAMILLE COHÉRENTE';
+   const name=chart=>{
+    const value=chart?.source==='generated'&&chart.generator?.options?.device;
+    return value!=='original'&&Object.hasOwn(devices,value)?devices[value]:'';
+   };
+   if(app.chart?.source==='generated'&&app.chart?.generator?.version===6){
+    $('songSource').textContent='AUTOMAP V6 / '+(name(app.chart)||'FAMILLE COHÉRENTE');
+   }
+   for(const option of $('chartVariant').options){
+    const variant=app.song.charts.find(chart=>chart.id===option.value);
+    const label=name(variant);
+    if(label)option.textContent=label+' · '+variant.notes.length+' notes · '+variant.title;
+   }
  });
  bind('autoMapReport',()=>app.showMappingReport());
- app.showMappingReport=function(){const familyId=this.chart?.generator?.familyId||this.song.mappingReport?.familyId,levels=new Map();for(const c of this.song.charts)if(c.source==='generated'&&c.generator?.familyId===familyId)levels.set(c.difficulty,c);if(this.chart?.source==='generated'&&this.chart?.generator?.familyId===familyId)levels.set(this.chart.difficulty,this.chart);const charts=[...levels.values()].sort((a,b)=>C.DIFFICULTIES.indexOf(a.difficulty)-C.DIFFICULTIES.indexOf(b.difficulty));if(!charts.length)return this.toast('La famille générée d’origine n’est plus présente. Contrôler la variante dans le studio.');const report=this.song.mappingReport?.familyId===familyId?this.song.mappingReport:{rows:charts.map(c=>c.generator.quality),warnings:[...new Set(charts.flatMap(c=>c.generator.quality?.warnings||[]))],ok:charts.every(c=>c.generator.quality?.ok)};this.renderFamilyReport({owner:this.song.id,charts,report,analysis:this.song.analysis},false);};
+ app.showMappingReport=function(){const familyId=this.chart?.generator?.familyId||this.song.mappingReport?.familyId,levels=new Map();for(const c of this.song.charts)if(c.source==='generated'&&c.generator?.familyId===familyId)levels.set(c.difficulty,c);if(this.chart?.source==='generated'&&this.chart?.generator?.familyId===familyId)levels.set(this.chart.difficulty,this.chart);const charts=[...levels.values()].sort((a,b)=>C.DIFFICULTIES.indexOf(a.difficulty)-C.DIFFICULTIES.indexOf(b.difficulty));if(!charts.length)return this.toast('La famille générée d’origine n’est plus présente. Contrôler la variante dans le studio.');const report=this.song.mappingReport?.familyId===familyId?this.song.mappingReport:{rows:charts.map(c=>c.generator.quality),warnings:[...new Set(charts.flatMap(c=>c.generator.quality?.warnings||[]))],ok:charts.every(c=>c.generator.quality?.ok)};const device=charts[0]?.generator?.options?.device;
+   const details=device&&device!=='original'&&Object.hasOwn(devices,device)?
+      {...report,device,playability:charts.map(c=>{
+        const {hints,...reach}=root.PulsePatterns.audit(c.notes);
+        return {difficulty:c.difficulty,...reach};
+      })}:report;
+   this.renderFamilyReport({owner:this.song.id,charts,report:details,analysis:this.song.analysis},false);
+ };
  // Manual regeneration retains the preview/commit contract; auto import skips
  // this extra confirmation because the default import option explicitly asks
  // for playable levels. No existing partition is overwritten in either path.
  app.generateDialog=function(){
    this.stopMappingPreview();this.pendingGeneration=null;
-   this.openModal(`<div class="eyebrow">AUTOMAP / FAMILLE DE DIFFICULTÉS</div><h2>UN MORCEAU. UNE PROGRESSION.</h2><p>La même analyse sert aux cinq niveaux. Les repères, silences et motifs communs restent cohérents. Les notes deviennent plus riches, pas simplement plus rapides.</p><div class="two-col"><label>BPM imposé (facultatif)<input id="genBpm" type="number" min="40" max="300" placeholder="Détection automatique"></label><label>Graine reproductible<input id="genSeed" type="number" value="1"></label><label>Densité<input id="genDensity" type="range" min=".5" max="1.5" step=".1" value="${this.settings.autoMapDensity||1}"></label><label>Disposition<select id="genStyle"><option value="ribbon">Ruban alterné</option><option value="arc">Arcs lisibles</option><option value="orbit">Orbite</option></select></label><label>Profil<select id="genFocus"><option value="balanced">Équilibré</option><option value="percussive">Accents percussifs</option><option value="bright">Médiums / aigus</option></select></label></div><label class="check"><input id="genAll" type="checkbox" checked> Préparer les cinq difficultés</label><label class="check"><input id="genMissing" type="checkbox" ${C.missingDifficulties(this.song).length?'checked':''}> Ajouter uniquement les difficultés absentes</label><label class="check"><input id="genQuantize" type="checkbox" ${this.settings.autoMapQuantize?'checked':''}> Quantifier seulement près d’une grille fiable (±25 ms)</label><div class="buttons"><label class="check"><input id="genHolds" type="checkbox" checked> HOLD</label><label class="check"><input id="genSlides" type="checkbox" checked> Slides</label><label class="check"><input id="genChords" type="checkbox" checked> Accords</label></div><label class="check"><input id="genReanalyze" type="checkbox"> Refaire l’analyse audio</label><p>Les partitions déjà présentes ne sont jamais écrasées. Un aperçu permet d’écouter les nouvelles frappes avant l’ajout.</p><button id="genStart" class="primary">PRÉPARER LES NIVEAUX</button>`);
+   this.openModal(`<div class="eyebrow">AUTOMAP / FAMILLE DE DIFFICULTÉS</div><h2>UN MORCEAU. UNE PROGRESSION.</h2><p>La même analyse sert aux cinq niveaux. Les repères, silences et motifs communs restent cohérents. Les notes deviennent plus riches, pas simplement plus rapides.</p><div class="two-col"><label>BPM imposé (facultatif)<input id="genBpm" type="number" min="40" max="300" placeholder="Détection automatique"></label><label>Graine reproductible<input id="genSeed" type="number" value="1"></label><label>Densité<input id="genDensity" type="range" min=".5" max="1.5" step=".1" value="${this.settings.autoMapDensity||1}"></label><label>Disposition<select id="genStyle"><option value="ribbon">Ruban alterné</option><option value="arc">Arcs lisibles</option><option value="orbit">Orbite</option></select></label>${deviceSelect('genDevice')}<label>Profil<select id="genFocus"><option value="balanced">Équilibré</option><option value="percussive">Accents percussifs</option><option value="bright">Médiums / aigus</option></select></label></div><label class="check"><input id="genAll" type="checkbox" checked> Préparer les cinq difficultés</label><label class="check"><input id="genMissing" type="checkbox" ${C.missingDifficulties(this.song).length?'checked':''}> Ajouter uniquement les difficultés absentes</label><label class="check"><input id="genQuantize" type="checkbox" ${this.settings.autoMapQuantize?'checked':''}> Quantifier seulement près d’une grille fiable (±25 ms)</label><div class="buttons"><label class="check"><input id="genHolds" type="checkbox" checked> HOLD</label><label class="check"><input id="genSlides" type="checkbox" checked> Slides</label><label class="check"><input id="genChords" type="checkbox" checked> Accords</label></div><label class="check"><input id="genReanalyze" type="checkbox"> Refaire l’analyse audio</label><p>Les partitions déjà présentes ne sont jamais écrasées. Un aperçu permet d’écouter les nouvelles frappes avant l’ajout.</p><button id="genStart" class="primary">PRÉPARER LES NIVEAUX</button>`);
    $('genFocus').value=this.settings.autoMapFocus||'balanced';
-   $('genStart').onclick=()=>{let opts;try{opts=this.mappingOptions({bpm:$('genBpm').value||undefined,seed:+$('genSeed').value,density:+$('genDensity').value,style:$('genStyle').value,focus:$('genFocus').value,all:$('genAll').checked,missing:$('genMissing').checked,quantize:$('genQuantize').checked,holds:$('genHolds').checked,slides:$('genSlides').checked,chords:$('genChords').checked,reanalyze:$('genReanalyze').checked,preview:true});}catch(e){return this.toast(e.message,true);}this.closeModal();this.run(()=>this.generate(opts),'Préparation des mappings…');};
+   $('genDevice').value=this.settings.autoMapDevice||'original';
+   $('genStart').onclick=()=>{let opts;try{opts=this.mappingOptions({bpm:$('genBpm').value||undefined,seed:+$('genSeed').value,density:+$('genDensity').value,style:$('genStyle').value,focus:$('genFocus').value,device:$('genDevice').value,all:$('genAll').checked,missing:$('genMissing').checked,quantize:$('genQuantize').checked,holds:$('genHolds').checked,slides:$('genSlides').checked,chords:$('genChords').checked,reanalyze:$('genReanalyze').checked,preview:true});}catch(e){return this.toast(e.message,true);}this.closeModal();this.run(()=>this.generate(opts),'Préparation des mappings…');};
  };
  app.generate=async function(opts={}){const owner=this.song.id;if(opts.missing&&!C.missingDifficulties(this.song).length)throw Error('Les cinq difficultés existent déjà. Décocher « uniquement absentes » pour créer des variantes.');await this.prepareAudio();this.analysisAbort=new AbortController();$('cancelAnalysis').hidden=false;const family=await this.prepareMapping(this.song,this.buffer,opts,this.analysisAbort.signal);if(this.song.id!==owner)throw Error('Le morceau a changé pendant la préparation.');let charts=opts.all===false?family.charts.filter(c=>c.difficulty===this.difficulty):family.charts;if(opts.missing)charts=charts.filter(c=>C.missingDifficulties(this.song).includes(c.difficulty));if(!charts.length)throw Error('Aucune difficulté absente à ajouter.');if(this.song.charts.length+charts.length>50)throw Error('Maximum 50 partitions par morceau.');const pending={owner,charts,analysis:family.analysis,report:family.report,familyId:family.familyId,missing:!!opts.missing};if(opts.preview){this.pendingGeneration=pending;this.generationPreview();return pending;}await this.commitGeneration(pending);return pending;};
  app.commitGeneration=async function(p=this.pendingGeneration){if(!p||p.owner!==this.song.id)throw Error('Le morceau sélectionné a changé. Relancer la prévisualisation.');const charts=p.missing?p.charts.filter(c=>C.missingDifficulties(this.song).includes(c.difficulty)):p.charts;if(!charts.length)throw Error('Ces difficultés ont déjà été ajoutées.');if(this.song.charts.length+charts.length>50)throw Error('Maximum 50 partitions par morceau.');const target=this.song,updated={...target,charts:[...target.charts,...charts],analysis:p.analysis,bpm:charts[0].bpm,mappingReport:{...p.report,created:new Date().toISOString(),familyId:p.familyId,generatedDifficulties:charts.map(c=>c.difficulty)},importState:{version:6,status:'ready',message:'',generated:charts.length}};await this.store.put('songs',updated);Object.assign(target,updated);if(target!==this.song||p.owner!==this.song.id)return;const c=charts.find(c=>c.difficulty===this.difficulty)||charts[0];this.difficulty=c.difficulty;this.selectedChartId=c.id;this.pendingGeneration=null;this.closeModal();this.renderLibrary();this.toast(`${charts.length} niveau(x) ajouté(s). Les sources restent inchangées.`);};
@@ -12279,6 +12671,19 @@ function install(app){
  app.renderFamilyReport=function(p,pending){
    if(!p.analysis)return this.toast('Aucun rapport audio pour ce morceau.');const a=p.analysis,rows=p.report?.rows||p.charts.map(c=>c.generator.quality),warnings=p.report?.warnings||[];
    this.openModal(`<div class="eyebrow">AUTOMAP V6 / ${pending?'APERÇU AVANT AJOUT':'CONTRÔLE DU MAPPING'}</div><h2>${pending?'ÉCOUTE LA PROGRESSION.':'LE CONTRÔLE DE TA FAMILLE.'}</h2><div class="mapping-facts"><span><strong>${Math.round((p.charts[0]?.bpm||a.bpm)*100)/100}</strong> BPM estimés / utilisés</span><span><strong>${Math.round((a.confidence||0)*100)} %</strong> indice de pulsation</span><span><strong>${a.onsets?.length||0}</strong> attaques analysées</span></div><p class="mapping-good">${p.report?.ok?'Contrôles structurels réussis : densité, positions, maintiens et repères communs.':'Rapport à vérifier.'}</p><div id="generationRows" class="generation-table"></div><div class="mapping-preview-controls"><label>Passage de départ (s)<input id="mapListenFrom" type="number" min="0" max="${Math.max(0,a.duration-1)}" step=".1" value="${Math.max(0,(p.charts[0]?.notes[0]?.time||0)-.5).toFixed(1)}"></label><button id="mapStop">■ Arrêter l’écoute</button><span id="mapListenStatus" role="status">L’écoute superpose les frappes au morceau pendant 12 secondes.</span></div><div id="mapWarnings">${warnings.map(w=>`<p class="mapping-warning">${esc(w)}</p>`).join('')}</div><p class="muted">Les étoiles sont une estimation interne, pas le classement SEGA. L’indice de pulsation n’est pas un pourcentage de notes correctes. Les niveaux source ne sont pas convertis : seuls les niveaux AutoMap partagent ces repères.</p><details><summary>Tempo local et alternatives</summary><p>Candidats : ${esc((a.candidates||[]).join(', '))} BPM. ${a.variableTempo?'Tempo variable probable. Vérifie et ajuste la grille locale dans le Studio.':'Une grille globale reste une approximation.'}</p><div class="tempo-window-list">${(a.tempoWindows||[]).map(w=>`<span>${w.from.toFixed(0)}–${w.to.toFixed(0)} s : ${w.bpm} BPM</span>`).join('')}</div></details><div class="buttons">${pending?'<button id="genConfirm" class="primary">AJOUTER CES PARTITIONS</button><button id="genCancel">ANNULER</button>':'<button id="mapClose" class="primary">RETOUR</button>'}<button id="mapExportReport">Exporter le contrôle JSON</button></div>`);
+   const segments=p.charts[0]?.tempoMap;
+   if(segments?.length){
+    const list=document.querySelector('#modal .tempo-window-list');
+    list.replaceChildren();
+    for(const segment of segments){
+      const row=document.createElement('span');
+      row.textContent=segment.time.toLocaleString('fr-FR',{maximumFractionDigits:3})+' s · '+
+        segment.bpm.toLocaleString('fr-FR',{maximumFractionDigits:2})+' BPM';
+      list.append(row);
+    }
+   }
+   controlInfo($('generationRows'),p.report,p.charts,
+     (c,from)=>this.run(()=>this.listenMapping(c,from,p.owner),'Écoute du passage…'));
    for(const c of p.charts){const s=rows.find(r=>r.difficulty===c.difficulty)||c.generator.quality,row=document.createElement('div');row.className='generation-row automap-row';row.innerHTML=`<strong>${esc(c.difficulty)}<small>${s.stars}★ estimées</small></strong><span>${s.notes} notes<br><small>${s.nps}/s · pic ${s.peakNps}/s</small></span><span>${s.chords} accords<br><small>${s.holds} HOLD · ${s.slides} slides</small></span><button data-listen="${esc(c.id)}">ÉCOUTER</button><canvas width="560" height="28" aria-label="Densité ${esc(c.difficulty)}"></canvas>`;const cv=row.querySelector('canvas'),ctx=cv.getContext('2d'),bins=C.chartDensity(c,a.duration,56),max=Math.max(1,...bins);ctx.fillStyle='#79e7da';bins.forEach((n,i)=>ctx.fillRect(i*10,28-n/max*25,7,n/max*25));row.querySelector('button').onclick=()=>this.run(()=>this.listenMapping(c,+$('mapListenFrom').value,p.owner),'Écoute du mapping…');$('generationRows').append(row);}
    $('mapStop').onclick=()=>this.stopMappingPreview();$('mapExportReport').onclick=()=>S.download(JSON.stringify({format:'DIVA-PULSE-MAPPING-QA',version:6,title:this.song.title,report:p.report,tempo:{bpm:a.bpm,confidence:a.confidence,candidates:a.candidates,windows:a.tempoWindows},charts:p.charts.map(c=>({id:c.id,difficulty:c.difficulty,signature:C.chartSignature(c),generator:c.generator}))},null,2),'DIVA_PULSE_MAPPING_V6.json');
    if(pending){$('genConfirm').onclick=()=>this.run(()=>this.commitGeneration(),'Sauvegarde des niveaux…');$('genCancel').onclick=()=>{this.pendingGeneration=null;this.closeModal();};}else $('mapClose').onclick=()=>this.closeModal();
@@ -19723,6 +20128,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
 (function(root){
     'use strict';
     const C=root.PulseCore||(typeof require==='function'?require('./automap-core.js'):null);
+    const patterns=root.PulsePatterns||(typeof require==='function'?require('./pattern-controls.js'):null);
     const rounded=v=>Math.round(v*1e6)/1e6;
     const plans={
         // Lane call and response in four-bar phrases. Each row is a bar.
@@ -19789,6 +20195,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
         for(const n of near){
             const gap=Math.abs(n.time-t);
             if(gap>1e-6&&gap<profile.gap-1e-6)return false;
+            if(gap<.14-1e-6&&(n.lane<3)===(extra.lane<3))return false;
             if(n.lane!==extra.lane)continue;
             const earlier=n.time<t?n:extra;
             if(gap<Math.max(.16,earlier.duration+.065)-1e-6)return false;
@@ -19799,117 +20206,6 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 if(times[i]-times[i-limit]<=span+.000001)return false;
         }
         return true;
-    }
-
-    function place(charts){
-        // Assign positions once in chronological order across the whole family.
-        // Late targets remain reserved through the widest judgment window.
-        const first=new Map(),placed=new Map(),last=[];
-        const points=[];
-        for(let x=0;x<7;x++)for(let y=0;y<3;y++){
-            points.push({x:rounded(.14+.12*x),y:rounded(.259+.218*y+.016*Math.sin(x*1.21))});
-        }
-        for(const [tier,c] of charts.entries())for(const n of c.notes){
-            if(!first.has(n.id))first.set(n.id,tier);
-        }
-        const distance=(p,q)=>Math.hypot(p.x-q.x,(p.y-q.y)*.5625);
-        const queue=[];
-        for(const n of charts.at(-1).notes){
-            const tier=first.get(n.id);
-            while(queue.length&&n.time-queue[0].time>2.6)queue.shift();
-            const busy=new Set(queue.filter(k=>n.time-k.time<
-                C.AUTOMAP_PROFILES[Math.max(k.tier,tier)].approach+.185).map(k=>k.point));
-            let best=Infinity,point;
-            for(const p of points){
-                if(busy.has(p))continue;
-                // Prefer a short arc from the preceding target on each level.
-                // Simultaneous hits read best in a horizontal pair.
-                let cost=0;
-                for(let l=tier;l<charts.length;l++){
-                    const prev=last[l];
-                    if(!prev){
-                        cost+=distance(p,{x:.18,y:.43});
-                        continue;
-                    }
-                    const dt=n.time-prev.time;
-                    const d=distance(prev.point,p);
-                    const chord=dt<.00001;
-                    const target=chord?.15:.145+Math.min(.102,dt*.12);
-                    cost+=chord?3*Math.abs(d-target)+Math.abs(prev.point.y-p.y):
-                        Math.abs(target-d)/(.1+dt)+Math.max(0,d-.41)*2/(.02+dt);
-                }
-                if(cost<best){point=p;best=cost;}
-            }
-            if(!point)throw Error('Zone de lecture saturée.');
-            const now={time:n.time,tier,point};
-            for(let l=tier;l<charts.length;l++)last[l]=now;
-            queue.push(now);
-            placed.set(n.id,point);
-        }
-        // A fast move may end up at the far end of the grid when the
-        // nearest cells are still occupied. Consider each legal alternative
-        // (including exchanging places) against both its incoming and outgoing
-        // transitions on all five charts.
-        const crowd=new Map(),edges=new Map();
-        for(const n of charts.at(-1).notes){
-            crowd.set(n.id,new Set());
-            edges.set(n.id,[]);
-        }
-        for(const c of charts){
-            const ns=c.notes;
-            for(let i=0;i<ns.length;i++){
-                const n=ns[i],p=ns[i-1];
-                for(let j=i-1;j>=0&&n.time-ns[j].time<n.approach+.185;j--){
-                    crowd.get(n.id).add(ns[j].id);
-                    crowd.get(ns[j].id).add(n.id);
-                }
-                if(!p)continue;
-                const dt=n.time-p.time;
-                for(const [x,y] of [[n,p],[p,n]])edges.get(x.id).push({next:y.id,dt});
-            }
-        }
-        function cost(id){
-            const p=placed.get(id);
-            let sum=0;
-            for(const {next,dt} of edges.get(id)){
-                const q=placed.get(next),d=distance(p,q);
-                if(dt<.00001)sum+=Math.abs(d-.15)*8+Math.abs(p.y-q.y)*4+30000*Math.max(0,d-.29)**2;
-                else{
-                    sum+=Math.abs(d-.163)/(.12+dt);
-                    if(dt<.25)sum+=100000*Math.max(0,d-.33)**2;
-                    if(dt<.45)sum+=46000*Math.max(0,d-.43)**2;
-                }
-            }
-            return sum;
-        }
-        for(let pass=0;pass<4;pass++){
-            let changed=false;
-            for(const [id,conflicts] of crowd){
-                const current=placed.get(id);
-                const before=cost(id);
-                if(before<25)continue;
-                let replace=null,delta=0;
-                for(const p of points){
-                    if(p===current)continue;
-                    const used=[...conflicts].filter(k=>placed.get(k)===p);
-                    const swap=used[0];
-                    if(used.length>1||swap&&[...crowd.get(swap)].some(k=>k!==id&&placed.get(k)===current))continue;
-                    const baseline=before+(swap?cost(swap):0);
-                    if(swap)placed.set(swap,current);
-                    placed.set(id,p);
-                    const change=cost(id)+(swap?cost(swap):0)-baseline;
-                    if(swap)placed.set(swap,p);
-                    placed.set(id,current);
-                    if(change<delta-1e-6){replace={swap,p};delta=change;}
-                }
-                if(!replace)continue;
-                if(replace.swap)placed.set(replace.swap,current);
-                placed.set(id,replace.p);
-                changed=true;
-            }
-            if(!changed)break;
-        }
-        for(const c of charts)for(const n of c.notes)Object.assign(n,placed.get(n.id));
     }
 
     function arrange(score){
@@ -19972,7 +20268,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 author:track.artist
             }));
         }
-        place(charts);
+        patterns.place(charts,C.AUTOMAP_PROFILES);
         return charts;
     }
     const api={arrange};
@@ -20591,7 +20887,9 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             }
             $('songCount').textContent = String(this.songs.length).padStart(2, '0'); const s = this.song, c = this.chart, stats = c ? C.chartStats(c) : null, best = c ? this.scores.find(r => r.id === this.scoreKey(c)) : null; $('selectedTitle').textContent = s.title; $('selectedArtist').textContent = s.artist || 'Musique importée'; $('songBpm').textContent = Math.round(c?.bpm || s.bpm || 120); $('songDuration').textContent = this.formatTime(s.duration); $('noteCount').textContent = stats?.notes ?? '—'; $('bestAccuracy').textContent = best ? best.accuracy.toFixed(2) + '%' : '—'; $('favoriteSong').textContent = s.favorite ? '♥' : '♡'; $('favoriteSong').setAttribute('aria-pressed', !!s.favorite); $('songSource').textContent = c?.source === 'dsc' ? 'DSC / TIMINGS IMPORTÉS' : c?.source === 'generated' ? 'PARTITION GÉNÉRÉE' : s.builtin ? 'INSTRUMENTAL ORIGINAL' : 'MUSIQUE LOCALE'; const tabs = $('difficultyTabs'); tabs.replaceChildren(); C.DIFFICULTIES.forEach(d => { const b = document.createElement('button'); b.textContent = d; b.className = (d === this.difficulty ? 'active ' : '') + (!s.charts.some(c => c.difficulty === d) ? 'missing' : ''); b.setAttribute('aria-pressed', d === this.difficulty); b.onclick = event => {
             this.difficulty = d;
-            this.selectedChartId = s.charts.find(c => c.difficulty === d)?.id || null;
+            const family = c?.source==='generated'&&c.generator?.options?.device&&c.generator.options.device!=='original' ? c.generator?.familyId : null;
+            const related = family&&s.charts.find(level=>level.difficulty===d&&level.source==='generated'&&level.generator?.familyId===family);
+            this.selectedChartId = related?.id || s.charts.find(level => level.difficulty === d)?.id || null;
             this.renderLibrary();
             if (event.detail === 0) tabs.querySelector('[aria-pressed="true"]')?.focus();
         }; tabs.append(b); }); const variants = s.charts.filter(c => c.difficulty === this.difficulty), sel = $('chartVariant'); sel.replaceChildren(); variants.forEach((c, i) => sel.add(new Option(`${i + 1}. ${c.source.toUpperCase()} · ${c.notes.length} notes · ${c.title}`, c.id))); sel.value = c?.id || ''; sel.hidden = variants.length <= 1; $('chartInfo').textContent = c ? `${stats.chords} accords · ${stats.holds} HOLD · ${stats.slides} slides${c.source === 'dsc' ? ' · trajectoires et scoring non garantis 1:1' : ''}` : 'Aucune partition à ce niveau. Importe-la, génère-la ou écris-la dans le studio.'; for (const id of ['playButton', 'autoButton', 'practiceButton'])
