@@ -49,11 +49,28 @@ with project(390,844) as p:
         const e=document.getElementById('issueDetail');
         return e===document.activeElement && !e.selectionStart && e.selectionEnd===e.value.length;
     }"""))
+    p.evaluate("""()=>{
+        // Reproduce a browser restoring an alternate button in the parent
+        // after the opener went away. The queued native close arrives later.
+        const dialog=document.getElementById('issueDialog'),native=dialog.close.bind(dialog);
+        dialog.close=()=>{native();document.getElementById('closeModal').focus()};
+    }""")
     p.keyboard.press('Escape')
     check('Escape closes only the detail dialog',p.locator('#modal').is_visible()
           and p.locator('#draftIssue').input_value()=='250' and not p.locator('#issueDialog').is_visible())
     p.wait_for_function("document.activeElement.id==='draftIssue'")
     check('The previous editing field gets focus back',p.evaluate("document.activeElement.id==='draftIssue'"))
+    p.evaluate("""async()=>{
+        delete document.getElementById('issueDialog').close;
+        await a.run(()=>{throw Error('Second essai')});
+        document.getElementById('issueOpen').click();
+        document.getElementById('issueBack').click();
+        if(document.activeElement.id!=='draftIssue')throw Error('Missing synchronous return');
+        document.getElementById('closeModal').focus();
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    }""")
+    check('A queued close cannot steal focus after the next user action',
+          p.evaluate("document.activeElement.id==='closeModal'"))
     p.click('#closeModal')
     p.evaluate("""()=>{
         window.initial=a.settings.reduceMotion;

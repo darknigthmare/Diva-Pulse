@@ -56,7 +56,8 @@
             for(const k of group)k.name=aliases.get(k.name)||k.name;
         return motion;
     }
-    async function prepare(source){
+    async function prepare(source,checkpoint=()=>{}){
+        checkpoint();
         const candidates=source.filter(f=>/\.(pmm|x|emm)$/i.test(f.name));
         if(!candidates.length)return null;
         const pmm=candidates.filter(f=>/\.pmm$/i.test(f.name));
@@ -77,6 +78,7 @@
             extra.set(file,info);first?files.unshift(file):files.push(file);
         };
         for(const f of candidates.filter(f=>/\.emm$/i.test(f.name))){
+            checkpoint();
             if(f.size>256*1024)throw Error('EMM limité à 256 Kio.');
             const names=effects(await f.arrayBuffer());
             special.effects.push(...names.active);
@@ -103,6 +105,7 @@
             const {cameras,lights,shadows}=document;
             append(Codec.writeVmd({cameras,lights,shadows}),'PMM-Scene.vmd',{pmmScene:true},true);
             for(const [index,model] of document.models.entries()){
+                checkpoint();
                 const f=find(actors,model.path);
                 if(!f)throw Error('Projet PMM · modèle manquant. Ajoute '+(model.path||model.name)+' avec ses textures.');
                 const motionName='PMM-'+(index+1)+'.vmd';
@@ -114,6 +117,7 @@
         }
         let propVertices=0,propTriangles=0;
         async function convert(f,accessory=null){
+            checkpoint();
             if(f.size>24*MB)throw Error('DirectX .x limité à 24 Mio par objet.');
             const mesh=root.PulseDirectX.parseX(await f.arrayBuffer());
             warnings.push(...mesh.warnings);

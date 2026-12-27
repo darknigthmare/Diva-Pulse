@@ -29,12 +29,52 @@ function validate(model){
    }
   }
  }
- const state=new Uint8Array(morphs.length);
- for(let i=0;i<morphs.length;i++){
-  const stack=[[i,0]];
-  while(stack.length){const [j,exit]=stack.pop();if(exit){state[j]=2;continue;}if(state[j]===2)continue;if(state[j]===1)throw Error('Cycle de groupes de morphs.');state[j]=1;stack.push([j,1]);if(morphs[j].type===0)for(const it of morphs[j].items)stack.push([it.index,0]);}
- }
+ groupOrder(morphs);
  return true;
+}
+// A group can share entire subtrees with other groups. Propagate each
+// contribution only when all parents have been evaluated, in O(keys + links).
+function groupOrder(morphs){
+ const indegree=new Uint32Array(morphs.length),order=[];
+ const amplitude=new Float64Array(morphs.length).fill(1);
+ for(const m of morphs)if(m.type===0)for(const it of m.items)indegree[it.index]++;
+ for(let i=0;i<morphs.length;i++)if(!indegree[i])order.push(i);
+ for(const i of order){
+  const m=morphs[i];
+  if(m.type!==0)continue;
+  for(const item of m.items){
+   const j=item.index;
+   amplitude[j]+=amplitude[i]*Math.abs(item.weight);
+   if(amplitude[j]>65536)throw Error('Amplification excessive dans un groupe de morphs.');
+   if(!--indegree[j])order.push(j);
+  }
+ }
+ if(order.length!==morphs.length)throw Error('Cycle de groupes de morphs.');
+ return order.filter(i=>morphs[i].type===0).map(i=>morphs[i]);
+}
+function expand(model,commands){
+ const weights=new Map();
+ let grouped=false;
+ for(const [name,value] of commands){
+  const m=model.morphByName.get(name);
+  if(!m||!Number.isFinite(value)||!value)continue;
+  weights.set(m,value);
+  if(m.type===0)grouped=true;
+ }
+ if(grouped){
+  const morphs=model.pmx.morphs;
+  for(const m of (model.groupOrder??=groupOrder(morphs))){
+   const weight=weights.get(m);
+   weights.delete(m);
+   if(!weight)continue;
+   for(const it of m.items){
+    const leaf=morphs[it.index];
+    weights.set(leaf,(weights.get(leaf)||0)+it.weight*weight);
+   }
+  }
+ }
+ for(const [m,w] of weights)if(Math.abs(w)<.00001)weights.delete(m);
+ return weights;
 }
 // Coefficients in PMX material-record order. Combine global (-1) and local
 // morphs once per material, never once per (global item, material) pair.
@@ -156,5 +196,5 @@ function viewDepth(part,view){
  }
  return z;
 }
-root.PulseMMDSurface={validate,evaluate,baseMaterial,options,depthSamples,viewDepth};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
+root.PulseMMDSurface={validate,expand,evaluate,baseMaterial,options,depthSamples,viewDepth};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
 })(typeof window!=='undefined'?window:globalThis);

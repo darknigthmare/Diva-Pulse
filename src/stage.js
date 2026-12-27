@@ -1499,7 +1499,6 @@ void main() {
             const bones=pmx.bones.map((b,i)=>{const parent=b.parent>=0?pmx.bones[b.parent]:null;const base=parent?b.pos.map((x,k)=>x-parent.pos[k]):b.pos;const n=node(b.name,base);n.baseP=[...base];n.baseQ=[0,0,0,1];n.mmdIndex=i;return n});
             for(let i=0;i<bones.length;i++){const pi=pmx.bones[i].parent;if(pi>=0&&pi<bones.length)add(bones[pi],bones[i]);else add(boneRoot,bones[i]);}
             world(modelRoot);const inverse=bones.map(b=>inv(b.world));
-            async function bitmapOf(blob){if(root.createImageBitmap)return createImageBitmap(blob);return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(blob);im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(Error('Texture MMD illisible.'))};im.src=u})}
             async function tgaOf(blob){return root.PulseMMDCompat.parseTGA(await blob.arrayBuffer());}
             const gl=this.gl, textures=[], warnings=[...compatibilityWarnings], opaque=new Set();
             const uploaded=new Map(), limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
@@ -1527,7 +1526,7 @@ void main() {
                 let tex=null;
                 try {
                     const blob=source,isTGA=/\.tga$/i.test(path);
-                    let image=isTGA?await tgaOf(blob):await bitmapOf(blob);
+                    let image=isTGA?await tgaOf(blob):await Resources.bitmap(blob);
                     if(!current()){image.close?.();break;}
                     const left=limits.textureLimit-previousTextureBytes-textureBytes;
                     const target=Resources.fit(image.width,image.height,Math.min(limit,limits.size),left);
@@ -1666,13 +1665,7 @@ void main() {
             }
             root.PulseFace?.apply(m,pose,this.faceTrack,time,{current:motion,previous:samples?.previous?.motion,slot:m.directorSlot??0,lead:this.faceLead??0,reduceMotion:this.reduceMotion});
             for(let i=0;i<m.bones.length;i++){m.bones[i].p=pose.transforms[i].p;m.bones[i].q=pose.transforms[i].q;}
-            // Expand group morphs into leaf weights without recursive cycles.
-            const weights=new Map();const visit=(morph,weight,seen=new Set())=>{
-                if(!morph||Math.abs(weight)<.00001||seen.has(morph)||seen.size>16)return;
-                if(morph.type===0){const next=new Set(seen);next.add(morph);for(const it of morph.items)visit(m.pmx.morphs[it.index],weight*it.weight,next);}
-                else weights.set(morph,(weights.get(morph)||0)+weight);
-            };
-            for(const [name,weight] of pose.morphs)visit(m.morphByName.get(name),weight);
+            const weights=root.PulseMMDSurface.expand(m,pose.morphs);
             let work=null;
             for(const [morph,weight] of weights){
                 if(morph.type===1){if(!work){work=m.vertexScratch||=new Float32Array(m.pmx.positions.length);work.set(m.pmx.positions);}for(const it of morph.items){const k=it.index*3;if(k+2>=work.length)continue;for(let j=0;j<3;j++)work[k+j]+=it.offset[j]*weight;}}
@@ -1834,10 +1827,7 @@ void main() {
                     if (!['image/png', 'image/jpeg'].includes(image.mimeType))
                         throw Error('Textures PNG ou JPEG embarquées uniquement.');
                     let bv = json.bufferViews[image.bufferView], bytes = bin.slice(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength), blob = new Blob([bytes], { type: image.mimeType || 'image/png' }), bitmap;
-                    if (root.createImageBitmap)
-                        bitmap = await createImageBitmap(blob);
-                    else
-                        bitmap = await new Promise((resolve, reject) => { let im = new Image(), url = URL.createObjectURL(blob); im.onload = () => { URL.revokeObjectURL(url); resolve(im); }; im.onerror = () => { URL.revokeObjectURL(url); reject(Error('Texture illisible.')); }; im.src = url; });
+                    bitmap=await Resources.bitmap(blob,image.mimeType);
                     try {
                         const target=Resources.fit(bitmap.width,bitmap.height,Math.min(limit,limits.size),limits.textureLimit-textureBytes,false);
                         if(!target||target.lod&&Math.max(target.w,target.h)<4)throw Error('Limite de texture ou de mémoire graphique dépassée.');

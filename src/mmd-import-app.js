@@ -44,8 +44,9 @@ function install(app){
  wrap('closeModal',old=>{disposePreview();active=null;$('modal').classList.remove('mmd-import-modal');return old();});
  async function decodeTexture(file){
   if(/\.tga$/i.test(file.name)){const im=K.parseTGA(await file.arrayBuffer());return {width:im.width,height:im.height};}
-  if(!root.createImageBitmap)return {warning:'Décodage image non vérifié par ce navigateur.'};
-  const bm=await createImageBitmap(file);const r={width:bm.width,height:bm.height};bm.close();if(!r.width||!r.height||r.width>8192||r.height>8192||r.width*r.height>16777216)throw Error('Image limitée à 8192 px et 16 millions de pixels.');return r;
+  const bm=await root.PulseResources.bitmap(file);
+  try{return {width:bm.width,height:bm.height};}
+  finally{bm.close?.();}
  }
  // Supplementary motions use the same local parsers, but never the replacement
  // transaction. Hold the validated files separately from the editable UI report.
@@ -157,16 +158,23 @@ function install(app){
   return candidate.scene.mmd;
  }
  app.prepareMMDImport=async function(input,opts={}){
+  const checkpoint=()=>{if(opts.signal?.aborted)throw new DOMException('Import MMD annulé.','AbortError');};
+  checkpoint();
   const sourceSong=this.song;if(!sourceSong)throw Error('Choisir un morceau.');let files=[...input],archive=null;
   const sceneVersion=JSON.stringify(sourceSong.scene);
   if(files.length===1&&/\.zip$/i.test(files[0].name)){archive=await P.unpackZip(files[0],opts);files=archive.files;}
   let selected=files.filter(f=>P.EXT.test(f.name));const ignored=files.filter(f=>!P.EXT.test(f.name)).map(f=>f.name).concat(archive?.ignored||[]);
   if(!selected.length||selected.length>200||selected.reduce((n,f)=>n+f.size,0)>180*MB)throw Error('Pack : 1 à 200 fichiers MMD/textures et 180 Mo maximum. RAR/7z : décompresser puis importer le dossier.');
   if(selected.some(f=>f.size>80*MB))throw Error('Fichier MMD limité à 80 Mio.');
-  const conversion=await root.PulseMMDProject.prepare(selected);
+  checkpoint();
+  const conversion=await root.PulseMMDProject.prepare(selected,checkpoint);
+  checkpoint();
   if(conversion)selected=conversion.files;
   const seen=new Set(),entries=[],models=[],invalidFiles=[],accessories=[];
-  for(const blob of selected){const name=blob.webkitRelativePath||blob.name,key=K.pathKey(name);if(seen.has(key))throw Error('Chemin dupliqué : '+name);seen.add(key);if(blob.size>80*MB)throw Error('Fichier limité à 80 Mo : '+name);
+  for(const blob of selected){
+   checkpoint();
+   opts.progress?.(entries.length+1,selected.length,'Lecture des fichiers');
+   const name=blob.webkitRelativePath||blob.name,key=K.pathKey(name);if(seen.has(key))throw Error('Chemin dupliqué : '+name);seen.add(key);if(blob.size>80*MB)throw Error('Fichier limité à 80 Mo : '+name);
    const kind=M.ext(name),model=['pmx','pmd'].includes(kind),e={id:C.uid(),name,kind,role:model?'model':kind==='vmd'?'motion':kind==='vpd'?'pose':'texture',blob,size:blob.size,info:{kind}};
    Object.assign(e.info,conversion?.extra.get(blob));
    if(e.info.attachment)e.role='accessory';
@@ -181,7 +189,11 @@ function install(app){
    }catch(err){if(e.role==='texture')e.decodeError=err.message;else{e.invalid=err.message;invalidFiles.push({name,error:err.message});}}
    await new Promise(r=>setTimeout(r,0));
   }
-  for(const e of entries.filter(f=>f.role==='model'||f.role==='accessory')){
+  const candidates=entries.filter(f=>f.role==='model'||f.role==='accessory');
+  let done=0;
+  for(const e of candidates){
+   checkpoint();
+   opts.progress?.(++done,candidates.length,'Contrôle des modèles');
    try{const m=e.kind==='pmx'?M.parsePmx(await e.blob.arrayBuffer(),{full:true}):M.parsePmd(await e.blob.arrayBuffer(),{full:true});const report=A.auditModel(m,e.name,entries);e.info={...e.info,kind:e.kind,name:m.name,version:m.version,rig:!report.blockers.length&&e.role==='model'?root.PulseRigMap.profile(m):undefined,boneNames:report.boneNames,morphNames:report.morphNames,warnings:report.warnings,compatibility:report};
     if(e.role==='accessory'){
      root.PulseMMDProject.attachment(e.info.attachment);
@@ -191,6 +203,7 @@ function install(app){
    }catch(err){if(e.role==='accessory')throw err;e.invalid=err.message;models.push({name:e.name,format:e.kind.toUpperCase(),status:'blocked',blockers:[err.message],warnings:[],textures:[],compatibleMotions:[],missingTextures:0});}
    await new Promise(r=>setTimeout(r,0));
   }
+  checkpoint();
   const report={version:21,archive:archive?.archive||null,encoding:archive?.encoding||null,models,ignored,invalidFiles,rendererAvailable:app.stage.available,limits:{bones:1024,vertices:350000,triangles:500000,models:4},notice:'Contrôle technique, fidélité non certifiée. Tissus PMX 2.1 limités à quatre nappes BDEF1, BDEF2 ou BDEF4 épinglées ou ancrées. Toon simplifié. Bullet et effets MME non exécutés.'};
   report.budget=root.PulseResources.forecast([...models.slice(0,4),...accessories],app.stage.resourceLimits());
   if(conversion){
@@ -199,7 +212,11 @@ function install(app){
    if(accessories.some(r=>r.missingTextures))report.project.warnings.push('Textures manquantes sur un accessoire.');
    report.notice+=' '+root.PulseMMDProject.describe(report.project);
   }
-  if(!models.length)return prepareSupplement(sourceSong,sceneVersion,entries,report);
+  if(!models.length){
+   const plan=await prepareSupplement(sourceSong,sceneVersion,entries,report);
+   checkpoint();
+   return plan;
+  }
   return {entries,report,songId:sourceSong.id,sceneVersion};
  };
  app.commitMMDImport=async function(plan,{models,allowMissing=false,confirmAppend=false,nativeEffects=true}={}){
@@ -261,7 +278,24 @@ function install(app){
   return plan;
  }
  async function showPreflight(files,opts={}){
-  const plan=await app.prepareMMDImport(files,opts);
+  const cancel=$('cancelAnalysis'),label=cancel.textContent;
+  const controller=app.analysisAbort=new AbortController();
+  cancel.textContent='Annuler le contrôle';
+  cancel.hidden=false;
+  let plan;
+  try{
+   plan=await app.prepareMMDImport(files,{...opts,signal:controller.signal,
+    progress:(done,total,phase='Décompression locale')=>{
+     $('busyText').textContent=phase+' · '+done+' / '+total;
+    }});
+  }catch(error){
+   if(controller.signal.aborted)throw new DOMException('Contrôle annulé. La scène est inchangée.','AbortError');
+   throw error;
+  }finally{
+   cancel.textContent=label;
+   cancel.hidden=true;
+   if(app.analysisAbort===controller)app.analysisAbort=null;
+  }
   if(plan.append)return showSupplement(plan);
   app.openModal(`<div class="eyebrow">MMD / CONTRÔLE AVANT IMPORT</div><h2>TON MODÈLE, AVANT LA SCÈNE.</h2><p id="miBudget" role="status"></p><p>Un PMX/PMD contient le modèle. Les textures doivent l’accompagner ; les VMD sont des animations séparées. Aucun fichier de ce pack n’est encore enregistré.</p><p class="muted">${esc(plan.report.notice)}</p>${plan.report.project?.effects.length?'<label class="check"><input type="checkbox" id="miEffects" checked> Activer les équivalents natifs avec les détails de concert.</label>':''}${!app.stage.available?'<p class="mmd-alert">WebGL2 indisponible : édition et sauvegarde possibles, mais pas de personnages 3D ici.</p>':''}<div class="mmd-model-audits">${plan.report.models.map((m,i)=>`<article class="mmd-model-audit ${m.status}"><label class="check"><input type="checkbox" data-import-model value="${esc(m.name)}" ${!m.blockers.length&&i<4?'checked':''} ${m.blockers.length?'disabled':''}><strong>${esc(m.name)}</strong></label><p>${m.blockers.length?'REFUSÉ':m.status==='partial'?'IMPORTABLE AVEC LIMITES':'STRUCTURE IMPORTABLE · à vérifier visuellement'}</p>${m.stats?`<p>${m.stats.vertices.toLocaleString('fr')} sommets · ${m.stats.triangles.toLocaleString('fr')} triangles · ${m.stats.bones} os · ${m.stats.materials} matériaux<br>${m.stats.grants} héritages dont ${m.stats.local} en repère modèle · ${m.stats.fixed} axes fixes · ${m.stats.axes} repères locaux · ${m.stats.late} os après physique<br>Danse auto : ${m.stats.proceduralBones} os reconnus. Textures à compléter : ${m.missingTextures}.${m.physics?.bodies||m.physics?.softBodies?'<br>'+m.physics.bodies+' corps, '+m.physics.joints+' articulations, '+m.physics.clothLayers+'/'+m.physics.softBodies+' nappes, '+m.physics.clothVertices+' sommets de tissu et '+m.physics.clothAnchors+' ancres. Dynamique secondaire optionnelle.':''}</p>`:''}${m.blockers.map(e=>`<p class="mmd-alert">${esc(e)}</p>`).join('')}<details ${m.missingTextures?'open':''}><summary>${m.warnings.length} avertissement(s) & compatibilité des motions</summary>${m.warnings.map(e=>`<p>${esc(e)}</p>`).join('')}${m.compatibleMotions.map(v=>`<p>VMD ${esc(v.name)} : ${v.matched}/${v.total} noms d’os correspondants · ${v.matchedMorphs||0}/${v.totalMorphs||0} morphs correspondants. Ce ratio ne certifie pas une chorégraphie adaptée.</p>`).join('')}</details></article>`).join('')}</div>${plan.report.invalidFiles.length?`<p class="mmd-alert">Motions/poses invalides exclues : ${plan.report.invalidFiles.map(f=>esc(f.name)+' — '+esc(f.error)).join('; ')}</p>`:''}<p>${plan.report.ignored.length} fichier(s) hors runtime ignoré(s) ; aucun script ni effet MME exécuté.</p><label class="check"><input id="miMissing" type="checkbox"> J’accepte les textures absentes/illisibles : rendu incomplet, matériaux de secours.</label><p id="miCount"></p><div class="buttons"><button id="miPreview">Tester un modèle en 3D sans enregistrer</button><button id="miExport">Exporter le diagnostic JSON</button><button id="miCommit" class="primary">${app.song.scene.mmd?'Remplacer le pack et sa timeline':'Importer la sélection'}</button><button id="miCancel">Annuler sans modifier le morceau</button></div>${app.song.scene.mmd?'<p class="mmd-alert">Ce remplacement détache la timeline MMD précédente. Exporte le morceau pour la conserver. Les partitions restent intactes.</p>':''}<p id="miMessage" role="status"></p><canvas id="miCanvas" width="800" height="450" hidden aria-label="Aperçu technique du modèle MMD"></canvas>`);
   active=plan;$('modal').classList.add('mmd-import-modal');for(const e of $('modal').querySelectorAll('[data-import-model],#miMissing'))e.onchange=updateButton;

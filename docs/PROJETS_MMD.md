@@ -190,3 +190,13 @@ Pour une même piste et une même image, la dernière ligne lue l’emporte en l
 - `python3 tests/mmd_materials.py` inverse les surfaces, la caméra et les transparences et vérifie aussi la restauration des normales après simulation.
 - `python3 tests/mmd_contours.py` contrôle les masques, la combinaison des morphs, le recul de caméra, le changement de définition, les ressources et la perte du contexte WebGL.
 - `node --test tests/project/surfaces.cjs` contrôle notamment que 4 000 modifications globales restent évaluées 4 000 fois pour 4 096 matériaux. Le jeu réutilise leur résultat pour chaque matériau.
+
+## Contrôle d’un dossier ou d’une archive
+
+Les noms japonais, les espaces et les chemins relatifs sont conservés. Une fois les séparateurs harmonisés, le lecteur compare les noms en Unicode NFC sans distinction de casse. Il cherche d’abord la texture par rapport au fichier du modèle puis à la racine du dossier. Une recherche par nom seul n’aboutit que si le résultat est unique et laisse un avertissement. En cas d’ambiguïté, place la texture dans le dossier attendu par le modèle ou corrige la référence avant de recommencer.
+
+Un champ Unicode Info-ZIP valide permet de lire un nom ancien même si ses octets ne peuvent pas être décodés en japonais. Le contrôle vérifie la somme du nom d’origine. Des noms contradictoires, des doublons ou des chemins sortant du dossier sont refusés. Les limites sont de 200 fichiers utiles, 80 Mio par fichier et 180 Mio au total. **Annuler le contrôle** interrompt la lecture entre deux opérations. Le projet en cours reste en place.
+
+Avant de demander au navigateur une image PNG, BMP, WebP ou JPEG, le jeu vérifie les dimensions déclarées dans le premier Mio du fichier. Les TGA ont leur propre lecteur. Un côté est limité à 8 192 pixels et la surface à 16 777 216 pixels. Une image illisible n’entre pas dans le pack. L’utilisation d’un matériau de secours pour cette texture exige un choix explicite. Les groupes de morphs sont validés avant affichage, y compris les sommes de poids lorsque des groupes partagent les mêmes cibles.
+
+Pour vérifier le parcours, lance `python3 tests/texture_paths.py` et `node --test tests/project/imports.cjs`. Le premier contrôle une archive avec des dossiers japonais, un doublon de nom dans un autre dossier, l’annulation, la persistance et la présence de la texture sur le GPU après rechargement. Le second contrôle aussi la structure des en-têtes et les fichiers tronqués.

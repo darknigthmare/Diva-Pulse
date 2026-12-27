@@ -32,6 +32,72 @@
         }
         return {w,h,bytes,lod};
     }
+    // Inspect declared dimensions before creating a native bitmap. Varying
+    // extensions such as .spa and .sph are resolved by the embedded raster.
+    function dimensions(type,width,height){
+        if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||
+            width>8192||height>8192||width*height>16777216)
+            throw Error('Texture limitée à 8 192 pixels par côté et 16 777 216 pixels au total.');
+        return {type,width,height};
+    }
+    function rasterHeader(input){
+        const b=input instanceof Uint8Array?input:new Uint8Array(input);
+        const d=new DataView(b.buffer,b.byteOffset,b.byteLength);
+        const u16=i=>d.getUint16(i,true),u32=i=>d.getUint32(i,true);
+        const u24=i=>u16(i)+(b[i+2]<<16);
+        const tag=(i,s)=>[...s].every((c,j)=>b[i+j]===c.charCodeAt(0));
+        if(b.length>=24&&d.getUint32(0)===0x89504e47&&d.getUint32(4)===0x0d0a1a0a&&
+            d.getUint32(8)===13&&tag(12,'IHDR'))
+            return dimensions('image/png',d.getUint32(16),d.getUint32(20));
+        if(b.length>=26&&tag(0,'BM')){
+            const dib=u32(14);
+            if(dib===12)return dimensions('image/bmp',u16(18),u16(20));
+            if(dib>=40)return dimensions('image/bmp',d.getInt32(18,true),Math.abs(d.getInt32(22,true)));
+        }
+        if(b.length>=25&&tag(0,'RIFF')&&tag(8,'WEBP')){
+            if(tag(12,'VP8L')&&b[20]===47)
+                return dimensions('image/webp',1+(u32(21)&16383),1+((u32(21)>>>14)&16383));
+            if(b.length>=30&&tag(12,'VP8 ')&&b[23]===157&&b[24]===1&&b[25]===42)
+                return dimensions('image/webp',u16(26)&16383,u16(28)&16383);
+            if(b.length>=30&&tag(12,'VP8X'))
+                return dimensions('image/webp',1+u24(24),1+u24(27));
+        }
+        if(b[0]===255&&b[1]===216){
+            let i=2;
+            while(i+4<=b.length&&b[i]===255){
+                while(b[i]===255)i++;
+                const marker=b[i++];
+                if(marker===217||marker===218||i+2>b.length)break;
+                if(marker===1||marker>=208&&marker<=216)continue;
+                const len=d.getUint16(i);
+                if(len<2)break;
+                if(marker>=192&&marker<=207&&![196,200,204].includes(marker)&&len>=8&&i+7<=b.length)
+                    return dimensions('image/jpeg',d.getUint16(i+5),d.getUint16(i+3));
+                i+=len;
+            }
+        }
+        throw Error('En-tête de texture inconnu, tronqué ou trop long. Utilise PNG, JPEG, BMP, WebP ou TGA.');
+    }
+    async function bitmap(blob,mime){
+        if(!blob?.size||blob.size>80*MiB)throw Error('Texture vide ou supérieure à 80 Mio.');
+        const header=rasterHeader(await blob.slice(0,1048576).arrayBuffer());
+        if(mime&&mime!==header.type)throw Error('Type de texture GLB différent du contenu.');
+        // File metadata must not change the decoder used for local data.
+        const image=blob.type===header.type?blob:blob.slice(0,blob.size,header.type);
+        const result=root.createImageBitmap?await root.createImageBitmap(image):await new Promise((resolve,reject)=>{
+            const element=new Image(),url=URL.createObjectURL(image);
+            element.onload=()=>{URL.revokeObjectURL(url);resolve(element)};
+            element.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Décodage de texture impossible.'))};
+            element.src=url;
+        });
+        // EXIF orientation can swap width and height.
+        if(!((header.width===result.width&&header.height===result.height)||
+             (header.width===result.height&&header.height===result.width))){
+            result.close?.();
+            throw Error('Taille de la texture décodée incohérente.');
+        }
+        return result;
+    }
     async function resample(image,target,tga){
         if(!target?.lod)return image;
         const {w,h}=target;
@@ -166,7 +232,7 @@
             this.token=null;
         }
     }
-    const api={FrameGate,profile,mipBytes,fit,resample,pressure,forecast,countGeos,census,lower,describe};
+    const api={FrameGate,profile,mipBytes,fit,rasterHeader,bitmap,resample,pressure,forecast,countGeos,census,lower,describe};
     root.PulseResources=api;
     if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis==='undefined'?window:globalThis);

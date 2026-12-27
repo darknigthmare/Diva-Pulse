@@ -74,18 +74,38 @@
             dialog.showModal();
             hide();
         }
-        dialog.addEventListener('keydown',e=>e.stopPropagation());
-        dialog.addEventListener('cancel',e=>{if(working)e.preventDefault();});
+        // A browser may restore the first button of an underlying dialog if
+        // the opening toast has disappeared. Focus the editing field in the
+        // same action, before a queued close event or a subsequent user click.
+        function leave(){
+            const target=returnId&&$(returnId);
+            returnId=null;
+            current=null;
+            dialog.close();
+            if(target?.isConnected&&!target.disabled)target.focus({preventScroll:true});
+        }
+        dialog.addEventListener('keydown',e=>{
+            e.stopPropagation();
+            if(e.key==='Escape'&&!e.isComposing){
+                e.preventDefault();
+                if(!working)leave();
+            }
+        });
+        dialog.addEventListener('cancel',e=>{
+            e.preventDefault();
+            if(!working)leave();
+        });
         dialog.addEventListener('close',()=>{
             if(dialog.open)return;
             current=null;
-            if(document.activeElement===document.body||document.activeElement===modal)
+            if(returnId&&(document.activeElement===document.body||document.activeElement===modal))
                 $(returnId)?.focus?.({preventScroll:true});
+            returnId=null;
             detail.value='';
             for(const id of ['issueTitle','issueMessage','issueAdvice','issueResult'])$(id).textContent='';
         });
         open.onclick=last.onclick=inspect;
-        $('issueBack').onclick=()=>dialog.close();
+        $('issueBack').onclick=leave;
         $('issueDismiss').onclick=()=>{
             // The native close event is queued. Forget the visible diagnostic now.
             detail.value='';
@@ -95,7 +115,7 @@
                 toast.textContent='';
                 hide();
             }
-            dialog.close();
+            leave();
         };
         $('issueCopy').onclick=async()=>{
             const issue=current;
@@ -128,7 +148,7 @@
             }
             if(current.picker){
                 const input=$(current.picker);
-                dialog.close();
+                leave();
                 input.click();
                 return;
             }
@@ -145,7 +165,7 @@
             if(field.type==='checkbox')field.checked=value;
             else field.value=value;
             if(current===latest){latest=null;last.hidden=true;}
-            dialog.close();
+            leave();
             show(app.store.persistent?'Réglage enregistré.':'Réglage temporaire pour cette session.',false,4500);
         };
         function startup(error){

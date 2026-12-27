@@ -23,13 +23,13 @@ function parseTGA(input){
  return {width,height,data,hasAlpha};
 }
 function pathKey(x){
- const s=String(x||'').replace(/\\/g,'/');if(/^[a-z]+:|^\/\//i.test(s))throw Error('Chemin de texture externe interdit.');
+ const s=String(x||'').replace(/\\/g,'/');if(!s||s.length>1024||/^[a-z]+:|^\/|[\x00-\x1f\x7f]/i.test(s))throw Error('Chemin de texture externe interdit.');
  const parts=[];for(const p of s.split('/')){if(!p||p==='.')continue;if(p==='..'){if(!parts.length)throw Error('Texture hors du dossier du pack.');parts.pop();}else parts.push(p);}
  return parts.join('/').normalize('NFC').toLowerCase();
 }
 function resolveTexture(files,modelPath,requested){
  let key,relative;try{const req=String(requested||'').replace(/\\/g,'/');if(!req||/^[a-z]+:|^\//i.test(req)||/[\x00-\x1f]/.test(req))throw Error('Chemin de texture externe interdit.');const dir=String(modelPath||'').replace(/\\/g,'/').split('/').slice(0,-1).join('/');relative=pathKey((dir?dir+'/':'')+req);try{key=pathKey(req);}catch{key=relative;}}catch(e){return {file:null,warning:e.message};}
- const safe=[];for(const f of files){try{safe.push({file:f,key:pathKey(f.name)});}catch{}}
+ const safe=[];for(const f of files){if(f.role&&f.role!=='texture')continue;try{safe.push({file:f,key:pathKey(f.name)});}catch{}}
  for(const target of [relative,key]){const matches=safe.filter(f=>f.key===target);if(matches.length===1)return {file:matches[0].file};if(matches.length>1)return {file:null,warning:'Texture ambiguë : '+requested};}
  const base=key.split('/').pop(),matches=safe.filter(f=>f.key.split('/').pop()===base);
  if(matches.length===1)return {file:matches[0].file,warning:'Texture associée par nom seul : '+requested};

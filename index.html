@@ -3238,11 +3238,11 @@ function parsePmx(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<1
  const localAxes=flags&0x800?{x:[f(),f(),-f()],z:[-f(),-f(),f()]}:null;
  const externalParentKey=flags&0x2000?idx(4):null;
  let ik=null;if(flags&0x20){const target=idx(boneIndexSize);need(8);const loops=dv.getInt32(o,true);o+=4;const limit=f();need(4);const links=dv.getInt32(o,true);o+=4;if(links<0||links>4096||links>(v.length-o)/(boneIndexSize+1))throw Error('Chaîne IK PMX invalide.');ik={target,loops,limit,links:[]};for(let k=0;k<links;k++){const bone=idx(boneIndexSize);need(1);const limited=!!v[o++];let min=null,max=null;if(limited){const lo=[f(),f(),f()],hi=[f(),f(),f()];if([...lo,...hi].some(v=>!Number.isFinite(v))||lo.some((v,k)=>v>hi[k]))throw Error("Limites IK PMX invalides.");min=[-hi[0],-hi[1],lo[2]];max=[-lo[0],-lo[1],hi[2]]}ik.links.push({bone,limited,min,max})}}bones.push({name:bn,nameEn:bnEn,pos,parent,layer,flags,connection,grant,ik,
-  ...(fixedAxis?{fixedAxis}:{}),...(localAxes?{localAxes}:{}),...(externalParentKey!==null?{externalParentKey}:{})})}let morphCount=0,morphs=[];if(o+4<=v.length){morphCount=dv.getInt32(o,true);o+=4;if(morphCount<0||morphCount>10000)throw Error('Morphs PMX invalides.');for(let i=0;i<morphCount;i++){const mn=str(),mnEn=str();need(2);const panel=v[o++],type=v[o++];need(4);const count=dv.getInt32(o,true);o+=4;if(count<0||count>1000000||count>(v.length-o)/4)throw Error('Nombre d’éléments de morph PMX invalide.');const items=[];for(let k=0;k<count;k++){if(type===0){const mi=idx(morphIndexSize),weight=f();if(full)items.push({index:mi,weight})}else if(type===1){const vi=idx(vertexIndexSize,false),offset=[f(),f(),-f()];if(full)items.push({index:vi,offset})}else if(type===2){const bi=idx(boneIndexSize),translation=[f(),f(),-f()],rotation=[-f(),-f(),f(),f()];if(full)items.push({index:bi,translation,rotation})}else if(type>=3&&type<=7){const vi=idx(vertexIndexSize,false),offset=[f(),f(),f(),f()];items.push({index:vi,offset});}else if(type===8){const mi=idx(materialIndexSize);need(1);const operation=v[o++],diffuse=[f(),f(),f(),f()],specular=[f(),f(),f()],specPower=f(),ambient=[f(),f(),f()],edgeColor=[f(),f(),f(),f()],edgeSize=f(),textureTint=[f(),f(),f(),f()],sphereTint=[f(),f(),f(),f()],toonTint=[f(),f(),f(),f()];items.push({index:mi,operation,diffuse,specular,specPower,ambient,edgeColor,edgeSize,textureTint,sphereTint,toonTint});}else if(type===9){idx(morphIndexSize);f()}else if(type===10){idx(rigidIndexSize);need(1);o++;for(let q=0;q<6;q++)f()}else throw Error('Morph PMX non reconnu : '+type)}morphs.push({name:mn,nameEn:mnEn,panel,type,items})}}
+  ...(fixedAxis?{fixedAxis}:{}),...(localAxes?{localAxes}:{}),...(externalParentKey!==null?{externalParentKey}:{})})}let morphCount=0,morphs=[],morphItems=0;if(o+4<=v.length){morphCount=dv.getInt32(o,true);o+=4;if(morphCount<0||morphCount>10000)throw Error('Morphs PMX invalides.');for(let i=0;i<morphCount;i++){const mn=str(),mnEn=str();need(2);const panel=v[o++],type=v[o++];need(4);const count=dv.getInt32(o,true);o+=4;if(count<0||count>1000000||count>(v.length-o)/4||(morphItems+=count)>2000000)throw Error('Nombre d’éléments de morph PMX invalide.');const items=[];for(let k=0;k<count;k++){if(type===0){const mi=idx(morphIndexSize),weight=f();if(full)items.push({index:mi,weight})}else if(type===1){const vi=idx(vertexIndexSize,false),offset=[f(),f(),-f()];if(full)items.push({index:vi,offset})}else if(type===2){const bi=idx(boneIndexSize),translation=[f(),f(),-f()],rotation=[-f(),-f(),f(),f()];if(full)items.push({index:bi,translation,rotation})}else if(type>=3&&type<=7){const vi=idx(vertexIndexSize,false),offset=[f(),f(),f(),f()];items.push({index:vi,offset});}else if(type===8){const mi=idx(materialIndexSize);need(1);const operation=v[o++],diffuse=[f(),f(),f(),f()],specular=[f(),f(),f()],specPower=f(),ambient=[f(),f(),f()],edgeColor=[f(),f(),f(),f()],edgeSize=f(),textureTint=[f(),f(),f(),f()],sphereTint=[f(),f(),f(),f()],toonTint=[f(),f(),f(),f()];items.push({index:mi,operation,diffuse,specular,specPower,ambient,edgeColor,edgeSize,textureTint,sphereTint,toonTint});}else if(type===9){idx(morphIndexSize);f()}else if(type===10){idx(rigidIndexSize);need(1);o++;for(let q=0;q<6;q++)f()}else throw Error('Morph PMX non reconnu : '+type)}morphs.push({name:mn,nameEn:mnEn,panel,type,items})}}
 const physics=PhysicsData?.readPmx(buf,o,{enc,boneSize:boneIndexSize,morphSize:morphIndexSize,rigidSize:rigidIndexSize,bones,version,materialIndexSize,vertexIndexSize,positions,joints,weights,weightTypes,materials,indices})||null;return {kind:'pmx',version,name,nameEn,comment,commentEn,physics,trailingBytes:v.length-o,globals:{enc,addUV,vertexIndexSize,textureIndexSize,materialIndexSize,boneIndexSize,morphIndexSize,rigidIndexSize},vertexCount,positions,normals,uv,joints,weights,weightTypes,edgeScales,subUV,sdefC,sdefR0,sdefR1,indices,textures,materials,bones,morphs,morphCount};}
-function parsePmd(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<283||readAscii(v,0,3)!=='Pmd')throw Error('PMD invalide.');const dv=new DataView(buf),version=dv.getFloat32(3,true),dec=decSJIS(),name=fixed(v,7,20,dec),comment=fixed(v,27,256,dec);if(!full)return {kind:'pmd',version,name,comment};let o=283;const need=n=>{if(!Number.isSafeInteger(n)||n<0||o+n>v.length)throw Error('PMD tronqué.')};need(4);const vertexCount=dv.getUint32(o,true);o+=4;if(vertexCount>350000||vertexCount>Math.floor((v.length-o)/38))throw Error('PMD trop complexe ou tronqué.');const positions=new Float32Array(vertexCount*3),normals=new Float32Array(vertexCount*3),uv=new Float32Array(vertexCount*2),joints=new Float32Array(vertexCount*4),weights=new Float32Array(vertexCount*4),weightTypes=new Uint8Array(vertexCount),edgeScales=new Float32Array(vertexCount);for(let i=0;i<vertexCount;i++){need(38);positions.set([dv.getFloat32(o,true),dv.getFloat32(o+4,true),-dv.getFloat32(o+8,true)],i*3);normals.set([dv.getFloat32(o+12,true),dv.getFloat32(o+16,true),-dv.getFloat32(o+20,true)],i*3);uv.set([dv.getFloat32(o+24,true),1-dv.getFloat32(o+28,true)],i*2);const b0=dv.getUint16(o+32,true),b1=dv.getUint16(o+34,true),w=dv.getUint8(o+36)/100;joints.set([b0,b1,0,0],i*4);weights.set([w,1-w,0,0],i*4);weightTypes[i]=1;edgeScales[i]=v[o+37]?0:1;o+=38}need(4);const indexCount=dv.getUint32(o,true);o+=4;if(indexCount>1500000||indexCount%3||indexCount>(v.length-o)/2)throw Error('Indices PMD invalides.');const indices=new Uint32Array(indexCount);for(let i=0;i<indexCount;i++){need(2);indices[i]=dv.getUint16(o,true);o+=2}need(4);const materialCount=dv.getUint32(o,true);o+=4;if(materialCount>4096||materialCount>(v.length-o)/70)throw Error('Matériaux PMD invalides.');const materials=[],textures=[];let indexStart=0;for(let i=0;i<materialCount;i++){need(70);const diffuse=[dv.getFloat32(o,true),dv.getFloat32(o+4,true),dv.getFloat32(o+8,true),dv.getFloat32(o+12,true)],specPower=dv.getFloat32(o+16,true),specular=[dv.getFloat32(o+20,true),dv.getFloat32(o+24,true),dv.getFloat32(o+28,true)],ambient=[dv.getFloat32(o+32,true),dv.getFloat32(o+36,true),dv.getFloat32(o+40,true)],toon=v[o+44],edge=v[o+45],count=dv.getUint32(o+46,true),raw=fixed(v,o+50,20,dec);o+=70;let texture=-1,sphere=-1,sphereMode=0;for(const part of raw.split('*').filter(Boolean)){let idx=textures.indexOf(part);if(idx<0){idx=textures.length;textures.push(part)}if(/\.sph$/i.test(part)){sphere=idx;sphereMode=1}else if(/\.spa$/i.test(part)){sphere=idx;sphereMode=2}else texture=idx}materials.push({name:'material-'+i,diffuse,specular,specPower,ambient,flags:edge?0x10:0,edgeColor:[0,0,0,1],edgeSize:edge?1:0,texture,sphere,sphereMode,toonFlag:1,toon,indexStart,indexCount:count});indexStart+=count}need(2);const boneCount=dv.getUint16(o,true);o+=2;const bones=[];for(let i=0;i<boneCount;i++){need(39);const bn=fixed(v,o,20,dec),parent=dv.getUint16(o+20,true),tail=dv.getUint16(o+22,true),type=v[o+24],ikParent=dv.getUint16(o+25,true),pos=[dv.getFloat32(o+27,true),dv.getFloat32(o+31,true),-dv.getFloat32(o+35,true)];bones.push({name:bn,nameEn:'',pos,parent:parent===0xffff?-1:parent,layer:0,flags:0,connection:tail===0xffff?-1:tail,grant:null,ik:null,pmdType:type,ikParent});o+=39}need(2);const ikCount=dv.getUint16(o,true);o+=2;for(let i=0;i<ikCount;i++){need(11);const bone=dv.getUint16(o,true),target=dv.getUint16(o+2,true),links=v[o+4],loops=dv.getUint16(o+5,true),limit=dv.getFloat32(o+7,true);o+=11;const arr=[];for(let k=0;k<links;k++){need(2);arr.push({bone:dv.getUint16(o,true),limited:false,min:null,max:null});o+=2}if(bones[bone])bones[bone].ik={target,loops,limit,links:arr}}const morphs=[],pmmMorphNames=[];let rawMorphCount=0;
+function parsePmd(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<283||readAscii(v,0,3)!=='Pmd')throw Error('PMD invalide.');const dv=new DataView(buf),version=dv.getFloat32(3,true),dec=decSJIS(),name=fixed(v,7,20,dec),comment=fixed(v,27,256,dec);if(!full)return {kind:'pmd',version,name,comment};let o=283;const need=n=>{if(!Number.isSafeInteger(n)||n<0||o+n>v.length)throw Error('PMD tronqué.')};need(4);const vertexCount=dv.getUint32(o,true);o+=4;if(vertexCount>350000||vertexCount>Math.floor((v.length-o)/38))throw Error('PMD trop complexe ou tronqué.');const positions=new Float32Array(vertexCount*3),normals=new Float32Array(vertexCount*3),uv=new Float32Array(vertexCount*2),joints=new Float32Array(vertexCount*4),weights=new Float32Array(vertexCount*4),weightTypes=new Uint8Array(vertexCount),edgeScales=new Float32Array(vertexCount);for(let i=0;i<vertexCount;i++){need(38);positions.set([dv.getFloat32(o,true),dv.getFloat32(o+4,true),-dv.getFloat32(o+8,true)],i*3);normals.set([dv.getFloat32(o+12,true),dv.getFloat32(o+16,true),-dv.getFloat32(o+20,true)],i*3);uv.set([dv.getFloat32(o+24,true),1-dv.getFloat32(o+28,true)],i*2);const b0=dv.getUint16(o+32,true),b1=dv.getUint16(o+34,true),w=dv.getUint8(o+36)/100;joints.set([b0,b1,0,0],i*4);weights.set([w,1-w,0,0],i*4);weightTypes[i]=1;edgeScales[i]=v[o+37]?0:1;o+=38}need(4);const indexCount=dv.getUint32(o,true);o+=4;if(indexCount>1500000||indexCount%3||indexCount>(v.length-o)/2)throw Error('Indices PMD invalides.');const indices=new Uint32Array(indexCount);for(let i=0;i<indexCount;i++){need(2);indices[i]=dv.getUint16(o,true);o+=2}need(4);const materialCount=dv.getUint32(o,true);o+=4;if(materialCount>4096||materialCount>(v.length-o)/70)throw Error('Matériaux PMD invalides.');const materials=[],textures=[];let indexStart=0;for(let i=0;i<materialCount;i++){need(70);const diffuse=[dv.getFloat32(o,true),dv.getFloat32(o+4,true),dv.getFloat32(o+8,true),dv.getFloat32(o+12,true)],specPower=dv.getFloat32(o+16,true),specular=[dv.getFloat32(o+20,true),dv.getFloat32(o+24,true),dv.getFloat32(o+28,true)],ambient=[dv.getFloat32(o+32,true),dv.getFloat32(o+36,true),dv.getFloat32(o+40,true)],toon=v[o+44],edge=v[o+45],count=dv.getUint32(o+46,true),raw=fixed(v,o+50,20,dec);o+=70;let texture=-1,sphere=-1,sphereMode=0;for(const part of raw.split('*').filter(Boolean)){let idx=textures.indexOf(part);if(idx<0){idx=textures.length;textures.push(part)}if(/\.sph$/i.test(part)){sphere=idx;sphereMode=1}else if(/\.spa$/i.test(part)){sphere=idx;sphereMode=2}else texture=idx}materials.push({name:'material-'+i,diffuse,specular,specPower,ambient,flags:edge?0x10:0,edgeColor:[0,0,0,1],edgeSize:edge?1:0,texture,sphere,sphereMode,toonFlag:1,toon,indexStart,indexCount:count});indexStart+=count}need(2);const boneCount=dv.getUint16(o,true);o+=2;const bones=[];for(let i=0;i<boneCount;i++){need(39);const bn=fixed(v,o,20,dec),parent=dv.getUint16(o+20,true),tail=dv.getUint16(o+22,true),type=v[o+24],ikParent=dv.getUint16(o+25,true),pos=[dv.getFloat32(o+27,true),dv.getFloat32(o+31,true),-dv.getFloat32(o+35,true)];bones.push({name:bn,nameEn:'',pos,parent:parent===0xffff?-1:parent,layer:0,flags:0,connection:tail===0xffff?-1:tail,grant:null,ik:null,pmdType:type,ikParent});o+=39}need(2);const ikCount=dv.getUint16(o,true);o+=2;for(let i=0;i<ikCount;i++){need(11);const bone=dv.getUint16(o,true),target=dv.getUint16(o+2,true),links=v[o+4],loops=dv.getUint16(o+5,true),limit=dv.getFloat32(o+7,true);o+=11;const arr=[];for(let k=0;k<links;k++){need(2);arr.push({bone:dv.getUint16(o,true),limited:false,min:null,max:null});o+=2}if(bones[bone])bones[bone].ik={target,loops,limit,links:arr}}const morphs=[],pmmMorphNames=[];let rawMorphCount=0,morphItems=0;
 // PMD facial morph indices reference the base morph, not the vertex array.
-if(o<v.length){need(2);const mc=dv.getUint16(o,true);rawMorphCount=mc;o+=2;if(mc>10000)throw Error('Trop de morphs PMD.');const raw=[];for(let i=0;i<mc;i++){need(25);const mn=fixed(v,o,20,dec),n=dv.getUint32(o+20,true),type=v[o+24];o+=25;if(n>1000000)throw Error('Morph PMD trop complexe.');const items=[];for(let k=0;k<n;k++){need(16);const index=dv.getUint32(o,true),offset=[dv.getFloat32(o+4,true),dv.getFloat32(o+8,true),-dv.getFloat32(o+12,true)];o+=16;items.push({index,offset});}raw.push({name:mn,type,items});pmmMorphNames.push(mn);}const base=raw.find(m=>m.type===0);for(const m of raw){if(m.type===0)continue;const items=m.items.map(it=>{const index=base?.items[it.index]?.index;if(index===undefined||index>=vertexCount)throw Error('Index de morph PMD invalide.');return {...it,index};});morphs.push({name:m.name,nameEn:'',type:1,panel:m.type,items});}}
+if(o<v.length){need(2);const mc=dv.getUint16(o,true);rawMorphCount=mc;o+=2;if(mc>10000)throw Error('Trop de morphs PMD.');const raw=[];for(let i=0;i<mc;i++){need(25);const mn=fixed(v,o,20,dec),n=dv.getUint32(o+20,true),type=v[o+24];o+=25;if(n>1000000||n>(v.length-o)/16||(morphItems+=n)>2000000)throw Error('Morph PMD trop complexe.');const items=[];for(let k=0;k<n;k++){need(16);const index=dv.getUint32(o,true),offset=[dv.getFloat32(o+4,true),dv.getFloat32(o+8,true),-dv.getFloat32(o+12,true)];o+=16;items.push({index,offset});}raw.push({name:mn,type,items});pmmMorphNames.push(mn);}const base=raw.find(m=>m.type===0);for(const m of raw){if(m.type===0)continue;const items=m.items.map(it=>{const index=base?.items[it.index]?.index;if(index===undefined||index>=vertexCount)throw Error('Index de morph PMD invalide.');return {...it,index};});morphs.push({name:m.name,nameEn:'',type:1,panel:m.type,items});}}
 const tail={bones,rawMorphCount},physics=PhysicsData?.readPmd(buf,o,tail)||null;
 for(const mat of materials){
  const path=tail.toonNames?.[mat.toon];
@@ -4995,12 +4995,52 @@ function validate(model){
    }
   }
  }
- const state=new Uint8Array(morphs.length);
- for(let i=0;i<morphs.length;i++){
-  const stack=[[i,0]];
-  while(stack.length){const [j,exit]=stack.pop();if(exit){state[j]=2;continue;}if(state[j]===2)continue;if(state[j]===1)throw Error('Cycle de groupes de morphs.');state[j]=1;stack.push([j,1]);if(morphs[j].type===0)for(const it of morphs[j].items)stack.push([it.index,0]);}
- }
+ groupOrder(morphs);
  return true;
+}
+// A group can share entire subtrees with other groups. Propagate each
+// contribution only when all parents have been evaluated, in O(keys + links).
+function groupOrder(morphs){
+ const indegree=new Uint32Array(morphs.length),order=[];
+ const amplitude=new Float64Array(morphs.length).fill(1);
+ for(const m of morphs)if(m.type===0)for(const it of m.items)indegree[it.index]++;
+ for(let i=0;i<morphs.length;i++)if(!indegree[i])order.push(i);
+ for(const i of order){
+  const m=morphs[i];
+  if(m.type!==0)continue;
+  for(const item of m.items){
+   const j=item.index;
+   amplitude[j]+=amplitude[i]*Math.abs(item.weight);
+   if(amplitude[j]>65536)throw Error('Amplification excessive dans un groupe de morphs.');
+   if(!--indegree[j])order.push(j);
+  }
+ }
+ if(order.length!==morphs.length)throw Error('Cycle de groupes de morphs.');
+ return order.filter(i=>morphs[i].type===0).map(i=>morphs[i]);
+}
+function expand(model,commands){
+ const weights=new Map();
+ let grouped=false;
+ for(const [name,value] of commands){
+  const m=model.morphByName.get(name);
+  if(!m||!Number.isFinite(value)||!value)continue;
+  weights.set(m,value);
+  if(m.type===0)grouped=true;
+ }
+ if(grouped){
+  const morphs=model.pmx.morphs;
+  for(const m of (model.groupOrder??=groupOrder(morphs))){
+   const weight=weights.get(m);
+   weights.delete(m);
+   if(!weight)continue;
+   for(const it of m.items){
+    const leaf=morphs[it.index];
+    weights.set(leaf,(weights.get(leaf)||0)+it.weight*weight);
+   }
+  }
+ }
+ for(const [m,w] of weights)if(Math.abs(w)<.00001)weights.delete(m);
+ return weights;
 }
 // Coefficients in PMX material-record order. Combine global (-1) and local
 // morphs once per material, never once per (global item, material) pair.
@@ -5122,7 +5162,7 @@ function viewDepth(part,view){
  }
  return z;
 }
-root.PulseMMDSurface={validate,evaluate,baseMaterial,options,depthSamples,viewDepth};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
+root.PulseMMDSurface={validate,expand,evaluate,baseMaterial,options,depthSamples,viewDepth};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
 })(typeof window!=='undefined'?window:globalThis);
 </script><script>/* Local image/asset validation. No network fetch is performed by this module. */
 (function(root){
@@ -5149,13 +5189,13 @@ function parseTGA(input){
  return {width,height,data,hasAlpha};
 }
 function pathKey(x){
- const s=String(x||'').replace(/\\/g,'/');if(/^[a-z]+:|^\/\//i.test(s))throw Error('Chemin de texture externe interdit.');
+ const s=String(x||'').replace(/\\/g,'/');if(!s||s.length>1024||/^[a-z]+:|^\/|[\x00-\x1f\x7f]/i.test(s))throw Error('Chemin de texture externe interdit.');
  const parts=[];for(const p of s.split('/')){if(!p||p==='.')continue;if(p==='..'){if(!parts.length)throw Error('Texture hors du dossier du pack.');parts.pop();}else parts.push(p);}
  return parts.join('/').normalize('NFC').toLowerCase();
 }
 function resolveTexture(files,modelPath,requested){
  let key,relative;try{const req=String(requested||'').replace(/\\/g,'/');if(!req||/^[a-z]+:|^\//i.test(req)||/[\x00-\x1f]/.test(req))throw Error('Chemin de texture externe interdit.');const dir=String(modelPath||'').replace(/\\/g,'/').split('/').slice(0,-1).join('/');relative=pathKey((dir?dir+'/':'')+req);try{key=pathKey(req);}catch{key=relative;}}catch(e){return {file:null,warning:e.message};}
- const safe=[];for(const f of files){try{safe.push({file:f,key:pathKey(f.name)});}catch{}}
+ const safe=[];for(const f of files){if(f.role&&f.role!=='texture')continue;try{safe.push({file:f,key:pathKey(f.name)});}catch{}}
  for(const target of [relative,key]){const matches=safe.filter(f=>f.key===target);if(matches.length===1)return {file:matches[0].file};if(matches.length>1)return {file:null,warning:'Texture ambiguë : '+requested};}
  const base=key.split('/').pop(),matches=safe.filter(f=>f.key.split('/').pop()===base);
  if(matches.length===1)return {file:matches[0].file,warning:'Texture associée par nom seul : '+requested};
@@ -7084,6 +7124,72 @@ root.PulseStagePost=StagePost;
         }
         return {w,h,bytes,lod};
     }
+    // Inspect declared dimensions before creating a native bitmap. Varying
+    // extensions such as .spa and .sph are resolved by the embedded raster.
+    function dimensions(type,width,height){
+        if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||
+            width>8192||height>8192||width*height>16777216)
+            throw Error('Texture limitée à 8 192 pixels par côté et 16 777 216 pixels au total.');
+        return {type,width,height};
+    }
+    function rasterHeader(input){
+        const b=input instanceof Uint8Array?input:new Uint8Array(input);
+        const d=new DataView(b.buffer,b.byteOffset,b.byteLength);
+        const u16=i=>d.getUint16(i,true),u32=i=>d.getUint32(i,true);
+        const u24=i=>u16(i)+(b[i+2]<<16);
+        const tag=(i,s)=>[...s].every((c,j)=>b[i+j]===c.charCodeAt(0));
+        if(b.length>=24&&d.getUint32(0)===0x89504e47&&d.getUint32(4)===0x0d0a1a0a&&
+            d.getUint32(8)===13&&tag(12,'IHDR'))
+            return dimensions('image/png',d.getUint32(16),d.getUint32(20));
+        if(b.length>=26&&tag(0,'BM')){
+            const dib=u32(14);
+            if(dib===12)return dimensions('image/bmp',u16(18),u16(20));
+            if(dib>=40)return dimensions('image/bmp',d.getInt32(18,true),Math.abs(d.getInt32(22,true)));
+        }
+        if(b.length>=25&&tag(0,'RIFF')&&tag(8,'WEBP')){
+            if(tag(12,'VP8L')&&b[20]===47)
+                return dimensions('image/webp',1+(u32(21)&16383),1+((u32(21)>>>14)&16383));
+            if(b.length>=30&&tag(12,'VP8 ')&&b[23]===157&&b[24]===1&&b[25]===42)
+                return dimensions('image/webp',u16(26)&16383,u16(28)&16383);
+            if(b.length>=30&&tag(12,'VP8X'))
+                return dimensions('image/webp',1+u24(24),1+u24(27));
+        }
+        if(b[0]===255&&b[1]===216){
+            let i=2;
+            while(i+4<=b.length&&b[i]===255){
+                while(b[i]===255)i++;
+                const marker=b[i++];
+                if(marker===217||marker===218||i+2>b.length)break;
+                if(marker===1||marker>=208&&marker<=216)continue;
+                const len=d.getUint16(i);
+                if(len<2)break;
+                if(marker>=192&&marker<=207&&![196,200,204].includes(marker)&&len>=8&&i+7<=b.length)
+                    return dimensions('image/jpeg',d.getUint16(i+5),d.getUint16(i+3));
+                i+=len;
+            }
+        }
+        throw Error('En-tête de texture inconnu, tronqué ou trop long. Utilise PNG, JPEG, BMP, WebP ou TGA.');
+    }
+    async function bitmap(blob,mime){
+        if(!blob?.size||blob.size>80*MiB)throw Error('Texture vide ou supérieure à 80 Mio.');
+        const header=rasterHeader(await blob.slice(0,1048576).arrayBuffer());
+        if(mime&&mime!==header.type)throw Error('Type de texture GLB différent du contenu.');
+        // File metadata must not change the decoder used for local data.
+        const image=blob.type===header.type?blob:blob.slice(0,blob.size,header.type);
+        const result=root.createImageBitmap?await root.createImageBitmap(image):await new Promise((resolve,reject)=>{
+            const element=new Image(),url=URL.createObjectURL(image);
+            element.onload=()=>{URL.revokeObjectURL(url);resolve(element)};
+            element.onerror=()=>{URL.revokeObjectURL(url);reject(Error('Décodage de texture impossible.'))};
+            element.src=url;
+        });
+        // EXIF orientation can swap width and height.
+        if(!((header.width===result.width&&header.height===result.height)||
+             (header.width===result.height&&header.height===result.width))){
+            result.close?.();
+            throw Error('Taille de la texture décodée incohérente.');
+        }
+        return result;
+    }
     async function resample(image,target,tga){
         if(!target?.lod)return image;
         const {w,h}=target;
@@ -7218,7 +7324,7 @@ root.PulseStagePost=StagePost;
             this.token=null;
         }
     }
-    const api={FrameGate,profile,mipBytes,fit,resample,pressure,forecast,countGeos,census,lower,describe};
+    const api={FrameGate,profile,mipBytes,fit,rasterHeader,bitmap,resample,pressure,forecast,countGeos,census,lower,describe};
     root.PulseResources=api;
     if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis==='undefined'?window:globalThis);
@@ -9682,7 +9788,6 @@ void main() {
             const bones=pmx.bones.map((b,i)=>{const parent=b.parent>=0?pmx.bones[b.parent]:null;const base=parent?b.pos.map((x,k)=>x-parent.pos[k]):b.pos;const n=node(b.name,base);n.baseP=[...base];n.baseQ=[0,0,0,1];n.mmdIndex=i;return n});
             for(let i=0;i<bones.length;i++){const pi=pmx.bones[i].parent;if(pi>=0&&pi<bones.length)add(bones[pi],bones[i]);else add(boneRoot,bones[i]);}
             world(modelRoot);const inverse=bones.map(b=>inv(b.world));
-            async function bitmapOf(blob){if(root.createImageBitmap)return createImageBitmap(blob);return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(blob);im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(Error('Texture MMD illisible.'))};im.src=u})}
             async function tgaOf(blob){return root.PulseMMDCompat.parseTGA(await blob.arrayBuffer());}
             const gl=this.gl, textures=[], warnings=[...compatibilityWarnings], opaque=new Set();
             const uploaded=new Map(), limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
@@ -9710,7 +9815,7 @@ void main() {
                 let tex=null;
                 try {
                     const blob=source,isTGA=/\.tga$/i.test(path);
-                    let image=isTGA?await tgaOf(blob):await bitmapOf(blob);
+                    let image=isTGA?await tgaOf(blob):await Resources.bitmap(blob);
                     if(!current()){image.close?.();break;}
                     const left=limits.textureLimit-previousTextureBytes-textureBytes;
                     const target=Resources.fit(image.width,image.height,Math.min(limit,limits.size),left);
@@ -9849,13 +9954,7 @@ void main() {
             }
             root.PulseFace?.apply(m,pose,this.faceTrack,time,{current:motion,previous:samples?.previous?.motion,slot:m.directorSlot??0,lead:this.faceLead??0,reduceMotion:this.reduceMotion});
             for(let i=0;i<m.bones.length;i++){m.bones[i].p=pose.transforms[i].p;m.bones[i].q=pose.transforms[i].q;}
-            // Expand group morphs into leaf weights without recursive cycles.
-            const weights=new Map();const visit=(morph,weight,seen=new Set())=>{
-                if(!morph||Math.abs(weight)<.00001||seen.has(morph)||seen.size>16)return;
-                if(morph.type===0){const next=new Set(seen);next.add(morph);for(const it of morph.items)visit(m.pmx.morphs[it.index],weight*it.weight,next);}
-                else weights.set(morph,(weights.get(morph)||0)+weight);
-            };
-            for(const [name,weight] of pose.morphs)visit(m.morphByName.get(name),weight);
+            const weights=root.PulseMMDSurface.expand(m,pose.morphs);
             let work=null;
             for(const [morph,weight] of weights){
                 if(morph.type===1){if(!work){work=m.vertexScratch||=new Float32Array(m.pmx.positions.length);work.set(m.pmx.positions);}for(const it of morph.items){const k=it.index*3;if(k+2>=work.length)continue;for(let j=0;j<3;j++)work[k+j]+=it.offset[j]*weight;}}
@@ -10017,10 +10116,7 @@ void main() {
                     if (!['image/png', 'image/jpeg'].includes(image.mimeType))
                         throw Error('Textures PNG ou JPEG embarquées uniquement.');
                     let bv = json.bufferViews[image.bufferView], bytes = bin.slice(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength), blob = new Blob([bytes], { type: image.mimeType || 'image/png' }), bitmap;
-                    if (root.createImageBitmap)
-                        bitmap = await createImageBitmap(blob);
-                    else
-                        bitmap = await new Promise((resolve, reject) => { let im = new Image(), url = URL.createObjectURL(blob); im.onload = () => { URL.revokeObjectURL(url); resolve(im); }; im.onerror = () => { URL.revokeObjectURL(url); reject(Error('Texture illisible.')); }; im.src = url; });
+                    bitmap=await Resources.bitmap(blob,image.mimeType);
                     try {
                         const target=Resources.fit(bitmap.width,bitmap.height,Math.min(limit,limits.size),limits.textureLimit-textureBytes,false);
                         if(!target||target.lod&&Math.max(target.w,target.h)<4)throw Error('Limite de texture ou de mémoire graphique dépassée.');
@@ -15171,7 +15267,8 @@ root.PulseAutoShowApp=install;
             for(const k of group)k.name=aliases.get(k.name)||k.name;
         return motion;
     }
-    async function prepare(source){
+    async function prepare(source,checkpoint=()=>{}){
+        checkpoint();
         const candidates=source.filter(f=>/\.(pmm|x|emm)$/i.test(f.name));
         if(!candidates.length)return null;
         const pmm=candidates.filter(f=>/\.pmm$/i.test(f.name));
@@ -15192,6 +15289,7 @@ root.PulseAutoShowApp=install;
             extra.set(file,info);first?files.unshift(file):files.push(file);
         };
         for(const f of candidates.filter(f=>/\.emm$/i.test(f.name))){
+            checkpoint();
             if(f.size>256*1024)throw Error('EMM limité à 256 Kio.');
             const names=effects(await f.arrayBuffer());
             special.effects.push(...names.active);
@@ -15218,6 +15316,7 @@ root.PulseAutoShowApp=install;
             const {cameras,lights,shadows}=document;
             append(Codec.writeVmd({cameras,lights,shadows}),'PMM-Scene.vmd',{pmmScene:true},true);
             for(const [index,model] of document.models.entries()){
+                checkpoint();
                 const f=find(actors,model.path);
                 if(!f)throw Error('Projet PMM · modèle manquant. Ajoute '+(model.path||model.name)+' avec ses textures.');
                 const motionName='PMM-'+(index+1)+'.vmd';
@@ -15229,6 +15328,7 @@ root.PulseAutoShowApp=install;
         }
         let propVertices=0,propTriangles=0;
         async function convert(f,accessory=null){
+            checkpoint();
             if(f.size>24*MB)throw Error('DirectX .x limité à 24 Mio par objet.');
             const mesh=root.PulseDirectX.parseX(await f.arrayBuffer());
             warnings.push(...mesh.warnings);
@@ -15698,7 +15798,9 @@ function crc32(b){let crc=0xffffffff;for(const v of b)crc=CRC_TABLE[(crc^v)&255]
 function safePath(s){s=String(s).replace(/\\/g,'/');if(!s||s.length>1024||/[\x00-\x1f\x7f]/.test(s)||/^\/|^[a-z]:|^[a-z]+:/i.test(s)||s.split('/').includes('..'))throw Error('Chemin ZIP non sûr : '+s.slice(0,80));return s.split('/').filter(p=>p&&p!=='.').join('/').normalize('NFC');}
 function decodeName(bytes,flags,encoding){if(flags&2048||encoding==='utf-8')return new TextDecoder('utf-8',{fatal:true}).decode(bytes);if(encoding==='auto'){try{return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}catch{}}return new TextDecoder(encoding==='auto'?'shift-jis':encoding,{fatal:true}).decode(bytes);}
 function listZip(input,{encoding='auto',limits={}}={}){
- const L={...MAX,...limits},b=input instanceof Uint8Array?input:new Uint8Array(input),d=new DataView(b.buffer,b.byteOffset,b.byteLength);
+ const L={...MAX};
+ for(const k of Object.keys(MAX))if(Number.isSafeInteger(limits[k])&&limits[k]>=0)L[k]=Math.min(limits[k],MAX[k]);
+ const b=input instanceof Uint8Array?input:new Uint8Array(input),d=new DataView(b.buffer,b.byteOffset,b.byteLength);
  if(b.length<22||b.length>L.archive)throw Error('ZIP vide, invalide ou au-delà de 180 Mo.');
  const need=(o,n)=>{if(o<0||n<0||o+n>b.length)throw Error('Archive ZIP tronquée.');};let end=-1;
  for(let o=b.length-22;o>=Math.max(0,b.length-65557);o--)if(d.getUint32(o,true)===0x06054b50&&o+22+d.getUint16(o+20,true)===b.length){end=o;break;}
@@ -15714,9 +15816,23 @@ function listZip(input,{encoding='auto',limits={}}={}){
   need(o+46,nl+el+cl);if(flags&1||flags&64)throw Error('ZIP protégé par mot de passe non pris en charge.');
   if([compressed,length,local].includes(0xffffffff))throw Error('Entrée ZIP64 non prise en charge.');
   if(((attrs>>>16)&0xf000)===0xa000)throw Error('Liens symboliques ZIP refusés.');
-  let raw=decodeName(b.subarray(o+46,o+46+nl),flags,encoding);
-  // Info-ZIP Unicode Path, trusted only with its CRC of the original name.
-  for(let x=o+46+nl;x<o+46+nl+el;){if(x+4>o+46+nl+el)throw Error('Champ ZIP incomplet.');const tag=d.getUint16(x,true),n=d.getUint16(x+2,true);x+=4;if(x+n>o+46+nl+el)throw Error('Champ ZIP tronqué.');if(tag===0x7075&&n>=5&&b[x]===1&&d.getUint32(x+1,true)===crc32(b.subarray(o+46,o+46+nl)))raw=new TextDecoder('utf-8',{fatal:true}).decode(b.subarray(x+5,x+n));x+=n;}
+  const rawBytes=b.subarray(o+46,o+46+nl);
+  // A CRC-checked Unicode path is useful precisely when the original legacy
+  // byte string cannot be decoded. UTF-8-flagged entries remain authoritative.
+  let alternate=null;
+  for(let x=o+46+nl;x<o+46+nl+el;){
+   if(x+4>o+46+nl+el)throw Error('Champ ZIP incomplet.');
+   const tag=d.getUint16(x,true),n=d.getUint16(x+2,true);x+=4;
+   if(x+n>o+46+nl+el)throw Error('Champ ZIP tronqué.');
+   if(tag===0x7075&&n>=5&&b[x]===1&&d.getUint32(x+1,true)===crc32(rawBytes)){
+    const unicode=new TextDecoder('utf-8',{fatal:true}).decode(b.subarray(x+5,x+n));
+    if(alternate!==null&&alternate!==unicode)throw Error('Noms Unicode ZIP contradictoires.');
+    alternate=unicode;
+   }
+   x+=n;
+  }
+  const raw=flags&2048||alternate===null?decodeName(rawBytes,flags,encoding):alternate;
+  if((flags&2048)&&alternate!==null&&safePath(alternate)!==safePath(raw))throw Error('Noms UTF-8 et Unicode ZIP contradictoires.');
   const name=safePath(raw),key=name.toLowerCase();o+=46+nl+el+cl;
   if(raw.endsWith('/'))continue;if(names.has(key))throw Error('Chemin dupliqué dans le ZIP : '+name);names.add(key);
   total+=length;if(total>L.total||length>L.file)throw Error('Taille décompressée du ZIP hors limite.');
@@ -15726,6 +15842,9 @@ function listZip(input,{encoding='auto',limits={}}={}){
   need(local,30);if(d.getUint32(local,true)!==0x04034b50)throw Error('En-tête ZIP local absent.');
   const lf=d.getUint16(local+6,true),lm=d.getUint16(local+8,true),ln=d.getUint16(local+26,true),le=d.getUint16(local+28,true),data=local+30+ln+le;
   need(local+30,ln+le);if(lf!==flags||lm!==method||ln!==nl||!b.subarray(local+30,local+30+ln).every((v,k)=>v===b[o-46-nl-el-cl+46+k]))throw Error('En-têtes ZIP incohérents.');
+  if(!(lf&8)&&(d.getUint32(local+14,true)!==crc||d.getUint32(local+18,true)!==compressed||
+     d.getUint32(local+22,true)!==length))throw Error('Longueurs ou somme de contrôle ZIP incohérentes.');
+  if(!method&&compressed!==length)throw Error('Taille ZIP sans compression incohérente.');
   if(data+compressed>start)throw Error('Données ZIP hors de leur zone.');need(data,compressed);
   entries.push({name,flags,method,crc,length,compressed,data});
  }
@@ -15739,10 +15858,12 @@ async function inflateBounded(b,expected,signal){
  if(size!==expected)throw Error('ZIP tronqué après décompression.');const out=new Uint8Array(size);let o=0;for(const c of chunks){out.set(c,o);o+=c.length;}return out;
 }
 async function unpackZip(file,opts={}){
+ if(opts.signal?.aborted)throw Error('Import annulé.');
  if(file.size>MAX.archive)throw Error('Archive limitée à 180 Mo.');const z=listZip(await file.arrayBuffer(),opts),files=[];
  for(const e of z.entries){if(opts.signal?.aborted)throw Error('Import annulé.');let b=z.bytes.subarray(e.data,e.data+e.compressed);if(e.method===8)b=await inflateBounded(b,e.length,opts.signal);if(b.length!==e.length||crc32(b)!==e.crc)throw Error('Intégrité ZIP incorrecte : '+e.name);
   const f=new File([b],e.name.split('/').pop(),{type:'application/octet-stream'});Object.defineProperty(f,'webkitRelativePath',{value:e.name});files.push(f);opts.progress?.(files.length,z.entries.length);await new Promise(r=>setTimeout(r,0));
  }
+ if(opts.signal?.aborted)throw Error('Import annulé.');
  return {files,ignored:z.ignored,archive:file.name,encoding:z.encoding,bytes:z.total};
 }
 root.PulseMMDPackage={MAX,EXT,crc32,safePath,listZip,unpackZip};if(typeof module!=='undefined')module.exports=root.PulseMMDPackage;
@@ -16692,8 +16813,9 @@ function install(app){
  wrap('closeModal',old=>{disposePreview();active=null;$('modal').classList.remove('mmd-import-modal');return old();});
  async function decodeTexture(file){
   if(/\.tga$/i.test(file.name)){const im=K.parseTGA(await file.arrayBuffer());return {width:im.width,height:im.height};}
-  if(!root.createImageBitmap)return {warning:'Décodage image non vérifié par ce navigateur.'};
-  const bm=await createImageBitmap(file);const r={width:bm.width,height:bm.height};bm.close();if(!r.width||!r.height||r.width>8192||r.height>8192||r.width*r.height>16777216)throw Error('Image limitée à 8192 px et 16 millions de pixels.');return r;
+  const bm=await root.PulseResources.bitmap(file);
+  try{return {width:bm.width,height:bm.height};}
+  finally{bm.close?.();}
  }
  // Supplementary motions use the same local parsers, but never the replacement
  // transaction. Hold the validated files separately from the editable UI report.
@@ -16805,16 +16927,23 @@ function install(app){
   return candidate.scene.mmd;
  }
  app.prepareMMDImport=async function(input,opts={}){
+  const checkpoint=()=>{if(opts.signal?.aborted)throw new DOMException('Import MMD annulé.','AbortError');};
+  checkpoint();
   const sourceSong=this.song;if(!sourceSong)throw Error('Choisir un morceau.');let files=[...input],archive=null;
   const sceneVersion=JSON.stringify(sourceSong.scene);
   if(files.length===1&&/\.zip$/i.test(files[0].name)){archive=await P.unpackZip(files[0],opts);files=archive.files;}
   let selected=files.filter(f=>P.EXT.test(f.name));const ignored=files.filter(f=>!P.EXT.test(f.name)).map(f=>f.name).concat(archive?.ignored||[]);
   if(!selected.length||selected.length>200||selected.reduce((n,f)=>n+f.size,0)>180*MB)throw Error('Pack : 1 à 200 fichiers MMD/textures et 180 Mo maximum. RAR/7z : décompresser puis importer le dossier.');
   if(selected.some(f=>f.size>80*MB))throw Error('Fichier MMD limité à 80 Mio.');
-  const conversion=await root.PulseMMDProject.prepare(selected);
+  checkpoint();
+  const conversion=await root.PulseMMDProject.prepare(selected,checkpoint);
+  checkpoint();
   if(conversion)selected=conversion.files;
   const seen=new Set(),entries=[],models=[],invalidFiles=[],accessories=[];
-  for(const blob of selected){const name=blob.webkitRelativePath||blob.name,key=K.pathKey(name);if(seen.has(key))throw Error('Chemin dupliqué : '+name);seen.add(key);if(blob.size>80*MB)throw Error('Fichier limité à 80 Mo : '+name);
+  for(const blob of selected){
+   checkpoint();
+   opts.progress?.(entries.length+1,selected.length,'Lecture des fichiers');
+   const name=blob.webkitRelativePath||blob.name,key=K.pathKey(name);if(seen.has(key))throw Error('Chemin dupliqué : '+name);seen.add(key);if(blob.size>80*MB)throw Error('Fichier limité à 80 Mo : '+name);
    const kind=M.ext(name),model=['pmx','pmd'].includes(kind),e={id:C.uid(),name,kind,role:model?'model':kind==='vmd'?'motion':kind==='vpd'?'pose':'texture',blob,size:blob.size,info:{kind}};
    Object.assign(e.info,conversion?.extra.get(blob));
    if(e.info.attachment)e.role='accessory';
@@ -16829,7 +16958,11 @@ function install(app){
    }catch(err){if(e.role==='texture')e.decodeError=err.message;else{e.invalid=err.message;invalidFiles.push({name,error:err.message});}}
    await new Promise(r=>setTimeout(r,0));
   }
-  for(const e of entries.filter(f=>f.role==='model'||f.role==='accessory')){
+  const candidates=entries.filter(f=>f.role==='model'||f.role==='accessory');
+  let done=0;
+  for(const e of candidates){
+   checkpoint();
+   opts.progress?.(++done,candidates.length,'Contrôle des modèles');
    try{const m=e.kind==='pmx'?M.parsePmx(await e.blob.arrayBuffer(),{full:true}):M.parsePmd(await e.blob.arrayBuffer(),{full:true});const report=A.auditModel(m,e.name,entries);e.info={...e.info,kind:e.kind,name:m.name,version:m.version,rig:!report.blockers.length&&e.role==='model'?root.PulseRigMap.profile(m):undefined,boneNames:report.boneNames,morphNames:report.morphNames,warnings:report.warnings,compatibility:report};
     if(e.role==='accessory'){
      root.PulseMMDProject.attachment(e.info.attachment);
@@ -16839,6 +16972,7 @@ function install(app){
    }catch(err){if(e.role==='accessory')throw err;e.invalid=err.message;models.push({name:e.name,format:e.kind.toUpperCase(),status:'blocked',blockers:[err.message],warnings:[],textures:[],compatibleMotions:[],missingTextures:0});}
    await new Promise(r=>setTimeout(r,0));
   }
+  checkpoint();
   const report={version:21,archive:archive?.archive||null,encoding:archive?.encoding||null,models,ignored,invalidFiles,rendererAvailable:app.stage.available,limits:{bones:1024,vertices:350000,triangles:500000,models:4},notice:'Contrôle technique, fidélité non certifiée. Tissus PMX 2.1 limités à quatre nappes BDEF1, BDEF2 ou BDEF4 épinglées ou ancrées. Toon simplifié. Bullet et effets MME non exécutés.'};
   report.budget=root.PulseResources.forecast([...models.slice(0,4),...accessories],app.stage.resourceLimits());
   if(conversion){
@@ -16847,7 +16981,11 @@ function install(app){
    if(accessories.some(r=>r.missingTextures))report.project.warnings.push('Textures manquantes sur un accessoire.');
    report.notice+=' '+root.PulseMMDProject.describe(report.project);
   }
-  if(!models.length)return prepareSupplement(sourceSong,sceneVersion,entries,report);
+  if(!models.length){
+   const plan=await prepareSupplement(sourceSong,sceneVersion,entries,report);
+   checkpoint();
+   return plan;
+  }
   return {entries,report,songId:sourceSong.id,sceneVersion};
  };
  app.commitMMDImport=async function(plan,{models,allowMissing=false,confirmAppend=false,nativeEffects=true}={}){
@@ -16909,7 +17047,24 @@ function install(app){
   return plan;
  }
  async function showPreflight(files,opts={}){
-  const plan=await app.prepareMMDImport(files,opts);
+  const cancel=$('cancelAnalysis'),label=cancel.textContent;
+  const controller=app.analysisAbort=new AbortController();
+  cancel.textContent='Annuler le contrôle';
+  cancel.hidden=false;
+  let plan;
+  try{
+   plan=await app.prepareMMDImport(files,{...opts,signal:controller.signal,
+    progress:(done,total,phase='Décompression locale')=>{
+     $('busyText').textContent=phase+' · '+done+' / '+total;
+    }});
+  }catch(error){
+   if(controller.signal.aborted)throw new DOMException('Contrôle annulé. La scène est inchangée.','AbortError');
+   throw error;
+  }finally{
+   cancel.textContent=label;
+   cancel.hidden=true;
+   if(app.analysisAbort===controller)app.analysisAbort=null;
+  }
   if(plan.append)return showSupplement(plan);
   app.openModal(`<div class="eyebrow">MMD / CONTRÔLE AVANT IMPORT</div><h2>TON MODÈLE, AVANT LA SCÈNE.</h2><p id="miBudget" role="status"></p><p>Un PMX/PMD contient le modèle. Les textures doivent l’accompagner ; les VMD sont des animations séparées. Aucun fichier de ce pack n’est encore enregistré.</p><p class="muted">${esc(plan.report.notice)}</p>${plan.report.project?.effects.length?'<label class="check"><input type="checkbox" id="miEffects" checked> Activer les équivalents natifs avec les détails de concert.</label>':''}${!app.stage.available?'<p class="mmd-alert">WebGL2 indisponible : édition et sauvegarde possibles, mais pas de personnages 3D ici.</p>':''}<div class="mmd-model-audits">${plan.report.models.map((m,i)=>`<article class="mmd-model-audit ${m.status}"><label class="check"><input type="checkbox" data-import-model value="${esc(m.name)}" ${!m.blockers.length&&i<4?'checked':''} ${m.blockers.length?'disabled':''}><strong>${esc(m.name)}</strong></label><p>${m.blockers.length?'REFUSÉ':m.status==='partial'?'IMPORTABLE AVEC LIMITES':'STRUCTURE IMPORTABLE · à vérifier visuellement'}</p>${m.stats?`<p>${m.stats.vertices.toLocaleString('fr')} sommets · ${m.stats.triangles.toLocaleString('fr')} triangles · ${m.stats.bones} os · ${m.stats.materials} matériaux<br>${m.stats.grants} héritages dont ${m.stats.local} en repère modèle · ${m.stats.fixed} axes fixes · ${m.stats.axes} repères locaux · ${m.stats.late} os après physique<br>Danse auto : ${m.stats.proceduralBones} os reconnus. Textures à compléter : ${m.missingTextures}.${m.physics?.bodies||m.physics?.softBodies?'<br>'+m.physics.bodies+' corps, '+m.physics.joints+' articulations, '+m.physics.clothLayers+'/'+m.physics.softBodies+' nappes, '+m.physics.clothVertices+' sommets de tissu et '+m.physics.clothAnchors+' ancres. Dynamique secondaire optionnelle.':''}</p>`:''}${m.blockers.map(e=>`<p class="mmd-alert">${esc(e)}</p>`).join('')}<details ${m.missingTextures?'open':''}><summary>${m.warnings.length} avertissement(s) & compatibilité des motions</summary>${m.warnings.map(e=>`<p>${esc(e)}</p>`).join('')}${m.compatibleMotions.map(v=>`<p>VMD ${esc(v.name)} : ${v.matched}/${v.total} noms d’os correspondants · ${v.matchedMorphs||0}/${v.totalMorphs||0} morphs correspondants. Ce ratio ne certifie pas une chorégraphie adaptée.</p>`).join('')}</details></article>`).join('')}</div>${plan.report.invalidFiles.length?`<p class="mmd-alert">Motions/poses invalides exclues : ${plan.report.invalidFiles.map(f=>esc(f.name)+' — '+esc(f.error)).join('; ')}</p>`:''}<p>${plan.report.ignored.length} fichier(s) hors runtime ignoré(s) ; aucun script ni effet MME exécuté.</p><label class="check"><input id="miMissing" type="checkbox"> J’accepte les textures absentes/illisibles : rendu incomplet, matériaux de secours.</label><p id="miCount"></p><div class="buttons"><button id="miPreview">Tester un modèle en 3D sans enregistrer</button><button id="miExport">Exporter le diagnostic JSON</button><button id="miCommit" class="primary">${app.song.scene.mmd?'Remplacer le pack et sa timeline':'Importer la sélection'}</button><button id="miCancel">Annuler sans modifier le morceau</button></div>${app.song.scene.mmd?'<p class="mmd-alert">Ce remplacement détache la timeline MMD précédente. Exporte le morceau pour la conserver. Les partitions restent intactes.</p>':''}<p id="miMessage" role="status"></p><canvas id="miCanvas" width="800" height="450" hidden aria-label="Aperçu technique du modèle MMD"></canvas>`);
   active=plan;$('modal').classList.add('mmd-import-modal');for(const e of $('modal').querySelectorAll('[data-import-model],#miMissing'))e.onchange=updateButton;
@@ -19800,18 +19955,38 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             dialog.showModal();
             hide();
         }
-        dialog.addEventListener('keydown',e=>e.stopPropagation());
-        dialog.addEventListener('cancel',e=>{if(working)e.preventDefault();});
+        // A browser may restore the first button of an underlying dialog if
+        // the opening toast has disappeared. Focus the editing field in the
+        // same action, before a queued close event or a subsequent user click.
+        function leave(){
+            const target=returnId&&$(returnId);
+            returnId=null;
+            current=null;
+            dialog.close();
+            if(target?.isConnected&&!target.disabled)target.focus({preventScroll:true});
+        }
+        dialog.addEventListener('keydown',e=>{
+            e.stopPropagation();
+            if(e.key==='Escape'&&!e.isComposing){
+                e.preventDefault();
+                if(!working)leave();
+            }
+        });
+        dialog.addEventListener('cancel',e=>{
+            e.preventDefault();
+            if(!working)leave();
+        });
         dialog.addEventListener('close',()=>{
             if(dialog.open)return;
             current=null;
-            if(document.activeElement===document.body||document.activeElement===modal)
+            if(returnId&&(document.activeElement===document.body||document.activeElement===modal))
                 $(returnId)?.focus?.({preventScroll:true});
+            returnId=null;
             detail.value='';
             for(const id of ['issueTitle','issueMessage','issueAdvice','issueResult'])$(id).textContent='';
         });
         open.onclick=last.onclick=inspect;
-        $('issueBack').onclick=()=>dialog.close();
+        $('issueBack').onclick=leave;
         $('issueDismiss').onclick=()=>{
             // The native close event is queued. Forget the visible diagnostic now.
             detail.value='';
@@ -19821,7 +19996,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 toast.textContent='';
                 hide();
             }
-            dialog.close();
+            leave();
         };
         $('issueCopy').onclick=async()=>{
             const issue=current;
@@ -19854,7 +20029,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             }
             if(current.picker){
                 const input=$(current.picker);
-                dialog.close();
+                leave();
                 input.click();
                 return;
             }
@@ -19871,7 +20046,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             if(field.type==='checkbox')field.checked=value;
             else field.value=value;
             if(current===latest){latest=null;last.hidden=true;}
-            dialog.close();
+            leave();
             show(app.store.persistent?'Réglage enregistré.':'Réglage temporaire pour cette session.',false,4500);
         };
         function startup(error){
