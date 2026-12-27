@@ -1387,7 +1387,7 @@ void main() {
             this.director.activeLight=D.sampleTrack(config.lightTrack,time,'light');
         }
 
-        async loadGLB(buffer, name = 'Modèle importé') {
+        async loadGLB(buffer, name = 'Modèle importé', {prepare = false} = {}) {
             if (!this.available)
                 throw Error('WebGL 2 indisponible pour importer un modèle.');
             if (buffer.byteLength > 80 * 1024 * 1024)
@@ -1559,9 +1559,12 @@ void main() {
                     throw Error('Piste d’animation GLB non prise en charge.'); const times = acc(s.input), values = acc(s.output), dim = ch.target.path === 'rotation' ? 4 : 3; if (!nodes[ch.target.node] || !times.length || values.length !== times.length * dim || times.some((t, i) => !Number.isFinite(t) || t < 0 || (i > 0 && t <= times[i - 1])) || values.some(v => !Number.isFinite(v)))
                     throw Error('Clés d’animation GLB invalides.'); return { node: nodes[ch.target.node], path: ch.target.path, times, values, interpolation: s.interpolation || 'LINEAR' }; }); return { name: a.name || `Animation ${i + 1}`, duration: Math.max(0, ...channels.map(c => c.times.at(-1))), channels }; });
                 const loaded = { root: rootNode,baseScale:[...rootNode.s],basePosition:[...rootNode.p], nodes, clips, clipIndex: 0, textures:[...images.values()], textureBytes, geos, name, triangles };
+                const info = { name, triangles, clips: clips.map(c => c.name), skinned: skins.length > 0 };
+                // A replacement is published only after the owner's transaction commits.
+                if (prepare) return { ...info, model:loaded };
                 this.clearCustom();
                 this.custom = loaded;
-                return { name, triangles, clips: clips.map(c => c.name), skinned: skins.length > 0 };
+                return info;
             } catch(error) {
                 this._disposeCustom({geos,textures:[...images.values()]});
                 throw error;

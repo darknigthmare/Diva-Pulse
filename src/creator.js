@@ -108,6 +108,7 @@ function practiceSegments(chart,log=[],duration=0) {
 }
 function validateReplay(raw) {
   if(raw?.format!=='DIVA-PULSE-REPLAY'||!Array.isArray(raw.inputs)||raw.inputs.length>200000)throw Error('Replay DIVA PULSE invalide.');
+  if(raw.version!==undefined&&raw.version!==1)throw Error('Version de replay inconnue. Utiliser un replay V1 ou historique sans version.');
   const chart=C.validateChart(raw.chart,{allowEmpty:false});
   const inputs=raw.inputs.map(e=>({time:Number(e.time),lane:Number(e.lane),down:!!e.down}));
   if(inputs.some(e=>!Number.isFinite(e.time)||e.time< -40||e.time>7500||!Number.isInteger(e.lane)||e.lane<0||e.lane>5))throw Error('Entrée de replay invalide.');

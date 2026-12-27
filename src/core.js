@@ -11,9 +11,16 @@
     function rng(seed = 1) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
     function hashText(text) { let h = 2166136261; for (let i = 0; i < text.length; i++)
         h = Math.imul(h ^ text.charCodeAt(i), 16777619); return h >>> 0; }
+    function chartVersion(input) {
+        if (input?.format !== undefined && input.format !== 'DIVA-PULSE')
+            throw Error('Format de partition inconnu. Choisir un fichier DIVA-PULSE.');
+        if (input?.version !== undefined && ![1, 2, 3, 4].includes(input.version))
+            throw Error('Version de partition inconnue. Versions acceptées de 1 à 4 ou partition historique sans version.');
+    }
     function validateChart(input, { allowEmpty = true } = {}) {
         if (!input || typeof input !== 'object' || Array.isArray(input))
             throw Error('La partition doit être un objet JSON.');
+        chartVersion(input);
         if (!Array.isArray(input.notes))
             throw Error('Le champ notes est absent.');
         if (input.notes.length > 50000)
@@ -537,7 +544,7 @@
             out[i] = out[i] / peak * .85;
         return { samples: out, sampleRate, duration };
     }
-    const api = { VERSION, JUDGMENT_PROFILES, judgmentProfile, LANES, LANE_NAMES, DIFFICULTIES, clamp, finite, uid, rng, hashText, validateChart, chartSignature, chartStats, judge, JudgeEngine, DSC_ARITIES, parseDSC, parseCSV, toCSV, snapTime, tempoAt, History, analyzePCM, generateChart, DEMOS, demoChart, synthDemo };
+    const api = { VERSION, JUDGMENT_PROFILES, judgmentProfile, LANES, LANE_NAMES, DIFFICULTIES, clamp, finite, uid, rng, hashText, chartVersion, validateChart, chartSignature, chartStats, judge, JudgeEngine, DSC_ARITIES, parseDSC, parseCSV, toCSV, snapTime, tempoAt, History, analyzePCM, generateChart, DEMOS, demoChart, synthDemo };
     root.PulseCore = api;
     if (typeof module !== 'undefined')
         module.exports = api;

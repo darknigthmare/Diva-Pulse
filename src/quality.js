@@ -47,7 +47,6 @@ function install(app){
  const serial=new Map();app.saveSong=async function(){const song=this.song,id=song.id,next=structuredClone(song),version=(serial.get(id)||0)+1;serial.set(id,version);const before=this.store.committed('songs',id)||structuredClone(song);
   try{await this.store.put('songs',next);if(serial.get(id)===version)replace(song,next);}catch(e){if(serial.get(id)===version){replace(song,this.store.committed('songs',id)||before);if(this.song===song){this.renderLibrary();this.renderWardrobe();}}throw e;}
  };
- wrap('importModel',async(old,...args)=>{try{return await old(...args);}catch(e){app.modelLoaded=null;await app.applyScene();throw e;}});
  wrap('init',async old=>{await old();for(const song of app.songs)if(!app.store.committed('songs',song.id))app.store.remember('songs',song);app.store.remember('settings',app.settings);app.store.remember('settings',app.v3State);status();if(app.preferenceWarnings?.length)app.toast('Réglages invalides réinitialisés : '+app.preferenceWarnings.join(', '),true,12000);document.documentElement.dataset.qualityReady='true';});
  // Recover WebGL resources, then reload scene assets from the store. Never overwrite notes.
  app.stage.onRestored=async()=>{app.modelLoaded=null;app.frameError=null;app.frozenStageRendered=false;$('no3d').hidden=true;try{await app.applyScene();app.toast('Scène 3D rechargée. La partie reste en pause jusqu’à ta reprise.');}catch(e){app.toast('La 3D est revenue mais le spectacle n’a pas pu être rechargé : '+e.message,true);}};

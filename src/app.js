@@ -346,7 +346,7 @@
             this.toast('Fichier audio déjà connu : ses partitions existantes sont réutilisées, sans régénération.');
             return;
         } const buffer = await this.audio.decode(file), id = C.uid(), assetId = C.uid(), title = file.name.replace(/\.[^.]+$/, '').slice(0, 180), song = { id, title, artist: 'Audio personnel', bpm: 120, duration: buffer.duration, charts: [], scene: sceneDefault(), audioHash: fp, audioAsset: assetId, waveform: S.wave(buffer), accent: '#70f0dc', lyrics: [], favorite: false }; await this.store.atomic([['assets', { id: assetId, blob: file, name: file.name, kind: 'audio', hash: fp }], ['songs', song]]); this.songs.push(song); this.buffers.set(id, buffer); await this.selectSong(id); this.buffer = buffer; this.bufferId = id; this.toast('Audio importé. Choisis « Générer une partition », importe un DSC/JSON, ou ouvre le studio.'); }
-        async importChart(file) { if (!this.song)
+        async importChart(file) { const owner=this.song; if (!owner)
             throw Error('Sélectionner d’abord une musique.'); if (file.size > 8 * 1024 * 1024)
             throw Error('Partition trop volumineuse : 8 Mo maximum.'); let c, report = [], ext = file.name.split('.').at(-1).toLowerCase(), raw = null; if (ext === 'dsc') {
             const result = C.parseDSC(await file.arrayBuffer(), this.song.title);
@@ -366,13 +366,27 @@
             catch (e) {
                 throw Error('Fichier JSON invalide.');
             }
+            C.chartVersion(raw);
             c = C.validateChart(raw.chart || raw, { allowEmpty: false });
+            // An exported chart may contain a scene but cannot bring media with it.
+            if (raw.scene) {
+                const assets = root.PulseDirector.assetReferences(owner.scene).map(id => ({id}));
+                root.PulseBundle.validateLibrary({format:'DIVA-PULSE-LIBRARY',version:5,assets,
+                    songs:[{id:owner.id,title:owner.title,charts:[c],scene:raw.scene}]});
+            }
             c.source = c.source === 'dsc' ? 'dsc' : 'json';
         } c.id = C.uid(); c.fileHash = await S.fingerprint(file); c.fileName = file.name; c.provenance = { ...(c.provenance || {}), importSignature: C.chartSignature(c) }; if (c.notes.at(-1)?.time + c.offset > this.song.duration + 1)
             report.push('La dernière note dépasse la durée audio. Vérifier la bonne version de la chanson et son décalage.'); if (this.song.charts.length >= 50)
-            throw Error('Maximum 50 partitions par morceau.'); const beforeImport=structuredClone(this.song); this.song.charts.push(c); if (raw?.scene)
-            this.song.scene = cleanScene(raw.scene); if (Array.isArray(raw?.lyrics))
-            this.song.lyrics = raw.lyrics.filter(l => Number.isFinite(l.time) && typeof l.text === 'string').slice(0, 3000); this.difficulty = c.difficulty; this.selectedChartId = c.id; try{await this.saveSong();}catch(e){Object.assign(this.song,beforeImport);this.selectedChartId=this.song.charts[0]?.id||null;throw e;} await this.applyScene(); this.renderLibrary(); if (this.view === 'editor') {
+            throw Error('Maximum 50 partitions par morceau.');
+            if (owner !== this.song) throw Error('Le morceau a changé. Importe à nouveau la partition.');
+            const next = {...owner, charts:[...owner.charts,c]};
+            if (raw?.scene) next.scene = cleanScene(raw.scene);
+            if (Array.isArray(raw?.lyrics)) next.lyrics = raw.lyrics.filter(l => Number.isFinite(l.time) && typeof l.text === 'string').slice(0, 3000);
+            await this.store.put('songs', next);
+            Object.assign(owner, next);
+            if (this.song !== owner) return;
+            this.difficulty = c.difficulty; this.selectedChartId = c.id;
+            await this.applyScene(); this.renderLibrary(); if (this.view === 'editor') {
             this.editor.load(c);
             this.editor.ownerId = this.song.id;
         } this.toast(`${c.notes.length} notes importées. Aucune génération n’a été appliquée.\n${report.join('\n')}`, false, 14000); }
@@ -447,7 +461,35 @@
             video.load();
             URL.revokeObjectURL(url);
         } let id = C.uid(); await this.store.atomic([['assets', { id, blob: file, name: file.name, kind: 'video' }], ['songs', { ...this.song, videoAsset: id }]]); this.song.videoAsset = id; this.toast('Clip associé. Son vidéo désactivé : la musique sélectionnée reste l’horloge du jeu.'); }
-        async importModel(file) { const info = await this.stage.loadGLB(await file.arrayBuffer(), file.name); let id = C.uid(); await this.store.atomic([['assets', { id, name: file.name, blob: file, kind: 'model' }], ['songs', { ...this.song, scene: { ...this.song.scene, modelAsset: id, modelClip: 0 } }]]); this.song.scene.modelAsset = id; this.song.scene.modelClip = 0; this.modelLoaded = id; this.renderWardrobe(); this.toast(`${info.name} importé : ${info.triangles} triangles, ${info.clips.length} animation(s).`); }
+        async importModel(file) {
+            const owner = this.song, scene = owner.scene, stage = this.stage, gl = stage.gl;
+            if (scene.mmd?.assetIds?.length) throw Error('Retire le pack MMD actif avant de choisir un GLB pour ce morceau.');
+            if (file.size > 80 * 1048576) throw Error('GLB trop volumineux. Limite de 80 Mio.');
+            const info = await stage.loadGLB(await file.arrayBuffer(), file.name, {prepare:true});
+            let adopted = false;
+            try {
+                if (owner !== this.song || owner.scene !== scene || stage.gl !== gl || !stage.available || gl.isContextLost())
+                    throw Error('La scène a changé. Sélectionne à nouveau le modèle.');
+                const id = C.uid(), next = { ...scene, modelAsset:id, modelClip:0 };
+                await this.store.atomic([['assets', { id, name:file.name, blob:file, kind:'model' }],
+                    ['songs', { ...owner, scene:next }]]);
+                owner.scene = next;
+                if (owner !== this.song) return;
+                if (stage.gl !== gl || !stage.available || gl.isContextLost()) {
+                    this.modelLoaded = null;
+                    if (stage.available && !stage.gl.isContextLost()) await this.applyScene();
+                    return;
+                }
+                stage.clearCustom();
+                stage.custom = info.model;
+                adopted = true;
+                this.modelLoaded = id;
+                this.renderWardrobe();
+                this.toast(`${info.name} importé · ${info.triangles} triangles, ${info.clips.length} animation(s).`);
+            } finally {
+                if (!adopted && stage.gl === gl) stage._disposeCustom(info.model);
+            }
+        }
         async importLyrics(file) { if (file.size > 1024 * 1024)
             throw Error('Fichier LRC trop volumineux.'); let text = await file.text(), offset = Number(text.match(/\[offset:([+-]?\d+)\]/i)?.[1] || 0) / 1000, lyrics = []; for (const line of text.split(/\r?\n/)) {
             const matches = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)], body = line.replace(/\[[^\]]*\]/g, '').trim();
@@ -930,5 +972,6 @@
     root.PulseFeedback33.install(app);
     root.PulseMediaVault.install(app);
     root.PulseLive34.install(app);
+    root.PulseBackupReminder.install(app);
     app.init().catch(e => { console.error(e); document.body.innerHTML = `<div style="padding:40px;font-family:system-ui;color:#eef;background:#102;min-height:100vh"><h1>DIVA PULSE</h1><h2>Le démarrage n’a pas abouti.</h2><p>${esc(e.message)}</p><p>Utiliser le lanceur local fourni, puis un navigateur récent. Les données existantes ne sont pas supprimées.</p></div>`; });
 })(globalThis);

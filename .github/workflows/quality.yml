@@ -93,6 +93,10 @@ jobs:
           PULSE_V37_REFERENCE: .v37-reference/index.html
           PULSE_QA_DIR: qa/v37/scene
         run: npm run test:matrix | tee qa/v37/matrix-run.log
+      - name: Check the project and the full Bible journey
+        env:
+          PULSE_QA_DIR: qa/v37/project
+        run: npm run test:project | tee qa/v37/project-run.log
       - name: Preserve commit-linked evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

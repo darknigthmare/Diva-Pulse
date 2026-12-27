@@ -8,10 +8,17 @@
         if(writerLease)return writerLease;
         writerLease=new Promise(resolve=>{
             let settled=false;
-            root.navigator.locks.request('DIVA-PULSE-V24-WRITER',{ifAvailable:true},async lock=>{
+            // A reloading tab can race the previous pagehide. Retry once without
+            // queueing behind a live writer or stealing its lock.
+            const attempt=retry=>root.navigator.locks.request('DIVA-PULSE-V24-WRITER',{ifAvailable:true},async lock=>{
+                if(!lock && retry){
+                    root.setTimeout(()=>attempt(false),120);
+                    return;
+                }
                 const state={writable:!!lock,supported:true,released:false};settled=true;resolve(state);
                 if(lock)await new Promise(release=>{root.addEventListener('pagehide',()=>{state.writable=false;state.released=true;release();},{once:true});});
-            }).catch(()=>{if(!settled)resolve({writable:true,supported:false});});
+            }).catch(()=>{if(!settled)resolve({writable:false,supported:true});});
+            attempt(root.performance?.getEntriesByType?.('navigation')?.[0]?.type==='reload');
         });return writerLease;
     }
     class Store {
@@ -62,7 +69,10 @@
                 if(!this.db){for(const [store,id]of deletes)this.memory[store].delete(id);for(const [store,value]of staged)this.memory[store].set(value.id,value);}
                 else await new Promise((resolve,reject)=>{
                     const tx=this.db.transaction([...new Set([...staged,...deletes].map(r=>r[0]))],'readwrite');
-                    tx.oncomplete=()=>resolve();tx.onerror=()=>reject(tx.error||Error('Sauvegarde impossible.'));tx.onabort=()=>reject(tx.error||Error('Sauvegarde annulée.'));
+                    let cause;
+                    tx.oncomplete=()=>resolve();
+                    tx.onerror=e=>{cause ||= e.target.error;};
+                    tx.onabort=()=>reject(cause||tx.error||Error('Sauvegarde annulée.'));
                     try{for(const [store,id]of deletes)tx.objectStore(store).delete(id);for(const [store,value]of staged)tx.objectStore(store).put(value);}
                     catch(e){try{tx.abort();}catch{}reject(e);}
                 });
@@ -71,7 +81,14 @@
                 for(const [store,value]of staged)this.remember(store,value);
                 this.emit({type:'commit',rows:staged,deletes});
                 for(const [store,id]of deletes)this.emit({type:'delete',store,id});
-            }catch(e){this.emit({type:'write-error',error:e,rows:staged,deletes});throw e;}
+            }catch(e){
+                if(e.name==='QuotaExceededError'){
+                    const message='Stockage plein. Aucune modification enregistrée. Exporte une copie depuis les réglages, puis libère de l’espace.';
+                    e=Object.assign(new Error(message,{cause:e}),{name:e.name});
+                }
+                this.emit({type:'write-error',error:e,rows:staged,deletes});
+                throw e;
+            }
         }
         async del(store,id){return this.atomic([],{deletes:[[store,id]]});}
     }
