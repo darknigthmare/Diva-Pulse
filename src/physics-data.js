@@ -44,11 +44,11 @@ function readCloth(r,info,out){
  const vertex=()=>vertexIndexSize===1?r.u():vertexIndexSize===2?r.u16():r.u32();
  const name=r.string();r.string();
  const shape=r.u(),material=r.index(materialIndexSize),group=r.u(),mask=r.u16();
- r.u();r.i();r.i(); // flags, link distance and clusters
+ const flags=r.u(),linkDistance=r.i();r.i(); // clusters
  const mass=r.f(),margin=r.f();r.i();
  const config=Array.from({length:18},()=>r.f());
  for(let i=0;i<4;i++)r.i();
- const stiffness=r.f();r.f();r.f();
+ const stiffness=r.f(),angularStiffness=r.f();r.f();
  const count=r.count(350000,rigidSize+vertexIndexSize+1),anchors=new Map();
  let unsupported=count>96;
  if(unsupported)r.skip(count*(rigidSize+vertexIndexSize+1));
@@ -108,7 +108,10 @@ function readCloth(r,info,out){
   if(runs.at(-1)?.[1]===index*3)runs.at(-1)[1]+=3;
   else runs.push([index*3,index*3+3]);
  }
- out.cloths.push({name,bone:points[0].bone,points,runs,triangles,group,mask,mass,margin,damping:config[1],stiffness,first,end});
+ const bend=flags&1&&linkDistance>=2&&linkDistance<=4?linkDistance:0;
+ if((flags&1)&&!bend)out.warnings.push('Distance de flexion ignorée pour '+name+' · 2 à 4 arêtes attendues.');
+ out.cloths.push({name,bone:points[0].bone,points,runs,triangles,group,mask,mass,margin,damping:config[1],
+  stiffness,bend,angularStiffness,first,end});
  out.cloth=out.cloths[0];
 }
 function readPmx(buffer,offset,info){
@@ -124,7 +127,7 @@ function readPmx(buffer,offset,info){
   out.softBodies=r.count(4096,120);
   out.cloths=[];
   for(let i=0;i<out.softBodies;i++)readCloth(r,info,out);
-  if(out.cloth)out.warnings.push('Tissus expérimentaux, contacts sommet-face entre couches et dans les plis. Balayage limité aux sommets des tissus. Clusters et aérodynamique ignorés.');
+  if(out.cloth)out.warnings.push('Tissus expérimentaux, contacts sommet-face et arête-arête entre couches et dans les plis. Balayage borné des sommets et arêtes. Clusters et aérodynamique ignorés.');
   if(out.softBodies>out.cloths.length)out.warnings.push('Corps souple hors périmètre conservé sans simulation. Maximum 4 nappes disjointes épinglées ou ancrées directement, 192 sommets et 384 triangles au total, 32 corps rigides. Par nappe, 96 sommets dans une plage de 1 024, 192 triangles et 16 os BDEF1, BDEF2 ou BDEF4 à poids unitaires au total.');
  }
  out.trailingBytes=r.left;

@@ -117,3 +117,40 @@ python3 tests/twist_gpu.py
 ```
 
 La comparaison porte sur ces déformations et sur le moteur graphique exécutant les tests. Elle ne certifie pas tous les squelettes ou tous les GPU.
+
+## Défilé et mouvements secondaires
+
+1. Importer [Défilé](../examples/couture/Defile.zip) comme ZIP MMD sur un morceau. Le mouvement de huit secondes et la texture locale accompagnent Vela Parade.
+2. Ouvrir « Dynamique secondaire · expérimentale », cocher l’activation et lancer l’aperçu. Vérifier les tresses aux épaules et les deux pans à la ceinture. Enregistrer pour appliquer au morceau. Désactiver pour revenir au mouvement source.
+3. En cas de saccades, réduire d’abord les itérations. Le compteur détaille les contacts, les retards, les limites de calcul et les remises à zéro. Un retour arrière annule les vitesses. Une pause conserve la pose et le retard en attente.
+
+Le générateur `python3 tools/couture.py` produit le PMX 2.1, le VMD, le TGA et le manifeste CC0 avec les empreintes des trois fichiers. La construction reprend la géométrie originale d’Orbite. Le contrôle indépendant nanoem a consommé 902 876 octets de modèle et 41 976 octets de mouvement sans erreur. Vela Parade comporte 14 724 sommets, neuf corps dont quatre mobiles, quatre liaisons et 369 clés d’os. Deux nappes de 72 sommets, 112 triangles chacune et neuf épingles par pan utilisent B-Link aux distances 2 et 3.
+
+### Référence de mouvement et budgets
+
+Le solveur local utilise Verlet en vitesse, les inerties des sphères, boîtes et capsules et la projection des contraintes de position et de vitesse. L’impulsion des ressorts se répartit sur deux demi-pas, indépendamment du nombre d’itérations. Les axes très raides utilisent une intégration implicite. La dynamique reste facultative. Ce modèle omet le terme gyroscopique et ne cherche pas à reproduire tous les comportements de Bullet.
+
+Pour MMD-01 et PER-05, `python3 tests/dynamics_reference.py` fixe le parent de chaque articulation, isole la rotation dans le plan XY puis compare 180 poses sur trois secondes à une intégration indépendante de l’équation du couple à 960 Hz par Runge-Kutta. Le calcul de référence mesure l’inertie des capsules sur 4 096 disques. Les frottements du modèle sont actifs, les collisions et l’amortissement global sont coupés. Les poses communes sont identiques à 15, 30, 60 et 120 images/s. Le seuil des huit pivots est de 0,035° d’erreur quadratique moyenne, 0,055° au pic et 0,000 001 unité pour la fermeture de l’articulation.
+
+| Modèle | Articulation isolée | Excursion | Erreur quadratique moyenne | Pic |
+|---|---|---:|---:|---:|
+| PENDULE.pmx | hinge | 105,355° | 0,0200° | 0,0411° |
+| PHYSIQUE_PMD.pmd | hinge | 42,561° | 0,0033° | 0,0064° |
+| Vela.pmx | Antenne | 4,727° | 0,0256° | 0,0423° |
+| Kilo.pmd | Antenne | 4,727° | 0,0256° | 0,0423° |
+| Parade.pmx | 左髪0, 左髪1, 右髪0, 右髪1, chacune | 5,043° | 0,0080° | 0,0153° |
+
+Sur Node 22.24 dans le cloud, les 60 pas de `node tests/v27_benchmark.cjs` donnent les temps suivants sur des assemblages synthétiques. Le pendule de contrôle reste stable pendant 3 600 pas. Ces valeurs mesurent le solveur CPU seul.
+
+| Corps | Articulations | Médiane | 95e centile |
+|---:|---:|---:|---:|
+| 2 | 1 | 0,22 ms | 1,04 ms |
+| 16 | 8 | 0,52 ms | 1,51 ms |
+| 64 | 32 | 1,92 ms | 4,41 ms |
+| 128 | 64 | 2,56 ms | 5,83 ms |
+
+Pour MMD-02, `python3 tests/parade.py` charge le ZIP dans le jeu, joue les deux premières secondes du VMD et vérifie la pause et le retour. Sous Chromium et SwiftShader, 120 pas ont donné 2 687 résolutions de contact dont 1 594 sur les arêtes, un rapport longueur/repos maximal de 1,108 et aucun dépassement des plafonds. Une même paire peut être corrigée plusieurs fois. L’animation avec la mise à jour des tampons a pris 9,2 ms en médiane et 52,3 ms au 95e centile dans cet essai. Les variations de charge du cloud limitent la portée de cette mesure. Les essais de lecture réelle sur téléphone restent distincts.
+
+- Chaque modèle accepte 128 corps et 256 articulations rigides. Le calcul des tissus est limité à 32 corps, quatre nappes disjointes, 192 sommets et 384 triangles en tout. Une nappe a au maximum 96 sommets, 192 triangles, 16 os et 384 liens de flexion de portée 2 à 4. Les nappes hors limites conservent le skinning et un diagnostic. Les câbles souples PMX, clusters et ancrages de proximité restent à part.
+- Les collisions utilisent les masques réciproques. Une intersection des intervalles balayés sur trois axes restreint les tests entre arêtes. Les bords voisins de la même nappe sont exclus. Les capsules peuvent toucher une autre capsule, une sphère, une boîte orientée ou une arête de vêtement. Les arêtes des vêtements utilisent les sphères et capsules directement. Les boîtes de décor utilisent les sommets du tissu. Le balayage interpole linéairement les extrémités, avec une approximation en cas de rotation rapide.
+- Par pas de 1/60 s, le solveur plafonne le travail à 12 288 paires d’arêtes, 2 048 tests fins d’arêtes dont 256 balayages, 4 096 tests sommet-face et 512 autres balayages. Une limite atteinte peut laisser une intersection. Le rattrapage est limité à 12 pas par image, 128 poses et une seconde de retard. Une surcharge, un saut ou une discontinuité de pose réinitialise la simulation en indiquant le motif.

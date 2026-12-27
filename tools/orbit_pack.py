@@ -281,6 +281,11 @@ class Robot:
                 out.pack('HB', i, 1)
             out.pack('B', 0)
             out.zeros(1000)
+        self.physics(out)
+        return out
+
+    def physics(self, out):
+        pmx = self.modern
         # A kinematic attachment and a movable aerial share a spring joint.
         out.pack('i', 2)
         for i, (name, offset) in enumerate((('頭', (0., 2.95, .5)), ('リボン', (0., .85, 0.)))):
@@ -304,7 +309,6 @@ class Robot:
                  -.4, -.4, -.4, .4, .4, .4, *ZERO, 12., 10., 12.)
         if pmx:
             out.pack('i', 0)
-        return out
 
 
 def project(performers, version=2, with_prop=True, corrupt=False):
