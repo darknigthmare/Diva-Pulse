@@ -102,3 +102,7 @@ npm run test:browser:scene
 - [Voyelles et cinématique inverse](../tests/visemes.cjs) et [édition HTTP](../tests/visemes.py) avec rechargement, JSON, sauvegarde et comparaison des cinq bouches au même instant.
 - [Tournées](../tests/career.py) avec rejouabilité, annulation, double activation, profil et transfert dans un nouveau contexte.
 - [Budgets et résultats](../tests/concert.cjs), [Web Audio](../tests/concert_feedback.py), [effets isolés et restauration WebGL](../tests/concert_post.py) et [cadence tactile simulée](../tests/concert_mobile.py). Le dernier test mesure les demandes de dessin en remplaçant le dessin 3D pendant le comptage. Le rendu des trois paliers est vérifié séparément.
+
+## Écoute au casque et en stéréo
+
+Le [guide acoustique](ACOUSTIQUE.md) décrit les quatre salles, le positionnement des frappes et du public, le test au casque et les mesures reproductibles du trajet audio.

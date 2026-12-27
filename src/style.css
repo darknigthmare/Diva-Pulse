@@ -272,3 +272,9 @@
 #sessionPanel label{font-size:13px;margin:12px 0}
 #sessionPanel select{display:block;width:100%;margin-top:5px}
 #sessionPanel .buttons{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+#roomPanel{margin:14px 0;padding:0 14px;border:1px solid var(--line);border-radius:10px;grid-column:1/-1}
+#roomPanel summary{cursor:pointer;padding:14px 0;font-weight:650;font-size:13px;color:var(--accent)}
+#roomPanel p{color:#bbcadc;font-size:13px;line-height:1.55;max-width:70ch}
+#roomPanel label{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin:14px 0;font-size:13px}
+#roomPanel label select,#roomPanel input{grid-column:1/-1;width:100%;margin:0;accent-color:var(--accent)}
+#roomPanel output{font-variant-numeric:tabular-nums;color:var(--accent)}

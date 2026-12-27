@@ -146,10 +146,10 @@ function audiencePCM(name,rate,channel=0){
  return out;
 }
 class SoundBank{
- constructor(audio){this.audio=audio;this.cache=new Map();this.voices=new Set();this.stats={played:0,dropped:0};}
- stop(crowdOnly=false){for(const v of [...this.voices]){if(crowdOnly&&!v.crowd)continue;try{v.source.stop();}catch{}v.cleanup();}}
+ constructor(audio,snapshot){this.audio=audio;this.room=root.PulseRoomAudio?new root.PulseRoomAudio.Room(snapshot):null;this.cache=new Map();this.voices=new Set();this.stats={played:0,dropped:0};}
+ stop(crowdOnly=false){this.room?.stop(crowdOnly);for(const v of [...this.voices]){if(crowdOnly&&!v.crowd)continue;try{v.source.stop();}catch{}v.cleanup();}}
  play(event,settings={}){try{return this._play(event,settings||{});}catch{this.stats.dropped++;return false;}}
- prepareContext(ctx){if(this.context!==ctx){this.stop();this.cache.clear();this.context=ctx;}}
+ prepareContext(ctx){if(this.context!==ctx){this.stop();this.room?.reset();this.cache.clear();this.context=ctx;}}
  bufferFor(ctx,event,style){
   if(CROWD.has(event?.crowd)){
    const key='crowd/'+ctx.sampleRate+'/'+event.crowd;
@@ -169,7 +169,9 @@ class SoundBank{
  }
  prewarm(settings={}){
   const ctx=this.audio.ctx;if(!ctx||ctx.state!=='running')return 0;
-  this.prepareContext(ctx);const style=options(settings).sfxStyle;let count=0;
+  this.prepareContext(ctx);
+  try{this.room?.prepare(ctx,settings)}catch{/* Spatial cues may use the direct path. */}
+  const style=options(settings).sfxStyle;let count=0;
   for(const rating of RATINGS)for(let lane=0;lane<6;lane++){
    const types=['COOL','FINE'].includes(rating)?['tap','slide','hold','chain']:['tap','slide'];
    for(const type of types){this.bufferFor(ctx,{rating,note:{lane,type}},style);count++;}
@@ -200,15 +202,20 @@ class SoundBank{
   const source=ctx.createBufferSource(),gain=ctx.createGain();gain.gain.value=crowd?(crowd==='impact'?.15:.19):.12;source.buffer=buffer;
   if(event.milestone&&source.playbackRate)
    source.playbackRate.value=event.milestone%100===0?1.42:event.milestone%50===0?1.29:1.18;
-  const v={source,crowd,cleanup:()=>{source.onended=null;try{source.disconnect();gain.disconnect();}catch{}this.voices.delete(v);}};
-  try{source.connect(gain);gain.connect(a.sfxGain);source.onended=v.cleanup;this.voices.add(v);source.start();this.stats.played++;return true;}
+  let detach=null;
+  const v={source,crowd,cleanup:()=>{source.onended=null;try{source.disconnect();gain.disconnect()}catch{}
+   detach?.();detach=null;this.voices.delete(v);}};
+  try{source.connect(gain);
+   if(this.room)detach=this.room.route(ctx,gain,a.sfxGain,event,settings);
+   else gain.connect(a.sfxGain);
+   source.onended=v.cleanup;this.voices.add(v);source.start();this.stats.played++;return true;}
   catch{v.cleanup();this.stats.dropped++;return false;}
  }
 }
 function install(app){
  const $=id=>document.getElementById(id),C=root.PulseCore;
  const wrap=(name,fn)=>{const old=app[name].bind(app);app[name]=(...args)=>fn(old,...args);};
- const motion=matchMedia('(prefers-reduced-motion: reduce)'),effects=new Effects(),sounds=new SoundBank(app.audio);
+ const motion=matchMedia('(prefers-reduced-motion: reduce)'),effects=new Effects(),sounds=new SoundBank(app.audio,()=>root.PulseRoomAudio.scene(app.stage));
  app.feedback33={effects,sounds};
  const reduced=()=>motion.matches||app.settings.reduceMotion===true;
  app.isMotionReduced=reduced;
@@ -289,7 +296,9 @@ function install(app){
   <p id="motionPreference33" role="status"></p>
   <p>Les effets respectent « Réduire les éclats », « Réduire les mouvements » et la préférence du système. Au maximum 48 impacts, 96 étincelles et 12 sons simultanés. Aucun flash plein écran.</p>
  </section>`);
+ const syncRoom=root.PulseRoomAudio?.controls(app,sounds.room,sounds);
  const sync=()=>{
+  syncRoom?.();
   $('crowdSound').checked=app.settings.crowdSound===true;
   $('concertBursts').checked=app.settings.concertBursts===true;
   const o=options(app.settings);$('resultSound').checked=app.settings.resultSound!==false;$('vfxIntensity').value=o.vfxIntensity;$('vfxIntensityOut').textContent=Math.round(o.vfxIntensity*100)+' %';$('sfxStyle').value=o.sfxStyle;$('missSound').checked=o.missSound;$('motionPreference33').textContent=reduced()?'Mouvements réduits : halos fixes, sans particules.':'Effets localisés actifs ; symboles et timing prioritaires.';};
