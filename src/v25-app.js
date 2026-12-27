@@ -19,9 +19,9 @@ function install(app){
    try{worker=new Worker(url);worker.onmessage=e=>e.data.ok?finish(null,e.data.result):finish(Error(e.data.error));worker.onerror=e=>finish(Error(e.message||'Analyse visage interrompue.'));signal?.addEventListener('abort',cancel,{once:true});if(signal?.aborted)return cancel();worker.postMessage({channels,sampleRate:buffer.sampleRate,voiceGuide},channels.map(c=>c.buffer));}catch(e){finish(e);}
   });
  };
- wrap('publishMappedSong',async(old,song,buffer,asset,original)=>{
-  if(app.settings.autoFaceImport&&!song.scene.faceTrack){try{const a=await app.analyzeFaceBuffer(buffer,app.analysisAbort?.signal);song.scene={...song.scene,faceTrack:F.validate({mode:'audio',duration:song.duration,envelope:a.envelope,sourceKind:'mix',sourceHash:song.audioHash||null,sourceName:song.title})};song.faceWarning=a.silent?'Signal quasi silencieux : bouche immobile.':'Ouverture pilotée par le mix, pas par des phonèmes.';}catch(e){if(e.name==='AbortError')throw e;song.faceWarning=e.message;}}
-  return old(song,buffer,asset,original);
+ wrap('publishMappedSong',async(old,song,buffer,asset,original,signal)=>{
+  if(app.settings.autoFaceImport&&!song.scene.faceTrack){try{const a=await app.analyzeFaceBuffer(buffer,signal);song.scene={...song.scene,faceTrack:F.validate({mode:'audio',duration:song.duration,envelope:a.envelope,sourceKind:'mix',sourceHash:song.audioHash||null,sourceName:song.title})};song.faceWarning=a.silent?'Signal quasi silencieux : bouche immobile.':'Ouverture pilotée par le mix, pas par des phonèmes.';}catch(e){if(e.name==='AbortError')throw e;song.faceWarning=e.message;}}
+  return old(song,buffer,asset,original,signal);
  });
  wrap('applyScene',async old=>{app.stage.faceTrack=app.song?.scene?.faceTrack?F.validate(app.song.scene.faceTrack):null;return old();});
  const resetPreview=()=>{app.facePreviewTime=null;app.stage.faceTrack=app.song?.scene?.faceTrack||null;};

@@ -7,6 +7,11 @@ const LIMITS=[45,90,150,240,380,600,900,1350,2000,2800,3700,4600,5513];
 function validate(p){
  if(!p||p.version!==26||p.rate!==FPS||p.bands!==BANDS||!Number.isFinite(p.duration)||p.duration<.1||p.duration>MAX_SECONDS+.01)throw Error('Empreinte acoustique incompatible.');
  const count=Math.ceil(p.duration*FPS);
+ if(p.detail!==undefined){
+  const d=p.detail;
+  if(d?.version!==1||d.rate!==200||typeof d.levels!=='string'||d.levels.length!==Math.ceil(p.duration*d.rate)||/[^#-~]/.test(d.levels))
+   throw Error('Empreinte acoustique fine incompatible.');
+ }
  if(!Array.isArray(p.energy)||p.energy.length!==count||!Array.isArray(p.spectrum)||p.spectrum.length!==count*BANDS)throw Error('Taille de l’empreinte acoustique invalide.');
  if(p.energy.some(x=>!Number.isInteger(x)||x<0||x>255)||p.spectrum.some(x=>!Number.isInteger(x)||x<0||x>255))throw Error('Valeur acoustique invalide.');
  return p;
@@ -34,9 +39,52 @@ function analyze(channels,sampleRate=RATE){
  }
  const sorted=Array.from(energies).sort((a,b)=>a-b),peak=sorted[Math.floor((count-1)*.97)]||0;
  const energy=Array.from(energies,x=>Math.round(Math.min(1,x/Math.max(peak,.0001))*255));
- return validate({version:26,rate:FPS,bands:BANDS,duration,energy,spectrum});
+ // Optional envelope at 5 ms, one printable character per bin. Legacy V26
+ // descriptors remain usable with their original 50 ms comparison.
+ const rate=200;
+ let levels='';
+ for(let i=0;i<Math.ceil(duration*rate);i++){
+  const start=Math.floor(i*RATE/rate),end=Math.min(length,Math.floor((i+1)*RATE/rate));
+  let sum=0;
+  for(const ch of channels)for(let k=start;k<end;k++)sum+=ch[k]*ch[k];
+  const rms=Math.sqrt(sum/(channels.length*(end-start)));
+  levels+=String.fromCharCode(35+Math.min(91,Math.round(70*rms/Math.max(.0001,peak))));
+ }
+ return validate({version:26,rate:FPS,bands:BANDS,duration,energy,spectrum,detail:{version:1,rate,levels}});
 }
 function corr(a,b){const n=a.length;if(n<10)return 0;let x=0,y=0,xx=0,yy=0,xy=0;for(let i=0;i<n;i++){x+=a[i];y+=b[i];xx+=a[i]*a[i];yy+=b[i]*b[i];xy+=a[i]*b[i];}const d=Math.sqrt(Math.max(0,n*xx-x*x)*Math.max(0,n*yy-y*y));return d>1e-7?(n*xy-x*y)/d:0;}
+function measureOffset(source,target,coarse){
+ const a=source.detail,b=target.detail;
+ if(!a||!b)return null;
+ const rate=a.rate,center=Math.round(coarse*rate),span=24;
+ const start=Math.max(0,span-center),end=Math.min(a.levels.length,b.levels.length-center-span);
+ const markers=[];
+ for(let part=0;part<7;part++){
+  const mid=Math.round(start+(end-start)*(part+.5)/7);
+  const half=Math.min(rate*2,Math.floor((end-start)/14));
+  if(half<50)continue;
+  const scores=[];
+  for(let shift=center-span;shift<=center+span;shift++){
+   let x=0,y=0,xx=0,yy=0,xy=0;
+   for(let i=mid-half;i<mid+half;i++){
+    const u=a.levels.charCodeAt(i),v=b.levels.charCodeAt(i+shift);
+    x+=u;y+=v;xx+=u*u;yy+=v*v;xy+=u*v;
+   }
+   const n=2*half,vx=xx-x*x/n,vy=yy-y*y/n;
+   const score=vx>4*n&&vy>4*n?(xy-x*y/n)/Math.sqrt(vx*vy):0;
+   scores.push({shift,score});
+  }
+  scores.sort((u,v)=>v.score-u.score);
+  const peak=scores[0];
+  if(peak.score<.72 || scores.some(s=>Math.abs(s.shift-peak.shift)>4 && s.score>peak.score-.012))continue;
+  markers.push({at:mid/rate,ms:peak.shift*5,score:+peak.score.toFixed(3)});
+ }
+ if(markers.length<3)return null;
+ const sorted=markers.map(m=>m.ms).sort((a,b)=>a-b);
+ const ms=sorted[Math.floor(sorted.length/2)];
+ const drift=markers.at(-1).ms-markers[0].ms,spread=sorted.at(-1)-sorted[0];
+ return {offset:ms/1000,drift,spread,stable:spread<=30&&Math.abs(ms)<=2000,markers};
+}
 function compare(source,target){
  validate(source);validate(target);
  const rejected=reason=>({candidate:false,reason,score:0,offset:0,identityVerified:false});
@@ -55,6 +103,15 @@ function compare(source,target){
  }
  if(!best)return rejected('Recouvrement insuffisant.');
  best.candidate=best.rhythm>=.92&&best.shape>=.94&&best.segments.filter(x=>x>=.82).length>=3;
+ if(best.shape>=.88&&best.rhythm>=.6){
+  const fine=measureOffset(source,target,best.offset);
+  if(fine){
+   best.timing=fine;
+   if(!fine.stable)return {...best,candidate:false,reason:'Décalage variable entre les passages. Copie refusée.'};
+   best.offset=fine.offset;
+   if(fine.markers.length>=5 && fine.markers.every(x=>x.score>=.91) && best.shape>=.92 && best.rhythm>=.9)best.candidate=true;
+  }
+ }
  best.reason=best.candidate?'Ressemblance forte ; vérifier la version, les frappes et le décalage avant copie.':'Ressemblance insuffisante pour proposer les partitions.';
  return best;
 }
@@ -63,7 +120,10 @@ function copyCharts(source,target,ids,offset){
  if(!Number.isFinite(offset)||Math.abs(offset)>2)throw Error('Décalage de copie limité à ±2 secondes.');
  if(source.id===target.id||!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||ids.length>50)throw Error('Sélection de partitions invalide.');
  if(target.charts.length+ids.length>50)throw Error('Maximum 50 partitions par morceau.');
- const copies=ids.map(id=>{const original=source.charts.find(c=>c.id===id);if(!original)throw Error('Partition source absente.');const total=(original.offset||0)+offset;if(Math.abs(total)>30)throw Error('Offset de partition hors plage.');const chart=C.validateChart({...structuredClone(original),id:C.uid(),title:original.title+' · copie à vérifier',offset:total,source:'acoustic-copy',provenance:{...original.provenance,method:'local-acoustic-candidate-v26',sourceSongId:source.id,sourceChartId:original.id,sourceSignature:C.chartSignature(original),sourceAudioHash:source.audioHash||null,targetAudioHash:target.audioHash||null,acceptedOffset:offset,identityVerified:false,acceptedAt:new Date().toISOString()}});if(chart.notes.some(n=>n.time+chart.offset<-.001||n.time+chart.offset>target.duration+.001))throw Error('Une note sortirait de l’audio cible ; copie refusée.');return chart;});
+ if(Math.abs(source.duration-target.duration)>2.05)throw Error('Les durées divergent. Vérifie la version audio.');
+ const fit=source.acoustic26 && target.acoustic26 ? compare(source.acoustic26,target.acoustic26) : null;
+ if(fit && !fit.candidate)throw Error(fit.reason);
+ const copies=ids.map(id=>{const original=source.charts.find(c=>c.id===id);if(!original)throw Error('Partition source absente.');const total=(original.offset||0)+offset;if(Math.abs(total)>30)throw Error('Offset de partition hors plage.');const chart=C.validateChart({...structuredClone(original),id:C.uid(),title:original.title+' · copie à vérifier',offset:total,source:'acoustic-copy',provenance:{...original.provenance,method:'local-acoustic-candidate-v26',sourceSongId:source.id,sourceChartId:original.id,sourceSignature:C.chartSignature(original),sourceAudioHash:source.audioHash||null,targetAudioHash:target.audioHash||null,acceptedOffset:offset,measuredOffset:fit?.offset,driftMs:fit?.timing?.drift,identityVerified:false,acceptedAt:new Date().toISOString()}});if(chart.notes.some(n=>n.time+chart.offset<-.001||n.time+chart.offset+(n.type==='hold'?n.duration:0)>target.duration+.001))throw Error('Une note sortirait de l’audio cible ; copie refusée.');return chart;});
  return {...target,charts:[...target.charts,...copies]};
 }
 function workerSource(){return 'const A=('+factory.toString()+')();onmessage=e=>{try{const d=e.data;postMessage({ok:true,result:d.action==="analyze"?A.analyze(d.channels,d.sampleRate):d.sources.map(s=>({songId:s.songId,...A.compare(s.fingerprint,d.target)})).filter(x=>x.candidate).sort((a,b)=>b.score-a.score)});}catch(x){postMessage({ok:false,error:x.message});}};';}

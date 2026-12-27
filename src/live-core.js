@@ -30,7 +30,7 @@ function cleanCatalogEntry(raw,index=0){
   if(raw.demoId!=null&&!C.DEMOS.some(d=>d.id===raw.demoId))throw Error('Instrumental de catalogue inconnu.');
   let sourceUrl=String(raw.sourceUrl||'');if(sourceUrl&&!/^https?:\/\//i.test(sourceUrl))throw Error('Adresse source HTTP(S) attendue.');
   const charts=raw.charts.map(c=>C.validateChart(c,{allowEmpty:false}));
-  return {id:String(raw.id||C.uid()).slice(0,180),title:String(raw.title||`Morceau ${index+1}`).slice(0,180),artist:String(raw.artist||'').slice(0,180),author:String(raw.author||'').slice(0,180),edition:String(raw.edition||'Non précisée').slice(0,100),sourceUrl:sourceUrl.slice(0,2048),duration:Math.max(0,Math.min(7200,Number(raw.duration)||0)),audioHash:raw.audioHash||null,demoId:raw.demoId||null,charts};
+  return {id:String(raw.id||C.uid()).slice(0,180),title:String(raw.title||`Morceau ${index+1}`).slice(0,180),artist:String(raw.artist||'').slice(0,180),author:String(raw.author||'').slice(0,180),edition:String(raw.edition||'Non précisée').slice(0,100),sourceUrl:sourceUrl.slice(0,2048),license:String(raw.license||'').slice(0,180),remote:raw.remote===true,duration:Math.max(0,Math.min(7200,Number(raw.duration)||0)),audioHash:raw.audioHash||null,demoId:raw.demoId||null,charts};
 }
 function validateCatalog(raw){
   if(raw?.format!=='DIVA-PULSE-CHART-CATALOG'||raw.version!==1||!Array.isArray(raw.entries)||raw.entries.length>250)throw Error('Catalogue .pulsecharts version 1 attendu (250 morceaux maximum).');
@@ -51,7 +51,7 @@ function attachCatalog(song,entry,{allowUnverified=false,difficulties=null}={}){
   const selected=clean.charts.filter(c=>!difficulties||difficulties.includes(c.difficulty));let duplicates=0;
   const out=clone(song),sigs=new Set(out.charts.map(c=>`${c.difficulty}:${JSON.stringify([c.offset,c.notes,c.tempoMap,c.gridOffset,c.sections])}`));
   for(const c of selected){const key=`${c.difficulty}:${JSON.stringify([c.offset,c.notes,c.tempoMap,c.gridOffset,c.sections])}`;if(sigs.has(key)){duplicates++;continue;}sigs.add(key);
-    out.charts.push({...clone(c),id:C.uid(),source:'catalogue',parent:{id:c.id,source:c.source},provenance:{...c.provenance,catalogId:clean.id,catalogTitle:clean.title,catalogEdition:clean.edition,author:clean.author,identity:match.level,importSignature:C.chartSignature(c)}});
+    out.charts.push({...clone(c),id:C.uid(),source:'catalogue',parent:{id:c.id,source:c.source},provenance:{...c.provenance,catalogId:clean.id,catalogTitle:clean.title,catalogEdition:clean.edition,author:clean.author,license:clean.license,sourceUrl:clean.sourceUrl,identity:match.level,importSignature:C.chartSignature(c)}});
   }
   if(out.charts.length>50)throw Error('Maximum 50 partitions par morceau. Aucune partition ajoutée.');
   return {song:out,added:out.charts.length-song.charts.length,duplicates,match};

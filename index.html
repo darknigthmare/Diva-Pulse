@@ -554,7 +554,7 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
   <footer class="library-footer"><span><kbd>D</kbd> △ <kbd>F</kbd> □ <kbd>J</kbd> × <kbd>K</kbd> ○ <kbd>S</kbd> ‹ <kbd>L</kbd> ›</span><span>CLAVIER · MANETTE · TACTILE</span><button id="helpButton">Comment jouer ?</button></footer>
  </main>
  <section id="wardrobe" class="view"><div class="wardrobe-panel"><div class="eyebrow">02 / MODULE SELECT</div><h1>COMPOSE<br><em>TON LIVE.</em></h1><p class="muted">Silhouettes procédurales inspirées des personnages. Elles ne remplacent pas les modèles détaillés de Project DIVA.</p><label>Emplacement du personnage<select id="castSlot"><option value="0">1 · Soliste / centre</option><option value="1">2 · Partenaire gauche</option><option value="2">3 · Partenaire droite</option></select></label><div id="avatarGrid" class="avatar-grid"></div><button id="removeCast" class="subtle">Retirer ce partenaire</button><h3>MODULE / TENUE</h3><div id="costumeGrid" class="choice-grid"></div><h3>ENVIRONNEMENT</h3><div id="stageGrid" class="choice-grid"></div><label class="check"><input id="stageLights" type="checkbox" checked> Lumières de concert & public</label><label>Écart des partenaires<input id="castSpacing" type="range" min=".7" max="1.5" step=".05" value="1"></label><div class="two-col"><label>Caméra<select id="sceneCamera"><option value="auto">Montage automatique</option><option value="front">Face</option><option value="close">Portrait</option><option value="wide">Plan large</option><option value="orbit">Travelling orbital</option><option value="high">Plongée</option></select></label><label>Chorégraphie<select id="sceneDance"><option value="idol">Idol pulse</option><option value="step">Step groove</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="reach">Reach</option><option value="spin">Spin</option><option value="pose">Pose</option></select></label></div><details><summary>Importer ton modèle 3D GLB</summary><p class="muted">GLB autonome : maillage, textures, squelette et animations LINEAR/STEP embarqués. Sans Draco, morph targets ni ressources externes. Un modèle importé remplace la distribution procédurale.</p><button id="importModel" class="secondary">＋ Importer .glb</button><button id="clearModel" class="subtle">Revenir aux silhouettes</button><select id="modelClips" aria-label="Animation du modèle" hidden></select><div class="two-col"><label>Rotation GLB (°)<input id="modelRotation" type="number" min="-180" max="180" step="5" value="0"></label><label>Taille GLB<input id="modelScale" type="number" min=".3" max="3" step=".05" value="1"></label></div><p id="modelInfo" class="muted"></p></details><details id="mmdPanel"><summary>MMD Stage · PMX/PMD + VMD/VPD</summary><p class="muted">Importe tes propres modèles et motions MikuMikuDance. Les fichiers restent locaux. Les droits des modèles, textures et motions restent ceux de leurs auteurs.</p><div class="mmd-actions"><button id="importMmd" class="secondary">＋ Importer un pack MMD</button><button id="clearMmd" class="subtle">Retirer le pack</button></div><input id="mmdInput" type="file" accept=".pmx,.pmd,.vmd,.vpd,.png,.jpg,.jpeg,.bmp,.tga,.sph,.spa" multiple hidden><div id="mmdInfo" class="mmd-info muted">Aucun pack MMD associé.</div><div class="two-col"><label>Offset motion (ms)<input id="mmdOffset" type="number" step="1" value="0"></label><label>Vitesse motion<input id="mmdRate" type="number" min=".25" max="4" step=".01" value="1"></label></div><label class="check"><input id="mmdCamera" type="checkbox" checked> Utiliser la caméra VMD si disponible</label><label class="check"><input id="mmdIk" type="checkbox" checked> IK MMD (solveur CCD)</label><label class="check"><input id="mmdLoop" type="checkbox"> Boucler la motion si elle est plus courte que le morceau</label><label class="check disabled"><input id="mmdPhysics" type="checkbox" disabled> Physique Bullet / rigid bodies — à venir</label><p class="mmd-runtime" id="mmdRuntime">Lecteur MMD : préparation…</p></details><button class="primary" data-view="library">VALIDER & RETOURNER AUX MORCEAUX</button></div><div class="wardrobe-right"><span class="tag">APERÇU 3D TEMPS RÉEL</span><button id="captureModel" class="secondary">Capturer la scène</button></div></section>
- <section id="editor" class="view editor-view"><div class="editor-head"><div><div class="eyebrow">03 / CHART & PV STUDIO</div><h2>ÉCRIS LE RYTHME.</h2></div><div class="toolbar"><button id="editorNew">Nouvelle partition</button><button id="editorSave" class="primary">Enregistrer</button><button id="editorExport">Exporter JSON</button><button id="editorCSV">CSV</button><button id="editorMIDI">MIDI</button><button id="editorAudit">Contrôler</button><button id="editorImport">Importer</button></div></div><div class="editor-meta"><label>Partition<select id="editorChart"></select></label><label>Titre<input id="editorTitle" maxlength="180"></label><label>Difficulté<select id="editorDifficulty"></select></label><label>BPM<input id="editorBpm" type="number" min="20" max="400" step=".01"></label><label>Décalage (s)<input id="editorOffset" type="number" min="-30" max="30" step=".001"></label></div><details class="tempo-panel"><summary>CARTE DE TEMPO — BPM variables & repère de grille</summary><p class="muted">Temps de la partition, avant son décalage audio. Changer un tempo ne déplace pas les notes importées.</p><div class="tempo-toolbar"><label>À (s)<input id="tempoTime" type="number" min="0" step=".001" value="0"></label><label>BPM<input id="tempoBpm" type="number" min="20" max="400" step=".01" value="120"></label><button id="tempoAdd">Ajouter / remplacer</button><button id="tempoAtCursor">À la tête de lecture</button><label>Repère de grille (s)<input id="gridOrigin" type="number" min="-30" max="30" step=".001" value="0"></label></div><div id="tempoList"></div></details><div class="editor-work"><div class="timeline-panel"><div class="timeline-toolbar"><button id="editorPlay" class="secondary">▶ Écouter</button><button id="editorRecord">● Enregistrer les touches</button><button id="editorStop" aria-label="Arrêter la lecture ou la prise">■</button><button id="undoButton" title="Ctrl+Z">↶</button><button id="redoButton" title="Ctrl+Y">↷</button><label>Grille<select id="editorGrid"><option value="0">Libre</option><option value="4">1/4</option><option value="8" selected>1/8</option><option value="16">1/16</option><option value="12">1/12 · triolet</option><option value="24">1/24 · triolet</option><option value="32">1/32</option><option value="48">1/48</option></select></label><label>Vue<select id="editorZoom"><option value="4">4 s</option><option value="8" selected>8 s</option><option value="16">16 s</option><option value="32">32 s</option></select></label><output id="editorTime">00:00.000</output></div><div class="selection-tools"><output id="selectionCount">0 sélectionnée</output><button id="selectAll">Tout</button><button id="selectVisible">Visible</button><button id="selectNone">Désélectionner</button><button id="copyNotes">Copier</button><button id="pasteNotes">Coller au curseur</button><label class="check"><input id="editorMetronome" type="checkbox"> Métronome</label></div><details id="keyboardNotes">
+ <section id="editor" class="view editor-view"><div class="editor-head"><div><div class="eyebrow">03 / CHART & PV STUDIO</div><h2>ÉCRIS LE RYTHME.</h2></div><div class="toolbar"><button id="editorNew">Nouvelle partition</button><button id="editorSave" class="primary">Enregistrer</button><button id="editorExport">Exporter JSON</button><button id="editorCSV">CSV</button><button id="editorMIDI">MIDI</button><button id="editorAudit">Contrôler</button><button id="editorImport">Importer</button></div></div><div class="editor-meta"><label>Partition<select id="editorChart"></select></label><label>Titre<input id="editorTitle" maxlength="180"></label><label>Difficulté<select id="editorDifficulty"></select></label><label>BPM<input id="editorBpm" type="number" min="20" max="400" step=".01"></label><label>Décalage (s)<input id="editorOffset" type="number" min="-30" max="30" step=".001"></label></div><details class="tempo-panel"><summary>CARTE DE TEMPO — BPM variables & repère de grille</summary><p class="muted">Temps de la partition, avant son décalage audio. Changer un tempo ne déplace pas les notes importées.</p><div class="tempo-toolbar"><label>À (s)<input id="tempoTime" type="number" min="0" step=".001" value="0"></label><label>BPM<input id="tempoBpm" type="number" min="20" max="400" step=".01" value="120"></label><button id="tempoAdd">Ajouter / remplacer</button><button id="tempoAtCursor">À la tête de lecture</button><label>Repère de grille (s)<input id="gridOrigin" type="number" min="-30" max="30" step=".001" value="0"></label></div><div id="tempoList"></div></details><div class="editor-work"><div class="timeline-panel"><div class="timeline-toolbar"><button id="editorPlay" class="secondary">▶ Écouter</button><button id="editorRecord">● Enregistrer les touches</button><button id="editorStop" aria-label="Arrêter la lecture ou la prise">■</button><button id="undoButton" title="Ctrl+Z">↶</button><button id="redoButton" title="Ctrl+Y">↷</button><label>Grille<select id="editorGrid"><option value="0">Libre</option><option value="4">1/4</option><option value="8" selected>1/8</option><option value="16">1/16</option><option value="12">1/12 · triolet</option><option value="24">1/24 · triolet</option><option value="32">1/32</option><option value="48">1/48</option></select></label><label>Vue<select id="editorZoom"><option value="4">4 s</option><option value="8" selected>8 s</option><option value="16">16 s</option><option value="32">32 s</option></select></label><output id="editorTime">00:00.000</output></div><div class="selection-tools"><output id="selectionCount">0 sélectionnée</output><button id="selectAll">Tout</button><button id="selectVisible">Visible</button><button id="selectNone">Désélectionner</button><button id="lockNotes" aria-pressed="false" disabled>Verrouiller</button><button id="copyNotes">Copier</button><button id="pasteNotes">Coller au curseur</button><label class="check"><input id="editorMetronome" type="checkbox"> Métronome</label></div><details id="keyboardNotes">
     <summary>Édition au clavier</summary>
     <p id="entryHint">Temps de la partition avant décalage. La grille s’applique à l’ajout. Choisis « Modifier » pour ajuster la note au millième de seconde.</p>
     <div class="note-entry">
@@ -612,6 +612,11 @@ const LIMITS=[45,90,150,240,380,600,900,1350,2000,2800,3700,4600,5513];
 function validate(p){
  if(!p||p.version!==26||p.rate!==FPS||p.bands!==BANDS||!Number.isFinite(p.duration)||p.duration<.1||p.duration>MAX_SECONDS+.01)throw Error('Empreinte acoustique incompatible.');
  const count=Math.ceil(p.duration*FPS);
+ if(p.detail!==undefined){
+  const d=p.detail;
+  if(d?.version!==1||d.rate!==200||typeof d.levels!=='string'||d.levels.length!==Math.ceil(p.duration*d.rate)||/[^#-~]/.test(d.levels))
+   throw Error('Empreinte acoustique fine incompatible.');
+ }
  if(!Array.isArray(p.energy)||p.energy.length!==count||!Array.isArray(p.spectrum)||p.spectrum.length!==count*BANDS)throw Error('Taille de l’empreinte acoustique invalide.');
  if(p.energy.some(x=>!Number.isInteger(x)||x<0||x>255)||p.spectrum.some(x=>!Number.isInteger(x)||x<0||x>255))throw Error('Valeur acoustique invalide.');
  return p;
@@ -639,9 +644,52 @@ function analyze(channels,sampleRate=RATE){
  }
  const sorted=Array.from(energies).sort((a,b)=>a-b),peak=sorted[Math.floor((count-1)*.97)]||0;
  const energy=Array.from(energies,x=>Math.round(Math.min(1,x/Math.max(peak,.0001))*255));
- return validate({version:26,rate:FPS,bands:BANDS,duration,energy,spectrum});
+ // Optional envelope at 5 ms, one printable character per bin. Legacy V26
+ // descriptors remain usable with their original 50 ms comparison.
+ const rate=200;
+ let levels='';
+ for(let i=0;i<Math.ceil(duration*rate);i++){
+  const start=Math.floor(i*RATE/rate),end=Math.min(length,Math.floor((i+1)*RATE/rate));
+  let sum=0;
+  for(const ch of channels)for(let k=start;k<end;k++)sum+=ch[k]*ch[k];
+  const rms=Math.sqrt(sum/(channels.length*(end-start)));
+  levels+=String.fromCharCode(35+Math.min(91,Math.round(70*rms/Math.max(.0001,peak))));
+ }
+ return validate({version:26,rate:FPS,bands:BANDS,duration,energy,spectrum,detail:{version:1,rate,levels}});
 }
 function corr(a,b){const n=a.length;if(n<10)return 0;let x=0,y=0,xx=0,yy=0,xy=0;for(let i=0;i<n;i++){x+=a[i];y+=b[i];xx+=a[i]*a[i];yy+=b[i]*b[i];xy+=a[i]*b[i];}const d=Math.sqrt(Math.max(0,n*xx-x*x)*Math.max(0,n*yy-y*y));return d>1e-7?(n*xy-x*y)/d:0;}
+function measureOffset(source,target,coarse){
+ const a=source.detail,b=target.detail;
+ if(!a||!b)return null;
+ const rate=a.rate,center=Math.round(coarse*rate),span=24;
+ const start=Math.max(0,span-center),end=Math.min(a.levels.length,b.levels.length-center-span);
+ const markers=[];
+ for(let part=0;part<7;part++){
+  const mid=Math.round(start+(end-start)*(part+.5)/7);
+  const half=Math.min(rate*2,Math.floor((end-start)/14));
+  if(half<50)continue;
+  const scores=[];
+  for(let shift=center-span;shift<=center+span;shift++){
+   let x=0,y=0,xx=0,yy=0,xy=0;
+   for(let i=mid-half;i<mid+half;i++){
+    const u=a.levels.charCodeAt(i),v=b.levels.charCodeAt(i+shift);
+    x+=u;y+=v;xx+=u*u;yy+=v*v;xy+=u*v;
+   }
+   const n=2*half,vx=xx-x*x/n,vy=yy-y*y/n;
+   const score=vx>4*n&&vy>4*n?(xy-x*y/n)/Math.sqrt(vx*vy):0;
+   scores.push({shift,score});
+  }
+  scores.sort((u,v)=>v.score-u.score);
+  const peak=scores[0];
+  if(peak.score<.72 || scores.some(s=>Math.abs(s.shift-peak.shift)>4 && s.score>peak.score-.012))continue;
+  markers.push({at:mid/rate,ms:peak.shift*5,score:+peak.score.toFixed(3)});
+ }
+ if(markers.length<3)return null;
+ const sorted=markers.map(m=>m.ms).sort((a,b)=>a-b);
+ const ms=sorted[Math.floor(sorted.length/2)];
+ const drift=markers.at(-1).ms-markers[0].ms,spread=sorted.at(-1)-sorted[0];
+ return {offset:ms/1000,drift,spread,stable:spread<=30&&Math.abs(ms)<=2000,markers};
+}
 function compare(source,target){
  validate(source);validate(target);
  const rejected=reason=>({candidate:false,reason,score:0,offset:0,identityVerified:false});
@@ -660,6 +708,15 @@ function compare(source,target){
  }
  if(!best)return rejected('Recouvrement insuffisant.');
  best.candidate=best.rhythm>=.92&&best.shape>=.94&&best.segments.filter(x=>x>=.82).length>=3;
+ if(best.shape>=.88&&best.rhythm>=.6){
+  const fine=measureOffset(source,target,best.offset);
+  if(fine){
+   best.timing=fine;
+   if(!fine.stable)return {...best,candidate:false,reason:'Décalage variable entre les passages. Copie refusée.'};
+   best.offset=fine.offset;
+   if(fine.markers.length>=5 && fine.markers.every(x=>x.score>=.91) && best.shape>=.92 && best.rhythm>=.9)best.candidate=true;
+  }
+ }
  best.reason=best.candidate?'Ressemblance forte ; vérifier la version, les frappes et le décalage avant copie.':'Ressemblance insuffisante pour proposer les partitions.';
  return best;
 }
@@ -668,7 +725,10 @@ function copyCharts(source,target,ids,offset){
  if(!Number.isFinite(offset)||Math.abs(offset)>2)throw Error('Décalage de copie limité à ±2 secondes.');
  if(source.id===target.id||!Array.isArray(ids)||!ids.length||new Set(ids).size!==ids.length||ids.length>50)throw Error('Sélection de partitions invalide.');
  if(target.charts.length+ids.length>50)throw Error('Maximum 50 partitions par morceau.');
- const copies=ids.map(id=>{const original=source.charts.find(c=>c.id===id);if(!original)throw Error('Partition source absente.');const total=(original.offset||0)+offset;if(Math.abs(total)>30)throw Error('Offset de partition hors plage.');const chart=C.validateChart({...structuredClone(original),id:C.uid(),title:original.title+' · copie à vérifier',offset:total,source:'acoustic-copy',provenance:{...original.provenance,method:'local-acoustic-candidate-v26',sourceSongId:source.id,sourceChartId:original.id,sourceSignature:C.chartSignature(original),sourceAudioHash:source.audioHash||null,targetAudioHash:target.audioHash||null,acceptedOffset:offset,identityVerified:false,acceptedAt:new Date().toISOString()}});if(chart.notes.some(n=>n.time+chart.offset<-.001||n.time+chart.offset>target.duration+.001))throw Error('Une note sortirait de l’audio cible ; copie refusée.');return chart;});
+ if(Math.abs(source.duration-target.duration)>2.05)throw Error('Les durées divergent. Vérifie la version audio.');
+ const fit=source.acoustic26 && target.acoustic26 ? compare(source.acoustic26,target.acoustic26) : null;
+ if(fit && !fit.candidate)throw Error(fit.reason);
+ const copies=ids.map(id=>{const original=source.charts.find(c=>c.id===id);if(!original)throw Error('Partition source absente.');const total=(original.offset||0)+offset;if(Math.abs(total)>30)throw Error('Offset de partition hors plage.');const chart=C.validateChart({...structuredClone(original),id:C.uid(),title:original.title+' · copie à vérifier',offset:total,source:'acoustic-copy',provenance:{...original.provenance,method:'local-acoustic-candidate-v26',sourceSongId:source.id,sourceChartId:original.id,sourceSignature:C.chartSignature(original),sourceAudioHash:source.audioHash||null,targetAudioHash:target.audioHash||null,acceptedOffset:offset,measuredOffset:fit?.offset,driftMs:fit?.timing?.drift,identityVerified:false,acceptedAt:new Date().toISOString()}});if(chart.notes.some(n=>n.time+chart.offset<-.001||n.time+chart.offset+(n.type==='hold'?n.duration:0)>target.duration+.001))throw Error('Une note sortirait de l’audio cible ; copie refusée.');return chart;});
  return {...target,charts:[...target.charts,...copies]};
 }
 function workerSource(){return 'const A=('+factory.toString()+')();onmessage=e=>{try{const d=e.data;postMessage({ok:true,result:d.action==="analyze"?A.analyze(d.channels,d.sampleRate):d.sources.map(s=>({songId:s.songId,...A.compare(s.fingerprint,d.target)})).filter(x=>x.candidate).sort((a,b)=>b.score-a.score)});}catch(x){postMessage({ok:false,error:x.message});}};';}
@@ -987,7 +1047,7 @@ function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0,re
 }
 return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression,VOWELS,visemeAt,availableCues};
 });
-</script><script>/* DIVA PULSE 3 — independent rhythm engine. No official game code or assets. */
+</script><script id="music-core">/* DIVA PULSE 3 — independent rhythm engine. No official game code or assets. */
 (function (root) {
     'use strict';
     const VERSION = '37.0.0';
@@ -1846,7 +1906,7 @@ function role(info){if(info.kind==='pmx'||info.kind==='pmd')return'model';if(inf
 function validateProject(p){const warnings=[];if(!p.model)warnings.push('Aucun modèle PMX/PMD.');if(!p.motion)warnings.push('Aucune motion VMD : le modèle restera en pose.');if(p.motion?.cameraCount)warnings.push('Le VMD contient aussi une caméra : elle peut être activée séparément.');if(p.motion?.duration&&p.songDuration&&Math.abs(p.motion.duration-p.songDuration)>3)warnings.push(`Motion ${p.motion.duration.toFixed(1)} s / morceau ${p.songDuration.toFixed(1)} s : vérifie l’offset ou la vitesse.`);return warnings}
 root.PulseMMD={ext,inspect,role,validateProject,parseVmd,sceneFiles,withRig,compileMotions,keyAt,parsePmx,parsePmd,parseVpd,decodeVpdBytes};if(typeof module!=='undefined')module.exports=root.PulseMMD;
 })(typeof window!=='undefined'?window:globalThis);
-</script><script>/* DIVA PULSE 3 · creation tools. Pure functions, also tested under Node. */
+</script><script id="music-creator">/* DIVA PULSE 3 · creation tools. Pure functions, also tested under Node. */
 (function (root) {
 'use strict';
 const C=root.PulseCore || (typeof require==='function' ? require('./core.js') : null);
@@ -1884,9 +1944,16 @@ function beatGrid(chart,from,to,division=4) {
   if(last-first>20000)throw Error('La grille demandée est trop dense.');
   const out=[];for(let k=first;k<=last;k++){const beat=k*step;out.push({time:beatToTime(chart,beat+origin),beat,bar:Math.abs(beat/4-Math.round(beat/4))<EPS,quarter:Math.abs(beat-Math.round(beat))<EPS});}return out;
 }
+function preserveLockedNotes(before,next) {
+  if(!before?.notes.some(n=>n.locked===true))return;
+  const byId=new Map(next.notes.map(n=>[n.id,n]));
+  for(const n of before.notes)if(n.locked===true && JSON.stringify(n)!==JSON.stringify(byId.get(n.id)))
+    throw Error('Sélection protégée. Déverrouille les notes avant de les modifier.');
+}
 function editSelection(chart,ids,op,opts={}) {
   const next=structuredClone(chart), set=new Set(ids), selected=next.notes.filter(n=>set.has(n.id));
   if(!selected.length)throw Error('Sélectionne au moins une note.');
+  if(selected.some(n=>n.locked===true))throw Error('Sélection protégée. Déverrouille les notes avant de les modifier.');
   if(op==='delete')next.notes=next.notes.filter(n=>!set.has(n.id));
   else for(const n of selected){
     if(op==='quantize')n.time=snapChartTime(chart,n.time,opts.grid||8);
@@ -1909,6 +1976,39 @@ function pasteNotes(chart,notes,at) {
   const first=Math.min(...notes.map(n=>n.time)),ids=[],next=structuredClone(chart);
   for(const n of notes){const id=C.uid();ids.push(id);next.notes.push({...structuredClone(n),id,time:n.time-first+at});}
   return {chart:C.validateChart(next),ids};
+}
+// Advisory ergonomics for the default controls. Chord macros and personal
+// grip can make individual combinations easier. Never change note times.
+function handAudit(notes) {
+  const hints=[],holds=new Map();
+  let peak=0,thumb=0,pad=0,keyboard=0;
+  for(let i=0;i<notes.length;){
+    const first=notes[i],lanes=new Set();
+    for(const [lane,end] of holds)if(end<=first.time+EPS)holds.delete(lane);else lanes.add(lane);
+    do {
+      const n=notes[i++];
+      lanes.add(n.lane);
+      if(n.type==='hold')holds.set(n.lane,n.time+Math.min(n.duration,5));
+    }while(i<notes.length && notes[i].time-first.time<EPS);
+    peak=Math.max(peak,lanes.size);
+    const left=[...lanes].filter(l=>l<3).length;
+    const hint=(code,message)=>{
+      if(hints.length<80)hints.push({noteId:first.id,time:first.time,code,message,severity:'info'});
+    };
+    if(left>1||lanes.size-left>1){
+      thumb++;
+      hint('TWO_THUMBS','Deux pouces · répartis les frappes de chaque côté ou prévois un troisième doigt.');
+    }
+    if([...lanes].filter(l=>l<4).length>2){
+      pad++;
+      hint('PAD_GRIP','Manette · répartis les formes entre croix et boutons ou prépare un raccourci d’accord.');
+    }
+    if(lanes.size>3){
+      keyboard++;
+      hint('KEY_ROLLOVER','Clavier · teste les touches simultanées ou crée un raccourci pour cet accord.');
+    }
+  }
+  return {peak,thumb,pad,keyboard,hints};
 }
 function auditChart(chart,duration=Infinity) {
   const c=C.validateChart(chart), notes=c.notes, issues=[],counts={error:0,warning:0,info:0};
@@ -1936,7 +2036,7 @@ function auditChart(chart,duration=Infinity) {
   if(stats.peakNps>limit)add('warning','DENSITY',notes[0],`Pic de ${stats.peakNps} notes/s, élevé pour ${c.difficulty}.`);
   const segments=[];
   for(let t=0;t<Math.min(Number.isFinite(duration)?duration:stats.duration+1,7200);t+=8){const ns=notes.filter(n=>n.time+c.offset>=t&&n.time+c.offset<t+8);segments.push({from:t,to:Math.min(t+8,duration),notes:ns.length,nps:ns.length/8});}
-  return {counts,issues,truncated:Object.values(counts).reduce((a,b)=>a+b,0)>issues.length,stats,segments,ok:counts.error===0};
+  return {reach:handAudit(notes),counts,issues,truncated:Object.values(counts).reduce((a,b)=>a+b,0)>issues.length,stats,segments,ok:counts.error===0};
 }
 function timingStats(errors=[]) {
   const a=errors.filter(Number.isFinite).sort((a,b)=>a-b),n=a.length,mean=n?a.reduce((s,x)=>s+x,0)/n:0;
@@ -2058,10 +2158,10 @@ function exportMIDI(chart){
   out.push(...chunk('MThd',[...u16(1),...u16(2),...u16(ppqn)]));for(const t of [track(conductor),track(noteEvents)])for(const b of t)out.push(b);
   return new Uint8Array(out);
 }
-Object.assign(C,{tempoMap,timeToBeat,beatToTime,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,practiceSegments,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
+Object.assign(C,{tempoMap,timeToBeat,beatToTime,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,practiceSegments,preserveLockedNotes,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
 if(typeof module!=='undefined')module.exports=C;
 })(globalThis);
-</script><script>/* DIVA PULSE 4. Pure, testable logic. No network or assets. */
+</script><script id="music-live">/* DIVA PULSE 4. Pure, testable logic. No network or assets. */
 (function(root){
 'use strict';
 const C=root.PulseCore||(typeof require==='function'?require('./core.js'):null);
@@ -2093,7 +2193,7 @@ function cleanCatalogEntry(raw,index=0){
   if(raw.demoId!=null&&!C.DEMOS.some(d=>d.id===raw.demoId))throw Error('Instrumental de catalogue inconnu.');
   let sourceUrl=String(raw.sourceUrl||'');if(sourceUrl&&!/^https?:\/\//i.test(sourceUrl))throw Error('Adresse source HTTP(S) attendue.');
   const charts=raw.charts.map(c=>C.validateChart(c,{allowEmpty:false}));
-  return {id:String(raw.id||C.uid()).slice(0,180),title:String(raw.title||`Morceau ${index+1}`).slice(0,180),artist:String(raw.artist||'').slice(0,180),author:String(raw.author||'').slice(0,180),edition:String(raw.edition||'Non précisée').slice(0,100),sourceUrl:sourceUrl.slice(0,2048),duration:Math.max(0,Math.min(7200,Number(raw.duration)||0)),audioHash:raw.audioHash||null,demoId:raw.demoId||null,charts};
+  return {id:String(raw.id||C.uid()).slice(0,180),title:String(raw.title||`Morceau ${index+1}`).slice(0,180),artist:String(raw.artist||'').slice(0,180),author:String(raw.author||'').slice(0,180),edition:String(raw.edition||'Non précisée').slice(0,100),sourceUrl:sourceUrl.slice(0,2048),license:String(raw.license||'').slice(0,180),remote:raw.remote===true,duration:Math.max(0,Math.min(7200,Number(raw.duration)||0)),audioHash:raw.audioHash||null,demoId:raw.demoId||null,charts};
 }
 function validateCatalog(raw){
   if(raw?.format!=='DIVA-PULSE-CHART-CATALOG'||raw.version!==1||!Array.isArray(raw.entries)||raw.entries.length>250)throw Error('Catalogue .pulsecharts version 1 attendu (250 morceaux maximum).');
@@ -2114,7 +2214,7 @@ function attachCatalog(song,entry,{allowUnverified=false,difficulties=null}={}){
   const selected=clean.charts.filter(c=>!difficulties||difficulties.includes(c.difficulty));let duplicates=0;
   const out=clone(song),sigs=new Set(out.charts.map(c=>`${c.difficulty}:${JSON.stringify([c.offset,c.notes,c.tempoMap,c.gridOffset,c.sections])}`));
   for(const c of selected){const key=`${c.difficulty}:${JSON.stringify([c.offset,c.notes,c.tempoMap,c.gridOffset,c.sections])}`;if(sigs.has(key)){duplicates++;continue;}sigs.add(key);
-    out.charts.push({...clone(c),id:C.uid(),source:'catalogue',parent:{id:c.id,source:c.source},provenance:{...c.provenance,catalogId:clean.id,catalogTitle:clean.title,catalogEdition:clean.edition,author:clean.author,identity:match.level,importSignature:C.chartSignature(c)}});
+    out.charts.push({...clone(c),id:C.uid(),source:'catalogue',parent:{id:c.id,source:c.source},provenance:{...c.provenance,catalogId:clean.id,catalogTitle:clean.title,catalogEdition:clean.edition,author:clean.author,license:clean.license,sourceUrl:clean.sourceUrl,identity:match.level,importSignature:C.chartSignature(c)}});
   }
   if(out.charts.length>50)throw Error('Maximum 50 partitions par morceau. Aucune partition ajoutée.');
   return {song:out,added:out.charts.length-song.charts.length,duplicates,match};
@@ -2182,7 +2282,7 @@ function validateChordBindings(raw){
 Object.assign(C,{lowerBound,visibleNotes,normalizeTitle,songIdentity,matchCatalog,cleanCatalogEntry,validateCatalog,mergeCatalog,attachCatalog,validateSections,safePractice,nextPracticeRate,chartDensity,generationPhase,generateMusicalChart,validateChordBindings});
 if(typeof module!=='undefined')module.exports=C;
 })(globalThis);
-</script><script>/* DIVA PULSE 5 · musical meter, pitch-preserving practice, MIDI input.
+</script><script id="music-precision">/* DIVA PULSE 5 · musical meter, pitch-preserving practice, MIDI input.
  * Pure algorithms. No network, official charts, or vendor game code. */
 (function(root) {
 'use strict';
@@ -2466,7 +2566,7 @@ async function unpack(file,opts={}){
 }
 const api={MAGIC,HEADER,CHUNK,MAX_BODY,MAX_META,LIBRARY_VERSIONS,digest,hashes,pack,unpack,mediaCheck,validateLibrary,readDirector,scoreSuffix};root.PulseBundle=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
-</script><script>/* DIVA PULSE 6 — AutoMap. Original local analysis and deterministic chart families.
+</script><script id="music-automap">/* DIVA PULSE 6 — AutoMap. Original local analysis and deterministic chart families.
  * No model/service/CDN dependency. These heuristics do not transcribe vocals or
  * recover an official level. Analysis and generation are separately testable. */
 (function(root){
@@ -2543,18 +2643,51 @@ function analyzeMusicPCM(input,sr=22050,progress=()=>{}) {
   }
   const total=onsets.reduce((s,o)=>s+o.strength,0),alignment=total?best/total:0;
   const tempoWindows=[];for(let t=0;t<duration;t+=12){const a=Math.floor(t*sr/hop),b=Math.min(frames,Math.floor((t+16)*sr/hop));if(b-a<4*sr/hop)continue;const s=tempoScores(a,b)[0];if(s?.score>.08)tempoWindows.push({from:t,to:Math.min(duration,t+16),bpm:s.bpm,correlation:+s.score.toFixed(3)});}
-  const reliable=tempoWindows.filter(w=>w.correlation>.32),variableTempo=reliable.some(w=>{const d=Math.min(...[.5,1,2].map(m=>Math.abs(Math.log(w.bpm/(bpm*m)))));return d>.09;});
+  // A 16 s correlation window can hide an entire short verse. Also examine
+  // sustained runs of consecutive beats. Alternating swing intervals and
+  // sparse breaks cannot establish a second tempo on their own.
+  const runs=[];
+  let first=0;
+  for(let i=1;i<=onsets.length;i++){
+    const count=i-1-first;
+    const step=count>0?(onsets[i-1].time-onsets[first].time)/count:0;
+    const gap=i<onsets.length?onsets[i].time-onsets[i-1].time:Infinity;
+    if(gap>=.28 && gap<=1 && (!count || Math.abs(gap-step)<Math.max(.018,step*.045)))continue;
+    if(count>=6 && count*step>=3)runs.push({from:onsets[first].time,to:onsets[i-1].time,
+        bpm:+(60/step).toFixed(3),correlation:+Math.min(.94,.65+count*.02).toFixed(3)});
+    first=(gap>=.28&&gap<=1)?i-1:i;
+  }
+  const shortChange=runs.length>=2 && runs.length<=48 &&
+    runs.reduce((n,r)=>n+r.to-r.from,0)>duration*.65 &&
+    runs.slice(1).some((r,i)=>Math.abs(r.from-runs[i].to)<.5 &&
+        Math.abs(Math.log(r.bpm/runs[i].bpm))>.075 && Math.abs(Math.log(r.bpm/runs[i].bpm))<.42);
+  if(shortChange){
+    tempoWindows.splice(0,tempoWindows.length,...runs);
+    bpm=runs[0].bpm;
+    beat=60/bpm;
+    phase=runs[0].from%beat;
+    if(beat-phase<.01)phase=0;
+    tempoWindows[0].from=0;
+  }
+  const reliable=tempoWindows.filter(w=>w.correlation>.32),variableTempo=shortChange||reliable.some(w=>{const d=Math.min(...[.5,1,2].map(m=>Math.abs(Math.log(w.bpm/(bpm*m)))));return d>.09;});
   const confidence=onsets.length<4?0:clamp(.6*alignment+.4*(scores[0]?.score||0),0,.97)*(variableTempo?.7:1);
   const energy=[],regions=[];let from=null;
   for(let j=0;j<env.length;j+=10){const time=j*small/sr;let v=0;for(let k=j;k<Math.min(env.length,j+10);k++)v=Math.max(v,env[k]);energy.push({time:+time.toFixed(6),value:clamp(v/maxEnv)});if(v>gate&&from===null)from=time;if((v<=gate||j+10>=env.length)&&from!==null){const to=v>gate?duration:time;if(to-from>.03)regions.push({from,to});from=null;}}
   const merged=[];for(const r of regions){if(merged.length&&r.from-merged.at(-1).to<.12)merged.at(-1).to=r.to;else merged.push({...r});}
   const warnings=[];
   if(confidence<.5)warnings.push('Pulsation incertaine : timings des attaques conservés, grille à vérifier.');
-  if(variableTempo)warnings.push('Variations de tempo probables : quantification automatique désactivée. La grille reste indicative.');
+  if(variableTempo)warnings.push('Variations de tempo probables. Écoute les changements de grille dans le Studio.');
+  const alternatives=candidates.filter(x=>x.rank>=scores[0].rank*.9 && Math.abs(Math.log(x.bpm/bpm))>.15);
+  if(alternatives.length)warnings.push('Plusieurs pulsations possibles. Vérifie aussi '+alternatives.map(x=>x.bpm).join(', ')+' BPM.');
+  const gaps=onsets.slice(1).map((o,i)=>o.time-onsets[i].time);
+  const pairs=gaps.slice(1).filter((g,i)=>Math.abs(g+gaps[i]-beat)<.025 &&
+    Math.abs(Math.max(g,gaps[i])/Math.min(g,gaps[i])-2)<.3);
+  const swing=pairs.length>=6&&pairs.length>gaps.length*.45;
+  if(swing)warnings.push('Swing probable. Conserve les temps des attaques ou vérifie la grille ternaire.');
   if(clip/(length*ch.length)>.005)warnings.push('Audio probablement écrêté : certaines attaques peuvent être moins précises.');
   if(onsets.length<8)warnings.push('Très peu d’attaques : les cinq difficultés peuvent rester proches.');
   progress(1,'Analyse terminée');
-  return {version:6,algorithm:'multiband-family-v6',duration,bpm:+bpm.toFixed(3),phase:+phase.toFixed(6),confidence:+confidence.toFixed(3),onsets,energy,regions:merged,tempoWindows,variableTempo,silent:false,candidates:candidates.map(x=>x.bpm),tempoCandidates:candidates.map(x=>({bpm:x.bpm,correlation:+x.score.toFixed(3)})),warnings,channels:ch.length,clippingRatio:clip/(length*ch.length)};
+  return {version:6,algorithm:'multiband-family-v6',duration,bpm:+bpm.toFixed(3),phase:+phase.toFixed(6),confidence:+confidence.toFixed(3),onsets,energy,regions:merged,tempoWindows,variableTempo,swing,silent:false,candidates:candidates.map(x=>x.bpm),tempoCandidates:candidates.map(x=>({bpm:x.bpm,correlation:+x.score.toFixed(3)})),warnings,channels:ch.length,clippingRatio:clip/(length*ch.length)};
 }
 
 const PROFILES=Object.freeze([
@@ -2576,7 +2709,7 @@ function mappingOptions(opts={}){
 function atEnergy(a,time){if(!a.energy?.length)return 1;let i=C.lowerBound(a.energy,time);return Math.max(a.energy[Math.min(i,a.energy.length-1)]?.value||0,a.energy[Math.max(0,i-1)]?.value||0);}
 function inRegion(a,time){if(!a.regions?.length)return true;return a.regions.some(r=>time>=r.from-.018&&time<=r.to+.018);}
 function estimateTempoMap(analysis){
- const base=Math.max(40,Math.min(300,+analysis?.bpm||120)),duration=Math.max(.1,+analysis?.duration||0),wins=(analysis?.tempoWindows||[]).filter(w=>Number.isFinite(+w.bpm)&&Number.isFinite(+w.from)&&(+w.correlation||0)>=.24).sort((a,b)=>a.from-b.from);
+ const base=Math.max(40,Math.min(300,+analysis?.bpm||120)),duration=Math.max(.1,+analysis?.duration||0),wins=(analysis?.tempoWindows||[]).filter(w=>Number.isFinite(+w.bpm)&&+w.bpm>=20&&+w.bpm<=400&&Number.isFinite(+w.from)&&(+w.correlation||0)>=.24).sort((a,b)=>a.from-b.from);
  if(!wins.length||!analysis?.variableTempo)return [{time:0,bpm:+base.toFixed(3),confidence:+(analysis?.confidence||0).toFixed(3)}];
  const normalize=b=>{let x=+b;while(x<base*.66)x*=2;while(x>base*1.55)x/=2;return Math.max(40,Math.min(300,x));};
  const raw=[{time:0,bpm:base,confidence:+(analysis?.confidence||0)}];
@@ -2710,7 +2843,7 @@ function generateChartFamily(analysis,raw={}) {
  return {familyId,charts,report,analysis,options:opts};
 }
 function missingDifficulties(song){const available=new Set((song.charts||[]).filter(c=>Array.isArray(c.notes)&&c.notes.length).map(c=>c.difficulty));return C.DIFFICULTIES.filter(d=>!available.has(d));}
-function exactCatalogCharts(song,entries){let next={...song,charts:[...(song.charts||[])]},added=0,duplicates=0;for(const entry of entries||[]){if(!['exact','demo'].includes(C.matchCatalog(entry,song).level))continue;const missing=missingDifficulties(next),charts=entry.charts.filter(c=>missing.includes(c.difficulty)&&c.notes?.length);if(!charts.length)continue;const result=C.attachCatalog(next,{...entry,charts});next=result.song;added+=result.added;duplicates+=result.duplicates;}return {song:next,added,duplicates};}
+function exactCatalogCharts(song,entries){let next={...song,charts:[...(song.charts||[])]},added=0,duplicates=0;for(const entry of entries||[]){if(entry.remote||!['exact','demo'].includes(C.matchCatalog(entry,song).level))continue;const missing=missingDifficulties(next),charts=entry.charts.filter(c=>missing.includes(c.difficulty)&&c.notes?.length);if(!charts.length)continue;const result=C.attachCatalog(next,{...entry,charts});next=result.song;added+=result.added;duplicates+=result.duplicates;}return {song:next,added,duplicates};}
 Object.assign(C,{analyzeMusicPCM,AUTOMAP_PROFILES:PROFILES,mappingOptions,generateChartFamily,measureFamily,missingDifficulties,exactCatalogCharts,rhythmWindows,estimateStars,estimateTempoMap,bpmAt,beatAtTime,timeAtBeat,nearestTempoGrid});
 if(typeof module!=='undefined')module.exports=C;
 })(globalThis);
@@ -5664,6 +5797,7 @@ void main() {
             on('timeline', 'pointermove', e => this.pointerMove(e));
             on('timeline', 'pointerup', e => this.pointerUp(e));
             on('timeline', 'pointercancel', e => this.pointerUp(e));
+            on('timeline', 'lostpointercapture', e => this.pointerUp(e));
             on('placement', 'pointerdown', e => { const n = this.note; if (!n)
                 return; let rect = e.target.getBoundingClientRect(), before = structuredClone(this.chart); n.x = C.clamp((e.clientX - rect.left) / rect.width, .04, .96); n.y = C.clamp((e.clientY - rect.top) / rect.height, .08, .88); this.commit(before); });
             for (const id of ['noteLane', 'noteType', 'noteTime', 'noteDuration', 'noteX', 'noteY', 'noteApproach'])
@@ -5971,6 +6105,15 @@ class EditorV3 extends Base {
       const i=list.findIndex(n=>n.id===this.selected);
       reveal(list[i<0?(step>0?0:list.length-1):(i+step+list.length)%list.length]);
     };
+    on('lockNotes',()=>{
+      if(!ready()||!this.ids().length)return;
+      const before=structuredClone(this.chart),ids=new Set(this.ids());
+      const locked=this.chart.notes.some(n=>ids.has(n.id)&&n.locked!==true);
+      for(const note of this.chart.notes)if(ids.has(note.id)){
+        if(locked)note.locked=true;else delete note.locked;
+      }
+      this.commit(before,{toggleLock:true});
+    });
     on('entryPrev',()=>move(-1));
     on('entryNext',()=>move(1));
     on('entryEdit',()=>{
@@ -6020,9 +6163,15 @@ class EditorV3 extends Base {
   get selectedNotes(){const set=this.selection||new Set(this.selected?[this.selected]:[]);return this.chart?.notes.filter(n=>set.has(n.id))||[];}
   ids(){const ids=this.selectedNotes.map(n=>n.id);return ids.length?ids:this.note?[this.note.id]:[];}
   select(notes){this.selection=new Set(notes.map(n=>n.id));this.selected=notes[0]?.id||null;this.renderFields();this.draw();this.status();}
-  status(){super.status();if(!this.chart||!this.selection)return;const valid=new Set(this.chart.notes.map(n=>n.id));this.selection=new Set([...this.selection].filter(id=>valid.has(id)));if(this.selected&&!valid.has(this.selected))this.selected=[...this.selection][0]||null;if(this.selected&&!this.selection.size)this.selection.add(this.selected);$('selectionCount').textContent=`${this.selection.size} sélectionnée${this.selection.size>1?'s':''}`;}
+  status(){super.status();if(!this.chart||!this.selection)return;const valid=new Set(this.chart.notes.map(n=>n.id));this.selection=new Set([...this.selection].filter(id=>valid.has(id)));if(this.selected&&!valid.has(this.selected))this.selected=[...this.selection][0]||null;if(this.selected&&!this.selection.size)this.selection.add(this.selected);const selected=this.selectedNotes,locked=selected.length>0&&selected.every(n=>n.locked===true);
+    $('lockNotes').disabled=!selected.length;
+    $('lockNotes').textContent=locked?'Déverrouiller':'Verrouiller';
+    $('lockNotes').setAttribute('aria-pressed',String(locked));
+    $('selectionCount').textContent=`${this.selection.size} sélectionnée${this.selection.size>1?'s':''}`;}
   snap(t){return C.snapChartTime(this.chart,t,this.grid);}
-  commit(before){try{this.chart=C.validateChart(this.chart);this.history.push(this.chart);this.dirty=true;this.renderFields();this.renderTempo();this.draw();this.status();return true;}catch(e){if(before)this.chart=before;this.app.toast(e.message,true);this.renderFields();this.draw();return false;}}
+  commit(before,{toggleLock=false}={}){try{
+    if(!toggleLock)C.preserveLockedNotes(before,this.chart);
+    this.chart=C.validateChart(this.chart);this.history.push(this.chart);this.dirty=true;this.renderFields();this.renderTempo();this.draw();this.status();return true;}catch(e){if(before)this.chart=before;this.app.toast(e.message,true);this.renderFields();this.draw();return false;}}
   transform(op,opts={}){if(!this.chart)return;const before=structuredClone(this.chart);try{this.chart=C.editSelection(this.chart,this.ids(),op,opts);this.commit(before);}catch(e){this.app.toast(e.message,true);}}
   copy(){this.clipboard=structuredClone(this.selectedNotes.length?this.selectedNotes:this.note?[this.note]:[]);this.app.toast(`${this.clipboard.length} note(s) copiée(s).`);}
   paste(at=this.cursor-this.chart.offset){if(!this.clipboard.length)return this.app.toast('Sélectionne puis copie des notes.',true);const before=structuredClone(this.chart);try{const result=C.pasteNotes(this.chart,this.clipboard,Math.max(0,this.snap(at)));this.chart=result.chart;this.selection=new Set(result.ids);this.selected=result.ids[0];this.commit(before);}catch(e){this.app.toast(e.message,true);}}
@@ -6038,7 +6187,7 @@ class EditorV3 extends Base {
     $('entryTime').value=n.time.toFixed(3);
     $('entryLane').value=n.lane;
     const position=this.chart.notes.indexOf(n)+1;
-    const text=`Note ${position} sur ${this.chart.notes.length} · ${C.LANE_NAMES[n.lane]} · ${n.type} · ${n.time.toLocaleString('fr-FR')} s`;
+    const text=`Note ${position} sur ${this.chart.notes.length} · ${C.LANE_NAMES[n.lane]} · ${n.type} · ${n.time.toLocaleString('fr-FR')} s${n.locked===true?' · verrouillée':''}`;
     if(report.textContent!==text)report.textContent=text;
   }
   setTempo(time,bpm){if(!Number.isFinite(time)||time<0||time>7200||!Number.isFinite(bpm)||bpm<20||bpm>400)return this.app.toast('Temps ≥ 0 et BPM entre 20 et 400 attendus.',true);const before=structuredClone(this.chart);this.chart.tempoMap=this.chart.tempoMap.filter(m=>Math.abs(m.time-time)>1e-7);this.chart.tempoMap.push({time,bpm});if(time===0)this.chart.bpm=bpm;if(this.commit(before))$('editorBpm').value=this.chart.bpm;}
@@ -6052,17 +6201,18 @@ class EditorV3 extends Base {
     this.chart.notes.push(note);
     return note;
   }
-  pointerDown(e){if(!this.chart||this.recording)return;const p=this.canvasPoint(e);if(p.x<43)return;const time=this.start+(p.x-43)/(p.w-43)*this.zoom;
+  pointerDown(e){if(!this.chart||this.recording||this.drag)return;const p=this.canvasPoint(e);if(p.x<43)return;const time=this.start+(p.x-43)/(p.w-43)*this.zoom;
     if(p.y<72){this.cursor=C.clamp(time,0,this.app.song.duration||600);if(this.listening)this.app.audio.seek(this.cursor);$('eventTime').value=this.cursor.toFixed(3);this.resetClick();this.draw();return;}
     const lane=C.clamp(Math.floor((p.y-75)/((p.h-75)/6)),0,5),existing=this.chart.notes.find(n=>n.lane===lane&&Math.abs(n.time+this.chart.offset-time)*((p.w-43)/this.zoom)<12);
-    if(e.altKey){this.drag={box:true,x:p.x,y:p.y,w:0,h:0};e.target.setPointerCapture(e.pointerId);return;}
+    if(e.altKey){this.drag={pointer:e.pointerId,box:true,x:p.x,y:p.y,w:0,h:0};e.target.setPointerCapture(e.pointerId);return;}
     const before=structuredClone(this.chart);
     if(existing){if(e.shiftKey){if(this.selection.has(existing.id))this.selection.delete(existing.id);else this.selection.add(existing.id);this.selected=this.selection.has(existing.id)?existing.id:[...this.selection][0]||null;this.renderFields();this.draw();this.status();return;}
       if(!this.selection.has(existing.id))this.selection=new Set([existing.id]);this.selected=existing.id;
     }else{const n=this.createNote(this.snap(time-this.chart.offset),lane);this.selected=n.id;this.selection=new Set([n.id]);}
-    this.drag={before,downX:p.x,downY:p.y,originalTime:this.note.time,originalLane:this.note.lane,originals:structuredClone(this.selectedNotes),moved:false};e.target.setPointerCapture(e.pointerId);this.renderFields();this.draw();this.status();
+    if(this.selectedNotes.some(n=>n.locked===true)){this.status();this.renderFields();this.draw();return;}
+    this.drag={pointer:e.pointerId,before,downX:p.x,downY:p.y,originalTime:this.note.time,originalLane:this.note.lane,originals:structuredClone(this.selectedNotes),moved:false};e.target.setPointerCapture(e.pointerId);this.renderFields();this.draw();this.status();
   }
-  pointerMove(e){if(!this.drag)return;const p=this.canvasPoint(e),d=this.drag;
+  pointerMove(e){if(!this.drag||e.pointerId!==this.drag.pointer)return;const p=this.canvasPoint(e),d=this.drag;
     if(d.box){d.w=p.x-d.x;d.h=p.y-d.y;const left=Math.min(d.x,p.x),right=Math.max(d.x,p.x),top=Math.min(d.y,p.y),bottom=Math.max(d.y,p.y),unit=(p.w-43)/this.zoom,laneH=(p.h-75)/6;
       const ns=this.chart.notes.filter(n=>{const x=43+(n.time+this.chart.offset-this.start)*unit,y=75+(n.lane+.5)*laneH;return x>=left&&x<=right&&y>=top&&y<=bottom;});this.selection=new Set(ns.map(n=>n.id));this.selected=ns[0]?.id||null;this.draw();this.status();return;}
     if(Math.hypot(p.x-d.downX,p.y-d.downY)<3&&!d.moved)return;d.moved=true;
@@ -6070,7 +6220,12 @@ class EditorV3 extends Base {
     for(const orig of d.originals){const n=this.chart.notes.find(n=>n.id===orig.id);if(n){n.time=orig.time+delta;n.lane=C.clamp(orig.lane+dl,0,5);}}
     this.renderFields();this.draw();
   }
-  pointerUp(){if(!this.drag)return;const d=this.drag;this.drag=null;if(!d.box)this.commit(d.before);else this.renderFields();}
+  pointerUp(e){if(!this.drag||(e&&e.pointerId!==this.drag.pointer))return;const d=this.drag;this.drag=null;
+    if(e&&e.type!=='pointerup'){
+      if(d.before)this.chart=d.before;
+      this.status();this.renderFields();this.draw();return;
+    }
+    if(!d.box)this.commit(d.before);else this.renderFields();}
   drawPlacement(){const cv=$('placement');if(!cv)return;cv.width=320;cv.height=180;const ctx=cv.getContext('2d');ctx.fillStyle='#0a1424';ctx.fillRect(0,0,320,180);ctx.strokeStyle='#20384e';for(let x=0;x<320;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,180);ctx.stroke();}for(let y=0;y<180;y+=30){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(320,y);ctx.stroke();}
     const n=this.note;if(!n)return;const near=this.chart.notes.filter(a=>Math.abs(a.time-n.time)<.8);
     for(const a of near){const primary=a.id===n.id;ctx.globalAlpha=primary?1:.3;ctx.strokeStyle=colors[a.lane];ctx.fillStyle=colors[a.lane];ctx.lineWidth=primary?2:1;ctx.beginPath();ctx.arc(a.x*320,a.y*180,10,0,Math.PI*2);ctx.stroke();ctx.font='14px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(C.LANES[a.lane],a.x*320,a.y*180);}
@@ -6086,7 +6241,13 @@ class EditorV3 extends Base {
     for(const t of this.chart.tempoMap){const x=left+(t.time+offset-this.start)*unit;if(x<left||x>w)continue;ctx.strokeStyle='#ffce87';ctx.setLineDash([3,3]);ctx.beginPath();ctx.moveTo(x,18);ctx.lineTo(x,h);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#ffce87';ctx.font='9px monospace';ctx.fillText(t.bpm.toFixed(0)+' BPM',x+3,26);}
     for(let lane=0;lane<6;lane++){const y=75+lane*laneH;ctx.fillStyle=lane%2?'#17253b65':'#0b172840';ctx.fillRect(left,y,w-left,laneH);ctx.strokeStyle='#243449';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();ctx.fillStyle=colors[lane];ctx.font='19px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(C.LANES[lane],20,y+laneH/2);}
     ctx.save();ctx.beginPath();ctx.rect(left,75,w-left,h-75);ctx.clip();
-    for(const n of this.chart.notes){const x=left+(n.time+offset-this.start)*unit,y=75+(n.lane+.5)*laneH,tail=n.duration*unit;if(x>w+12||x+tail<left-12)continue;const selected=this.selection?.has(n.id)||n.id===this.selected;ctx.fillStyle=colors[n.lane];if(n.duration&&n.type!=='tap'){ctx.globalAlpha=.24;ctx.fillRect(x,y-5,Math.min(tail,w-x),10);ctx.globalAlpha=1;}ctx.beginPath();ctx.arc(x,y,selected?10:7,0,Math.PI*2);ctx.fill();if(selected){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}ctx.fillStyle='#10202c';ctx.font='11px system-ui';ctx.fillText(C.LANES[n.lane],x,y+.5);}
+    for(const n of this.chart.notes){const x=left+(n.time+offset-this.start)*unit,y=75+(n.lane+.5)*laneH,tail=n.duration*unit;if(x>w+12||x+tail<left-12)continue;const selected=this.selection?.has(n.id)||n.id===this.selected;ctx.fillStyle=colors[n.lane];if(n.duration&&n.type!=='tap'){ctx.globalAlpha=.24;ctx.fillRect(x,y-5,Math.min(tail,w-x),10);ctx.globalAlpha=1;}ctx.beginPath();ctx.arc(x,y,selected?10:7,0,Math.PI*2);ctx.fill();if(selected){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();}ctx.fillStyle='#10202c';ctx.font='11px system-ui';ctx.fillText(C.LANES[n.lane],x,y+.5);
+      if(n.locked===true){
+        ctx.strokeStyle='#ffdc8c';ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.arc(x+8,y-11,2.4,Math.PI,0);ctx.stroke();
+        ctx.fillStyle='#ffdc8c';ctx.fillRect(x+4,y-11,8,6);
+      }
+    }
     ctx.restore();const x=left+(this.cursor-this.start)*unit;if(x>=left&&x<=w){ctx.strokeStyle=this.recording?'#ff809d':'#8ffff0';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x,14);ctx.lineTo(x,h);ctx.stroke();}
     if(this.drag?.box){const d=this.drag;ctx.fillStyle='#79e8df20';ctx.fillRect(d.x,d.y,d.w,d.h);ctx.strokeStyle='#79e8df';ctx.strokeRect(d.x,d.y,d.w,d.h);}
     ctx.textAlign='left';ctx.textBaseline='alphabetic';$('editorTime').textContent=this.app.formatTime(this.cursor,true);this.status();
@@ -6192,8 +6353,8 @@ function install(app){
   bind('persistentStorage',async()=>{if(!navigator.storage?.persist)return app.toast('La demande de stockage durable n’est pas disponible ici.',true);const ok=await navigator.storage.persist();app.toast(ok?'Stockage durable accordé par le navigateur. Conserve une sauvegarde externe.':'Stockage durable non accordé. Exporte régulièrement la bibliothèque.',!ok);});
   // Audit is informative. It never silently repairs or re-quantizes an imported chart.
   app.auditDialog=function(chart){if(!chart)return this.toast('Aucune partition sélectionnée.',true);const audit=C.auditChart(chart,this.song.duration);this.lastAudit=audit;
-    this.openModal(`<div class="eyebrow">CHART CHECK / NON DESTRUCTIF</div><h2>${audit.ok?'PARTITION CONTRÔLÉE':'POINTS À CORRIGER'}</h2><div class="audit-summary"><b>${audit.counts.error} erreurs</b><b>${audit.counts.warning} avertissements</b><b>${audit.counts.info} indications</b></div><p>${audit.stats.notes} notes · pic ${audit.stats.peakNps}/s. Ces règles détectent des risques, pas la qualité artistique d’un mapping.</p><div id="auditList" class="audit-list"></div><button id="downloadAudit" class="secondary">Exporter le contrôle JSON</button>`);
-    const list=$('auditList');for(const issue of audit.issues){const row=document.createElement('button');row.className='audit-item '+issue.severity;row.textContent=`${this.formatTime(issue.time+chart.offset,true)} · ${issue.message}`;row.onclick=async()=>{this.closeModal();await this.showView('editor');if(this.editor.chart.id!==chart.id)this.editor.load(chart);this.editor.selected=issue.noteId;this.editor.selection=new Set(issue.noteId?[issue.noteId]:[]);this.editor.cursor=issue.time+chart.offset;this.editor.start=Math.max(0,this.editor.cursor-1);this.editor.renderFields();this.editor.draw();};list.append(row);}if(!audit.issues.length)list.textContent='Aucune anomalie détectée par les règles actuelles.';$('downloadAudit').onclick=()=>S.download(JSON.stringify({chartId:chart.id,signature:C.chartSignature(chart),...audit},null,2),'DIVA_PULSE_CONTROLE_PARTITION.json');
+    this.openModal(`<div class="eyebrow">CHART CHECK / NON DESTRUCTIF</div><h2>${audit.ok?'PARTITION CONTRÔLÉE':'POINTS À CORRIGER'}</h2><div class="audit-summary"><b>${audit.counts.error} erreurs</b><b>${audit.counts.warning} avertissements</b><b>${audit.counts.info} indications</b></div><p>${audit.stats.notes} notes · pic ${audit.stats.peakNps}/s. Ces règles détectent des risques, pas la qualité artistique d’un mapping.</p><details id="auditHands"><summary>Ergonomie · jusqu’à ${audit.reach.peak} touches simultanées</summary><p>Passages à essayer avec les commandes par défaut, maintiens compris. Deux pouces · ${audit.reach.thumb}. Manette · ${audit.reach.pad}. Clavier · ${audit.reach.keyboard}.</p><div id="handHints" class="audit-list"></div></details><div id="auditList" class="audit-list"></div><button id="downloadAudit" class="secondary">Exporter le contrôle JSON</button>`);
+    const list=$('auditList');for(const issue of [...audit.issues,...audit.reach.hints]){const row=document.createElement('button');row.className='audit-item '+issue.severity;row.textContent=`${this.formatTime(issue.time+chart.offset,true)} · ${issue.message}`;row.onclick=async()=>{this.closeModal();await this.showView('editor');if(this.editor.chart.id!==chart.id)this.editor.load(chart);this.editor.selected=issue.noteId;this.editor.selection=new Set(issue.noteId?[issue.noteId]:[]);this.editor.cursor=issue.time+chart.offset;this.editor.start=Math.max(0,this.editor.cursor-1);this.editor.renderFields();this.editor.draw();};(audit.reach.hints.includes(issue)?$('handHints'):list).append(row);}if(!audit.issues.length)list.textContent='Aucune anomalie détectée par les règles actuelles.';$('downloadAudit').onclick=()=>S.download(JSON.stringify({chartId:chart.id,signature:C.chartSignature(chart),...audit},null,2),'DIVA_PULSE_CONTROLE_PARTITION.json');
   };
   bind('libraryAudit',()=>app.auditDialog(app.chart));
   wrap('importChart',async(prev,file)=>{
@@ -6301,6 +6462,126 @@ function install(app){
 }
 root.PulseV3=install;
 })(globalThis);
+</script><script>/* MAP-07. User-specified, openly licensed timing catalogs only. Local search.
+ * Nothing is requested on startup and no title, media or fingerprint is sent.
+ */
+(function(root){
+    'use strict';
+    const licenses=['CC0-1.0','CC-BY-4.0','CC-BY-SA-4.0'];
+    const limit=4*1048576;
+    function endpoint(value) {
+        const url=new URL(value);
+        const local=['127.0.0.1','[::1]','localhost'].includes(url.hostname);
+        if ((url.protocol!=='https:' && !(local && url.protocol==='http:')) ||
+            url.username || url.password || url.search || url.hash || url.href.length>2048 ||
+            !/\.pulsecharts$/i.test(url.pathname))
+            throw Error('Indique un lien HTTPS direct vers un fichier .pulsecharts sans paramètres ni identifiants.');
+        return url.href;
+    }
+    function parse(raw,url) {
+        const C=root.PulseCore;
+        const pack=C.validateCatalog(raw);
+        if(!pack.entries.length)throw Error('Le catalogue est vide.');
+        const publication=endpoint(url);
+        for (const [i,e] of pack.entries.entries()){
+            const license=raw.entries[i].license;
+            if(!licenses.includes(license) || !e.author.trim() || !String(raw.entries[i].edition||'').trim())
+                throw Error('Entrée '+(i+1)+' · Auteur, édition et licence CC0-1.0, CC-BY-4.0 ou CC-BY-SA-4.0 requis.');
+            if(e.charts.some(c=>c.scene||c.audioAsset||c.videoAsset||c.audio||c.lyrics))
+                throw Error('Le catalogue distant est réservé aux données de jeu sans médias, paroles ou scène.');
+            e.license=license;
+            e.sourceUrl=publication;
+            e.remote=true;
+        }
+        return pack;
+    }
+    async function read(response) {
+        if(!response.ok||!response.body)throw Error('Catalogue inaccessible. Vérifie le lien ou importe un fichier local.');
+        if(Number(response.headers.get('content-length'))>limit)throw Error('Catalogue en ligne limité à 4 Mio.');
+        const reader=response.body.getReader(),decoder=new TextDecoder('utf-8',{fatal:true});
+        let total=0,text='';
+        try{
+            for(;;){
+                const {done,value}=await reader.read();
+                if(done)break;
+                total+=value.byteLength;
+                if(total>limit)throw Error('Catalogue en ligne limité à 4 Mio.');
+                text+=decoder.decode(value,{stream:true});
+            }
+            return JSON.parse(text+decoder.decode());
+        } finally {await reader.cancel().catch(()=>{});}
+    }
+    function controls(app) {
+        const $=id=>document.getElementById(id);
+        const host=$('catalogImport').parentElement;
+        host.insertAdjacentHTML('afterend',`<details class="catalog-source">
+            <summary>Consulter un catalogue partagé</summary>
+            <p>Colle le lien d’un catalogue autorisé de partitions. La recherche se fait ici. Seul le fichier demandé est téléchargé, sans transmettre ton audio, ton titre ou tes empreintes.</p>
+            <label>Adresse HTTPS du fichier .pulsecharts<input type="url" autocomplete="off" id="catalogURL" placeholder="https://…/concert.pulsecharts"></label>
+            <label class="check"><input type="checkbox" id="catalogPermission">J’ai vérifié la source et les droits des partitions.</label>
+            <div class="buttons"><button id="catalogFetch">Consulter</button><button id="catalogAbort" hidden>Annuler</button></div>
+            <p id="catalogSourceStatus" role="status"></p><div class="audit-list" id="catalogRemote"></div>
+            </details>`);
+        const button=$('catalogFetch'),cancel=$('catalogAbort'),status=$('catalogSourceStatus'),list=$('catalogRemote');
+        const owner=app.song,modal=$('modal');
+        button.onclick=async()=>{
+            if(!$('catalogPermission').checked){status.textContent='Vérifie les droits avant de consulter ce catalogue.';return;}
+            const control=new AbortController();
+            const abort=()=>control.abort();
+            cancel.onclick=abort;
+            button.disabled=true;cancel.hidden=false;
+            modal.addEventListener('close',abort,{once:true});
+            const timer=setTimeout(abort,15000);
+            list.replaceChildren();status.textContent='Lecture du catalogue…';
+            try {
+                const url=endpoint($('catalogURL').value);
+                const response=await fetch(url,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',
+                    cache:'no-store',signal:control.signal});
+                const pack=parse(await read(response),url);
+                if(!button.isConnected||!modal.open||owner!==app.song||control.signal.aborted)return;
+                status.textContent=pack.title+' · '+pack.entries.length+' entrée(s). Vérifie les licences avant de conserver ce catalogue.';
+                const search=document.createElement('input');
+                search.type='search';search.placeholder='Filtrer par titre, artiste, édition';
+                search.setAttribute('aria-label','Rechercher dans le catalogue partagé');
+                const matches=document.createElement('div'),save=document.createElement('button');
+                matches.className='catalog-list';
+                const draw=()=>{
+                    const C=root.PulseCore,q=C.normalizeTitle(search.value);
+                    matches.replaceChildren();
+                    for(const e of pack.entries){
+                        if(!C.normalizeTitle([e.title,e.artist,e.edition,e.author].join(' ')).includes(q))continue;
+                        const row=document.createElement('p');
+                        row.textContent=[e.title,e.edition,e.author,e.license,C.matchCatalog(e,owner).reason].join(' · ');
+                        matches.append(row);
+                    }
+                    if(!matches.childElementCount)matches.textContent='Aucun résultat. Essaie un autre titre.';
+                };
+                search.oninput=draw;
+                draw();
+                save.textContent='Conserver ce catalogue hors ligne';
+                save.onclick=()=>app.run(async()=>{
+                    if(!button.isConnected || !$('catalogPermission').checked)throw Error('Confirme les droits du catalogue.');
+                    const state={id:'v4-catalog',entries:root.PulseCore.mergeCatalog(app.catalogState.entries,pack.entries).entries};
+                    await app.store.put('settings',state);
+                    app.catalogState=state;
+                    if(button.isConnected&&modal.open)app.catalogDialog();
+                    app.toast('Catalogue enregistré. Examine une entrée pour choisir les partitions à ajouter.');
+                },'Enregistrement local du catalogue…');
+                list.append(search,matches,save);
+            } catch(e){
+                status.textContent=control.signal.aborted?'Lecture interrompue. Réessaie ou importe le fichier localement.':
+                    'Catalogue non enregistré. '+e.message;
+            } finally {
+                clearTimeout(timer);
+                modal.removeEventListener('close',abort);
+                button.disabled=false;cancel.hidden=true;
+            }
+        };
+    }
+    const api={endpoint,parse,read,controls};
+    root.PulseChartSource=api;
+    if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
 </script><script>/* DIVA PULSE 4 — catalogue, generation preview, studio recovery and practice.
    Additive integration over the V3 sources. All media stays on this device. */
 (function(root){
@@ -6353,14 +6634,21 @@ function install(app){
  // A portable chart catalog contains notes and provenance, never the song files.
  bind('catalogButton',()=>app.catalogDialog());bind('catalogInput',e=>{const f=e.target.files[0];e.target.value='';if(f)app.run(()=>app.importCatalog(f),'Lecture du catalogue…');},'change');
  app.catalogDialog=function(matched=false){this.openModal(`<div class="eyebrow">CATALOGUE LOCAL / PARTITIONS EXISTANTES</div><h2>LE BON NIVEAU. LE BON AUDIO.</h2><p>Importer un catalogue .pulsecharts, ou y conserver tes partitions. Une identité SHA-256 identique confirme le même fichier ; un titre seul ne suffit pas.</p><div class="buttons"><button id="catalogImport">Importer un catalogue</button><button id="catalogExport">Exporter le catalogue</button><button id="catalogAddSong">Ajouter les partitions de ce morceau</button></div><label>Recherche<input id="catalogSearch" placeholder="Titre, artiste, édition…" value="${matched?esc(this.song.title):''}"></label><div id="catalogEntries" class="catalog-list"></div><p class="muted">Aucun niveau officiel n’est téléchargé automatiquement. Les partitions partagées sont des données importées, pas une certification de leur fidélité à SEGA.</p>`);
+   root.PulseChartSource.controls(this);
    $('catalogImport').onclick=()=>$('catalogInput').click();$('catalogExport').onclick=()=>S.download(JSON.stringify({format:'DIVA-PULSE-CHART-CATALOG',version:1,title:'Mon catalogue DIVA PULSE',entries:this.catalogState.entries},null,2),'DIVA_PULSE_CATALOGUE.pulsecharts');
    $('catalogAddSong').onclick=()=>this.run(async()=>{if(!this.song.charts.length)throw Error('Aucune partition à conserver.');const entry={...C.songIdentity(this.song),audioHash:this.song.audioHash?.startsWith('sha256:')?this.song.audioHash:null,charts:this.song.charts,edition:'Bibliothèque personnelle',author:''};const merged=C.mergeCatalog(this.catalogState.entries,[entry]),state={id:'v4-catalog',entries:merged.entries};await this.store.put('settings',state);this.catalogState=state;this.catalogDialog();this.renderLibrary();this.toast(`${merged.added} entrée ajoutée, ${merged.duplicates} doublon évité.`);},'Sauvegarde du catalogue…');
    const draw=()=>{const list=$('catalogEntries'),q=C.normalizeTitle($('catalogSearch').value);list.replaceChildren();let count=0;for(const e of this.catalogState.entries){if(q&&!C.normalizeTitle(e.title+' '+e.artist+' '+e.edition).includes(q))continue;count++;const m=C.matchCatalog(e,this.song),row=document.createElement('article');row.className='catalog-entry';row.innerHTML=`<div><strong>${esc(e.title)}</strong><small>${esc(e.artist)} · ${esc(e.edition)}</small><small>${e.charts.length} partition(s) · ${esc(m.reason)}</small></div><button class="${['exact','demo'].includes(m.level)?'primary':'secondary'}">EXAMINER</button>`;row.querySelector('button').onclick=()=>this.catalogAttachDialog(e);list.append(row);}if(!count)list.innerHTML='<p class="muted">Aucune entrée correspondante. Importe un catalogue ou ajoute un morceau de ta bibliothèque.</p>';};$('catalogSearch').oninput=draw;draw();
  };
  app.importCatalog=async function(file){if(file.size>24*1024*1024)throw Error('Catalogue limité à 24 Mo.');const pack=C.validateCatalog(JSON.parse(await file.text())),merge=C.mergeCatalog(this.catalogState.entries,pack.entries);this.openModal(`<div class="eyebrow">IMPORT / SANS AUDIO</div><h2>${esc(pack.title)}</h2><p>${merge.added} nouvelle(s) entrée(s), ${merge.duplicates} doublon(s) évité(s). Tes chansons et partitions actuelles ne seront pas modifiées.</p><button id="catalogConfirmImport" class="primary">AJOUTER AU CATALOGUE</button>`);$('catalogConfirmImport').onclick=()=>this.run(async()=>{const state={id:'v4-catalog',entries:merge.entries};await this.store.put('settings',state);this.catalogState=state;this.renderLibrary();this.catalogDialog();},'Import du catalogue…');};
- app.catalogAttachDialog=function(entry){const m=C.matchCatalog(entry,this.song),verified=['exact','demo'].includes(m.level);this.openModal(`<div class="eyebrow">PARTITION SOURCE / ${verified?'AUDIO IDENTIFIÉ':'CONFIRMATION NÉCESSAIRE'}</div><h2>${esc(entry.title)}</h2><p>${esc(entry.edition)} · ${esc(entry.author||'Auteur non renseigné')}</p><p>${esc(m.reason)}. Association au morceau : <b>${esc(this.song.title)}</b>.</p><div id="catalogCharts" class="audit-list"></div>${!verified?'<label class="check"><input id="catalogAllow" type="checkbox"> J’ai vérifié la version audio. Associer malgré une identité non confirmée.</label>':''}<p>Les notes, positions, décalages et tempos sont conservés. Aucun recalage ni génération automatique ne sera appliqué.</p><button id="catalogAttach" class="primary">AJOUTER LES PARTITIONS CHOISIES</button>`);
+ app.catalogAttachDialog=function(entry){const owner=this.song,m=C.matchCatalog(entry,owner),verified=['exact','demo'].includes(m.level);this.openModal(`<div class="eyebrow">PARTITION SOURCE / ${verified?'AUDIO IDENTIFIÉ':'CONFIRMATION NÉCESSAIRE'}</div><h2>${esc(entry.title)}</h2><p>${esc(entry.edition)} · ${esc(entry.author||'Auteur non renseigné')}</p><p>${esc(m.reason)}. Association au morceau : <b>${esc(this.song.title)}</b>.</p><div id="catalogCharts" class="audit-list"></div>${!verified?'<label class="check"><input id="catalogAllow" type="checkbox"> J’ai vérifié la version audio. Associer malgré une identité non confirmée.</label>':''}<p>Les notes, positions, décalages et tempos sont conservés. Aucun recalage ni génération automatique ne sera appliqué.</p><button id="catalogAttach" class="primary">AJOUTER LES PARTITIONS CHOISIES</button>`);
+   if(entry.license||entry.sourceUrl){
+     const attribution=document.createElement('p');
+     attribution.style.overflowWrap='anywhere';
+     attribution.textContent=[entry.license,entry.sourceUrl].filter(Boolean).join(' · ');
+     $('catalogCharts').before(attribution);
+   }
    entry.charts.forEach((c,i)=>{const label=document.createElement('label');label.className='check';label.innerHTML=`<input type="checkbox" data-chart-index="${i}" checked> ${esc(c.difficulty)} · ${c.notes.length} notes · ${esc(c.title)}`;$('catalogCharts').append(label);});
-   $('catalogAttach').onclick=()=>this.run(async()=>{if(!verified&&!$('catalogAllow').checked)throw Error('Confirmer explicitement la version audio, ou annuler.');const indices=[...$('catalogCharts').querySelectorAll('input:checked')].map(x=>+x.dataset.chartIndex);if(!indices.length)throw Error('Choisir au moins une partition.');const picked={...entry,charts:entry.charts.filter((_,i)=>indices.includes(i))},result=C.attachCatalog(this.song,picked,{allowUnverified:!verified});await this.store.put('songs',result.song);Object.assign(this.song,result.song);if(result.added){const c=this.song.charts[this.song.charts.length-result.added];this.difficulty=c.difficulty;this.selectedChartId=c.id;}this.closeModal();this.renderLibrary();this.toast(`${result.added} partition(s) ajoutée(s) sans retouche ; ${result.duplicates} doublon(s) évité(s).`);},'Association de la partition…');
+   $('catalogAttach').onclick=()=>this.run(async()=>{if(owner!==this.song)throw Error('Le morceau a changé. Vérifie la nouvelle sélection.');if(!verified&&!$('catalogAllow').checked)throw Error('Confirmer explicitement la version audio, ou annuler.');const indices=[...$('catalogCharts').querySelectorAll('input:checked')].map(x=>+x.dataset.chartIndex);if(!indices.length)throw Error('Choisir au moins une partition.');const picked={...entry,charts:entry.charts.filter((_,i)=>indices.includes(i))},result=C.attachCatalog(this.song,picked,{allowUnverified:!verified});await this.store.put('songs',result.song);Object.assign(owner,result.song);if(owner!==this.song)return;if(result.added){const c=this.song.charts[this.song.charts.length-result.added];this.difficulty=c.difficulty;this.selectedChartId=c.id;}this.closeModal();this.renderLibrary();this.toast(`${result.added} partition(s) ajoutée(s) sans retouche ; ${result.duplicates} doublon(s) évité(s).`);},'Association de la partition…');
  };
  wrap('importAudio',async(prev,file)=>{await prev(file);const found=app.catalogState.entries.some(e=>['exact','demo'].includes(C.matchCatalog(e,app.song).level));if(found)app.toast('Une partition pour cet audio existe dans ton catalogue : ouvre « Voir les partitions » avant de générer.',false,12000);});
  // Generation uses an explicit preview/commit step. Existing charts never change.
@@ -7139,11 +7427,93 @@ function install(app){
 root.PulseAcademy=install;
 if(typeof module!=='undefined'&&module.exports)module.exports=C;
 })(globalThis);
+</script><script>/* AutoMap. A batch commits one song at a time. No audio leaves the browser. */
+(function(root){
+    'use strict';
+    const MiB = 1048576;
+    const cancel = () => new DOMException('Import annulé. Le morceau en cours n’a pas été ajouté.', 'AbortError');
+    function task(promise, signal) {
+        if (!signal) return promise;
+        return new Promise((resolve,reject) => {
+            const abort = () => reject(cancel());
+            signal.addEventListener('abort',abort,{once:true});
+            if (signal.aborted) abort();
+            Promise.resolve(promise).then(resolve,reject).finally(() => signal.removeEventListener('abort',abort));
+        });
+    }
+    function estimate(files) {
+        const bytes = files.reduce((n,f) => n + f.size,0);
+        if (!files.length || files.length>12 || bytes>400*MiB)
+            throw Error('Choisis de 1 à 12 musiques et 400 Mio au maximum par lot.');
+        if (files.some(f=>!f.size || f.size>100*MiB)) throw Error('Chaque audio doit être non vide et faire au plus 100 Mio.');
+        // Indicative, for one 10-minute stereo decode at 48 kHz plus two analysis channels.
+        const pcm = 600 * 2 * 4 * (48000 + 22050);
+        return {bytes,pcm,review:bytes>=16*MiB || files.length>=3};
+    }
+    async function queue(app, files) {
+        const plan = estimate(files);
+        const start = () => app.run(()=>app.importAudioBatch(files),'Import musical…');
+        if (!plan.review) return start();
+        const space = await root.navigator?.storage?.estimate?.().catch(()=>null);
+        if (app.busy || app.view!=='library' || document.getElementById('modal').open)
+            throw Error('Reviens à la bibliothèque pour choisir les fichiers.');
+        const mib = bytes => (bytes/MiB).toFixed(1)+' Mio';
+        const available = space && Number.isFinite(space.quota-space.usage) ?
+            Math.max(0,space.quota-space.usage) : null;
+        app.openModal(`<div class="eyebrow">Import local</div><h2>${files.length} fichier(s) · ${mib(plan.bytes)}</h2>
+            <p>Les fichiers sont traités un par un. Les morceaux déjà validés restent dans la bibliothèque si tu annules.</p>
+            <p>Stockage disponible estimé · ${available===null?'inconnu':mib(available)}. Les partitions et analyses occupent aussi de la place.</p>
+            ${available!==null&&available<plan.bytes?'<p role="alert">Espace probablement insuffisant. Exporte ta bibliothèque ou choisis un lot plus petit.</p>':''}
+            <p>Repère mémoire · ${mib(plan.pcm)} pour le décodage et les canaux d’analyse de 10 minutes stéréo à 48 kHz, hors autres buffers.</p>
+            <div class="buttons"><button id="cancelBatch">Retour</button><button class="primary" id="startBatch">Lancer l’import</button></div>`);
+        document.getElementById('cancelBatch').onclick=()=>app.closeModal();
+        document.getElementById('startBatch').onclick=()=>{app.closeModal();start();};
+    }
+    // Read only the fixed, inline pure modules in build order. The worker receives
+    // structured data. It does not evaluate any imported chart, title or filename.
+    function family(analysis,options,signal) {
+        return new Promise((resolve,reject) => {
+            let worker,url,timer,settled=false;
+            const finish=(error,result)=>{
+                if(settled)return;
+                settled=true;
+                worker?.terminate();
+                if(url)URL.revokeObjectURL(url);
+                clearTimeout(timer);
+                signal?.removeEventListener('abort',abort);
+                if(error)reject(error);else resolve(result);
+            };
+            const abort=()=>finish(cancel());
+            try {
+                if(signal?.aborted)return abort();
+                const parts=['core','creator','live','precision','automap'].map(id=>{
+                    const script=document.getElementById('music-'+id);
+                    if(script?.tagName!=='SCRIPT')throw Error('Module musical absent. Relance le jeu depuis le HTML complet.');
+                    return script.textContent;
+                });
+                parts.push(`onmessage=e=>{
+                    try {postMessage({result:PulseCore.generateChartFamily(e.data.analysis,e.data.options)});}
+                    catch(error){postMessage({error:error.message});}
+                };`);
+                url=URL.createObjectURL(new Blob([parts.join('\n')],{type:'text/javascript'}));
+                worker=new Worker(url);
+                timer=setTimeout(()=>finish(Error('Création des niveaux trop longue. Réduis la durée du morceau.')),90000);
+                worker.onmessage=e=>finish(e.data.error?Error(e.data.error):null,e.data.result);
+                worker.onerror=e=>finish(Error('Génération locale interrompue. '+(e.message||'')));
+                signal?.addEventListener('abort',abort,{once:true});
+                worker.postMessage({analysis,options});
+            } catch(error){finish(error);}
+        });
+    }
+    const api={estimate,task,queue,family};
+    root.PulseImportAudio=api;
+    if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
 </script><script>/* AutoMap V6: import -> exact local charts -> missing generated difficulties.
  * Writes use one transaction; failed/cancelled work never overwrites a chart. */
 (function(root){
 'use strict';
-const C=PulseCore,S=PulseServices,$=id=>document.getElementById(id);
+const C=PulseCore,S=PulseServices,Import=root.PulseImportAudio,$=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const abortError=()=>Object.assign(Error('Import / analyse annulé. Aucune nouvelle partition ajoutée.'),{name:'AbortError'});
 const check=signal=>{if(signal?.aborted)throw abortError();};
@@ -7161,11 +7531,11 @@ function install(app){
  $('settings').insertAdjacentHTML('beforeend',`<section class="settings-card automap-settings"><div class="eyebrow">06 / AUTOMAP IMPORT</div><h2>TA MUSIQUE. CINQ NIVEAUX.</h2><label class="check"><input id="autoMapImport" type="checkbox" checked> Générer les difficultés manquantes après import audio</label><label class="check"><input id="autoMapCatalog" type="checkbox" checked> Réutiliser d’abord les partitions du catalogue pour le même fichier audio</label><div class="two-col"><label>Profil musical<select id="autoMapFocus"><option value="balanced">Équilibré · attaques du mix</option><option value="percussive">Accents graves et percussifs</option><option value="bright">Accents médiums et aigus</option></select></label><label>Densité souhaitée <output id="autoMapDensityValue">1×</output><input id="autoMapDensity" type="range" min=".5" max="1.5" step=".1" value="1"></label></div><label class="check"><input id="autoMapQuantize" type="checkbox" checked> Rapprocher d’une grille fiable les attaques à moins de 25 ms</label><p>Activé par défaut : importer un audio prépare EASY, NORMAL, HARD, EXTREME et EX EXTREME. Une partition déjà présente n’est jamais remplacée. Les difficultés générées partagent les mêmes repères ; les niveaux source restent indépendants.</p><p class="muted">Les profils décrivent des bandes de fréquences, pas une séparation voix/instruments. Une analyse incertaine conserve les attaques sans imposer une grille. La correction musicale absolue sur toute chanson n’est pas garantie.</p><div class="buttons"><button id="autoMapFillLibrary">Compléter les morceaux sans niveaux</button><button id="autoMapImportLog">Rapport du dernier import</button></div></section>`);
  $('busyText').insertAdjacentHTML('afterend','<progress id="mappingProgress" max="1" value="0" hidden aria-label="Progression de l’import musical"></progress>');
  const audioInput=$('audioInput');audioInput.multiple=true;
- audioInput.addEventListener('change',e=>{e.stopImmediatePropagation();const files=Array.from(e.target.files||[]);e.target.value='';if(files.length)app.run(()=>app.importAudioBatch(files),'Import musical automatique…');},true);
+ audioInput.addEventListener('change',e=>{e.stopImmediatePropagation();const files=Array.from(e.target.files||[]);e.target.value='';if(files.length)Import.queue(app,files).catch(e=>app.toast(e.message,true));},true);
 
  const isAudio=f=>(f.type||'').startsWith('audio/')||/\.(wav|mp3|ogg|oga|m4a|aac|flac|aiff|opus)$/i.test(f.name||'');
  document.addEventListener('dragover',e=>{if(e.dataTransfer?.types.includes('Files'))e.preventDefault();});
- document.addEventListener('drop',e=>{if(!e.dataTransfer?.files.length)return;const fs=Array.from(e.dataTransfer.files).filter(isAudio);if(!fs.length)return;e.preventDefault();if(app.busy)return app.toast('Un import est déjà en cours.',true);if(app.view!=='library'||$('modal').open)return app.toast('Revenir à la bibliothèque avant de déposer des musiques.');app.run(()=>app.importAudioBatch(fs),'Import des musiques déposées…');});
+ document.addEventListener('drop',e=>{if(!e.dataTransfer?.files.length)return;const fs=Array.from(e.dataTransfer.files).filter(isAudio);if(!fs.length)return;e.preventDefault();if(app.busy)return app.toast('Un import est déjà en cours.',true);if(app.view!=='library'||$('modal').open)return app.toast('Revenir à la bibliothèque avant de déposer des musiques.');Import.queue(app,fs).catch(e=>app.toast(e.message,true));});
  wrap('applySettings',old=>{for(const [key,v] of Object.entries(defaults))app.settings[key]??=v;app.settings.autoMapDensity=C.clamp(C.finite(app.settings.autoMapDensity,1),.5,1.5);if(!['balanced','percussive','bright'].includes(app.settings.autoMapFocus))app.settings.autoMapFocus='balanced';old();});
  wrap('renderSettings',old=>{old();for(const key of Object.keys(defaults)){const el=$(key);if(el.type==='checkbox')el.checked=!!app.settings[key];else el.value=app.settings[key];}$('autoMapQuick').checked=!!app.settings.autoMapImport;$('autoMapDensityValue').textContent=app.settings.autoMapDensity+'×';});
  for(const key of [...Object.keys(defaults),'autoMapQuick'])bind(key,async()=>{const field=key==='autoMapQuick'?'autoMapImport':key,el=$(key),v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value,next={...app.settings,[field]:v};try{await app.store.put('settings',next);app.settings=next;}finally{app.renderSettings();}},'change');
@@ -7186,7 +7556,7 @@ function install(app){
     check(signal);
     const offline=new Offline(1,length,rate),input=offline.createBuffer(1,buffer.length,buffer.sampleRate);input.copyToChannel(buffer.getChannelData(i),0);
     const source=offline.createBufferSource();source.buffer=input;source.connect(offline.destination);source.start();
-    const rendered=await offline.startRendering();check(signal);channels.push(rendered.getChannelData(0).slice());onProgress(.03+.05*(i+1)/count,'Préparation des canaux audio');await yieldTask();
+    const rendered=await Import.task(offline.startRendering(),signal);check(signal);channels.push(rendered.getChannelData(0).slice());onProgress(.03+.05*(i+1)/count,'Préparation des canaux audio');await yieldTask();
   }
   return new Promise((resolve,reject)=>{
     let worker,url,timer,settled=false;
@@ -7201,9 +7571,10 @@ function install(app){
  app.prepareMapping=async function(song,buffer,opts={},signal){
    check(signal);const analysis=song.analysis?.version===6&&!opts.reanalyze?song.analysis:await this.audio.analyze(buffer,{signal,onProgress:(p,text)=>this.mappingProgress(p,text)});check(signal);
    this.mappingProgress(.96,'Construction des cinq difficultés et contrôle de jouabilité…');await yieldTask();check(signal);
-   const family=C.generateChartFamily(analysis,{...this.mappingOptions(opts),title:song.title});check(signal);return family;
+   const family=await Import.family(analysis,{...this.mappingOptions(opts),title:song.title},signal);check(signal);return family;
  };
- app.publishMappedSong=async function(song,buffer,asset,original){
+ app.publishMappedSong=async function(song,buffer,asset,original,signal){
+   this.mappingProgress(1,'Enregistrement de l’audio et des niveaux…');check(signal);
    const rows=[['songs',song]];if(asset)rows.unshift(['assets',asset]);
    // Once the atomic commit begins it cannot truthfully be cancelled.
    $('cancelAnalysis').disabled=true;try{await this.store.atomic(rows);}finally{$('cancelAnalysis').disabled=false;}
@@ -7217,17 +7588,19 @@ function install(app){
    if(!file||file.size>100*1048576||file.size===0)throw Error('Audio vide ou supérieur à 100 Mo.');
    if(!options.signal)this.analysisAbort=new AbortController();const signal=options.signal||this.analysisAbort.signal;$('cancelAnalysis').hidden=false;check(signal);
    this.stopMappingPreview();this.stopPreview();this.mappingProgress(0,'Identification du fichier audio…');
-   const hash=await S.fingerprint(file);check(signal);let original=options.targetSongId?this.songs.find(s=>s.id===options.targetSongId):this.songs.find(s=>s.audioHash===hash);
+   const hash=await Import.task(S.fingerprint(file),signal);check(signal);let original=options.targetSongId?this.songs.find(s=>s.id===options.targetSongId):this.songs.find(s=>s.audioHash===hash);
    // Library restoration can intentionally create two songs sharing one audio.
    // Completion must address the requested copy, not whichever hash matches first.
    if(options.targetSongId&&!original)throw Error('Le morceau à compléter n’existe plus.');
    if(options.targetSongId&&original.audioHash!==hash){const stored=await this.store.get('assets',original.audioAsset);if(!stored?.blob||await S.fingerprint(stored.blob)!==hash)throw Error('Le fichier ne correspond pas au morceau à compléter. Aucune source modifiée.');check(signal);}
    if(!original)for(const old of this.songs.filter(s=>s.audioHash?.startsWith('fnv32:'))){check(signal);const asset=await this.store.get('assets',old.audioAsset);if(asset?.blob?.size===file.size&&await S.fingerprint(asset.blob)===hash){original=old;break;}}
    if(original&&!C.missingDifficulties(original).length){if(original.audioHash!==hash){const next={...original,audioHash:hash};await this.store.put('songs',next);Object.assign(original,next);}await this.selectSong(original.id);const result={name:file.name,status:'reused',songId:original.id,generated:0,existing:original.charts.length,message:'Audio déjà connu : tous ses niveaux sont conservés.'};if(!options.quiet)this.toast(result.message);return result;}
-   this.mappingProgress(.02,'Décodage du fichier audio…');const buffer=original&&this.buffers.get(original.id)||await this.audio.decode(file);check(signal);
+   this.mappingProgress(.02,'Décodage du fichier audio…');const buffer=original&&this.buffers.get(original.id)||await Import.task(this.audio.decode(file),signal);check(signal);
    const title=String(file.name||'Musique').replace(/\.[^.]+$/,'').replace(/_+/g,' ').replace(/\s+/g,' ').trim().slice(0,180),id=original?.id||C.uid(),assetId=original?.audioAsset||C.uid();
    let song=original?structuredClone(original):{id,title,artist:'Audio personnel',duration:buffer.duration,bpm:120,charts:[],scene:this.cleanSceneV3({}),audioHash:hash,audioAsset:assetId,waveform:S.wave(buffer),accent:'#70f0dc',lyrics:[],favorite:false};
    song.audioHash=hash;
+   this.mappingProgress(.04,'Vérification des correspondances du catalogue…');
+   await yieldTask();check(signal);
    let attached=0;if(this.settings.autoMapCatalog!==false){const found=C.exactCatalogCharts(song,this.catalogState.entries);song=found.song;attached=found.added;}
    const auto=options.auto??this.settings.autoMapImport;const missing=C.missingDifficulties(song);let generated=0,family=null,failure=null;
    if(auto&&missing.length){try{family=await this.prepareMapping(song,buffer,options.mapping||{},signal);const charts=family.charts.filter(c=>missing.includes(c.difficulty));if(song.charts.length+charts.length>50)throw Error('Limite de 50 partitions atteinte : aucun remplacement automatique.');song.charts.push(...charts);generated=charts.length;song.analysis=family.analysis;song.bpm=family.charts[0].bpm;song.mappingReport={...family.report,created:new Date().toISOString(),familyId:family.familyId,generatedDifficulties:charts.map(c=>c.difficulty),sourceLevels:song.charts.filter(c=>!charts.includes(c)).length};}
@@ -7236,7 +7609,8 @@ function install(app){
    if(this.settings.autoShowImport!==false&&!song.analysis){try{song.analysis=await this.audio.analyze(buffer,{signal,onProgress:(v,text)=>this.mappingProgress(v,'Spectacle : '+text)});}catch(e){if(signal?.aborted||e.name==='AbortError')throw abortError();song.showAnalysisWarning=e.message;}}
    check(signal);song.importState={version:6,at:new Date().toISOString(),status:failure?'needs-review':generated?'ready':C.missingDifficulties(song).length?'manual':'ready',message:failure||'',generated,attached};
    const asset=original?null:{id:assetId,blob:file,name:file.name,kind:'audio',hash};
-   this.mappingProgress(1,'Enregistrement de l’audio et des niveaux…');await this.publishMappedSong(song,buffer,asset,original);
+   this.mappingProgress(.98,'Vérification des sources audio…');check(signal);
+   await this.publishMappedSong(song,buffer,asset,original,signal);
    const result={name:file.name,status:failure?'needs-review':generated?'generated':attached?'catalogue':'manual',songId:song.id,generated,existing:song.charts.length-generated,catalogue:attached,message:failure?`Audio conservé, mapping à compléter : ${failure}`:generated?`${generated} difficultés créées ; ${attached} niveau(x) source réutilisé(s).`:attached?`${attached} niveau(x) source associé(s) sans retouche.`:'Audio conservé. Studio et import de partitions disponibles.'};
    if(!options.quiet)this.toast(result.message,!!failure,12000);return result;
  };
@@ -7278,11 +7652,11 @@ function install(app){
    $('genStart').onclick=()=>{let opts;try{opts=this.mappingOptions({bpm:$('genBpm').value||undefined,seed:+$('genSeed').value,density:+$('genDensity').value,style:$('genStyle').value,focus:$('genFocus').value,all:$('genAll').checked,missing:$('genMissing').checked,quantize:$('genQuantize').checked,holds:$('genHolds').checked,slides:$('genSlides').checked,chords:$('genChords').checked,reanalyze:$('genReanalyze').checked,preview:true});}catch(e){return this.toast(e.message,true);}this.closeModal();this.run(()=>this.generate(opts),'Préparation des mappings…');};
  };
  app.generate=async function(opts={}){const owner=this.song.id;if(opts.missing&&!C.missingDifficulties(this.song).length)throw Error('Les cinq difficultés existent déjà. Décocher « uniquement absentes » pour créer des variantes.');await this.prepareAudio();this.analysisAbort=new AbortController();$('cancelAnalysis').hidden=false;const family=await this.prepareMapping(this.song,this.buffer,opts,this.analysisAbort.signal);if(this.song.id!==owner)throw Error('Le morceau a changé pendant la préparation.');let charts=opts.all===false?family.charts.filter(c=>c.difficulty===this.difficulty):family.charts;if(opts.missing)charts=charts.filter(c=>C.missingDifficulties(this.song).includes(c.difficulty));if(!charts.length)throw Error('Aucune difficulté absente à ajouter.');if(this.song.charts.length+charts.length>50)throw Error('Maximum 50 partitions par morceau.');const pending={owner,charts,analysis:family.analysis,report:family.report,familyId:family.familyId,missing:!!opts.missing};if(opts.preview){this.pendingGeneration=pending;this.generationPreview();return pending;}await this.commitGeneration(pending);return pending;};
- app.commitGeneration=async function(p=this.pendingGeneration){if(!p||p.owner!==this.song.id)throw Error('Le morceau sélectionné a changé. Relancer la prévisualisation.');const charts=p.missing?p.charts.filter(c=>C.missingDifficulties(this.song).includes(c.difficulty)):p.charts;if(!charts.length)throw Error('Ces difficultés ont déjà été ajoutées.');if(this.song.charts.length+charts.length>50)throw Error('Maximum 50 partitions par morceau.');const updated={...this.song,charts:[...this.song.charts,...charts],analysis:p.analysis,bpm:charts[0].bpm,mappingReport:{...p.report,created:new Date().toISOString(),familyId:p.familyId,generatedDifficulties:charts.map(c=>c.difficulty)},importState:{version:6,status:'ready',message:'',generated:charts.length}};await this.store.put('songs',updated);Object.assign(this.song,updated);const c=charts.find(c=>c.difficulty===this.difficulty)||charts[0];this.difficulty=c.difficulty;this.selectedChartId=c.id;this.pendingGeneration=null;this.closeModal();this.renderLibrary();this.toast(`${charts.length} niveau(x) ajouté(s). Les sources restent inchangées.`);};
+ app.commitGeneration=async function(p=this.pendingGeneration){if(!p||p.owner!==this.song.id)throw Error('Le morceau sélectionné a changé. Relancer la prévisualisation.');const charts=p.missing?p.charts.filter(c=>C.missingDifficulties(this.song).includes(c.difficulty)):p.charts;if(!charts.length)throw Error('Ces difficultés ont déjà été ajoutées.');if(this.song.charts.length+charts.length>50)throw Error('Maximum 50 partitions par morceau.');const target=this.song,updated={...target,charts:[...target.charts,...charts],analysis:p.analysis,bpm:charts[0].bpm,mappingReport:{...p.report,created:new Date().toISOString(),familyId:p.familyId,generatedDifficulties:charts.map(c=>c.difficulty)},importState:{version:6,status:'ready',message:'',generated:charts.length}};await this.store.put('songs',updated);Object.assign(target,updated);if(target!==this.song||p.owner!==this.song.id)return;const c=charts.find(c=>c.difficulty===this.difficulty)||charts[0];this.difficulty=c.difficulty;this.selectedChartId=c.id;this.pendingGeneration=null;this.closeModal();this.renderLibrary();this.toast(`${charts.length} niveau(x) ajouté(s). Les sources restent inchangées.`);};
  app.generationPreview=function(){if(this.pendingGeneration)this.renderFamilyReport(this.pendingGeneration,true);};
  app.renderFamilyReport=function(p,pending){
    if(!p.analysis)return this.toast('Aucun rapport audio pour ce morceau.');const a=p.analysis,rows=p.report?.rows||p.charts.map(c=>c.generator.quality),warnings=p.report?.warnings||[];
-   this.openModal(`<div class="eyebrow">AUTOMAP V6 / ${pending?'APERÇU AVANT AJOUT':'CONTRÔLE DU MAPPING'}</div><h2>${pending?'ÉCOUTE LA PROGRESSION.':'LE CONTRÔLE DE TA FAMILLE.'}</h2><div class="mapping-facts"><span><strong>${Math.round((p.charts[0]?.bpm||a.bpm)*100)/100}</strong> BPM estimés / utilisés</span><span><strong>${Math.round((a.confidence||0)*100)} %</strong> indice de pulsation</span><span><strong>${a.onsets?.length||0}</strong> attaques analysées</span></div><p class="mapping-good">${p.report?.ok?'Contrôles structurels réussis : densité, positions, maintiens et repères communs.':'Rapport à vérifier.'}</p><div id="generationRows" class="generation-table"></div><div class="mapping-preview-controls"><label>Passage de départ (s)<input id="mapListenFrom" type="number" min="0" max="${Math.max(0,a.duration-1)}" step=".1" value="${Math.max(0,(p.charts[0]?.notes[0]?.time||0)-.5).toFixed(1)}"></label><button id="mapStop">■ Arrêter l’écoute</button><span id="mapListenStatus" role="status">L’écoute superpose les frappes au morceau pendant 12 secondes.</span></div><div id="mapWarnings">${warnings.map(w=>`<p class="mapping-warning">${esc(w)}</p>`).join('')}</div><p class="muted">Les étoiles sont une estimation interne, pas le classement SEGA. L’indice de pulsation n’est pas un pourcentage de notes correctes. Les niveaux source ne sont pas convertis : seuls les niveaux AutoMap partagent ces repères.</p><details><summary>Tempo local et alternatives</summary><p>Candidats : ${esc((a.candidates||[]).join(', '))} BPM. ${a.variableTempo?'Tempo variable probable ; pas de quantification automatique.':'Une grille globale reste une approximation.'}</p><div class="tempo-window-list">${(a.tempoWindows||[]).map(w=>`<span>${w.from.toFixed(0)}–${w.to.toFixed(0)} s : ${w.bpm} BPM</span>`).join('')}</div></details><div class="buttons">${pending?'<button id="genConfirm" class="primary">AJOUTER CES PARTITIONS</button><button id="genCancel">ANNULER</button>':'<button id="mapClose" class="primary">RETOUR</button>'}<button id="mapExportReport">Exporter le contrôle JSON</button></div>`);
+   this.openModal(`<div class="eyebrow">AUTOMAP V6 / ${pending?'APERÇU AVANT AJOUT':'CONTRÔLE DU MAPPING'}</div><h2>${pending?'ÉCOUTE LA PROGRESSION.':'LE CONTRÔLE DE TA FAMILLE.'}</h2><div class="mapping-facts"><span><strong>${Math.round((p.charts[0]?.bpm||a.bpm)*100)/100}</strong> BPM estimés / utilisés</span><span><strong>${Math.round((a.confidence||0)*100)} %</strong> indice de pulsation</span><span><strong>${a.onsets?.length||0}</strong> attaques analysées</span></div><p class="mapping-good">${p.report?.ok?'Contrôles structurels réussis : densité, positions, maintiens et repères communs.':'Rapport à vérifier.'}</p><div id="generationRows" class="generation-table"></div><div class="mapping-preview-controls"><label>Passage de départ (s)<input id="mapListenFrom" type="number" min="0" max="${Math.max(0,a.duration-1)}" step=".1" value="${Math.max(0,(p.charts[0]?.notes[0]?.time||0)-.5).toFixed(1)}"></label><button id="mapStop">■ Arrêter l’écoute</button><span id="mapListenStatus" role="status">L’écoute superpose les frappes au morceau pendant 12 secondes.</span></div><div id="mapWarnings">${warnings.map(w=>`<p class="mapping-warning">${esc(w)}</p>`).join('')}</div><p class="muted">Les étoiles sont une estimation interne, pas le classement SEGA. L’indice de pulsation n’est pas un pourcentage de notes correctes. Les niveaux source ne sont pas convertis : seuls les niveaux AutoMap partagent ces repères.</p><details><summary>Tempo local et alternatives</summary><p>Candidats : ${esc((a.candidates||[]).join(', '))} BPM. ${a.variableTempo?'Tempo variable probable. Vérifie et ajuste la grille locale dans le Studio.':'Une grille globale reste une approximation.'}</p><div class="tempo-window-list">${(a.tempoWindows||[]).map(w=>`<span>${w.from.toFixed(0)}–${w.to.toFixed(0)} s : ${w.bpm} BPM</span>`).join('')}</div></details><div class="buttons">${pending?'<button id="genConfirm" class="primary">AJOUTER CES PARTITIONS</button><button id="genCancel">ANNULER</button>':'<button id="mapClose" class="primary">RETOUR</button>'}<button id="mapExportReport">Exporter le contrôle JSON</button></div>`);
    for(const c of p.charts){const s=rows.find(r=>r.difficulty===c.difficulty)||c.generator.quality,row=document.createElement('div');row.className='generation-row automap-row';row.innerHTML=`<strong>${esc(c.difficulty)}<small>${s.stars}★ estimées</small></strong><span>${s.notes} notes<br><small>${s.nps}/s · pic ${s.peakNps}/s</small></span><span>${s.chords} accords<br><small>${s.holds} HOLD · ${s.slides} slides</small></span><button data-listen="${esc(c.id)}">ÉCOUTER</button><canvas width="560" height="28" aria-label="Densité ${esc(c.difficulty)}"></canvas>`;const cv=row.querySelector('canvas'),ctx=cv.getContext('2d'),bins=C.chartDensity(c,a.duration,56),max=Math.max(1,...bins);ctx.fillStyle='#79e7da';bins.forEach((n,i)=>ctx.fillRect(i*10,28-n/max*25,7,n/max*25));row.querySelector('button').onclick=()=>this.run(()=>this.listenMapping(c,+$('mapListenFrom').value,p.owner),'Écoute du mapping…');$('generationRows').append(row);}
    $('mapStop').onclick=()=>this.stopMappingPreview();$('mapExportReport').onclick=()=>S.download(JSON.stringify({format:'DIVA-PULSE-MAPPING-QA',version:6,title:this.song.title,report:p.report,tempo:{bpm:a.bpm,confidence:a.confidence,candidates:a.candidates,windows:a.tempoWindows},charts:p.charts.map(c=>({id:c.id,difficulty:c.difficulty,signature:C.chartSignature(c),generator:c.generator}))},null,2),'DIVA_PULSE_MAPPING_V6.json');
    if(pending){$('genConfirm').onclick=()=>this.run(()=>this.commitGeneration(),'Sauvegarde des niveaux…');$('genCancel').onclick=()=>{this.pendingGeneration=null;this.closeModal();};}else $('mapClose').onclick=()=>this.closeModal();
@@ -9027,9 +9401,9 @@ function install(app){
    try{worker=new Worker(url);worker.onmessage=e=>e.data.ok?finish(null,e.data.result):finish(Error(e.data.error));worker.onerror=e=>finish(Error(e.message||'Analyse visage interrompue.'));signal?.addEventListener('abort',cancel,{once:true});if(signal?.aborted)return cancel();worker.postMessage({channels,sampleRate:buffer.sampleRate,voiceGuide},channels.map(c=>c.buffer));}catch(e){finish(e);}
   });
  };
- wrap('publishMappedSong',async(old,song,buffer,asset,original)=>{
-  if(app.settings.autoFaceImport&&!song.scene.faceTrack){try{const a=await app.analyzeFaceBuffer(buffer,app.analysisAbort?.signal);song.scene={...song.scene,faceTrack:F.validate({mode:'audio',duration:song.duration,envelope:a.envelope,sourceKind:'mix',sourceHash:song.audioHash||null,sourceName:song.title})};song.faceWarning=a.silent?'Signal quasi silencieux : bouche immobile.':'Ouverture pilotée par le mix, pas par des phonèmes.';}catch(e){if(e.name==='AbortError')throw e;song.faceWarning=e.message;}}
-  return old(song,buffer,asset,original);
+ wrap('publishMappedSong',async(old,song,buffer,asset,original,signal)=>{
+  if(app.settings.autoFaceImport&&!song.scene.faceTrack){try{const a=await app.analyzeFaceBuffer(buffer,signal);song.scene={...song.scene,faceTrack:F.validate({mode:'audio',duration:song.duration,envelope:a.envelope,sourceKind:'mix',sourceHash:song.audioHash||null,sourceName:song.title})};song.faceWarning=a.silent?'Signal quasi silencieux : bouche immobile.':'Ouverture pilotée par le mix, pas par des phonèmes.';}catch(e){if(e.name==='AbortError')throw e;song.faceWarning=e.message;}}
+  return old(song,buffer,asset,original,signal);
  });
  wrap('applyScene',async old=>{app.stage.faceTrack=app.song?.scene?.faceTrack?F.validate(app.song.scene.faceTrack):null;return old();});
  const resetPreview=()=>{app.facePreviewTime=null;app.stage.faceTrack=app.song?.scene?.faceTrack||null;};
@@ -9232,15 +9606,19 @@ function install(app){
   for(let i=0;i<Math.min(2,buffer.numberOfChannels);i++){if(signal?.aborted)throw new DOMException('Analyse annulée.','AbortError');const off=new Offline(1,Math.ceil(buffer.duration*A.RATE),A.RATE),input=off.createBuffer(1,buffer.length,buffer.sampleRate);input.copyToChannel(buffer.getChannelData(i),0);const src=off.createBufferSource();src.buffer=input;src.connect(off.destination);src.start();channels.push((await off.startRendering()).getChannelData(0).slice());}
   return worker({action:'analyze',channels,sampleRate:A.RATE},signal,channels.map(c=>c.buffer));
  };
- app.compareIndexedAudio=async function(song,signal){
+ app.compareIndexedAudio=async function(song,signal,publish=true){
   if(!song.acoustic26)return [];A.validate(song.acoustic26);
   const sources=[];for(const s of this.songs){if(s.id===song.id||s.audioHash&&s.audioHash===song.audioHash||!s.charts.length||!s.acoustic26||Math.abs(s.duration-song.duration)>2.05)continue;try{A.validate(s.acoustic26);sources.push({songId:s.id,fingerprint:s.acoustic26});}catch{/* An old corrupt descriptor must not block other songs. */}}
   if(sources.length>250)throw Error('Comparaison limitée aux 250 candidats de durée proche.');
-  const result=[];for(let i=0;i<sources.length;i+=8){if(signal?.aborted)throw new DOMException('Comparaison annulée.','AbortError');result.push(...await worker({action:'compare',sources:sources.slice(i,i+8),target:song.acoustic26},signal));}result.sort((a,b)=>b.score-a.score);this.acousticCandidates.set(song.id,result);return result;
+  const result=[];for(let i=0;i<sources.length;i+=8){if(signal?.aborted)throw new DOMException('Comparaison annulée.','AbortError');result.push(...await worker({action:'compare',sources:sources.slice(i,i+8),target:song.acoustic26},signal));}result.sort((a,b)=>b.score-a.score);if(publish)this.acousticCandidates.set(song.id,result);return result;
  };
- wrap('publishMappedSong',async(old,song,buffer,asset,original)=>{
-  if(app.settings.audioMatchImport!==false&&!song.acoustic26){try{song.acoustic26=await app.fingerprintAudio(buffer,app.analysisAbort?.signal);}catch(e){if(e.name==='AbortError')throw e;song.acousticWarning=e.message;}}
-  const out=await old(song,buffer,asset,original);try{await app.compareIndexedAudio(song,app.analysisAbort?.signal);}catch(e){app.acousticCandidates.set(song.id,[]);}app.renderLibrary();return out;
+ wrap('publishMappedSong',async(old,song,buffer,asset,original,signal)=>{
+  if(app.settings.audioMatchImport!==false&&!song.acoustic26){try{song.acoustic26=await app.fingerprintAudio(buffer,signal);}catch(e){if(e.name==='AbortError')throw e;song.acousticWarning=e.message;}}
+  let matches=[];
+  try{matches=await app.compareIndexedAudio(song,signal,false);}
+  catch(e){if(e.name==='AbortError')throw e;song.acousticWarning=e.message;}
+  const out=await old(song,buffer,asset,original,signal);
+  app.acousticCandidates.set(song.id,matches);app.renderLibrary();return out;
  });
  app.indexAcousticSong=async function(song,signal){
   if(song.acoustic26){try{return A.validate(song.acoustic26);}catch{}}
@@ -9255,7 +9633,7 @@ function install(app){
   const owner=this.song,matches=this.acousticCandidates.get(owner.id)||[];
   this.openModal(`<div class="eyebrow">COMPARAISON LOCALE / ${esc(owner.title)}</div><h2>DES PARTITIONS À RÉUTILISER ?</h2><p>Une ressemblance acoustique n’est pas une identité vérifiée. Vérifie l’enregistrement et le timing. La copie ajoute des variantes, sans supprimer les niveaux source ou actuels.</p><p id="mapListenStatus" role="status"></p><div id="audioMatches26"></div><p id="audioMatchMessage26" role="status"></p>`);
   const host=$('audioMatches26');if(!matches.length)host.textContent='Aucune ressemblance suffisamment forte. Indexer les anciens morceaux peut fournir de nouveaux candidats.';
-  for(const m of matches){const source=this.songs.find(s=>s.id===m.songId);if(!source)continue;const row=document.createElement('section');row.className='match26-card';row.innerHTML=`<h3>${esc(source.title)}</h3><p>Indice de ressemblance : ${(m.score*100).toFixed(1)} / 100 · décalage proposé ${m.offset.toFixed(2)} s. Ce score n’est pas une probabilité d’identité.</p><label>Décalage accepté, secondes<input data-match-offset type="number" value="${m.offset}" min="-2" max="2" step=".01"></label><div class="match26-charts">${source.charts.map(c=>`<label class="check"><input type="checkbox" data-chart="${esc(c.id)}">${esc(c.difficulty)} · ${c.notes.length} notes · ${esc(c.source)}</label>`).join('')}</div><label>Début de l’écoute (s)<input data-listen-start type="number" value="${Math.max(0,(source.charts[0]?.notes[0]?.time||0)-.8).toFixed(2)}" min="0" max="${Math.max(0,owner.duration-1)}" step=".1"></label><div class="buttons"><button data-match-listen>Écouter ces frappes sur le nouvel audio</button><button data-match-stop>Arrêter</button></div><p data-listen-status></p><label class="check"><input data-match-confirm type="checkbox">J’ai vérifié la version et le décalage ; créer des copies à contrôler.</label><button data-match-copy>Ajouter les partitions sélectionnées</button>`;
+  for(const m of matches){const source=this.songs.find(s=>s.id===m.songId);if(!source)continue;const row=document.createElement('section');row.className='match26-card';row.innerHTML=`<h3>${esc(source.title)}</h3><p>Indice de ressemblance : ${(m.score*100).toFixed(1)} / 100 · décalage proposé ${m.offset.toFixed(3)} s. Ce score n’est pas une probabilité d’identité.</p><p>${m.timing?m.timing.markers.length+' passages comparés · dérive mesurée '+m.timing.drift+' ms · pas de mesure 5 ms.':'Estimation sur grille de 50 ms. Vérifie plusieurs passages.'}</p><label>Décalage accepté, secondes<input data-match-offset type="number" value="${m.offset}" min="-2" max="2" step=".001"></label><div class="match26-charts">${source.charts.map(c=>`<label class="check"><input type="checkbox" data-chart="${esc(c.id)}">${esc(c.difficulty)} · ${c.notes.length} notes · ${esc(c.source)}</label>`).join('')}</div><label>Début de l’écoute (s)<input data-listen-start type="number" value="${Math.max(0,(source.charts[0]?.notes[0]?.time||0)-.8).toFixed(2)}" min="0" max="${Math.max(0,owner.duration-1)}" step=".1"></label><div class="buttons"><button data-match-listen>Écouter ces frappes sur le nouvel audio</button><button data-match-stop>Arrêter</button></div><p data-listen-status></p><label class="check"><input data-match-confirm type="checkbox">J’ai vérifié la version et le décalage ; créer des copies à contrôler.</label><button data-match-copy>Ajouter les partitions sélectionnées</button>`;
    row.querySelector('[data-match-copy]').onclick=()=>this.run(async()=>{if(!row.querySelector('[data-match-confirm]').checked)throw Error('Confirmer la vérification du timing avant de copier.');const ids=Array.from(row.querySelectorAll('[data-chart]:checked')).map(x=>x.dataset.chart),delta=+row.querySelector('[data-match-offset]').value;await this.acceptAcousticCharts(owner,source,ids,delta);this.closeModal();this.toast('Copies ajoutées. Les partitions précédentes et le spectacle sont conservés.');},'Copie non destructive…');
    row.querySelector('[data-match-listen]').onclick=()=>this.run(async()=>{const id=row.querySelector('[data-chart]:checked')?.dataset.chart||source.charts[0].id,chart=source.charts.find(c=>c.id===id),delta=+row.querySelector('[data-match-offset]').value;if(!Number.isFinite(delta)||Math.abs(delta)>2)throw Error('Décalage invalide.');await this.listenMapping({...chart,offset:(chart.offset||0)+delta},+row.querySelector('[data-listen-start]').value,owner.id);row.querySelector('[data-listen-status]').textContent='Écoute du nouvel audio + clics de la première partition cochée (12 secondes maximum).';},'Vérification des frappes…');row.querySelector('[data-match-stop]').onclick=()=>this.stopMappingPreview();host.append(row);
   }

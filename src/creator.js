@@ -36,9 +36,16 @@ function beatGrid(chart,from,to,division=4) {
   if(last-first>20000)throw Error('La grille demandée est trop dense.');
   const out=[];for(let k=first;k<=last;k++){const beat=k*step;out.push({time:beatToTime(chart,beat+origin),beat,bar:Math.abs(beat/4-Math.round(beat/4))<EPS,quarter:Math.abs(beat-Math.round(beat))<EPS});}return out;
 }
+function preserveLockedNotes(before,next) {
+  if(!before?.notes.some(n=>n.locked===true))return;
+  const byId=new Map(next.notes.map(n=>[n.id,n]));
+  for(const n of before.notes)if(n.locked===true && JSON.stringify(n)!==JSON.stringify(byId.get(n.id)))
+    throw Error('Sélection protégée. Déverrouille les notes avant de les modifier.');
+}
 function editSelection(chart,ids,op,opts={}) {
   const next=structuredClone(chart), set=new Set(ids), selected=next.notes.filter(n=>set.has(n.id));
   if(!selected.length)throw Error('Sélectionne au moins une note.');
+  if(selected.some(n=>n.locked===true))throw Error('Sélection protégée. Déverrouille les notes avant de les modifier.');
   if(op==='delete')next.notes=next.notes.filter(n=>!set.has(n.id));
   else for(const n of selected){
     if(op==='quantize')n.time=snapChartTime(chart,n.time,opts.grid||8);
@@ -61,6 +68,39 @@ function pasteNotes(chart,notes,at) {
   const first=Math.min(...notes.map(n=>n.time)),ids=[],next=structuredClone(chart);
   for(const n of notes){const id=C.uid();ids.push(id);next.notes.push({...structuredClone(n),id,time:n.time-first+at});}
   return {chart:C.validateChart(next),ids};
+}
+// Advisory ergonomics for the default controls. Chord macros and personal
+// grip can make individual combinations easier. Never change note times.
+function handAudit(notes) {
+  const hints=[],holds=new Map();
+  let peak=0,thumb=0,pad=0,keyboard=0;
+  for(let i=0;i<notes.length;){
+    const first=notes[i],lanes=new Set();
+    for(const [lane,end] of holds)if(end<=first.time+EPS)holds.delete(lane);else lanes.add(lane);
+    do {
+      const n=notes[i++];
+      lanes.add(n.lane);
+      if(n.type==='hold')holds.set(n.lane,n.time+Math.min(n.duration,5));
+    }while(i<notes.length && notes[i].time-first.time<EPS);
+    peak=Math.max(peak,lanes.size);
+    const left=[...lanes].filter(l=>l<3).length;
+    const hint=(code,message)=>{
+      if(hints.length<80)hints.push({noteId:first.id,time:first.time,code,message,severity:'info'});
+    };
+    if(left>1||lanes.size-left>1){
+      thumb++;
+      hint('TWO_THUMBS','Deux pouces · répartis les frappes de chaque côté ou prévois un troisième doigt.');
+    }
+    if([...lanes].filter(l=>l<4).length>2){
+      pad++;
+      hint('PAD_GRIP','Manette · répartis les formes entre croix et boutons ou prépare un raccourci d’accord.');
+    }
+    if(lanes.size>3){
+      keyboard++;
+      hint('KEY_ROLLOVER','Clavier · teste les touches simultanées ou crée un raccourci pour cet accord.');
+    }
+  }
+  return {peak,thumb,pad,keyboard,hints};
 }
 function auditChart(chart,duration=Infinity) {
   const c=C.validateChart(chart), notes=c.notes, issues=[],counts={error:0,warning:0,info:0};
@@ -88,7 +128,7 @@ function auditChart(chart,duration=Infinity) {
   if(stats.peakNps>limit)add('warning','DENSITY',notes[0],`Pic de ${stats.peakNps} notes/s, élevé pour ${c.difficulty}.`);
   const segments=[];
   for(let t=0;t<Math.min(Number.isFinite(duration)?duration:stats.duration+1,7200);t+=8){const ns=notes.filter(n=>n.time+c.offset>=t&&n.time+c.offset<t+8);segments.push({from:t,to:Math.min(t+8,duration),notes:ns.length,nps:ns.length/8});}
-  return {counts,issues,truncated:Object.values(counts).reduce((a,b)=>a+b,0)>issues.length,stats,segments,ok:counts.error===0};
+  return {reach:handAudit(notes),counts,issues,truncated:Object.values(counts).reduce((a,b)=>a+b,0)>issues.length,stats,segments,ok:counts.error===0};
 }
 function timingStats(errors=[]) {
   const a=errors.filter(Number.isFinite).sort((a,b)=>a-b),n=a.length,mean=n?a.reduce((s,x)=>s+x,0)/n:0;
@@ -210,6 +250,6 @@ function exportMIDI(chart){
   out.push(...chunk('MThd',[...u16(1),...u16(2),...u16(ppqn)]));for(const t of [track(conductor),track(noteEvents)])for(const b of t)out.push(b);
   return new Uint8Array(out);
 }
-Object.assign(C,{tempoMap,timeToBeat,beatToTime,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,practiceSegments,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
+Object.assign(C,{tempoMap,timeToBeat,beatToTime,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,practiceSegments,preserveLockedNotes,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
 if(typeof module!=='undefined')module.exports=C;
 })(globalThis);

@@ -75,18 +75,51 @@ function analyzeMusicPCM(input,sr=22050,progress=()=>{}) {
   }
   const total=onsets.reduce((s,o)=>s+o.strength,0),alignment=total?best/total:0;
   const tempoWindows=[];for(let t=0;t<duration;t+=12){const a=Math.floor(t*sr/hop),b=Math.min(frames,Math.floor((t+16)*sr/hop));if(b-a<4*sr/hop)continue;const s=tempoScores(a,b)[0];if(s?.score>.08)tempoWindows.push({from:t,to:Math.min(duration,t+16),bpm:s.bpm,correlation:+s.score.toFixed(3)});}
-  const reliable=tempoWindows.filter(w=>w.correlation>.32),variableTempo=reliable.some(w=>{const d=Math.min(...[.5,1,2].map(m=>Math.abs(Math.log(w.bpm/(bpm*m)))));return d>.09;});
+  // A 16 s correlation window can hide an entire short verse. Also examine
+  // sustained runs of consecutive beats. Alternating swing intervals and
+  // sparse breaks cannot establish a second tempo on their own.
+  const runs=[];
+  let first=0;
+  for(let i=1;i<=onsets.length;i++){
+    const count=i-1-first;
+    const step=count>0?(onsets[i-1].time-onsets[first].time)/count:0;
+    const gap=i<onsets.length?onsets[i].time-onsets[i-1].time:Infinity;
+    if(gap>=.28 && gap<=1 && (!count || Math.abs(gap-step)<Math.max(.018,step*.045)))continue;
+    if(count>=6 && count*step>=3)runs.push({from:onsets[first].time,to:onsets[i-1].time,
+        bpm:+(60/step).toFixed(3),correlation:+Math.min(.94,.65+count*.02).toFixed(3)});
+    first=(gap>=.28&&gap<=1)?i-1:i;
+  }
+  const shortChange=runs.length>=2 && runs.length<=48 &&
+    runs.reduce((n,r)=>n+r.to-r.from,0)>duration*.65 &&
+    runs.slice(1).some((r,i)=>Math.abs(r.from-runs[i].to)<.5 &&
+        Math.abs(Math.log(r.bpm/runs[i].bpm))>.075 && Math.abs(Math.log(r.bpm/runs[i].bpm))<.42);
+  if(shortChange){
+    tempoWindows.splice(0,tempoWindows.length,...runs);
+    bpm=runs[0].bpm;
+    beat=60/bpm;
+    phase=runs[0].from%beat;
+    if(beat-phase<.01)phase=0;
+    tempoWindows[0].from=0;
+  }
+  const reliable=tempoWindows.filter(w=>w.correlation>.32),variableTempo=shortChange||reliable.some(w=>{const d=Math.min(...[.5,1,2].map(m=>Math.abs(Math.log(w.bpm/(bpm*m)))));return d>.09;});
   const confidence=onsets.length<4?0:clamp(.6*alignment+.4*(scores[0]?.score||0),0,.97)*(variableTempo?.7:1);
   const energy=[],regions=[];let from=null;
   for(let j=0;j<env.length;j+=10){const time=j*small/sr;let v=0;for(let k=j;k<Math.min(env.length,j+10);k++)v=Math.max(v,env[k]);energy.push({time:+time.toFixed(6),value:clamp(v/maxEnv)});if(v>gate&&from===null)from=time;if((v<=gate||j+10>=env.length)&&from!==null){const to=v>gate?duration:time;if(to-from>.03)regions.push({from,to});from=null;}}
   const merged=[];for(const r of regions){if(merged.length&&r.from-merged.at(-1).to<.12)merged.at(-1).to=r.to;else merged.push({...r});}
   const warnings=[];
   if(confidence<.5)warnings.push('Pulsation incertaine : timings des attaques conservés, grille à vérifier.');
-  if(variableTempo)warnings.push('Variations de tempo probables : quantification automatique désactivée. La grille reste indicative.');
+  if(variableTempo)warnings.push('Variations de tempo probables. Écoute les changements de grille dans le Studio.');
+  const alternatives=candidates.filter(x=>x.rank>=scores[0].rank*.9 && Math.abs(Math.log(x.bpm/bpm))>.15);
+  if(alternatives.length)warnings.push('Plusieurs pulsations possibles. Vérifie aussi '+alternatives.map(x=>x.bpm).join(', ')+' BPM.');
+  const gaps=onsets.slice(1).map((o,i)=>o.time-onsets[i].time);
+  const pairs=gaps.slice(1).filter((g,i)=>Math.abs(g+gaps[i]-beat)<.025 &&
+    Math.abs(Math.max(g,gaps[i])/Math.min(g,gaps[i])-2)<.3);
+  const swing=pairs.length>=6&&pairs.length>gaps.length*.45;
+  if(swing)warnings.push('Swing probable. Conserve les temps des attaques ou vérifie la grille ternaire.');
   if(clip/(length*ch.length)>.005)warnings.push('Audio probablement écrêté : certaines attaques peuvent être moins précises.');
   if(onsets.length<8)warnings.push('Très peu d’attaques : les cinq difficultés peuvent rester proches.');
   progress(1,'Analyse terminée');
-  return {version:6,algorithm:'multiband-family-v6',duration,bpm:+bpm.toFixed(3),phase:+phase.toFixed(6),confidence:+confidence.toFixed(3),onsets,energy,regions:merged,tempoWindows,variableTempo,silent:false,candidates:candidates.map(x=>x.bpm),tempoCandidates:candidates.map(x=>({bpm:x.bpm,correlation:+x.score.toFixed(3)})),warnings,channels:ch.length,clippingRatio:clip/(length*ch.length)};
+  return {version:6,algorithm:'multiband-family-v6',duration,bpm:+bpm.toFixed(3),phase:+phase.toFixed(6),confidence:+confidence.toFixed(3),onsets,energy,regions:merged,tempoWindows,variableTempo,swing,silent:false,candidates:candidates.map(x=>x.bpm),tempoCandidates:candidates.map(x=>({bpm:x.bpm,correlation:+x.score.toFixed(3)})),warnings,channels:ch.length,clippingRatio:clip/(length*ch.length)};
 }
 
 const PROFILES=Object.freeze([
@@ -108,7 +141,7 @@ function mappingOptions(opts={}){
 function atEnergy(a,time){if(!a.energy?.length)return 1;let i=C.lowerBound(a.energy,time);return Math.max(a.energy[Math.min(i,a.energy.length-1)]?.value||0,a.energy[Math.max(0,i-1)]?.value||0);}
 function inRegion(a,time){if(!a.regions?.length)return true;return a.regions.some(r=>time>=r.from-.018&&time<=r.to+.018);}
 function estimateTempoMap(analysis){
- const base=Math.max(40,Math.min(300,+analysis?.bpm||120)),duration=Math.max(.1,+analysis?.duration||0),wins=(analysis?.tempoWindows||[]).filter(w=>Number.isFinite(+w.bpm)&&Number.isFinite(+w.from)&&(+w.correlation||0)>=.24).sort((a,b)=>a.from-b.from);
+ const base=Math.max(40,Math.min(300,+analysis?.bpm||120)),duration=Math.max(.1,+analysis?.duration||0),wins=(analysis?.tempoWindows||[]).filter(w=>Number.isFinite(+w.bpm)&&+w.bpm>=20&&+w.bpm<=400&&Number.isFinite(+w.from)&&(+w.correlation||0)>=.24).sort((a,b)=>a.from-b.from);
  if(!wins.length||!analysis?.variableTempo)return [{time:0,bpm:+base.toFixed(3),confidence:+(analysis?.confidence||0).toFixed(3)}];
  const normalize=b=>{let x=+b;while(x<base*.66)x*=2;while(x>base*1.55)x/=2;return Math.max(40,Math.min(300,x));};
  const raw=[{time:0,bpm:base,confidence:+(analysis?.confidence||0)}];
@@ -242,7 +275,7 @@ function generateChartFamily(analysis,raw={}) {
  return {familyId,charts,report,analysis,options:opts};
 }
 function missingDifficulties(song){const available=new Set((song.charts||[]).filter(c=>Array.isArray(c.notes)&&c.notes.length).map(c=>c.difficulty));return C.DIFFICULTIES.filter(d=>!available.has(d));}
-function exactCatalogCharts(song,entries){let next={...song,charts:[...(song.charts||[])]},added=0,duplicates=0;for(const entry of entries||[]){if(!['exact','demo'].includes(C.matchCatalog(entry,song).level))continue;const missing=missingDifficulties(next),charts=entry.charts.filter(c=>missing.includes(c.difficulty)&&c.notes?.length);if(!charts.length)continue;const result=C.attachCatalog(next,{...entry,charts});next=result.song;added+=result.added;duplicates+=result.duplicates;}return {song:next,added,duplicates};}
+function exactCatalogCharts(song,entries){let next={...song,charts:[...(song.charts||[])]},added=0,duplicates=0;for(const entry of entries||[]){if(entry.remote||!['exact','demo'].includes(C.matchCatalog(entry,song).level))continue;const missing=missingDifficulties(next),charts=entry.charts.filter(c=>missing.includes(c.difficulty)&&c.notes?.length);if(!charts.length)continue;const result=C.attachCatalog(next,{...entry,charts});next=result.song;added+=result.added;duplicates+=result.duplicates;}return {song:next,added,duplicates};}
 Object.assign(C,{analyzeMusicPCM,AUTOMAP_PROFILES:PROFILES,mappingOptions,generateChartFamily,measureFamily,missingDifficulties,exactCatalogCharts,rhythmWindows,estimateStars,estimateTempoMap,bpmAt,beatAtTime,timeAtBeat,nearestTempoGrid});
 if(typeof module!=='undefined')module.exports=C;
 })(globalThis);
