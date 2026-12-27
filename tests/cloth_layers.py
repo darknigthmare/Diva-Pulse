@@ -16,7 +16,8 @@ with sync_playwright() as pw:
     page = browser.new_page()
     page.set_content('<canvas style="width:480px;height:270px"></canvas>')
     for module in ('core', 'skinning', 'skeleton', 'physics-data', 'segment-contact', 'secondary-physics',
-                   'mmd-core', 'mmd-surface', 'mmd-compat', 'stage-path', 'scene-resources', 'stage-framing', 'director-core', 'stage'):
+                   'mmd-core', 'mmd-surface', 'mmd-compat', 'stage-path', 'scene-resources', 'stage-framing',
+                   'rig-map', 'camera-bounds', 'director-core', 'stage'):
         page.add_script_tag(path=ROOT / 'src' / (module + '.js'))
     result = page.evaluate('''async encoded => {
         const stage = new PulseStage.Stage(document.querySelector('canvas'));
