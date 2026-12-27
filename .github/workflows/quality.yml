@@ -96,7 +96,7 @@ jobs:
       - name: Check the project and the full Bible journey
         env:
           PULSE_QA_DIR: qa/v37/project
-        run: npm run test:project | tee qa/v37/project-run.log
+        run: npm run test:project 2>&1 | tee qa/v37/project-run.log
       - name: Package the exact tested desktop build
         run: python3 tools/pack_desktop.py qa/v37/Diva-Pulse.zip | tee qa/v37/distribution.json
       - name: Preserve commit-linked evidence

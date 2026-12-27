@@ -1,0 +1,55 @@
+"""Run every project scenario in order and identify its failure in the PR check."""
+from collections import deque
+from os import environ
+from pathlib import Path
+import re
+import subprocess
+import sys
+import time
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SCENARIOS = (
+    "library_integrity", "bible_journey", "mapping_worker", "score_studio",
+    "orbit_stage", "director_paths", "motion_desk", "tempo_motion", "rehearsal",
+    "director_gestures", "twist_gpu", "dynamics_reference", "parade", "acting_desk",
+    "lumi", "hdr_stage", "house", "session_report", "room_audio", "hud_layout",
+    "take_report", "offline_install", "desktop_pwa", "desktop_package", "controls_live",
+    "records_delivery", "calibration", "academy_workshop", "mobile_views",
+    "keyboard_director", "notes_contrast", "still_stage", "recovery_actions",
+)
+
+
+def run(script):
+    path = f"tests/{script}.py"
+    start = time.monotonic()
+    print(f"RUN {path}", flush=True)
+    tail = deque(maxlen=32)
+    with subprocess.Popen([sys.executable, "-u", path], cwd=ROOT, text=True,
+                          stderr=subprocess.STDOUT, stdout=subprocess.PIPE,
+                          encoding="utf-8", errors="replace") as job:
+        for line in job.stdout:
+            print(line, end="", flush=True)
+            tail.append(line.rstrip())
+    passed = job.returncode == 0
+    print(f"{'PASS' if passed else 'FAIL'} {path}  {time.monotonic()-start:.1f} s", flush=True)
+    if not passed and environ.get("GITHUB_ACTIONS") == "true":
+        location = f"file={path}"
+        for line in tail:
+            match = re.search(re.escape(path)+r'", line (\d+)', line)
+            if match:
+                location += ",line="+match[1]
+                break
+        # The runner interprets % escapes. Keep the title static, the detail single-line.
+        message = next((line for line in reversed(tail) if "Error:" in line),
+                       f"Sortie du scénario avec le code {job.returncode}")
+        text = message[:400].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::error {location},title={script}::{text}", flush=True)
+    return passed
+
+
+if __name__ == "__main__":
+    failed = [script for script in SCENARIOS if not run(script)]
+    print(f"Scénarios réussis {len(SCENARIOS)-len(failed)}/{len(SCENARIOS)}", flush=True)
+    if failed:
+        sys.exit("Échecs dans " + ", ".join(failed))
