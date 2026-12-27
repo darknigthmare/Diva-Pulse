@@ -23,6 +23,6 @@ Le mixage conserve une attaque directe. Il ne modifie ni le transport de la musi
 
 ## Reproduire les mesures
 
-Avec le build à jour, lancer `node --test tests/project/sound.cjs` puis `python3 tests/room_audio.py`. Le premier contrôle le générateur stéréo de 8 à 192 kHz et les solutions de repli. Le second injecte une impulsion dans un vrai graphe Web Audio à 48 kHz, mesure les deux canaux, teste les réglages après rechargement et vérifie la libération des nœuds. Le détail est écrit dans `room.json` sous `PULSE_QA_DIR`.
+Avec le build à jour, lancer `node --test tests/project/sound.cjs` puis `python3 tests/room_audio.py`. Le premier contrôle le générateur stéréo de 8 à 192 kHz et les solutions de repli. Le second injecte simultanément treize impulsions dans un graphe Web Audio à 48 kHz. Chaque chemin reçoit sa propre paire stéréo, soit 26 canaux indépendants sur deux secondes. Un seul contexte hors ligne charge les tables binaurales. Un blocage du rendu supérieur à 30 secondes provoque une erreur explicite. Le test vérifie ensuite les réglages après rechargement et la libération des nœuds. Le détail est écrit dans `room.json` sous `PULSE_QA_DIR`.
 
 Les deux canaux contiennent l’attaque dès le premier échantillon prévu dans Chromium. Sur la cible de gauche, l’énergie mesurée à gauche dépasse celle de droite dans les deux modes. Cette mesure dans le graphe exclut la latence du périphérique, le Bluetooth et l’acoustique du lieu d’écoute. Pour calibrer ces derniers, utiliser le réglage de décalage sur l’appareil cible.

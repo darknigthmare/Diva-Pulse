@@ -4,20 +4,48 @@ from project_http import project,check,OUT,READY
 
 with project(880,650) as p:
     p.evaluate("PulseApp.showView('settings')")
+    print('Rendering 13 independent stereo paths in one context',flush=True)
     data=p.evaluate("""async()=>{
         const {Room}=PulseRoomAudio;
-        async function render(space,x,hallPreset='arena',hallWet=0,spread=1){
-            const rate=48000,offset=2400;
-            const ctx=new OfflineAudioContext(2,rate*2,rate);
+        const rate=48000,offset=2400;
+        // A single offline graph isolates each test signal in its own stereo
+        // pair. Chromium only needs to load its HRTF tables for one context.
+        const ctx=new OfflineAudioContext(26,rate*2,rate);
+        const channels=ctx.createChannelMerger(26);
+        channels.connect(ctx.destination);
+        const signal=ctx.createBuffer(1,1,rate);
+        signal.getChannelData(0)[0]=.5;
+        const pairs=[];
+        function route(space,x,hallPreset='arena',hallWet=0,spread=1){
             const room=new Room(()=>({stage:'orbital'}));
-            const input=ctx.createBufferSource(),signal=ctx.createBuffer(1,1,rate);
-            signal.getChannelData(0)[0]=.5;input.buffer=signal;
-            const disconnect=room.route(ctx,input,ctx.destination,{rating:'COOL',note:{lane:2,x,y:.5}},
+            const input=ctx.createBufferSource(),stereo=ctx.createGain(),split=ctx.createChannelSplitter(2);
+            const first=pairs.length*2;
+            stereo.channelCount=2;stereo.channelCountMode='explicit';
+            stereo.connect(split);
+            split.connect(channels,0,first);split.connect(channels,1,first+1);
+            input.buffer=signal;
+            const disconnect=room.route(ctx,input,stereo,{rating:'COOL',note:{lane:2,x,y:.5}},
                 {soundSpace:space,hallPreset,hallWet,stageSpread:spread});
             input.start(offset/rate);
-            const audio=await ctx.startRendering();
-            const channels=[0,1].map(i=>{
-                const data=audio.getChannelData(i);
+            const report={status:room.last};
+            pairs.push({room,report,disconnect,first});
+            return report;
+        }
+        const flat=route('flat',.15,'orbital',.6);
+        const tracks={};
+        for(const mode of ['speakers','headphones'])tracks[mode]=[route(mode,0),route(mode,1),route(mode,.5)];
+        const halls={};
+        for(const id of ['arena','rooftop','sakura','orbital','stage'])halls[id]=route('speakers',.5,id,.5);
+        const mono=route('speakers',1,'stage',0,0);
+        let timer;
+        const timeout=new Promise((_,fail)=>{
+            timer=setTimeout(()=>fail(Error('Web Audio did not render the 13 stereo paths in 30 s')),30000);
+        });
+        const audio=await Promise.race([ctx.startRendering(),timeout]).finally(()=>clearTimeout(timer));
+        if(audio.numberOfChannels!==pairs.length*2||audio.length!==rate*2)throw Error('Incomplete impulse matrix');
+        for(const {room,report,disconnect,first:base} of pairs){
+            report.channels=[0,1].map(i=>{
+                const data=audio.getChannelData(base+i);
                 let peak=0,power=0,late=0,last=0,first=-1,delay=-1;
                 for(let j=0;j<data.length;j++){
                     const f=Math.abs(data[j]);
@@ -33,16 +61,8 @@ with project(880,650) as p:
             });
             disconnect?.();room.stop();
             if(room.buses.size)throw Error('Bus leak');
-            return {status:room.last,channels};
         }
-        const flat=await render('flat',.15,'orbital',.6);
-        const tracks={};
-        for(const mode of ['speakers','headphones'])
-            tracks[mode]=[await render(mode,0),await render(mode,1),await render(mode,.5)];
-        const halls={};
-        for(const id of ['arena','rooftop','sakura','orbital','stage'])
-            halls[id]=await render('speakers',.5,id,.5);
-        return {flat,tracks,halls,mono:await render('speakers',1,'stage',0,0)};
+        return {flat,tracks,halls,mono};
     }""")
     (OUT/'room.json').write_text(json.dumps(data,indent=2))
     check('Direct path stays bit exact with zero tail',all(c['first']==c['last']==0 and c['peak']==.5
