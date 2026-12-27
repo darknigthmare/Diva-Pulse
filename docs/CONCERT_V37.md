@@ -18,11 +18,9 @@ Les ancres de proximité, cordes, sommets partagés entre nappes, auto-collision
 
 ## 2. Synchroniser les lèvres et les appuis · ANI-03, ANI-07, ANI-08
 
-Dans l’éditeur de visage, ouvrir **Voyelles minutées**, choisir le début, la fin, la voyelle et l’intensité, puis ajouter l’intervalle. Modifier ou retirer la sélection avant d’enregistrer le brouillon. Une piste peut contenir 10 000 intervalles de 10 ms au moins, sans chevauchement. Le curseur et le décalage sont exprimés en secondes.
+Dans l’[atelier du visage](VISAGE_ET_VOIX.md), ouvrir **Voyelles minutées et consonnes**, choisir le début, la fin, le son et l’intensité, puis ajouter l’intervalle. Modifier ou retirer la sélection avant d’enregistrer le brouillon. Une piste peut contenir 10 000 intervalles de 10 ms au moins, sans chevauchement. Le curseur et le décalage sont exprimés en secondes.
 
-Le [lecteur](../src/face-core.js) interpole les transitions entre A, E, I, O et U. Le personnage intégré module largeur et ouverture. Le rendu MMD recherche les morphs correspondants et peut se rabattre sur la seule ouverture de bouche. La protection des pistes VMD s’étend aux groupes et à leurs membres. Les intervalles sont saisis par l’utilisateur, sans détection de paroles.
-
-Les fichiers `.pulseface.json` sans visème restent compatibles avec le schéma 25. Le mode voyelles et les pistes avec intervalles utilisent le schéma 26 de `DIVA-PULSE-FACE`. Les deux versions sont importables ici. Pour un ancien lecteur, garder une copie du fichier 25 avant édition.
+Le [lecteur](../src/face-core.js) interpole les transitions entre dix formes. Le personnage intégré module largeur et ouverture. Le rendu MMD recherche les morphs correspondants et peut se rabattre sur la seule ouverture de bouche. La protection des pistes VMD s’étend aux groupes et à leurs membres. Les quatre schémas de piste de 25 à 28 sont importables. Pour un ancien lecteur, garder une copie du fichier initial avant édition.
 
 Le rendu cinéma d’Auto Show résout les jambes des personnages intégrés après le fondu des gestes. Un pied reste en appui et la chaussure est remise à plat. Cet appui reste local à la formation. La correction ne remplace pas l’animation VMD importée et se désactive en mouvement réduit.
 

@@ -787,7 +787,7 @@ void main() {
         }
         animateFace(r, time, slot, lead, show) {
             if (!root.PulseFace || (!this.faceTrack && !show && !r.faceActive)) return;
-            const {open,blink,smile,gaze,width,slope=0,soften=0,lift=0}=root.PulseFace.expression(this.faceTrack,time,{
+            const {open,blink,smile,gaze,vertical=0,width,slope=0,soften=0,lift=0}=root.PulseFace.expression(this.faceTrack,time,{
                 slot,lead,show,seed:this.autoShowPlan?.seed,reduceMotion:this.reduceMotion
             });
             // Rebuild every transform from the neutral pose, including when
@@ -800,7 +800,8 @@ void main() {
             for(const {white,iris,pupil,glint,lash,cheek,side} of eyes){
                 white.s[1]=.135*lid; iris.s[1]=.107*lid; pupil.s[1]=.079*lid; glint.s[1]=.028*lid;
                 iris.p[0]=side*.108+shift; pupil.p[0]=side*.109+shift; glint.p[0]=side*.094+shift;
-                glint.p[1]=.038*lid; pupil.p[1]=.01*lid; lash.p[1]=.005+.062*(1-blink)*(1-soften);
+                const rise=vertical*.013*lid;
+                iris.p[1]=.004+rise;glint.p[1]=.038*lid+rise; pupil.p[1]=.01*lid+rise; lash.p[1]=.005+.062*(1-blink)*(1-soften);
                 lash.q=quatEuler(0,0,side*(slope*(1-blink)-.08));
                 cheek.p[1]=-.097+.019*smile+.012*lift;
                 cheek.s[1]=.025+.009*lift;
@@ -972,7 +973,40 @@ void main() {
             this.shadowUnavailable = true;
             return null;
         }
-        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, energy = .4,beat=time*bpm/60 } = {}) {
+        portraitCamera(slot) {
+            const m=this.director?.models?.[slot]||(this.custom?.kind==='mmd'?this.custom:null);
+            let head,center=[0,-.045,.24],height=.8;
+            if(m){
+                if(m.root.hidden)return null;
+                if(!m.faceFrame){
+                    const index=m.bones.findIndex(b=>/^(?:頭|head|j_bip_c_head|mixamorig:head)$/i.test(b.name));
+                    if(index<0)return null;
+                    const bind=m.pmx.bones[index].pos;
+                    const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+                    for(const morph of m.pmx.morphs){
+                        if(morph.type!==1||!/^(?:あ|い|え|お|う|まばたき|mouthopen|jawopen|blink|visemeaa)$/i.test(morph.name))continue;
+                        for(const {index} of morph.items)for(let k=0;k<3;k++){
+                            const v=m.pmx.positions[3*index+k]-bind[k];
+                            if(!Number.isFinite(v))continue;
+                            min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v);
+                        }
+                    }
+                    const found=min.every(Number.isFinite);
+                    m.faceFrame={index,center:found?min.map((x,k)=>(x+max[k])*.5):[0,.07/m.baseScale[0],0],
+                        size:found?Math.max((max[1]-min[1])*3.35,(max[0]-min[0])*1.63):0};
+                }
+                const f=m.faceFrame;
+                head=m.bones[f.index];center=f.center;
+                height=C.clamp(Math.max(.64,m.baseScale[0]*f.size),.64,1.3);
+                height*=Math.abs(m.root.s[0]/m.baseScale[0]);
+            }else if(!this.custom)head=this.rigs[slot]?.parts.head;
+            if(!head?.world)return null;
+            const target=point(head.world,center),front=norm(Array.from(head.world.slice(8,11)));
+            if(!target.every(Number.isFinite)||Math.abs(front[1])>.98||dot(front,front)<.5)return null;
+            const distance=Math.max(.35,height*1.52);
+            return {target,eye:target.map((v,k)=>v+front[k]*distance)};
+        }
+        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, energy = .4,beat=time*bpm/60 } = {}) {
             if (!this.available)
                 return;
             // V31: sample the audition clock at render time, not from an older UI timer.
@@ -988,7 +1022,7 @@ void main() {
             }):null;
             this.lastAutoShowSample=show;
             if(show){energy=show.section?.energy??energy;if(!this.reduceMotion&&!plan.overrides.stage&&show.stage&&show.stage!==this.stageId)this.setStage(show.stage);}
-            const gl = this.gl, w = this.directorPreview!==undefined?960:this.canvas.clientWidth, h = this.directorPreview!==undefined?432:this.canvas.clientHeight;
+            const gl = this.gl, w = portrait?640:this.directorPreview!==undefined?960:this.canvas.clientWidth, h = portrait?280:this.directorPreview!==undefined?432:this.canvas.clientHeight;
             if (!w || !h)
                 return;
             const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
@@ -1036,7 +1070,7 @@ void main() {
             if(calmCamera)current=calmCamera;
             this.eye=current.eye;this.target=current.target;this.frame++;
             const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
-            const viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,calmCamera?.far??150),viewMatrix);
+            let viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,calmCamera?.far??150),viewMatrix);
             let preset = STAGES.find(x => x.id === this.stageId);
             const rig=this.director?.models?.find(m=>m.sceneLight||m.sceneShadow)||this.custom;
             const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight)||rig?.sceneLight;
@@ -1074,6 +1108,17 @@ void main() {
                   this.animateFace(r,time,i,form?.lead??0,autoDance&&form&&this.cinematicLighting&&!this.reducedEffects?show:null);
                 });
                 world(this.performers);
+            }
+            if(portrait){
+                const slot=this.faceTrack?.slot>=0?this.faceTrack.slot:
+                    (this.director?this.faceLead:show?.form?.lead)??0;
+                const close=this.portraitCamera(slot);
+                if(close){
+                    this.eye=close.eye;this.target=close.target;
+                    viewMatrix=lookAt(close.eye,close.target);
+                    vp=mul(cameraProjection(null,w/h),viewMatrix);
+                    gl.uniform3fv(this.u.Eye,this.eye);
+                }
             }
             world(this.environment);
             let list = [];

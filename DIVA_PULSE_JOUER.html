@@ -287,6 +287,139 @@ dialog#modal:has(#faceGraph25){width:min(1050px,calc(100vw - 24px));max-width:ca
 #modal:has(#faceGraph25) .buttons>*{flex:1 1 210px}
 @media(max-width:600px){#modal:has(#faceGraph25) .buttons{display:grid;grid-template-columns:1fr}#modal:has(#faceGraph25) .buttons>*{width:100%;box-sizing:border-box}}
 
+/* Phone editing uses the same teal, amber and lavender as the stage.
+   Slot-independent controls remain usable at 320 CSS pixels. */
+#actingStudio {
+  border-block: 1px solid #345160;
+  margin: 20px 0;
+  padding: 18px 0 8px;
+  color: #edf5fd;
+  font-variant-numeric: tabular-nums;
+}
+#actingStudio h3 { margin: 0 0 4px; font-size: 1.15rem }
+#actingPosition { font-weight: 700; font-size: .9rem; color: #ffd27a }
+#actingStrip {
+  display:block;
+  width: 100%;
+  height: clamp(66px, 9vw, 104px);
+  margin: 12px 0;
+  border-radius: 8px;
+  cursor: crosshair;
+}
+.acting-head,.acting-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+.acting-head { justify-content: space-between }
+.acting-row label:not(.check) { display: flex; align-items: center; gap: 7px; margin: 0 }
+.acting-row :is(button,select) { width: auto; min-height: 42px; padding: 9px 13px }
+#actingStudio p,.acting-nudge { margin: 12px 0; font-size: .9rem; line-height: 1.5 }
+#actingStudio p:empty { display: none }
+.acting-hint { color: #b6cadd }
+#actingStudio details { border-top: 1px solid #273c51; padding: 0 2px }
+#actingStudio details[open] { padding-bottom: 12px }
+#actingStudio summary { color: #82eeda; font-weight: 750; padding: 14px 0; cursor: pointer }
+.acting-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(204px,100%),1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 14px 0;
+}
+#actingStudio :is(input:not([type=checkbox]),select),.acting-grid label { min-width: 0; box-sizing: border-box }
+.acting-grid :is(input,select),#actingKeys { width: 100% }
+.acting-grid input[type=range] { height: 38px; accent-color: #69ebd2 }
+#actingStudio [role=status] { color: #f9d692 }
+#actingStudio :is(button,select,input):focus-visible,.acting-nudge :focus-visible { outline: 2px solid #ffe18f; outline-offset: 3px }
+@media(max-width:520px) {
+  #actingStudio .acting-head { gap:12px }
+  .acting-row { justify-content:flex-start }
+  #actingStudio .acting-row label { flex: 1 1 130px; flex-wrap:wrap }
+  #actingStudio .acting-row button { min-height:44px }
+  .acting-nudge > label { flex-basis:100% }
+  #actingStudio #faceListen { flex-basis:100% }
+}
+
+/* Keep the portrait and its transport in sight during edits on a wide screen. */
+#modal:has(.acting-split) { width:min(1220px,calc(100vw - 24px)) }
+#modal:has(.acting-split) #modalContent>.dialog { padding:clamp(16px,2.4vw,30px) }
+#modal:has(.acting-split) .dialog h2 { margin:6px 0; font-size:clamp(21px,2.5vw,30px) }
+#modal:has(.acting-split) #faceDraftStatus26 { color:#80e6d2; margin:-6px 0 12px }
+.acting-split {
+  display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  align-items:start;
+  gap:clamp(16px,2.5vw,32px);
+  margin-bottom:16px;
+  padding-top:16px;
+  border-top:1px solid #345160;
+}
+.acting-tools,.acting-preview { min-width:0 }
+.acting-preview #faceStage25 { margin:0 }
+.acting-preview #faceGraph25 { height:54px; margin:9px 0 }
+.acting-preview :is(#faceCursor25,#faceGraph25) { accent-color:#72efd4; box-sizing:border-box }
+#modal .acting-preview label { margin:8px 0 }
+.acting-preview #actingStudio { border-bottom:none; margin:9px 0 0; padding:12px 0 0 }
+.acting-preview #actingStrip { height:76px; margin:10px 0 }
+.acting-preview #actingStudio h3 { font-size:1rem }
+.acting-preview #actingStudio .acting-hint { font-size:.79rem; line-height:1.35 }
+.acting-tools .face25-options { grid-template-columns:repeat(2,minmax(0,1fr)); margin:0 0 14px; gap:12px }
+#modal .acting-tools :is(label,.buttons) { margin:0 }
+#modal .acting-tools label:not(.check,.acting-file) { display:grid; gap:5px }
+#modal:has(.acting-split) .acting-tools .buttons { margin-block:12px; align-items:stretch }
+#modal:has(.acting-split) .acting-tools .buttons>* {
+  padding:10px 12px;
+  flex-basis:160px;
+  white-space:normal;
+}
+.acting-tools :is(select,input:not([type=checkbox])) { width:100%; min-width:0; box-sizing:border-box }
+#modal .acting-tools details { padding:0; border:0; border-top:1px solid #324951; border-radius:0; margin:0 }
+#modal .acting-tools details[open] { padding-bottom:12px }
+.acting-tools summary { font-size:.93rem; color:#82eeda; font-weight:750; padding:14px 0; cursor:pointer }
+#modal .acting-tools details[open] :is(label,.buttons) { margin-block:10px }
+#modal .acting-tools .acting-grid label { margin:0 }
+#modal .acting-tools .acting-file {
+  position:relative;
+  display:flex;
+  min-height:44px;
+  align-items:center;
+  justify-content:center;
+  padding:10px 12px;
+  border:1px dashed #568080;
+  border-radius:9px;
+  background:#102f3a;
+  color:#b0f4e3;
+  font-size:.76rem;
+  text-align:center;
+  cursor:pointer;
+}
+.acting-file:focus-visible { outline:2px solid #ffd27a; outline-offset:3px }
+.acting-tools .acting-file input[type=file] {
+  position:absolute;
+  opacity:0;
+  pointer-events:none;
+  width:1px;
+  height:1px;
+  padding:0;
+  clip-path:inset(100%);
+}
+.acting-tools [role=status]:empty { display:none }
+.acting-tools [role=status] { color:#ffe192 }
+@media(min-width:901px) and (min-height:690px) {
+  .acting-preview { position:sticky; top:12px }
+  .acting-preview #faceStage25 { max-height:clamp(140px,25vh,260px) }
+}
+@media(max-width:900px) {
+  .acting-split { grid-template-columns:minmax(0,1fr); gap:8px }
+  .acting-preview #faceStage25 { max-height:240px }
+}
+@media(max-width:410px) {
+  .acting-tools .face25-options { grid-template-columns:minmax(0,1fr) }
+}
+
 .match26-card{border:1px solid #344954;background:#0c1724;padding:18px;margin:14px 0;border-radius:12px}.match26-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin:16px 0}#audioMatch26 .buttons{flex-wrap:wrap}#faceRecovery26{padding:14px;border:1px solid #58aa97;border-radius:12px;margin:12px 0;background:#102a31}#faceRecovery26 .buttons{flex-wrap:wrap}#faceDraftStatus26{padding:10px;border-left:3px solid #69d4bb;background:#0a1720}#audioMatch26 input[type=checkbox]{flex-shrink:0}#audioMatch26 label.check{align-items:flex-start}#audioMatches26 label{min-width:0}#audioMatches26 input[type=number]{width:100%}@media(max-width:600px){.match26-card{padding:12px}.match26-charts{grid-template-columns:1fr}#audioMatches26 .buttons{display:grid;grid-template-columns:1fr}#faceRecovery26 button{flex:1;min-width:180px}}
 /* Bound the entire dialog, not just its cards: long action labels must wrap. */
 #modal:has(#audioMatches26){width:min(980px,calc(100vw - 24px));max-width:calc(100vw - 24px)}
@@ -833,6 +966,152 @@ function merge(stored,memory,songs){const ids=new Set(songs.map(s=>s.id)),all=ne
 function remap(records,songMap,assetMap){return records.map(raw=>{const d=validate(raw),id=songMap.get(d.songId);if(!id)throw Error('Propriétaire du brouillon absent de la sauvegarde.');if(d.track.sourceAsset&&!assetMap.has(d.track.sourceAsset))throw Error('Voix guide du brouillon absente de la sauvegarde.');return validate({...d,songId:id,track:{...d.track,sourceAsset:d.track.sourceAsset?assetMap.get(d.track.sourceAsset):null}});});}
 return {validate,merge,remap};
 });
+</script><script>/* Local phone alignment import. Times in this module are on the guide clock.
+ * No recording, transcript or label ever leaves the current document. */
+(function(root){
+    'use strict';
+    const limit=10000;
+    const round=t=>Math.round(t*1e6)/1e6;
+    const groups={
+        A:'A AA AE AH AX AXR AY AW a ɑ æ ɐ ʌ ɒ ɜ ɑ̃ aɪ aʊ',
+        E:'E EH EY ER ɛ e ə œ ø ɛ̃ œ̃ ɚ ɝ eɪ',
+        I:'I IH IX IY Y i ɪ j',
+        O:'O AO OW OY o ɔ ɔ̃ oʊ ɔɪ',
+        U:'U UH UW UX W u ʊ y w ɥ',
+        MBP:'M EM B P m b p',
+        FV:'F V f v',
+        L:'L EL D T N EN TH DH l d t n ð θ',
+        S:'S Z s z',
+        CH:'CH SH JH ZH ʃ ʒ tʃ dʒ',
+        REST:'REST SIL SP SPN PAU <sil> <eps> sil sp _ - #'
+    };
+    const dictionary=new Map();
+    for(const [shape,labels] of Object.entries(groups)){
+        for(const label of labels.split(' '))dictionary.set(label,shape);
+        dictionary.set(shape,shape);
+    }
+    const neutral=new Set('K G NG R HH H Q DX NX k g ŋ r ʁ ɹ ɾ h ʔ'.split(' '));
+    const rhubarb=new Map(Object.entries({A:'MBP',B:'S',C:'E',D:'A',E:'O',F:'U',G:'FV',H:'L',X:'REST'}));
+    function shapeFor(label,format){
+        if(typeof label!=='string'||label.length>160)throw Error('Étiquette phonétique invalide.');
+        const value=label.trim().normalize('NFC');
+        if(format==='rhubarb')return rhubarb.get(value);
+        if(!value)return 'REST';
+        const k=value.replace(/[012]$/,'').replace(/[ːˑ]$/,'');
+        return dictionary.get(k)||(neutral.has(k)?'NEUTRAL':undefined);
+    }
+    function jsonIntervals(raw){
+        let data;
+        try{data=JSON.parse(raw);}catch{throw Error('Fichier JSON phonétique illisible.');}
+        if(Array.isArray(data?.mouthCues)){
+            if(data.mouthCues.length>limit)throw Error('Maximum de 10 000 repères.');
+            return {format:'rhubarb',rows:data.mouthCues.map(c=>[c?.start,c?.end,c?.value])};
+        }
+        if(Array.isArray(data?.w)){
+            const rows=[];
+            for(const word of data.w){
+                if(!Array.isArray(word?.w))throw Error('Alignement par phonèmes requis. Les mots seuls ne suffisent pas.');
+                for(const p of word.w){
+                    if(rows.length>=limit)throw Error('Maximum de 10 000 repères.');
+                    if(typeof p?.d!=='number')throw Error('Durée de phonème manquante.');
+                    rows.push([p.b,p.b+p.d,p.t]);
+                }
+            }
+            return {format:'pocketsphinx',rows};
+        }
+        throw Error('Format JSON attendu · Rhubarb mouthCues ou PocketSphinx avec phonèmes.');
+    }
+    function textGrid(lines){
+        const tiers=[];
+        let tier=null,row=null;
+        for(const line of lines){
+            if(/^item\s*\[\d+\]\s*:/.test(line)){
+                if(tiers.length>=64)throw Error('Trop de niveaux TextGrid.');
+                tier={name:'',rows:[]};tiers.push(tier);row=null;
+            }else if(tier){
+                if(/^intervals\s*\[\d+\]\s*:/.test(line)){
+                    row=[];tier.rows.push(row);continue;
+                }
+                const m=/^(name|class|xmin|xmax|text)\s*=\s*(.*)$/.exec(line);
+                if(!m)continue;
+                let v=m[2];
+                if(m[1]==='xmin'||m[1]==='xmax'){
+                    if(row)row[m[1]==='xmin'?0:1]=decimal(v);
+                }else{
+                    if(!/^"(?:[^"]|"")*"$/.test(v))throw Error('Étiquette TextGrid non délimitée.');
+                    v=v.slice(1,-1).replaceAll('""','"');
+                    if(m[1]==='text'&&row)row[2]=v;
+                    else tier[m[1]]=v;
+                }
+            }
+        }
+        const intervals=tiers.filter(t=>t.class==='IntervalTier'&&t.rows.length);
+        const phones=intervals.filter(t=>/(?:^|[^a-z])(?:ph(?:on(?:e|eme|ème)s?)?|ipa|sons?)(?:$|[^a-z])/i.test(t.name));
+        const pool=phones.length?phones:intervals;
+        if(pool.length!==1)throw Error('Conserver un seul niveau « phones » dans le TextGrid long.');
+        return {format:'textgrid',rows:pool[0].rows};
+    }
+    function decimal(v){
+        if(!/^(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:[eE][+-]?\d+)?$/.test(v))
+            throw Error('Temps de repère illisible.');
+        return Number(v.replace(',','.'));
+    }
+    function labels(lines,path){
+        const pieces=lines.filter(line=>line&&!line.startsWith('#')).map(s=>s.split(/\s+/));
+        if(pieces.length>limit)throw Error('Maximum de 10 000 repères.');
+        if(pieces.length&&pieces.every(x=>x.length===2)){
+            // Rhubarb TSV lists transitions and a final rest.
+            if(pieces.at(-1)[1]!=='X')throw Error('Une piste TSV de transitions doit se terminer par X.');
+            return {format:'rhubarb',rows:pieces.slice(0,-1).map(([time,label],i)=>
+                [decimal(time),decimal(pieces[i+1][0]),label])};
+        }
+        if(pieces.some(row=>row.length!==3))throw Error('Trois colonnes attendues · début, fin et phonème.');
+        const htk=/\.lab$/i.test(path)&&pieces.every(([a,b])=>/^\d+$/.test(a)&&/^\d+$/.test(b))
+            &&pieces.some(([,b])=>+b>=100000);
+        const scale=htk?1e-7:1;
+        return {format:htk?'htk':'labels',rows:pieces.map(([a,b,label])=>[decimal(a)*scale,decimal(b)*scale,label])};
+    }
+    function parse(text,name=''){
+        if(typeof text!=='string'||!text.trim()||text.length>2097152||text.includes('\0'))
+            throw Error('Fichier de repères vide, binaire ou supérieur à 2 Mio.');
+        const source=text.trim(),json=source.startsWith('{');
+        const lines=json?[]:source.split(/\r\n?|\n/).map(x=>x.trim());
+        if(lines.length>100000)throw Error('Fichier de repères trop long.');
+        const {format,rows}=json?jsonIntervals(source):/TextGrid/.test(lines.slice(0,3).join(' '))?
+            textGrid(lines):labels(lines,name);
+        if(!rows.length||rows.length>limit)throw Error('De 1 à 10 000 repères attendus.');
+        const cues=[],unknown=new Set();
+        let previous=0,neutralCount=0,short=0;
+        for(const [a,b,label] of rows){
+            if(!Number.isFinite(a)||!Number.isFinite(b)||a<0||b<=a||b>7200)
+                throw Error('Repère hors de la plage de deux heures.');
+            const from=round(a),to=round(b);
+            if(from<previous)throw Error('Repères superposés ou dans le désordre.');
+            previous=to;
+            const vowel=shapeFor(label,format);
+            if(!vowel){unknown.add(label);continue;}
+            if(vowel==='REST')continue;
+            if(vowel==='NEUTRAL'){neutralCount++;continue;}
+            if(to-from<.00999999){short++;continue;}
+            cues.push({from,to,vowel,weight:1});
+        }
+        if(!cues.length)throw Error('Aucun repère visuel utilisable dans cette piste.');
+        return {format,cues,unknown:[...unknown],neutralCount,short,duration:previous};
+    }
+    // Move one boundary in display frames, rather than silently moving
+    // adjacent cues. The caller validates and reports any overlap.
+    function step(cue,edge,direction,fps){
+        if(!['from','to','both'].includes(edge)||![24,25,30,50,60].includes(fps)||
+            ![-1,1].includes(direction))throw Error('Pas de correction invalide.');
+        const moved={...cue};
+        for(const k of ['from','to'])if(edge===k||edge==='both')
+            moved[k]=Math.round((cue[k]+direction/fps)*1e12)/1e12;
+        return moved;
+    }
+    const api={parse,shapeFor,step};
+    root.PulsePhonetics=api;
+    if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
 </script><script>/* V25: deterministic audio envelope and optional isolated-guide vowel estimates.
    Original local implementation; the optional voice guide is never mixed into playback. */
 (function(root,factory){const api=factory();root.PulseFace=api;if(typeof module!=='undefined')module.exports=api;})(globalThis,function factory(){
@@ -846,9 +1125,29 @@ const SHAPES={
  E:[.59,.025,['え','e','ee','visemee']],
  I:[.27,.042,['い','i','ih','visemeih']],
  O:[.82,-.036,['お','o','oh','visemeoh']],
- U:[.45,-.046,['う','u','ou','visemeou']]
+ U:[.45,-.046,['う','u','ou','visemeou']],
+ MBP:[0,-.013,['ん','mbp','visemepp','mouthclose']],
+ FV:[.105,.006,['fv','visemeff']],
+ L:[.38,.014,['l','visemenn','visemedd']],
+ S:[.125,.032,['s','visemess']],
+ CH:[.31,-.024,['ch','visemech']]
 };
-const VOWELS=Object.freeze(Object.keys(SHAPES));
+const VOWELS=Object.freeze(['A','E','I','O','U']);
+const ARTICULATIONS=Object.freeze(Object.keys(SHAPES));
+const MOODS={
+ joy:[-.15,.22,1,['にこり','笑い','joy','happy','smile']],
+ focus:[.36,.15,-.15,['真面目','まじめ','focus','determined']],
+ gentle:[.13,.37,.45,['穏やか','gentle','relaxed']],
+ surprise:[.06,-.12,.15,['びっくり','驚き','surprise','surprised']],
+ sorrow:[-.32,.28,-.45,['困る','悲しみ','sorrow','sad']],
+ anger:[.5,.27,-.23,['怒り','anger','angry']]
+};
+const EMOTIONS=Object.freeze(Object.keys(MOODS));
+const LOOK={
+ left:['視線左','lookleft'],right:['視線右','lookright'],
+ up:['視線上','lookup'],down:['視線下','lookdown']
+};
+const CHANNELS=Object.freeze([...ARTICULATIONS,...EMOTIONS,...Object.keys(LOOK),'blink']);
 function num(x,d,min,max,label){if(x===undefined)return d;if(typeof x!=='number'||!Number.isFinite(x)||x<min||x>max)throw Error(label+' hors plage.');return x;}
 function validate(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Piste visage invalide.');
@@ -871,15 +1170,38 @@ function validate(raw){
   p.visemes=cues.map(c=>{
    const from=num(c?.from,undefined,0,p.duration,'Début de voyelle');
    const to=num(c?.to,undefined,0,p.duration,'Fin de voyelle');
-   if(!VOWELS.includes(c?.vowel)||!(to-from>=.00999999))throw Error('Voyelle A, E, I, O ou U et durée minimale de 10 ms attendues.');
+   if(!ARTICULATIONS.includes(c?.vowel)||!(to-from>=.00999999))throw Error('Visème connu et durée minimale de 10 ms attendus.');
    return {from,to,vowel:c.vowel,weight:num(c.weight,1,0,1,'Intensité de voyelle')};
   }).sort((a,b)=>a.from-b.from);
   for(let i=1;i<cues.length;i++)if(p.visemes[i].from<p.visemes[i-1].to)throw Error('Deux voyelles se chevauchent.');
  }
  if(raw.emotion!==undefined){
-  if(!['joy','focus','gentle'].includes(raw.emotion))throw Error('Expression du visage inconnue.');
+  if(!EMOTIONS.includes(raw.emotion))throw Error('Expression du visage inconnue.');
   p.version=27;
   p.emotion=raw.emotion;
+ }
+ if(p.visemes?.some(c=>!VOWELS.includes(c.vowel))||EMOTIONS.indexOf(p.emotion)>2)p.version=28;
+ if(raw.channels!==undefined){
+  if(!raw.channels||typeof raw.channels!=='object'||Array.isArray(raw.channels))throw Error('Correspondances visage invalides.');
+  p.version=28;p.channels={};
+  for(const [key,name] of Object.entries(raw.channels)){
+   if(!CHANNELS.includes(key)||typeof name!=='string'||!name.trim()||name.length>120||/[\x00-\x1f]/.test(name))
+    throw Error('Morph du visage invalide.');
+   p.channels[key]=name;
+  }
+ }
+ if(raw.acting!==undefined){
+  const a=raw.acting;
+  if(!a||typeof a!=='object'||typeof a.auto!=='boolean'||!Array.isArray(a.keys)||a.keys.length>2000)
+   throw Error('Piste d’expressions invalide.');
+  p.version=28;
+  const keys=a.keys.map(k=>{
+   const time=num(k?.time,undefined,0,p.duration,'Instant du regard');
+   if(time===undefined||k.emotion!=='neutral'&&!EMOTIONS.includes(k.emotion))throw Error('Clé d’expression incomplète.');
+   return {time,emotion:k.emotion,amount:num(k.amount,1,0,1,'Expression'),x:num(k.x,0,-1,1,'Regard horizontal'),y:num(k.y,0,-1,1,'Regard vertical')};
+  }).sort((a,b)=>a.time-b.time);
+  for(let i=1;i<keys.length;i++)if(keys[i].time-keys[i-1].time<1e-7)throw Error('Deux expressions au même instant.');
+  p.acting={auto:a.auto,intensity:num(a.intensity,1,0,1,'Intensité globale'),rate:num(a.rate,1,.4,2,'Rythme des clignements'),keys};
  }
  return p;
 }
@@ -901,10 +1223,134 @@ function analyze(channels,sampleRate,voiceGuide=false){
 // Approximate F1/F2 locations in Hz. The five visemes are broad visual
 // categories. In particular U corresponds to the rounded "ou" sound.
 const FORMANTS={A:[750,1350],E:[475,1950],I:[300,2400],O:[500,925],U:[300,725]};
+// A 32 ms linear-prediction window advances every 10 ms. Detect voiced
+// intervals first. Only the harmonic envelope suggests a visual vowel.
+// These are editable hypotheses. No words are inferred or transcribed.
+function speechCues(pcm,reference,steady){
+ const size=256,step=80,order=10,bins=69;
+ const window=Float64Array.from({length:size},(_,i)=>.54-.46*Math.cos(2*Math.PI*i/(size-1)));
+ const sample=new Float64Array(size),ac=new Float64Array(order+1);
+ const lpc=new Float64Array(order+1),prev=new Float64Array(order+1);
+ const spectrum=new Float64Array(bins);
+ const coef=Float64Array.from({length:bins},(_,i)=>2*Math.cos(2*Math.PI*(i*50+100)/8000));
+ const frames=[];
+ function identify(pos){
+  const first=pos-size/2;
+  let energy=0,avg=0;
+  for(let i=0;i<size;i++){
+   const x=pcm[first+i]||0;
+   avg+=x;energy+=x*x;
+  }
+  avg/=size;
+  const rms=Math.sqrt(Math.max(0,energy/size-avg*avg));
+  if(rms<Math.max(.002,reference*.052))return null;
+  let periodic=false;
+  for(let lag=18;lag<=108;lag++){
+   let c=0,e=0;
+   for(let j=lag;j<size;j+=2){
+    const a=pcm[first+j]||0,b=pcm[first+j-lag]||0;
+    c+=a*b;e+=a*a+b*b;
+   }
+   if(e>0&&2*c>.4*e){periodic=true;break;}
+  }
+  if(!periodic)return null;
+  for(let i=0;i<size;i++)
+   sample[i]=((pcm[first+i]||0)-.93*(pcm[first+i-1]||0)-.07*avg)*window[i];
+  for(let k=0;k<=order;k++){
+   let v=0;
+   for(let i=k;i<size;i++)v+=sample[i]*sample[i-k];
+   ac[k]=v;
+  }
+  // Levinson-Durbin recursion. A single tone collapses to two poles.
+  let error=ac[0];
+  if(error<1e-10)return null;
+  lpc.fill(0);lpc[0]=1;
+  for(let k=1;k<=order;k++){
+   let sum=ac[k];
+   for(let i=1;i<k;i++)sum+=lpc[i]*ac[k-i];
+   const gain=-sum/error;
+   if(!Number.isFinite(gain)||Math.abs(gain)>=1)return null;
+   prev.set(lpc);
+   for(let i=1;i<k;i++)lpc[i]+=gain*prev[k-i];
+   lpc[k]=gain;
+   error*=1-gain*gain;
+   if(error<ac[0]*.001)return null;
+  }
+  for(let i=0;i<bins;i++){
+   const cos=coef[i];
+   let u=0,v=0;
+   for(let k=0;k<=order;k++){
+    const step=lpc[k]+cos*u-v;
+    v=u;u=step;
+   }
+   spectrum[i]=1/Math.max(1e-9,u*u+v*v-cos*u*v);
+  }
+  const peaks=[];
+  for(let k=2;k<bins-1;k++){
+   if(spectrum[k]>spectrum[k-1]&&spectrum[k]>=spectrum[k+1]){
+    const a=spectrum[k-1],b=spectrum[k],c=spectrum[k+1];
+    peaks.push(100+50*(k+.5*(a-c)/(a-2*b+c)));
+   }
+  }
+  const f1=peaks[0],f2=peaks.find(v=>v>Math.max(690,f1+230));
+  if(!(f1<=1150&&f2&&f2<3270))return null;
+  // A low nasal resonance without a second strong peak often occurs
+  // with closed lips. Leave it unlabelled rather than suggesting U.
+  const balance=spectrum[Math.round((f2-100)/50)]/spectrum[Math.round((f1-100)/50)];
+  if(f1<290&&balance<.22)return null;
+  const vowel=f1>625?'A':
+     f2>1670?(f1<445?'I':'E'):
+     f2>1350?(f1<380&&balance<.12?'U':f1>505||f1<485&&balance>.75?'E':'A'):
+     f1<412?'U':'O';
+  return {vowel,rms};
+ }
+ for(let pos=step/2;pos<=pcm.length-step/2;pos+=step)frames.push(identify(pos));
+ const labels=[];
+ // Stabilise isolated harmonic jumps without extending past a pause.
+ for(let i=0;i<frames.length;i++){
+  const weights={A:0,E:0,I:0,O:0,U:0};
+  let active=0,top=0,best=null,energy=0;
+  for(let j=-2;j<=2;j++){
+   const f=frames[i+j];if(!f)continue;
+   energy=Math.max(energy,f.rms);active++;
+   const w=weights[f.vowel]+=3-Math.abs(j);
+   if(w>top){top=w;best=f.vowel;}
+  }
+  labels.push(active>=3&&top>=4?{vowel:best,energy}:null);
+ }
+ // Reject isolated 40 ms bursts, including a burst surrounded by silence.
+ // A 32 ms window alone would let either neighbour inherit its energy.
+ const voiced=new Uint8Array(labels.length);
+ for(let i=0;i<labels.length;i++){
+  let power=0;
+  for(let j=i*step;j<(i+1)*step;j++)power+=pcm[j]*pcm[j];
+  if(power/step>Math.max(.002,reference*.05)**2)voiced[i]=1;
+ }
+ const out=[];
+ for(let i=0;i<labels.length;){
+  const head=labels[i];
+  if(!head){i++;continue;}
+  let j=i,sum=0;
+  while(j<labels.length&&labels[j]?.vowel===head.vowel)sum+=labels[j++].energy;
+  let full=0;
+  for(let k=Math.max(0,i-2);k<Math.min(j+2,voiced.length);k++)full+=voiced[k];
+  if(j-i>=4&&full>=5&&sum/(j-i)>reference*.15)out.push({from:i/100,to:j/100,vowel:head.vowel,
+      weight:Math.round(100*Math.min(1,.35+.65*sum/(j-i)/Math.max(.002,reference)))/100});
+  i=j;
+ }
+ // Long stable vowels are resolved better by the narrow harmonic bins.
+ // Keep their exact boundaries, and use the short estimator in gaps.
+ const sustained=steady.filter(c=>c.to-c.from>=.159999);
+ const accepted=availableCues({visemes:sustained,duration:pcm.length/8000},out);
+ const merged=[...sustained,...accepted].sort((a,b)=>a.from-b.from);
+ const gaps=availableCues({visemes:merged,duration:pcm.length/8000},steady.filter(c=>c.weight>=.47));
+ return [...merged,...gaps].sort((a,b)=>a.from-b.from).slice(0,10000);
+}
 function estimateVowels(channels,sampleRate,reference){
  // One 40 ms block per frame at 8 kHz. Average each input bin and keep
  // the strongest channel, so inverted stereo never cancels the voice.
  const size=320,hop=sampleRate/FPS,frames=Math.floor(channels[0].length/hop);
+ const pcm=new Float32Array(frames*size);
  const samples=new Float64Array(size),scratch=new Float64Array(size);
  const window=Float64Array.from(samples,(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(size-1)));
  const coeff=Float64Array.from({length:132},(_,i)=>2*Math.cos(2*Math.PI*i/size));
@@ -976,6 +1422,7 @@ function estimateVowels(channels,sampleRate,reference){
     for(let j=0;j<size;j++)samples[j]=scratch[j]-mean;
    }
   }
+  if(energy>0)pcm.set(samples,i*size);
   const vowel=energy>Math.max(.002,reference*.09)?classify():null;
   if(vowel!==run?.vowel){
    finish(i);run=vowel?{vowel,start:i,sum:0}:null;
@@ -983,7 +1430,7 @@ function estimateVowels(channels,sampleRate,reference){
   if(run)run.sum+=Math.min(1,.35+.65*energy/Math.max(.002,reference));
  }
  finish(frames);
- return cues;
+ return frames<2?[]:speechCues(pcm,reference,cues);
 }
 // Both lists are sorted, non-overlapping intervals. A partial conflict
 // discards the entire estimate. Never split or move an authored cue.
@@ -1035,41 +1482,98 @@ function sample(p,time){
 const nameMaps=new WeakMap();
 function pick(model,target,aliases){
  const all=model.pmx?.morphs||[];
- if(target&&target!=='auto')return all.find(m=>m.name===target)||null;
+ if(target&&target!=='auto')return model.morphByName?.get(target)||all.find(m=>m.name===target)||null;
  let byName=nameMaps.get(all);
  if(!byName){byName=new Map(all.map(m=>[canonical(m.name),m]));nameMaps.set(all,byName);}
  for(const a of aliases)if(byName.has(a))return byName.get(a);
  return null;
 }
-function touches(model,motion,target){
- if(!motion?.morphTracks||!target)return false;const all=model.pmx.morphs;
- // A user-selected group can contain a VMD-driven leaf and vice versa.
- // Traverse both graphs once, including nested groups and cyclic input.
- const closure=new Set(),seen=new Set();
- function visit(start,visited){
-  const pending=[start];
-  while(pending.length){
-   const m=pending.pop();
-   if(!m||visited.has(m))continue;
-   if(visited===seen&&closure.has(m))return true;
-   visited.add(m);
-   if(m.type===0)for(const item of m.items)pending.push(all[item.index]);
-  }
-  return false;
+// A face group and a VMD track may share leaves several levels down.
+// Flatten the protected side once per pose (once per clip for export).
+function occupied(model,morphs){
+ const all=model.pmx?.morphs||[],found=new Set(),pending=[];
+ for(const m of morphs)if(m)pending.push(m);
+ while(pending.length){
+  const m=pending.pop();
+  if(!m||found.has(m))continue;
+  found.add(m);
+  if(m.type===0)for(const item of m.items)pending.push(all[item.index]);
  }
- visit(target,closure);
- for(const name of motion.morphTracks.keys())if(visit(model.morphByName.get(name),seen))return true;
+ return found;
+}
+function ownership(model,motions){
+ const roots=new Set();
+ for(const motion of motions)if(motion?.morphTracks)
+  for(const name of motion.morphTracks.keys())roots.add(model.morphByName?model.morphByName.get(name):pick(model,name,[]));
+ return occupied(model,roots);
+}
+function shares(model,target,set){
+ if(!target||!set.size)return false;
+ if(set.has(target))return true;
+ if(target.type===0)for(const member of occupied(model,[target]))if(set.has(member))return true;
  return false;
+}
+function touches(model,motion,target){
+ return !!target&&shares(model,target,ownership(model,[motion]));
 }
 function blinkValue(time,seed,slot){if(time<0)return 0;const period=3.4+((seed+slot*17)%13)*.11,phase=((time+slot*.7)%period+period)%period;const x=(phase-1.7)/.075;return Math.abs(x)<1?(1-Math.abs(x)):0;}
 function express(pose,emotion,amount){
- // Keep vowel aperture and width intact. Convey the expression through
- // eyelids, lash inclination and cheeks, including over a sustained vowel.
- const [slope,soften,lift]=emotion==='joy'?[-.15,.22,1]:
-  emotion==='focus'?[.36,.15,-.15]:[.13,.37,.45];
- pose.slope=amount*slope;
- pose.soften=amount*soften;
- pose.lift=amount*lift;
+ const [slope,soften,lift]=MOODS[emotion];
+ pose.slope=(pose.slope||0)+amount*slope;
+ pose.soften=(pose.soften||0)+amount*soften;
+ pose.lift=(pose.lift||0)+amount*lift;
+}
+const smooth=v=>v*v*(3-2*v);
+function actingAt(track,time,slot=0,reduceMotion=false){
+ const a=track?.acting,out={weights:{},x:0,y:0};
+ if(!track||track.mode==='off'||time<0||time>=track.duration||!Number.isFinite(time))return out;
+ if(!a){if(track.emotion)out.weights[track.emotion]=1;return out;}
+ function add(emotion,amount){
+  if(amount>0&&emotion!=='neutral')out.weights[emotion]=(out.weights[emotion]||0)+amount*a.intensity;
+ }
+ const keys=a.keys;
+ let lo=0,hi=keys.length;
+ while(lo<hi){const i=(lo+hi)>>1;if(keys[i].time<=time)lo=i+1;else hi=i;}
+ if(lo){
+  // Authored keys run on the song clock. A voice offset moves only lips
+  // and automatic emphasis. It cannot retime a manual acting decision.
+  const prev=keys[lo-1],next=keys[lo]||prev;
+  const mix=prev===next?0:smooth((time-prev.time)/(next.time-prev.time));
+  add(prev.emotion,prev.amount*(1-mix));add(next.emotion,next.amount*mix);
+  if(!reduceMotion){
+   out.x=(prev.x+(next.x-prev.x)*mix)*a.intensity;
+   out.y=(prev.y+(next.y-prev.y)*mix)*a.intensity;
+  }
+ }else if(a.auto&&!reduceMotion){
+  const level=t=>{
+   const e=track.envelope;
+   if(!e)return sample(track,t);
+   const v=(t-track.offset)*e.fps;
+   if(v<0||v>=e.values.length)return 0;
+   const i=Math.floor(v),f=v-i;
+   return (e.values[i]*(1-f)+(e.values[i+1]||0)*f)/255;
+  };
+  const strength=(level(time-.08)+level(time)*2+level(time+.08))*.25;
+  const rise=Math.max(0,strength-level(time-.18));
+  const phase=time*1.6+slot*1.9+(track.seed%17);
+  if(track.emotion)add(track.emotion,.25+.75*strength);
+  else{
+   const accent=Math.min(1,rise*1.5);
+   add('surprise',.48*accent);
+   add('joy',strength*(1-.48*accent));
+   add('gentle',.35*(1-strength)*(1-.48*accent));
+  }
+  out.x=Math.sin(phase)*a.intensity*(.28+.28*strength);
+  out.y=Math.sin(phase*.47)*a.intensity*.18;
+ }else if(track.emotion)add(track.emotion,1);
+ return out;
+}
+function blinkAt(track,time,slot,reduceMotion){
+ if(!track.blink||reduceMotion||time<0||time>=track.duration)return 0;
+ const rate=track.acting?.rate||1;
+ // Vary the period, keeping eyelid closure under 150 ms.
+ const scaled=time*rate,blink=blinkValue(scaled,track.seed,slot);
+ return rate>=1?blink:Math.max(0,1-(1-blink)/rate);
 }
 // Built-in rigs have geometry instead of named PMX morphs. An authored face
 // track (including 'off') takes full ownership. Energy never invents speech.
@@ -1083,9 +1587,13 @@ function expression(track,time,{show,slot=0,lead=0,seed=0,reduceMotion=false}={}
     const shape=visemeAt(track,time);
     pose.open=shape.open;pose.width=shape.width;
    }else pose.open=sample(track,time);
-   if(track.emotion)express(pose,track.emotion,1);
+   if(track.acting||track.emotion){
+    const act=actingAt(track,time,slot,reduceMotion);
+    pose.gaze=act.x;pose.vertical=act.y;
+    for(const [key,value] of Object.entries(act.weights))express(pose,key,value);
+   }
   }
-  if(track.blink&&!reduceMotion)pose.blink=blinkValue(time,track.seed,slot);
+  pose.blink=blinkAt(track,time,slot,reduceMotion);
   return pose;
  }
  const section=show?.section;
@@ -1105,16 +1613,17 @@ function expression(track,time,{show,slot=0,lead=0,seed=0,reduceMotion=false}={}
  }
  return pose;
 }
-function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0,reduceMotion=false}={}){
+function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0,reduceMotion=false,owned=null}={}){
  if(!plan||plan.mode==='off'){model.faceDiagnostic=null;return;}
- const mouth=pick(model,plan.mouth,MOUTH),blink=pick(model,'auto',BLINK),selected=slot===(plan.slot<0?lead:plan.slot),motions=[current,previous];
+ const mapped=(key,aliases)=>pick(model,plan.channels?.[key]||'auto',aliases);
+ const mouth=pick(model,plan.mouth,MOUTH),blink=mapped('blink',BLINK),selected=slot===(plan.slot<0?lead:plan.slot),motions=[current,previous];
  const targets=new Map();
  let fallback=false,missing=false;
  if(plan.mode==='viseme'){
   const {weights}=visemeAt(plan,time);
-  for(const vowel of VOWELS){
+  for(const vowel of plan.version>=28?ARTICULATIONS:VOWELS){
    const [aperture,,aliases]=SHAPES[vowel];
-   const exact=plan.mouth==='auto'?pick(model,'auto',aliases):null;
+   const exact=plan.channels?.[vowel]||plan.mouth==='auto'?mapped(vowel,aliases):null;
    const target=exact||mouth,w=weights[vowel]||0;
    if(!target){if(w)missing=true;continue;}
    if(!exact&&w)fallback=true;
@@ -1123,14 +1632,34 @@ function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0,re
  }else if(mouth)targets.set(mouth,sample(plan,time));
  // Keep the entire articulation under VMD control if it owns even one
  // vowel. Otherwise two different phonemes could drive the same lips.
- const blocked=plan.respectVmd&&[...targets.keys()].some(target=>motions.some(m=>touches(model,m,target)));
+ const protectedSet=plan.respectVmd?owned||ownership(model,motions):new Set();
+ const blocked=plan.respectVmd&&[...targets.keys()].some(target=>shares(model,target,protectedSet));
  if(!blocked&&(selected||plan.mode!=='viseme'))for(const [target,value]of targets)pose.morphs.set(target.name,selected?value:0);
- const blinkBlocked=blink&&plan.respectVmd&&motions.some(m=>touches(model,m,blink));
- if(plan.blink&&blink&&!blinkBlocked)pose.morphs.set(blink.name,reduceMotion||time>=plan.duration?0:blinkValue(time,plan.seed,slot));
+ const blinkBlocked=blink&&shares(model,blink,protectedSet);
+ if(plan.blink&&blink&&!blinkBlocked&&!targets.has(blink))pose.morphs.set(blink.name,blinkAt(plan,time,slot,reduceMotion));
+ const actingBlocked=[],unmapped=[];
+ if(selected&&(plan.acting||plan.emotion)){
+  const reserved=occupied(model,[...targets.keys(),blink,pick(model,'auto',BLINK)]);
+  const act=actingAt(plan,time,slot,reduceMotion);
+  const desired={...act.weights,left:-act.x,right:act.x,up:act.y,down:-act.y};
+  const acting=new Map();
+  for(const [key,w] of Object.entries(desired)){
+   if(w<=0)continue;
+   const target=mapped(key,LOOK[key]||MOODS[key][3]);
+   if(!target){unmapped.push(key);continue;}
+   // Never turn a mapped eye closure into a permanently closed expression,
+   // or let the expression pass drive a lip target a second time.
+   if(shares(model,target,reserved)||shares(model,target,protectedSet)){
+    actingBlocked.push(key);continue;
+   }
+   acting.set(target.name,Math.min(1,(acting.get(target.name)||0)+w));
+  }
+  for(const [name,value] of acting)pose.morphs.set(name,value);
+ }
  const names=[...targets.keys()].map(m=>m.name),active=names.filter(name=>pose.morphs.get(name)>0);
- model.faceDiagnostic={mouth:active.join(' + ')||names[0]||null,missing:missing||!names.length,selected,blocked,fallback,open:active.reduce((a,name)=>a+pose.morphs.get(name),0),blink:blink?.name||null};
+ model.faceDiagnostic={actingBlocked,unmapped,mouth:active.join(' + ')||names[0]||null,missing:missing||!names.length,selected,blocked,fallback,open:active.reduce((a,name)=>a+pose.morphs.get(name),0),blink:blink?.name||null};
 }
-return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression,VOWELS,visemeAt,availableCues};
+return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression,ownership,VOWELS,ARTICULATIONS,EMOTIONS,CHANNELS,visemeAt,availableCues,actingAt,blinkAt};
 });
 </script><script id="music-core">/* DIVA PULSE 3 — independent rhythm engine. No official game code or assets. */
 (function (root) {
@@ -5978,7 +6507,7 @@ void main() {
         }
         animateFace(r, time, slot, lead, show) {
             if (!root.PulseFace || (!this.faceTrack && !show && !r.faceActive)) return;
-            const {open,blink,smile,gaze,width,slope=0,soften=0,lift=0}=root.PulseFace.expression(this.faceTrack,time,{
+            const {open,blink,smile,gaze,vertical=0,width,slope=0,soften=0,lift=0}=root.PulseFace.expression(this.faceTrack,time,{
                 slot,lead,show,seed:this.autoShowPlan?.seed,reduceMotion:this.reduceMotion
             });
             // Rebuild every transform from the neutral pose, including when
@@ -5991,7 +6520,8 @@ void main() {
             for(const {white,iris,pupil,glint,lash,cheek,side} of eyes){
                 white.s[1]=.135*lid; iris.s[1]=.107*lid; pupil.s[1]=.079*lid; glint.s[1]=.028*lid;
                 iris.p[0]=side*.108+shift; pupil.p[0]=side*.109+shift; glint.p[0]=side*.094+shift;
-                glint.p[1]=.038*lid; pupil.p[1]=.01*lid; lash.p[1]=.005+.062*(1-blink)*(1-soften);
+                const rise=vertical*.013*lid;
+                iris.p[1]=.004+rise;glint.p[1]=.038*lid+rise; pupil.p[1]=.01*lid+rise; lash.p[1]=.005+.062*(1-blink)*(1-soften);
                 lash.q=quatEuler(0,0,side*(slope*(1-blink)-.08));
                 cheek.p[1]=-.097+.019*smile+.012*lift;
                 cheek.s[1]=.025+.009*lift;
@@ -6163,7 +6693,40 @@ void main() {
             this.shadowUnavailable = true;
             return null;
         }
-        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, energy = .4,beat=time*bpm/60 } = {}) {
+        portraitCamera(slot) {
+            const m=this.director?.models?.[slot]||(this.custom?.kind==='mmd'?this.custom:null);
+            let head,center=[0,-.045,.24],height=.8;
+            if(m){
+                if(m.root.hidden)return null;
+                if(!m.faceFrame){
+                    const index=m.bones.findIndex(b=>/^(?:頭|head|j_bip_c_head|mixamorig:head)$/i.test(b.name));
+                    if(index<0)return null;
+                    const bind=m.pmx.bones[index].pos;
+                    const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];
+                    for(const morph of m.pmx.morphs){
+                        if(morph.type!==1||!/^(?:あ|い|え|お|う|まばたき|mouthopen|jawopen|blink|visemeaa)$/i.test(morph.name))continue;
+                        for(const {index} of morph.items)for(let k=0;k<3;k++){
+                            const v=m.pmx.positions[3*index+k]-bind[k];
+                            if(!Number.isFinite(v))continue;
+                            min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v);
+                        }
+                    }
+                    const found=min.every(Number.isFinite);
+                    m.faceFrame={index,center:found?min.map((x,k)=>(x+max[k])*.5):[0,.07/m.baseScale[0],0],
+                        size:found?Math.max((max[1]-min[1])*3.35,(max[0]-min[0])*1.63):0};
+                }
+                const f=m.faceFrame;
+                head=m.bones[f.index];center=f.center;
+                height=C.clamp(Math.max(.64,m.baseScale[0]*f.size),.64,1.3);
+                height*=Math.abs(m.root.s[0]/m.baseScale[0]);
+            }else if(!this.custom)head=this.rigs[slot]?.parts.head;
+            if(!head?.world)return null;
+            const target=point(head.world,center),front=norm(Array.from(head.world.slice(8,11)));
+            if(!target.every(Number.isFinite)||Math.abs(front[1])>.98||dot(front,front)<.5)return null;
+            const distance=Math.max(.35,height*1.52);
+            return {target,eye:target.map((v,k)=>v+front[k]*distance)};
+        }
+        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, energy = .4,beat=time*bpm/60 } = {}) {
             if (!this.available)
                 return;
             // V31: sample the audition clock at render time, not from an older UI timer.
@@ -6179,7 +6742,7 @@ void main() {
             }):null;
             this.lastAutoShowSample=show;
             if(show){energy=show.section?.energy??energy;if(!this.reduceMotion&&!plan.overrides.stage&&show.stage&&show.stage!==this.stageId)this.setStage(show.stage);}
-            const gl = this.gl, w = this.directorPreview!==undefined?960:this.canvas.clientWidth, h = this.directorPreview!==undefined?432:this.canvas.clientHeight;
+            const gl = this.gl, w = portrait?640:this.directorPreview!==undefined?960:this.canvas.clientWidth, h = portrait?280:this.directorPreview!==undefined?432:this.canvas.clientHeight;
             if (!w || !h)
                 return;
             const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
@@ -6227,7 +6790,7 @@ void main() {
             if(calmCamera)current=calmCamera;
             this.eye=current.eye;this.target=current.target;this.frame++;
             const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
-            const viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,calmCamera?.far??150),viewMatrix);
+            let viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,calmCamera?.far??150),viewMatrix);
             let preset = STAGES.find(x => x.id === this.stageId);
             const rig=this.director?.models?.find(m=>m.sceneLight||m.sceneShadow)||this.custom;
             const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight)||rig?.sceneLight;
@@ -6265,6 +6828,17 @@ void main() {
                   this.animateFace(r,time,i,form?.lead??0,autoDance&&form&&this.cinematicLighting&&!this.reducedEffects?show:null);
                 });
                 world(this.performers);
+            }
+            if(portrait){
+                const slot=this.faceTrack?.slot>=0?this.faceTrack.slot:
+                    (this.director?this.faceLead:show?.form?.lead)??0;
+                const close=this.portraitCamera(slot);
+                if(close){
+                    this.eye=close.eye;this.target=close.target;
+                    viewMatrix=lookAt(close.eye,close.target);
+                    vp=mul(cameraProjection(null,w/h),viewMatrix);
+                    gl.uniform3fv(this.u.Eye,this.eye);
+                }
             }
             world(this.environment);
             let list = [];
@@ -12841,6 +13415,455 @@ root.PulseReliability={install};
     root.PulseBackupReminder = api;
     if (typeof module !== 'undefined') module.exports = api;
 })(globalThis);
+</script><script>/* Bake the editable face layer to a separate, sparse 30 fps VMD.
+ * Nothing is read from the playback clock. Only the current actor is sampled.
+ * A VMD-owned morph is omitted for the entire track, even across a crossfade. */
+(function(root){
+    'use strict';
+    const F=root.PulseFace||(typeof require==='function'&&require('./face-core'));
+    const codec=()=>root.PulseMotionCodec||(typeof require==='function'&&require('./motion-codec'));
+    function append(track,frame,weight){
+        const {name,keys}=track;
+        const b=keys.at(-1),a=keys.at(-2);
+        // Keep the frame immediately before an attack and the first frame
+        // after a release. Exact linear sections need just two keys.
+        if(a&&Math.abs((b.weight-a.weight)*(frame-b.frame)-(weight-b.weight)*(b.frame-a.frame))<1e-10)
+            keys.pop();
+        keys.push({name,frame,weight});
+    }
+    async function bake(model,raw,{slot=0,reduceMotion=false,onProgress}={}){
+        const plan=F.validate(raw),total=Math.ceil(plan.duration*30);
+        if(plan.mode==='off'||!model?.pmx?.morphs?.length)
+            throw Error('Activer une piste visage et charger un modèle MMD avec des morphs.');
+        if(plan.slot>=0&&plan.slot!==slot)throw Error('Choisir le danseur de la piste visage.');
+        const actor={pmx:model.pmx,morphByName:model.morphByName||new Map(model.pmx.morphs.map(m=>[m.name,m]))};
+        const motions=[model,...(model.directorClips||[]).map(clip=>clip.motion)];
+        const owned=plan.respectVmd?F.ownership(actor,motions):new Set();
+        const options={owned,slot,lead:slot,reduceMotion};
+        const tracks=new Map(),ignored=new Set();
+        let size=0;
+        for(let frame=0;frame<=total;frame++){
+            if(onProgress&&frame%450===0)await onProgress(frame,total);
+            const pose={morphs:new Map()};
+            F.apply(actor,pose,plan,frame/30,options);
+            if(actor.faceDiagnostic?.blocked)ignored.add('bouche');
+            for(const id of actor.faceDiagnostic?.actingBlocked||[])ignored.add(id);
+            if(actor.faceDiagnostic?.missing)ignored.add('bouche absente');
+            for(const id of actor.faceDiagnostic?.unmapped||[])ignored.add(id);
+            for(const [name,value] of pose.morphs){
+                if(value<=0||tracks.has(name))continue;
+                const keys=[];
+                if(frame>0)keys.push({name,frame:frame-1,weight:0});
+                size+=keys.length;
+                tracks.set(name,{name,keys});
+            }
+            for(const track of tracks.values()){
+                const before=track.keys.length;
+                append(track,frame,pose.morphs.get(track.name)||0);
+                size+=track.keys.length-before;
+                if(size>250000)throw Error('Piste trop dense pour l’export VMD. Maximum de 250 000 clés.');
+            }
+        }
+        if(!tracks.size)throw Error('Aucun morph actif et libre à exporter. Vérifier la priorité VMD et les correspondances.');
+        const morphs=[...tracks.values()].flatMap(t=>t.keys);
+        const buffer=codec().writeVmd({model:model.pmx.name||'Diva Pulse',morphs});
+        return {buffer,count:morphs.length,channels:[...tracks.keys()],skipped:[...ignored]};
+    }
+    const api={bake};
+    root.PulseFaceMotion=api;
+    if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
+</script><script>/* Per-song face editing tools. No independent playback transport is installed
+ * on the song. The isolated guide is audible only on explicit preview. */
+(function(root){
+    'use strict';
+    const names={
+        neutral:'Neutre',joy:'Joie',focus:'Détermination',gentle:'Douceur',
+        surprise:'Surprise',sorrow:'Tristesse',anger:'Colère',
+        up:'Regard haut',down:'Regard bas',left:'Regard gauche',right:'Regard droit',
+        blink:'Clignement',MBP:'M · B · P',FV:'F · V',S:'S · Z',CH:'CH · J',L:'L · T · D'
+    };
+    const html=`
+    <section class="acting" id="actingStudio" aria-label="Synchronisation et expressions">
+      <div class="acting-head">
+        <div><h3>Jeu du visage</h3><span id="actingPosition"></span></div>
+        <div class="acting-row">
+          <button id="faceStepBack" aria-label="Image précédente">−1</button>
+          <button id="faceStepForward" aria-label="Image suivante">+1</button>
+          <select id="faceFrameRate" aria-label="Images par seconde">
+            <option>24</option><option>25</option><option selected>30</option><option>50</option><option>60</option>
+          </select><span>i/s</span>
+        </div>
+      </div>
+      <canvas id="actingStrip" width="1440" height="144" aria-label="Repères de bouche et expressions autour du curseur"></canvas>
+      <div class="acting-row">
+        <button id="faceListen" disabled>Écouter le guide</button>
+        <label>Vitesse<select id="faceSpeed"><option value="1">× 1</option><option value=".75">× 0,75</option><option value=".5">× 0,5</option></select></label>
+        <label>Fenêtre<select id="faceZoom"><option value="1">1 s</option><option value="3" selected>3 s</option><option value="10">10 s</option></select></label>
+      </div>
+      <p class="acting-hint" id="faceListenHint">Charge une voix isolée pour l’écouter au curseur. Elle reste hors du mix du jeu.</p>
+      <details id="phoneticPanel">
+        <summary>Importer des phonèmes</summary>
+        <p>Les repères utilisent le temps de la voix. Les intervalles déjà placés ont priorité.</p>
+        <label>TextGrid long, Audacity, HTK, Rhubarb ou PocketSphinx
+          <input type="file" id="phoneFile" accept=".TextGrid,.txt,.tsv,.lab,.json">
+        </label>
+        <p id="phoneSummary" role="status"></p>
+        <button id="phoneAccept" disabled>Ajouter les intervalles libres</button>
+      </details>
+      <details id="actingPanel">
+        <summary>Expressions et regard</summary>
+        <label class="check"><input id="actingAuto" type="checkbox"> Suivre les accents de la voix</label>
+        <p>Avant la première clé, les accents utilisent le niveau sonore et l’expression choisie. Les clés prennent ensuite le relais au temps du morceau.</p>
+        <div class="acting-grid">
+          <label>Intensité globale<input id="actingGain" type="number" min="0" max="1" step=".05" value="1"></label>
+          <label>Cadence des clignements<input id="actingBlink" type="number" min=".4" max="2" step=".1" value="1"></label>
+        </div>
+        <div class="acting-grid">
+          <label>Expression au curseur<select id="actingEmotion"></select></label>
+          <label>Force de la clé<input id="actingAmount" type="number" min="0" max="1" step=".05" value="1"></label>
+          <label>Gauche ↔ Droite<input id="actingHorizontal" type="range" min="-1" max="1" step=".01" value="0"></label>
+          <label>Bas ↔ Haut<input id="actingVertical" type="range" min="-1" max="1" step=".01" value="0"></label>
+        </div>
+        <div class="acting-row">
+          <button id="actingSet">Poser ou actualiser la clé</button>
+          <button id="actingRemove">Retirer la sélection</button>
+        </div>
+        <label>Clés sur le morceau<select id="actingKeys"></select></label>
+        <p id="actingStatus" role="status"></p>
+      </details>
+      <details id="mappingPanel">
+        <summary>Associer les morphs MMD</summary>
+        <p>Par défaut, le nom du morph détermine sa fonction. Un choix par son est prioritaire sur l’ouverture commune. Les pistes VMD protégées restent prioritaires.</p>
+        <div class="acting-grid">
+          <label>Son ou expression<select id="actingChannel"></select></label>
+          <label>Morph du modèle<select id="actingMorph"></select></label>
+        </div>
+        <p id="actingBindings" role="status"></p>
+        <button id="actingExport">Exporter le visage en VMD</button>
+        <p>Un fichier à 30 images/s pour le danseur choisi ou le premier rôle au curseur. Les morphs protégés sont exclus sur toute la piste.</p>
+        <p id="actingExportStatus" role="status"></p>
+      </details>
+    </section>`;
+    const frameTools=`<div class="acting-row acting-nudge">
+        <label>Déplacer<select id="phoneBoundary">
+          <option value="both">L’intervalle</option><option value="from">Le début</option><option value="to">La fin</option>
+        </select></label>
+        <button id="phoneEarlier">−1 image</button>
+        <button id="phoneLater">+1 image</button>
+        <label class="check"><input type="checkbox" id="phoneLink"> Lier les bords contigus</label>
+    </div>`;
+
+    function layout($){
+        const host=$('faceStage25').parentElement;
+        const split=document.createElement('div'),rail=document.createElement('div'),tools=document.createElement('div');
+        split.className='acting-split';rail.className='acting-preview';tools.className='acting-tools';
+        const panels=[$('phoneticPanel'),$('visemePanel'),$('faceKeys25').parentElement,$('actingPanel'),$('mappingPanel')];
+        rail.append($('faceStage25'),$('faceGraph25'),$('faceCursor25').parentElement,$('facePreview25'),
+            $('actingStudio'),$('faceLive25'));
+        const options=host.querySelector('.face25-options');
+        split.append(rail,tools);
+        const first=options,last=$('faceImport25').parentElement;
+        let item=first;
+        while(item&&item!==last){
+            const next=item.nextElementSibling;tools.append(item);item=next;
+        }
+        tools.append(...panels);
+        tools.append(last);
+        $('faceMessage25').before(split);
+        for(const field of [$('faceGuide25'),$('phoneFile'),$('faceImport25')]){
+            const label=field.parentElement;
+            label.classList.add('acting-file');
+            label.tabIndex=0;
+            label.onkeydown=event=>{
+                if(event.key==='Enter'||event.key===' '){event.preventDefault();field.click();}
+            };
+            field.tabIndex=-1;
+        }
+    }
+
+    function install({app,owner,morphs,get,read,change,select,asset,seek,isOpen}){
+        const F=root.PulseFace,P=root.PulsePhonetics,$=id=>document.getElementById(id);
+        const cursor=$('faceCursor25'),stripEl=$('facePreview25');
+        stripEl.insertAdjacentHTML('afterend',html);
+        $('visemeList').parentElement.insertAdjacentHTML('afterend',frameTools);
+        layout($);
+        const strip=$('actingStrip'),clock=$('actingPosition'),listen=$('faceListen');
+        const status=$('actingStatus'),channel=$('actingChannel'),morph=$('actingMorph');
+        const keys=$('actingKeys'),pick=$('actingEmotion');
+        const controller=new AbortController(),signal=controller.signal;
+        const live=()=>!signal.aborted&&isOpen();
+        let pending=null,playing=null,generation=0,fileRequest=0,frame=0,renderFrame=0,lastPaint=-1,view;
+        const fps=()=>+$('faceFrameRate').value;
+        const position=()=>Number(cursor.value);
+        const at=t=>Math.max(0,Math.min(t,owner.duration));
+        for(const mood of ['neutral',...F.EMOTIONS])pick.add(new Option(names[mood],mood));
+        for(const key of F.CHANNELS)channel.add(new Option(names[key]||key,key));
+        const getActing=()=>get().acting||{keys:[],auto:false,intensity:1,rate:1};
+        const editorMode=()=>read().mode==='off'?'manual':read().mode;
+        function stop(){
+            generation++;
+            cancelAnimationFrame(frame);
+            if(playing){
+                playing.source.onended=null;
+                try{playing.source.stop();}catch{}
+                playing.source.disconnect();playing.gain.disconnect();
+                playing=null;
+            }
+            delete listen.dataset.loading;
+            listen.textContent='Écouter le guide';
+        }
+        function dispose(){
+            stop();resize?.disconnect();cancelAnimationFrame(renderFrame);controller.abort();pending=null;
+        }
+        function paint(){
+            const pixels=Math.max(360,Math.round(strip.clientWidth*2));
+            if(strip.width!==pixels)strip.width=pixels;
+            const track=get(),t=position(),w=strip.width,h=strip.height;
+            if(!renderFrame&&app.stage.available)renderFrame=requestAnimationFrame(()=>{
+                renderFrame=0;
+                if(!live())return;
+                const time=position();
+                app.facePreviewTime=time;app.stage.faceTrack=get();
+                app.stage.render(time,owner.bpm||120,{portrait:true});
+            });
+            const size=Math.min(track.duration,+$('faceZoom').value);
+            const start=Math.min(Math.max(0,t-size*.5),track.duration-size);
+            const x=sec=>(sec-start)*w/size;
+            view={start,size};
+            clock.textContent=t.toFixed(3)+' s · image '+Math.round(t*fps());
+            const ctx=strip.getContext('2d');
+            ctx.fillStyle='#071426';ctx.fillRect(0,0,w,h);
+            const tick=size>3?1:size>1?.5:.2;
+            ctx.font='600 21px system-ui';ctx.textAlign='left';ctx.textBaseline='middle';
+            for(let s=Math.ceil(start/tick)*tick;s<=start+size;s+=tick){
+                ctx.fillStyle='#273954';ctx.fillRect(x(s),0,1,h);
+                ctx.fillStyle='#a1bad0';ctx.fillText(s.toFixed(1),x(s)+6,16);
+            }
+            if(track.envelope){
+                const e=track.envelope;
+                ctx.fillStyle='#276378';
+                for(let i=Math.max(0,Math.floor((start-track.offset)*e.fps));i<e.values.length;i++){
+                    const u=x(i/e.fps+track.offset);if(u>w)break;
+                    const dy=e.values[i]/255*36;
+                    ctx.fillRect(u,h-dy,Math.max(1,w/size/e.fps-1),dy);
+                }
+            }
+            const list=track.visemes||[];
+            const selected=$('visemeList').selectedIndex;
+            for(let i=0;i<list.length;i++){
+                const v=list[i],a=x(v.from+track.offset),b=x(v.to+track.offset);
+                if(a>w)break;
+                if(b<0)continue;
+                ctx.fillStyle=i===selected?'#ffd27a':F.VOWELS.includes(v.vowel)?'#69ebd2':'#c3abff';
+                ctx.fillRect(a,40,Math.max(1,b-a-2),42);
+                if(b-a>20){
+                    const text=b-a>14*v.vowel.length?v.vowel:v.vowel[0];
+                    ctx.fillStyle='#0a1c30';ctx.fillText(text,a+4,61,b-a-7);
+                }
+            }
+            for(const k of track.acting?.keys||[]){
+                const u=x(k.time);if(u<0||u>w)continue;
+                ctx.fillStyle='#ff92c5';ctx.beginPath();
+                ctx.moveTo(u,86);ctx.lineTo(u+10,96);ctx.lineTo(u,106);ctx.lineTo(u-10,96);ctx.fill();
+            }
+            ctx.fillStyle='#fff';ctx.fillRect(Math.min(w-3,x(t)),0,3,h);
+        }
+        function go(t){stop();seek(at(t));}
+        strip.onclick=e=>{
+            const bounds=strip.getBoundingClientRect();
+            const t=at(view.start+(e.clientX-bounds.left)/bounds.width*view.size);
+            const q=get(),i=q.visemes?.findIndex(c=>c.from<=t-q.offset&&t-q.offset<c.to);
+            if(i>=0)select(i,false);
+            go(t);
+        };
+        for(const [id,n] of [['faceStepBack',-1],['faceStepForward',1]]){
+            $(id).onclick=()=>go((Math.round(position()*fps())+n)/fps());
+        }
+        $('faceFrameRate').onchange=$('faceZoom').onchange=paint;
+        cursor.addEventListener('input',stop,{signal});
+        function listMappings(){
+            const map=get().channels||{},chosen=map[channel.value];
+            morph.replaceChildren(new Option('Détection auto',''));
+            for(const name of morphs)morph.add(new Option(name,name));
+            if(chosen&&!morphs.includes(chosen))morph.add(new Option(chosen+' · absent',chosen));
+            morph.value=chosen||'';
+            morph.disabled=!morphs.length&&!chosen;
+            const entries=Object.entries(map);
+            $('actingBindings').textContent=entries.map(([key,name])=>
+                (names[key]||key)+' → '+name+(morphs.includes(name)?'':' (absent)')).join(' · ')||
+                (morphs.length?'Aucune association manuelle.':'Charger un modèle MMD pour choisir ses morphs.');
+        }
+        channel.onchange=listMappings;
+        const exportButton=$('actingExport'),exportStatus=$('actingExportStatus');
+        exportButton.disabled=!morphs.length;
+        exportButton.onclick=async()=>{
+            stop();exportButton.disabled=true;
+            try{
+                const stage=app.stage,plan=F.validate(read()),slot=plan.slot<0?stage.faceLead||0:plan.slot;
+                const model=stage.director?.models?.[slot]||(slot===0?stage.custom:null);
+                const result=await root.PulseFaceMotion.bake(model,plan,{slot,reduceMotion:stage.reduceMotion,
+                    onProgress:async(n,total)=>{
+                        if(!live())throw Error('Éditeur fermé.');
+                        exportStatus.textContent='Calcul · '+Math.round(n/total*100)+' %';
+                        await new Promise(resolve=>requestAnimationFrame(resolve));
+                    }});
+                if(!live())return;
+                root.PulseServices.download(result.buffer,owner.title+'-visage-'+(slot+1)+'.vmd','application/octet-stream');
+                exportStatus.textContent=result.count+' clés pour '+result.channels.length+' morphs.'+
+                    (result.skipped.length?' Exclus ou absents · '+result.skipped.map(id=>names[id]||id).join(', '):'');
+            }catch(e){if(live())exportStatus.textContent=e.message;}
+            finally{if(live())exportButton.disabled=!morphs.length;}
+        };
+        morph.onchange=()=>{
+            const channels={...get().channels};
+            if(morph.value)channels[channel.value]=morph.value;else delete channels[channel.value];
+            try{change({channels:Object.keys(channels).length?channels:undefined});}
+            catch(e){$('actingBindings').textContent=e.message;}
+        };
+        function importSummary(){
+            const allowed=pending?F.availableCues(get(),pending.cues):[];
+            $('phoneAccept').disabled=!allowed.length;
+            if(pending){
+                const {format,cues,unknown,neutralCount,short}=pending;
+                $('phoneSummary').textContent=format+' · '+allowed.length+' sur '+cues.length+
+                    ' disponibles · '+(cues.length-allowed.length)+' en conflit ou hors durée · '+
+                    neutralCount+' neutres · '+short+' trop courts'+
+                    (unknown.length?' · inconnus ignorés '+unknown.slice(0,8).join(', '):'');
+            }
+            return allowed;
+        }
+        $('phoneFile').onchange=async e=>{
+            const file=e.target.files[0];e.target.value='';
+            if(!file)return;
+            const request=++fileRequest;
+            pending=null;$('phoneAccept').disabled=true;
+            try{
+                if(file.size>2097152)throw Error('Maximum de 2 Mio pour les phonèmes.');
+                const txt=await file.text();
+                if(!live()||request!==fileRequest)return;
+                pending=P.parse(txt,file.name);
+                importSummary();
+            }catch(err){if(live()&&request===fileRequest)$('phoneSummary').textContent=err.message;}
+        };
+        $('phoneAccept').onclick=()=>{
+            const free=importSummary();if(!free.length)return;
+            try{
+                const next=[...(get().visemes||[]),...free];
+                change({mode:'viseme',visemes:next});
+                select(get().visemes.findIndex(v=>v.from===free[0].from));
+                pending=null;importSummary();
+                $('phoneSummary').textContent=free.length+' repères ajoutés au brouillon.';
+            }catch(e){$('phoneSummary').textContent=e.message;}
+        };
+        function nudge(direction){
+            try{
+                const index=$('visemeList').selectedIndex,list=[...(get().visemes||[])];
+                if(!list[index])return;
+                const prev=list[index],next=P.step(prev,$('phoneBoundary').value,direction,fps());
+                list[index]=next;
+                if($('phoneLink').checked){
+                    if(list[index-1]?.to===prev.from)list[index-1]={...list[index-1],to:next.from};
+                    if(list[index+1]?.from===prev.to)list[index+1]={...list[index+1],from:next.to};
+                }
+                change({mode:'viseme',visemes:list});
+                select(index);
+                $('visemeStatus').textContent='Repère déplacé · '+next.from.toFixed(4)+' – '+next.to.toFixed(4)+' s';
+            }catch(e){$('visemeStatus').textContent=e.message;}
+        }
+        $('phoneEarlier').onclick=()=>nudge(-1);
+        $('phoneLater').onclick=()=>nudge(1);
+        function updateActing(next,index){
+            try{
+                const options={...getActing(),auto:$('actingAuto').checked,intensity:+$('actingGain').value,
+                    rate:+$('actingBlink').value,keys:next};
+                change({acting:options,mode:editorMode()});
+                if(index!==undefined)keys.selectedIndex=Math.min(next.length-1,index);
+                status.textContent=next.length+' clé(s) · '+(options.auto?'accents actifs':'accents désactivés');
+            }catch(e){status.textContent=e.message;}
+        }
+        for(const id of ['actingAuto','actingGain','actingBlink']){
+            $(id).onchange=()=>updateActing(getActing().keys,keys.selectedIndex);
+        }
+        $('actingSet').onclick=()=>{
+            const value=+$('actingAmount').value;
+            if(!$('actingAmount').reportValidity())return;
+            const key={time:position(),emotion:pick.value,amount:value,x:+$('actingHorizontal').value,y:+$('actingVertical').value};
+            const list=getActing().keys.filter(k=>Math.abs(k.time-key.time)>1e-6);
+            list.push(key);list.sort((a,b)=>a.time-b.time);
+            updateActing(list,list.indexOf(key));
+        };
+        $('actingRemove').onclick=()=>{
+            const i=keys.selectedIndex;
+            if(i>=0)updateActing(getActing().keys.filter((k,j)=>i!==j),i);
+        };
+        function showKey(scrub){
+            const key=getActing().keys[keys.selectedIndex];if(!key)return;
+            pick.value=key.emotion;$('actingAmount').value=key.amount;
+            $('actingHorizontal').value=key.x;$('actingVertical').value=key.y;
+            if(scrub)go(key.time);
+        }
+        keys.onchange=()=>showKey(true);
+        $('faceSpeed').onchange=stop;
+        listen.onclick=async()=>{
+            if(playing||listen.dataset.loading==='yes'){stop();delete listen.dataset.loading;return;}
+            const token=++generation;
+            listen.dataset.loading='yes';listen.textContent='Annuler';
+            const valid=()=>live()&&token===generation;
+            try{
+                const ctx=await app.audio.init();
+                if(!valid())return;
+                const track=get(),guide=await asset(track.sourceAsset);
+                if(!valid())return;
+                if(!guide?.blob)throw Error('Recharger le fichier de voix isolée.');
+                const buffer=await app.audio.decode(guide.blob);
+                if(!valid())return;
+                const start=Math.max(0,position()-track.offset);
+                const len=Math.min(8,buffer.duration-start,track.duration-start-track.offset);
+                if(len<=0)throw Error('Le curseur dépasse le guide. Revenir avant sa fin.');
+                const source=ctx.createBufferSource(),gain=ctx.createGain(),speed=+$('faceSpeed').value;
+                const anchor=ctx.currentTime+.02;
+                source.buffer=buffer;source.playbackRate.value=speed;
+                gain.gain.value=.65;source.connect(gain);gain.connect(app.audio.gain);
+                playing={source,gain};
+                source.onended=()=>{if(valid())stop();};
+                source.start(anchor,start,len);
+                listen.textContent='Arrêter le guide';
+                const tick=()=>{
+                    if(!valid()){stop();return;}
+                    const elapsed=Math.max(0,(ctx.currentTime-anchor)*speed);
+                    const t=start+track.offset+Math.min(elapsed,len);
+                    if(ctx.state!=='running'||document.hidden){stop();return;}
+                    if(Math.abs(lastPaint-t)>=1/60){
+                        seek(at(t),true);lastPaint=t;
+                    }
+                    frame=requestAnimationFrame(tick);
+                };
+                tick();
+            }catch(e){
+                if(valid()){$('faceListenHint').textContent=e.message;stop();}
+            }finally{if(valid())delete listen.dataset.loading;}
+        };
+        document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();},{signal});
+        function refresh(){
+            stop();delete listen.dataset.loading;
+            const q=get(),a=getActing();
+            $('actingAuto').checked=a.auto;$('actingGain').value=a.intensity;$('actingBlink').value=a.rate;
+            keys.replaceChildren();
+            for(const k of a.keys)keys.add(new Option(k.time.toFixed(3)+' s · '+names[k.emotion],String(k.time)));
+            keys.disabled=$('actingRemove').disabled=!a.keys.length;
+            $('phoneEarlier').disabled=$('phoneLater').disabled=!q.visemes?.length;
+            listen.disabled=q.sourceKind!=='voice-guide'||!q.sourceAsset;
+            $('faceListenHint').textContent=listen.disabled?'Charger une voix isolée pour l’écouter au curseur.':
+                'Écoute isolée de 8 s maximum. Le guide reste hors du mix du jeu.';
+            importSummary();listMappings();paint();
+        }
+        const resize=root.ResizeObserver?new ResizeObserver(()=>{if(live())paint();}):null;
+        resize?.observe(strip);
+        return {refresh,paint,dispose,stop};
+    }
+    root.PulseActingDesk={install,label:key=>names[key]||key};
+})(globalThis);
 </script><script>/* V25 — opt-in audio face track, non-destructive manual editor, binary backup. */
 (function(root){'use strict';const F=root.PulseFace,B=root.PulseBundle,C=root.PulseCore,S=root.PulseServices,$=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -12867,38 +13890,38 @@ function install(app){
   return old(song,buffer,asset,original,signal);
  });
  wrap('applyScene',async old=>{app.stage.faceTrack=app.song?.scene?.faceTrack?F.validate(app.song.scene.faceTrack):null;return old();});
- const resetPreview=()=>{app.facePreviewTime=null;app.stage.faceTrack=app.song?.scene?.faceTrack||null;};
- wrap('openModal',(old,...args)=>{resetPreview();return old(...args);});wrap('closeModal',old=>{resetPreview();return old();});$('modal').addEventListener('close',resetPreview);
- const render=app.stage.render.bind(app.stage);app.stage.render=(time,bpm,opts)=>{const out=render(Number.isFinite(app.facePreviewTime)?app.facePreviewTime:time,bpm,Number.isFinite(app.facePreviewTime)?{...opts,menu:false,preview:false}:opts);const mini=$('faceStage25');if(mini&&app.stage.available)mini.getContext('2d').drawImage(app.stage.canvas,0,0,mini.width,mini.height);const el=$('faceLive25');if(el){const models=app.stage.director?.models||[app.stage.custom].filter(x=>x?.kind==='mmd');el.textContent=models.map((m,i)=>{const d=m.faceDiagnostic;return `Danseur ${i+1} : `+(!d?'piste désactivée':!d.selected?'hors sélection':d.missing?'morph de bouche absent':d.blocked?'VMD facial prioritaire':`${d.mouth} → ${d.open.toFixed(2)}${d.fallback?' (ouverture seule)':''}`);}).join(' · ');}return out;};
+ const resetPreview=()=>{app.actingDesk?.dispose();app.actingDesk=null;app.facePreviewTime=null;app.stage.faceTrack=app.song?.scene?.faceTrack||null;};
+ wrap('openModal',(old,...args)=>{resetPreview();return old(...args);});wrap('closeModal',old=>{resetPreview();return old();});$('modal').addEventListener('close',()=>{if(!$('modal').open)resetPreview();});
+ const render=app.stage.render.bind(app.stage);app.stage.render=(time,bpm,opts)=>{const out=render(Number.isFinite(app.facePreviewTime)?app.facePreviewTime:time,bpm,Number.isFinite(app.facePreviewTime)?{...opts,menu:false,preview:false}:opts);const mini=$('faceStage25');if(mini&&app.stage.available)mini.getContext('2d').drawImage(app.stage.canvas,0,0,mini.width,mini.height);const el=$('faceLive25');if(el){const models=app.stage.director?.models||[app.stage.custom].filter(x=>x?.kind==='mmd');el.textContent=models.map((m,i)=>{const d=m.faceDiagnostic;return `Danseur ${i+1} : `+(!d?'piste désactivée':!d.selected?'hors sélection':d.missing?'morph de bouche absent':d.blocked?'VMD facial prioritaire':`${d.mouth} → ${d.open.toFixed(2)}${d.fallback?' (ouverture seule)':''}${d.actingBlocked?.length?' · priorité à la piste existante pour '+d.actingBlocked.map(root.PulseActingDesk.label).join(', '):''}${d.unmapped?.length?' · morphs absents pour '+d.unmapped.map(root.PulseActingDesk.label).join(', '):''}`);}).join(' · ');}return out;};
  app.saveFaceTrack=async function(owner,track,asset=null){if(this.song!==owner)throw Error('Le morceau sélectionné a changé.');const plan=F.validate(track),next={...owner,scene:{...owner.scene,faceTrack:plan}},rows=[['songs',next]];if(asset)rows.unshift(['assets',asset]);await this.store.atomic(rows);Object.assign(owner,next);if(this.song===owner)this.stage.faceTrack=owner.scene.faceTrack;return plan;};
  app.openFaceTrack=function(){
   if(!this.song)return;const owner=this.song;let draft=F.validate(owner.scene.faceTrack||{mode:'off',duration:owner.duration}),pendingAsset=null,lastRecoveryJSON=JSON.stringify(draft),session=Symbol('face26');app.faceSession26=session;
   const models=this.stage.director?.models||[this.stage.custom].filter(m=>m?.kind==='mmd'),names=[...new Set(models.flatMap(m=>m.pmx.morphs.filter(x=>[0,1,2].includes(x.type)).map(x=>x.name)))];
-  this.openModal(`<div class="eyebrow">VISAGE / ${esc(owner.title)}</div><h2>UNE BOUCHE QUI SUIT LE SON.</h2><p>Le mix pilote l’ouverture de la bouche. Charge une voix isolée pour obtenir des propositions de voyelles à vérifier. L’analyse reste locale et la voix guide reste muette pendant le spectacle.</p><div id="faceRecovery26" hidden><strong>Brouillon récupérable</strong><p id="faceRecoveryInfo26"></p><div class="buttons"><button id="faceRecover26">Reprendre le brouillon</button><button id="faceDiscard26">Écarter ce brouillon</button></div></div><p id="faceDraftStatus26" role="status">La scène reste inchangée jusqu’à Enregistrer.</p><div class="face25-options"><label>Mode<select id="faceMode25"><option value="off">Désactivé</option><option value="audio">Enveloppe audio</option><option value="manual">Clés manuelles</option><option value="viseme">Voyelles minutées</option></select></label><label>Danseur<select id="faceSlot25"><option value="-1">Suivre le personnage principal</option>${[0,1,2,3].map(i=>`<option value="${i}">Danseur ${i+1}</option>`).join('')}</select></label><label>Morph de bouche<select id="faceMouth25"><option value="auto">Automatique : あ / mouthOpen / jawOpen</option>${names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label><label>Expression des personnages intégrés<select id="faceEmotion"><option value="">Neutre</option><option value="joy">Joie</option><option value="focus">Détermination</option><option value="gentle">Douceur</option></select></label><label>Gain<input id="faceGain25" type="number" min="0" max="3" step=".05"></label><label>Ouverture maximale<input id="faceMax25" type="number" min="0" max="1" step=".05"></label><label>Seuil d’énergie<input id="faceFloor25" type="number" min="0" max=".8" step=".01"></label><label>Retard (+) / avance (−), s<input id="faceOffset25" type="number" min="-30" max="30" step=".01"></label></div><label class="check"><input id="faceProtect25" type="checkbox"> Préserver les morphs déjà animés par le VMD (même à zéro)</label><label class="check"><input id="faceBlink25" type="checkbox"> Clignement des personnages intégrés et des morphs reconnus</label><div class="buttons"><button id="faceAnalyze25">Analyser le mix du morceau</button><label class="button">Charger une voix isolée<input id="faceGuide25" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac"></label></div><p id="faceSource25"></p>
+  this.openModal(`<div class="eyebrow">VISAGE / ${esc(owner.title)}</div><h2>LÈVRES &amp; EXPRESSIONS</h2><p>Le mix commande l’ouverture. Une voix isolée permet d’estimer les voyelles. Les repères phonétiques donnent les sons minutés.</p><div id="faceRecovery26" hidden><strong>Brouillon récupérable</strong><p id="faceRecoveryInfo26"></p><div class="buttons"><button id="faceRecover26">Reprendre le brouillon</button><button id="faceDiscard26">Écarter ce brouillon</button></div></div><p id="faceDraftStatus26" role="status">La scène reste inchangée jusqu’à Enregistrer.</p><div class="face25-options"><label>Mode<select id="faceMode25"><option value="off">Désactivé</option><option value="audio">Enveloppe audio</option><option value="manual">Clés manuelles</option><option value="viseme">Sons minutés</option></select></label><label>Danseur<select id="faceSlot25"><option value="-1">Suivre le personnage principal</option>${[0,1,2,3].map(i=>`<option value="${i}">Danseur ${i+1}</option>`).join('')}</select></label><label>Morph de bouche<select id="faceMouth25"><option value="auto">Détection auto</option>${names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label><label>Expression du visage<select id="faceEmotion"><option value="">Neutre</option><option value="joy">Joie</option><option value="focus">Détermination</option><option value="gentle">Douceur</option><option value="surprise">Surprise</option><option value="sorrow">Tristesse</option><option value="anger">Colère</option></select></label><label>Gain<input id="faceGain25" type="number" min="0" max="3" step=".05"></label><label>Ouverture maximale<input id="faceMax25" type="number" min="0" max="1" step=".05"></label><label>Seuil d’énergie<input id="faceFloor25" type="number" min="0" max=".8" step=".01"></label><label>Retard (+) / avance (−), s<input id="faceOffset25" type="number" min="-30" max="30" step=".01"></label></div><label class="check"><input id="faceProtect25" type="checkbox"> Préserver les morphs déjà animés par le VMD (même à zéro)</label><label class="check"><input id="faceBlink25" type="checkbox"> Clignement des personnages intégrés et des morphs reconnus</label><div class="buttons"><button id="faceAnalyze25">Analyser le mix du morceau</button><label class="button">Charger une voix isolée<input id="faceGuide25" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac"></label></div><p id="faceSource25"></p>
    <section id="voiceCues" hidden>
     <h3>Voyelles estimées sur la voix guide</h3>
     <p>Les résonances de la voix suggèrent cinq formes visuelles, dont U pour le son « ou ». Aucune transcription des paroles. Les voix aiguës, les consonnes, le bruit et les instruments peuvent fausser le résultat. Les sons de moins de 80 ms sont ignorés.</p>
     <p id="voiceStatus" role="status"></p>
     <label id="voiceLabel">Propositions sans conflit<select id="voiceList"></select></label>
     <div class="buttons"><button id="voiceAccept">Ajouter la sélection</button><button id="voiceAcceptAll">Ajouter toutes les propositions</button><button id="voiceScan">Réanalyser la voix guide</button></div>
-    <p>Seules les propositions ajoutées au brouillon sont conservées. Corrige-les dans « Voyelles minutées », puis enregistre le visage.</p>
-   </section><canvas id="faceStage25" width="640" height="280" aria-label="Aperçu du spectacle au curseur"></canvas><canvas id="faceGraph25" width="900" height="120" aria-label="Ouverture de bouche selon le temps"></canvas><label>Curseur d’aperçu <input id="faceCursor25" type="range" min="0" max="${owner.duration}" step=".01" value="0"></label><p id="facePreview25" role="status">Aperçu silencieux : le corps et le visage suivent le curseur. Fermer annule l’aperçu.</p><details><summary>Clés manuelles d’ouverture</summary><div class="buttons"><label>Ouverture 0–1<input id="faceKeyValue25" type="number" value=".5" min="0" max="1" step=".05"></label><button id="faceAddKey25">Placer une clé au curseur</button><button id="faceClearKeys25">Vider les clés du brouillon</button></div><div id="faceKeys25"></div></details><details id="visemePanel">
-   <summary>Voyelles minutées · A E I O U</summary>
-   <p>Indique les sons à la main. Les intervalles suivent la piste avant décalage. Laisse un espace pour fermer la bouche ou enchaîne deux voyelles pour les fondre. Le mode automatique utilise les morphs de voyelle disponibles sur le modèle. Un morph choisi à la main pilote seulement l’ouverture.</p>
+    <p>Seules les propositions ajoutées au brouillon sont conservées. Corrige-les dans « Voyelles minutées et consonnes », puis enregistre le visage.</p>
+   </section><canvas id="faceStage25" width="640" height="280" aria-label="Aperçu du spectacle au curseur"></canvas><canvas id="faceGraph25" width="900" height="120" aria-label="Ouverture de bouche selon le temps"></canvas><label>Curseur d’aperçu <input id="faceCursor25" type="range" min="0" max="${owner.duration}" step=".000001" value="0"></label><p id="facePreview25" role="status">Aperçu silencieux : le corps et le visage suivent le curseur. Fermer annule l’aperçu.</p><details><summary>Clés manuelles d’ouverture</summary><div class="buttons"><label>Ouverture 0–1<input id="faceKeyValue25" type="number" value=".5" min="0" max="1" step=".05"></label><button id="faceAddKey25">Placer une clé au curseur</button><button id="faceClearKeys25">Vider les clés du brouillon</button></div><div id="faceKeys25"></div></details><details id="visemePanel">
+   <summary>Voyelles minutées et consonnes</summary>
+   <p>Saisir les sons à la main ou importer des phonèmes ci-dessus. Les intervalles suivent la piste avant décalage. Laisse un espace pour fermer la bouche ou enchaîne deux voyelles pour les fondre. Le mode automatique utilise les morphs disponibles. MBP ferme les lèvres pour M, B et P. FV, L, S et CH marquent les consonnes.</p>
    <div class="face25-options">
-    <label>Début (s)<input type="number" id="visemeFrom" step=".001" min="0" value="0" required></label>
-    <label>Fin (s)<input type="number" id="visemeTo" step=".001" min="0" value=".2" required></label>
-    <label>Voyelle<select id="visemeVowel">${F.VOWELS.map(v=>`<option>${v}</option>`).join('')}</select></label>
+    <label>Début (s)<input type="number" id="visemeFrom" step="any" min="0" value="0" required></label>
+    <label>Fin (s)<input type="number" id="visemeTo" step="any" min="0" value=".2" required></label>
+    <label>Forme<select id="visemeVowel">${F.ARTICULATIONS.map(v=>`<option>${v}</option>`).join('')}</select></label>
     <label>Intensité<input type="number" id="visemeWeight" min="0" max="1" step=".01" value="1" required></label>
    </div>
-   <div class="buttons"><button id="visemeCursor">Début au curseur</button><button id="visemeAdd">Ajouter une voyelle</button></div>
+   <div class="buttons"><button id="visemeCursor">Début au curseur</button><button id="visemeAdd">Ajouter un son</button></div>
    <label>Intervalles enregistrés dans le brouillon<select id="visemeList"></select></label>
    <div class="buttons"><button id="visemeReplace">Modifier la sélection</button><button id="visemeRemove">Retirer la sélection</button></div>
    <p id="visemeStatus" role="status"></p>
   </details><p id="faceLive25" role="status"></p><label>Importer une piste visage dans le brouillon<input id="faceImport25" type="file" accept=".json,.pulseface.json"></label><p id="faceMessage25" role="status"></p><div class="buttons"><button id="faceSave25" class="primary">ENREGISTRER LE VISAGE</button><button id="faceExport25">Exporter cette piste JSON</button><button id="faceCancel25">Annuler / fermer</button></div>`);
   $('modal').classList.add('face25-modal');
   const visemeList=$('visemeList');
-  let proposals=null,available=[];
+  let proposals=null,available=[],desk=null;
   function checkSession(signal){
    if(signal.aborted||app.song!==owner||app.faceSession26!==session||!$('modal').open||!$('faceGraph25'))
     throw new DOMException('Analyse annulée.','AbortError');
@@ -12949,7 +13972,7 @@ function install(app){
    visemeList.replaceChildren();
    for(const c of cues)visemeList.add(new Option(`${c.from.toFixed(3)} – ${c.to.toFixed(3)} s · ${c.vowel} · ${Math.round(c.weight*100)} %`));
    visemeList.disabled=$('visemeRemove').disabled=$('visemeReplace').disabled=!cues.length;
-   $('visemeStatus').textContent=cues.length?cues.length+' intervalle(s)':'Aucune voyelle saisie.';
+   $('visemeStatus').textContent=cues.length?cues.length+' intervalle(s)':'Aucun son saisi.';
    $('visemePanel').open=draft.mode==='viseme';
    if(cues.length)selectViseme(0,false);
   }
@@ -12994,9 +14017,9 @@ function install(app){
   $('visemeReplace').onclick=()=>editViseme('replace');
   $('visemeRemove').onclick=()=>editViseme('remove');
   if(draft.mouth!=='auto'&&!names.includes(draft.mouth))$('faceMouth25').insertAdjacentHTML('beforeend',`<option value="${esc(draft.mouth)}">${esc(draft.mouth)} · absent du modèle chargé</option>`);
-  function fill(){renderVisemes();$('faceEmotion').value=draft.emotion||'';if(!Array.from($('faceMouth25').options).some(o=>o.value===draft.mouth))$('faceMouth25').add(new Option(draft.mouth+' · absent du modèle chargé',draft.mouth));for(const [id,key]of [['faceMode25','mode'],['faceSlot25','slot'],['faceMouth25','mouth'],['faceGain25','gain'],['faceMax25','maxOpen'],['faceFloor25','floor'],['faceOffset25','offset']])$(id).value=draft[key];$('faceProtect25').checked=draft.respectVmd;$('faceBlink25').checked=draft.blink;}
+  function fill(){renderVisemes();$('faceEmotion').value=draft.emotion||'';if(!Array.from($('faceMouth25').options).some(o=>o.value===draft.mouth))$('faceMouth25').add(new Option(draft.mouth+' · absent du modèle chargé',draft.mouth));for(const [id,key]of [['faceMode25','mode'],['faceSlot25','slot'],['faceMouth25','mouth'],['faceGain25','gain'],['faceMax25','maxOpen'],['faceFloor25','floor'],['faceOffset25','offset']])$(id).value=draft[key];$('faceProtect25').checked=draft.respectVmd;$('faceBlink25').checked=draft.blink;desk?.refresh();}
   function fields(){return {...draft,mode:$('faceMode25').value,emotion:$('faceEmotion').value||undefined,slot:Number($('faceSlot25').value),mouth:$('faceMouth25').value,gain:Number($('faceGain25').value),maxOpen:Number($('faceMax25').value),floor:Number($('faceFloor25').value),offset:Number($('faceOffset25').value),respectVmd:$('faceProtect25').checked,blink:$('faceBlink25').checked};}
-  function draw(){const canvas=$('faceGraph25');if(!canvas)return;const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#0c1828';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#72efd4';ctx.beginPath();for(let x=0;x<w;x++){const y=h-6-F.sample(draft,x/(w-1)*draft.duration)*(h-12);x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.strokeStyle='#f4dc95';const x=+$('faceCursor25').value/owner.duration*w;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();$('faceSource25').textContent=(draft.sourceName||'Aucune source analysée')+(draft.envelope?` · ${draft.envelope.duration.toFixed(2)} s · ${draft.envelope.values.length} valeurs`:'')+' · '+(draft.mode==='viseme'?'Voyelles minutées':draft.mode==='manual'?'Clés manuelles':draft.sourceKind==='voice-guide'?'Voix guide isolée':'Mix complet : approximation');$('facePreview25').textContent=`${Number($('faceCursor25').value).toFixed(2)} s · ouverture ${F.sample(draft,+$('faceCursor25').value).toFixed(2)} avant priorité VMD. ${draft.mode==='viseme'?Object.keys(F.visemeAt(draft,+$('faceCursor25').value).weights).join(' + ')||'Repos':''} ${models.length?'':app.stage.custom?'Le modèle GLB ne prend pas en charge la piste visage.':'Les personnages intégrés utilisent la bouche automatique.'}`;}
+  function draw(){desk?.paint();const canvas=$('faceGraph25');if(!canvas)return;const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#0c1828';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#72efd4';ctx.beginPath();for(let x=0;x<w;x++){const y=h-6-F.sample(draft,x/(w-1)*draft.duration)*(h-12);x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.strokeStyle='#f4dc95';const x=+$('faceCursor25').value/owner.duration*w;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();$('faceSource25').textContent=(draft.sourceName||'Aucune source analysée')+(draft.envelope?` · ${draft.envelope.duration.toFixed(2)} s · ${draft.envelope.values.length} valeurs`:'')+' · '+(draft.mode==='viseme'?'Sons minutés':draft.mode==='manual'?'Clés manuelles':draft.sourceKind==='voice-guide'?'Voix guide isolée':'Mix complet : approximation');$('facePreview25').textContent=`${Number($('faceCursor25').value).toFixed(2)} s · ouverture ${F.sample(draft,+$('faceCursor25').value).toFixed(2)} avant priorité VMD. ${draft.mode==='viseme'?Object.keys(F.visemeAt(draft,+$('faceCursor25').value).weights).join(' + ')||'Repos':''} ${models.length?'':app.stage.custom?'Le modèle GLB ne prend pas en charge la piste visage.':'Les personnages intégrés utilisent la bouche automatique.'}`;}
   function preview(){try{draft=F.validate(fields());const current=JSON.stringify(draft);if(current!==lastRecoveryJSON&&app.queueFaceRecovery){lastRecoveryJSON=current;app.queueFaceRecovery(owner,draft,pendingAsset,+$('faceCursor25').value);}app.facePreviewTime=+$('faceCursor25').value;app.stage.faceTrack=draft;$('faceMessage25').textContent=app.queueFaceRecovery?'Aperçu non appliqué à la scène. Le brouillon est conservé séparément ; Enregistrer pour l’appliquer.':'Brouillon NON enregistré. Les VMD faciaux sont prioritaires si la protection est cochée.';draw();}catch(e){$('faceMessage25').textContent=e.message;}}
   function keys(){const host=$('faceKeys25');host.replaceChildren();for(const [i,key]of draft.keys.entries()){const row=document.createElement('div');row.className='face25-key';const text=document.createElement('span');text.textContent=key.time.toFixed(2)+' s → '+key.open.toFixed(2);const b=document.createElement('button');b.textContent='Retirer';b.setAttribute('aria-label','Retirer la clé '+key.time.toFixed(2));b.onclick=()=>{draft.keys.splice(i,1);keys();preview();};row.append(text,b);host.append(row);}}
   async function analyze(file=null){if(app.song!==owner)throw Error('Le morceau a changé.');app.analysisAbort=new AbortController();const signal=app.analysisAbort.signal;$('cancelAnalysis').hidden=false;let buffer,asset=null,hash=owner.audioHash||null;
@@ -13011,13 +14034,32 @@ function install(app){
    $('faceMessage25').textContent=result.silent?'Signal faible. Vérifie le guide avant d’enregistrer.':'Analyse prête. Vérifie le décalage et les voyelles avant d’enregistrer.';
   }
   if(app.getFaceRecovery)app.getFaceRecovery(owner).then(saved=>{if(app.faceSession26!==session||!$('faceRecovery26')||!saved||saved.discarded)return;const record=root.PulseFaceDrafts.validate(saved);if(JSON.stringify(record.track)===JSON.stringify(draft))return;$('faceRecovery26').hidden=false;$('faceRecoveryInfo26').textContent='Dernière modification : '+new Date(record.updated).toLocaleString()+(record.baseSignature!==String(C.hashText(JSON.stringify(owner.scene.faceTrack||null)))?' · La scène source a changé depuis ce brouillon. Reprise volontaire uniquement.':' · Aucun changement automatique de la scène.');$('faceRecover26').onclick=()=>{draft=F.validate(record.track);pendingAsset=app.facePendingAssets.get(draft.sourceAsset)||null;lastRecoveryJSON=JSON.stringify(draft);fill();keys();$('faceCursor25').value=Math.min(record.cursor,owner.duration);preview();$('faceRecovery26').hidden=true;$('faceDraftStatus26').textContent='Brouillon repris. Enregistrer pour l’appliquer.';};$('faceDiscard26').onclick=()=>app.run(async()=>{await app.discardFaceRecovery(owner);if(app.faceSession26===session&&$('faceRecovery26')){$('faceRecovery26').hidden=true;$('faceDraftStatus26').textContent='Brouillon écarté ; scène enregistrée conservée.';}},'Suppression du brouillon uniquement…');}).catch(e=>app.toast('Brouillon visage : '+e.message,true));
+  desk=app.actingDesk=root.PulseActingDesk.install({
+   app,owner,morphs:names,get:()=>draft,read:fields,select:selectViseme,
+   isOpen:()=>app.song===owner&&app.faceSession26===session&&$('modal').open&&!!$('faceGraph25'),
+   asset:async id=>{
+    const a=pendingAsset||app.facePendingAssets?.get(id)||await app.store.get('assets',id);
+    return a?.kind==='face-guide'&&a.id===id?a:null;
+   },
+   change:values=>{
+    const index=visemeList.selectedIndex;
+    draft=F.validate({...fields(),...values});fill();
+    if(index>=0&&draft.visemes?.[index])selectViseme(index,false);
+    preview();
+   },
+   seek:(time,playing)=>{
+    $('faceCursor25').value=time;
+    if(playing){app.facePreviewTime=time;app.stage.faceTrack=draft;draw();}
+    else preview();
+   }
+  });
   fill();keys();draw();for(const id of ['faceMode25','faceSlot25','faceMouth25','faceGain25','faceMax25','faceFloor25','faceOffset25','faceProtect25','faceBlink25','faceCursor25','faceEmotion'])$(id).addEventListener('input',preview);
   $('faceAnalyze25').onclick=()=>app.run(()=>analyze(),'Analyse locale de l’ouverture…');$('faceGuide25').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)app.run(()=>analyze(f),'Analyse de la voix guide…');};
   $('faceAddKey25').onclick=()=>{try{const time=+$('faceCursor25').value,open=+$('faceKeyValue25').value,next=F.validate({...fields(),mode:'manual',keys:[...draft.keys.filter(k=>Math.abs(k.time-time)>1e-7),{time,open}]});draft=next;fill();keys();preview();}catch(e){$('faceMessage25').textContent=e.message;}};
   $('faceClearKeys25').onclick=()=>{draft.keys=[];keys();preview();};
   $('faceSave25').onclick=()=>app.run(async()=>{draft=F.validate(fields());await app.saveFaceTrack(owner,draft,pendingAsset);app.closeModal();app.renderLibrary();app.toast('Piste visage enregistrée. Notes et VMD source inchangés.');},'Sauvegarde du visage…');
   $('faceExport25').onclick=()=>{try{const p=F.validate(fields());S.download(JSON.stringify({format:'DIVA-PULSE-FACE',version:p.version,track:{...p,sourceAsset:null}},null,2),owner.title+'.pulseface.json');}catch(e){app.toast(e.message,true);}};
-  $('faceImport25').onchange=e=>{const file=e.target.files[0];if(file)app.run(async()=>{if(file.size>4*1048576)throw Error('Piste visage limitée à 4 Mio.');const raw=JSON.parse(await file.text());if(raw.format!=='DIVA-PULSE-FACE'||![25,26,27].includes(raw.version))throw Error('Format de piste visage inconnu.');const next=F.validate({...raw.track,duration:owner.duration,sourceAsset:null});if(app.song!==owner||!$('faceGraph25'))throw Error('Éditeur fermé ou morceau changé.');draft=next;pendingAsset=null;fill();keys();preview();$('faceMessage25').textContent='Piste importée dans le brouillon. Enregistrer pour l’appliquer.';},'Lecture de la piste visage…');};
+  $('faceImport25').onchange=e=>{const file=e.target.files[0];if(file)app.run(async()=>{if(file.size>4*1048576)throw Error('Piste visage limitée à 4 Mio.');const raw=JSON.parse(await file.text());if(raw.format!=='DIVA-PULSE-FACE'||![25,26,27,28].includes(raw.version))throw Error('Format de piste visage inconnu.');const next=F.validate({...raw.track,duration:owner.duration,sourceAsset:null});if(app.song!==owner||app.faceSession26!==session||!$('faceGraph25'))throw Error('Éditeur fermé ou morceau changé.');draft=next;pendingAsset=null;fill();keys();preview();$('faceMessage25').textContent='Piste importée dans le brouillon. Enregistrer pour l’appliquer.';},'Lecture de la piste visage…');};
   $('faceCancel25').onclick=()=>app.closeModal();
  };
  $('modal').addEventListener('close',()=>{$('modal').classList.remove('face25-modal');});
@@ -14591,7 +15633,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             try {
                 this.gamepads();
                 const isGame = this.view === 'game', time = isGame ? this.audio.time : this.view === 'editor' ? this.editor.cursor : (ts - this.boot) / 1000, activeChart=isGame?this.gameChart:this.chart,bpm=activeChart?C.tempoAt(activeChart,time-activeChart.offset):this.song?.bpm||120;
-                const liveScene = this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
+                const liveScene = !this.actingDesk && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
                     && (!isGame || this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered);
                 // Measure display callbacks independently of the 3D refresh cap.
                 // Audio, input, judgments and the 2D layer still run on every frame.

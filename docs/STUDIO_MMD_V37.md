@@ -23,11 +23,11 @@ Le pack entier est limité à 200 fichiers et 180 Mo, avec 80 Mo par fichier et 
 
 ### Tissus et animation
 
-Les nappes expérimentales PMX 2.1 s’appuient sur les poids BDEF1, BDEF2 ou BDEF4. Au maximum quatre nappes disjointes par modèle, 192 sommets et 384 triangles en tout. Une déformation osseuse non inversible conserve la pose animée. Les contacts sommet-face incluent les plis hors voisinage direct. Le balayage teste des sommets contre des triangles, des sphères, des capsules et des boîtes. Les plafonds de 4 096 candidats sommet-face et de 512 balayages limitent le travail. Les croisements entre arêtes, les rotations rapides et les passages multiples dans le même pas peuvent encore traverser le tissu.
+Les nappes expérimentales PMX 2.1 s’appuient sur les poids BDEF1, BDEF2 ou BDEF4. Au maximum quatre nappes disjointes par modèle, 192 sommets et 384 triangles en tout. Une déformation osseuse non inversible conserve la pose animée. Les contacts sommet-face incluent les plis hors voisinage direct. Le balayage teste des sommets contre des triangles, des sphères, des capsules et des boîtes. Les plafonds de 4 096 candidats sommet-face et de 512 balayages limitent le travail. Les contacts d’arêtes et les liaisons de flexion sont détaillés avec les mesures sur le [costume Défilé](PROJETS_MMD.md#défilé-et-mouvements-secondaires). Les rotations rapides et les passages multiples dans le même pas peuvent encore traverser le tissu.
 
-Dans l’éditeur du visage, charger une **voix guide isolée**. Un Worker estime A, E, I, O et U d’après les résonances du signal. Écouter la prise d’origine et vérifier les propositions une à une ou en groupe. Une proposition qui chevauche une voyelle saisie est écartée. Seules les voyelles acceptées entrent dans le brouillon. Relancer l’analyse pour retrouver les propositions après une reprise. Un mix musical conserve le pilotage par enveloppe. Les voix aiguës peuvent confondre U et O.
+Dans l’éditeur du visage, charger une **voix guide isolée**. Un Worker estime A, E, I, O et U d’après les résonances du signal. L’écoute du guide au curseur aide à vérifier les propositions une à une ou en groupe. Seules les voyelles acceptées entrent dans le brouillon. Relancer l’analyse pour retrouver les propositions après une reprise. Un mix musical conserve le pilotage par enveloppe.
 
-Joie, Détermination et Douceur agissent sur les personnages intégrés. Une expression enregistrée crée une piste visage de version 27. Les pistes 25 et 26 restent lisibles. Les fondus Auto Show en rendu cinéma décalent les gestes articulés et la tête sans modifier les clés VMD.
+L’[atelier du visage](VISAGE_ET_VOIX.md) ajoute des repères phonétiques importés, les accents, le regard et le choix des morphs. Il conserve les trois formats précédents et sauvegarde les nouvelles fonctions dans le schéma 28. Les fondus Auto Show en rendu cinéma décalent les gestes articulés et la tête sans modifier les clés VMD.
 
 ## Réglages et progression
 

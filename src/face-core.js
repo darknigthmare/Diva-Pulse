@@ -11,9 +11,29 @@ const SHAPES={
  E:[.59,.025,['え','e','ee','visemee']],
  I:[.27,.042,['い','i','ih','visemeih']],
  O:[.82,-.036,['お','o','oh','visemeoh']],
- U:[.45,-.046,['う','u','ou','visemeou']]
+ U:[.45,-.046,['う','u','ou','visemeou']],
+ MBP:[0,-.013,['ん','mbp','visemepp','mouthclose']],
+ FV:[.105,.006,['fv','visemeff']],
+ L:[.38,.014,['l','visemenn','visemedd']],
+ S:[.125,.032,['s','visemess']],
+ CH:[.31,-.024,['ch','visemech']]
 };
-const VOWELS=Object.freeze(Object.keys(SHAPES));
+const VOWELS=Object.freeze(['A','E','I','O','U']);
+const ARTICULATIONS=Object.freeze(Object.keys(SHAPES));
+const MOODS={
+ joy:[-.15,.22,1,['にこり','笑い','joy','happy','smile']],
+ focus:[.36,.15,-.15,['真面目','まじめ','focus','determined']],
+ gentle:[.13,.37,.45,['穏やか','gentle','relaxed']],
+ surprise:[.06,-.12,.15,['びっくり','驚き','surprise','surprised']],
+ sorrow:[-.32,.28,-.45,['困る','悲しみ','sorrow','sad']],
+ anger:[.5,.27,-.23,['怒り','anger','angry']]
+};
+const EMOTIONS=Object.freeze(Object.keys(MOODS));
+const LOOK={
+ left:['視線左','lookleft'],right:['視線右','lookright'],
+ up:['視線上','lookup'],down:['視線下','lookdown']
+};
+const CHANNELS=Object.freeze([...ARTICULATIONS,...EMOTIONS,...Object.keys(LOOK),'blink']);
 function num(x,d,min,max,label){if(x===undefined)return d;if(typeof x!=='number'||!Number.isFinite(x)||x<min||x>max)throw Error(label+' hors plage.');return x;}
 function validate(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Piste visage invalide.');
@@ -36,15 +56,38 @@ function validate(raw){
   p.visemes=cues.map(c=>{
    const from=num(c?.from,undefined,0,p.duration,'Début de voyelle');
    const to=num(c?.to,undefined,0,p.duration,'Fin de voyelle');
-   if(!VOWELS.includes(c?.vowel)||!(to-from>=.00999999))throw Error('Voyelle A, E, I, O ou U et durée minimale de 10 ms attendues.');
+   if(!ARTICULATIONS.includes(c?.vowel)||!(to-from>=.00999999))throw Error('Visème connu et durée minimale de 10 ms attendus.');
    return {from,to,vowel:c.vowel,weight:num(c.weight,1,0,1,'Intensité de voyelle')};
   }).sort((a,b)=>a.from-b.from);
   for(let i=1;i<cues.length;i++)if(p.visemes[i].from<p.visemes[i-1].to)throw Error('Deux voyelles se chevauchent.');
  }
  if(raw.emotion!==undefined){
-  if(!['joy','focus','gentle'].includes(raw.emotion))throw Error('Expression du visage inconnue.');
+  if(!EMOTIONS.includes(raw.emotion))throw Error('Expression du visage inconnue.');
   p.version=27;
   p.emotion=raw.emotion;
+ }
+ if(p.visemes?.some(c=>!VOWELS.includes(c.vowel))||EMOTIONS.indexOf(p.emotion)>2)p.version=28;
+ if(raw.channels!==undefined){
+  if(!raw.channels||typeof raw.channels!=='object'||Array.isArray(raw.channels))throw Error('Correspondances visage invalides.');
+  p.version=28;p.channels={};
+  for(const [key,name] of Object.entries(raw.channels)){
+   if(!CHANNELS.includes(key)||typeof name!=='string'||!name.trim()||name.length>120||/[\x00-\x1f]/.test(name))
+    throw Error('Morph du visage invalide.');
+   p.channels[key]=name;
+  }
+ }
+ if(raw.acting!==undefined){
+  const a=raw.acting;
+  if(!a||typeof a!=='object'||typeof a.auto!=='boolean'||!Array.isArray(a.keys)||a.keys.length>2000)
+   throw Error('Piste d’expressions invalide.');
+  p.version=28;
+  const keys=a.keys.map(k=>{
+   const time=num(k?.time,undefined,0,p.duration,'Instant du regard');
+   if(time===undefined||k.emotion!=='neutral'&&!EMOTIONS.includes(k.emotion))throw Error('Clé d’expression incomplète.');
+   return {time,emotion:k.emotion,amount:num(k.amount,1,0,1,'Expression'),x:num(k.x,0,-1,1,'Regard horizontal'),y:num(k.y,0,-1,1,'Regard vertical')};
+  }).sort((a,b)=>a.time-b.time);
+  for(let i=1;i<keys.length;i++)if(keys[i].time-keys[i-1].time<1e-7)throw Error('Deux expressions au même instant.');
+  p.acting={auto:a.auto,intensity:num(a.intensity,1,0,1,'Intensité globale'),rate:num(a.rate,1,.4,2,'Rythme des clignements'),keys};
  }
  return p;
 }
@@ -66,10 +109,134 @@ function analyze(channels,sampleRate,voiceGuide=false){
 // Approximate F1/F2 locations in Hz. The five visemes are broad visual
 // categories. In particular U corresponds to the rounded "ou" sound.
 const FORMANTS={A:[750,1350],E:[475,1950],I:[300,2400],O:[500,925],U:[300,725]};
+// A 32 ms linear-prediction window advances every 10 ms. Detect voiced
+// intervals first. Only the harmonic envelope suggests a visual vowel.
+// These are editable hypotheses. No words are inferred or transcribed.
+function speechCues(pcm,reference,steady){
+ const size=256,step=80,order=10,bins=69;
+ const window=Float64Array.from({length:size},(_,i)=>.54-.46*Math.cos(2*Math.PI*i/(size-1)));
+ const sample=new Float64Array(size),ac=new Float64Array(order+1);
+ const lpc=new Float64Array(order+1),prev=new Float64Array(order+1);
+ const spectrum=new Float64Array(bins);
+ const coef=Float64Array.from({length:bins},(_,i)=>2*Math.cos(2*Math.PI*(i*50+100)/8000));
+ const frames=[];
+ function identify(pos){
+  const first=pos-size/2;
+  let energy=0,avg=0;
+  for(let i=0;i<size;i++){
+   const x=pcm[first+i]||0;
+   avg+=x;energy+=x*x;
+  }
+  avg/=size;
+  const rms=Math.sqrt(Math.max(0,energy/size-avg*avg));
+  if(rms<Math.max(.002,reference*.052))return null;
+  let periodic=false;
+  for(let lag=18;lag<=108;lag++){
+   let c=0,e=0;
+   for(let j=lag;j<size;j+=2){
+    const a=pcm[first+j]||0,b=pcm[first+j-lag]||0;
+    c+=a*b;e+=a*a+b*b;
+   }
+   if(e>0&&2*c>.4*e){periodic=true;break;}
+  }
+  if(!periodic)return null;
+  for(let i=0;i<size;i++)
+   sample[i]=((pcm[first+i]||0)-.93*(pcm[first+i-1]||0)-.07*avg)*window[i];
+  for(let k=0;k<=order;k++){
+   let v=0;
+   for(let i=k;i<size;i++)v+=sample[i]*sample[i-k];
+   ac[k]=v;
+  }
+  // Levinson-Durbin recursion. A single tone collapses to two poles.
+  let error=ac[0];
+  if(error<1e-10)return null;
+  lpc.fill(0);lpc[0]=1;
+  for(let k=1;k<=order;k++){
+   let sum=ac[k];
+   for(let i=1;i<k;i++)sum+=lpc[i]*ac[k-i];
+   const gain=-sum/error;
+   if(!Number.isFinite(gain)||Math.abs(gain)>=1)return null;
+   prev.set(lpc);
+   for(let i=1;i<k;i++)lpc[i]+=gain*prev[k-i];
+   lpc[k]=gain;
+   error*=1-gain*gain;
+   if(error<ac[0]*.001)return null;
+  }
+  for(let i=0;i<bins;i++){
+   const cos=coef[i];
+   let u=0,v=0;
+   for(let k=0;k<=order;k++){
+    const step=lpc[k]+cos*u-v;
+    v=u;u=step;
+   }
+   spectrum[i]=1/Math.max(1e-9,u*u+v*v-cos*u*v);
+  }
+  const peaks=[];
+  for(let k=2;k<bins-1;k++){
+   if(spectrum[k]>spectrum[k-1]&&spectrum[k]>=spectrum[k+1]){
+    const a=spectrum[k-1],b=spectrum[k],c=spectrum[k+1];
+    peaks.push(100+50*(k+.5*(a-c)/(a-2*b+c)));
+   }
+  }
+  const f1=peaks[0],f2=peaks.find(v=>v>Math.max(690,f1+230));
+  if(!(f1<=1150&&f2&&f2<3270))return null;
+  // A low nasal resonance without a second strong peak often occurs
+  // with closed lips. Leave it unlabelled rather than suggesting U.
+  const balance=spectrum[Math.round((f2-100)/50)]/spectrum[Math.round((f1-100)/50)];
+  if(f1<290&&balance<.22)return null;
+  const vowel=f1>625?'A':
+     f2>1670?(f1<445?'I':'E'):
+     f2>1350?(f1<380&&balance<.12?'U':f1>505||f1<485&&balance>.75?'E':'A'):
+     f1<412?'U':'O';
+  return {vowel,rms};
+ }
+ for(let pos=step/2;pos<=pcm.length-step/2;pos+=step)frames.push(identify(pos));
+ const labels=[];
+ // Stabilise isolated harmonic jumps without extending past a pause.
+ for(let i=0;i<frames.length;i++){
+  const weights={A:0,E:0,I:0,O:0,U:0};
+  let active=0,top=0,best=null,energy=0;
+  for(let j=-2;j<=2;j++){
+   const f=frames[i+j];if(!f)continue;
+   energy=Math.max(energy,f.rms);active++;
+   const w=weights[f.vowel]+=3-Math.abs(j);
+   if(w>top){top=w;best=f.vowel;}
+  }
+  labels.push(active>=3&&top>=4?{vowel:best,energy}:null);
+ }
+ // Reject isolated 40 ms bursts, including a burst surrounded by silence.
+ // A 32 ms window alone would let either neighbour inherit its energy.
+ const voiced=new Uint8Array(labels.length);
+ for(let i=0;i<labels.length;i++){
+  let power=0;
+  for(let j=i*step;j<(i+1)*step;j++)power+=pcm[j]*pcm[j];
+  if(power/step>Math.max(.002,reference*.05)**2)voiced[i]=1;
+ }
+ const out=[];
+ for(let i=0;i<labels.length;){
+  const head=labels[i];
+  if(!head){i++;continue;}
+  let j=i,sum=0;
+  while(j<labels.length&&labels[j]?.vowel===head.vowel)sum+=labels[j++].energy;
+  let full=0;
+  for(let k=Math.max(0,i-2);k<Math.min(j+2,voiced.length);k++)full+=voiced[k];
+  if(j-i>=4&&full>=5&&sum/(j-i)>reference*.15)out.push({from:i/100,to:j/100,vowel:head.vowel,
+      weight:Math.round(100*Math.min(1,.35+.65*sum/(j-i)/Math.max(.002,reference)))/100});
+  i=j;
+ }
+ // Long stable vowels are resolved better by the narrow harmonic bins.
+ // Keep their exact boundaries, and use the short estimator in gaps.
+ const sustained=steady.filter(c=>c.to-c.from>=.159999);
+ const accepted=availableCues({visemes:sustained,duration:pcm.length/8000},out);
+ const merged=[...sustained,...accepted].sort((a,b)=>a.from-b.from);
+ const gaps=availableCues({visemes:merged,duration:pcm.length/8000},steady.filter(c=>c.weight>=.47));
+ return [...merged,...gaps].sort((a,b)=>a.from-b.from).slice(0,10000);
+}
 function estimateVowels(channels,sampleRate,reference){
  // One 40 ms block per frame at 8 kHz. Average each input bin and keep
  // the strongest channel, so inverted stereo never cancels the voice.
  const size=320,hop=sampleRate/FPS,frames=Math.floor(channels[0].length/hop);
+ const pcm=new Float32Array(frames*size);
  const samples=new Float64Array(size),scratch=new Float64Array(size);
  const window=Float64Array.from(samples,(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(size-1)));
  const coeff=Float64Array.from({length:132},(_,i)=>2*Math.cos(2*Math.PI*i/size));
@@ -141,6 +308,7 @@ function estimateVowels(channels,sampleRate,reference){
     for(let j=0;j<size;j++)samples[j]=scratch[j]-mean;
    }
   }
+  if(energy>0)pcm.set(samples,i*size);
   const vowel=energy>Math.max(.002,reference*.09)?classify():null;
   if(vowel!==run?.vowel){
    finish(i);run=vowel?{vowel,start:i,sum:0}:null;
@@ -148,7 +316,7 @@ function estimateVowels(channels,sampleRate,reference){
   if(run)run.sum+=Math.min(1,.35+.65*energy/Math.max(.002,reference));
  }
  finish(frames);
- return cues;
+ return frames<2?[]:speechCues(pcm,reference,cues);
 }
 // Both lists are sorted, non-overlapping intervals. A partial conflict
 // discards the entire estimate. Never split or move an authored cue.
@@ -200,41 +368,98 @@ function sample(p,time){
 const nameMaps=new WeakMap();
 function pick(model,target,aliases){
  const all=model.pmx?.morphs||[];
- if(target&&target!=='auto')return all.find(m=>m.name===target)||null;
+ if(target&&target!=='auto')return model.morphByName?.get(target)||all.find(m=>m.name===target)||null;
  let byName=nameMaps.get(all);
  if(!byName){byName=new Map(all.map(m=>[canonical(m.name),m]));nameMaps.set(all,byName);}
  for(const a of aliases)if(byName.has(a))return byName.get(a);
  return null;
 }
-function touches(model,motion,target){
- if(!motion?.morphTracks||!target)return false;const all=model.pmx.morphs;
- // A user-selected group can contain a VMD-driven leaf and vice versa.
- // Traverse both graphs once, including nested groups and cyclic input.
- const closure=new Set(),seen=new Set();
- function visit(start,visited){
-  const pending=[start];
-  while(pending.length){
-   const m=pending.pop();
-   if(!m||visited.has(m))continue;
-   if(visited===seen&&closure.has(m))return true;
-   visited.add(m);
-   if(m.type===0)for(const item of m.items)pending.push(all[item.index]);
-  }
-  return false;
+// A face group and a VMD track may share leaves several levels down.
+// Flatten the protected side once per pose (once per clip for export).
+function occupied(model,morphs){
+ const all=model.pmx?.morphs||[],found=new Set(),pending=[];
+ for(const m of morphs)if(m)pending.push(m);
+ while(pending.length){
+  const m=pending.pop();
+  if(!m||found.has(m))continue;
+  found.add(m);
+  if(m.type===0)for(const item of m.items)pending.push(all[item.index]);
  }
- visit(target,closure);
- for(const name of motion.morphTracks.keys())if(visit(model.morphByName.get(name),seen))return true;
+ return found;
+}
+function ownership(model,motions){
+ const roots=new Set();
+ for(const motion of motions)if(motion?.morphTracks)
+  for(const name of motion.morphTracks.keys())roots.add(model.morphByName?model.morphByName.get(name):pick(model,name,[]));
+ return occupied(model,roots);
+}
+function shares(model,target,set){
+ if(!target||!set.size)return false;
+ if(set.has(target))return true;
+ if(target.type===0)for(const member of occupied(model,[target]))if(set.has(member))return true;
  return false;
+}
+function touches(model,motion,target){
+ return !!target&&shares(model,target,ownership(model,[motion]));
 }
 function blinkValue(time,seed,slot){if(time<0)return 0;const period=3.4+((seed+slot*17)%13)*.11,phase=((time+slot*.7)%period+period)%period;const x=(phase-1.7)/.075;return Math.abs(x)<1?(1-Math.abs(x)):0;}
 function express(pose,emotion,amount){
- // Keep vowel aperture and width intact. Convey the expression through
- // eyelids, lash inclination and cheeks, including over a sustained vowel.
- const [slope,soften,lift]=emotion==='joy'?[-.15,.22,1]:
-  emotion==='focus'?[.36,.15,-.15]:[.13,.37,.45];
- pose.slope=amount*slope;
- pose.soften=amount*soften;
- pose.lift=amount*lift;
+ const [slope,soften,lift]=MOODS[emotion];
+ pose.slope=(pose.slope||0)+amount*slope;
+ pose.soften=(pose.soften||0)+amount*soften;
+ pose.lift=(pose.lift||0)+amount*lift;
+}
+const smooth=v=>v*v*(3-2*v);
+function actingAt(track,time,slot=0,reduceMotion=false){
+ const a=track?.acting,out={weights:{},x:0,y:0};
+ if(!track||track.mode==='off'||time<0||time>=track.duration||!Number.isFinite(time))return out;
+ if(!a){if(track.emotion)out.weights[track.emotion]=1;return out;}
+ function add(emotion,amount){
+  if(amount>0&&emotion!=='neutral')out.weights[emotion]=(out.weights[emotion]||0)+amount*a.intensity;
+ }
+ const keys=a.keys;
+ let lo=0,hi=keys.length;
+ while(lo<hi){const i=(lo+hi)>>1;if(keys[i].time<=time)lo=i+1;else hi=i;}
+ if(lo){
+  // Authored keys run on the song clock. A voice offset moves only lips
+  // and automatic emphasis. It cannot retime a manual acting decision.
+  const prev=keys[lo-1],next=keys[lo]||prev;
+  const mix=prev===next?0:smooth((time-prev.time)/(next.time-prev.time));
+  add(prev.emotion,prev.amount*(1-mix));add(next.emotion,next.amount*mix);
+  if(!reduceMotion){
+   out.x=(prev.x+(next.x-prev.x)*mix)*a.intensity;
+   out.y=(prev.y+(next.y-prev.y)*mix)*a.intensity;
+  }
+ }else if(a.auto&&!reduceMotion){
+  const level=t=>{
+   const e=track.envelope;
+   if(!e)return sample(track,t);
+   const v=(t-track.offset)*e.fps;
+   if(v<0||v>=e.values.length)return 0;
+   const i=Math.floor(v),f=v-i;
+   return (e.values[i]*(1-f)+(e.values[i+1]||0)*f)/255;
+  };
+  const strength=(level(time-.08)+level(time)*2+level(time+.08))*.25;
+  const rise=Math.max(0,strength-level(time-.18));
+  const phase=time*1.6+slot*1.9+(track.seed%17);
+  if(track.emotion)add(track.emotion,.25+.75*strength);
+  else{
+   const accent=Math.min(1,rise*1.5);
+   add('surprise',.48*accent);
+   add('joy',strength*(1-.48*accent));
+   add('gentle',.35*(1-strength)*(1-.48*accent));
+  }
+  out.x=Math.sin(phase)*a.intensity*(.28+.28*strength);
+  out.y=Math.sin(phase*.47)*a.intensity*.18;
+ }else if(track.emotion)add(track.emotion,1);
+ return out;
+}
+function blinkAt(track,time,slot,reduceMotion){
+ if(!track.blink||reduceMotion||time<0||time>=track.duration)return 0;
+ const rate=track.acting?.rate||1;
+ // Vary the period, keeping eyelid closure under 150 ms.
+ const scaled=time*rate,blink=blinkValue(scaled,track.seed,slot);
+ return rate>=1?blink:Math.max(0,1-(1-blink)/rate);
 }
 // Built-in rigs have geometry instead of named PMX morphs. An authored face
 // track (including 'off') takes full ownership. Energy never invents speech.
@@ -248,9 +473,13 @@ function expression(track,time,{show,slot=0,lead=0,seed=0,reduceMotion=false}={}
     const shape=visemeAt(track,time);
     pose.open=shape.open;pose.width=shape.width;
    }else pose.open=sample(track,time);
-   if(track.emotion)express(pose,track.emotion,1);
+   if(track.acting||track.emotion){
+    const act=actingAt(track,time,slot,reduceMotion);
+    pose.gaze=act.x;pose.vertical=act.y;
+    for(const [key,value] of Object.entries(act.weights))express(pose,key,value);
+   }
   }
-  if(track.blink&&!reduceMotion)pose.blink=blinkValue(time,track.seed,slot);
+  pose.blink=blinkAt(track,time,slot,reduceMotion);
   return pose;
  }
  const section=show?.section;
@@ -270,16 +499,17 @@ function expression(track,time,{show,slot=0,lead=0,seed=0,reduceMotion=false}={}
  }
  return pose;
 }
-function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0,reduceMotion=false}={}){
+function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0,reduceMotion=false,owned=null}={}){
  if(!plan||plan.mode==='off'){model.faceDiagnostic=null;return;}
- const mouth=pick(model,plan.mouth,MOUTH),blink=pick(model,'auto',BLINK),selected=slot===(plan.slot<0?lead:plan.slot),motions=[current,previous];
+ const mapped=(key,aliases)=>pick(model,plan.channels?.[key]||'auto',aliases);
+ const mouth=pick(model,plan.mouth,MOUTH),blink=mapped('blink',BLINK),selected=slot===(plan.slot<0?lead:plan.slot),motions=[current,previous];
  const targets=new Map();
  let fallback=false,missing=false;
  if(plan.mode==='viseme'){
   const {weights}=visemeAt(plan,time);
-  for(const vowel of VOWELS){
+  for(const vowel of plan.version>=28?ARTICULATIONS:VOWELS){
    const [aperture,,aliases]=SHAPES[vowel];
-   const exact=plan.mouth==='auto'?pick(model,'auto',aliases):null;
+   const exact=plan.channels?.[vowel]||plan.mouth==='auto'?mapped(vowel,aliases):null;
    const target=exact||mouth,w=weights[vowel]||0;
    if(!target){if(w)missing=true;continue;}
    if(!exact&&w)fallback=true;
@@ -288,12 +518,32 @@ function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0,re
  }else if(mouth)targets.set(mouth,sample(plan,time));
  // Keep the entire articulation under VMD control if it owns even one
  // vowel. Otherwise two different phonemes could drive the same lips.
- const blocked=plan.respectVmd&&[...targets.keys()].some(target=>motions.some(m=>touches(model,m,target)));
+ const protectedSet=plan.respectVmd?owned||ownership(model,motions):new Set();
+ const blocked=plan.respectVmd&&[...targets.keys()].some(target=>shares(model,target,protectedSet));
  if(!blocked&&(selected||plan.mode!=='viseme'))for(const [target,value]of targets)pose.morphs.set(target.name,selected?value:0);
- const blinkBlocked=blink&&plan.respectVmd&&motions.some(m=>touches(model,m,blink));
- if(plan.blink&&blink&&!blinkBlocked)pose.morphs.set(blink.name,reduceMotion||time>=plan.duration?0:blinkValue(time,plan.seed,slot));
+ const blinkBlocked=blink&&shares(model,blink,protectedSet);
+ if(plan.blink&&blink&&!blinkBlocked&&!targets.has(blink))pose.morphs.set(blink.name,blinkAt(plan,time,slot,reduceMotion));
+ const actingBlocked=[],unmapped=[];
+ if(selected&&(plan.acting||plan.emotion)){
+  const reserved=occupied(model,[...targets.keys(),blink,pick(model,'auto',BLINK)]);
+  const act=actingAt(plan,time,slot,reduceMotion);
+  const desired={...act.weights,left:-act.x,right:act.x,up:act.y,down:-act.y};
+  const acting=new Map();
+  for(const [key,w] of Object.entries(desired)){
+   if(w<=0)continue;
+   const target=mapped(key,LOOK[key]||MOODS[key][3]);
+   if(!target){unmapped.push(key);continue;}
+   // Never turn a mapped eye closure into a permanently closed expression,
+   // or let the expression pass drive a lip target a second time.
+   if(shares(model,target,reserved)||shares(model,target,protectedSet)){
+    actingBlocked.push(key);continue;
+   }
+   acting.set(target.name,Math.min(1,(acting.get(target.name)||0)+w));
+  }
+  for(const [name,value] of acting)pose.morphs.set(name,value);
+ }
  const names=[...targets.keys()].map(m=>m.name),active=names.filter(name=>pose.morphs.get(name)>0);
- model.faceDiagnostic={mouth:active.join(' + ')||names[0]||null,missing:missing||!names.length,selected,blocked,fallback,open:active.reduce((a,name)=>a+pose.morphs.get(name),0),blink:blink?.name||null};
+ model.faceDiagnostic={actingBlocked,unmapped,mouth:active.join(' + ')||names[0]||null,missing:missing||!names.length,selected,blocked,fallback,open:active.reduce((a,name)=>a+pose.morphs.get(name),0),blink:blink?.name||null};
 }
-return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression,VOWELS,visemeAt,availableCues};
+return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression,ownership,VOWELS,ARTICULATIONS,EMOTIONS,CHANNELS,visemeAt,availableCues,actingAt,blinkAt};
 });
