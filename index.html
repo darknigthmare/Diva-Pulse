@@ -6899,7 +6899,7 @@ root.PulseStagePost=StagePost;
                 (x,y)=>change((x-26)/258,(154-y)/128),commit,reset,
                 (dx,dy,fast)=>change(values[j]+dx*(fast ? .1 : .01),values[j+1]-dy*(fast ? .1 : .01)));
         });
-        function draw(){
+        function draw(syncFields=true){
             ctx.clearRect(0,0,310,180);
             for(let i=0;i<=4;i++){
                 line([26+64.5*i,26],[26+64.5*i,154]);
@@ -6913,7 +6913,7 @@ root.PulseStagePost=StagePost;
             ctx.beginPath();ctx.arc(155,154-128*mid,4,0,Math.PI*2);ctx.fillStyle='#ffcb74';ctx.fill();
             const points=[a,b];
             place(points,colors).forEach((p,i)=>handles[i](...p,values[i*2]+' / '+values[i*2+1],points[i]));
-            inputs.forEach((v,i)=>v.value=values[i]);
+            if(syncFields)inputs.forEach((v,i)=>v.value=values[i]);
             const info='À mi-parcours · '+(mid*100).toFixed(1)+' %';
             if(status.textContent!==info)status.textContent=info;
         }
@@ -6923,7 +6923,9 @@ root.PulseStagePost=StagePost;
             presets.append(b);
         }
         fields.append(presets,status);
-        panel.append(host,fields);parent.append(panel);draw();observe(draw);
+        panel.append(host,fields);parent.append(panel);draw();
+        // Keyboard opening and layout can resize the plot before the field emits change.
+        observe(()=>draw(false));
         return {read:()=>values.slice(),set:p=>{source=p.slice();reset();}};
     }
 

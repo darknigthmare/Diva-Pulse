@@ -37,6 +37,18 @@ with project(1120,830) as p:
     p.locator('#mdCurve .path-fields input').first.fill('0.157')
     p.locator('#mdCurve .path-fields input').first.press('Tab')
     p.locator('#mdCurve .path-fields input').nth(1).fill('0.874')
+    check('Resizing the curve cannot replace an uncommitted numeric edit',p.evaluate("""async()=>{
+        const plot=document.querySelector('#mdCurve .path-plot');
+        const field=document.querySelectorAll('#mdCurve .path-fields input')[1];
+        const changed=new Promise(resolve=>{
+            const watcher=new ResizeObserver(()=>{watcher.disconnect();requestAnimationFrame(resolve);});
+            watcher.observe(plot);
+        });
+        const start=plot.clientWidth;
+        plot.style.width=Math.floor(start*.6)+'px';
+        await changed;
+        return plot.clientWidth<start && field===document.activeElement && field.value==='0.874';
+    }"""))
     p.click('#mdSet')
     check('Rotation and position were written to the selected bone key',
         p.input_value('#md_rot2')=='24' and p.input_value('#md_pos1')=='1.25' and p.is_enabled('#mdDelete'))
