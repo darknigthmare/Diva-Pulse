@@ -251,7 +251,9 @@ function sample(p,time,{reduceMotion=false,aspect=16/9,config,skipCamera=false,c
   }
   camera=Framing.fit(cam,subjects,aspect,reduceMotion);
  }
- return {time,beat:beatAt(p,time),stage:at(p.stageTrack,time)?.stage,form,positions,section,camera,
+ const centre=Framing.centre(positions,form);
+ const visibleForm=form&&!p.overrides.formations&&centre>=0&&centre!==form.lead?{...form,lead:centre}:form;
+ return {time,beat:beatAt(p,time),stage:at(p.stageTrack,time)?.stage,form:visibleForm,positions,section,camera,
   light:D.sampleTrack(p.lightTrack,t,'light'),dances:p.danceTracks.map(track=>at(track,Math.min(time,p.duration-1e-7),'start'))};
 }
 const aliases={head:['頭','head'],torso:['上半身','upperbody','spine','chest'],armL:['左腕','leftarm','arml','armleft'],armR:['右腕','rightarm','armr','armright'],elbowL:['左ひじ','leftelbow','elbowl','forearml'],elbowR:['右ひじ','rightelbow','elbowr','forearmr']};

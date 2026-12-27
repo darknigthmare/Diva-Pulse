@@ -218,12 +218,14 @@
     }
 
     const colors=['#74ecdf','#ffc778','#c7acff','#ff91bc'];
-    function formation(parent,previous,key,index,mutate,error){
+    function formation(parent,previous,key,index,mutate,error,preview){
         const panel=make('div','path-formation');
         const {host,ctx,line,handle,place,observe}=plot(520,260,'Plateau · formation '+(index+1));
         const status=make('output');
         status.setAttribute('aria-live','off');
         const active=structuredClone(key);
+        const focus=make('button','path-minimum','Voir la distance minimale');
+        let closest=null;
         const mode=make('select'),label=make('label','','Plan de déplacement');
         mode.append(new Option('Largeur et profondeur · XZ','floor'),new Option('Largeur et hauteur · XY','vertical'));
         label.append(mode);mode.onchange=()=>{projectionMode=mode.value;draw();};
@@ -253,7 +255,17 @@
             for(let i=-9;i<=9;i++)line(grid(i,-5),grid(i,5),i?'#213849':'#466574');
             for(let i=-5;i<=5;i++)line(grid(-9,i),grid(9,i),i?'#213849':'#466574');
             const prior=previous||active;
-            const alerts=Path.crossings(prior,active);
+            const pairs=Path.encounters(prior,active);
+            const alerts=pairs.filter(candidate=>candidate.distance<1.02);
+            closest=pairs[0];
+            focus.disabled=!closest;
+            if(closest&&previous){
+                const {i,j,distance,fraction}=closest;
+                const start=root.PulseV10Core.transitionStart(previous,active);
+                const t=start+(active.time-start)*Path.timeFraction(fraction);
+                focus.textContent='Voir D'+(i+1)+' et D'+(j+1)+' à '+t.toFixed(3)+' s · minimum '+distance.toFixed(4);
+                focus.onclick=()=>preview(t);
+            }
             const anchors=place(active.positions.map(xy),colors);
             buttons.forEach((set,i)=>{
                 const pos=active.positions[i],p=xy(pos);
@@ -269,7 +281,7 @@
                 set(...anchors[i],tag+pos.join(', '),p);
                 host.children[i+1].style.opacity=active.visible[i]?'1':'.48';
             });
-            const info=alerts.length?'Proximité · '+alerts.map(v=>'D'+(v.i+1)+' et D'+(v.j+1)+' à '+v.distance.toFixed(2)).join(' · '):
+            const info=alerts.length?'Proximité · '+alerts.map(v=>'D'+(v.i+1)+' et D'+(v.j+1)+' à '+v.distance.toFixed(4)).join(' · '):
                 'Trajets libres à 1,02 unité au sol. Vérifier les gestes et déplacements du VMD dans l’aperçu.';
             if(status.textContent!==info)status.textContent=info;
             status.classList.toggle('path-alert',!!alerts.length);
@@ -285,6 +297,7 @@
                 }catch(e){error(e);}
             };
             reset.onclick=()=>mutate(d=>delete d.formations[index].path);
+            if(preview)tools.append(focus);
             tools.append(avoid,reset);
         }
         panel.append(host,tools);parent.append(panel);draw();observe(draw);

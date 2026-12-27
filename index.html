@@ -1315,6 +1315,13 @@ button.career-badge,#careerButton.career-badge{
 .as-rehearsal select{width:100%;min-width:0}
 .as-rehearsal .muted{margin-bottom:0}
 
+#asClearance:not([hidden]){display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 12px;border:1px solid #33516b;padding:10px 12px;border-radius:10px;background:#0b1528;color:#e5f6ff;font-size:13px;font-variant-numeric:tabular-nums}
+#asClearance.path-alert{color:#ffd2af;border-color:#945645}
+#asClosest{min-height:40px;line-height:1.35;height:auto;max-width:100%;white-space:normal}
+#asPosition{font-variant-numeric:tabular-nums;line-height:1.55}
+#asTravel{margin:5px 0}
+#modal .path-tools .path-minimum{max-width:100%;height:auto;min-height:42px;white-space:normal;line-height:1.4;padding:9px}
+
 .mmd-import-guide{margin-top:20px;padding:18px;border:1px solid #7eaac64d;border-radius:12px;background:#0b1729}.mmd-import-guide label{display:grid;gap:6px}.mmd-import-modal{width:min(1100px,94vw);max-width:1100px}.mmd-model-audits{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}.mmd-model-audit{padding:16px;border:1px solid #7da4c466;border-radius:12px;background:#102136;min-width:0}.mmd-model-audit.blocked{border-color:#e7888877}.mmd-model-audit strong,.mmd-model-audit p{overflow-wrap:anywhere}.mmd-model-audit details{margin-top:10px}.mmd-model-audit details p{font-size:.85rem;line-height:1.5}.mmd-alert{color:#ffbd9b}.mmd-report{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;max-height:55vh;overflow:auto}#miCanvas{width:100%;height:auto;aspect-ratio:16/9;border:1px solid #518198;border-radius:12px;margin-top:16px}#miCanvas[hidden]{display:none}#miCount{font-weight:700;color:#a7f7e0}.mmd-import-modal .buttons{flex-wrap:wrap;gap:8px}.mmd-import-modal .check{align-items:flex-start}#miMessage{min-height:1.5em}@media(max-width:600px){.mmd-import-modal{padding:18px}.mmd-model-audits{grid-template-columns:1fr}.mmd-import-modal h2{font-size:1.6rem}.mmd-import-guide .buttons{display:grid;grid-template-columns:1fr}}
 /* Match the actual dialog content, not only its transparent outer shell. */
 dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
@@ -7825,33 +7832,70 @@ root.PulseStagePost=StagePost;
         return p.map((v,j)=>v+(q[j]-v)*t+4*t*(1-t)*(offset?.[j]||0));
     }
     function visible(key,i){return key.visible?.[i]!==false;}
-    // Sweep each pair of ground footprints between consecutive curve samples.
-    // The test is continuous for straight segments, independent of frame rate.
-    function clearance(a,b,i,j,oi,oj){
-        const steps=oi||oj||b.path?40:1;
-        let lastX=0,lastZ=0,closest=Infinity,fraction=0;
-        for(let k=0;k<=steps;k++){
-            const p=at(a,b,i,k/steps,oi),q=at(a,b,j,k/steps,oj);
-            const x=p[0]-q[0],z=p[2]-q[2];
-            if(k){
-                const dx=x-lastX,dz=z-lastZ;
-                const f=clamp(-(lastX*dx+lastZ*dz)/(dx*dx+dz*dz||1),0,1);
-                const d=Math.hypot(lastX+dx*f,lastZ+dz*f);
-                if(d<closest){closest=d;fraction=(k-1+f)/steps;}
+    // The relative position of two performers is a quadratic vector in XZ.
+    // Split the derivative of its squared length into monotone intervals at
+    // the roots of its own derivative. Check every extremum and both ends.
+    function clearance(a,b,i,j,oi=b.path?.offsets?.[i],oj=b.path?.offsets?.[j]){
+        const vector=axis=>{
+            const p=a.positions[i][axis]-a.positions[j][axis];
+            const q=b.positions[i][axis]-b.positions[j][axis];
+            const bend=4*((oi?.[axis]||0)-(oj?.[axis]||0));
+            return [p,q-p+bend,-bend];
+        };
+        const [x,u,m]=vector(0),[z,v,n]=vector(2);
+        let closest=Infinity,fraction=0;
+        function visit(t){
+            const d=Math.hypot((m*t+u)*t+x,(n*t+v)*t+z);
+            if(d<closest||d===closest&&t<fraction){closest=d;fraction=t;}
+        }
+        const aa=2*(m*m+n*n),bb=3*(m*u+n*v),cc=u*u+v*v+2*(m*x+n*z),dd=u*x+v*z;
+        const slope=t=>((aa*t+bb)*t+cc)*t+dd;
+        visit(0);visit(1);
+        if(aa===0){
+            if(cc>0)visit(clamp(-dd/cc,0,1));
+        }else{
+            const intervals=[0,1];
+            const disc=bb*bb-3*aa*cc;
+            if(disc>=0){
+                const q=-bb-(bb<0?-1:1)*Math.sqrt(disc);
+                for(const t of [q/(3*aa),q?cc/q:0])if(t>0&&t<1)intervals.push(t);
+                intervals.sort((a,b)=>a-b);
             }
-            lastX=x;lastZ=z;
+            for(let k=1;k<intervals.length;k++){
+                let lo=intervals[k-1],hi=intervals[k],lower=slope(lo);
+                visit(lo);
+                if(lower*slope(hi)>=0)continue;
+                for(let r=0;r<48;r++){
+                    const mid=(lo+hi)/2,f=slope(mid);
+                    if(f===0){lo=hi=mid;break;}
+                    if(f*lower>0)lo=mid;else hi=mid;
+                }
+                visit((lo+hi)/2);
+            }
         }
         return {i,j,distance:closest,fraction};
     }
-    function crossings(a,b,gap=1.02){
-        const alerts=[];
+    function encounters(a,b){
+        const pairs=[];
         for(let i=0;i<b.positions.length;i++)for(let j=0;j<i;j++){
-            const both=visible(a,i)&&visible(a,j);
-            if(!both&&(!visible(b,i)||!visible(b,j)))continue;
-            const hit=both?clearance(a,b,j,i):clearance(b,b,j,i,[0,0,0],[0,0,0]);
-            if(hit.distance<gap)alerts.push(hit);
+            if(visible(a,i)&&visible(a,j)){
+                pairs.push(clearance(a,b,j,i));
+            }else if(visible(b,i)&&visible(b,j)){
+                // An incoming actor becomes visible only at the destination.
+                const p=b.positions[i],q=b.positions[j];
+                pairs.push({i:j,j:i,distance:Math.hypot(p[0]-q[0],p[2]-q[2]),fraction:1});
+            }
         }
-        return alerts.sort((u,v)=>u.distance-v.distance);
+        return pairs.sort((u,v)=>u.distance-v.distance||u.fraction-v.fraction);
+    }
+    function crossings(a,b,gap=1.02){
+        return encounters(a,b).filter(hit=>hit.distance<gap);
+    }
+    // FormationAt eases time with smoothstep before traversing the path.
+    // This inverse lets an editor jump to the actual instant of closest approach.
+    function timeFraction(fraction){
+        if(fraction<=0||fraction>=1)return clamp(fraction,0,1);
+        return .5+Math.sin(Math.asin(2*fraction-1)/3);
     }
     function avoid(a,b,gap=1.02){
         const count=b.positions.length,zero=[0,0,0];
@@ -7883,7 +7927,7 @@ root.PulseStagePost=StagePost;
         throw Error('Aucun trajet libre dans cette zone. Ajoute une formation intermédiaire.');
     }
 
-    const api={cubic,curve,paths,at,clearance,crossings,avoid};
+    const api={cubic,curve,paths,at,clearance,encounters,crossings,timeFraction,avoid};
     root.PulsePath=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
@@ -7969,7 +8013,21 @@ root.PulseStagePost=StagePost;
         }
     }
 
-    const api={formation,fit,bounds,gap};
+    // The active key keeps its authored lead and visibility. During a swap,
+    // a different visible performer may already be nearer the centre line.
+    function centre(positions,form){
+        let selected=-1,nearest=Infinity;
+        for(const [i,p] of positions.entries()){
+            if(form?.visible?.[i]===false)continue;
+            const x=Math.abs(p[0]);
+            if(x<nearest-1e-8||Math.abs(x-nearest)<=1e-8&&i===form?.lead){
+                selected=i;nearest=x;
+            }
+        }
+        return selected;
+    }
+
+    const api={formation,fit,bounds,gap,centre};
     root.PulseFraming=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
@@ -8193,12 +8251,14 @@ root.PulseStagePost=StagePost;
     }
 
     const colors=['#74ecdf','#ffc778','#c7acff','#ff91bc'];
-    function formation(parent,previous,key,index,mutate,error){
+    function formation(parent,previous,key,index,mutate,error,preview){
         const panel=make('div','path-formation');
         const {host,ctx,line,handle,place,observe}=plot(520,260,'Plateau · formation '+(index+1));
         const status=make('output');
         status.setAttribute('aria-live','off');
         const active=structuredClone(key);
+        const focus=make('button','path-minimum','Voir la distance minimale');
+        let closest=null;
         const mode=make('select'),label=make('label','','Plan de déplacement');
         mode.append(new Option('Largeur et profondeur · XZ','floor'),new Option('Largeur et hauteur · XY','vertical'));
         label.append(mode);mode.onchange=()=>{projectionMode=mode.value;draw();};
@@ -8228,7 +8288,17 @@ root.PulseStagePost=StagePost;
             for(let i=-9;i<=9;i++)line(grid(i,-5),grid(i,5),i?'#213849':'#466574');
             for(let i=-5;i<=5;i++)line(grid(-9,i),grid(9,i),i?'#213849':'#466574');
             const prior=previous||active;
-            const alerts=Path.crossings(prior,active);
+            const pairs=Path.encounters(prior,active);
+            const alerts=pairs.filter(candidate=>candidate.distance<1.02);
+            closest=pairs[0];
+            focus.disabled=!closest;
+            if(closest&&previous){
+                const {i,j,distance,fraction}=closest;
+                const start=root.PulseV10Core.transitionStart(previous,active);
+                const t=start+(active.time-start)*Path.timeFraction(fraction);
+                focus.textContent='Voir D'+(i+1)+' et D'+(j+1)+' à '+t.toFixed(3)+' s · minimum '+distance.toFixed(4);
+                focus.onclick=()=>preview(t);
+            }
             const anchors=place(active.positions.map(xy),colors);
             buttons.forEach((set,i)=>{
                 const pos=active.positions[i],p=xy(pos);
@@ -8244,7 +8314,7 @@ root.PulseStagePost=StagePost;
                 set(...anchors[i],tag+pos.join(', '),p);
                 host.children[i+1].style.opacity=active.visible[i]?'1':'.48';
             });
-            const info=alerts.length?'Proximité · '+alerts.map(v=>'D'+(v.i+1)+' et D'+(v.j+1)+' à '+v.distance.toFixed(2)).join(' · '):
+            const info=alerts.length?'Proximité · '+alerts.map(v=>'D'+(v.i+1)+' et D'+(v.j+1)+' à '+v.distance.toFixed(4)).join(' · '):
                 'Trajets libres à 1,02 unité au sol. Vérifier les gestes et déplacements du VMD dans l’aperçu.';
             if(status.textContent!==info)status.textContent=info;
             status.classList.toggle('path-alert',!!alerts.length);
@@ -8260,6 +8330,7 @@ root.PulseStagePost=StagePost;
                 }catch(e){error(e);}
             };
             reset.onclick=()=>mutate(d=>delete d.formations[index].path);
+            if(preview)tools.append(focus);
             tools.append(avoid,reset);
         }
         panel.append(host,tools);parent.append(panel);draw();observe(draw);
@@ -9665,7 +9736,7 @@ void main() {
             if (!this.reduceMotion && event?.stage && event.stage !== this.stageId && (!show||plan.overrides.stage))
                 this.setStage(event.stage);
             const animationStart=performance.now();
-            if(this.director?.models?.length)this.animateDirector(Math.max(0,time));
+            if(this.director?.models?.length)this.animateDirector(Math.max(0,time),show&&!plan.overrides.formations?show.form:null);
             if(this.custom?.kind==='mmd'){this.animateMMD(this.custom,Math.max(0,time));const m=this.custom,rot=quatEuler(0,(this.modelRotation||0)*Math.PI/180,0),f=this.modelScale||1;m.root.s=m.baseScale.map(v=>v*f);m.root.q=rot;m.root.p=point(trs([0,0,0],rot,[f,f,f]),m.basePosition);world(m.root);}
             if(this.director&&!menu&&!this.director.activeCamera){const cut=[...(this.director.config.cuts||[])].reverse().find(c=>c.time<=time);if(cut)mode=cut.camera;}
             const preset = STAGES.find(x => x.id === this.stageId);
@@ -10285,11 +10356,11 @@ void main() {
             }
             for(const texture of m.textures||[])this.gl.deleteTexture(texture);
         }
-        animateDirector(time){
+        animateDirector(time,showForm=null){
             if(!this.director)return;const {models,config}=this.director,D=root.PulseDirector;let cam=null;
             const forms=config.formations||[],active=[...forms].reverse().find(f=>f.time<=time)||forms[0];
             const positions=root.PulseV10Core.formationAt(forms,time,config.count,config.spacing);
-            this.faceLead=active?.lead??0;
+            this.faceLead=showForm?.positions?.length===config.count?showForm.lead:active?.lead??0;
             for(let i=0;i<models.length;i++){
                 const m=models[i],state=D.clipState(m.directorClips||[],time),t=m.directorTransform||{},f=t.scale||1,rot=quatEuler(0,(t.rotationY||0)*Math.PI/180,0),p=positions[i]||[t.x||0,t.y||0,t.z||0];
                 m.directorSlot=i;
@@ -13290,12 +13361,16 @@ function positions(count,spacing=1.5){if(count<=1)return [[0,0,0]];const start=-
 function formationPositions(kind,count,spacing=1.5){const line=positions(count,spacing);if(kind==='solo')return Array.from({length:count},(_,i)=>i===0?[0,0,0]:[(i%2?1:-1)*spacing*(1+Math.floor((i-1)/2)),0,.9+Math.floor((i-1)/2)*.25]);if(kind==='duo-front')return Array.from({length:count},(_,i)=>i<2?[(i?1:-1)*spacing*.48,0,0]:[(i%2?1:-1)*spacing*(.75+Math.floor((i-2)/2)*.6),0,.8]);if(kind==='arc')return line.map((p,i)=>[p[0],0,Math.abs(i-(count-1)/2)*.38]);if(kind==='diamond'&&count>=3){const pts=[[0,0,-.35],[-spacing*.72,0,.35],[spacing*.72,0,.35],[0,0,1.05]];return Array.from({length:count},(_,i)=>pts[i]||line[i]);}return line;}
 function formationKind(section,index=0){const role=section?.role||'verse';return ({intro:'line',verse:index%2?'arc':'line',build:'duo-front',chorus:'diamond',solo:'solo',break:'arc',outro:'line'})[role]||'line';}
 function autoFormations(song,chart,director){const d=normalizeDirector({...director,duration:+song?.duration||60}),sections=musicalSections(song,chart);return sections.map((sec,i)=>{const kind=formationKind(sec,i),lead=(sec.role==='solo'?i%d.count:(sec.role==='chorus'?i%d.count:0)),visible=Array.from({length:d.count},(_,j)=>sec.role==='intro'?j===lead:sec.role==='solo'?j===lead:true);return {time:sec.from,end:sec.to,kind,positions:formationPositions(kind,d.count,d.spacing),role:sec.role||'phrase',lead,visible};});}
-function formationAt(formations,time,count,spacing){if(!formations?.length)return positions(count,spacing);let a=formations[0],b=null;for(let i=0;i<formations.length;i++){if(formations[i].time<=time)a=formations[i];if(formations[i].time>time){b=formations[i];break;}}if(!b)return a.positions;const transition=Math.min(.8,Math.max(.25,(b.time-a.time)*.08)),start=Math.max(a.time,b.time-transition);if(time<=start)return a.positions;const t=clamp((time-start)/(b.time-start),0,1),smooth=t*t*(3-2*t);if(b.path)return Array.from({length:count},(_,i)=>(root.PulsePath||require('./stage-path.js')).at(a,b,i,smooth));return Array.from({length:count},(_,i)=>{const p=a.positions[i]||[0,0,0],q=b.positions[i]||p;return p.map((v,j)=>v+(q[j]-v)*smooth);});}
+function transitionStart(a,b){
+ const duration=Math.min(.8,Math.max(.25,(b.time-a.time)*.08));
+ return Math.max(a.time,b.time-duration);
+}
+function formationAt(formations,time,count,spacing){if(!formations?.length)return positions(count,spacing);let a=formations[0],b=null;for(let i=0;i<formations.length;i++){if(formations[i].time<=time)a=formations[i];if(formations[i].time>time){b=formations[i];break;}}if(!b)return a.positions;const start=transitionStart(a,b);if(time<=start)return a.positions;const t=clamp((time-start)/(b.time-start),0,1),smooth=t*t*(3-2*t);if(b.path)return Array.from({length:count},(_,i)=>(root.PulsePath||require('./stage-path.js')).at(a,b,i,smooth));return Array.from({length:count},(_,i)=>{const p=a.positions[i]||[0,0,0],q=b.positions[i]||p;return p.map((v,j)=>v+(q[j]-v)*smooth);});}
 function musicalSections(song,chart){const duration=Math.max(1,+song?.duration||60),raw=(chart?.sections||[]).filter(s=>Number.isFinite(+s.from)&&Number.isFinite(+s.to)&&+s.to>+s.from).map(s=>({label:s.label||'Section',role:s.role||'phrase',energy:Number.isFinite(+s.energy)?+s.energy:null,density:Number.isFinite(+s.density)?+s.density:null,confidence:Number.isFinite(+s.confidence)?+s.confidence:null,from:clamp(+s.from,0,duration),to:clamp(+s.to,0,duration)})).filter(s=>s.to>s.from+.05).sort((a,b)=>a.from-b.from);if(raw.length)return raw;const bpm=Math.max(20,+chart?.bpm||+song?.bpm||120),phrase=8*60/bpm,out=[];for(let t=0,i=0;t<duration;t+=phrase,i++)out.push({label:`Phrase ${i+1}`,from:+t.toFixed(3),to:+Math.min(duration,t+phrase).toFixed(3)});return out;}
 function autoShow(song,chart,director,motionIds=[]){const d=normalizeDirector({...director,duration:+song?.duration||60}),sections=musicalSections(song,chart),motions=motionIds.filter(Boolean);d.slots=d.slots.map((s,si)=>({...s,clips:sections.map((sec,j)=>({start:sec.from,end:sec.to,motionAssetId:motions.length?motions[(j+si+({intro:0,verse:1,build:2,chorus:3,solo:4,break:0,outro:Math.max(0,motions.length-1)}[sec.role]||0))%motions.length]:s.motionAssetId,rate:s.rate,motionStart:0,loop:true,camera:d.useCamera&&si===0&&j%2===0}))}));d.cuts=autoCuts(song,chart);d.formations=autoFormations(song,chart,d);return d;}
 function activeClip(clips,time){if(!Array.isArray(clips)||!clips.length)return null;return clips.find(c=>time>=c.start&&time<c.end)||null;}
 function validate(d){d=normalizeDirector(d);const warnings=[];if(d.count>3)warnings.push('Quatre danseurs peuvent être lourds sur GPU intégré.');if(d.spacing<.7)warnings.push('Espacement faible : risque de chevauchement.');for(const [i,s] of d.slots.entries()){for(let j=1;j<s.clips.length;j++)if(s.clips[j].start<s.clips[j-1].end)warnings.push(`Danseur ${i+1} : clips superposés.`)}return {director:d,warnings};}
-root.PulseV10Core={normalizeClip,normalizeDirector,autoCuts,positions,formationPositions,formationKind,autoFormations,formationAt,musicalSections,autoShow,activeClip,validate};if(typeof module!=='undefined')module.exports=root.PulseV10Core;})(typeof window!=='undefined'?window:globalThis);
+root.PulseV10Core={normalizeClip,normalizeDirector,autoCuts,positions,formationPositions,formationKind,autoFormations,transitionStart,formationAt,musicalSections,autoShow,activeClip,validate};if(typeof module!=='undefined')module.exports=root.PulseV10Core;})(typeof window!=='undefined'?window:globalThis);
 
 /* V19: deterministic Director contracts. Time values are AUDIO seconds.
  * A transition holds the outgoing clip's end pose; it never plays across a gap.
@@ -13880,6 +13955,25 @@ function install(app){
  wrap('finish',async old=>{const completion=await old();if(completion?.result&&completion.current())$('resultMode').textContent+=' · '+completion.profile.toUpperCase();return completion;});
  const panel=$('mmdPanel');panel.insertAdjacentHTML('beforeend',`<div class="buttons"><button id="importMmdFolder">＋ Importer un dossier</button><button id="openMmdDirector" class="primary">DIRECTOR · TIMELINE & PLANS</button></div><input id="mmdFolderInput" type="file" webkitdirectory multiple hidden>`);
  let session=null,previewTimer=null;
+ // Only one owner draws the stage while the Director is open. Paused poses
+ // are copied once to a 2D canvas and retained without another GPU command.
+ function stopPreviewFrames(){
+  if(previewTimer!==null)cancelAnimationFrame(previewTimer);
+  previewTimer=null;
+  session?.previewGate?.clear();
+ }
+ function requestPreview(){
+  const current=session;
+  if(previewTimer!==null||!current?.audition?.playing||document.hidden)return;
+  previewTimer=requestAnimationFrame(now=>{
+   previewTimer=null;
+   if(session!==current||document.hidden)return;
+   if(current.audition?.playing&&now-(current.lastPreview??-Infinity)<32){
+    requestPreview();return;
+   }
+   drawPreview(now);
+  });
+ }
  app.directorRecoveries=new Map();app.directorDraftWrite=Promise.resolve();
  const draftKey=id=>'director-draft:'+id;
  function recoveryActive(current){return session===current&&app.song===current.song&&current.owner===app.song?.id&&current.packId===app.song?.scene?.mmd?.id&&$('modal').open&&$('dRecovery')===current.recoveryBox;}
@@ -13942,7 +14036,7 @@ function install(app){
    current.recoverySource=structuredClone(saved);recoveryState(current,'pending','Brouillon sauvegardé protégé · choisis une action de récupération.');showRecovery(current,info);return false;
   }catch(e){if(recoveryActive(current)&&token===current.recoveryRead){recoveryState(current,'error','Lecture impossible · l’édition reste protégée pour conserver le brouillon.');current.recoveryBox.hidden=false;current.recoveryBox.innerHTML='<p>'+esc(e.message)+'</p><button id="dRetryRecovery">Réessayer la lecture du brouillon</button>';$('dRetryRecovery').onclick=()=>offerRecovery(current);}return false;}
  }
- const closePreview=()=>{clearInterval(previewTimer);previewTimer=null;session?.audition?.dispose();delete app.directorAudition;delete app.stage.directorClock;delete app.stage.directorPreview;if(session){session=null;app.modelLoaded=null;Promise.resolve(app.applyScene()).catch(e=>app.toast(e.message,true));}};
+ const closePreview=()=>{stopPreviewFrames();session?.audition?.dispose();delete app.directorAudition;delete app.stage.directorClock;delete app.stage.directorPreview;if(session){session=null;app.modelLoaded=null;Promise.resolve(app.applyScene()).catch(e=>app.toast(e.message,true));}};
  wrap('closeModal',old=>{closePreview();return old();});
  function renderMMD(){
   const m=app.song?.scene?.mmd;const info=$('mmdInfo');info.replaceChildren();
@@ -14091,7 +14185,7 @@ function install(app){
     session.pathIndex=Number(select.value);
     const i=session.pathIndex;
     editor.replaceChildren();
-    root.PulseHandles.formation(editor,d.formations[i-1],d.formations[i],i,mutate,reportError);
+    root.PulseHandles.formation(editor,d.formations[i-1],d.formations[i],i,mutate,reportError,inspectApproach);
    };
    select.onchange();
   }
@@ -14141,7 +14235,7 @@ function install(app){
   for(const kind of ['Camera','Light']){$('dAdd'+kind).onclick=()=>mutate(next=>next[kind.toLowerCase()+'Track'].push({time:session.time}));$('dClear'+kind).onclick=()=>mutate(next=>next[kind.toLowerCase()+'Track']=[]);}
   for(const b of $('directorContent').querySelectorAll('[data-delkey]'))b.onclick=()=>mutate(next=>{const [t,i]=b.dataset.delkey.split(',');(t==='formation'?next.formations:next[t+'Track']).splice(+i,1);});
   $('dExport').onclick=()=>root.PulseServices.download(JSON.stringify({format:'DIVA-PULSE-DIRECTOR',version:session.draft.version,director:session.draft},null,2),app.song.title+'.director.json');
-  $('dTime').oninput=()=>{session.time=+$('dTime').value;if(session.audition)session.time=session.audition.seek(Math.min(session.time,session.audition.duration));$('dTimeLabel').textContent=session.time.toFixed(2)+' s';if(session.loaded){app.stage.directorPreview=session.time;app.stage.render(session.time,app.chart?.bpm||120,{preview:true});drawPreview();}};
+  $('dTime').oninput=()=>{session.time=+$('dTime').value;if(session.audition)session.time=session.audition.seek(Math.min(session.time,session.audition.duration));$('dTimeLabel').textContent=session.time.toFixed(2)+' s';if(session.loaded)drawPreview();};
   $('dPreview').onclick=()=>app.run(()=>loadAudition(false),'Préparation de l’aperçu MMD…');
   $('dPlay').onclick=()=>{
    if(session.audition?.playing){pauseAudition();return;}
@@ -14178,12 +14272,32 @@ function install(app){
   $('modal').scrollTop=sc;
   const summary='Brouillon — '+d.slots.reduce((n,s)=>n+s.clips.length,0)+' clips · '+d.cameraTrack.length+' clés caméra · '+d.lightTrack.length+' clés lumière.';
   if($('directorMessage').textContent!==summary)$('directorMessage').textContent=summary;
+  if(session.loaded)drawPreview();
  }
  app.pauseDirectorAudition=()=>pauseAudition();
  function pauseAudition(){
+  stopPreviewFrames();
   if(!session?.audition)return;
+  const wasPlaying=session.audition.playing;
   session.time=session.audition.pause();
   playbackStatus(false);
+  if(wasPlaying&&!document.hidden)drawPreview();
+ }
+ function inspectApproach(time){
+  const current=session;
+  app.run(async()=>{
+   if(!current||current!==session)return;
+   pauseAudition();
+   current.time=current.audition?current.audition.seek(Math.min(time,current.audition.duration)):time;
+   drawPreview();
+   if(!current.loaded&&app.stage.available)await loadAudition(false);
+   if(current!==session)return;
+   const text=current.time.toFixed(3)+' s · distance minimale entre les centres au sol.';
+   $('directorMessage').textContent=text;
+   const target=$(current.loaded?'dPreviewCanvas':'dTime');
+   target.scrollIntoView({block:'center'});
+   $('dTime').focus({preventScroll:true});
+  },'Inspection du rapprochement…');
  }
  function playbackStatus(playing){
   const button=$('dPlay'),status=$('dPlaybackStatus');
@@ -14228,17 +14342,28 @@ function install(app){
    drawPreview();
    $('directorMessage').textContent='Aperçu chargé. Déplace le curseur pour examiner le spectacle.';
   }
-  clearInterval(previewTimer);previewTimer=setInterval(drawPreview,100);
  }
- function drawPreview(){
+ function drawPreview(now){
   if(!session)return;
   const audio=session.audition;
   if(audio){session.time=audio.time;if(audio.playing&&!audio.loop&&session.time>=audio.duration)audio.pause();
    playbackStatus(audio.playing);
   }
   if($('dTime'))$('dTime').value=session.time;if($('dTimeLabel'))$('dTimeLabel').textContent=session.time.toFixed(2)+' s';
-  const cv=$('dPreviewCanvas');if(!session.loaded||!cv||!app.stage.available)return;
-  app.stage.directorPreview=session.time;if(!audio?.playing||!['library','wardrobe','game','results'].includes(app.view))app.stage.render(session.time,C.tempoAt?.(app.chart||{},session.time)||120,{preview:true});
+  if(audio?.playing)requestPreview();
+  const cv=$('dPreviewCanvas'),s=app.stage;
+  if(!session.loaded||!cv||!s.available||s.gl.isContextLost())return;
+  if(session.previewGate?.gl!==s.gl||session.previewContext!==s.contextGeneration){
+   session.previewContext=s.contextGeneration;
+   session.previewGate=new root.PulseResources.FrameGate(s.gl);
+  }
+  const paced=now!==undefined&&!!audio?.playing;
+  const timestamp=now??performance.now();
+  if(!session.previewGate.begin(timestamp,paced))return;
+  session.lastPreview=timestamp;
+  s.directorPreview=session.time;
+  s.render(session.time,C.tempoAt?.(app.chart||{},session.time)||120,{preview:true});
+  if(audio?.playing)session.previewGate.end(timestamp);
   const ctx=cv.getContext('2d'),source=app.stage.canvas,scale=Math.min(cv.width/source.width,cv.height/source.height),w=source.width*scale,h=source.height*scale;ctx.fillStyle='#050b16';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(source,(cv.width-w)/2,(cv.height-h)/2,w,h);
  }
  app.interruptDirectorPreview=()=>{
@@ -14246,7 +14371,7 @@ function install(app){
   pauseAudition();
   session.rebuildPreview=!!(session.loaded||session.previewPending||session.rebuildPreview);
   session.loaded=false;
-  clearInterval(previewTimer);previewTimer=null;
+  stopPreviewFrames();
   if($('directorMessage'))$('directorMessage').textContent='Aperçu 3D interrompu. Le brouillon reste modifiable.';
  };
  app.restoreDirectorPreview=async()=>{
@@ -14258,7 +14383,7 @@ function install(app){
   return true;
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAudition();});
- root.addEventListener('pagehide',()=>{session?.audition?.dispose();clearInterval(previewTimer);});
+ root.addEventListener('pagehide',()=>{stopPreviewFrames();session?.audition?.dispose();});
  // Re-open portable Director projects against the current pack; IDs stay explicit.
  panel.insertAdjacentHTML('beforeend','<button id="importDirector">Importer un Director JSON</button><input id="directorInput" type="file" accept=".json" hidden>');
  $('importDirector').onclick=()=>$('directorInput').click();$('directorInput').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)app.run(async()=>{if(f.size>4*1024*1024)throw Error('Director JSON limité à 4 Mo.');const raw=JSON.parse(await f.text());const owner=app.song,d=root.PulseDirectorEdit.readProject(raw,owner.duration,owner.scene.mmd?.assetIds);const ready=await app.openMMDDirector();if(!ready)throw Error('Un brouillon sauvegardé est protégé. Résous sa récupération, puis importe à nouveau ce Director.');if(app.song!==owner||!recoveryReady())throw Error('La session Director a changé.');session.history.push(structuredClone(session.draft));session.draft=d;renderDirector();},'Lecture du Director…');};
@@ -14533,7 +14658,9 @@ function sample(p,time,{reduceMotion=false,aspect=16/9,config,skipCamera=false,c
   }
   camera=Framing.fit(cam,subjects,aspect,reduceMotion);
  }
- return {time,beat:beatAt(p,time),stage:at(p.stageTrack,time)?.stage,form,positions,section,camera,
+ const centre=Framing.centre(positions,form);
+ const visibleForm=form&&!p.overrides.formations&&centre>=0&&centre!==form.lead?{...form,lead:centre}:form;
+ return {time,beat:beatAt(p,time),stage:at(p.stageTrack,time)?.stage,form:visibleForm,positions,section,camera,
   light:D.sampleTrack(p.lightTrack,t,'light'),dances:p.danceTracks.map(track=>at(track,Math.min(time,p.duration-1e-7),'start'))};
 }
 const aliases={head:['頭','head'],torso:['上半身','upperbody','spine','chest'],armL:['左腕','leftarm','arml','armleft'],armR:['右腕','rightarm','armr','armright'],elbowL:['左ひじ','leftelbow','elbowl','forearml'],elbowR:['右ひじ','rightelbow','elbowr','forearmr']};
@@ -14561,7 +14688,8 @@ if(typeof module!=='undefined')module.exports=root.PulseAutoShow;
 </script><script>/* A seekable stage chart. Edits live only in the open Auto Show form. */
 (function(root){
     'use strict';
-    const A=root.PulseAutoShow,Path=root.PulsePath;
+    const A=root.PulseAutoShow,Path=root.PulsePath,Framing=root.PulseFraming;
+    const V=root.PulseV10Core;
     const byId=id=>document.getElementById(id);
     const colors=['#68ede0','#ffcb86','#c9afff','#ffa0bc'];
     const actions={step:'Pas',clap:'Frappé',reach:'Élan',wave:'Salut',pose:'Pose',idol:'Pop',spin:'Tour'};
@@ -14573,34 +14701,40 @@ if(typeof module!=='undefined')module.exports=root.PulseAutoShow;
         panel.innerHTML='<summary>Répétition · déplacements et soliste</summary>'+
             '<label>Phrase<select id="asPhrase"></select></label>'+
             '<canvas id="asFloor" width="720" height="266" aria-label="Vue du dessus, public en bas"></canvas>'+
-            '<label>Instant de la transition<input type="range" id="asTravel" min="0" max="100" step="1" value="100"></label>'+
-            '<output id="asPosition" aria-live="polite"></output><div class="auto-show-options">'+
-            '<label>Soliste<select id="asLead"></select></label>'+
+            '<label>Instant de la transition<input type="range" id="asTravel" min="0" max="100" step="any" value="100"></label>'+
+            '<output id="asPosition" aria-live="polite"></output>'+
+            '<div id="asClearance" hidden><span id="asPair"></span><button id="asClosest">Voir le minimum</button></div>'+
+            '<div class="auto-show-options">'+
+            '<label>Soliste à l’arrivée<select id="asLead"></select></label>'+
             '<label>Interprète<select id="asDancer"></select></label>'+
             '<label>Geste<select id="asStyle"></select></label></div>'+
             '<p class="muted" id="asPhraseNote"></p>';
         document.querySelector('#modal .auto-show-summary').before(panel);
         const phrase=byId('asPhrase'),travel=byId('asTravel'),lead=byId('asLead'),dancer=byId('asDancer'),style=byId('asStyle');
         const ctx=byId('asFloor').getContext('2d');
-        for(const [i,key] of plan.formations.entries()){
-            const name=plan.sections[i]?.label||('Phrase '+(i+1));
+        const hasManual=protection.overrides.formations;
+        const useDirector=!!(hasManual&&manual?.formations?.length);
+        const forms=()=>useDirector?manual.formations:draft.formations;
+        const count=useDirector?manual.count:plan.count;
+        if(useDirector)phrase.parentElement.firstChild.textContent='Formation Director';
+        for(const [i,key] of forms().entries()){
+            const name=useDirector?'Formation '+(i+1):plan.sections[i]?.label||('Phrase '+(i+1));
             phrase.append(new Option(key.time.toFixed(2)+' s · '+name,i));
         }
-        for(let i=0;i<plan.count;i++){
+        for(let i=0;i<count;i++){
             lead.append(new Option('D'+(i+1),i));
             dancer.append(new Option('D'+(i+1),i));
         }
-        const hasManual=protection.overrides.formations;
-        const forms=()=>hasManual&&manual?.formations?.length?manual.formations:draft.formations;
         const index=()=>Number(phrase.value);
-        const pose=()=>{
-            const f=draft.formations[index()];
-            return A.at(forms(),f.time)||f;
-        };
+        const pose=()=>forms()[index()];
         function draw(){
             const f=pose(),previous=forms()[forms().indexOf(f)-1],u=previous?Number(travel.value)/100:1;
             const t=u*u*(3-2*u);
-            const sx=Math.max(3.9,...f.positions.map(p=>Math.abs(p[0])+.7)),sz=Math.max(2.6,...f.positions.map(p=>Math.abs(p[2])+.6));
+            let sx=3.9,sz=2.6;
+            Framing.bounds(previous?[previous,f]:[f],p=>{
+                sx=Math.max(sx,Math.abs(p[0])+.7);
+                sz=Math.max(sz,Math.abs(p[2])+.85);
+            });
             const xy=([x,,z])=>[360+326*x/sx,124+102*z/sz];
             ctx.fillStyle='#081321';ctx.fillRect(0,0,720,266);
             const line=(a,b,color,width)=>{
@@ -14616,6 +14750,22 @@ if(typeof module!=='undefined')module.exports=root.PulseAutoShow;
                     line(xy(Path.at(previous,f,i,j/32)),xy(Path.at(previous,f,i,(j+1)/32)),colors[i]+'99',3);
                 return Path.at(previous,f,i,t);
             });
+            const centre=Framing.centre(points,active);
+            const first=hasManual&&active.visible[active.lead]!==false?active.lead:centre;
+            const nearest=previous?Path.encounters(previous,f)[0]:null;
+            const start=previous?V.transitionStart(previous,f):f.time;
+            const elapsed=start+(f.time-start)*u;
+            byId('asClearance').hidden=!nearest;
+            if(nearest){
+                const {i,j,distance,fraction}=nearest;
+                const at=Path.timeFraction(fraction);
+                const moment=start+at*(f.time-start);
+                byId('asPair').textContent='D'+(i+1)+' et D'+(j+1)+' · minimum '+distance.toFixed(4)
+                    +' à '+moment.toFixed(3)+' s';
+                byId('asClearance').classList.toggle('path-alert',distance<1.02);
+                byId('asClosest').onclick=()=>{travel.value=at*100;draw();};
+                if(Math.abs(at-u)<1e-6)line(xy(points[i]),xy(points[j]),distance<1.02?'#ff8b89':'#f1f8ff',3);
+            }
             ctx.textAlign='center';ctx.textBaseline='middle';
             ctx.font='bold 14px sans-serif';ctx.fillStyle='#abbed4';
             ctx.fillText('P U B L I C',360,249);
@@ -14630,14 +14780,17 @@ if(typeof module!=='undefined')module.exports=root.PulseAutoShow;
                 ctx.beginPath();ctx.arc(x,y,19,0,2*Math.PI);
                 ctx.fillStyle=colors[i];ctx.fill();
                 ctx.fillStyle='#0a1a2a';ctx.font='bold 17px sans-serif';ctx.fillText('D'+(i+1),x,y);
-                if(i===active.lead){
+                if(i===first){
                     ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,24,0,2*Math.PI);ctx.stroke();
                 }
             }
             travel.disabled=!previous;
-            const text=names.length?'D'+(active.lead+1)+' en tête · '+names.join(', '):'Plateau vide';
-            byId('asPosition').textContent=text+(Number.isFinite(min)?' · écart entre centres '+min.toFixed(2):'')+
-                (previous&&Path.crossings(previous,f).length?' · croisement à vérifier':'');
+            const text=names.length?'D'+(first+1)+' en tête · '+names.join(', '):'Plateau vide';
+            travel.setAttribute('aria-valuetext',elapsed.toFixed(3)+' secondes');
+            byId('asPosition').textContent=elapsed.toFixed(3)+' s · '+text+
+                (centre>=0&&first!==centre?' · D'+(centre+1)+' au centre':'')+
+                (Number.isFinite(min)?' · écart entre centres '+min.toFixed(4):'')+
+                (nearest?.distance<1.02?' · croisement à vérifier':'');
         }
         function fields(){
             const i=index(),j=Number(dancer.value),f=pose();
@@ -23510,7 +23663,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 const isGame = this.view === 'game', time = isGame ? this.audio.time : this.view === 'editor' ? this.editor.cursor : (ts - this.boot) / 1000, activeChart=isGame?this.gameChart:this.chart,bpm=activeChart?C.tempoAt(activeChart,time-activeChart.offset):this.song?.bpm||120;
                 // A covered library needs no new stage frame during album synthesis.
                 const covered=this.view==='library'&&(this.busy||this.album?.open);
-                const liveScene = !covered && !this.actingDesk && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
+                const liveScene = !covered && !this.actingDesk && !this.stage.directorClock && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
                     && (!isGame || !this.plainGame && (this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered));
                 // Measure display callbacks independently of the 3D refresh cap.
                 // Audio, input, judgments and the 2D layer still run on every frame.

@@ -39,33 +39,70 @@
         return p.map((v,j)=>v+(q[j]-v)*t+4*t*(1-t)*(offset?.[j]||0));
     }
     function visible(key,i){return key.visible?.[i]!==false;}
-    // Sweep each pair of ground footprints between consecutive curve samples.
-    // The test is continuous for straight segments, independent of frame rate.
-    function clearance(a,b,i,j,oi,oj){
-        const steps=oi||oj||b.path?40:1;
-        let lastX=0,lastZ=0,closest=Infinity,fraction=0;
-        for(let k=0;k<=steps;k++){
-            const p=at(a,b,i,k/steps,oi),q=at(a,b,j,k/steps,oj);
-            const x=p[0]-q[0],z=p[2]-q[2];
-            if(k){
-                const dx=x-lastX,dz=z-lastZ;
-                const f=clamp(-(lastX*dx+lastZ*dz)/(dx*dx+dz*dz||1),0,1);
-                const d=Math.hypot(lastX+dx*f,lastZ+dz*f);
-                if(d<closest){closest=d;fraction=(k-1+f)/steps;}
+    // The relative position of two performers is a quadratic vector in XZ.
+    // Split the derivative of its squared length into monotone intervals at
+    // the roots of its own derivative. Check every extremum and both ends.
+    function clearance(a,b,i,j,oi=b.path?.offsets?.[i],oj=b.path?.offsets?.[j]){
+        const vector=axis=>{
+            const p=a.positions[i][axis]-a.positions[j][axis];
+            const q=b.positions[i][axis]-b.positions[j][axis];
+            const bend=4*((oi?.[axis]||0)-(oj?.[axis]||0));
+            return [p,q-p+bend,-bend];
+        };
+        const [x,u,m]=vector(0),[z,v,n]=vector(2);
+        let closest=Infinity,fraction=0;
+        function visit(t){
+            const d=Math.hypot((m*t+u)*t+x,(n*t+v)*t+z);
+            if(d<closest||d===closest&&t<fraction){closest=d;fraction=t;}
+        }
+        const aa=2*(m*m+n*n),bb=3*(m*u+n*v),cc=u*u+v*v+2*(m*x+n*z),dd=u*x+v*z;
+        const slope=t=>((aa*t+bb)*t+cc)*t+dd;
+        visit(0);visit(1);
+        if(aa===0){
+            if(cc>0)visit(clamp(-dd/cc,0,1));
+        }else{
+            const intervals=[0,1];
+            const disc=bb*bb-3*aa*cc;
+            if(disc>=0){
+                const q=-bb-(bb<0?-1:1)*Math.sqrt(disc);
+                for(const t of [q/(3*aa),q?cc/q:0])if(t>0&&t<1)intervals.push(t);
+                intervals.sort((a,b)=>a-b);
             }
-            lastX=x;lastZ=z;
+            for(let k=1;k<intervals.length;k++){
+                let lo=intervals[k-1],hi=intervals[k],lower=slope(lo);
+                visit(lo);
+                if(lower*slope(hi)>=0)continue;
+                for(let r=0;r<48;r++){
+                    const mid=(lo+hi)/2,f=slope(mid);
+                    if(f===0){lo=hi=mid;break;}
+                    if(f*lower>0)lo=mid;else hi=mid;
+                }
+                visit((lo+hi)/2);
+            }
         }
         return {i,j,distance:closest,fraction};
     }
-    function crossings(a,b,gap=1.02){
-        const alerts=[];
+    function encounters(a,b){
+        const pairs=[];
         for(let i=0;i<b.positions.length;i++)for(let j=0;j<i;j++){
-            const both=visible(a,i)&&visible(a,j);
-            if(!both&&(!visible(b,i)||!visible(b,j)))continue;
-            const hit=both?clearance(a,b,j,i):clearance(b,b,j,i,[0,0,0],[0,0,0]);
-            if(hit.distance<gap)alerts.push(hit);
+            if(visible(a,i)&&visible(a,j)){
+                pairs.push(clearance(a,b,j,i));
+            }else if(visible(b,i)&&visible(b,j)){
+                // An incoming actor becomes visible only at the destination.
+                const p=b.positions[i],q=b.positions[j];
+                pairs.push({i:j,j:i,distance:Math.hypot(p[0]-q[0],p[2]-q[2]),fraction:1});
+            }
         }
-        return alerts.sort((u,v)=>u.distance-v.distance);
+        return pairs.sort((u,v)=>u.distance-v.distance||u.fraction-v.fraction);
+    }
+    function crossings(a,b,gap=1.02){
+        return encounters(a,b).filter(hit=>hit.distance<gap);
+    }
+    // FormationAt eases time with smoothstep before traversing the path.
+    // This inverse lets an editor jump to the actual instant of closest approach.
+    function timeFraction(fraction){
+        if(fraction<=0||fraction>=1)return clamp(fraction,0,1);
+        return .5+Math.sin(Math.asin(2*fraction-1)/3);
     }
     function avoid(a,b,gap=1.02){
         const count=b.positions.length,zero=[0,0,0];
@@ -97,7 +134,7 @@
         throw Error('Aucun trajet libre dans cette zone. Ajoute une formation intermédiaire.');
     }
 
-    const api={cubic,curve,paths,at,clearance,crossings,avoid};
+    const api={cubic,curve,paths,at,clearance,encounters,crossings,timeFraction,avoid};
     root.PulsePath=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

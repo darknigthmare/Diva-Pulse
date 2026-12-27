@@ -1188,7 +1188,7 @@ void main() {
             if (!this.reduceMotion && event?.stage && event.stage !== this.stageId && (!show||plan.overrides.stage))
                 this.setStage(event.stage);
             const animationStart=performance.now();
-            if(this.director?.models?.length)this.animateDirector(Math.max(0,time));
+            if(this.director?.models?.length)this.animateDirector(Math.max(0,time),show&&!plan.overrides.formations?show.form:null);
             if(this.custom?.kind==='mmd'){this.animateMMD(this.custom,Math.max(0,time));const m=this.custom,rot=quatEuler(0,(this.modelRotation||0)*Math.PI/180,0),f=this.modelScale||1;m.root.s=m.baseScale.map(v=>v*f);m.root.q=rot;m.root.p=point(trs([0,0,0],rot,[f,f,f]),m.basePosition);world(m.root);}
             if(this.director&&!menu&&!this.director.activeCamera){const cut=[...(this.director.config.cuts||[])].reverse().find(c=>c.time<=time);if(cut)mode=cut.camera;}
             const preset = STAGES.find(x => x.id === this.stageId);
@@ -1808,11 +1808,11 @@ void main() {
             }
             for(const texture of m.textures||[])this.gl.deleteTexture(texture);
         }
-        animateDirector(time){
+        animateDirector(time,showForm=null){
             if(!this.director)return;const {models,config}=this.director,D=root.PulseDirector;let cam=null;
             const forms=config.formations||[],active=[...forms].reverse().find(f=>f.time<=time)||forms[0];
             const positions=root.PulseV10Core.formationAt(forms,time,config.count,config.spacing);
-            this.faceLead=active?.lead??0;
+            this.faceLead=showForm?.positions?.length===config.count?showForm.lead:active?.lead??0;
             for(let i=0;i<models.length;i++){
                 const m=models[i],state=D.clipState(m.directorClips||[],time),t=m.directorTransform||{},f=t.scale||1,rot=quatEuler(0,(t.rotationY||0)*Math.PI/180,0),p=positions[i]||[t.x||0,t.y||0,t.z||0];
                 m.directorSlot=i;

@@ -42,6 +42,13 @@ with project(940,810) as p:
         return e.scrollWidth<=e.clientWidth+1&&e.clientWidth<=360;
     }"""))
     p.set_viewport_size(dict(width=940,height=810))
+    p.select_option('#asPhrase','2')
+    if not p.is_visible('#asClosest'):
+        p.select_option('#asPhrase','3')
+    p.click('#asClosest')
+    check('The minimum-distance control jumps to the actual rehearsal clock',
+          p.inner_text('#asPair').split(' à ')[-1] in p.inner_text('#asPosition'))
+    p.locator('.as-rehearsal').screenshot(path=OUT/'rehearsal-gap.png')
     p.fill('#asSeed','171')
     p.click('#asApply')
     p.wait_for_function('!PulseApp.busy')

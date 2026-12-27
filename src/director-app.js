@@ -100,6 +100,25 @@ function install(app){
  wrap('finish',async old=>{const completion=await old();if(completion?.result&&completion.current())$('resultMode').textContent+=' · '+completion.profile.toUpperCase();return completion;});
  const panel=$('mmdPanel');panel.insertAdjacentHTML('beforeend',`<div class="buttons"><button id="importMmdFolder">＋ Importer un dossier</button><button id="openMmdDirector" class="primary">DIRECTOR · TIMELINE & PLANS</button></div><input id="mmdFolderInput" type="file" webkitdirectory multiple hidden>`);
  let session=null,previewTimer=null;
+ // Only one owner draws the stage while the Director is open. Paused poses
+ // are copied once to a 2D canvas and retained without another GPU command.
+ function stopPreviewFrames(){
+  if(previewTimer!==null)cancelAnimationFrame(previewTimer);
+  previewTimer=null;
+  session?.previewGate?.clear();
+ }
+ function requestPreview(){
+  const current=session;
+  if(previewTimer!==null||!current?.audition?.playing||document.hidden)return;
+  previewTimer=requestAnimationFrame(now=>{
+   previewTimer=null;
+   if(session!==current||document.hidden)return;
+   if(current.audition?.playing&&now-(current.lastPreview??-Infinity)<32){
+    requestPreview();return;
+   }
+   drawPreview(now);
+  });
+ }
  app.directorRecoveries=new Map();app.directorDraftWrite=Promise.resolve();
  const draftKey=id=>'director-draft:'+id;
  function recoveryActive(current){return session===current&&app.song===current.song&&current.owner===app.song?.id&&current.packId===app.song?.scene?.mmd?.id&&$('modal').open&&$('dRecovery')===current.recoveryBox;}
@@ -162,7 +181,7 @@ function install(app){
    current.recoverySource=structuredClone(saved);recoveryState(current,'pending','Brouillon sauvegardé protégé · choisis une action de récupération.');showRecovery(current,info);return false;
   }catch(e){if(recoveryActive(current)&&token===current.recoveryRead){recoveryState(current,'error','Lecture impossible · l’édition reste protégée pour conserver le brouillon.');current.recoveryBox.hidden=false;current.recoveryBox.innerHTML='<p>'+esc(e.message)+'</p><button id="dRetryRecovery">Réessayer la lecture du brouillon</button>';$('dRetryRecovery').onclick=()=>offerRecovery(current);}return false;}
  }
- const closePreview=()=>{clearInterval(previewTimer);previewTimer=null;session?.audition?.dispose();delete app.directorAudition;delete app.stage.directorClock;delete app.stage.directorPreview;if(session){session=null;app.modelLoaded=null;Promise.resolve(app.applyScene()).catch(e=>app.toast(e.message,true));}};
+ const closePreview=()=>{stopPreviewFrames();session?.audition?.dispose();delete app.directorAudition;delete app.stage.directorClock;delete app.stage.directorPreview;if(session){session=null;app.modelLoaded=null;Promise.resolve(app.applyScene()).catch(e=>app.toast(e.message,true));}};
  wrap('closeModal',old=>{closePreview();return old();});
  function renderMMD(){
   const m=app.song?.scene?.mmd;const info=$('mmdInfo');info.replaceChildren();
@@ -311,7 +330,7 @@ function install(app){
     session.pathIndex=Number(select.value);
     const i=session.pathIndex;
     editor.replaceChildren();
-    root.PulseHandles.formation(editor,d.formations[i-1],d.formations[i],i,mutate,reportError);
+    root.PulseHandles.formation(editor,d.formations[i-1],d.formations[i],i,mutate,reportError,inspectApproach);
    };
    select.onchange();
   }
@@ -361,7 +380,7 @@ function install(app){
   for(const kind of ['Camera','Light']){$('dAdd'+kind).onclick=()=>mutate(next=>next[kind.toLowerCase()+'Track'].push({time:session.time}));$('dClear'+kind).onclick=()=>mutate(next=>next[kind.toLowerCase()+'Track']=[]);}
   for(const b of $('directorContent').querySelectorAll('[data-delkey]'))b.onclick=()=>mutate(next=>{const [t,i]=b.dataset.delkey.split(',');(t==='formation'?next.formations:next[t+'Track']).splice(+i,1);});
   $('dExport').onclick=()=>root.PulseServices.download(JSON.stringify({format:'DIVA-PULSE-DIRECTOR',version:session.draft.version,director:session.draft},null,2),app.song.title+'.director.json');
-  $('dTime').oninput=()=>{session.time=+$('dTime').value;if(session.audition)session.time=session.audition.seek(Math.min(session.time,session.audition.duration));$('dTimeLabel').textContent=session.time.toFixed(2)+' s';if(session.loaded){app.stage.directorPreview=session.time;app.stage.render(session.time,app.chart?.bpm||120,{preview:true});drawPreview();}};
+  $('dTime').oninput=()=>{session.time=+$('dTime').value;if(session.audition)session.time=session.audition.seek(Math.min(session.time,session.audition.duration));$('dTimeLabel').textContent=session.time.toFixed(2)+' s';if(session.loaded)drawPreview();};
   $('dPreview').onclick=()=>app.run(()=>loadAudition(false),'Préparation de l’aperçu MMD…');
   $('dPlay').onclick=()=>{
    if(session.audition?.playing){pauseAudition();return;}
@@ -398,12 +417,32 @@ function install(app){
   $('modal').scrollTop=sc;
   const summary='Brouillon — '+d.slots.reduce((n,s)=>n+s.clips.length,0)+' clips · '+d.cameraTrack.length+' clés caméra · '+d.lightTrack.length+' clés lumière.';
   if($('directorMessage').textContent!==summary)$('directorMessage').textContent=summary;
+  if(session.loaded)drawPreview();
  }
  app.pauseDirectorAudition=()=>pauseAudition();
  function pauseAudition(){
+  stopPreviewFrames();
   if(!session?.audition)return;
+  const wasPlaying=session.audition.playing;
   session.time=session.audition.pause();
   playbackStatus(false);
+  if(wasPlaying&&!document.hidden)drawPreview();
+ }
+ function inspectApproach(time){
+  const current=session;
+  app.run(async()=>{
+   if(!current||current!==session)return;
+   pauseAudition();
+   current.time=current.audition?current.audition.seek(Math.min(time,current.audition.duration)):time;
+   drawPreview();
+   if(!current.loaded&&app.stage.available)await loadAudition(false);
+   if(current!==session)return;
+   const text=current.time.toFixed(3)+' s · distance minimale entre les centres au sol.';
+   $('directorMessage').textContent=text;
+   const target=$(current.loaded?'dPreviewCanvas':'dTime');
+   target.scrollIntoView({block:'center'});
+   $('dTime').focus({preventScroll:true});
+  },'Inspection du rapprochement…');
  }
  function playbackStatus(playing){
   const button=$('dPlay'),status=$('dPlaybackStatus');
@@ -448,17 +487,28 @@ function install(app){
    drawPreview();
    $('directorMessage').textContent='Aperçu chargé. Déplace le curseur pour examiner le spectacle.';
   }
-  clearInterval(previewTimer);previewTimer=setInterval(drawPreview,100);
  }
- function drawPreview(){
+ function drawPreview(now){
   if(!session)return;
   const audio=session.audition;
   if(audio){session.time=audio.time;if(audio.playing&&!audio.loop&&session.time>=audio.duration)audio.pause();
    playbackStatus(audio.playing);
   }
   if($('dTime'))$('dTime').value=session.time;if($('dTimeLabel'))$('dTimeLabel').textContent=session.time.toFixed(2)+' s';
-  const cv=$('dPreviewCanvas');if(!session.loaded||!cv||!app.stage.available)return;
-  app.stage.directorPreview=session.time;if(!audio?.playing||!['library','wardrobe','game','results'].includes(app.view))app.stage.render(session.time,C.tempoAt?.(app.chart||{},session.time)||120,{preview:true});
+  if(audio?.playing)requestPreview();
+  const cv=$('dPreviewCanvas'),s=app.stage;
+  if(!session.loaded||!cv||!s.available||s.gl.isContextLost())return;
+  if(session.previewGate?.gl!==s.gl||session.previewContext!==s.contextGeneration){
+   session.previewContext=s.contextGeneration;
+   session.previewGate=new root.PulseResources.FrameGate(s.gl);
+  }
+  const paced=now!==undefined&&!!audio?.playing;
+  const timestamp=now??performance.now();
+  if(!session.previewGate.begin(timestamp,paced))return;
+  session.lastPreview=timestamp;
+  s.directorPreview=session.time;
+  s.render(session.time,C.tempoAt?.(app.chart||{},session.time)||120,{preview:true});
+  if(audio?.playing)session.previewGate.end(timestamp);
   const ctx=cv.getContext('2d'),source=app.stage.canvas,scale=Math.min(cv.width/source.width,cv.height/source.height),w=source.width*scale,h=source.height*scale;ctx.fillStyle='#050b16';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(source,(cv.width-w)/2,(cv.height-h)/2,w,h);
  }
  app.interruptDirectorPreview=()=>{
@@ -466,7 +516,7 @@ function install(app){
   pauseAudition();
   session.rebuildPreview=!!(session.loaded||session.previewPending||session.rebuildPreview);
   session.loaded=false;
-  clearInterval(previewTimer);previewTimer=null;
+  stopPreviewFrames();
   if($('directorMessage'))$('directorMessage').textContent='Aperçu 3D interrompu. Le brouillon reste modifiable.';
  };
  app.restoreDirectorPreview=async()=>{
@@ -478,7 +528,7 @@ function install(app){
   return true;
  };
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseAudition();});
- root.addEventListener('pagehide',()=>{session?.audition?.dispose();clearInterval(previewTimer);});
+ root.addEventListener('pagehide',()=>{stopPreviewFrames();session?.audition?.dispose();});
  // Re-open portable Director projects against the current pack; IDs stay explicit.
  panel.insertAdjacentHTML('beforeend','<button id="importDirector">Importer un Director JSON</button><input id="directorInput" type="file" accept=".json" hidden>');
  $('importDirector').onclick=()=>$('directorInput').click();$('directorInput').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)app.run(async()=>{if(f.size>4*1024*1024)throw Error('Director JSON limité à 4 Mo.');const raw=JSON.parse(await f.text());const owner=app.song,d=root.PulseDirectorEdit.readProject(raw,owner.duration,owner.scene.mmd?.assetIds);const ready=await app.openMMDDirector();if(!ready)throw Error('Un brouillon sauvegardé est protégé. Résous sa récupération, puis importe à nouveau ce Director.');if(app.song!==owner||!recoveryReady())throw Error('La session Director a changé.');session.history.push(structuredClone(session.draft));session.draft=d;renderDirector();},'Lecture du Director…');};

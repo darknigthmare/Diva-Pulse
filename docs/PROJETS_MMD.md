@@ -117,7 +117,9 @@ Le [relevé Firefox et WebKitGTK](validation/standalone.json) porte sur les deux
 
 ### Courbes, formations et accessoires
 
-Dans Director, glisse les poignées de Bézier ou règle-les avec les flèches. L’aperçu des formations permet d’ajuster le sol et la hauteur. En cas de croisement, sélectionne la clé d’arrivée, repère la paire signalée et demande une séparation des trajectoires. Les détours sont stockés avec cette clé. Une estimation de distance entre centres ne garantit pas l’absence de contact entre tous les sommets des vêtements.
+Dans Director, glisse les poignées de Bézier ou règle-les avec les flèches. L’aperçu des formations permet d’ajuster le sol et la hauteur. En cas de croisement, sélectionne la clé d’arrivée, repère la paire signalée et demande une séparation des trajectoires. Les détours sont stockés avec cette clé. Le bouton **Voir D1 et D2** indique la paire la plus proche et l’instant du minimum. Il met l’écoute en pause et affiche cette pose dans l’aperçu 3D. Le calcul porte sur la distance entre les centres au sol. Deux vêtements amples peuvent encore se toucher.
+
+Le lecteur suit l’horloge de Web Audio. Une pose en pause reste dans le canevas de l’aperçu. Le moteur redessine la scène à la demande lors d’un déplacement du curseur ou d’une reprise. `tests/preview_clock.py` vérifie les deux vues, l’horloge, l’absence de rendu répété et le retour à l’écran précédent.
 
 L’atelier permet de modifier le parent d’un accessoire, son décalage, sa rotation, son échelle et sa visibilité. Le modèle parent doit rester dans le pack. La sauvegarde du morceau et l’archive conservent le lien.
 
@@ -132,7 +134,9 @@ python3 tests/motion_desk.py
 
 ## Répéter un spectacle
 
-Dans **Auto Show**, déplie **Répétition · déplacements et soliste**. Choisis la phrase puis parcours son entrée avec le curseur. Le plan du dessus place le public en bas. Le cercle blanc repère le soliste. La distance affichée sépare les centres des danseurs visibles à l’instant choisi.
+Dans **Auto Show**, déplie **Répétition · déplacements et soliste**. Choisis la phrase puis parcours son entrée avec le curseur. Le plan du dessus place le public en bas. Le cercle blanc repère le soliste. La distance affichée sépare les centres des danseurs visibles à l’instant choisi. **Voir le minimum** amène le curseur au passage le plus serré de l’entrée. Le champ **Soliste à l’arrivée** règle la destination. Durant l’échange, le cercle suit le danseur visible le plus proche de l’axe central. Avec des formations manuelles prioritaires, tu retrouves chaque clé de Director et le soliste indiqué. Le texte précise qui passe au centre.
+
+L’outil examine les extrémités et les points stationnaires du carré de la distance relative sur chaque arc. Il convertit ensuite la position la plus proche en secondes avec la même accélération que la lecture. Le seuil d’alerte est de 1,02 unité au sol. `tests/project/clearance.cjs` couvre 1 000 minima connus, 2 048 paires de courbes dans les deux sens et 14 544 observations du soliste visible.
 
 Sur une proposition automatique, change le soliste ou le geste d’un interprète puis enregistre le spectacle. Les pistes ainsi modifiées se verrouillent. Déverrouille-les lors d’une génération ultérieure si tu veux de nouvelles propositions. Les pistes manuelles gardent la priorité. Pour les VMD, utilise Director et l’atelier.
 

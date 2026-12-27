@@ -61,6 +61,16 @@ with project(1050,750) as p:
     p.select_option('#dPathIndex','1')
     view=p.locator('.path-formation')
     check('Crossing warning names the pair on the incoming key','Proximité' in view.inner_text())
+    check('The closest approach includes the pair and its exact musical time',
+          '4.800 s' in view.inner_text() and 'minimum 0.0000' in view.inner_text())
+    view.locator('.path-minimum').click()
+    p.wait_for_function('!PulseApp.busy')
+    check('Inspecting the closest approach pauses the real 3D view at mid-transition and edits no key',
+          abs(float(p.input_value('#dTime'))-4.8)<1e-6 and p.evaluate("""()=>{
+            const s=PulseApp.stage;
+            return s.director?.models?.length===4&&Math.abs(s.directorPreview-4.8)<1e-6
+              &&document.activeElement===dTime;
+          }""") and exported(p)==adjusted)
     view.get_by_text('Éviter les croisements').click()
     check('Visible routes are separated without changing the order or the lead',
           'Trajets libres' in view.inner_text())

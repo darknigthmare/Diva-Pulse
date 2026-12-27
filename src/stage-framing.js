@@ -80,7 +80,21 @@
         }
     }
 
-    const api={formation,fit,bounds,gap};
+    // The active key keeps its authored lead and visibility. During a swap,
+    // a different visible performer may already be nearer the centre line.
+    function centre(positions,form){
+        let selected=-1,nearest=Infinity;
+        for(const [i,p] of positions.entries()){
+            if(form?.visible?.[i]===false)continue;
+            const x=Math.abs(p[0]);
+            if(x<nearest-1e-8||Math.abs(x-nearest)<=1e-8&&i===form?.lead){
+                selected=i;nearest=x;
+            }
+        }
+        return selected;
+    }
+
+    const api={formation,fit,bounds,gap,centre};
     root.PulseFraming=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
