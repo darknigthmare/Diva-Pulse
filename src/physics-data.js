@@ -40,7 +40,7 @@ function readJoint(r,{pmd=false,rigidSize=2,bodies=[]}={}){
 }
 // PMX 2.1 shape 0, pinned triangle sheet. Leave other meshes on the original skin.
 function readCloth(r,info,out){
- const {materialIndexSize,vertexIndexSize,rigidSize,materials,positions,indices,joints,weightTypes}=info;
+ const {materialIndexSize,vertexIndexSize,rigidSize,materials,positions,indices,joints,weightTypes,weights}=info;
  const vertex=()=>vertexIndexSize===1?r.u():vertexIndexSize===2?r.u16():r.u32();
  const name=r.string();r.string();
  const shape=r.u(),material=r.index(materialIndexSize),group=r.u(),mask=r.u16();
@@ -86,12 +86,25 @@ function readCloth(r,info,out){
  if(end-first>3072)return;
  const points=[],runs=[],bones=new Set();
  for(const index of [...vertices].sort((a,b)=>a-b)){
-  const bone=joints[index*4];
-  if(weightTypes[index]!==0||!info.bones[bone]||bones.add(bone).size>16)return;
+  const type=weightTypes[index];
+  if(type>2||type!==0&&!weights)return;
   const initial=Array.from(positions.subarray(index*3,index*3+3));
   if(initial.some(x=>!Number.isFinite(x)||Math.abs(x)>1e6))return;
-  points.push({index,bone,initial,pinned:pins.has(index)||anchors.has(index),anchor:anchors.get(index),
-   bind:initial.map((v,k)=>v-info.bones[bone].pos[k])});
+  // Match the BDEF shader exactly. A zero-weight padding slot can have no bone.
+  const influences=[];
+  let totalWeight=0;
+  for(let k=0;k<(1<<type);k++){
+   const slot=index*4+k,bone=joints[slot],factor=type===0?1:weights[slot];
+   if(factor===0)continue;
+   if(!Number.isFinite(factor)||factor<0||factor>1||!info.bones[bone]||bones.add(bone).size>16)return;
+   const bind=initial.map((v,k)=>v-info.bones[bone].pos[k]);
+   if(bind.some(x=>!Number.isFinite(x)||Math.abs(x)>2e6))return;
+   influences.push({bone,factor,bind});
+   totalWeight+=factor;
+  }
+  if(Math.abs(totalWeight-1)>1e-4)return;
+  const {bone,bind}=influences[0];
+  points.push({index,bone,bind,initial,type,influences,pinned:pins.has(index)||anchors.has(index),anchor:anchors.get(index)});
   if(runs.at(-1)?.[1]===index*3)runs.at(-1)[1]+=3;
   else runs.push([index*3,index*3+3]);
  }
@@ -111,8 +124,8 @@ function readPmx(buffer,offset,info){
   out.softBodies=r.count(4096,120);
   out.cloths=[];
   for(let i=0;i<out.softBodies;i++)readCloth(r,info,out);
-  if(out.cloth)out.warnings.push('Tissus expérimentaux, contraintes de distance et contacts sommet-face entre couches. Clusters, aérodynamique et auto-collisions ignorés.');
-  if(out.softBodies>out.cloths.length)out.warnings.push('Corps souple hors périmètre conservé sans simulation. Maximum 4 nappes disjointes épinglées ou ancrées directement, 192 sommets et 384 triangles au total, 32 corps rigides. Par nappe, 96 sommets dans une plage de 1 024, 192 triangles et 16 os BDEF1.');
+  if(out.cloth)out.warnings.push('Tissus expérimentaux, contacts sommet-face entre couches et dans les plis. Balayage limité aux sommets des tissus. Clusters et aérodynamique ignorés.');
+  if(out.softBodies>out.cloths.length)out.warnings.push('Corps souple hors périmètre conservé sans simulation. Maximum 4 nappes disjointes épinglées ou ancrées directement, 192 sommets et 384 triangles au total, 32 corps rigides. Par nappe, 96 sommets dans une plage de 1 024, 192 triangles et 16 os BDEF1, BDEF2 ou BDEF4 à poids unitaires au total.');
  }
  out.trailingBytes=r.left;
  if(out.joints.some(j=>j.type!==0))out.warnings.push('Seules les articulations ressort 6 axes (type 0) sont utilisées par la dynamique secondaire.');

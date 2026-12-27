@@ -13,8 +13,77 @@ function install(app){
   if(!root.createImageBitmap)return {warning:'Décodage image non vérifié par ce navigateur.'};
   const bm=await createImageBitmap(file);const r={width:bm.width,height:bm.height};bm.close();if(!r.width||!r.height||r.width>8192||r.height>8192||r.width*r.height>16777216)throw Error('Image limitée à 8192 px et 16 millions de pixels.');return r;
  }
+ // Supplementary motions use the same local parsers, but never the replacement
+ // transaction. Hold the validated files separately from the editable UI report.
+ const supplements=new WeakMap(),saving=new WeakSet();
+ async function prepareSupplement(song,sceneVersion,entries,report){
+  const pack=song.scene?.mmd;
+  if(!pack?.files?.some(f=>f.role==='model'))throw Error('Aucun modèle PMX/PMD. Importe le modèle et ses textures avant d’ajouter une animation ou une pose.');
+  if(report.invalidFiles.length)throw Error('Ajout annulé. '+report.invalidFiles.map(f=>f.name+' — '+f.error).join(' · '));
+  if(entries.some(f=>!['vmd','vpd'].includes(f.kind)))throw Error('Pour compléter le pack, choisir uniquement des fichiers VMD ou VPD.');
+  if(entries.some(f=>f.kind==='vmd'&&![f.info.motionCount,f.info.morphCount,f.info.cameraCount,f.info.lightCount,f.info.shadowCount,f.info.displayCount].some(Boolean)))
+   throw Error('VMD sans clé utilisable.');
+  const files=pack.files,ids=new Set(pack.assetIds),paths=new Set(files.map(f=>K.pathKey(f.name)));
+  if(ids.size!==files.length||pack.assetIds.length!==files.length||new Set(files.map(f=>f.id)).size!==files.length||files.some(f=>!ids.has(f.id)))
+   throw Error('Liste des fichiers du pack incohérente.');
+  for(const f of entries)if(paths.has(K.pathKey(f.name)))throw Error('Chemin dupliqué dans le pack. Renomme le fichier avant de l’ajouter. '+f.name);
+  if(files.length+entries.length>200)throw Error('Pack limité à 200 fichiers, ajouts compris.');
+  let bytes=entries.reduce((n,f)=>n+f.size,0);
+  const all=[...entries,...files];
+  for(const f of files){
+   const asset=await app.store.get('assets',f.id);
+   if(!asset?.blob)throw Error('Fichier absent du pack. '+f.name);
+   bytes+=asset.blob.size;
+   if(asset.blob.size>80*MB||bytes>180*MB)throw Error('Limite de 80 Mo par fichier et 180 Mo par pack, ajouts compris.');
+   if(f.role!=='model')continue;
+   if(report.models.length>=4)throw Error('Quatre modèles maximum.');
+   const data=await asset.blob.arrayBuffer();
+   const model=f.kind==='pmd'?M.parsePmd(data,{full:true}):M.parsePmx(data,{full:true});
+   const audit=A.auditModel(model,f.name,all);
+   if(audit.blockers.length)throw Error(audit.blockers.join(' '));
+   report.models.push(audit);
+  }
+  const plan={append:true,entries,report,sceneVersion,songId:song.id};
+  supplements.set(plan,{song,sceneVersion,entries:structuredClone(entries),models:structuredClone(report.models)});
+  return plan;
+ }
+ async function commitSupplement(plan,confirmed){
+  const pending=supplements.get(plan);
+  if(!confirmed||!pending)throw Error('Confirme explicitement l’ajout au pack actuel.');
+  const {song,sceneVersion,entries,models}=pending;
+  if(app.song!==song||JSON.stringify(song.scene)!==sceneVersion||saving.has(song))
+   throw Error('Le morceau ou la scène a changé. Relance le contrôle avant ajout.');
+  const scene=structuredClone(song.scene),project=scene.mmd;
+  // Both solo selectors pick the first asset by role. Director clips reference
+  // immutable asset IDs and continue to point at their original motions.
+  project.assetIds.unshift(...entries.map(f=>f.id));
+  project.files.unshift(...entries.map(({blob,...meta})=>meta));
+  project.compatibilityReport={version:21,...project.compatibilityReport,models};
+  project.warnings=[...new Set(models.flatMap(m=>m.warnings))];
+  for(const model of models){
+   const file=project.files.find(f=>f.role==='model'&&f.name===model.name);
+   file.info={...file.info,compatibility:model,warnings:model.warnings};
+  }
+  const candidate={...song,scene};
+  // Adding a choice must not cause Auto Show to regenerate its existing tracks.
+  if(scene.autoShow)scene.autoShow.basis=root.PulseAutoShow.sourceKey(candidate);
+  const rows=entries.map(f=>['assets',{id:f.id,name:f.name,kind:'mmd-'+f.role,blob:f.blob}]);
+  rows.push(['songs',candidate]);
+  saving.add(song);
+  try{await app.store.atomic(rows);}finally{saving.delete(song);}
+  supplements.delete(plan);
+  song.scene=candidate.scene;
+  if(app.song===song){
+   app.modelLoaded=null;
+   try{await app.applyScene();}catch(e){app.lastMMDDiagnostic=['Ajout enregistré mais rendu non chargé. '+e.message];}
+   app.renderMMD();app.renderLibrary();$('mmdPanel').open=true;
+   app.toast(entries.length+' fichier(s) ajouté(s). Les pistes Director sont conservées.');
+  }
+  return candidate.scene.mmd;
+ }
  app.prepareMMDImport=async function(input,opts={}){
   const sourceSong=this.song;if(!sourceSong)throw Error('Choisir un morceau.');let files=[...input],archive=null;
+  const sceneVersion=JSON.stringify(sourceSong.scene);
   if(files.length===1&&/\.zip$/i.test(files[0].name)){archive=await P.unpackZip(files[0],opts);files=archive.files;}
   const selected=files.filter(f=>P.EXT.test(f.name)),ignored=files.filter(f=>!P.EXT.test(f.name)).map(f=>f.name).concat(archive?.ignored||[]);
   if(!selected.length||selected.length>200||selected.reduce((n,f)=>n+f.size,0)>180*MB)throw Error('Pack : 1 à 200 fichiers MMD/textures et 180 Mo maximum. RAR/7z : décompresser puis importer le dossier.');
@@ -23,7 +92,11 @@ function install(app){
    const kind=M.ext(name),model=['pmx','pmd'].includes(kind),e={id:C.uid(),name,kind,role:model?'model':kind==='vmd'?'motion':kind==='vpd'?'pose':'texture',blob,size:blob.size,info:{kind}};
    entries.push(e);if(model)continue;
    try{const info=await M.inspect(blob);e.role=M.role(info);e.info={kind:info.kind,duration:info.duration,motionCount:info.motionCount,cameraCount:info.cameraCount,morphCount:info.morphCount};
-    if(kind==='vmd')e.info.motionFeatures=root.PulseAutoShow.motionFeatures(M.parseVmd(await blob.arrayBuffer(),{full:true}));
+    if(kind==='vmd'){
+     for(const key of ['version','lightCount','shadowCount','displayCount','ikCount'])e.info[key]=info[key];
+     e.info.motionFeatures=root.PulseAutoShow.motionFeatures(M.parseVmd(await blob.arrayBuffer(),{full:true}));
+    }
+    if(kind==='vpd')e.info.bones=info.bones;
     if(e.role==='texture')e.info.dimensions=await decodeTexture(blob);
    }catch(err){if(e.role==='texture')e.decodeError=err.message;else{e.invalid=err.message;invalidFiles.push({name,error:err.message});}}
    await new Promise(r=>setTimeout(r,0));
@@ -33,11 +106,12 @@ function install(app){
    }catch(err){e.invalid=err.message;models.push({name:e.name,format:e.kind.toUpperCase(),status:'blocked',blockers:[err.message],warnings:[],textures:[],compatibleMotions:[],missingTextures:0});}
    await new Promise(r=>setTimeout(r,0));
   }
-  if(!models.length)throw Error('Aucun modèle PMX/PMD. Un VMD est une motion, un PMM un projet : ce ne sont pas des modèles.');
-  const report={version:21,archive:archive?.archive||null,encoding:archive?.encoding||null,models,ignored,invalidFiles,rendererAvailable:app.stage.available,limits:{bones:1024,vertices:350000,triangles:500000,models:4},notice:'Contrôle technique, fidélité non certifiée. Tissus PMX 2.1 limités à quatre nappes BDEF1 épinglées ou ancrées. Toon simplifié. Bullet et effets MME non exécutés.'};
-  return {entries,report,songId:sourceSong.id,sceneVersion:JSON.stringify(sourceSong.scene)};
+  const report={version:21,archive:archive?.archive||null,encoding:archive?.encoding||null,models,ignored,invalidFiles,rendererAvailable:app.stage.available,limits:{bones:1024,vertices:350000,triangles:500000,models:4},notice:'Contrôle technique, fidélité non certifiée. Tissus PMX 2.1 limités à quatre nappes BDEF1, BDEF2 ou BDEF4 épinglées ou ancrées. Toon simplifié. Bullet et effets MME non exécutés.'};
+  if(!models.length)return prepareSupplement(sourceSong,sceneVersion,entries,report);
+  return {entries,report,songId:sourceSong.id,sceneVersion};
  };
- app.commitMMDImport=async function(plan,{models,allowMissing=false}={}){
+ app.commitMMDImport=async function(plan,{models,allowMissing=false,confirmAppend=false}={}){
+  if(plan.append||supplements.has(plan))return commitSupplement(plan,confirmAppend===true);
   if(this.song?.id!==plan.songId||JSON.stringify(this.song.scene)!==plan.sceneVersion)throw Error('Le morceau ou la scène a changé : relancer le contrôle avant import.');
   models||=plan.report.models.filter(m=>!m.blockers.length).slice(0,4).map(m=>m.name);
   const reports=A.selectedReport(plan.report,models);if(!allowMissing&&reports.some(m=>m.missingTextures))throw Error('Textures manquantes/illisibles. Complète le dossier ou accepte explicitement le rendu incomplet.');
@@ -56,8 +130,40 @@ function install(app){
  app.importMMDFiles=async function(files,opts={}){return this.commitMMDImport(await this.prepareMMDImport(files,opts),opts);};
  function chosen(){return [...$('modal').querySelectorAll('[data-import-model]:checked')].map(e=>e.value);}
  function updateButton(){if(!active)return;const models=active.report.models.filter(m=>chosen().includes(m.name)),bad=!models.length||models.length>4||models.some(m=>m.blockers.length)||models.some(m=>m.missingTextures)&&!$('miMissing').checked;$('miCommit').disabled=bad;$('miPreview').disabled=models.length!==1||!app.stage.available;$('miCount').textContent=models.length+' modèle(s) choisi(s) / 4 maximum';}
+ function showSupplement(plan){
+  const {entries,report}=plan,labels={motion:'Danse ou expressions',camera:'Caméra et éclairage',pose:'Pose'};
+  const details=entries.map(f=>{
+   const i=f.info;
+   const counts=f.kind==='vpd'?i.bones+' os · '+i.morphCount+' morphs':
+    'VMD '+i.version+' · '+i.motionCount+' clés d’os · '+i.morphCount+' morphs · '+i.cameraCount+' caméras · '+i.lightCount+' lumières · '+i.shadowCount+' ombres · '+i.displayCount+' affichages · '+i.ikCount+' commandes IK';
+   const match=f.role==='motion'?report.models.map(m=>{
+    const v=m.compatibleMotions.find(v=>v.name===f.name);
+    return v?'<p>'+esc(m.name)+' · '+v.matched+'/'+v.total+' noms d’os et '+v.matchedMorphs+'/'+v.totalMorphs+' morphs communs.</p>':'';
+   }).join(''):'';
+   return '<article class="mmd-model-audit"><strong>'+esc(f.name)+'</strong><p>'+labels[f.role]+' · '+counts+'</p>'+match+'</article>';
+  }).join('');
+  app.openModal(`<div class="eyebrow">MMD / AJOUT AU PACK</div><h2>COMPLÉTER LE PACK ACTUEL</h2>
+   <p>Pour « ${esc(app.song.title)} » · ${report.models.map(m=>esc(m.name)).join(' · ')}</p>
+   <div class="mmd-model-audits">${details}</div>
+   <p>En solo, le premier nouveau fichier de chaque type devient prioritaire. Les pistes VMD animent les os de la pose VPD. Une caméra désactivée le reste.</p>
+   <p>Les fichiers précédents et les pistes Director et Auto Show restent en place. Dans Director, sélectionne la nouvelle danse dans un clip ou active la caméra VMD du clip.</p>
+   ${report.ignored.length?'<p>'+report.ignored.length+' fichier(s) ignoré(s).</p>':''}
+   <label class="check"><input id="miConfirmAppend" type="checkbox"> Je confirme l’ajout au pack de ce morceau.</label>
+   <div class="buttons"><button id="miCommit" class="primary" disabled>Ajouter au pack</button><button id="miCancel">Annuler sans enregistrer</button></div>`);
+  active=plan;$('modal').classList.add('mmd-import-modal');
+  $('miCancel').onclick=()=>app.closeModal();
+  $('miConfirmAppend').onchange=()=>{$('miCommit').disabled=!$('miConfirmAppend').checked;};
+  $('miCommit').onclick=()=>app.run(async()=>{
+   if(active!==plan)return;
+   await app.commitMMDImport(plan,{confirmAppend:$('miConfirmAppend').checked});
+   if(active===plan)app.closeModal();
+  },'Ajout des fichiers MMD…');
+  return plan;
+ }
  async function showPreflight(files,opts={}){
-  const plan=await app.prepareMMDImport(files,opts);app.openModal(`<div class="eyebrow">MMD / CONTRÔLE AVANT IMPORT</div><h2>TON MODÈLE, AVANT LA SCÈNE.</h2><p>Un PMX/PMD contient le modèle. Les textures doivent l’accompagner ; les VMD sont des animations séparées. Aucun fichier de ce pack n’est encore enregistré.</p><p class="muted">${esc(plan.report.notice)}</p>${!app.stage.available?'<p class="mmd-alert">WebGL2 indisponible : édition et sauvegarde possibles, mais pas de personnages 3D ici.</p>':''}<div class="mmd-model-audits">${plan.report.models.map((m,i)=>`<article class="mmd-model-audit ${m.status}"><label class="check"><input type="checkbox" data-import-model value="${esc(m.name)}" ${!m.blockers.length&&i<4?'checked':''} ${m.blockers.length?'disabled':''}><strong>${esc(m.name)}</strong></label><p>${m.blockers.length?'REFUSÉ':m.status==='partial'?'IMPORTABLE AVEC LIMITES':'STRUCTURE IMPORTABLE · à vérifier visuellement'}</p>${m.stats?`<p>${m.stats.vertices.toLocaleString('fr')} sommets · ${m.stats.triangles.toLocaleString('fr')} triangles · ${m.stats.bones} os · ${m.stats.materials} matériaux<br>Danse auto : ${m.stats.proceduralBones} os reconnus. Textures à compléter : ${m.missingTextures}.${m.physics?.bodies||m.physics?.softBodies?'<br>'+m.physics.bodies+' corps, '+m.physics.joints+' articulations, '+m.physics.clothLayers+'/'+m.physics.softBodies+' nappes, '+m.physics.clothVertices+' sommets de tissu et '+m.physics.clothAnchors+' ancres. Dynamique secondaire optionnelle.':''}</p>`:''}${m.blockers.map(e=>`<p class="mmd-alert">${esc(e)}</p>`).join('')}<details ${m.missingTextures?'open':''}><summary>${m.warnings.length} avertissement(s) & compatibilité des motions</summary>${m.warnings.map(e=>`<p>${esc(e)}</p>`).join('')}${m.compatibleMotions.map(v=>`<p>VMD ${esc(v.name)} : ${v.matched}/${v.total} noms d’os correspondants · ${v.matchedMorphs||0}/${v.totalMorphs||0} morphs correspondants. Ce ratio ne certifie pas une chorégraphie adaptée.</p>`).join('')}</details></article>`).join('')}</div>${plan.report.invalidFiles.length?`<p class="mmd-alert">Motions/poses invalides exclues : ${plan.report.invalidFiles.map(f=>esc(f.name)+' — '+esc(f.error)).join('; ')}</p>`:''}<p>${plan.report.ignored.length} fichier(s) hors runtime ignoré(s) ; aucun script ni effet MME exécuté.</p><label class="check"><input id="miMissing" type="checkbox"> J’accepte les textures absentes/illisibles : rendu incomplet, matériaux de secours.</label><p id="miCount"></p><div class="buttons"><button id="miPreview">Tester un modèle en 3D sans enregistrer</button><button id="miExport">Exporter le diagnostic JSON</button><button id="miCommit" class="primary">${app.song.scene.mmd?'Remplacer le pack et sa timeline':'Importer la sélection'}</button><button id="miCancel">Annuler sans modifier le morceau</button></div>${app.song.scene.mmd?'<p class="mmd-alert">Ce remplacement détache la timeline MMD précédente. Exporte le morceau pour la conserver. Les partitions restent intactes.</p>':''}<p id="miMessage" role="status"></p><canvas id="miCanvas" width="800" height="450" hidden aria-label="Aperçu technique du modèle MMD"></canvas>`);
+  const plan=await app.prepareMMDImport(files,opts);
+  if(plan.append)return showSupplement(plan);
+  app.openModal(`<div class="eyebrow">MMD / CONTRÔLE AVANT IMPORT</div><h2>TON MODÈLE, AVANT LA SCÈNE.</h2><p>Un PMX/PMD contient le modèle. Les textures doivent l’accompagner ; les VMD sont des animations séparées. Aucun fichier de ce pack n’est encore enregistré.</p><p class="muted">${esc(plan.report.notice)}</p>${!app.stage.available?'<p class="mmd-alert">WebGL2 indisponible : édition et sauvegarde possibles, mais pas de personnages 3D ici.</p>':''}<div class="mmd-model-audits">${plan.report.models.map((m,i)=>`<article class="mmd-model-audit ${m.status}"><label class="check"><input type="checkbox" data-import-model value="${esc(m.name)}" ${!m.blockers.length&&i<4?'checked':''} ${m.blockers.length?'disabled':''}><strong>${esc(m.name)}</strong></label><p>${m.blockers.length?'REFUSÉ':m.status==='partial'?'IMPORTABLE AVEC LIMITES':'STRUCTURE IMPORTABLE · à vérifier visuellement'}</p>${m.stats?`<p>${m.stats.vertices.toLocaleString('fr')} sommets · ${m.stats.triangles.toLocaleString('fr')} triangles · ${m.stats.bones} os · ${m.stats.materials} matériaux<br>Danse auto : ${m.stats.proceduralBones} os reconnus. Textures à compléter : ${m.missingTextures}.${m.physics?.bodies||m.physics?.softBodies?'<br>'+m.physics.bodies+' corps, '+m.physics.joints+' articulations, '+m.physics.clothLayers+'/'+m.physics.softBodies+' nappes, '+m.physics.clothVertices+' sommets de tissu et '+m.physics.clothAnchors+' ancres. Dynamique secondaire optionnelle.':''}</p>`:''}${m.blockers.map(e=>`<p class="mmd-alert">${esc(e)}</p>`).join('')}<details ${m.missingTextures?'open':''}><summary>${m.warnings.length} avertissement(s) & compatibilité des motions</summary>${m.warnings.map(e=>`<p>${esc(e)}</p>`).join('')}${m.compatibleMotions.map(v=>`<p>VMD ${esc(v.name)} : ${v.matched}/${v.total} noms d’os correspondants · ${v.matchedMorphs||0}/${v.totalMorphs||0} morphs correspondants. Ce ratio ne certifie pas une chorégraphie adaptée.</p>`).join('')}</details></article>`).join('')}</div>${plan.report.invalidFiles.length?`<p class="mmd-alert">Motions/poses invalides exclues : ${plan.report.invalidFiles.map(f=>esc(f.name)+' — '+esc(f.error)).join('; ')}</p>`:''}<p>${plan.report.ignored.length} fichier(s) hors runtime ignoré(s) ; aucun script ni effet MME exécuté.</p><label class="check"><input id="miMissing" type="checkbox"> J’accepte les textures absentes/illisibles : rendu incomplet, matériaux de secours.</label><p id="miCount"></p><div class="buttons"><button id="miPreview">Tester un modèle en 3D sans enregistrer</button><button id="miExport">Exporter le diagnostic JSON</button><button id="miCommit" class="primary">${app.song.scene.mmd?'Remplacer le pack et sa timeline':'Importer la sélection'}</button><button id="miCancel">Annuler sans modifier le morceau</button></div>${app.song.scene.mmd?'<p class="mmd-alert">Ce remplacement détache la timeline MMD précédente. Exporte le morceau pour la conserver. Les partitions restent intactes.</p>':''}<p id="miMessage" role="status"></p><canvas id="miCanvas" width="800" height="450" hidden aria-label="Aperçu technique du modèle MMD"></canvas>`);
   active=plan;$('modal').classList.add('mmd-import-modal');for(const e of $('modal').querySelectorAll('[data-import-model],#miMissing'))e.onchange=updateButton;
   $('miCancel').onclick=()=>app.closeModal();$('miExport').onclick=()=>root.PulseServices.download(JSON.stringify(plan.report,null,2),'DIVA_PULSE_DIAGNOSTIC_MMD.json');
   $('miCommit').onclick=()=>app.run(async()=>{await app.commitMMDImport(plan,{models:chosen(),allowMissing:$('miMissing').checked});app.closeModal();},'Enregistrement atomique du pack MMD…');
@@ -72,6 +178,15 @@ function install(app){
  }
  const panel=$('mmdPanel');panel.insertAdjacentHTML('beforeend',`<section class="mmd-import-guide"><h3>IMPORTER UN MODÈLE TÉLÉCHARGÉ</h3><p>ZIP ou dossier complet, textures incluses. RAR/7z : décompresser d’abord. PMM, X, effets MME et scripts ne sont pas chargés.</p><div class="buttons"><button id="importMmdZip">＋ Importer un ZIP MMD</button><label>Noms dans les ZIP anciens<select id="mmdZipEncoding"><option value="auto">Auto UTF-8 / japonais</option><option value="utf-8">UTF-8</option><option value="shift-jis">Japonais Shift-JIS</option></select></label><button id="showMmdAudit">Diagnostic du pack actuel</button></div><input id="mmdZipInput" type="file" accept=".zip" hidden><div class="buttons"><button id="setDefaultMmd">Utiliser cette troupe pour les futures musiques</button><button id="clearDefaultMmd">Ne plus réutiliser automatiquement</button></div><p id="mmdDefaultStatus" role="status"></p></section>`);
  for(const id of ['mmdInput','mmdFolderInput','mmdZipInput'])$(id).onchange=e=>{const files=[...e.target.files];e.target.value='';if(files.length)app.run(()=>showPreflight(files,{encoding:$('mmdZipEncoding').value}),'Contrôle local des modèles & textures…');};
+ $('importMmdZip').insertAdjacentHTML('beforebegin','<button id="appendMmd">＋ Ajouter un VMD ou VPD au pack</button><input id="mmdSupplement" type="file" accept=".vmd,.vpd" multiple hidden>');
+ $('appendMmd').onclick=()=>$('mmdSupplement').click();
+ $('mmdSupplement').onchange=e=>{
+  const files=[...e.target.files];e.target.value='';
+  if(files.length)app.run(()=>{
+   if(files.some(f=>!/[.](vmd|vpd)$/i.test(f.name)))throw Error('Choisir uniquement des fichiers VMD ou VPD.');
+   return showPreflight(files);
+  },'Contrôle local des animations MMD…');
+ };
  $('mmdInput').accept='.pmx,.pmd,.vmd,.vpd,.png,.jpg,.jpeg,.bmp,.tga,.sph,.spa,.webp,.zip';$('importMmdZip').onclick=()=>$('mmdZipInput').click();
  $('showMmdAudit').onclick=()=>{const r=app.song?.scene?.mmd?.compatibilityReport;if(!r)return app.toast('Réimporte ce pack pour obtenir le contrôle V21.');app.openModal('<h2>DIAGNOSTIC DU PACK</h2><p>Contrôle à l’import, non certification visuelle. Les limites de rendu restent applicables.</p><pre class="mmd-report">'+esc(JSON.stringify(r,null,2))+'</pre>');};
  function renderDefault(){const source=app.songs.find(s=>s.id===app.settings.mmdDefaultSourceId);$('mmdDefaultStatus').textContent=source?.scene?.mmd?'Nouvelles musiques → troupe de « '+source.title+' ». Les scènes déjà créées ne changent pas.':'Aucune troupe automatique. Choisis un morceau contenant ton pack puis active ce réglage.';}

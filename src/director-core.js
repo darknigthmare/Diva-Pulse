@@ -58,7 +58,7 @@ function clipState(clips,time){
 }
 function motionFrame(motion,local,loop){
  // Compile and cache once, never flatten every bone track per render frame.
- if(motion._maxFrame===undefined){let max=0;for(const list of [...motion.boneTracks.values(),...motion.morphTracks.values(),motion.cameraTracks||[]])for(const k of list)max=Math.max(max,k.frame);motion._maxFrame=max;}
+ if(motion._maxFrame===undefined){let max=0;for(const list of [...motion.boneTracks.values(),...motion.morphTracks.values(),motion.cameraTracks||[],motion.lightTracks||[],motion.shadowTracks||[],motion.displayTracks||[]])for(const k of list)max=Math.max(max,k.frame);motion._maxFrame=max;}
  const duration=motion._maxFrame/30;
  return (loop&&duration>0?(Math.max(0,local)%duration):Math.max(0,local))*30;
 }

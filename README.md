@@ -8,6 +8,8 @@ Lancer `LANCER_WINDOWS.bat` sous Windows ou `LANCER_MAC_LINUX.command` sous macO
 
 ## Scène et retours en jeu
 
+[Guide du Studio et des fichiers MMD](docs/STUDIO_MMD_V37.md) · Ajouter un VMD ou VPD au pack actuel, vérifier les voyelles, personnaliser le HUD et les célébrations ou suivre ses XP.
+
 [Guide des concerts V37](docs/CONCERT_V37.md) · Débloquer quatre tournées, éditer les voyelles, essayer les tissus multicouches et régler les reflets en qualité Haute.
 
 Dans **Réglages → Affichage & accessibilité**, le **Rendu cinéma** ajoute les ombres et la brume dès la qualité Équilibrée. Choisir Haute pour les rayons volumétriques ou décocher l’option pour retrouver l’éclairage classique. Les sons de frappe se testent séparément dans les réglages. L’Académie propose un essai guidé à 75 % avant chaque leçon.

@@ -105,12 +105,62 @@ function pcm(spec,sampleRate){
  }
  out[0]=out[out.length-1]=0;return out;
 }
+// One rendered stereo buffer per crowd cue. Filtered air, short hand contacts
+// and their early room reflections share one voice, regardless of crowd size.
+const CROWD=new Map([['crowd',1.45],['applause',2.2],['impact',.19]]);
+function audiencePCM(name,rate,channel=0){
+ if(!CROWD.has(name)||!Number.isFinite(rate)||rate<8000||rate>192000)throw Error('Ambiance audio invalide.');
+ const out=new Float32Array(Math.ceil(rate*CROWD.get(name)));
+ let seed=71137+channel*173,low=0,mid=0;
+ const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2147483648-1;};
+ const impact=name==='impact',applause=name==='applause';
+ const highCut=1-Math.exp(-2*Math.PI*(impact?240:applause?2300:1160)/rate);
+ const lowCut=1-Math.exp(-2*Math.PI*(impact?55:400)/rate);
+ for(let i=0;i<out.length;i++){
+  const t=i/rate,n=noise();
+  mid+=highCut*(n-mid);low+=lowCut*(mid-low);
+  const air=mid-low;
+  out[i]=impact?air*3.1*Math.exp(-t*18)+n*.45*Math.exp(-t*170):
+   air*(applause?.24:.68)*(.88+.12*Math.sin(16*t+channel));
+ }
+ if(!impact){
+  // Clap arrivals are scattered, with short double contacts and a room tail.
+  for(let j=0;j<(applause?155:24);j++){
+   const at=Math.floor((noise()+1)*.46*out.length);
+   const length=Math.floor(rate*(.024+noise()*.01)),amp=(applause?.54:.17)*(.7+.3*noise());
+   let last=0;
+   for(let k=0;k<length;k++){
+    const sample=noise(),contact=(sample-last*.6)*amp*(1-k/length)**3;
+    last=sample;
+    out[at+k]+=contact;
+    out[at+k+Math.floor(rate*.009)]+=contact*.32;
+    out[at+k+Math.floor(rate*(.037+channel*.006))]+=contact*.15;
+   }
+  }
+ }
+ for(let i=0;i<out.length;i++){
+  const u=i/(out.length-1);
+  const env=Math.min(1,u*(impact?36:10),(1-u)*(impact?5:3.1));
+  out[i]=clamp(out[i]*env,-.9,.9);
+ }
+ return out;
+}
 class SoundBank{
  constructor(audio){this.audio=audio;this.cache=new Map();this.voices=new Set();this.stats={played:0,dropped:0};}
- stop(){for(const v of [...this.voices]){try{v.source.stop();}catch{}v.cleanup();}}
+ stop(crowdOnly=false){for(const v of [...this.voices]){if(crowdOnly&&!v.crowd)continue;try{v.source.stop();}catch{}v.cleanup();}}
  play(event,settings={}){try{return this._play(event,settings||{});}catch{this.stats.dropped++;return false;}}
  prepareContext(ctx){if(this.context!==ctx){this.stop();this.cache.clear();this.context=ctx;}}
  bufferFor(ctx,event,style){
+  if(CROWD.has(event?.crowd)){
+   const key='crowd/'+ctx.sampleRate+'/'+event.crowd;
+   if(this.cache.has(key))return this.cache.get(key);
+   const left=audiencePCM(event.crowd,ctx.sampleRate);
+   const buffer=ctx.createBuffer(2,left.length,ctx.sampleRate);
+   buffer.copyToChannel(left,0);buffer.copyToChannel(audiencePCM(event.crowd,ctx.sampleRate,1),1);
+   if(this.cache.size>=MAX_CACHE)this.cache.delete(this.cache.keys().next().value);
+   this.cache.set(key,buffer);
+   return buffer;
+  }
   const spec=soundSpec(event,style);if(!spec)return null;
   const key=JSON.stringify([ctx.sampleRate,style,spec]);let buffer=this.cache.get(key);
   if(!buffer){const data=pcm(spec,ctx.sampleRate);buffer=ctx.createBuffer(1,data.length,ctx.sampleRate);buffer.copyToChannel(data,0);
@@ -130,14 +180,27 @@ class SoundBank{
   const a=this.audio,ctx=a.ctx,opts=options(settings);
   if(!ctx||ctx.state!=='running'||!a.sfxGain||settings.hitSound===false||!(a.sfxVolume>0))return false;
   if(['MISS','WRONG','SAD'].includes(event?.rating)&&!opts.missSound)return false;
-  const spec=soundSpec(event,opts.sfxStyle);if(!spec)return false;
+  const crowd=event?.crowd;
+  if(crowd){
+   if(!CROWD.has(crowd)||settings.crowdSound!==true||root.document?.hidden)return false;
+   if(crowd==='applause'&&settings.resultSound===false)return false;
+  }else if(!soundSpec(event,opts.sfxStyle))return false;
   this.prepareContext(ctx);
+  if(crowd){
+   let count=0;
+   for(const v of this.voices)if(v.crowd){
+    if(v.crowd===crowd||++count>=2){this.stats.dropped++;return false;}
+   }
+  }else if(this.voices.size>=MAX_VOICES){
+   // A reaction may never crowd out the sound of a judged note.
+   for(const v of this.voices)if(v.crowd){try{v.source.stop();}catch{}v.cleanup();break;}
+  }
   if(this.voices.size>=MAX_VOICES){this.stats.dropped++;return false;}
   const buffer=this.bufferFor(ctx,event,opts.sfxStyle);
-  const source=ctx.createBufferSource(),gain=ctx.createGain();gain.gain.value=.12;source.buffer=buffer;
+  const source=ctx.createBufferSource(),gain=ctx.createGain();gain.gain.value=crowd?(crowd==='impact'?.15:.19):.12;source.buffer=buffer;
   if(event.milestone&&source.playbackRate)
    source.playbackRate.value=event.milestone%100===0?1.42:event.milestone%50===0?1.29:1.18;
-  const v={source,cleanup:()=>{source.onended=null;try{source.disconnect();gain.disconnect();}catch{}this.voices.delete(v);}};
+  const v={source,crowd,cleanup:()=>{source.onended=null;try{source.disconnect();gain.disconnect();}catch{}this.voices.delete(v);}};
   try{source.connect(gain);gain.connect(a.sfxGain);source.onended=v.cleanup;this.voices.add(v);source.start();this.stats.played++;return true;}
   catch{v.cleanup();this.stats.dropped++;return false;}
  }
@@ -149,8 +212,33 @@ function install(app){
  app.feedback33={effects,sounds};
  const reduced=()=>motion.matches||app.settings.reduceMotion===true;
  app.isMotionReduced=reduced;
- const reset=()=>{effects.clear();sounds.stop();};
- app.consumeFeedback33=(event,now)=>{const c=effects.push(event,now);if(c&&!app.paused)sounds.play(c.milestone?{...event,milestone:c.milestone}:event,app.settings);};
+ let celebration=null;
+ const clearCelebration=()=>{celebration?.remove();celebration=null;};
+ const reset=()=>{effects.clear();sounds.stop();clearCelebration();};
+ const festive=()=>app.settings.concertBursts===true&&!reduced()&&!app.settings.reducedEffects&&
+  app.settings.graphicsQuality>0&&options(app.settings).vfxIntensity>0&&!document.hidden;
+ const celebrate=title=>{
+  if(!festive())return;
+  const box=document.createElement('span');
+  box.className='celebration33';box.setAttribute('aria-hidden','true');
+  box.style.setProperty('--strength',options(app.settings).vfxIntensity);
+  const count=app.settings.graphicsQuality<1?10:20;
+  for(let i=0;i<count;i++){
+   const chip=document.createElement('span'),angle=i*2.39996323;
+   const x=Math.cos(angle)*(40+7*(i%4)),y=Math.sin(angle)*(38+6*(i%3))-20;
+   chip.style.setProperty('--x',x+'px');chip.style.setProperty('--y',y+'px');
+   chip.style.setProperty('--spin',(110+i*37)+'deg');
+   box.append(chip);
+  }
+  celebration=box;title.append(box);
+  box.onanimationend=e=>{if(e.target===box&&box===celebration)clearCelebration();};
+ };
+ app.consumeFeedback33=(event,now)=>{
+  const c=effects.push(event,now);if(!c||app.paused)return;
+  sounds.play(c.milestone?{...event,milestone:c.milestone}:event,app.settings);
+  if(c.milestone&&app.mode==='play'&&app.settings.crowdSound===true)
+   sounds.play({crowd:c.milestone%50?'impact':'crowd'},app.settings);
+ };
  app.drawFeedback33=function(ctx,rect,rad,now,time){
   const list=effects.frame(now),opts=options(this.settings);if(this.settings.reducedEffects||opts.vfxIntensity<=0)return;
   const calm=reduced()||this.settings.graphicsQuality===0,intensity=opts.vfxIntensity;
@@ -162,6 +250,12 @@ function install(app){
     const radius=rad+5+(calm?0:p*(good?32:9));ctx.globalAlpha=(1-p)*intensity;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=calm?2:Math.max(1,2.6*(1-p));
     ctx.beginPath();
     if(good){ctx.arc(x,y,radius,0,Math.PI*2);ctx.stroke();
+     if(!calm&&this.settings.concertBursts===true&&(c.milestone||c.rating==='COOL')){
+      // Two short, opposing shock arcs leave the centre of the note clear.
+      const start=c.rotation+p*1.7,reach=radius+rad*(c.milestone?1.2:.55)*p+5;
+      ctx.beginPath();ctx.arc(x,y,reach,start,start+1.3);ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y,reach,start+Math.PI,start+Math.PI+1.3);ctx.stroke();
+     }
      if(!calm&&budget&&(c.rating==='COOL'||c.milestone)){
       const count=Math.min(budget,this.settings.graphicsQuality<1?4:c.milestone>=100?16:c.milestone?12:8);
       spray(ctx,c,x,y,rad,count);budget-=count;
@@ -181,22 +275,32 @@ function install(app){
   <label>Intensité des effets<input id="vfxIntensity" type="range" min="0" max="1" step=".05"><output id="vfxIntensityOut"></output></label>
   <label>Signature sonore<select id="sfxStyle"><option value="pulse">Pulse · cristal</option><option value="arcade">Arcade · harmonique</option><option value="soft">Soft · doux</option></select></label>
   <label class="check"><input id="missSound" type="checkbox"> Signaler les erreurs par un son discret</label>
+  <label class="check"><input id="crowdSound" type="checkbox"> Foule, impacts de combo et applaudissements</label>
+  <label class="check"><input id="concertBursts" type="checkbox"> Ondes d’impact et confettis sur le rang final</label>
+  <p>La foule réagit au départ du live et aux combos. Les applaudissements suivent le son de victoire. Leur volume suit celui des touches.</p>
   <label>Son à tester<select id="soundPreview33">
    <option value="tap">Frappe</option><option value="hold">Maintien</option><option value="slide">Glissé</option>
    <option value="chain">Chaîne</option><option value="combo">Combo ×25</option>
    <option value="clear">Live réussi</option><option value="record">Record</option><option value="perfect">Full combo</option>
+   <option value="crowd">Foule</option><option value="impact">Impact</option><option value="applause">Applaudissements</option>
   </select></label>
   <label class="check"><input id="resultSound" type="checkbox"> Son de victoire en fin de partie classée</label>
   <button id="testFeedback33">Écouter le son</button>
   <p id="motionPreference33" role="status"></p>
   <p>Les effets respectent « Réduire les éclats », « Réduire les mouvements » et la préférence du système. Au maximum 48 impacts, 96 étincelles et 12 sons simultanés. Aucun flash plein écran.</p>
  </section>`);
- const sync=()=>{const o=options(app.settings);$('resultSound').checked=app.settings.resultSound!==false;$('vfxIntensity').value=o.vfxIntensity;$('vfxIntensityOut').textContent=Math.round(o.vfxIntensity*100)+' %';$('sfxStyle').value=o.sfxStyle;$('missSound').checked=o.missSound;$('motionPreference33').textContent=reduced()?'Mouvements réduits : halos fixes, sans particules.':'Effets localisés actifs ; symboles et timing prioritaires.';};
+ const sync=()=>{
+  $('crowdSound').checked=app.settings.crowdSound===true;
+  $('concertBursts').checked=app.settings.concertBursts===true;
+  const o=options(app.settings);$('resultSound').checked=app.settings.resultSound!==false;$('vfxIntensity').value=o.vfxIntensity;$('vfxIntensityOut').textContent=Math.round(o.vfxIntensity*100)+' %';$('sfxStyle').value=o.sfxStyle;$('missSound').checked=o.missSound;$('motionPreference33').textContent=reduced()?'Mouvements réduits : halos fixes, sans particules.':'Effets localisés actifs ; symboles et timing prioritaires.';};
  wrap('applySettings',prev=>{Object.assign(app.settings,options(app.settings));prev();syncMotion();
   if(app.audio.sfxGain)app.audio.sfxGain.gain.setTargetAtTime(app.audio.sfxVolume,app.audio.ctx.currentTime,.01);
-  if(!app.settings.hitSound||app.audio.sfxVolume===0)sounds.stop();sync();});
+  if(!app.settings.hitSound||app.audio.sfxVolume===0)sounds.stop();
+  else if(app.settings.crowdSound!==true||app.settings.resultSound===false)sounds.stop(true);
+  if(!festive())clearCelebration();
+  sync();});
  wrap('renderSettings',prev=>{prev();sync();});
- for(const id of ['vfxIntensity','sfxStyle','missSound','resultSound'])$(id).onchange=()=>{
+ for(const id of ['vfxIntensity','sfxStyle','missSound','resultSound','crowdSound','concertBursts'])$(id).onchange=()=>{
   const el=$(id),value=el.type==='checkbox'?el.checked:id==='vfxIntensity'?Number(el.value):el.value;
   app.run(async()=>{
    try{await app.savePreferences({[id]:value});app.applySettings();}finally{sync();}
@@ -208,7 +312,9 @@ function install(app){
   if(app.view!=='settings')return;
   const lane=example==='slide'||example==='chain'?4:0;
   const note={lane,type:example==='combo'?'tap':example};
-  const played=sounds.play(RESULT_SOUNDS.has(example)?{resultCue:example}:
+  if(CROWD.has(example)&&app.settings.crowdSound!==true)return app.toast('Active les sons de foule pour écouter cet effet.');
+  if(example==='applause'&&app.settings.resultSound===false)return app.toast('Active le son de victoire pour écouter les applaudissements.');
+  const played=sounds.play(CROWD.has(example)?{crowd:example}:RESULT_SOUNDS.has(example)?{resultCue:example}:
    {rating:'COOL',note,milestone:example==='combo'?25:0},app.settings);
   app.toast(played?'Son joué.':'Vérifiez les sons de frappe et leur volume.');
  },'Essai sonore…');
@@ -216,8 +322,28 @@ function install(app){
  // Reconcile before the existing frame as well, never after stage rendering.
  const syncMotion=()=>{const value=reduced();document.documentElement.dataset.reducedMotion=String(value);if(app.stage.reduceMotion!==value){effects.clear(effects.combo);app.stage.reduceMotion=value;sync();}};
  motion.addEventListener?.('change',syncMotion);
- wrap('frame',(prev,ts)=>{syncMotion();return prev(ts);});
- wrap('startGame',async(prev,...args)=>{reset();return prev(...args);});
+ wrap('frame',(prev,ts)=>{syncMotion();if(celebration&&(!festive()||app.audio.ctx?.state!=='running'))clearCelebration();return prev(ts);});
+ document.addEventListener?.('visibilitychange',()=>{if(document.hidden)clearCelebration();});
+ // Render the longer stereo buffers before the transport starts its count-in.
+ if(app.prepareAudio)wrap('prepareAudio',(prev,...args)=>{
+  const ready=prev(...args);
+  if(app.settings.crowdSound!==true||!app.settings.hitSound||!(app.audio.sfxVolume>0))return ready;
+  return ready.then(buffer=>{
+   const ctx=app.audio.ctx;
+   if(ctx?.state==='running')try{
+    sounds.prepareContext(ctx);
+    for(const crowd of CROWD.keys())sounds.bufferFor(ctx,{crowd});
+   }catch{/* An unavailable cosmetic effect must never cancel playback. */}
+   return buffer;
+  });
+ });
+ wrap('startGame',async(prev,...args)=>{
+  reset();
+  const started=await prev(...args);
+  if(started!==false&&app.view==='game'&&app.mode==='play'&&!app.paused&&app.settings.crowdSound===true)
+   sounds.play({crowd:'crowd'},app.settings);
+  return started;
+ });
  wrap('showView',(prev,view,...args)=>{if(view!=='game')reset();return prev(view,...args);});
  wrap('pause',prev=>{effects.clear(effects.combo);sounds.stop();return prev();});
  wrap('finish',async(prev,...args)=>{
@@ -225,9 +351,13 @@ function install(app){
   const completed=await prev(...args);
   if(!completed?.result||!completed.current()||app.view!=='results')return completed;
   const cueName=resultCue(completed);
-  if(cueName&&app.settings.resultSound!==false&&!document.hidden)sounds.play({resultCue:cueName},app.settings);
+  if(cueName&&app.settings.resultSound!==false&&!document.hidden){
+   sounds.play({resultCue:cueName},app.settings);
+   if(app.settings.crowdSound===true)sounds.play({crowd:'applause'},app.settings);
+  }
   const title=$('resultRank');
   title.dataset.reward=cueName||'';
+  if(cueName)celebrate(title);
   if(cueName&&!reduced()&&!app.settings.reducedEffects&&options(app.settings).vfxIntensity>0&&app.settings.graphicsQuality>0)
    title.animate?.([{opacity:.55,transform:'scale(.88)'},{opacity:1,transform:'scale(1.05)',offset:.7},
     {opacity:1,transform:'scale(1)'}],{duration:320,easing:'ease-out'});
@@ -242,6 +372,6 @@ function install(app){
  };
  document.documentElement.dataset.feedback33Ready='true';
 }
-const api={MAX_EFFECTS,MAX_SPARKS,MAX_VOICES,MAX_CACHE,STYLES,options,cue,resultCue,Effects,soundSpec,pcm,SoundBank,install};
+const api={MAX_EFFECTS,MAX_SPARKS,MAX_VOICES,MAX_CACHE,STYLES,options,cue,resultCue,Effects,soundSpec,pcm,audiencePCM,SoundBank,install};
 root.PulseFeedback33=api;if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

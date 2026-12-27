@@ -68,7 +68,7 @@ function installLiveGoals(app,$){
   const target=tier===1?800*total:tier===2?950*total:0;
   const hint=tier===0?'Termine le live avec au moins 60 % de précision.':tier===3?'Défi accompli. Choisis une autre partition.':
    `${metals[tier+1]} à ${points(target)} · encore ${points(target-score)}`;
-  return {tier,hint,score};
+  return {tier,hint,score,signature:valid?record.id.slice((song.id+'/'+chart.id+'/').length):null};
  }
  function selectChart(song,chart){
   return app.run(async()=>{
@@ -81,7 +81,42 @@ function installLiveGoals(app,$){
    $('playButton').scrollIntoView({block:'center'});
   },'Sélection de la partition…');
  }
- // Compute tours only on demand. A pack restores copies with new song IDs,
+ const looks=[
+  {level:1,name:'Pulse',mark:'◇'},
+  {level:2,name:'Aurore',mark:'✦'},
+  {level:4,name:'Prisme',mark:'◆'},
+  {level:7,name:'Solaire',mark:'☀'},
+  {level:12,name:'Nova',mark:'★'}
+ ];
+ const dayNumber=()=>Math.floor(Date.now()/86400000);
+ const dailyTier=(day,profile)=>1+(day+Object.keys(profiles).indexOf(profile))%3;
+ const trackKey=song=>song.builtin?'demo:'+song.demoId:song.audioHash?'audio:'+song.audioHash:'song:'+song.id;
+ const stampKey=(song,chart,signature)=>JSON.stringify([trackKey(song),chart.difficulty,signature]);
+ function experience(profile,library){
+  const proofs=new Map(),day=dayNumber(),required=dailyTier(day,profile);
+  let xp=0;
+  for(const track of library){
+   const best=new Map();
+   for(const c of track.charts){
+    if(!c.tier)continue;
+    best.set(c.level,Math.max(c.tier,best.get(c.level)||0));
+    proofs.set(stampKey(c.song,c.chart,c.signature),c.tier);
+   }
+   for(const tier of best.values())xp+=[0,50,75,100][tier];
+  }
+  // A restored preference cannot grant XP by itself. Each distinct day
+  // must still match a qualifying record on the current audio and chart.
+  const days=new Set(),stamps=app.settings['careerDays_'+profile];
+  if(Array.isArray(stamps))for(const stamp of stamps){
+   if(Number.isInteger(stamp?.day)&&stamp.day>0&&stamp.day<=day&&
+      proofs.get(stamp.key)>=dailyTier(stamp.day,profile))days.add(stamp.day);
+  }
+  xp+=days.size*25;
+  const level=1+Math.floor(xp/100);
+  const look=looks.find(l=>l.name===app.settings['careerLook_'+profile]&&l.level<=level)||looks[0];
+  return {xp,level,look,day,required,done:days.has(day),days:days.size};
+ }
+ // A pack restores copies with new song IDs,
  // but a demo or an audio fingerprint still counts as a single piece.
  function career(profile){
   const records=new Map(),tracks=new Map(),levels=new Set();
@@ -91,14 +126,14 @@ function installLiveGoals(app,$){
    records.get(record.songId).push(record);
   }
   for(const song of app.songs){
-   const key=song.builtin?'demo:'+song.demoId:song.audioHash?'audio:'+song.audioHash:'song:'+song.id;
+   const key=trackKey(song);
    const track=tracks.get(key)||{best:0,charts:[]};
    for(const chart of song.charts){
     if(!chart.notes.length||chart.notes.at(-1).time+chart.offset< -1e-7)continue;
-    const {tier}=goal(song,chart,profile,records.get(song.id)||[]);
+    const {tier,signature}=goal(song,chart,profile,records.get(song.id)||[]);
     if(tier)levels.add(chart.difficulty);
     track.best=Math.max(track.best,tier);
-    track.charts.push({song,chart,tier,level:C.DIFFICULTIES.indexOf(chart.difficulty)});
+    track.charts.push({song,chart,tier,signature,level:C.DIFFICULTIES.indexOf(chart.difficulty)});
    }
    if(track.charts.length)tracks.set(key,track);
   }
@@ -131,19 +166,98 @@ function installLiveGoals(app,$){
     detail:'Cinq manches, de EASY à EX EXTREME.',
     route:steps.filter(choices=>choices.length).map((choices,i)=>choices[i%choices.length])}
   ];
-  return {missions,cleared,total:library.length};
+  return {missions,cleared,total:library.length,...experience(profile,library)};
+ }
+ // Search and sort redraw the library on each keystroke. Reuse the badge
+ // between commits and recheck all signatures before opening the career.
+ let cached;
+ app.store.watch(e=>{if(e.type==='commit')cached=null;});
+ function drawBadge(b,state,label){
+  b.classList.add('career-badge');
+  b.dataset.look=state.look.name;
+  b.dataset.xp=state.xp;
+  b.innerHTML='<span aria-hidden="true"></span><b></b>';
+  b.querySelector('span').textContent=state.look.mark;
+  b.querySelector('b').textContent=label;
+ }
+ function refresh(profile,force=false){
+  if(force||cached?.profile!==profile||cached.scores!==app.scores||cached.day!==dayNumber()){
+   cached={...career(profile),profile,scores:app.scores};
+  }
+  drawBadge($('careerButton'),cached,`Carrière · Niv. ${cached.level} · ${cached.look.name}`);
+  return cached;
+ }
+ async function earnDaily(completion){
+  const {song,chart,profile,result}=completion;
+  if(!result.cleared)return false;
+  const day=dayNumber(),field='careerDays_'+profile,stamps=Array.isArray(app.settings[field])?app.settings[field]:[];
+  const {score,signature}=goal(song,chart,profile);
+  const threshold=[0,600,800,950][dailyTier(day,profile)]*result.total;
+  if(!signature||result.score>score||result.score<threshold)return false;
+  const source=app.songs.find(s=>s.id===song.id);
+  if(!source||refresh(profile,true).done)return false;
+  const key=stampKey(source,chart,signature);
+  try{
+   const next=stamps.filter(s=>s?.day!==day);
+   await app.savePreferences({[field]:[...next,{day,key}]});
+   return true;
+  }catch{
+   if(completion.current())app.toast('Défi non enregistré. Réessaie un live pour gagner le bonus.',true);
+   return false;
+  }
+ }
+ function showResultBadge(state,bonus=false){
+  const b=$('careerResult');
+  if(!b)return;
+  const label=bonus?'Défi réussi +25 XP':state.done?'Ma carrière':'Défi du jour · '+metals[state.required];
+  drawBadge(b,state,`${state.look.name} · Niv. ${state.level} · ${state.xp} XP · ${label}`);
  }
  function openCareer(){
   const profile=app.settings.judgmentProfile||'standard';
-  const {missions,cleared,total}=career(profile);
+  const state=refresh(profile,true);
+  const {missions,cleared,total,level,xp,look,done,required,days}=state;
   const unlocked=missions.filter(m=>m.amount>=m.required).length;
   app.openModal(`<div class="eyebrow">CARRIÈRE · ${profiles[profile]} · ${cleared}/${total} MORCEAUX RÉUSSIS</div>
-   <h2>MES TOURNÉES</h2>
+   <h2>MA CARRIÈRE</h2>
+   <section id="careerProfile">
+    <div id="careerIdentity"></div>
+    <progress id="careerLevel" aria-label="Expérience du niveau" value="${xp%100}" max="100"></progress>
+    <div id="careerDaily" data-done="${done}"><b>Défi du jour · ${metals[required]} ou mieux</b>
+     <span>${done?'Réussi · +25 XP · Prochain défi à minuit UTC':['','60 % de précision','800 pts par note','950 pts par note'][required]+' · +25 XP avant minuit UTC'}</span>
+     <button id="careerTarget">Choisir une partition</button>
+    </div>
+    <details id="careerCloset"><summary>Insignes et cadres · ${look.name}</summary>
+     <div id="careerLooks"></div>
+     <p>Pour chaque morceau et difficulté, seule ta meilleure médaille compte. Le bronze rapporte 50 XP, l’argent 75 et l’or 100. Chaque tranche de 100 XP donne un niveau. Le défi ajoute 25 XP une fois par jour, même si tu ne bats pas ton record. Défis réussis · ${days}</p>
+    </details>
+   </section>
+   <h3>MES TOURNÉES</h3>
    <p id="careerCounter">${unlocked}/${missions.length} tournées débloquées. Réussis chaque manche pour remporter la tournée. À toi de lancer la suivante après les résultats.</p>
    ${app.settings.noFail?'<p class="career-warning">Mode sans échec actif. Les tournées restent jouables mais les records sont en pause.</p>':''}
    <div id="careerMissions"></div>
-   <p>Seuls les records en live normal de ce profil et des partitions actuelles comptent. Les copies d’une même démo ou d’un même audio identifié comptent une seule fois. Réimporte ta bibliothèque avec les records pour retrouver tes tournées.</p>
+   <p>Seuls les records en live normal de ce profil et des partitions actuelles comptent. Les copies d’une même démo ou d’un même audio identifié comptent une seule fois. Réimporte les records pour retrouver tes tournées et tes niveaux. Restaure aussi les réglages pour tes bonus quotidiens et ton insigne.</p>
    <button id="careerExport">Exporter ma bibliothèque</button>`);
+  drawBadge($('careerIdentity'),state,`Niveau ${level} · ${xp} XP · encore ${100-xp%100} XP`);
+  const next=missions[required-1].next||missions[0].route[0];
+  $('careerTarget').hidden=done||!next;
+  if(next)$('careerTarget').onclick=()=>selectChart(next.song,next.chart);
+  for(const item of looks){
+   const b=document.createElement('button');
+   drawBadge(b,{look:item,xp},item.name+' · Niv. '+item.level);
+   b.disabled=item.level>level;
+   b.setAttribute('aria-pressed',item===look);
+   b.onclick=()=>app.run(async()=>{
+    if(refresh(profile,true).level<item.level)return;
+    await app.savePreferences({['careerLook_'+profile]:item.name});
+    const updated=refresh(profile,true);
+    showResultBadge(updated);
+    for(const choice of $('careerLooks').children)choice.setAttribute('aria-pressed',choice===b);
+    $('careerCloset').querySelector('summary').textContent='Insignes et cadres · '+item.name;
+    drawBadge($('careerIdentity'),updated,$('careerIdentity').querySelector('b').textContent);
+    b.focus();
+   },'Enregistrement de l’insigne…');
+   $('careerLooks').append(b);
+  }
   const list=$('careerMissions');
   for(const [i,m] of missions.entries()){
    const ready=m.amount>=m.required;
@@ -186,7 +300,7 @@ function installLiveGoals(app,$){
   }
   $('careerExport').onclick=exportLibrary;
   $('modal').scrollTop=0;
-  list.querySelector('button:not(:disabled)')?.focus();
+  list.querySelector('button:not(:disabled)')?.focus({preventScroll:true});
  }
  // Only the active concert has a running tally. Retrying a stage replaces
  // its outcome; career unlocks themselves always depend on saved records.
@@ -268,6 +382,7 @@ function installLiveGoals(app,$){
  const render=app.renderLibrary.bind(app);
  app.renderLibrary=function(){
   render();
+  refresh(this.settings.judgmentProfile||'standard');
   const chart=this.chart;
   entry.hidden=!chart?.notes.length;
   if(!entry.hidden)show(entry,this.song,chart,this.settings.judgmentProfile||'standard');
@@ -279,9 +394,15 @@ function installLiveGoals(app,$){
   if(completion?.result&&completion.current()){
    tourResult(completion);
    if(!completion.eligible)return completion;
+   const bonus=await earnDaily(completion);
+   if(!completion.current())return completion;
    const result=button('resultGoal');
    show(result,completion.song,completion.chart,completion.profile,completion);
    $('performanceStats').append(result);
+   const badge=document.createElement('button');
+   badge.id='careerResult';badge.setAttribute('aria-haspopup','dialog');badge.onclick=openCareer;
+   $('performanceStats').append(badge);
+   showResultBadge(refresh(completion.profile),bonus);
   }
   return completion;
  };

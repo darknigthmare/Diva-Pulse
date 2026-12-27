@@ -6,6 +6,9 @@
 #visemePanel .buttons{margin:12px 0}
 #visemeList,#visemePanel input{width:100%;min-width:0;box-sizing:border-box}
 #visemeStatus{color:#f4dc95}
+#voiceCues{padding:14px;border:1px solid #34706e;border-radius:12px;background:#0a1c29}
+#voiceStatus{color:#72efd4}
+#voiceList{width:100%;margin-bottom:12px}
 #faceGraph25{display:block;width:100%;height:120px;border:1px solid #324951;border-radius:10px;margin-top:16px}
 #faceCursor25{width:100%}.face25-key{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
 #faceKeys25{max-height:220px;overflow:auto}#faceGuide25{max-width:100%}

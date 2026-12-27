@@ -95,7 +95,75 @@ function inspect(data){
  if([...counts.values()].some(n=>n>1))warnings.push('Plusieurs corps pilotent le même os : seul le premier est réinjecté dans le squelette.');
  const layers=data?.cloths||[],points=layers.flatMap(l=>l.points);
  const clothVertices=points.length,clothAnchors=points.filter(p=>p.anchor!=null).length;
- return {bodies:bodies.length,dynamic,kinematic:bodies.length-dynamic,joints:joints.length,supportedJoints:joints.filter(j=>j.type===0&&j.a>=0&&j.b>=0&&j.a!==j.b).length,softBodies:data?.softBodies||0,clothLayers:layers.length,clothVertices,clothAnchors,canSimulate:(dynamic>0||clothVertices>0)&&bodies.length<=128&&joints.length<=256,warnings:[...new Set(warnings)]};
+ const clothWeights=[0,1,2].map(type=>points.filter(p=>p.type===type).length);
+ return {bodies:bodies.length,dynamic,kinematic:bodies.length-dynamic,joints:joints.length,supportedJoints:joints.filter(j=>j.type===0&&j.a>=0&&j.b>=0&&j.a!==j.b).length,softBodies:data?.softBodies||0,clothLayers:layers.length,clothVertices,clothAnchors,clothWeights,canSimulate:(dynamic>0||clothVertices>0)&&bodies.length<=128&&joints.length<=256,warnings:[...new Set(warnings)]};
+}
+// Model-space position of the unmodified bind vertex under the BDEF palette.
+function skinnedPoint(p,targets){
+ let result=[0,0,0];
+ for(const {target,bind,factor} of p.influences){
+  const pose=Array.isArray(targets)?targets[target]:targets;
+  result=add(result,mul(add(pose.p,rotate(pose.q,bind)),factor));
+ }
+ return result;
+}
+// Weighted rotations are not orthogonal. Invert their linear combination,
+// never a weighted sum of inverses. Leave collapsed joints on the source skin.
+function skinFrame(p,targets){
+ const origin=skinnedPoint(p,targets);
+ if(!p.type){
+  const {q}=Array.isArray(targets)?targets[p.target]:targets;
+  return {origin,apply:v=>rotate(q,v),undo:v=>rotate(qi(q),v)};
+ }
+ const apply=v=>{
+  let result=[0,0,0];
+  for(const {target,factor} of p.influences){
+   const pose=Array.isArray(targets)?targets[target]:targets;
+   result=add(result,mul(rotate(pose.q,v),factor));
+  }
+  return result;
+ };
+ const a=apply([1,0,0]),b=apply([0,1,0]),c=apply([0,0,1]),bc=cross(b,c);
+ const det=dot(a,bc);
+ if(Math.abs(det)<.001)return {origin,apply,undo:null};
+ const rows=[bc,cross(c,a),cross(a,b)].map(r=>mul(r,1/det));
+ return {origin,apply,undo:v=>rows.map(r=>dot(v,r))};
+}
+// Shared per-tick narrow-phase cap. Falls back to endpoint contacts on overload.
+function reserveSweep(stats){
+ if(stats.sweepTests>=512){stats.sweepBudgetReached=true;return false;}
+ stats.sweepTests++;return true;
+}
+// Conservative advancement on the offset surface of a convex rigid primitive.
+// Relative motion is linear in body coordinates over one fixed step. This is
+// exact for translation and an approximation for a rapidly rotating collider.
+function sweepBody(point,margin,body,stats){
+ const r=body.radius+margin;
+ for(let k=0;k<3;k++){
+  const a=point.old[k]-body.oldP[k],b=point.p[k]-body.p[k];
+  if(Math.min(a,b)>r||Math.max(a,b)<-r)return null;
+ }
+ const start=rotate(qi(body.oldQ),sub(point.old,body.oldP));
+ const end=rotate(qi(body.q),sub(point.p,body.p)),travel=sub(end,start);
+ const {shape,size}=body.info,limit=Math.max(1e-6,margin+(shape===1?0:size[0]));
+ if(dot(travel,travel)<Math.max(limit*limit*.25,1e-12)||!reserveSweep(stats))return null;
+ let t=0;
+ for(let i=0;i<10;i++){
+  const q=add(start,mul(travel,t));
+  const closest=shape===1?q.map((v,k)=>clamp(v,-size[k],size[k])) :
+   [0,shape===2?clamp(q[1],-size[1]*.5,size[1]*.5):0,0];
+  const delta=sub(q,closest),d=length(delta);
+  if(d<1e-9)return null;
+  const normal=mul(delta,1/d),approach=-dot(normal,travel);
+  if(approach<=1e-9)return null;
+  if(d-limit<1e-7){
+   const depth=limit-dot(normal,sub(end,closest));
+   return depth>0?{depth,normal:rotate(body.q,normal)}:null;
+  }
+  t+=(d-limit)/approach;
+  if(t>1)return null;
+ }
+ return null;
 }
 class Cloth{
  constructor(data,items,joints){
@@ -104,10 +172,14 @@ class Cloth{
   this.normals=new Float32Array(this.positions.length);
   this.posed=new Float32Array(this.positions.length);
   this.points=data.points.map(p=>{
-   if(!joints.has(p.bone))joints.set(p.bone,items.length+joints.size);
+   const influences=p.influences.map(influence=>{
+    const {bone}=influence;
+    if(!joints.has(bone))joints.set(bone,items.length+joints.size);
+    return {...influence,target:joints.get(bone)};
+   });
    const body=items[p.anchor]?.bind;
    const offset=body?rotate(qi(body.q),sub(p.initial,body.p)):null;
-   return {...p,target:joints.get(p.bone),offset,weight:p.pinned?0:data.points.length/data.mass};
+   return {...p,influences,target:joints.get(p.bone),offset,weight:p.pinned?0:data.points.length/data.mass,adjacent:new Set([p.index])};
   });
   const indexed=new Map(this.points.map(p=>[p.index,p])),seen=new Set();
   this.links=[];this.faces=[];
@@ -115,6 +187,7 @@ class Cloth{
   for(let i=0;i<t.length;i+=3)for(let k=0;k<3;k++){
    const a=indexed.get(t[i+k]),b=indexed.get(t[i+(k+1)%3]);
    if(!k)this.faces.push([a,b,indexed.get(t[i+2])]);
+   a.adjacent.add(b.index);b.adjacent.add(a.index);
    const key=Math.min(a.index,b.index)*350000+Math.max(a.index,b.index);
    if(seen.has(key)||a===b||a.pinned&&b.pinned)continue;
    seen.add(key);
@@ -122,11 +195,11 @@ class Cloth{
   }
  }
  move(p,targets,items){
-  const pose=p.offset?items[p.anchor]:targets[p.target];
-  p.p=add(pose.p,rotate(pose.q,p.offset||p.bind));
+  const body=items[p.anchor];
+  p.p=p.offset?add(body.p,rotate(body.q,p.offset)):skinnedPoint(p,targets);
  }
  reset(targets,items){
-  this.moved=false;
+  this.moved=false;this.skinFallbacks=0;
   for(const p of this.points){
    this.move(p,targets,items);p.v=[0,0,0];
   }
@@ -141,7 +214,7 @@ class Cloth{
    p.p=add(p.p,mul(p.v,h));
   }
  }
- solve(world){
+ solve(world,sweep){
    const {items,settings}=world,stiffness=clamp(this.data.stiffness,0,1);
    for(const {a,b,rest} of this.links){
     const delta=sub(b.p,a.p),dist=length(delta);
@@ -154,6 +227,13 @@ class Cloth{
     if(p.pinned)continue;
     if(settings.collisions)for(const body of items){
      if(!collisionAllowed(this.data,body.info))continue;
+     if(sweep&&!world.stats.sweepBudgetReached){
+      const impact=sweepBody(p,this.data.margin,body,world.stats);
+      if(impact){
+       p.p=add(p.p,mul(impact.normal,impact.depth));
+       world.stats.sweptContacts++;world.stats.contacts++;
+      }
+     }
      const r=body.radius+this.data.margin,dx=p.p[0]-body.p[0],dy=p.p[1]-body.p[1],dz=p.p[2]-body.p[2];
      if(dx*dx+dy*dy+dz*dz>=r*r)continue;
      const hit=projectSphere(p.p,this.data.margin,body.info,body);
@@ -173,19 +253,24 @@ class Cloth{
  // Undo the animation transform before GPU skinning. Keep existing morph offsets.
  deform(source,normals,pose,strength){
   const {first,end,triangles}=this.data;
+  this.skinFallbacks=0;
   this.positions.set(source.subarray(first,end));
   this.normals.set(normals.subarray(first,end));
   for(const p of this.points){
    const index=p.index*3-first;
    this.normals.fill(0,index,index+3);
-   const target=Array.isArray(pose)?pose[p.target]:pose;
-   if(!p.pinned||p.offset){
-    const local=rotate(qi(target.q),sub(p.p,target.p));
-    for(let k=0;k<3;k++)this.positions[index+k]+=(local[k]-p.bind[k])*strength;
+   const frame=skinFrame(p,pose);
+   p.undo=frame.undo;
+   if(p.undo&&(!p.pinned||p.offset)){
+    const delta=p.undo(sub(p.p,frame.origin));
+    if(delta.every(x=>Number.isFinite(x)&&Math.abs(x)<=1e6))
+     for(let k=0;k<3;k++)this.positions[index+k]+=delta[k]*strength;
+    else p.undo=null;
    }
+   if(!p.undo)this.skinFallbacks++;
    // A triangle can span several animated bones. Accumulate normals in a shared frame.
-   const local=p.bind.map((v,k)=>v+this.positions[index+k]-p.initial[k]);
-   this.posed.set(add(target.p,rotate(target.q,local)),index);
+   const local=p.initial.map((v,k)=>this.positions[index+k]-v);
+   this.posed.set(add(frame.origin,frame.apply(local)),index);
   }
   // PMX conversion reflects Z. Preserve the source winding even as the sheet flips.
   for(let i=0;i<triangles.length;i+=3){
@@ -200,35 +285,63 @@ class Cloth{
   }
   for(const p of this.points){
    const i=3*p.index-first,normal=this.normals.subarray(i,i+3),d=length(normal);
-   const target=Array.isArray(pose)?pose[p.target]:pose;
-   if(d>1e-8)normal.set(rotate(qi(target.q),mul(normal,1/d)));
+   if(d>1e-8&&p.undo){
+    const local=p.undo(mul(normal,1/d));
+    normal.set(mul(local,1/length(local)));
+   }
    else normal.set(normals.subarray(i+first,i+first+3));
   }
+ }
+}
+// Bracket a side change on a linearly moving triangle. Only accept impact
+// inside the face at that time, even when the vertex ends beyond the edge.
+function sweptFace(p,a,b,c,before){
+ const at=(v,t)=>v.old.map((x,k)=>x+(v.p[k]-x)*t);
+ let lo=0,hi=1;
+ for(let i=0;i<12;i++){
+  const t=(lo+hi)*.5,origin=at(a,t);
+  const ab=sub(at(b,t),origin),ac=sub(at(c,t),origin),ap=sub(at(p,t),origin);
+  const n=cross(ab,ac),side=dot(n,ap);
+  if(i===11||Math.abs(side)<1e-12){
+   const norm=dot(n,n);
+   if(norm<1e-18)return null;
+   const v=dot(cross(ap,ac),n)/norm,w=dot(cross(ab,ap),n)/norm,u=1-v-w;
+   return Math.min(u,v,w)>=-1e-6?[u,v,w]:null;
+  }
+  if(before*side>0)lo=t;else hi=t;
  }
 }
 // Two-way PBD contact at the projected vertex. Distribute reaction over
 // the opposing face by barycentric coordinates, keeping pinned mass infinite.
 function separateLayers(layer,other,stats){
- const gap=layer.data.margin+other.data.margin;
- if(gap<=0)return;
+ // A zero PMX margin still needs a side at impact for the following step.
+ const gap=Math.max(1e-6,layer.data.margin+other.data.margin);
  for(const [a,b,c] of other.faces){
-  const lo=a.p.map((x,k)=>Math.min(x,b.p[k],c.p[k])-gap);
-  const hi=a.p.map((x,k)=>Math.max(x,b.p[k],c.p[k])+gap);
+  const lo=a.p.map((x,k)=>Math.min(x,b.p[k],c.p[k],a.old[k],b.old[k],c.old[k])-gap);
+  const hi=a.p.map((x,k)=>Math.max(x,b.p[k],c.p[k],a.old[k],b.old[k],c.old[k])+gap);
   for(const p of layer.points){
+   if(layer===other&&(p.adjacent.has(a.index)||p.adjacent.has(b.index)||p.adjacent.has(c.index)))continue;
    const x=p.p;
-   if(x[0]<lo[0]||x[1]<lo[1]||x[2]<lo[2]||x[0]>hi[0]||x[1]>hi[1]||x[2]>hi[2])continue;
+   if(Math.max(x[0],p.old[0])<lo[0]||Math.max(x[1],p.old[1])<lo[1]||Math.max(x[2],p.old[2])<lo[2]||
+      Math.min(x[0],p.old[0])>hi[0]||Math.min(x[1],p.old[1])>hi[1]||Math.min(x[2],p.old[2])>hi[2])continue;
    if(stats.faceTests>=4096){stats.faceBudgetReached=true;return;}
    stats.faceTests++;
    const ab=sub(b.p,a.p),ac=sub(c.p,a.p),ap=sub(x,a.p);
    const n=cross(ab,ac),area=length(n);
    if(area<1e-9)continue;
    const d=dot(n,ap)/area;
-   if(Math.abs(d)>=gap)continue;
+   const before=dot(sub(p.old,a.old),cross(sub(b.old,a.old),sub(c.old,a.old)));
+   const swept=Math.abs(d)>=gap;
+   if(swept&&(before*d>=0||Math.abs(before)<1e-12||!reserveSweep(stats)))continue;
    let v=dot(cross(ap,ac),n)/(area*area),w=dot(cross(ab,ap),n)/(area*area),u=1-v-w;
    // A previous constraint may have nudged a hem just beyond the face.
    // Test the nearest point of each edge to keep the boundary watertight.
    let thickness=gap;
-   if(Math.min(u,v,w)<0){
+   if(swept){
+    const weights=sweptFace(p,a,b,c,before);
+    if(!weights)continue;
+    [u,v,w]=weights;
+   }else if(Math.min(u,v,w)<0){
     let best=gap*gap;
     for(let i=0;i<3;i++){
      const from=[a,b,c][i].p,to=[b,c,a][i].p;
@@ -243,14 +356,18 @@ function separateLayers(layer,other,stats){
    }
    const sum=p.weight+u*u*a.weight+v*v*b.weight+w*w*c.weight;
    if(sum<1e-10)continue;
-   const before=dot(sub(p.old,a.old),cross(sub(b.old,a.old),sub(c.old,a.old)));
    const sign=Math.sign(before)||Math.sign(d)||1;
-   const delta=mul(n,(sign*thickness-d)/(area*sum));
+   // Near a pinned corner, tiny barycentric weights must not amplify a
+   // single correction into a large impulse on the opposite free vertex.
+   const largest=Math.max(p.weight,u*a.weight,v*b.weight,w*c.weight);
+   const delta=mul(n,clamp((sign*thickness-d)/sum,-1/largest,1/largest)/area);
    if(p.weight)p.p=add(x,mul(delta,p.weight));
    if(a.weight)a.p=sub(a.p,mul(delta,u*a.weight));
    if(b.weight)b.p=sub(b.p,mul(delta,v*b.weight));
    if(c.weight)c.p=sub(c.p,mul(delta,w*c.weight));
-   stats.contacts++;stats.layerContacts++;
+   stats.contacts++;
+   if(swept)stats.sweptContacts++;
+   if(layer===other)stats.selfContacts++;else stats.layerContacts++;
   }
  }
 }
@@ -265,7 +382,7 @@ class World{
   this.cloth=this.cloths[0]||null;
   this.layerPairs=[];
   for(const layer of this.cloths)for(const other of this.cloths)
-   if(layer!==other&&collisionAllowed(layer.data,other.data))this.layerPairs.push([layer,other]);
+   if(collisionAllowed(layer.data,other.data))this.layerPairs.push([layer,other]);
  }
  targets(local){
   const {world,order}=hierarchy(this.bones,local);this.order=order;
@@ -273,8 +390,12 @@ class World{
   for(const i of this.clothJoints.keys())list.push(world[i]);
   return list;
  }
- reset(time,targets,reason='reset'){
+ resetClothStats(){
   this.stats.layerContacts=0;this.stats.faceTests=0;this.stats.faceBudgetReached=false;
+  this.stats.selfContacts=0;this.stats.sweptContacts=0;this.stats.sweepTests=0;this.stats.sweepBudgetReached=false;
+ }
+ reset(time,targets,reason='reset'){
+  this.resetClothStats();
   this.items.forEach((b,i)=>{b.p=[...targets[i].p];b.q=[...targets[i].q];b.v=[0,0,0];b.w=[0,0,0];});this.inputTime=time;this.simTime=time;this.previousTargets=targets;this.frames=[{time,targets}];this.stats.resets++;this.stats.reason=reason;this.stats.contacts=0;this.stats.stepsThisFrame=0;this.stats.backlogSeconds=0;
   for(const layer of this.cloths)layer.reset(targets,this.items);
  }
@@ -337,14 +458,14 @@ class World{
    if([...b.p,...b.q,...b.v,...b.w].some(x=>!Number.isFinite(x)||Math.abs(x)>1000000))throw Error('Dynamique arrêtée : sortie non finie ou hors limite.');
   }
   if(this.cloth){
-   this.stats.layerContacts=0;this.stats.faceTests=0;this.stats.faceBudgetReached=false;
+   this.resetClothStats();
    for(const layer of this.cloths)layer.advance(this,targets);
    for(let pass=0;pass<this.settings.iterations;pass++){
     if(this.settings.collisions&&pass>=this.settings.iterations-2)for(const [layer,other] of this.layerPairs){
      if(this.stats.faceBudgetReached)break;
      separateLayers(layer,other,this.stats);
     }
-    for(const layer of this.cloths)layer.solve(this);
+    for(const layer of this.cloths)layer.solve(this,pass===0||pass===this.settings.iterations-1);
    }
    for(const layer of this.cloths)layer.finish(this);
   }

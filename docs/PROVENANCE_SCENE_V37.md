@@ -17,6 +17,8 @@ Ces ajouts ont été codés pour Diva Pulse avec l’assistance de Codex. Aucun 
 | Nappes superposées | [cloth_layers.cjs](../tests/cloth_layers.cjs) produit les échantillons PMX, épingles et ancres de test sans modèle externe. |
 | Silence du Studio | [keyboard_studio.py](../tests/keyboard_studio.py) produit six secondes de zéros en PCM mono 16 bits à 22 050 Hz. |
 
+Les ambiances de public, impacts et applaudissements sont des bruits synthétisés en stéréo dans `feedback33.js`. Les résonances de test de `voice_cues.py` sont générées localement. Les tests de fichiers réutilisent le robot technique V25, le mannequin GLB et une icône du dépôt. Les poses, commandes VMD et tissus sont construits en mémoire dans `mmd_tracks.cjs` et `cloth_motion.cjs`. Aucun nouvel enregistrement externe.
+
 ### Empreintes SHA-256 de référence
 
 Les quatre premières empreintes portent sur les échantillons mono Float32 en ordre petit-boutiste, avant gain et changement de vitesse. Calcul depuis la racine avec Node.js 24.22.3 à 48 kHz, pour le jugement COOL et le style Pulse.
@@ -41,9 +43,9 @@ JS
 | PMX de test, `bytes(pmx())` | `acca814d336dc6b7024a6cb48bf99704cd52d0ccf336ea3d396571e00dc4b327` |
 | PMD de test, `bytes(pmd(False))` | `2521999b277956abbe026581ea72e9cdfe32edecbf5c01f5c9a9067d4f235147` |
 | Texture de test `w.tga`, tableau `white` de 21 octets | `9f0cd413b33e5ff8248acf66fce2bfeb13e30edc9ba238b9873827e665b60fe3` |
-| Source du rendu, `sha256sum src/stage.js` | `dc535f70eb3b09f4adf862a88fbc488003200acaf32a7546449511c98c9fbbba` |
-| Traitement [stage-post.js](../src/stage-post.js) | `80181d6d896f43e0ccd0a527e3f65e885085314c3c06ee41f99bb0b917bacafb` |
-| Sons [feedback33.js](../src/feedback33.js) | `874f238dad587a8cd8877ce39580d6f5c5abbaba9cdc11fd1338d54a3cf719a5` |
+| Source du rendu, `sha256sum src/stage.js` | `5e02abfe33cdc47cf9842879fadccc515cd543af05ec4c0bdab31d2aae17f305` |
+| Traitement [stage-post.js](../src/stage-post.js) | `5accc30bbfc1cedc7d04cffabade0e3332c68c736de180ba21026f2661c5bf2b` |
+| Sons [feedback33.js](../src/feedback33.js) | `5379ca7d3b00176d93997901f5cf84fa75c7d3fe2cb2cd765463cbdc8056854b` |
 
 ## Contenus préexistants et droits à vérifier
 

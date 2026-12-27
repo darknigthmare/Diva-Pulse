@@ -1,4 +1,4 @@
-/* V25: deterministic audio-envelope facial track. No speech or phoneme recognition.
+/* V25: deterministic audio envelope and optional isolated-guide vowel estimates.
    Original local implementation; the optional voice guide is never mixed into playback. */
 (function(root,factory){const api=factory();root.PulseFace=api;if(typeof module!=='undefined')module.exports=api;})(globalThis,function factory(){
 'use strict';
@@ -41,9 +41,14 @@ function validate(raw){
   }).sort((a,b)=>a.from-b.from);
   for(let i=1;i<cues.length;i++)if(p.visemes[i].from<p.visemes[i-1].to)throw Error('Deux voyelles se chevauchent.');
  }
+ if(raw.emotion!==undefined){
+  if(!['joy','focus','gentle'].includes(raw.emotion))throw Error('Expression du visage inconnue.');
+  p.version=27;
+  p.emotion=raw.emotion;
+ }
  return p;
 }
-function analyze(channels,sampleRate){
+function analyze(channels,sampleRate,voiceGuide=false){
  if(!Array.isArray(channels)||!channels.length||channels.length>2||channels.some(a=>!(a instanceof Float32Array)))throw Error('Une ou deux pistes PCM attendues.');
  if(!Number.isFinite(sampleRate)||sampleRate<8000||sampleRate>192000)throw Error('Fréquence audio non prise en charge.');
  const n=channels[0].length,duration=n/sampleRate;
@@ -54,9 +59,108 @@ function analyze(channels,sampleRate){
  }
  const sorted=Array.from(energy).sort((a,b)=>a-b),reference=sorted[Math.floor((sorted.length-1)*.95)]||0,noise=Math.max(.001,Math.min(reference*.12,.015)),values=[];
  let value=0;for(const e of energy){const target=reference>.001?Math.max(0,Math.min(1,(e-noise)/(Math.max(reference,noise+.001)-noise))):0;const a=target>value?.7:.35;value+=(target-value)*a;values.push(Math.round(Math.min(1,value)*255));}values[0]=0;values[values.length-1]=0;
- return {envelope:{fps:FPS,duration,values},reference,silent:reference<=.001,kind:'audio-envelope-not-phonemes'};
+ const result={envelope:{fps:FPS,duration,values},reference,silent:reference<=.001,kind:'audio-envelope-not-phonemes'};
+ if(voiceGuide===true)result.candidates=estimateVowels(channels,sampleRate,reference);
+ return result;
 }
-function workerSource(){return 'const F=('+factory.toString()+')();onmessage=e=>{try{postMessage({ok:true,result:F.analyze(e.data.channels,e.data.sampleRate)});}catch(x){postMessage({ok:false,error:x.message});}};';}
+// Approximate F1/F2 locations in Hz. The five visemes are broad visual
+// categories. In particular U corresponds to the rounded "ou" sound.
+const FORMANTS={A:[750,1350],E:[475,1950],I:[300,2400],O:[500,925],U:[300,725]};
+function estimateVowels(channels,sampleRate,reference){
+ // One 40 ms block per frame at 8 kHz. Average each input bin and keep
+ // the strongest channel, so inverted stereo never cancels the voice.
+ const size=320,hop=sampleRate/FPS,frames=Math.floor(channels[0].length/hop);
+ const samples=new Float64Array(size),scratch=new Float64Array(size);
+ const window=Float64Array.from(samples,(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(size-1)));
+ const coeff=Float64Array.from({length:132},(_,i)=>2*Math.cos(2*Math.PI*i/size));
+ const power=new Float64Array(coeff.length),smooth=new Float64Array(123);
+ const cues=[];
+ let run=null;
+ function classify(){
+  // Reject aperiodic frames before estimating the spectral envelope.
+  let voiced=false;
+  for(let lag=18;lag<=106&&!voiced;lag++){
+   let corr=0,energy=0;
+   for(let j=lag;j<size;j++){
+    const a=samples[j],b=samples[j-lag];
+    corr+=a*b;energy+=a*a+b*b;
+   }
+   voiced=2*corr>.52*energy;
+  }
+  if(!voiced)return null;
+  for(let i=0;i<size;i++)samples[i]*=window[i];
+  // Goertzel power at 25 Hz intervals, then smooth over nearby harmonics.
+  for(let k=3;k<power.length;k++){
+   const c=coeff[k];let a=0,b=0;
+   for(let j=0;j<size;j++){const v=samples[j]+c*a-b;b=a;a=v;}
+   power[k]=a*a+b*b-c*a*b;
+  }
+  let peak=0;
+  for(let k=7;k<smooth.length;k++){
+   let value=0;
+   for(let j=-7;j<=7;j++)value+=power[k+j]*(8-Math.abs(j));
+   smooth[k]=value;
+   if(value>peak)peak=value;
+  }
+  const peaks=[];
+  for(let k=8;k<smooth.length-1;k++){
+   if(smooth[k]>.018*peak&&smooth[k]>smooth[k-1]&&smooth[k]>=smooth[k+1])peaks.push(k);
+  }
+  let best=0,label=null;
+  for(const first of peaks){
+   if(first>42)break;
+   for(const second of peaks){
+    if(second-first<11||second<22)continue;
+    for(const vowel of VOWELS){
+     const [f1,f2]=FORMANTS[vowel];
+     const distance=(Math.log(first*FPS/f1)/.25)**2+(Math.log(second*FPS/f2)/.22)**2;
+     const score=Math.sqrt(smooth[first]*smooth[second])/peak/(1+distance);
+     if(distance<2&&score>best){best=score;label=vowel;}
+    }
+   }
+  }
+  return label;
+ }
+ function finish(end){
+  if(!run||end-run.start<2)return;
+  cues.push({from:run.start/FPS,to:end/FPS,vowel:run.vowel,weight:Math.round(run.sum*100/(end-run.start))/100});
+ }
+ for(let i=0;i<frames;i++){
+  let energy=0;
+  for(const ch of channels){
+   let total=0,square=0,from=Math.round(i*hop);
+   for(let j=0;j<size;j++){
+    const to=Math.round((i+(j+1)/size)*hop);
+    let sum=0;for(let k=from;k<to;k++)sum+=ch[k];
+    const x=sum/(to-from);from=to;
+    scratch[j]=x;total+=x;square+=x*x;
+   }
+   const mean=total/size,rms=Math.sqrt(Math.max(0,square/size-mean*mean));
+   if(rms>energy){
+    energy=rms;
+    for(let j=0;j<size;j++)samples[j]=scratch[j]-mean;
+   }
+  }
+  const vowel=energy>Math.max(.002,reference*.09)?classify():null;
+  if(vowel!==run?.vowel){
+   finish(i);run=vowel?{vowel,start:i,sum:0}:null;
+  }
+  if(run)run.sum+=Math.min(1,.35+.65*energy/Math.max(.002,reference));
+ }
+ finish(frames);
+ return cues;
+}
+// Both lists are sorted, non-overlapping intervals. A partial conflict
+// discards the entire estimate. Never split or move an authored cue.
+function availableCues(track,candidates){
+ const existing=track.visemes||[];
+ let i=0;
+ return candidates.filter(c=>{
+  while(i<existing.length&&existing[i].to<=c.from)i++;
+  return c.to<=track.duration&&(!existing[i]||existing[i].from>=c.to);
+ });
+}
+function workerSource(){return 'const F=('+factory.toString()+')();onmessage=e=>{try{postMessage({ok:true,result:F.analyze(e.data.channels,e.data.sampleRate,e.data.voiceGuide)});}catch(x){postMessage({ok:false,error:x.message});}};';}
 function visemeAt(p,time){
  const result={open:0,width:0,weights:{}};
  if(p?.mode!=='viseme'||!Number.isFinite(time)||time<0||time>=p.duration)return result;
@@ -123,6 +227,15 @@ function touches(model,motion,target){
  return false;
 }
 function blinkValue(time,seed,slot){if(time<0)return 0;const period=3.4+((seed+slot*17)%13)*.11,phase=((time+slot*.7)%period+period)%period;const x=(phase-1.7)/.075;return Math.abs(x)<1?(1-Math.abs(x)):0;}
+function express(pose,emotion,amount){
+ // Keep vowel aperture and width intact. Convey the expression through
+ // eyelids, lash inclination and cheeks, including over a sustained vowel.
+ const [slope,soften,lift]=emotion==='joy'?[-.15,.22,1]:
+  emotion==='focus'?[.36,.15,-.15]:[.13,.37,.45];
+ pose.slope=amount*slope;
+ pose.soften=amount*soften;
+ pose.lift=amount*lift;
+}
 // Built-in rigs have geometry instead of named PMX morphs. An authored face
 // track (including 'off') takes full ownership. Energy never invents speech.
 function expression(track,time,{show,slot=0,lead=0,seed=0,reduceMotion=false}={}){
@@ -135,6 +248,7 @@ function expression(track,time,{show,slot=0,lead=0,seed=0,reduceMotion=false}={}
     const shape=visemeAt(track,time);
     pose.open=shape.open;pose.width=shape.width;
    }else pose.open=sample(track,time);
+   if(track.emotion)express(pose,track.emotion,1);
   }
   if(track.blink&&!reduceMotion)pose.blink=blinkValue(time,track.seed,slot);
   return pose;
@@ -150,6 +264,10 @@ function expression(track,time,{show,slot=0,lead=0,seed=0,reduceMotion=false}={}
  pose.gaze=fade*(slot===lead?.45*Math.sin(show.beat*Math.PI/4):Math.tanh(target-x));
  pose.smile=fade*energy*(section.role==='chorus'?.85+.15*accent:section.role==='silence'?0:.35+.18*accent);
  pose.blink=fade*blinkValue(time,Math.abs(seed),slot);
+ if(section.role!=='silence'){
+  const mood=section.role==='chorus'?'joy':['build','solo'].includes(section.role)?'focus':'gentle';
+  express(pose,mood,fade*(.45+.55*energy));
+ }
  return pose;
 }
 function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0,reduceMotion=false}={}){
@@ -177,5 +295,5 @@ function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0,re
  const names=[...targets.keys()].map(m=>m.name),active=names.filter(name=>pose.morphs.get(name)>0);
  model.faceDiagnostic={mouth:active.join(' + ')||names[0]||null,missing:missing||!names.length,selected,blocked,fallback,open:active.reduce((a,name)=>a+pose.morphs.get(name),0),blink:blink?.name||null};
 }
-return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression,VOWELS,visemeAt};
+return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression,VOWELS,visemeAt,availableCues};
 });

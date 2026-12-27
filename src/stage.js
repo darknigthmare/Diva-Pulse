@@ -163,15 +163,35 @@ uniform vec4 uWash;
 uniform mat4 uView, uLightVP;
 uniform bool uTexture, uSphere, uDepthPass, uCinema, uShafts;
 uniform int uSphereMode, uMaterial;
-uniform sampler2D uMap, uSphereMap;
+uniform sampler2D uMap, uSphereMap, uMetalMap;
+uniform vec2 uPbr;
+uniform bool uMetalTexture;
 uniform highp sampler2D uDepth;
 uniform float uTexel;
 out vec4 frag;
 
-const vec3 key = vec3(-1., 2., 2.) / 3.;
+uniform vec3 key;
 vec3 tint(vec3 c,vec4 m,vec4 a){vec3 q=mix(vec3(1.0),c*m.rgb,m.a);return clamp(q+(q-vec3(1.0))*a.a,0.0,1.0)+a.rgb;}
 vec3 linearRGB(vec3 c) {
     return mix(c/12.92, pow(max((c+.055)/1.055,vec3(0.)),vec3(2.4)), step(.04045,c));
+}
+// Single directional Cook-Torrance lobe. glTF stores roughness in G and metalness in B.
+vec3 gltfLight(vec3 albedo,vec3 n,vec3 view,float lit) {
+    vec2 factors=uPbr;
+    if(uMetalTexture)factors*=texture(uMetalMap,vUV).gb;
+    float rough=clamp(factors.x,.12,1.),metal=clamp(factors.y,0.,1.);
+    float nl=max(0.,dot(n,key)),nv=max(.001,dot(n,view));
+    vec3 h=(view+key)/max(length(view+key),.0001);
+    float nh=clamp(dot(n,h),0.,1.),vh=clamp(dot(view,h),0.,1.);
+    float a=rough*rough, a2=a*a,den=nh*nh*(a2-1.)+1.;
+    float D=a2/(3.141593*den*den);
+    float k=(rough+1.)*(rough+1.)*.125;
+    float V=.25/((nv*(1.-k)+k)*(nl*(1.-k)+k));
+    vec3 f0=mix(vec3(.04),albedo,metal);
+    vec3 F=f0+(1.-f0)*pow(1.-vh,5.);
+    vec3 diffuse=(1.-F)*(1.-metal)*albedo/3.141593;
+    vec3 ambient=.18*albedo*(1.-metal)+f0*(.13+.14*(1.-rough));
+    return (ambient+3.*(diffuse+D*V*F)*nl*lit)*uLightColor*uLightIntensity;
 }
 vec3 filmic(vec3 c) {
     // Fitted ACES curve, followed by display transfer. Preserve alpha separately.
@@ -253,6 +273,7 @@ void main() {
         }
         color=albedo*(lighting*uLightColor*uLightIntensity+vTint.a)
               +linearRGB(uAccent)*rim*.065*uLightIntensity;
+        if(uMaterial==3 && vTint.a==0.)color=gltfLight(albedo,n,view,lit);
         if(uWash.w>0.){
             // Two moving lights on opposite sides of the apron, in linear RGB.
             vec3 a=uWash.xyz-vWorld, b=vec3(-uWash.x,uWash.y,1.-uWash.z)-vWorld;
@@ -355,19 +376,23 @@ void main() {
         }
         initGL() { const gl = this.gl; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
             throw Error(gl.getShaderInfoLog(s)); return s; } const vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'Material', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'Shafts'])
+            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'Material', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'Shafts'])
             this.u[k] = gl.getUniformLocation(p, 'u' + k); gl.useProgram(p); gl.uniform1i(this.u.Map, 0); gl.uniform1i(this.u.Bones, 1); gl.uniform1i(this.u.SphereMap, 2); this.boneCapacity=Math.min(1024,gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.boneTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, this.boneCapacity, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
             this.shadow = null;
             this.shadowUnavailable = false;
             this.post = this.postError = null;
             this.u.Wash = gl.getUniformLocation(p,'uWash');
-            const ortho = I();
+            this.u.Key=gl.getUniformLocation(p,'key');
+            gl.uniform3f(this.u.Key,-1/3,2/3,2/3);
+            this.vmdDirection=null;
+            const ortho = this.lightProjection = I();
             ortho[0] = ortho[5] = 1/5;
             ortho[10] = -2/28;
             ortho[14] = -1;
             this.lightVP = mul(ortho, lookAt([-5,11,10],[0,1,0]));
             gl.uniformMatrix4fv(this.u.LightVP,false,this.lightVP);
             gl.uniform1i(this.u.Depth,3);
+            gl.uniform1i(this.u.MetalMap,7);
             this.u.Instanced = gl.getUniformLocation(p, 'uInstanced');
             this.u.Outline = gl.getUniformLocation(p, 'uOutline');
             this.instanceBase = I();
@@ -744,21 +769,23 @@ void main() {
         }
         animateFace(r, time, slot, lead, show) {
             if (!root.PulseFace || (!this.faceTrack && !show && !r.faceActive)) return;
-            const {open,blink,smile,gaze,width}=root.PulseFace.expression(this.faceTrack,time,{
+            const {open,blink,smile,gaze,width,slope=0,soften=0,lift=0}=root.PulseFace.expression(this.faceTrack,time,{
                 slot,lead,show,seed:this.autoShowPlan?.seed,reduceMotion:this.reduceMotion
             });
             // Rebuild every transform from the neutral pose, including when
             // returning to a manual scene after scrubbing through a blink.
             r.faceActive=!!(show||this.faceTrack);
-            const {eyes,mouth}=r.parts, lid=1-.98*blink, shift=.015*gaze;
+            const {eyes,mouth}=r.parts, lid=(1-.98*blink)*(1-soften), shift=.015*gaze;
             mouth.s[0]=.081+.035*smile+(width??(-.016*open));
             mouth.s[1]=.014+.072*open;
             mouth.p[1]=-.14+.012*smile-.018*open;
             for(const {white,iris,pupil,glint,lash,cheek,side} of eyes){
                 white.s[1]=.135*lid; iris.s[1]=.107*lid; pupil.s[1]=.079*lid; glint.s[1]=.028*lid;
                 iris.p[0]=side*.108+shift; pupil.p[0]=side*.109+shift; glint.p[0]=side*.094+shift;
-                glint.p[1]=.038*lid; pupil.p[1]=.01*lid; lash.p[1]=.067-.062*blink;
-                cheek.p[1]=-.097+.019*smile;
+                glint.p[1]=.038*lid; pupil.p[1]=.01*lid; lash.p[1]=.005+.062*(1-blink)*(1-soften);
+                lash.q=quatEuler(0,0,side*(slope*(1-blink)-.08));
+                cheek.p[1]=-.097+.019*smile+.012*lift;
+                cheek.s[1]=.025+.009*lift;
             }
         }
         plantFeet(r,beat,clip,previous=null,mix=1) {
@@ -825,9 +852,26 @@ void main() {
             pose(prev);
             const rotations=nodes.map(n=>n.q),height=body.p[1];
             pose(clip);
-            const t=C.clamp(elapsed/clip.transition,0,1),mix=t*t*(3-2*t);
+            const t=C.clamp(elapsed/clip.transition,0,1),detailed=this.cinematicLighting&&!this.reduceMotion&&!this.reducedEffects;
+            // Stagger the gesture within the authored blend window. A quintic
+            // curve makes both velocity and acceleration continuous at its ends.
+            const ease=u=>u*u*u*(10+u*(6*u-15));
+            const mix=detailed?ease(t):t*t*(3-2*t);
+            const gaze=ease(Math.min(1,t/.78)),follow=ease(Math.max(0,(t-.18)/.82));
             body.p[1]=height+(body.p[1]-height)*mix;
-            nodes.forEach((n,j)=>{n.q=slerp(rotations[j],n.q,mix);});
+            nodes.forEach((n,j)=>{
+                const weight=!detailed?mix:n===head?gaze:tails.includes(n)||n.name==='elbow'?follow:mix;
+                n.q=slerp(rotations[j],n.q,weight);
+            });
+            // At a half turn the shortest arc can switch sides in the middle
+            // of a blend. Choose the rotation branch at clip start, once in
+            // musical time, so backwards seeks and dropped frames agree.
+            if(detailed&&(prev.style==='spin')!==(clip.style==='spin')&&this.autoShowPlan?.rhythm){
+                const spin=prev.style==='spin'?prev:clip;
+                const begin=root.PulseAutoShow.beatAt(this.autoShowPlan,clip.start)+spin.phase;
+                const yaw=(show.beat+spin.phase-Math.round(begin/16)*16)*Math.PI/8;
+                r.q=quatEuler(0,yaw*(spin===prev?1-mix:mix),0);
+            }
             this.plantFeet(r,show.beat,clip,prev,mix);
         }
         reducedCamera(aspect) {
@@ -853,6 +897,7 @@ void main() {
             if (!this.available) return null;
             return { width: this.canvas.width, height: this.canvas.height, draws: this.drawCalls || 0,
                 shadowSize: this.shadow?.size || 0, shadowUnavailable: this.shadowUnavailable,
+                textureBytes:(this.director?.models||[this.custom]).reduce((total,m)=>total+(m?.textureBytes||0),0),
                 effectBytes: (this.post?.bytes||0) + (this.shadow?.size||0)**2 * 4,
                 details: !!this.post?.bytes, detailsUnavailable: !!this.postError, touchDisplay: !!this.touchDisplay,
                 level: this.budget.level, frames: this.budget.count, percentiles: this.budget.percentiles() };
@@ -961,7 +1006,19 @@ void main() {
             const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
             const viewMatrix=lookAt(this.eye,this.target),vp=mul(perspective(activeMmdCam?activeMmdCam.fov:.64,w/h,.1,calmCamera?.far??150),viewMatrix);
             let preset = STAGES.find(x => x.id === this.stageId);
-            const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight);
+            const rig=this.director?.models?.find(m=>m.sceneLight||m.sceneShadow)||this.custom;
+            const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight)||rig?.sceneLight;
+            // MMD stores the incoming light vector. Keep the shadow camera aligned with it.
+            const d=light?.direction;
+            if(d||this.vmdDirection){
+                this.vmdDirection=d&&Math.hypot(...d)>.0001?norm(d.map(x=>-x)):null;
+                const dir=this.vmdDirection||[-1/3,2/3,2/3];
+                const origin=dir.map((v,i)=>v*15+(i===1?1:0));
+                if(Math.hypot(dir[0],dir[2])<.001)origin[0]+=.015;
+                this.lightVP=mul(this.lightProjection,lookAt(origin,[0,1,0]));
+                gl.uniform3fv(this.u.Key,dir);
+                gl.uniformMatrix4fv(this.u.LightVP,false,this.lightVP);
+            }
             gl.uniform3fv(this.u.LightColor,light?.color || (cinema ? FILL[preset.id] : FILL.arena));
             gl.uniform1f(this.u.LightIntensity,light?.intensity??1);
             gl.uniform3fv(this.u.Eye, this.eye);
@@ -1003,6 +1060,11 @@ void main() {
                 if (n.texture) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, n.texture); }
                 if (!depth) {
                     gl.uniform1i(this.u.Material, layer || n.material || 0);
+                    if(n.pbr){
+                        gl.uniform2fv(this.u.Pbr,n.pbr);
+                        gl.uniform1i(this.u.MetalTexture,!!n.metalMap);
+                        if(n.metalMap){gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,n.metalMap);}
+                    }
                     gl.uniform4fv(this.u.TexMul,n.surface?.textureMul||[1,1,1,1]);
                     gl.uniform4fv(this.u.TexAdd,n.surface?.textureAdd||[0,0,0,0]);
                     gl.uniform4fv(this.u.SphereMul,n.surface?.sphereMul||[1,1,1,1]);
@@ -1044,7 +1106,7 @@ void main() {
                 }
             };
             const shadowSize = (this.quality >= 2 && !(adaptive && this.touchDisplay) ? 1024 : 512) >> level;
-            const shadow = this.shadowTarget(cinema && level < 2 && this.lights && list.length > firstActor ? shadowSize : 0);
+            const shadow = this.shadowTarget(cinema && rig?.sceneShadow?.mode!==0 && level < 2 && this.lights && list.length > firstActor ? shadowSize : 0);
             this.shadowDraws = 0;
             if (shadow) {
                 // Both passes share the animated geometry, palette cache and alpha cutouts.
@@ -1117,7 +1179,7 @@ void main() {
             this.drawCalls = (post ? 4 : 0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
         }
 
-        async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false) {
+        async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0) {
             if (!this.available) throw Error('WebGL 2 indisponible pour MMD.');
             if (!root.PulseMMD) throw Error('Runtime MMD absent.');
             const generation=this.contextGeneration||0;
@@ -1125,6 +1187,9 @@ void main() {
             const compatibilityWarnings=root.PulseMMDCompat.validateModel(pmx);
             if (pmx.bones.length > this.boneCapacity) throw Error(`Ce modèle MMD contient ${pmx.bones.length} os ; limite du renderer : ${this.boneCapacity}.`);
             if (pmx.vertexCount > 350000 || pmx.indices.length/3 > 500000) throw Error('Modèle MMD trop complexe pour le runtime temps réel.');
+            const motions=motionBuffers.map(b=>root.PulseMMD.parseVmd(b,{full:true}));
+            const tracks=root.PulseMMD.compileMotions(motions);
+            const pose=poseText?root.PulseMMD.parseVpd(poseText,{full:true}):null;
             const modelRoot=node(name), boneRoot=add(modelRoot,node('mmd-skeleton'));
             const bones=pmx.bones.map((b,i)=>{const parent=b.parent>=0?pmx.bones[b.parent]:null;const base=parent?b.pos.map((x,k)=>x-parent.pos[k]):b.pos;const n=node(b.name,base);n.baseP=[...base];n.baseQ=[0,0,0,1];n.mmdIndex=i;return n});
             for(let i=0;i<bones.length;i++){const pi=pmx.bones[i].parent;if(pi>=0&&pi<bones.length)add(bones[pi],bones[i]);else add(boneRoot,bones[i]);}
@@ -1132,15 +1197,32 @@ void main() {
             async function bitmapOf(blob){if(root.createImageBitmap)return createImageBitmap(blob);return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(blob);im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=()=>{URL.revokeObjectURL(u);rej(Error('Texture MMD illisible.'))};im.src=u})}
             async function tgaOf(blob){return root.PulseMMDCompat.parseTGA(await blob.arrayBuffer());}
             const gl=this.gl, textures=[], warnings=[...compatibilityWarnings], opaque=new Set();
+            const uploaded=new Map(), limit=gl.getParameter(gl.MAX_TEXTURE_SIZE);
+            let textureBytes=0;
+            const current=()=>this.available&&generation===(this.contextGeneration||0);
             for(const path of pmx.textures){
+                if(!current())break;
+                this.onTextureProgress?.(textures.length+1,pmx.textures.length);
                 const resolved=root.PulseMMDCompat.resolveTexture(textureFiles,name,path);
                 if(resolved.warning)warnings.push(resolved.warning);
                 const file=resolved.file;
                 if(!file){textures.push(null);continue;}
+                const source=file.blob||file;
+                if(uploaded.has(source)){textures.push(uploaded.get(source));continue;}
                 let tex=null;
                 try {
-                    const blob=file.blob||file,isTGA=/\.tga$/i.test(path);
+                    const blob=source,isTGA=/\.tga$/i.test(path);
                     const image=isTGA?await tgaOf(blob):await bitmapOf(blob);
+                    // Include all mip levels, also for very narrow textures.
+                    let bytes=0;
+                    for(let w=image.width,h=image.height;;w=Math.max(1,w>>1),h=Math.max(1,h>>1)){
+                        bytes+=w*h*4;
+                        if(w===1&&h===1)break;
+                    }
+                    if(!current()){image.close?.();break;}
+                    if(image.width>limit||image.height>limit||previousTextureBytes+textureBytes+bytes>384*1024*1024){
+                        image.close?.();throw Error('Limite de texture ou de mémoire graphique dépassée.');
+                    }
                     // Finish decoding before binding. Live rendering also uses the texture units.
                     tex=gl.createTexture();
                     gl.activeTexture(gl.TEXTURE0);
@@ -1157,25 +1239,25 @@ void main() {
                     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
                     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
                     gl.generateMipmap(gl.TEXTURE_2D);
+                    uploaded.set(source,tex);
+                    textureBytes+=bytes;
                     textures.push(tex);
+                    if(uploaded.size%4===0)await new Promise(resolve=>setTimeout(resolve,0));
                 }catch(e){
                     if(tex)gl.deleteTexture(tex);
                     textures.push(null);
                     warnings.push('Texture non chargée : '+path+' ('+e.message+')');
                 }
             }
-            if(!this.available||generation!==(this.contextGeneration||0)){textures.filter(Boolean).forEach(t=>gl.deleteTexture(t));throw Error('Chargement MMD annulé : contexte graphique renouvelé.');}
+            if(!this.available||generation!==(this.contextGeneration||0)){uploaded.forEach(t=>gl.deleteTexture(t));throw Error('Chargement MMD annulé : contexte graphique renouvelé.');}
             const shared=this.upload({positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)});const geos=[shared],parts=[],skin={joints:bones,inverse};for(const mat of pmx.materials){const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount),data=this.uploadMMDPart(shared,sub);data.basePositions=pmx.positions;geos.push(data);const part=add(modelRoot,node('mmd-material'));part.geo=data;part.color=[...mat.diffuse];part.surface=root.PulseMMDSurface.baseMaterial(mat);part.texture=textures[mat.texture]||null;part.sphereTexture=(mat.sphereMode===1||mat.sphereMode===2)?(textures[mat.sphere]||null):null;part.sphereMode=part.sphereTexture?mat.sphereMode:0;part.glow=0;part.skin=skin;parts.push(part)}
             for(const p of parts){
                 p.alphaTexture=!!p.texture&&!opaque.has(p.texture);
                 p.depthSamples=root.PulseMMDSurface.depthSamples(pmx,p.geo.indices);
             }
-            const motions=motionBuffers.map((b,i)=>root.PulseMMD.parseVmd(b,{full:true}));
-            const boneTracks=new Map(),morphTracks=new Map(),cameraTracks=[];for(const m of motions){for(const k of m.bones){if(!boneTracks.has(k.name))boneTracks.set(k.name,[]);boneTracks.get(k.name).push(k)}for(const k of m.morphs){if(!morphTracks.has(k.name))morphTracks.set(k.name,[]);morphTracks.get(k.name).push(k)}cameraTracks.push(...m.cameras)}for(const arr of [...boneTracks.values(),...morphTracks.values()])arr.sort((a,b)=>a.frame-b.frame);cameraTracks.sort((a,b)=>a.frame-b.frame);
-            const pose=poseText?root.PulseMMD.parseVpd(poseText,{full:true}):null;
             const morphByName=new Map(pmx.morphs.map(m=>[m.name,m]));
             let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<pmx.positions.length;i+=3)for(let k=0;k<3;k++){min[k]=Math.min(min[k],pmx.positions[i+k]);max[k]=Math.max(max[k],pmx.positions[i+k])}const scale=3/(max[1]-min[1]||1);modelRoot.s=[scale,scale,scale];modelRoot.p=[-(min[0]+max[0])/2*scale,-min[1]*scale,-(min[2]+max[2])/2*scale];
-            const loaded={kind:'mmd',root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:textures.filter(Boolean),parts,boneTracks,morphTracks,cameraTracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
+            const loaded={kind:'mmd',root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
             if(!preserve){this.clearCustom();this.custom=loaded;}this.applyMMDPose(loaded);return {name:pmx.name||name,triangles:loaded.triangles,bones:bones.length,morphs:pmx.morphs.length,motions:motions.length,warnings,model:loaded};
         }
         applyMMDPose(m){if(!m?.pose?.entries)return;const map=new Map(m.bones.map(b=>[b.name,b]));for(const e of m.pose.entries){const b=map.get(e.name);if(!b)continue;b.p=b.baseP.map((x,i)=>x+e.pos[i]);b.q=e.rot}}
@@ -1187,6 +1269,7 @@ void main() {
             const indexes=m.boneIndexes||(m.boneIndexes=new Map(m.bones.map((b,i)=>[b.name,i])));
             for(const e of m.pose?.entries||[]){const i=indexes.get(e.name);if(i!==undefined)pose.transforms[i]={p:m.bones[i].baseP.map((v,j)=>v+e.pos[j]),q:[...e.rot]};}
             for(const [name,track] of motion.boneTracks){const i=indexes.get(name);if(i===undefined)continue;const k=this._mmdSample(track,frame,'bone');if(k)pose.transforms[i]={p:m.bones[i].baseP.map((v,j)=>v+k.pos[j]),q:[...k.rot]};}
+            for(const e of m.pose?.morphs||[])pose.morphs.set(e.name,C.clamp(e.weight,0,1));
             for(const [name,track] of motion.morphTracks){const k=this._mmdSample(track,frame,'morph');if(k)pose.morphs.set(name,C.clamp(k.weight,0,1));}
             return pose;
         }
@@ -1195,6 +1278,12 @@ void main() {
             const motion=samples?.current?.motion||m;
             const local=samples?.current?.local??Math.max(0,(time-(m.offsetMs||0)/1000)*(m.rate||1));
             const loop=samples?.current?.loop??m.loop,frame=D.motionFrame(motion,local,loop);
+            const keyAt=root.PulseMMD?.keyAt;
+            if(!samples)m.root.hidden=false;
+            m.root.hidden ||= keyAt?.(motion.displayTracks,frame)?.visible===false;
+            const sceneFrame=this.reduceMotion?0:frame;
+            m.sceneLight=keyAt?.(motion.lightTracks,sceneFrame,true);
+            m.sceneShadow=keyAt?.(motion.shadowTracks,sceneFrame);
             const pose=this._mmdPose(m,motion,frame);
             if(samples?.previous&&samples.alpha<1){
                 const prev=samples.previous,old=this._mmdPose(m,prev.motion,D.motionFrame(prev.motion,prev.local,prev.loop)),a=samples.alpha;
@@ -1225,6 +1314,7 @@ void main() {
             m.appendPlan||=root.PulseSkeleton.compile(m.pmx.bones);root.PulseSkeleton.apply(m.pmx.bones,m.bones,m.appendPlan);world(m.root);
             if(m.useIK!==false)for(let bi=0;bi<m.pmx.bones.length;bi++){
                 const ik=m.pmx.bones[bi].ik;if(!ik||!m.bones[ik.target])continue;
+                if(keyAt?.(motion.ikTracks?.get(m.bones[bi].name),frame)?.enabled===false)continue;
                 const goal=m.bones[bi],eff=m.bones[ik.target];
                 for(let pass=0;pass<Math.min(ik.loops,32);pass++)for(const link of ik.links){
                     const ln=m.bones[link.bone];if(!ln)continue;world(m.root);
@@ -1282,7 +1372,7 @@ void main() {
                 m.directorSlot=i;
                 m.root.s=m.baseScale.map(v=>v*f);m.root.q=rot;
                 const base=point(trs([0,0,0],rot,[f,f,f]),m.basePosition);m.root.p=base.map((v,k)=>v+p[k]);world(m.root);
-                m.root.hidden=!state||active?.visible?.[i]===false;m.activeCamera=null;if(m.root.hidden&&m.secondaryWorld){m.secondaryWorld.dispose();m.secondaryWorld=null;}
+                m.sceneLight=m.sceneShadow=null;m.root.hidden=!state||active?.visible?.[i]===false;m.activeCamera=null;if(m.root.hidden&&m.secondaryWorld){m.secondaryWorld.dispose();m.secondaryWorld=null;}
                 if(state){const c=state.current,previous=state.previous;m.useCamera=config.useCamera!==false&&c.camera;
                     const musical=(clip,t,regular)=>clip.musicalClock&&clip.motion?.procedural&&this.autoShowPlan?Math.max(0,(root.PulseAutoShow.beatAt(this.autoShowPlan,t)-Math.floor(root.PulseAutoShow.beatAt(this.autoShowPlan,clip.start)+1e-7))*.5)+clip.motionStart:regular;
                     const sync=(clip,at,regular)=>clip.sourceBpm&&config.rhythm?root.PulseMotionSync.sourceTime(clip,at,config.rhythm):{local:musical(clip,at,regular),loop:clip.loop};this.animateMMD(m,time,{current:{motion:c.motion,...sync(c,time,state.local)},previous:previous?{motion:previous.motion,...sync(previous,previous.end,state.previousLocal)}:null,alpha:state.alpha});
@@ -1336,124 +1426,142 @@ void main() {
                     }
                     out[i * dim + k] = v;
                 } return out; }
-            const textures = [];
-            for (const t of json.textures || []) {
-                let image = json.images[t.source];
-                if (!image || image.bufferView === undefined)
-                    throw Error('Les textures doivent être embarquées dans le GLB.');
-                if (!['image/png', 'image/jpeg'].includes(image.mimeType))
-                    throw Error('Textures PNG ou JPEG embarquées uniquement.');
-                let bv = json.bufferViews[image.bufferView], bytes = bin.slice(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength), blob = new Blob([bytes], { type: image.mimeType || 'image/png' }), bitmap;
-                if (root.createImageBitmap)
-                    bitmap = await createImageBitmap(blob);
-                else
-                    bitmap = await new Promise((resolve, reject) => { let im = new Image(), url = URL.createObjectURL(blob); im.onload = () => { URL.revokeObjectURL(url); resolve(im); }; im.onerror = () => { URL.revokeObjectURL(url); reject(Error('Texture illisible.')); }; im.src = url; });
-                const gl = this.gl, tex = gl.createTexture();
-                gl.activeTexture(gl.TEXTURE0);
-                gl.bindTexture(gl.TEXTURE_2D, tex);
-                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
-                gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
-                bitmap.close?.();
-                textures.push(tex);
-            }
-            const nodes = (json.nodes || []).map(n => { let o = node(n.name, n.translation || [0, 0, 0], n.scale || [1, 1, 1]); o.q = n.rotation || [0, 0, 0, 1]; if (n.matrix)
-                o.matrix = new Float32Array(n.matrix); return o; });
-            for (let i = 0; i < nodes.length; i++)
-                for (const ch of json.nodes[i].children || []) {
-                    if (!nodes[ch] || ch === i || nodes[ch].parent)
-                        throw Error('Hiérarchie GLB invalide.');
-                    add(nodes[i], nodes[ch]);
+            const textures = [], images=new Map(), geos = [];
+            const generation=this.contextGeneration, limit=this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE);
+            let textureBytes=0;
+            try {
+                for (const t of json.textures || []) {
+                    this.onTextureProgress?.(textures.length+1,json.textures.length);
+                    if(images.has(t.source)){textures.push(images.get(t.source));continue;}
+                    let image = json.images[t.source];
+                    if (!image || image.bufferView === undefined)
+                        throw Error('Les textures doivent être embarquées dans le GLB.');
+                    if (!['image/png', 'image/jpeg'].includes(image.mimeType))
+                        throw Error('Textures PNG ou JPEG embarquées uniquement.');
+                    let bv = json.bufferViews[image.bufferView], bytes = bin.slice(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength), blob = new Blob([bytes], { type: image.mimeType || 'image/png' }), bitmap;
+                    if (root.createImageBitmap)
+                        bitmap = await createImageBitmap(blob);
+                    else
+                        bitmap = await new Promise((resolve, reject) => { let im = new Image(), url = URL.createObjectURL(blob); im.onload = () => { URL.revokeObjectURL(url); resolve(im); }; im.onerror = () => { URL.revokeObjectURL(url); reject(Error('Texture illisible.')); }; im.src = url; });
+                    try {
+                        textureBytes+=bitmap.width*bitmap.height*4;
+                        if(!this.available||generation!==this.contextGeneration)throw Error('Contexte graphique renouvelé.');
+                        if(bitmap.width>limit||bitmap.height>limit||textureBytes>384*1024*1024)throw Error('Limite de texture ou de mémoire graphique dépassée.');
+                        const gl = this.gl, tex = gl.createTexture();
+                        images.set(t.source,tex);
+                        gl.activeTexture(gl.TEXTURE0);
+                        gl.bindTexture(gl.TEXTURE_2D, tex);
+                        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, bitmap);
+                        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+                        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+                        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+                        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+                        textures.push(tex);
+                    } finally { bitmap.close?.(); }
+                    if(images.size%4===0)await new Promise(resolve=>setTimeout(resolve,0));
                 }
-            // Detect malformed cycles before recursive traversal.
-            const visiting = new Set(), visited = new Set();
-            function visit(i) { if (visiting.has(i))
-                throw Error('Cycle dans la hiérarchie GLB.'); if (visited.has(i))
-                return; visiting.add(i); for (const ch of json.nodes[i].children || [])
-                visit(ch); visiting.delete(i); visited.add(i); }
-            nodes.forEach((_, i) => visit(i));
-            const rootNode = node(name);
-            let roots = json.scenes?.[json.scene || 0]?.nodes || nodes.map((_, i) => i).filter(i => !nodes[i].parent);
-            for (const i of roots) {
-                if (!nodes[i])
-                    throw Error('Scène GLB invalide.');
-                add(rootNode, nodes[i]);
-            }
-            const skins = (json.skins || []).map(s => { if (s.joints.length > 256)
-                throw Error('Limite : 256 articulations par squelette.'); let ib = s.inverseBindMatrices === undefined ? null : acc(s.inverseBindMatrices); return { joints: s.joints.map(i => { if (!nodes[i])
-                    throw Error('Articulation GLB absente.'); return nodes[i]; }), inverse: s.joints.map((_, i) => ib ? ib.slice(i * 16, i * 16 + 16) : I()) }; });
-            const geos = [];
-            let triangles = 0;
-            for (let i = 0; i < nodes.length; i++) {
-                let source = json.nodes[i];
-                if (source.mesh === undefined)
-                    continue;
-                for (const pr of json.meshes[source.mesh].primitives) {
-                    if (pr.mode !== undefined && pr.mode !== 4)
-                        throw Error('Seules les surfaces triangulées sont prises en charge.');
-                    if (pr.targets?.length)
-                        throw Error('Morph targets non pris en charge dans cette version ; exporter sans blendshapes.');
-                    let p = acc(pr.attributes.POSITION), indices = pr.indices === undefined ? Uint32Array.from({ length: p.length / 3 }, (_, i) => i) : new Uint32Array(acc(pr.indices));
-                    if (indices.length % 3 || indices.some(i => i >= p.length / 3))
-                        throw Error('Indices GLB invalides.');
-                    triangles += indices.length / 3;
-                    if (triangles > 500000)
-                        throw Error('Limite : 500 000 triangles.');
-                    let normals = pr.attributes.NORMAL === undefined ? new Float32Array(p.length) : acc(pr.attributes.NORMAL);
-                    if (pr.attributes.NORMAL === undefined) {
-                        for (let k = 0; k < indices.length; k += 3) {
-                            let a = indices[k], b = indices[k + 1], c = indices[k + 2], n = cross(vsub(Array.from(p.slice(b * 3, b * 3 + 3)), Array.from(p.slice(a * 3, a * 3 + 3))), vsub(Array.from(p.slice(c * 3, c * 3 + 3)), Array.from(p.slice(a * 3, a * 3 + 3))));
-                            for (const v of [a, b, c])
-                                for (let j = 0; j < 3; j++)
-                                    normals[v * 3 + j] += n[j];
+                const nodes = (json.nodes || []).map(n => { let o = node(n.name, n.translation || [0, 0, 0], n.scale || [1, 1, 1]); o.q = n.rotation || [0, 0, 0, 1]; if (n.matrix)
+                    o.matrix = new Float32Array(n.matrix); return o; });
+                for (let i = 0; i < nodes.length; i++)
+                    for (const ch of json.nodes[i].children || []) {
+                        if (!nodes[ch] || ch === i || nodes[ch].parent)
+                            throw Error('Hiérarchie GLB invalide.');
+                        add(nodes[i], nodes[ch]);
+                    }
+                // Detect malformed cycles before recursive traversal.
+                const visiting = new Set(), visited = new Set();
+                function visit(i) { if (visiting.has(i))
+                    throw Error('Cycle dans la hiérarchie GLB.'); if (visited.has(i))
+                    return; visiting.add(i); for (const ch of json.nodes[i].children || [])
+                    visit(ch); visiting.delete(i); visited.add(i); }
+                nodes.forEach((_, i) => visit(i));
+                const rootNode = node(name);
+                let roots = json.scenes?.[json.scene || 0]?.nodes || nodes.map((_, i) => i).filter(i => !nodes[i].parent);
+                for (const i of roots) {
+                    if (!nodes[i])
+                        throw Error('Scène GLB invalide.');
+                    add(rootNode, nodes[i]);
+                }
+                const skins = (json.skins || []).map(s => { if (s.joints.length > 256)
+                    throw Error('Limite : 256 articulations par squelette.'); let ib = s.inverseBindMatrices === undefined ? null : acc(s.inverseBindMatrices); return { joints: s.joints.map(i => { if (!nodes[i])
+                        throw Error('Articulation GLB absente.'); return nodes[i]; }), inverse: s.joints.map((_, i) => ib ? ib.slice(i * 16, i * 16 + 16) : I()) }; });
+                if(!this.available||generation!==this.contextGeneration)throw Error("Contexte graphique renouvelé.");
+                let triangles = 0;
+                for (let i = 0; i < nodes.length; i++) {
+                    let source = json.nodes[i];
+                    if (source.mesh === undefined)
+                        continue;
+                    for (const pr of json.meshes[source.mesh].primitives) {
+                        if (pr.mode !== undefined && pr.mode !== 4)
+                            throw Error('Seules les surfaces triangulées sont prises en charge.');
+                        if (pr.targets?.length)
+                            throw Error('Morph targets non pris en charge dans cette version ; exporter sans blendshapes.');
+                        let p = acc(pr.attributes.POSITION), indices = pr.indices === undefined ? Uint32Array.from({ length: p.length / 3 }, (_, i) => i) : new Uint32Array(acc(pr.indices));
+                        if (indices.length % 3 || indices.some(i => i >= p.length / 3))
+                            throw Error('Indices GLB invalides.');
+                        triangles += indices.length / 3;
+                        if (triangles > 500000)
+                            throw Error('Limite : 500 000 triangles.');
+                        let normals = pr.attributes.NORMAL === undefined ? new Float32Array(p.length) : acc(pr.attributes.NORMAL);
+                        if (pr.attributes.NORMAL === undefined) {
+                            for (let k = 0; k < indices.length; k += 3) {
+                                let a = indices[k], b = indices[k + 1], c = indices[k + 2], n = cross(vsub(Array.from(p.slice(b * 3, b * 3 + 3)), Array.from(p.slice(a * 3, a * 3 + 3))), vsub(Array.from(p.slice(c * 3, c * 3 + 3)), Array.from(p.slice(a * 3, a * 3 + 3))));
+                                for (const v of [a, b, c])
+                                    for (let j = 0; j < 3; j++)
+                                        normals[v * 3 + j] += n[j];
+                            }
+                            for (let k = 0; k < normals.length; k += 3)
+                                normals.set(norm(Array.from(normals.slice(k, k + 3))), k);
                         }
-                        for (let k = 0; k < normals.length; k += 3)
-                            normals.set(norm(Array.from(normals.slice(k, k + 3))), k);
+                        let joints = pr.attributes.JOINTS_0 === undefined ? null : acc(pr.attributes.JOINTS_0), weights = pr.attributes.WEIGHTS_0 === undefined ? null : acc(pr.attributes.WEIGHTS_0);
+                        if (source.skin !== undefined && (!joints || !weights))
+                            throw Error('Poids de squelette manquants.');
+                        if (joints && joints.some(j => j >= skins[source.skin]?.joints.length))
+                            throw Error('Index de squelette invalide.');
+                        let data = this.upload({ positions: p, normals, uv: pr.attributes.TEXCOORD_0 === undefined ? null : acc(pr.attributes.TEXCOORD_0), joints, weights, indices });
+                        geos.push(data);
+                        let part = add(nodes[i], node('primitive'));
+                        part.geo = data;
+                        let material = json.materials?.[pr.material] || {}, pbr = material.pbrMetallicRoughness || {};
+                        part.material = 3;
+                        part.color = pbr.baseColorFactor || [.8, .8, .8, 1];
+                        part.texture = textures[pbr.baseColorTexture?.index];
+                        part.pbr=[pbr.roughnessFactor??1,pbr.metallicFactor??1];
+                        if(!part.pbr.every(x=>Number.isFinite(x)&&x>=0&&x<=1))throw Error('Facteurs PBR invalides.');
+                        if(!pbr.metallicRoughnessTexture?.texCoord)part.metalMap=textures[pbr.metallicRoughnessTexture?.index];
+                        part.glow = material.extensions?.KHR_materials_unlit ? .5 : 0;
+                        if (source.skin !== undefined)
+                            part.skin = skins[source.skin];
                     }
-                    let joints = pr.attributes.JOINTS_0 === undefined ? null : acc(pr.attributes.JOINTS_0), weights = pr.attributes.WEIGHTS_0 === undefined ? null : acc(pr.attributes.WEIGHTS_0);
-                    if (source.skin !== undefined && (!joints || !weights))
-                        throw Error('Poids de squelette manquants.');
-                    if (joints && joints.some(j => j >= skins[source.skin]?.joints.length))
-                        throw Error('Index de squelette invalide.');
-                    let data = this.upload({ positions: p, normals, uv: pr.attributes.TEXCOORD_0 === undefined ? null : acc(pr.attributes.TEXCOORD_0), joints, weights, indices });
-                    geos.push(data);
-                    let part = add(nodes[i], node('primitive'));
-                    part.geo = data;
-                    let material = json.materials?.[pr.material] || {}, pbr = material.pbrMetallicRoughness || {};
-                    part.material = 3;
-                    part.color = pbr.baseColorFactor || [.8, .8, .8, 1];
-                    part.texture = textures[pbr.baseColorTexture?.index];
-                    part.glow = material.extensions?.KHR_materials_unlit ? .5 : 0;
-                    if (source.skin !== undefined)
-                        part.skin = skins[source.skin];
                 }
+                world(rootNode);
+                let min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+                function bounds(n) { if (n.geo)
+                    for (let k = 0; k < n.geo.positions.length; k += 3) {
+                        let p = point(n.world, n.geo.positions.slice(k, k + 3));
+                        for (let j = 0; j < 3; j++) {
+                            min[j] = Math.min(min[j], p[j]);
+                            max[j] = Math.max(max[j], p[j]);
+                        }
+                    } n.children.forEach(bounds); }
+                bounds(rootNode);
+                if (!Number.isFinite(min[1]))
+                    throw Error('Aucun maillage visible dans ce GLB.');
+                let scale = 3 / (max[1] - min[1] || 1);
+                rootNode.s = [scale, scale, scale];
+                rootNode.p = [-(min[0] + max[0]) / 2 * scale, -min[1] * scale, -(min[2] + max[2]) / 2 * scale];
+                const clips = (json.animations || []).map((a, i) => { const channels = a.channels.map(ch => { let s = a.samplers[ch.sampler]; if (s.interpolation && !['LINEAR', 'STEP'].includes(s.interpolation))
+                    throw Error('Animations LINEAR ou STEP uniquement : convertir les clés CUBICSPLINE.'); if (!['translation', 'rotation', 'scale'].includes(ch.target.path))
+                    throw Error('Piste d’animation GLB non prise en charge.'); const times = acc(s.input), values = acc(s.output), dim = ch.target.path === 'rotation' ? 4 : 3; if (!nodes[ch.target.node] || !times.length || values.length !== times.length * dim || times.some((t, i) => !Number.isFinite(t) || t < 0 || (i > 0 && t <= times[i - 1])) || values.some(v => !Number.isFinite(v)))
+                    throw Error('Clés d’animation GLB invalides.'); return { node: nodes[ch.target.node], path: ch.target.path, times, values, interpolation: s.interpolation || 'LINEAR' }; }); return { name: a.name || `Animation ${i + 1}`, duration: Math.max(0, ...channels.map(c => c.times.at(-1))), channels }; });
+                const loaded = { root: rootNode,baseScale:[...rootNode.s],basePosition:[...rootNode.p], nodes, clips, clipIndex: 0, textures:[...images.values()], textureBytes, geos, name, triangles };
+                this.clearCustom();
+                this.custom = loaded;
+                return { name, triangles, clips: clips.map(c => c.name), skinned: skins.length > 0 };
+            } catch(error) {
+                this._disposeCustom({geos,textures:[...images.values()]});
+                throw error;
             }
-            world(rootNode);
-            let min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-            function bounds(n) { if (n.geo)
-                for (let k = 0; k < n.geo.positions.length; k += 3) {
-                    let p = point(n.world, n.geo.positions.slice(k, k + 3));
-                    for (let j = 0; j < 3; j++) {
-                        min[j] = Math.min(min[j], p[j]);
-                        max[j] = Math.max(max[j], p[j]);
-                    }
-                } n.children.forEach(bounds); }
-            bounds(rootNode);
-            if (!Number.isFinite(min[1]))
-                throw Error('Aucun maillage visible dans ce GLB.');
-            let scale = 3 / (max[1] - min[1] || 1);
-            rootNode.s = [scale, scale, scale];
-            rootNode.p = [-(min[0] + max[0]) / 2 * scale, -min[1] * scale, -(min[2] + max[2]) / 2 * scale];
-            const clips = (json.animations || []).map((a, i) => { const channels = a.channels.map(ch => { let s = a.samplers[ch.sampler]; if (s.interpolation && !['LINEAR', 'STEP'].includes(s.interpolation))
-                throw Error('Animations LINEAR ou STEP uniquement : convertir les clés CUBICSPLINE.'); if (!['translation', 'rotation', 'scale'].includes(ch.target.path))
-                throw Error('Piste d’animation GLB non prise en charge.'); const times = acc(s.input), values = acc(s.output), dim = ch.target.path === 'rotation' ? 4 : 3; if (!nodes[ch.target.node] || !times.length || values.length !== times.length * dim || times.some((t, i) => !Number.isFinite(t) || t < 0 || (i > 0 && t <= times[i - 1])) || values.some(v => !Number.isFinite(v)))
-                throw Error('Clés d’animation GLB invalides.'); return { node: nodes[ch.target.node], path: ch.target.path, times, values, interpolation: s.interpolation || 'LINEAR' }; }); return { name: a.name || `Animation ${i + 1}`, duration: Math.max(0, ...channels.map(c => c.times.at(-1))), channels }; });
-            const loaded = { root: rootNode,baseScale:[...rootNode.s],basePosition:[...rootNode.p], nodes, clips, clipIndex: 0, textures, geos, name, triangles };
-            this.clearCustom();
-            this.custom = loaded;
-            return { name, triangles, clips: clips.map(c => c.name), skinned: skins.length > 0 };
         }
         animateGLB(model, time) { let clip = model.clips[model.clipIndex]; if (!clip)
             return; let t = clip.duration ? time % clip.duration : 0; for (const c of clip.channels) {

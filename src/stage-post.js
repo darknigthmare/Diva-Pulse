@@ -17,6 +17,8 @@ uniform highp sampler2D depth;
 uniform mat4 vp, inverseVP;
 uniform vec3 eye, strength;
 uniform vec2 pixel;
+uniform vec3 focus;
+uniform bvec2 optics;
 vec3 position(vec2 p,float z){
     vec4 world=inverseVP*vec4(vec3(p,z)*2.-1.,1.);
     return world.xyz/world.w;
@@ -45,7 +47,7 @@ float occlusion(vec3 p,vec3 n){
 vec3 reflection(vec3 p,vec3 n){
     if(n.y<.93 || min(abs(p.y-.04),abs(p.y+.075))>.008 || eye.y<=p.y) return vec3(0.);
     vec3 r=reflect(normalize(p-eye),vec3(0.,1.,0.));
-    float previous=0.;
+    float previous=0.,lastT=0.;
     for(int i=1;i<=16;i++){
         float t=.05*float(i)+.026*float(i*i);
         vec4 q=vp*vec4(p+r*t,1.);
@@ -56,30 +58,72 @@ vec3 reflection(vec3 p,vec3 n){
         vec3 hit=position(st,texture(depth,st).r);
         float gap=length(eye-p-r*t)-length(eye-hit);
         if(gap>0. && previous<=0. && gap<.15+.055*float(i) && hit.y>p.y+.035){
+            // Refine a crossing in the original depth texture, stopping at silhouettes.
+            float nearT=lastT,farT=t;
+            for(int j=0;j<4;j++){
+                float mid=(nearT+farT)*.5;
+                vec3 probe=p+r*mid;
+                vec4 projected=vp*vec4(probe,1.);
+                vec2 at=projected.xy/projected.w*.5+.5;
+                float z=texture(depth,at).r;
+                if(projected.z/projected.w*.5+.5>z){farT=mid;st=at;}
+                else nearT=mid;
+            }
+            hit=position(st,texture(depth,st).r);
+            if(hit.y<p.y+.025 || length(p+r*farT-hit)>.18)break;
             float fade=smoothstep(.0,.065,edge)*(1.-smoothstep(3.,7.5,t));
             vec2 blur=vec2(0.,pixel.y*1.6);
             vec3 c=texture(image,st).rgb*.5+
                 (texture(image,st+blur).rgb+texture(image,st-blur).rgb)*.25;
             return c*fade*(.065+.21*pow(1.-r.y,2.));
         }
-        previous=gap;
+        previous=gap;lastT=t;
     }
     return vec3(0.);
 }
 // Single-sample depth targets do not inherit canvas MSAA. Smooth high
 // contrast edges along their local tangent before adding the light veil.
 vec3 antialias(vec3 base){
-    vec2 h=pixel*.5;
+    vec2 h=pixel;
     vec3 lum=vec3(.299,.587,.114);
     float a=dot(texture(image,uv-h).rgb,lum);
     float b=dot(texture(image,uv+vec2(h.x,-h.y)).rgb,lum);
     float c=dot(texture(image,uv+vec2(-h.x,h.y)).rgb,lum);
     float d=dot(texture(image,uv+h).rgb,lum);
-    float spread=max(max(a,b),max(c,d))-min(min(a,b),min(c,d));
+    float center=dot(base,lum);
+    float low=min(center,min(min(a,b),min(c,d)));
+    float high=max(center,max(max(a,b),max(c,d)));
+    if(high-low<max(.04,high*.10))return base;
     vec2 dir=vec2(c+d-a-b,a+c-b-d);
-    dir*=pixel*.85/max(.05,max(abs(dir.x),abs(dir.y)));
-    vec3 sides=(texture(image,uv+dir).rgb+texture(image,uv-dir).rgb)*.5;
-    return mix(base,sides,.48*smoothstep(.04,.18,spread));
+    float bias=max(.008,(a+b+c+d)*.03125);
+    dir=pixel*clamp(dir/(min(abs(dir.x),abs(dir.y))+bias),vec2(-6.),vec2(6.));
+    vec3 inner=(texture(image,uv+dir/6.).rgb+texture(image,uv-dir/6.).rgb)*.5;
+    vec3 outer=inner*.5+(texture(image,uv+dir*.5).rgb+texture(image,uv-dir*.5).rgb)*.25;
+    float luma=dot(outer,lum);
+    return mix(base,(luma<low||luma>high)?inner:outer,.85);
+}
+// Signed distance to a focus plane through the camera target. Reject samples
+// across depth discontinuities so the foreground stays sharp against the haze.
+vec3 lens(vec3 base,vec3 p){
+    vec3 axis=focus-eye;
+    float focal=max(.1,length(axis));
+    axis/=focal;
+    float dist=dot(p-eye,axis);
+    float radius=smoothstep(.15,.80,abs(dist-focal)/focal)*min(3.,.004/pixel.y);
+    if(radius<.35)return base;
+    vec3 sum=base;
+    float total=1.;
+    vec2 delta=vec2(1.,0.);
+    for(int i=0;i<8;i++){
+        vec2 st=uv+delta*pixel*radius;
+        delta=mat2(.707107,.707107,-.707107,.707107)*delta;
+        float z=texture(depth,st).r;
+        float other=dot(position(st,z)-eye,axis);
+        float w=1.-smoothstep(.06,.18,abs(dist-other)/max(.1,dist));
+        sum+=texture(image,st).rgb*w;
+        total+=w;
+    }
+    return sum/total;
 }
 void main(){
     if(pass==0){
@@ -93,12 +137,14 @@ void main(){
         frag=vec4(c,1.);
     }else{
         vec4 base=texture(image,uv);
-        base.rgb=antialias(base.rgb);
+
         float z=texture(depth,uv).r;
         vec3 p=position(uv,z);
         vec3 n=cross(dFdx(p),dFdy(p));
         float area=length(n);
         n/=max(area,.0000001);
+        if(optics.x)base.rgb=antialias(base.rgb);
+        if(optics.y && z<1.)base.rgb=lens(base.rgb,p);
         if(z<1. && area>.0000001){
             if(strength.y>0.)base.rgb*=1.-strength.y*occlusion(p,n);
             if(strength.z>0.)base.rgb+=strength.z*reflection(p,n);
@@ -125,7 +171,7 @@ class StagePost {
             gl.linkProgram(this.program);
             if(!gl.getProgramParameter(this.program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.program));
             this.u={};
-            for(const key of ['pass','image','glow','depth','vp','inverseVP','eye','strength','pixel'])
+            for(const key of ['pass','image','glow','depth','vp','inverseVP','eye','focus','optics','strength','pixel'])
                 this.u[key]=gl.getUniformLocation(this.program,key);
         } catch(e){gl.deleteProgram(this.program);throw e;}
         this.targets=[];
@@ -177,7 +223,7 @@ class StagePost {
             gl.activeTexture(gl.TEXTURE0);
         }
     }
-    compose(stage,vp,inverseVP,strength=[1,1,1]){
+    compose(stage,vp,inverseVP,strength=[1,1,1],optics=[true,true]){
         const gl=this.gl,u=this.u,[scene,a,b]=this.targets;
         const bind=(unit,texture)=>{
             gl.activeTexture(gl.TEXTURE0+unit);
@@ -199,6 +245,8 @@ class StagePost {
             gl.uniformMatrix4fv(u.vp,false,vp);
             gl.uniformMatrix4fv(u.inverseVP,false,inverseVP);
             gl.uniform3fv(u.eye,stage.eye);
+            gl.uniform3fv(u.focus,stage.target);
+            gl.uniform2i(u.optics,...optics);
             gl.uniform3fv(u.strength,strength);
             pass(0,scene,a);pass(1,a,b);pass(2,b,a);
             bind(5,a.color);bind(6,scene.depth);
