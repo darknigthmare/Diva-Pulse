@@ -1,0 +1,115 @@
+{
+  "build": "ebda233aa568b880fffd4419303ec7044be4ce179d9197742de3e745f7cd2df5",
+  "capture": "Orca via AT-SPI · text sent to speech output · no audible evaluation",
+  "reader": "Orca 48.1",
+  "steps": [
+    {
+      "action": "Favoris",
+      "heard": "Afficher les favoris",
+      "length": 47
+    },
+    {
+      "action": "Importer",
+      "heard": "Importer une musique",
+      "length": 28
+    },
+    {
+      "action": "Navigation",
+      "heard": "Studio",
+      "length": 14
+    },
+    {
+      "action": "Titre du studio",
+      "heard": "Écris le rythme",
+      "length": 37
+    },
+    {
+      "action": "Créer",
+      "heard": "Nouvelle partition",
+      "length": 26
+    },
+    {
+      "action": "Sauvegarder",
+      "heard": "Enregistrer",
+      "length": 19
+    },
+    {
+      "action": "Exporter",
+      "heard": "Exporter JSON",
+      "length": 21
+    },
+    {
+      "action": "Director",
+      "heard": "Monte ton spectacle",
+      "length": 1597
+    },
+    {
+      "action": "Distribution",
+      "heard": "Danseurs",
+      "length": 23
+    },
+    {
+      "action": "Montage",
+      "heard": "Tout sélectionner",
+      "length": 25
+    },
+    {
+      "action": "Sélection",
+      "heard": "éléments sélectionnés",
+      "length": 23
+    },
+    {
+      "action": "Désélection",
+      "heard": "Désélectionner",
+      "length": 22
+    },
+    {
+      "action": "Aucune sélection",
+      "heard": "0 éléments sélectionnés",
+      "length": 23
+    },
+    {
+      "action": "Projet",
+      "heard": "Exporter le Director JSON",
+      "length": 33
+    },
+    {
+      "action": "Lecture",
+      "heard": "Écouter le brouillon",
+      "length": 49
+    },
+    {
+      "action": "Retour de lecture",
+      "heard": "Lecture du brouillon",
+      "length": 60
+    },
+    {
+      "action": "Arrêt",
+      "heard": "Arrêt",
+      "length": 26
+    },
+    {
+      "action": "Position",
+      "heard": "Formation 1 · danseur 1",
+      "length": 53
+    },
+    {
+      "action": "Un pas vers la droite",
+      "heard": "0.05, 0, 0",
+      "length": 56
+    },
+    {
+      "action": "Caméra",
+      "heard": "Caméra VMD",
+      "length": 29
+    },
+    {
+      "action": "Basculer",
+      "heard": "Caméra VMD",
+      "length": 33
+    }
+  ],
+  "browser": "Chromium 156.0.8078.79",
+  "clockReadouts": 0,
+  "clockMoved": true
+}

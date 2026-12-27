@@ -198,8 +198,11 @@ function install(app){
   if(!app.song?.scene?.mmd)return app.toast('Importe d’abord un pack contenant un PMX ou PMD.',true);
   const base=app.song.scene.mmdDirector||root.PulseAutoShow?.effectiveDirector(app.song.scene);const initial=D.normalizeDirector({...base,duration:app.song.duration,count:base?.count||1});
   session={song:app.song,recoveryState:'loading',recoveryRead:0,recoveryBase:null,draft:initial,initialJSON:JSON.stringify(initial),lastQueued:JSON.stringify(initial),owner:app.song.id,packId:app.song.scene.mmd.id,history:[],redo:[],loaded:false,time:0,selection:new Set(),clipboard:null,snap:0,audition:null,audioRate:1,audioVolume:app.settings.volume??.65,loopEnabled:false,loopA:0,loopB:Math.min(20,app.song.duration)};
-  app.openModal('<div class="eyebrow">DIRECTOR / ÉDITION NON DESTRUCTIVE</div><h2>MONTE TON SPECTACLE.</h2><p>Temps exprimés en secondes de la chanson. Les changements restent un brouillon jusqu’à Enregistrer. Lecture audio et animation partagent la même horloge ; les notes et records restent inchangés.</p><div id="dRecovery" hidden></div><p id="dDraftStatus" role="status">Aucune modification non enregistrée.</p><p id="directorMessage" role="status"></p><div id="directorContent" tabindex="-1"></div>');
+  app.openModal('<div class="eyebrow">DIRECTOR / ÉDITION NON DESTRUCTIVE</div><h2>MONTE TON SPECTACLE.</h2><p>Temps exprimés en secondes de la chanson. Les changements restent un brouillon jusqu’à Enregistrer. Lecture audio et animation partagent la même horloge ; les notes et records restent inchangés.</p><div id="dRecovery" hidden></div><p id="dDraftStatus" role="status">Aucune modification non enregistrée.</p><p id="directorMessage" role="status"></p><div id="directorContent" role="group" aria-label="Outils de montage" tabindex="-1"></div>');
   $('modal').classList.add('director-modal');
+  const heading=$('modalContent').querySelector('h2');
+  heading.tabIndex=-1;
+  heading.focus({preventScroll:true});
   session.recoveryBox=$('dRecovery');renderDirector();return offerRecovery(session);
  };
  $('openMmdDirector').onclick=app.openMMDDirector;
@@ -209,7 +212,13 @@ function install(app){
  function renderDirector(){
   root.PulseHandles.cancel();
   if(!session)return;
-  const focused=document.activeElement,focusSelector=focused?.closest('.path-plot')?{
+  // Editing rebuilds the rows. Restore the exact control in the same section,
+  // including unnamed fields such as the second tangent of the third key.
+  const content=$('directorContent'),focused=document.activeElement;
+  const interactive='button,input,textarea,select,summary,[tabindex="0"]';
+  const position=el=>[...content.querySelectorAll(interactive)].indexOf(el);
+  const oldIndex=content.contains(focused)?position(focused):-1;
+  const focusSelector=focused?.closest('.path-plot')?{
     panel:focused.closest('[data-path-id]')?.dataset.pathId,
     index:[...focused.parentElement.children].indexOf(focused)}:null;
   $('directorContent').inert=!recoveryReady();pauseAudition();
@@ -217,7 +226,7 @@ function install(app){
   const batch=fn=>mutate(next=>Object.assign(next,fn(next)));
   const reportError=e=>{$('directorMessage').textContent=e.message;};
   const refreshSelection=()=>{for(const el of $('directorContent').querySelectorAll('[data-select]'))el.checked=session.selection.has(el.dataset.select);for(const el of $('directorContent').querySelectorAll('[data-event-key]'))el.setAttribute('aria-pressed',String(session.selection.has(el.dataset.eventKey)));$('dSelected').textContent=session.selection.size+' éléments sélectionnés';};stashDraft();const d=session.draft,files=app.song.scene.mmd.files||[],models=files.filter(f=>f.role==='model'),motions=files.filter(f=>f.role==='motion'),sc=$('modal').scrollTop,expanded=new Set([...$('directorContent').querySelectorAll('details[open]')].map(el=>el.dataset.panel));
-  $('directorContent').innerHTML=`<div class="director-toolbar"><label class="check"><input id="dEnabled" type="checkbox" ${d.enabled?'checked':''}> Activer</label>${field('Danseurs',d.count,'id="dCount"','min="1" max="4"')}${field('Espacement',d.spacing,'id="dSpacing"','min=".4" max="4"')}<label class="check"><input id="dCamera" type="checkbox" ${d.useCamera?'checked':''}> Caméra VMD</label></div><div class="buttons"><button id="dUndo" ${session.history.length?'':'disabled'}>Annuler</button><button id="dRedo" ${session.redo.length?'':'disabled'}>Rétablir</button><button id="dAuto">Auto-PV · remplacer le brouillon</button><button id="dExport">Exporter le Director JSON</button></div><fieldset class="director-batch"><legend>MONTAGE GROUPÉ</legend><div class="buttons"><button id="dSelectAll">Tout sélectionner</button><button id="dSelectNone">Désélectionner</button><button id="dCopy">Copier</button><button id="dPaste" ${session.clipboard?'':'disabled'}>Coller au curseur</button><button id="dDeleteSelected">Supprimer la sélection</button><button id="dSplit">Scinder au curseur</button><button id="dMerge">Fusionner les clips</button></div><div class="director-row"><label>Coller vers<select id="dPasteTarget"><option value="">Pistes d’origine</option>${d.slots.map((_,i)=>`<option value="${i}">À partir de D${i+1}</option>`).join('')}</select></label><label>Décalage (s)<input id="dMoveDelta" type="number" step=".01" value="1"></label><button id="dMoveSelected">Déplacer le groupe</button><label>Grille musicale<select id="dSnap"><option value="0">Libre</option><option value=".25">Quart de temps</option><option value="0.3333333333333333">Triolet</option><option value=".5">Demi-temps</option><option value="1">Temps</option><option value="4">4 temps</option><option value="bar">Mesure réelle</option></select></label><button id="dSnapCursor">Aligner le curseur</button><button id="dAlignSelected">Aligner le groupe</button></div><output id="dSelected" aria-live="polite">${session.selection.size} éléments sélectionnés</output><p class="muted">Coche les clips et clés ci-dessous. Le collage conserve leurs écarts et leurs pistes. Toute collision ou sortie de durée annule l’opération entière. La grille suit les changements de tempo, la signature et les décalages de la partition. Aligner le groupe déplace son premier élément sans modifier les écarts. Scinder conserve le temps source, y compris le tempo variable. Les boucles VMD en temps et les coupes dans un fondu sont refusées. Fusionner exige des clips contigus avec une motion et un temps source continus. Le transfert entre danseurs exige le même modèle identifié ; les autres pistes restent communes.</p><details><summary>Raccourcis de montage</summary><p>Ctrl/Cmd+A : tout sélectionner · C : copier · V : coller · Z : annuler · Maj+Z ou Y : rétablir · Ctrl/Cmd+S : enregistrer. Sans modificateur : Suppr : supprimer · S : scinder · M : fusionner · Espace : lecture/pause · G : aligner · flèches : curseur ±0,1 s. Les champs de saisie gardent leurs commandes natives.</p></details></fieldset><div id="dOverview" class="director-overview"></div><section class="director-preview"><label>Curseur <output id="dTimeLabel">${session.time.toFixed(2)} s</output><input id="dTime" type="range" min="0" max="${d.duration}" step=".01" value="${session.time}"></label><div class="buttons"><button id="dPreview">Charger l’aperçu du brouillon</button><button id="dPlay" aria-pressed="false">▶ Écouter le brouillon</button><button id="dStop">Arrêt · retour à A</button><button id="dSave" class="primary">ENREGISTRER LE SPECTACLE</button></div><div class="director-row"><label>Vitesse d’écoute<select id="dAudioRate">${[.25,.5,.75,1,1.25,1.5,2].map(v=>`<option value="${v}" ${session.audioRate===v?'selected':''}>${v}×</option>`).join('')}</select></label><label>Volume<input id="dAudioVolume" type="range" min="0" max="1" step=".01" value="${session.audioVolume}"></label><label class="check"><input id="dLoop" type="checkbox" ${session.loopEnabled?'checked':''}> Boucle A/B</label>${field('A (s)',session.loopA,'id="dLoopA"')}${field('B (s)',session.loopB,'id="dLoopB"')}</div><p id="dPlaybackStatus" role="status">Écoute arrêtée · aucun record modifié. La vitesse change aussi la hauteur du son.</p><canvas id="dPreviewCanvas" width="800" height="360" aria-label="Aperçu MMD au curseur"></canvas><p class="muted">Cliquer ou Entrée sélectionne un bloc ; Ctrl/Cmd/clic ajoute ou retire. Glisser un bloc sélectionné déplace tout son groupe et suit la grille. Les champs permettent le réglage précis. Les chevauchements sont refusés. Transition : fondu depuis la dernière pose du clip précédent, uniquement s’il est adjacent.</p></section><div id="dSlots"></div><details data-panel="keys" ${expanded.has("keys")?"open":""}><summary>Caméra & éclairage · clés manuelles</summary><p>La piste caméra manuelle est prioritaire sur une caméra VMD. Vide la piste pour revenir au VMD.</p><div class="buttons"><button id="dAddCamera">＋ Clé caméra au curseur</button><button id="dAddLight">＋ Clé lumière au curseur</button><button id="dClearCamera">Vider caméra</button><button id="dClearLight">Vider lumière</button></div><div id="dCameraRows"></div><div id="dLightRows"></div></details>`;
+  $('directorContent').innerHTML=`<div class="director-toolbar"><label class="check"><input id="dEnabled" type="checkbox" ${d.enabled?'checked':''}> Activer</label>${field('Danseurs',d.count,'id="dCount"','min="1" max="4"')}${field('Espacement',d.spacing,'id="dSpacing"','min=".4" max="4"')}<label class="check"><input id="dCamera" type="checkbox" ${d.useCamera?'checked':''}> Caméra VMD</label></div><div class="buttons"><button id="dUndo" ${session.history.length?'':'disabled'}>Annuler</button><button id="dRedo" ${session.redo.length?'':'disabled'}>Rétablir</button><button id="dAuto">Auto-PV · remplacer le brouillon</button><button id="dExport">Exporter le Director JSON</button></div><fieldset class="director-batch"><legend>MONTAGE GROUPÉ</legend><div class="buttons"><button id="dSelectAll">Tout sélectionner</button><button id="dSelectNone">Désélectionner</button><button id="dCopy">Copier</button><button id="dPaste" ${session.clipboard?'':'disabled'}>Coller au curseur</button><button id="dDeleteSelected">Supprimer la sélection</button><button id="dSplit">Scinder au curseur</button><button id="dMerge">Fusionner les clips</button></div><div class="director-row"><label>Coller vers<select id="dPasteTarget"><option value="">Pistes d’origine</option>${d.slots.map((_,i)=>`<option value="${i}">À partir de D${i+1}</option>`).join('')}</select></label><label>Décalage (s)<input id="dMoveDelta" type="number" step=".01" value="1"></label><button id="dMoveSelected">Déplacer le groupe</button><label>Grille musicale<select id="dSnap"><option value="0">Libre</option><option value=".25">Quart de temps</option><option value="0.3333333333333333">Triolet</option><option value=".5">Demi-temps</option><option value="1">Temps</option><option value="4">4 temps</option><option value="bar">Mesure réelle</option></select></label><button id="dSnapCursor">Aligner le curseur</button><button id="dAlignSelected">Aligner le groupe</button></div><output id="dSelected" aria-live="polite">${session.selection.size} éléments sélectionnés</output><p class="muted">Coche les clips et clés ci-dessous. Le collage conserve leurs écarts et leurs pistes. Toute collision ou sortie de durée annule l’opération entière. La grille suit les changements de tempo, la signature et les décalages de la partition. Aligner le groupe déplace son premier élément sans modifier les écarts. Scinder conserve le temps source, y compris le tempo variable. Les boucles VMD en temps et les coupes dans un fondu sont refusées. Fusionner exige des clips contigus avec une motion et un temps source continus. Le transfert entre danseurs exige le même modèle identifié ; les autres pistes restent communes.</p><details><summary>Raccourcis de montage</summary><p>Ctrl/Cmd+A : tout sélectionner · C : copier · V : coller · Z : annuler · Maj+Z ou Y : rétablir · Ctrl/Cmd+S : enregistrer. Sans modificateur : Suppr : supprimer · S : scinder · M : fusionner · Espace : lecture/pause · G : aligner · flèches : curseur ±0,1 s. Les champs de saisie gardent leurs commandes natives.</p></details></fieldset><div id="dOverview" class="director-overview"></div><section class="director-preview"><label>Curseur <span id="dTimeLabel" aria-hidden="true">${session.time.toFixed(2)} s</span><input id="dTime" aria-label="Curseur du spectacle, en secondes" type="range" min="0" max="${d.duration}" step=".01" value="${session.time}"></label><div class="buttons"><button id="dPreview">Charger l’aperçu du brouillon</button><button id="dPlay" aria-pressed="false">▶ Écouter le brouillon</button><button id="dStop">Arrêt · retour à A</button><button id="dSave" class="primary">ENREGISTRER LE SPECTACLE</button></div><div class="director-row"><label>Vitesse d’écoute<select id="dAudioRate">${[.25,.5,.75,1,1.25,1.5,2].map(v=>`<option value="${v}" ${session.audioRate===v?'selected':''}>${v}×</option>`).join('')}</select></label><label>Volume<input id="dAudioVolume" type="range" min="0" max="1" step=".01" value="${session.audioVolume}"></label><label class="check"><input id="dLoop" type="checkbox" ${session.loopEnabled?'checked':''}> Boucle A/B</label>${field('A (s)',session.loopA,'id="dLoopA"')}${field('B (s)',session.loopB,'id="dLoopB"')}</div><p id="dPlaybackStatus" role="status">Écoute arrêtée · aucun record modifié. La vitesse change aussi la hauteur du son.</p><canvas id="dPreviewCanvas" width="800" height="360" aria-label="Aperçu MMD au curseur"></canvas><p class="muted">Cliquer ou Entrée sélectionne un bloc ; Ctrl/Cmd/clic ajoute ou retire. Glisser un bloc sélectionné déplace tout son groupe et suit la grille. Les champs permettent le réglage précis. Les chevauchements sont refusés. Transition : fondu depuis la dernière pose du clip précédent, uniquement s’il est adjacent.</p></section><div id="dSlots"></div><details data-panel="keys" ${expanded.has("keys")?"open":""}><summary>Caméra & éclairage · clés manuelles</summary><p>La piste caméra manuelle est prioritaire sur une caméra VMD. Vide la piste pour revenir au VMD.</p><div class="buttons"><button id="dAddCamera">＋ Clé caméra au curseur</button><button id="dAddLight">＋ Clé lumière au curseur</button><button id="dClearCamera">Vider caméra</button><button id="dClearLight">Vider lumière</button></div><div id="dCameraRows"></div><div id="dLightRows"></div></details>`;
   for(let i=0;i<d.count;i++){
    const slot=d.slots[i],el=document.createElement('fieldset');el.className='director-slot';el.innerHTML=`<legend>DANSEUR ${i+1}</legend><div class="director-row"><label>Modèle<select data-s="${i}" data-field="modelAssetId">${options(models,slot.modelAssetId,'Modèle par défaut')}</select></label><label>Motion de base<select data-s="${i}" data-field="motionAssetId">${options(motions,slot.motionAssetId,'Motion par défaut')}</select></label>${field('Rotation °',slot.rotationY,`data-s="${i}" data-field="rotationY"`)}${field('Taille',slot.scale,`data-s="${i}" data-field="scale"`,'min=".25" max="3"')}</div><details data-panel="clips${i}" ${expanded.has("clips"+i)?"open":""}><summary>${slot.clips.length} clips · réglages détaillés</summary><button data-add="${i}">＋ Clip au curseur</button><div id="dClips${i}"></div></details>`;$('dSlots').append(el);
    slot.clips.forEach((c,j)=>{const row=document.createElement('div');row.className='director-clip';row.innerHTML=`<label class="check"><input type="checkbox" data-select="clip:${i}:${j}" aria-label="Sélectionner clip ${j+1} danseur ${i+1}"> Sélection</label><strong>${j+1}</strong><label>VMD<select data-s="${i}" data-c="${j}" data-field="motionAssetId">${options(motions,c.motionAssetId,'Sans VMD / mouvement ci-dessous')}</select></label><label>Mouvement procédural<select data-s="${i}" data-c="${j}" data-field="proceduralStyle">${['','pose','step','wave','clap','reach','idol'].map(v=>`<option value="${v}" ${c.proceduralStyle===v?'selected':''}>${v||'Pose VPD / repos'}</option>`).join('')}</select></label>${['start','end','rate','motionStart','transition','sourceBpm','loopBeats','loopPhaseBeats'].map((k,n)=>field(['Début s','Fin s','Vitesse','Départ VMD s','Fondu s','BPM source (vide = naturel)','Boucle (temps)','Phase (temps)'][n],c[k]??'',`data-s="${i}" data-c="${j}" data-field="${k}"`)).join('')}<label class="check"><input type="checkbox" data-s="${i}" data-c="${j}" data-field="loop" ${c.loop?'checked':''}> Boucle</label><label class="check"><input type="checkbox" data-s="${i}" data-c="${j}" data-field="camera" ${c.camera?'checked':''}> Caméra VMD</label><button data-del="${i},${j}" aria-label="Supprimer clip ${j+1} danseur ${i+1}">×</button>`;$('dClips'+i).append(row);});
@@ -353,18 +362,31 @@ function install(app){
    }catch(e){$('dLoop').checked=session.loopEnabled;$('dLoopA').value=session.loopA;$('dLoopB').value=session.loopB;reportError(e);}
   };
   $('dSave').onclick=()=>app.run(async()=>{const current=session,owner=app.song;if(!recoveryReady(current))throw Error('Choisis d’abord une action pour le brouillon sauvegardé.');if(current.owner!==owner.id)throw Error('Le morceau a changé.');await app.directorDraftWrite;if(session!==current||app.song!==owner)throw Error('La session Director a changé.');const rows=E.publication(owner,current.draft,current.packId);await app.store.atomic(rows);Object.assign(owner,rows[0][1]);app.directorRecoveries.delete(current.owner);if(session===current){app.closeModal();renderMMD();}app.toast('Spectacle et fin du brouillon enregistrés ensemble. Les partitions sont inchangées.');},'Sauvegarde du spectacle…');
-  if(focusSelector?.panel){
-   const replacement=$('directorContent').querySelector('[data-path-id="'+focusSelector.panel+'"] .path-plot');
-   replacement?.children[focusSelector.index]?.focus({preventScroll:true});
+  if(oldIndex>=0 && !content.inert){
+   const controls=[...content.querySelectorAll(interactive)];
+   const visible=el=>el && !el.disabled && el.getClientRects().length;
+   const plot=focusSelector?.panel&&content.querySelector('[data-path-id="'+focusSelector.panel+'"] .path-plot');
+   const equivalent=plot?.children?.[focusSelector?.index] || (focused.id && $(focused.id)) || controls[oldIndex];
+   const next=visible(equivalent)?equivalent:controls.slice(oldIndex).find(visible)||controls.slice(0,oldIndex).reverse().find(visible);
+   (next||content).focus({preventScroll:true});
   }
-  $('modal').scrollTop=sc;$('directorMessage').textContent='Brouillon — '+d.slots.reduce((n,s)=>n+s.clips.length,0)+' clips · '+d.cameraTrack.length+' clés caméra · '+d.lightTrack.length+' clés lumière.';
+  $('modal').scrollTop=sc;
+  const summary='Brouillon — '+d.slots.reduce((n,s)=>n+s.clips.length,0)+' clips · '+d.cameraTrack.length+' clés caméra · '+d.lightTrack.length+' clés lumière.';
+  if($('directorMessage').textContent!==summary)$('directorMessage').textContent=summary;
  }
  app.pauseDirectorAudition=()=>pauseAudition();
  function pauseAudition(){
   if(!session?.audition)return;
   session.time=session.audition.pause();
-  if($('dPlay')){$('dPlay').textContent='▶ Reprendre l’écoute';$('dPlay').setAttribute('aria-pressed','false');}
-  if($('dPlaybackStatus'))$('dPlaybackStatus').textContent='Écoute en pause · aucun record modifié.';
+  playbackStatus(false);
+ }
+ function playbackStatus(playing){
+  const button=$('dPlay'),status=$('dPlaybackStatus');
+  const label=playing?'Ⅱ Pause':'▶ Reprendre l’écoute';
+  const text=playing?'Lecture du brouillon · horloge audio · aucun record modifié.':'Écoute en pause · aucun record modifié.';
+  if(button&&button.textContent!==label)button.textContent=label;
+  if(button&&button.getAttribute('aria-pressed')!==String(playing))button.setAttribute('aria-pressed',String(playing));
+  if(status&&status.textContent!==text)status.textContent=text;
  }
  async function loadAudition(withAudio){
   const current=session,owner=app.song;if(!recoveryReady(current)||current.owner!==owner.id)return;
@@ -388,16 +410,18 @@ function install(app){
    const chart=app.chart||{},chartTime=time-(chart.offset||0);
    return {time,bpm:C.tempoAt(chart,chartTime),beat:C.timeToBeat(chart,chartTime)};
   };
-  app.stage.directorPreview=current.time;drawPreview();clearInterval(previewTimer);previewTimer=setInterval(drawPreview,100);
-  $('directorMessage').textContent=withAudio?'Écoute du brouillon · horloge audio commune.':'Aperçu chargé. Déplace le curseur pour examiner le spectacle.';
+  app.stage.directorPreview=current.time;
+  if(!withAudio){
+   drawPreview();
+   $('directorMessage').textContent='Aperçu chargé. Déplace le curseur pour examiner le spectacle.';
+  }
+  clearInterval(previewTimer);previewTimer=setInterval(drawPreview,100);
  }
  function drawPreview(){
   if(!session)return;
   const audio=session.audition;
   if(audio){session.time=audio.time;if(audio.playing&&!audio.loop&&session.time>=audio.duration)audio.pause();
-   if($('dPlay')){$('dPlay').textContent=audio.playing?'Ⅱ Pause':'▶ Reprendre l’écoute';$('dPlay').setAttribute('aria-pressed',String(audio.playing));}
-   const text=audio.playing?'Lecture du brouillon · horloge audio · aucun record modifié.':'Écoute en pause · aucun record modifié.';
-   if($('dPlaybackStatus')&&$('dPlaybackStatus').textContent!==text)$('dPlaybackStatus').textContent=text;
+   playbackStatus(audio.playing);
   }
   if($('dTime'))$('dTime').value=session.time;if($('dTimeLabel'))$('dTimeLabel').textContent=session.time.toFixed(2)+' s';
   const cv=$('dPreviewCanvas');if(!session.loaded||!cv||!app.stage.available)return;
@@ -414,13 +438,14 @@ function install(app){
  document.addEventListener('keydown',event=>{
   if(!recoveryReady()||!$('modal').classList.contains('director-modal')||app.busy)return;
   const target=event.target,editing=!!(target?.isContentEditable||target?.closest?.('input,textarea,select,[role="textbox"]'));
-  if(target?.closest?.('.director-block')&&(event.key===' '||event.key==='Enter'))return;
+  if(target?.closest?.('button,summary,a[href]')&&(event.key===' '||event.key==='Enter'))return;
+  if(target?.closest?.('.path-handle')&&event.key.startsWith('Arrow'))return;
   const command=root.PulseDirectorEdit.shortcut(event,editing);if(!command)return;
   event.preventDefault();event.stopImmediatePropagation();
   if(command==='cursorBack'||command==='cursorForward'){
    $('dTime').value=C.clamp(session.time+(command==='cursorBack'?-.1:.1),0,session.draft.duration);$('dTime').dispatchEvent(new Event('input'));
   }else{const button=$(command);if(button&&!button.disabled)button.click();}
-  if(session&&$('modal').open)$('directorContent')?.focus({preventScroll:true});
+  if(session&&$('modal').open&&!$('modal').contains(document.activeElement))$('directorContent')?.focus({preventScroll:true});
  },true);
  const close=app.closeModal.bind(app);app.closeModal=function(){const r=close();$('modal').classList.remove('director-modal');return r;};
 }

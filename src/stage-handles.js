@@ -47,6 +47,50 @@
         document.addEventListener('visibilitychange',cancel,options);
         el.closest('dialog')?.addEventListener('close',cancel,options);
     }
+    // Solve collisions only in the overlay. Never move a dancer or change a
+    // Bézier tangent to make room for its label. Units here are CSS pixels.
+    function separate(points,width,height){
+        const anchors=[],gap=46,margin=Math.min(23,(width-gap)/2,(height-gap)/2);
+        for(const [x,y] of points){
+            const base=[clamp(x,margin,width-margin),clamp(y,margin,height-margin)];
+            const open=([a,b])=>anchors.every(([u,v])=>Math.hypot(u-a,v-b)>=gap-.01);
+            let best=base,distance=Infinity;
+            if(!open(base)){
+                // Include candidates on the safe borders for corner cases where
+                // all four dancers have the exact same projected position.
+                for(let radius=1;radius<=3;radius++){
+                    for(let i=0;i<16;i++){
+                        const theta=i*Math.PI/8;
+                        const u=clamp(base[0]+radius*gap*Math.cos(theta),margin,width-margin);
+                        const v=clamp(base[1]+radius*gap*Math.sin(theta),margin,height-margin);
+                        const d=Math.hypot(u-x,v-y);
+                        if(d<distance-.01&&open([u,v])){distance=d;best=[u,v];}
+                    }
+                }
+            }
+            if(!open(best)){
+                // Degenerate projections can leave the fourth handle no legal
+                // position. Fit a two-by-two grid, then assign at most 4! labels.
+                const axis=(i,size)=>clamp(points.reduce((sum,p)=>sum+p[i],0)/points.length-gap/2,margin,size-margin-gap);
+                const left=axis(0,width),top=axis(1,height);
+                const grid=[[left,top],[left+gap,top],[left,top+gap],[left+gap,top+gap]];
+                let cost=Infinity,chosen;
+                const assign=(placed,available,total)=>{
+                    if(total>=cost)return;
+                    if(placed.length===points.length){
+                        cost=total;chosen=placed;
+                        return;
+                    }
+                    const [x,y]=points[placed.length];
+                    for(const q of available)assign([...placed,q],available.filter(v=>v!==q),total+Math.hypot(q[0]-x,q[1]-y));
+                };
+                assign([],grid,0);
+                return chosen;
+            }
+            anchors.push(best);
+        }
+        return anchors;
+    }
     function plot(width,height,label){
         const host=make('div','path-plot'),canvas=make('canvas');
         host.style.aspectRatio=width+'/'+height;
@@ -56,36 +100,65 @@
         const line=(a,b,color='#264451',size=1)=>{
             ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=color;ctx.lineWidth=size;ctx.stroke();
         };
+        function place(points,colors){
+            const w=canvas.clientWidth||width,h=canvas.clientHeight||height;
+            const pixels=points.map(([x,y])=>[x*w/width,y*h/height]);
+            return separate(pixels,w,h).map(([x,y],i)=>{
+                const shown=[x*width/w,y*height/h];
+                if(Math.hypot(x-pixels[i][0],y-pixels[i][1])>1){
+                    line(points[i],shown,colors[i],1.5);
+                    ctx.beginPath();ctx.arc(...points[i],3,0,Math.PI*2);
+                    ctx.fillStyle=colors[i];ctx.fill();
+                }
+                return shown;
+            });
+        }
+        function observe(draw){
+            if(typeof ResizeObserver==='undefined')return;
+            const observer=new ResizeObserver(()=>{
+                if(!host.isConnected)observer.disconnect();
+                else if(canvas.clientWidth)draw();
+            });
+            observer.observe(host);
+        }
         function handle(label,tag,color,move,commit,reset,nudge){
             const button=make('button','path-handle',tag);
             button.setAttribute('aria-label',label);button.style.setProperty('--line',color);
             host.append(button);
-            button.onpointerdown=e=>gesture(button,e,{
-                move(ev){
-                    const r=canvas.getBoundingClientRect();
-                    if(r.width&&r.height)move((ev.clientX-r.left)*width/r.width,(ev.clientY-r.top)*height/r.height);
-                },
-                commit,reset
-            });
+            let anchor;
+            button.onpointerdown=e=>{
+                const start=anchor;
+                gesture(button,e,{
+                    move(ev){
+                        const r=canvas.getBoundingClientRect();
+                        if(r.width&&r.height)move(
+                            start[0]+(ev.clientX-e.clientX)*width/r.width,
+                            start[1]+(ev.clientY-e.clientY)*height/r.height);
+                    },
+                    commit,reset
+                });
+            };
+            button.setAttribute('aria-description','Flèches pour affiner la position. Maj et flèche pour un grand pas.');
             button.onkeydown=e=>{
                 const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]}[e.key];
                 if(!delta||pending)return;
                 e.preventDefault();e.stopPropagation();
                 nudge(...delta,e.shiftKey);commit();
             };
-            return (x,y,description)=>{
+            return (x,y,description,point)=>{
+                anchor=point;
                 button.style.left=x/width*100+'%';button.style.top=y/height*100+'%';
                 button.setAttribute('aria-label',label+' · '+description);
             };
         }
-        return {host,ctx,line,handle};
+        return {host,ctx,line,handle,place,observe};
     }
 
     function curveEditor(parent,points,apply,label='Transition'){
         const panel=make('div','path-curve'),fields=make('div','path-fields');
-        const {host,ctx,line,handle}=plot(310,180,label);
+        const {host,ctx,line,handle,place,observe}=plot(310,180,label);
         const status=make('output');
-        status.setAttribute('aria-live','polite');
+        status.setAttribute('aria-live','off');
         const start=[26,154],end=[284,26];
         let values=points.slice(),source=points.slice();
         const commit=()=>{
@@ -126,9 +199,11 @@
             ctx.lineWidth=2.8;ctx.strokeStyle='#f0fbff';ctx.stroke();
             const mid=Path.cubic(...values,.5);
             ctx.beginPath();ctx.arc(155,154-128*mid,4,0,Math.PI*2);ctx.fillStyle='#ffcb74';ctx.fill();
-            [a,b].forEach((p,i)=>handles[i](...p,values[i*2]+' / '+values[i*2+1]));
+            const points=[a,b];
+            place(points,colors).forEach((p,i)=>handles[i](...p,values[i*2]+' / '+values[i*2+1],points[i]));
             inputs.forEach((v,i)=>v.value=values[i]);
-            status.textContent='À mi-parcours · '+(mid*100).toFixed(1)+' %';
+            const info='À mi-parcours · '+(mid*100).toFixed(1)+' %';
+            if(status.textContent!==info)status.textContent=info;
         }
         const presets=make('div','buttons');
         for(const [name,v] of [['Linéaire',[.25,.25,.75,.75]],['Doux',[.42,0,.58,1]],['Impulsion',[.17,.82,.22,1]]]){
@@ -136,16 +211,16 @@
             presets.append(b);
         }
         fields.append(presets,status);
-        panel.append(host,fields);parent.append(panel);draw();
+        panel.append(host,fields);parent.append(panel);draw();observe(draw);
         return {read:()=>values.slice(),set:p=>{source=p.slice();reset();}};
     }
 
     const colors=['#74ecdf','#ffc778','#c7acff','#ff91bc'];
     function formation(parent,previous,key,index,mutate,error){
         const panel=make('div','path-formation');
-        const {host,ctx,line,handle}=plot(520,260,'Plateau · formation '+(index+1));
+        const {host,ctx,line,handle,place,observe}=plot(520,260,'Plateau · formation '+(index+1));
         const status=make('output');
-        status.setAttribute('aria-live','polite');
+        status.setAttribute('aria-live','off');
         const active=structuredClone(key);
         const mode=make('select'),label=make('label','','Plan de déplacement');
         mode.append(new Option('Largeur et profondeur · XZ','floor'),new Option('Largeur et hauteur · XY','vertical'));
@@ -177,6 +252,7 @@
             for(let i=-5;i<=5;i++)line(grid(-9,i),grid(9,i),i?'#213849':'#466574');
             const prior=previous||active;
             const alerts=Path.crossings(prior,active);
+            const anchors=place(active.positions.map(xy),colors);
             buttons.forEach((set,i)=>{
                 const pos=active.positions[i],p=xy(pos);
                 const alert=alerts.some(c=>c.i===i||c.j===i);
@@ -188,11 +264,12 @@
                 ctx.beginPath();ctx.ellipse(...p,scale*.54,scale*.4,0,0,2*Math.PI);
                 ctx.strokeStyle=alert?'#ff8b89':colors[i];ctx.lineWidth=active.lead===i?4:1;ctx.stroke();
                 const tag=(active.lead===i?'principal · ':'')+(active.visible[i]?'':'masqué · ');
-                set(clamp(p[0],28,492),clamp(p[1],28,232),tag+pos.join(', '));
+                set(...anchors[i],tag+pos.join(', '),p);
                 host.children[i+1].style.opacity=active.visible[i]?'1':'.48';
             });
-            status.textContent=alerts.length?'Proximité · '+alerts.map(v=>'D'+(v.i+1)+' et D'+(v.j+1)+' à '+v.distance.toFixed(2)).join(' · '):
+            const info=alerts.length?'Proximité · '+alerts.map(v=>'D'+(v.i+1)+' et D'+(v.j+1)+' à '+v.distance.toFixed(2)).join(' · '):
                 'Trajets libres à 1,02 unité au sol. Vérifier les gestes et déplacements du VMD dans l’aperçu.';
+            if(status.textContent!==info)status.textContent=info;
             status.classList.toggle('path-alert',!!alerts.length);
         }
         const tools=make('div','path-tools');
@@ -208,8 +285,8 @@
             reset.onclick=()=>mutate(d=>delete d.formations[index].path);
             tools.append(avoid,reset);
         }
-        panel.append(host,tools);parent.append(panel);draw();
+        panel.append(host,tools);parent.append(panel);draw();observe(draw);
     }
     let projectionMode='floor';
-    root.PulseHandles={curveEditor,formation,gesture,cancel:()=>pending?.()};
+    root.PulseHandles={curveEditor,formation,gesture,separate,cancel:()=>pending?.()};
 })(globalThis);

@@ -52,7 +52,7 @@
 .path-formation,.path-curve{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(192px,1fr);align-items:center;gap:14px;width:100%;margin:12px 0}
 .path-curve{flex:1 0 100%;grid-template-columns:minmax(0,360px) minmax(220px,1fr);justify-content:start}
 .path-plot{position:relative;background:#081822;border:1px solid #355561;border-radius:12px;min-width:0}
-.path-plot canvas{display:block;width:100%;height:auto;max-width:100%;border-radius:inherit}
+.path-plot canvas{display:block;width:100%;height:auto;min-height:90px;max-width:100%;border-radius:inherit}
 #modal .path-plot .path-handle{
  position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);padding:0;
  width:40px;height:40px;min-width:40px;min-height:40px;background:var(--line);border:3px solid #0b2530;

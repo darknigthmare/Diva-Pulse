@@ -167,13 +167,116 @@ function install(app){
     for(const c of song.charts){let row=document.createElement('div');row.className='event-row';let text=document.createElement('span');text.textContent=`${c.difficulty} · ${c.source} · ${c.notes.length} notes`;let choose=document.createElement('button');choose.textContent='Choisir';choose.onclick=()=>{this.selectedChartId=c.id;this.difficulty=c.difficulty;this.renderLibrary();this.closeModal();};row.append(text,choose);$('manageCharts').append(row);}
   };bind('songManage',()=>app.songManager());
   // Setlists are queues of actual chart identities, never randomly substituted levels.
-  app.setlistDialog=function(){this.queueDraft=this.queueDraft||[];const redraw=()=>{this.openModal(`<div class="eyebrow">SETLISTS / TON CONCERT</div><h2>ENCHAÎNE TES MORCEAUX.</h2><label>Nom<input id="setlistTitle" maxlength="80" value="${esc(this.queueTitle||'Mon concert')}"></label><p>Ajoute la partition actuellement sélectionnée, ou change de morceau dans la bibliothèque puis reviens ici.</p><div class="buttons"><button id="queueAdd">＋ ${esc(this.song.title)} · ${esc(this.difficulty)}</button><button id="queueClear">Vider</button></div><div id="queueList" class="audit-list"></div><div class="buttons"><button id="queueSave">Enregistrer la setlist</button><button id="queueLaunch" class="primary">LANCER LE CONCERT</button></div><h3>SETLISTS SAUVEGARDÉES</h3><div id="savedLists"></div><p class="muted">Chaque morceau garde son résultat normal. Le suivant démarre quand tu le demandes, sans lancement automatique.</p>`);
-      const sync=()=>this.queueTitle=$('setlistTitle').value.trim()||'Mon concert';$('setlistTitle').oninput=sync;
-      $('queueAdd').onclick=()=>{sync();if(!this.chart)return this.toast('Aucune partition dans cette difficulté.',true);if(this.queueDraft.length>=30)return this.toast('Maximum 30 morceaux par setlist.',true);this.queueDraft.push({songId:this.song.id,chartId:this.chart.id,difficulty:this.chart.difficulty});redraw();};$('queueClear').onclick=()=>{sync();this.queueDraft=[];redraw();};
-      this.queueDraft.forEach((e,i)=>{const s=this.songs.find(s=>s.id===e.songId),c=s?.charts.find(c=>c.id===e.chartId),row=document.createElement('div');row.className='event-row';const label=document.createElement('span');label.textContent=`${i+1}. ${s?.title||'Morceau absent'} · ${c?.difficulty||'Partition absente'}`;row.append(label);for(const [txt,delta] of [['↑',-1],['↓',1],['×',0]]){let b=document.createElement('button');b.textContent=txt;b.onclick=()=>{sync();if(!delta)this.queueDraft.splice(i,1);else if(i+delta>=0&&i+delta<this.queueDraft.length)[this.queueDraft[i],this.queueDraft[i+delta]]=[this.queueDraft[i+delta],this.queueDraft[i]];redraw();};row.append(b);}$('queueList').append(row);});
-      $('queueSave').onclick=()=>this.run(async()=>{sync();if(!this.queueDraft.length)throw Error('Ajoute au moins un morceau.');const next=structuredClone(this.v3State);next.setlists.push({id:C.uid(),title:this.queueTitle,entries:structuredClone(this.queueDraft)});await this.store.put('settings',next);this.v3State=next;redraw();},'Enregistrement de la setlist…');$('queueLaunch').disabled=!this.queueDraft.length;$('queueLaunch').onclick=()=>{sync();this.activeSetlist={title:this.queueTitle,entries:structuredClone(this.queueDraft),index:0};this.closeModal();this.run(()=>this.launchQueueEntry(),'Préparation du concert…');};
-      for(const list of this.v3State.setlists){const row=document.createElement('div');row.className='event-row';const b=document.createElement('button');b.textContent=`${list.title} · ${list.entries.length} morceaux`;b.onclick=()=>{this.queueDraft=structuredClone(list.entries);this.queueTitle=list.title;redraw();};const del=document.createElement('button');del.textContent='×';del.onclick=()=>this.run(async()=>{const next={...this.v3State,setlists:this.v3State.setlists.filter(l=>l.id!==list.id)};await this.store.put('settings',next);this.v3State=next;redraw();},'Suppression de la setlist…');row.append(b,del);$('savedLists').append(row);}
-    };redraw();
+  app.setlistDialog=function(){
+    this.queueDraft ||= [];
+    this.openModal('<section id="setlistEditor"><div class="eyebrow">SETLISTS / TON CONCERT</div>'+
+      '<h2>Enchaîne tes morceaux.</h2><label>Nom<input id="setlistTitle" maxlength="80"></label>'+
+      '<p>Ajoute la partition sélectionnée. Pour changer de morceau, reviens dans la bibliothèque. Ta liste reste ici.</p>'+
+      '<div class="buttons"><button id="queueAdd"></button><button id="queueClear">Vider</button></div>'+
+      '<p id="queueStatus" role="status" aria-atomic="true"></p>'+
+      '<div id="queueList" class="audit-list" role="list" aria-label="Ordre de passage"></div>'+
+      '<div class="buttons"><button id="queueSave">Enregistrer la setlist</button>'+
+      '<button id="queueLaunch" class="primary">Lancer le concert</button></div>'+
+      '<h3>Setlists sauvegardées</h3><div id="savedLists"></div>'+
+      '<p class="muted">Chaque morceau garde son résultat. À la fin, choisis quand passer au suivant.</p></section>');
+    const editor=$('setlistEditor'),status=$('queueStatus'),saved=$('savedLists'),list=$('queueList');
+    const title=$('setlistTitle'),add=$('queueAdd'),clear=$('queueClear'),save=$('queueSave'),launch=$('queueLaunch');
+    const sync=()=>this.queueTitle=title.value.trim()||'Mon concert';
+    title.value=this.queueTitle||'Mon concert';
+    title.oninput=sync;
+    const message=(text,problem=false)=>{
+      status.classList.toggle('queue-error',problem);
+      status.textContent=text;
+    };
+    const button=(row,text,label,action)=>{
+      const b=document.createElement('button');
+      b.textContent=text;b.setAttribute('aria-label',label);
+      b.onclick=action;row.append(b);
+      return b;
+    };
+    const draw=()=>{
+      list.replaceChildren();
+      launch.disabled=save.disabled=clear.disabled=!this.queueDraft.length;
+      add.disabled=!this.chart||this.queueDraft.length>=30;
+      add.textContent='Ajouter · '+this.song.title+' · '+this.difficulty;
+      message(!this.chart?'Aucune partition à cette difficulté. Choisis un autre niveau.':
+        this.queueDraft.length===30?'Limite de 30 morceaux atteinte.':
+        this.queueDraft.length?this.queueDraft.length+' / 30 morceaux':'Ajoute un premier morceau pour lancer le concert.');
+      this.queueDraft.forEach((entry,i)=>{
+        const song=this.songs.find(s=>s.id===entry.songId),chart=song?.charts.find(c=>c.id===entry.chartId);
+        const row=document.createElement('div'),label=document.createElement('span');
+        row.className='event-row';row.setAttribute('role','listitem');
+        label.textContent=(i+1)+'. '+(song?.title||'Morceau absent')+' · '+(chart?.difficulty||'Partition absente');
+        row.append(label);
+        for(const [text,delta,action] of [['↑',-1,'Monter'],['↓',1,'Descendre'],['×',0,'Retirer']]){
+          const next=i+delta;
+          const control=button(row,text,action+' · '+label.textContent,()=>{
+            if(this.busy)return;
+            sync();
+            if(delta)[this.queueDraft[i],this.queueDraft[next]]=[this.queueDraft[next],this.queueDraft[i]];
+            else this.queueDraft.splice(i,1);
+            draw();
+            const placed=list.children[Math.min(next,list.children.length-1)];
+            const same=placed?.querySelector('[data-move="'+delta+'"]');
+            (same&&!same.disabled?same:placed?.querySelector('button:not(:disabled)')||add).focus();
+            message(delta?'Passage déplacé en position '+(next+1)+'.':'Passage retiré. '+this.queueDraft.length+' restant(s).');
+          });
+          control.dataset.move=String(delta);
+          control.disabled=next<0||next>=this.queueDraft.length;
+        }
+        list.append(row);
+      });
+    };
+    const drawSaved=()=>{
+      saved.replaceChildren();
+      if(!this.v3State.setlists.length)saved.textContent='Aucune setlist enregistrée.';
+      for(const entry of this.v3State.setlists){
+        const row=document.createElement('div');row.className='event-row';
+        const label=entry.title+' · '+entry.entries.length+' morceaux';
+        button(row,label,'Charger · '+label,()=>{
+          if(this.busy)return;
+          this.queueDraft=structuredClone(entry.entries);
+          this.queueTitle=title.value=entry.title;draw();
+          message('Setlist chargée · '+label);title.focus();
+        });
+        button(row,'×','Supprimer la setlist · '+entry.title,()=>{
+          if(this.busy || !root.confirm('Supprimer la setlist « '+entry.title+' » ? Les morceaux restent dans la bibliothèque.'))return;
+          write(rows=>rows.filter(r=>r.id!==entry.id),'Setlist supprimée.');
+        });
+        saved.append(row);
+      }
+    };
+    const write=(transform,notice)=>this.run(async()=>{
+      sync();
+      try{
+        const next={...this.v3State,setlists:transform(this.v3State.setlists)};
+        await this.store.put('settings',next);
+        this.v3State=next;
+        if(!editor.isConnected||!$('modal').open)return;
+        drawSaved();message(notice);(save.disabled?title:save).focus();
+      }catch(err){
+        if(!editor.isConnected||!$('modal').open)throw err;
+        message('Modification non enregistrée. '+err.message+' Reprends avec le même bouton.',true);
+        status.scrollIntoView({block:'nearest'});
+      }
+    },'Mise à jour des setlists…');
+    add.onclick=()=>{
+      if(this.busy||!this.chart||this.queueDraft.length>=30)return;
+      sync();
+      this.queueDraft.push({songId:this.song.id,chartId:this.chart.id,difficulty:this.chart.difficulty});
+      draw();
+      if(add.disabled)clear.focus();
+    };
+    clear.onclick=()=>{if(!this.busy){sync();this.queueDraft=[];draw();add.focus();}};
+    save.onclick=()=>write(rows=>[...rows,{id:C.uid(),title:this.queueTitle,entries:structuredClone(this.queueDraft)}],
+      this.store.persistent?'Setlist enregistrée sur cet appareil.':'Setlist temporaire. Exporte la bibliothèque avant de fermer.');
+    launch.onclick=()=>{
+      if(this.busy||!this.queueDraft.length)return;
+      sync();
+      this.activeSetlist={title:this.queueTitle,entries:structuredClone(this.queueDraft),index:0};
+      this.closeModal();this.run(()=>this.launchQueueEntry(),'Préparation du concert…');
+    };
+    draw();drawSaved();
   };
   app.launchQueueEntry=async function(index=this.activeSetlist?.index){
     const list=this.activeSetlist,e=list?.entries[index];

@@ -773,6 +773,23 @@ dialog#modal:has(#faceGraph25){width:min(1050px,calc(100vw - 24px));max-width:ca
 @media(max-width:900px){.performance-stats{grid-template-columns:repeat(2,1fr)}.library-tools{margin:8px 0}.library-tools button{font-size:9px}.editor-view{padding:18px 12px 35px}.tempo-toolbar label{max-width:120px}.selection-tools{gap:5px}.selection-tools button{font-size:9px;padding:7px}.result-tools{justify-content:center}.editor-head{align-items:flex-start}.audit-summary{flex-wrap:wrap}.stage-label{max-width:45%}.song-detail{top:44vh}.result-card{padding-bottom:25px}}
 @media(max-width:600px){.library-left{padding-bottom:18px}.song-detail{top:auto}.selection-tools label{font-size:9px}.tempo-toolbar{display:grid;grid-template-columns:1fr 1fr}.tempo-toolbar label{max-width:none}.tempo-toolbar button{height:auto;min-height:35px}.performance-stats small{font-size:8px}.editor-work{display:flex;flex-direction:column}.note-inspector{display:block}.result-tools button{flex:1;min-width:120px}.library-tools button{flex:1}.audit-item{font-size:11px}.result-main{gap:18px}}
 
+#setlistEditor{min-width:0;max-width:100%}
+#setlistEditor .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#setlistEditor .buttons:has(#queueAdd){grid-template-columns:minmax(0,1fr) auto}
+#setlistEditor :is(button,.event-row span){height:auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+#setlistEditor button{min-height:42px}
+#setlistEditor .event-row{align-items:center;font-size:13px;gap:6px;min-width:0}
+#setlistEditor .event-row span{flex:1}
+#setlistEditor button[data-move],#setlistEditor .event-row>button:last-child{flex:0 0 38px;padding:4px;font-size:17px}
+#savedLists .event-row button:first-child{flex:1;text-align:left;justify-content:flex-start;font-size:13px;padding:9px}
+#queueStatus{font-size:13px;color:#90ede1}
+#queueStatus.queue-error{color:#ffbdbe;overflow-wrap:anywhere}
+@media(max-width:450px){
+ #setlistEditor .buttons,#setlistEditor .buttons:has(#queueAdd){grid-template-columns:minmax(0,1fr)}
+ #queueList .event-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-block:10px}
+ #queueList .event-row span{grid-column:1/-1}
+}
+
 /* V4: compact local-first workflows. Distinct panels, readable on small screens. */
 .library-tools{display:flex;align-items:end;gap:10px;margin:10px 0}.library-tools label{flex:1;font-size:10px;margin:0}.library-tools select{padding:7px;min-height:32px}.library-tools button{min-height:34px;font-size:10px;white-space:nowrap}.density-strip{display:block;width:100%;height:28px;opacity:.8;margin:4px 0 12px}.match-notice{padding:10px 12px;border:1px solid #65e1c64a;background:#69e4c811;border-radius:8px;display:flex;gap:12px;justify-content:space-between;align-items:center;margin:12px 0;font-size:11px;line-height:1.5}.match-notice[hidden]{display:none}.match-notice button{font-size:10px;padding:8px;flex-shrink:0}.catalog-list{max-height:45vh;overflow:auto;margin-top:15px}.catalog-entry{padding:14px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #334458}.catalog-entry strong,.catalog-entry small{display:block;line-height:1.7}.catalog-entry small{font-size:11px;color:#a9bbce}.catalog-entry>div{min-width:0;overflow-wrap:anywhere}.catalog-entry button{flex-shrink:0;font-size:10px;padding:10px}.generation-table{display:grid;gap:8px}.generation-row{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:12px;background:#17273a;border-radius:8px;font-size:12px}.generation-row>strong{color:#85f0de}.generation-row>span:last-of-type{grid-column:1/4;font-size:11px;color:#aabcce}.generation-row canvas{grid-column:1/4;width:100%;height:28px}.v4-settings{margin:20px auto;max-width:1100px;padding:24px;border:1px solid #2b4057;border-radius:16px;background:#101a2b}.v4-settings h2{font-size:24px;margin:10px 0 25px}.v4-settings h3{margin-top:26px}.v4-settings p{line-height:1.7;max-width:800px}.chord-row{display:grid;grid-template-columns:80px 1fr 1fr 40px;gap:12px;align-items:center;padding:6px 0}.chord-row label{margin:0}.chord-row span{font-size:16px;text-align:center}.chord-row input{font-family:monospace;text-transform:uppercase}.v4-sections{border:1px solid #2a4057;background:#132237;padding:12px;border-radius:8px;margin:10px 0;grid-column:1/-1}.v4-sections summary{letter-spacing:1px;font-size:11px;font-weight:bold;cursor:pointer}.section-form{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:12px}.section-row{display:flex;gap:6px;align-items:center;border-top:1px solid #31425a;padding:10px 0;font-size:12px}.section-row>span{flex:1}.section-row small{display:block;font-size:10px;color:#a9bbce}.section-row button{font-size:9px;padding:7px}.draft-status{font-size:10px;color:#a1cec6;margin:4px 10px;display:inline-block}.draft-entry{display:block;width:100%;margin:10px 0;text-align:left;padding:14px}.practice-progress{position:fixed;left:50%;transform:translateX(-50%);top:84px;padding:8px 12px;max-width:88vw;background:#0b192ccf;border:1px solid #65ded35a;border-radius:8px;z-index:10;font:11px monospace;text-align:center;pointer-events:none}.practice-summary{text-align:center;grid-column:1/-1}.mode-game .stage-vignette{background:rgba(0,0,0,var(--play-dim,.25));pointer-events:none}.danger{border-color:#ca8092;color:#ffbdd0}.fallback-label{position:absolute!important;inset:auto 16px 12px auto!important;font-size:9px!important;line-height:1.5!important;width:auto!important;max-width:230px!important;color:#87b6c3!important;opacity:.8;pointer-events:none}#fallbackStage{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}#stage{position:relative;z-index:1}#catalogCount{padding:1px 6px;border-radius:9px;background:#65cfbe22;margin-left:2px;color:#a2ffed}.mode-game .practice-progress[hidden]{display:none}
 @media(max-width:700px){.v4-settings{padding:15px;margin:12px 0}.chord-row{grid-template-columns:55px 1fr 1fr 32px;gap:6px}.chord-row span{font-size:13px}.section-form{grid-template-columns:1fr 1fr}.section-form>label:first-child{grid-column:1/3}.catalog-entry{align-items:flex-start}.catalog-entry button{padding:8px}.library-tools{gap:6px}.library-tools button{font-size:9px}.match-notice{display:block}.match-notice button{margin-top:5px}.practice-progress{top:65px;font-size:9px}.section-row{flex-wrap:wrap}.section-row>span{min-width:100px}.generation-row{font-size:10px}.fallback-label{font-size:8px!important;max-width:170px!important}.v4-sections{max-width:100%;box-sizing:border-box}}
@@ -894,6 +911,31 @@ button.career-badge,#careerButton.career-badge{
 .academy-copy-actions button{white-space:normal;height:auto;min-height:44px;min-width:0}
 @media(max-width:500px){.academy-copy-actions button{flex-basis:100%}}
 
+/* Allow every action to keep a readable label, including long career titles. */
+#header #fullscreen{padding:0;line-height:1;align-items:center;justify-content:center}
+#library .library-tools:has(#careerButton){
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));
+ gap:7px;align-items:stretch
+}
+#library .library-tools:has(#careerButton) button{
+ min-width:0;min-height:40px;height:auto;white-space:normal;line-height:1.4;
+ font-size:11px;padding:8px;overflow-wrap:anywhere;letter-spacing:.025em
+}
+#library :is(.library-actions,.library-footer) button{min-height:30px}
+#settings .check,#wardrobe .check,#editor .check{min-height:30px;line-height:1.35}
+#settings label.check>input[type=checkbox]{width:20px;height:20px;flex-shrink:0;margin-right:6px}
+:is(#settings,#wardrobe,#editor,#modal) summary{min-height:28px;padding-block:6px}
+#editor .selection-tools button,#editorStop{min-width:28px;min-height:30px}
+#modal .academy-help .buttons button{height:auto;min-height:42px;white-space:normal;padding:10px 12px;line-height:1.4}
+#modal .academy-help .buttons{flex-wrap:wrap}
+@media(max-width:500px){
+ #modal .academy-help .buttons button{flex:1 0 100%;min-width:0}
+ #modal .academy-help #academyClock button{flex-basis:min(130px,100%)}
+ #header #fullscreen{width:34px;height:34px}
+ #library .library-actions button{white-space:normal;line-height:1.45;font-size:10px}
+ #library .intro,#library .stage-label{text-shadow:0 1px 5px #030816,0 1px 9px #020711;color:#cad6e5}
+}
+
 /* AutoMap uses the existing stage edition design language. */
 .automap-toggle{margin:0;gap:8px;font-size:12px;color:var(--muted,#a9becd)}.automap-settings{margin:24px 0;padding:26px;border:1px solid #294354;background:#0a1823;border-radius:18px}.automap-summary{font-size:12px;line-height:1.6;color:#8bead9;padding:8px 0}.mapping-facts{display:flex;flex-wrap:wrap;gap:14px;margin:20px 0}.mapping-facts>span{flex:1;min-width:120px;background:#122432;padding:14px;border:1px solid #284354;border-radius:12px;font-size:11px;color:#aebfcc}.mapping-facts strong{font-size:26px;display:block;color:#8ceadb}.mapping-good{border-left:3px solid #79e7da;padding:10px 14px;background:#102b2c;color:#b7f3e6}.mapping-warning{border-left:3px solid #ddbe81;background:#302a22;padding:10px 14px;color:#f0d5a3}.automap-row{grid-template-columns:1.2fr 1fr 1fr auto!important;gap:12px!important}.automap-row small{display:block;font-size:11px;color:#a4b9c8;margin-top:4px}.automap-row canvas{grid-column:1/-1;width:100%}.automap-row button{padding:9px 12px}.mapping-preview-controls{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:18px 0}.mapping-preview-controls label{max-width:180px}.mapping-preview-controls span{font-size:12px;flex:1;min-width:180px}.tempo-window-list{display:flex;gap:8px;flex-wrap:wrap;max-height:150px;overflow:auto}.tempo-window-list span{padding:5px 8px;border:1px solid #304354;font-size:12px}.import-results{display:flex;flex-direction:column;gap:10px;max-height:55vh;overflow:auto}.import-result{display:flex;gap:14px;align-items:center;padding:14px;background:#13222f;border:1px solid #284253;border-radius:12px}.import-result>div{flex:1;min-width:0}.import-result strong{overflow-wrap:anywhere}.import-result small{display:block;color:#acbdc8;margin-top:6px;line-height:1.5}.import-result .tag{font-size:9px;white-space:normal;max-width:120px}.import-result button{padding:9px}#mappingProgress{width:100%;height:10px;accent-color:#79e7da;margin:14px 0}#autoMapReport{margin:0 0 10px}#mapExportReport{white-space:normal}#autoMapDensityValue{color:#83e9db}
 @media(max-width:680px){.automap-row{grid-template-columns:1fr 1fr!important;gap:9px!important}.automap-row canvas{grid-column:1/-1}.automap-toggle{font-size:11px}.mapping-facts>span{min-width:90px;padding:10px}.mapping-facts strong{font-size:22px}.import-result{flex-wrap:wrap}.import-result>div{flex-basis:100%}.mapping-preview-controls label{max-width:140px}.automap-settings{padding:18px 12px}}
@@ -976,7 +1018,7 @@ button.career-badge,#careerButton.career-badge{
 .path-formation,.path-curve{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(192px,1fr);align-items:center;gap:14px;width:100%;margin:12px 0}
 .path-curve{flex:1 0 100%;grid-template-columns:minmax(0,360px) minmax(220px,1fr);justify-content:start}
 .path-plot{position:relative;background:#081822;border:1px solid #355561;border-radius:12px;min-width:0}
-.path-plot canvas{display:block;width:100%;height:auto;max-width:100%;border-radius:inherit}
+.path-plot canvas{display:block;width:100%;height:auto;min-height:90px;max-width:100%;border-radius:inherit}
 #modal .path-plot .path-handle{
  position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);padding:0;
  width:40px;height:40px;min-width:40px;min-height:40px;background:var(--line);border:3px solid #0b2530;
@@ -1083,9 +1125,9 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
 .motion-sync-modal{width:min(920px,96vw);max-height:90vh}.motion-sync-modal #modalContent>.dialog{width:100%;max-width:none}.sync-row{min-width:0;margin:14px 0;border:1px solid #405568;border-radius:10px;padding:14px}.sync-row legend{overflow-wrap:anywhere;max-width:100%;font-weight:700}.sync-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.sync-fields input{width:100%;min-width:0}.sync-fields label{min-width:0}#motionSyncError{color:#ffadb8}@media(max-width:600px){.sync-fields{grid-template-columns:1fr}.sync-row{padding:10px}}
 </style></head><body>
 <div id="app" class="mode-library">
- <div class="stage-window"><canvas id="stage" aria-label="Scène de concert 3D"></canvas><div id="no3d" hidden>WebGL 2 est indisponible. Le jeu de rythme reste accessible sans scène 3D.</div></div>
+ <div class="stage-window" role="region" aria-label="Aperçu de la scène"><canvas id="stage" aria-label="Scène de concert 3D"></canvas><div id="no3d" hidden>WebGL 2 est indisponible. Le jeu de rythme reste accessible sans scène 3D.</div></div>
  <video id="pvVideo" playsinline muted preload="metadata" hidden></video><div class="stage-vignette"></div>
- <header id="header"><button class="brand" data-view="library" aria-label="Bibliothèque DIVA PULSE">DIVA<span>//</span>PULSE<small>ÉCOUTE & MONTAGE <b>34.0</b></small></button><nav aria-label="Navigation principale"><button class="nav active" aria-current="page" data-view="library">JOUER</button><button class="nav" data-view="wardrobe">MODULES</button><button class="nav" data-view="editor">STUDIO</button><button class="nav" data-view="settings">RÉGLAGES</button></nav><button id="fullscreen" class="icon" aria-label="Plein écran">⛶</button><span id="saveStatus" class="local-status">LOCAL</span></header>
+ <header id="header"><button class="brand" data-view="library" aria-label="Bibliothèque DIVA PULSE">DIVA<span>//</span>PULSE<small>ÉCOUTE & MONTAGE <b>37.0.0</b></small></button><nav aria-label="Navigation principale"><button class="nav active" aria-current="page" data-view="library">JOUER</button><button class="nav" data-view="wardrobe">MODULES</button><button class="nav" data-view="editor">STUDIO</button><button class="nav" data-view="settings">RÉGLAGES</button></nav><button id="fullscreen" class="icon" aria-label="Plein écran">⛶</button><span id="saveStatus" class="local-status">LOCAL</span></header>
  <main id="library" class="view active">
   <section class="library-left"><div class="eyebrow"><span class="live-dot"></span> RHYTHM / CREATE / PERFORM</div><h1>LA SCÈNE<br>EST <em>À TOI.</em></h1><p class="intro">Ta musique. Ta partition. Ton spectacle.</p>
    <div class="section-heading"><span>01 / SÉLECTION MUSICALE</span><b id="songCount">03</b></div>
@@ -1097,7 +1139,7 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
   <section class="song-detail"><div class="detail-top"><span id="songSource" class="tag">ORIGINAL DEMO</span><button id="favoriteSong" class="icon" aria-label="Morceau favori" aria-pressed="false">♡</button></div><h2 id="selectedTitle">NEON PROMISE</h2><p id="selectedArtist">DIVA PULSE · instrumental original</p><div class="song-metrics"><div><strong id="songBpm">128</strong><span>BPM</span></div><div><strong id="songDuration">01:03</strong><span>DURÉE</span></div><div><strong id="noteCount">124</strong><span>NOTES</span></div><div><strong id="bestAccuracy">—</strong><span>RECORD</span></div></div><div id="difficultyTabs" class="difficulty-tabs" role="group" aria-label="Difficulté"></div><select id="chartVariant" aria-label="Variante de partition" hidden></select><p id="chartInfo" class="chart-info"></p><div class="play-row"><button id="playButton" class="primary big">LANCER LE LIVE <span>▶</span></button><button id="pvButton" class="secondary" title="Regarder le clip sans notes">PV<br><small>CLIP</small></button></div><div class="sub-actions"><button id="practiceButton">Entraînement</button><button id="autoButton">Autoplay</button><button id="generateButton">Générer une partition</button></div></section>
   <footer class="library-footer"><span><kbd>D</kbd> △ <kbd>F</kbd> □ <kbd>J</kbd> × <kbd>K</kbd> ○ <kbd>S</kbd> ‹ <kbd>L</kbd> ›</span><span>CLAVIER · MANETTE · TACTILE</span><button id="helpButton">Comment jouer ?</button></footer>
  </main>
- <section id="wardrobe" class="view"><div class="wardrobe-panel"><div class="eyebrow">02 / MODULE SELECT</div><h1>COMPOSE<br><em>TON LIVE.</em></h1><p class="muted">Silhouettes procédurales inspirées des personnages. Elles ne remplacent pas les modèles détaillés de Project DIVA.</p><label>Emplacement du personnage<select id="castSlot"><option value="0">1 · Soliste / centre</option><option value="1">2 · Partenaire gauche</option><option value="2">3 · Partenaire droite</option></select></label><div id="avatarGrid" class="avatar-grid"></div><button id="removeCast" class="subtle">Retirer ce partenaire</button><h3>MODULE / TENUE</h3><div id="costumeGrid" class="choice-grid"></div><h3>ENVIRONNEMENT</h3><div id="stageGrid" class="choice-grid"></div><label class="check"><input id="stageLights" type="checkbox" checked> Lumières de concert & public</label><label>Écart des partenaires<input id="castSpacing" type="range" min=".7" max="1.5" step=".05" value="1"></label><div class="two-col"><label>Caméra<select id="sceneCamera"><option value="auto">Montage automatique</option><option value="front">Face</option><option value="close">Portrait</option><option value="wide">Plan large</option><option value="orbit">Travelling orbital</option><option value="high">Plongée</option></select></label><label>Chorégraphie<select id="sceneDance"><option value="idol">Idol pulse</option><option value="step">Step groove</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="reach">Reach</option><option value="spin">Spin</option><option value="pose">Pose</option></select></label></div><details id="venuePanel"><summary>Public et décor de concert</summary>
+ <section id="wardrobe" role="main" aria-label="Modules et scène" class="view"><div class="wardrobe-panel"><div class="eyebrow">02 / MODULE SELECT</div><h1>COMPOSE<br><em>TON LIVE.</em></h1><p class="muted">Silhouettes procédurales inspirées des personnages. Elles ne remplacent pas les modèles détaillés de Project DIVA.</p><label>Emplacement du personnage<select id="castSlot"><option value="0">1 · Soliste / centre</option><option value="1">2 · Partenaire gauche</option><option value="2">3 · Partenaire droite</option></select></label><div id="avatarGrid" class="avatar-grid"></div><button id="removeCast" class="subtle">Retirer ce partenaire</button><h3 aria-level="2">MODULE / TENUE</h3><div id="costumeGrid" class="choice-grid"></div><h3 aria-level="2">ENVIRONNEMENT</h3><div id="stageGrid" class="choice-grid"></div><label class="check"><input id="stageLights" type="checkbox" checked> Lumières de concert & public</label><label>Écart des partenaires<input id="castSpacing" type="range" min=".7" max="1.5" step=".05" value="1"></label><div class="two-col"><label>Caméra<select id="sceneCamera"><option value="auto">Montage automatique</option><option value="front">Face</option><option value="close">Portrait</option><option value="wide">Plan large</option><option value="orbit">Travelling orbital</option><option value="high">Plongée</option></select></label><label>Chorégraphie<select id="sceneDance"><option value="idol">Idol pulse</option><option value="step">Step groove</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="reach">Reach</option><option value="spin">Spin</option><option value="pose">Pose</option></select></label></div><details id="venuePanel"><summary>Public et décor de concert</summary>
 <p id="venueStatus" class="muted" role="status"></p>
 <label>Ambiance<select id="venueLook"><option value="local">Palette du décor</option><option value="lagune">Lagune · turquoise et bleu</option><option value="braise">Braise · or et corail</option><option value="aurore">Aurore · lilas et menthe</option></select></label>
 <label>Public<select id="venueCrowd"><option value="full">Gradins complets</option><option value="small">Premier rang</option><option value="off">Sans public</option></select></label>
@@ -1106,7 +1148,7 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
 <div class="venue-row"><input required type="number" step="1" min="0" max="999999" id="venueSeed"><button id="venueNext">Suivante</button></div>
 <button id="venueSave">Appliquer au morceau</button></details>
 <details><summary>Importer ton modèle 3D GLB</summary><p class="muted">GLB autonome : maillage, textures, squelette et animations LINEAR/STEP embarqués. Sans Draco, morph targets ni ressources externes. Un modèle importé remplace la distribution procédurale.</p><button id="importModel" class="secondary">＋ Importer .glb</button><button id="clearModel" class="subtle">Revenir aux silhouettes</button><select id="modelClips" aria-label="Animation du modèle" hidden></select><div class="two-col"><label>Rotation GLB (°)<input id="modelRotation" type="number" min="-180" max="180" step="5" value="0"></label><label>Taille GLB<input id="modelScale" type="number" min=".3" max="3" step=".05" value="1"></label></div><p id="modelInfo" class="muted"></p></details><details id="mmdPanel"><summary>MMD Stage · PMX/PMD + VMD/VPD</summary><p class="muted">Importe tes propres modèles et motions MikuMikuDance. Les fichiers restent locaux. Les droits des modèles, textures et motions restent ceux de leurs auteurs.</p><div class="mmd-actions"><button id="importMmd" class="secondary">＋ Importer un pack MMD</button><button id="clearMmd" class="subtle">Retirer le pack</button></div><input id="mmdInput" type="file" accept=".pmx,.pmd,.vmd,.vpd,.png,.jpg,.jpeg,.bmp,.tga,.sph,.spa" multiple hidden><div id="mmdInfo" class="mmd-info muted">Aucun pack MMD associé.</div><div class="two-col"><label>Offset motion (ms)<input id="mmdOffset" type="number" step="1" value="0"></label><label>Vitesse motion<input id="mmdRate" type="number" min=".25" max="4" step=".01" value="1"></label></div><label class="check"><input id="mmdCamera" type="checkbox" checked> Utiliser la caméra VMD si disponible</label><label class="check"><input id="mmdIk" type="checkbox" checked> IK MMD (solveur CCD)</label><label class="check"><input id="mmdLoop" type="checkbox"> Boucler la motion si elle est plus courte que le morceau</label><label class="check disabled"><input id="mmdPhysics" type="checkbox" disabled> Physique Bullet / rigid bodies — à venir</label><p class="mmd-runtime" id="mmdRuntime">Lecteur MMD : préparation…</p></details><button class="primary" data-view="library">VALIDER & RETOURNER AUX MORCEAUX</button></div><div class="wardrobe-right"><span class="tag">APERÇU 3D TEMPS RÉEL</span><button id="captureModel" class="secondary">Capturer la scène</button></div></section>
- <section id="editor" class="view editor-view"><div class="editor-head"><div><div class="eyebrow">03 / CHART & PV STUDIO</div><h2>ÉCRIS LE RYTHME.</h2></div><div class="toolbar"><button id="editorNew">Nouvelle partition</button><button id="editorSave" class="primary">Enregistrer</button><button id="editorExport">Exporter JSON</button><button id="editorCSV">CSV</button><button id="editorMIDI">MIDI</button><button id="editorAudit">Contrôler</button><button id="editorImport">Importer</button></div></div><div class="editor-meta"><label>Partition<select id="editorChart"></select></label><label>Titre<input id="editorTitle" maxlength="180"></label><label>Difficulté<select id="editorDifficulty"></select></label><label>BPM<input id="editorBpm" type="number" min="20" max="400" step=".01"></label><label>Décalage (s)<input id="editorOffset" type="number" min="-30" max="30" step=".001"></label></div><details class="tempo-panel"><summary>CARTE DE TEMPO — BPM variables & repère de grille</summary><p class="muted">Temps de la partition, avant son décalage audio. Changer un tempo ne déplace pas les notes importées.</p><div class="tempo-toolbar"><label>À (s)<input id="tempoTime" type="number" min="0" step=".001" value="0"></label><label>BPM<input id="tempoBpm" type="number" min="20" max="400" step=".01" value="120"></label><button id="tempoAdd">Ajouter / remplacer</button><button id="tempoAtCursor">À la tête de lecture</button><label>Repère de grille (s)<input id="gridOrigin" type="number" min="-30" max="30" step=".001" value="0"></label></div><div id="tempoList"></div></details><div class="editor-work"><div class="timeline-panel"><div class="timeline-toolbar"><button id="editorPlay" class="secondary">▶ Écouter</button><button id="editorRecord">● Enregistrer les touches</button><button id="editorStop" aria-label="Arrêter la lecture ou la prise">■</button><button id="undoButton" title="Ctrl+Z">↶</button><button id="redoButton" title="Ctrl+Y">↷</button><label>Grille<select id="editorGrid"><option value="0">Libre</option><option value="4">1/4</option><option value="8" selected>1/8</option><option value="16">1/16</option><option value="12">1/12 · triolet</option><option value="24">1/24 · triolet</option><option value="32">1/32</option><option value="48">1/48</option></select></label><label>Vue<select id="editorZoom"><option value="4">4 s</option><option value="8" selected>8 s</option><option value="16">16 s</option><option value="32">32 s</option></select></label><output id="editorTime">00:00.000</output></div><div class="selection-tools"><output id="selectionCount">0 sélectionnée</output><button id="selectAll">Tout</button><button id="selectVisible">Visible</button><button id="selectNone">Désélectionner</button><button id="lockNotes" aria-pressed="false" disabled>Verrouiller</button><button id="copyNotes">Copier</button><button id="pasteNotes">Coller au curseur</button><label class="check"><input id="editorMetronome" type="checkbox"> Métronome</label></div><details id="keyboardNotes">
+ <section id="editor" role="main" aria-label="Studio de partition" class="view editor-view"><div class="editor-head"><div><div class="eyebrow">03 / CHART & PV STUDIO</div><h2 aria-level="1">ÉCRIS LE RYTHME.</h2></div><div class="toolbar"><button id="editorNew">Nouvelle partition</button><button id="editorSave" class="primary">Enregistrer</button><button id="editorExport">Exporter JSON</button><button id="editorCSV">CSV</button><button id="editorMIDI">MIDI</button><button id="editorAudit">Contrôler</button><button id="editorImport">Importer</button></div></div><div class="editor-meta"><label>Partition<select id="editorChart"></select></label><label>Titre<input id="editorTitle" maxlength="180"></label><label>Difficulté<select id="editorDifficulty"></select></label><label>BPM<input id="editorBpm" type="number" min="20" max="400" step=".01"></label><label>Décalage (s)<input id="editorOffset" type="number" min="-30" max="30" step=".001"></label></div><details class="tempo-panel"><summary>CARTE DE TEMPO — BPM variables & repère de grille</summary><p class="muted">Temps de la partition, avant son décalage audio. Changer un tempo ne déplace pas les notes importées.</p><div class="tempo-toolbar"><label>À (s)<input id="tempoTime" type="number" min="0" step=".001" value="0"></label><label>BPM<input id="tempoBpm" type="number" min="20" max="400" step=".01" value="120"></label><button id="tempoAdd">Ajouter / remplacer</button><button id="tempoAtCursor">À la tête de lecture</button><label>Repère de grille (s)<input id="gridOrigin" type="number" min="-30" max="30" step=".001" value="0"></label></div><div id="tempoList"></div></details><div class="editor-work"><div class="timeline-panel"><div class="timeline-toolbar"><button id="editorPlay" class="secondary">▶ Écouter</button><button id="editorRecord">● Enregistrer les touches</button><button id="editorStop" aria-label="Arrêter la lecture ou la prise">■</button><button id="undoButton" title="Ctrl+Z">↶</button><button id="redoButton" title="Ctrl+Y">↷</button><label>Grille<select id="editorGrid"><option value="0">Libre</option><option value="4">1/4</option><option value="8" selected>1/8</option><option value="16">1/16</option><option value="12">1/12 · triolet</option><option value="24">1/24 · triolet</option><option value="32">1/32</option><option value="48">1/48</option></select></label><label>Vue<select id="editorZoom"><option value="4">4 s</option><option value="8" selected>8 s</option><option value="16">16 s</option><option value="32">32 s</option></select></label><output id="editorTime" aria-live="off">00:00.000</output></div><div class="selection-tools"><output id="selectionCount">0 sélectionnée</output><button id="selectAll">Tout</button><button id="selectVisible">Visible</button><button id="selectNone">Désélectionner</button><button id="lockNotes" aria-pressed="false" disabled>Verrouiller</button><button id="copyNotes">Copier</button><button id="pasteNotes">Coller au curseur</button><label class="check"><input id="editorMetronome" type="checkbox"> Métronome</label></div><details id="keyboardNotes">
     <summary>Édition au clavier</summary>
     <p id="entryHint">Temps de la partition avant décalage. La grille s’applique à l’ajout. Choisis « Modifier » pour ajuster la note au millième de seconde.</p>
     <div class="note-entry">
@@ -1117,9 +1159,9 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
       <button id="entryEdit" aria-controls="noteFields">Modifier</button>
     </div>
     <p id="entryReport" role="status" aria-atomic="true"></p>
-   </details><canvas id="timeline" aria-label="Partition graphique. Pour créer et parcourir les notes sans souris, ouvrir Édition au clavier."></canvas><input id="timelineScroll" type="range" min="0" max="60" step=".1" value="0" aria-label="Position dans la timeline"><div class="timeline-tips"><span>Maj+clic : sélection multiple · Alt+glisser : cadre · Ctrl+C/V : copier/coller · Ctrl+A : tout</span><span id="editorStats"></span></div><div class="editor-bottom"><button id="quantizeButton">Quantifier la sélection</button><button id="mirrorButton">Miroir visuel</button><button id="duplicateButton">Dupliquer</button><button id="deleteNoteButton" class="danger">Supprimer la note</button><button id="testChartButton">Tester la partition</button></div><div class="selection-tools group-tools"><label>Décaler (s)<input id="groupShift" type="number" step=".01" value="0.5"></label><button id="shiftNotes">Décaler le groupe</button><button id="swapLanes">Inverser les touches</button><label>Disposition<select id="layoutPattern"><option value="line">Ligne</option><option value="arc">Arc</option><option value="zigzag">Zigzag</option><option value="circle">Cercle</option></select></label><button id="applyLayout">Placer les cibles</button></div><details class="pv-director" open><summary>PV DIRECTOR — montage et chorégraphie</summary><div class="pv-tools"><label>À (s)<input id="eventTime" type="number" min="0" step=".01" value="0"></label><label>Caméra<select id="eventCamera"><option value="front">Face</option><option value="close">Portrait</option><option value="wide">Large</option><option value="orbit">Orbital</option><option value="high">Plongée</option></select></label><label>Mouvement<select id="eventDance"><option value="idol">Idol</option><option value="step">Step</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="reach">Reach</option><option value="spin">Spin</option><option value="pose">Pose</option></select></label><label>Scène<select id="eventStage"></select></label><button id="addEventButton">＋ Ajouter un plan</button><button id="importVideo">Associer une vidéo</button><button id="importLyrics">Paroles .lrc</button></div><div class="selection-tools"><button id="autoPV">Créer un montage rythmique</button><label>Transition des plans (s)<input id="pvBlend" type="number" min="0" max="3" step=".1" value="0.5"></label><label>Décalage vidéo (s)<input id="videoOffset" type="number" min="-30" max="30" step=".01" value="0"></label></div><div id="eventList" class="event-list"></div></details></div><aside class="note-inspector"><h3>CIBLE SÉLECTIONNÉE</h3><p id="noteEmpty" class="muted">Clique dans la timeline ou ouvre « Édition au clavier » pour ajouter ou sélectionner une note.</p><div id="noteFields"><label>Touche<select id="noteLane"></select></label><label>Type<select id="noteType"><option value="tap">Tap</option><option value="hold">Hold bonus</option><option value="slide">Slide</option><option value="chain">Chain slide</option></select></label><div class="two-col"><label>Temps (s)<input id="noteTime" type="number" min="0" step=".001"></label><label>Durée (s)<input id="noteDuration" type="number" min="0" max="30" step=".01"></label></div><div class="two-col"><label>X (0–1)<input id="noteX" type="number" min="-4" max="5" step=".001"></label><label>Y (0–1)<input id="noteY" type="number" min="-4" max="5" step=".001"></label></div><label>Approche (s)<input id="noteApproach" type="number" min=".08" max="15" step=".05"></label><div class="two-col"><label>Angle d’entrée (°)<input id="noteAngle" type="number" step="1" value="0"></label><label>Distance d’entrée<input id="noteDistance" type="number" min="0" max="4" step=".01" value=".65"></label></div><canvas id="placement" aria-label="Cliquer pour déplacer la cible sur l’écran"></canvas><p class="muted">Le rectangle représente la zone de jeu 16:9. Cliquer pour placer précisément la cible.</p></div></aside></div></section>
- <section id="settings" class="view settings-view"><div class="eyebrow">04 / SYSTEM SETTINGS</div><h1>À TON <em>TEMPO.</em></h1><div class="settings-grid"><section class="panel"><h3>AUDIO & SYNCHRONISATION</h3><label>Volume musique <output id="musicVolumeOut"></output><input id="musicVolume" type="range" min="0" max="1" step=".01"></label><label>Volume des touches<input id="sfxVolume" type="range" min="0" max=".6" step=".01"></label><div class="two-col"><label>Compensation saisie (ms)<input id="inputOffset" type="number" min="-500" max="500" step="1"></label><label>Décalage visuel (ms)<input id="visualOffset" type="number" min="-500" max="500" step="1"></label></div><p class="muted">Saisie positive : compense une frappe systématiquement tardive. Le décalage propre à chaque partition reste indépendant.</p><label class="check"><input id="outputClock" type="checkbox"> Synchroniser sur la sortie audio estimée</label><p id="clockInfo" class="muted"></p><button id="calibrateButton" class="secondary">Calibrer en rythme</button>
-<div id="latencyProfiles" hidden><label>Profils de compensation<select id="latencyProfile"></select></label><p class="muted" id="latencyDetail"></p><div class="buttons"><button id="recallLatency">Appliquer le profil</button><button id="removeLatency">Supprimer le profil</button></div></div></section><section class="panel"><h3>AFFICHAGE & ACCESSIBILITÉ</h3><label class="check"><input id="contrastNotes" type="checkbox"> Fond assombri pour la lisibilité des notes</label><label class="check"><input id="hitSound" type="checkbox"> Sons sur les frappes manuelles</label><label class="check"><input id="earlyLate" type="checkbox"> Indicateur avance / retard</label><label>Vitesse d’approche<select id="approachSpeed"><option value=".75">0,75× · plus lent</option><option value="1">1× · partition originale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label>Qualité 3D<select id="graphicsQuality"><option value="0">Rythme prioritaire · scène figée en partie</option><option value="1">Économie</option><option value="1.5">Équilibrée</option><option value="2">Haute</option></select></label><label class="check"><input type="checkbox" id="cinematicLighting" aria-describedby="lightingHint"> Rendu cinéma</label><small id="lightingHint">Ombres et brume dès la qualité équilibrée, rayons volumétriques en haute qualité. Les effets réduits désactivent cet éclairage. Décoche pour retrouver la scène V37.</small>
+   </details><canvas id="timeline" aria-label="Partition graphique. Pour créer et parcourir les notes sans souris, ouvrir Édition au clavier."></canvas><input id="timelineScroll" type="range" min="0" max="60" step=".1" value="0" aria-label="Position dans la timeline"><div class="timeline-tips"><span>Maj+clic : sélection multiple · Alt+glisser : cadre · Ctrl+C/V : copier/coller · Ctrl+A : tout</span><span id="editorStats"></span></div><div class="editor-bottom"><button id="quantizeButton">Quantifier la sélection</button><button id="mirrorButton">Miroir visuel</button><button id="duplicateButton">Dupliquer</button><button id="deleteNoteButton" class="danger">Supprimer la note</button><button id="testChartButton">Tester la partition</button></div><div class="selection-tools group-tools"><label>Décaler (s)<input id="groupShift" type="number" step=".01" value="0.5"></label><button id="shiftNotes">Décaler le groupe</button><button id="swapLanes">Inverser les touches</button><label>Disposition<select id="layoutPattern"><option value="line">Ligne</option><option value="arc">Arc</option><option value="zigzag">Zigzag</option><option value="circle">Cercle</option></select></label><button id="applyLayout">Placer les cibles</button></div><details class="pv-director" open><summary>PV DIRECTOR — montage et chorégraphie</summary><div class="pv-tools"><label>À (s)<input id="eventTime" type="number" min="0" step=".01" value="0"></label><label>Caméra<select id="eventCamera"><option value="front">Face</option><option value="close">Portrait</option><option value="wide">Large</option><option value="orbit">Orbital</option><option value="high">Plongée</option></select></label><label>Mouvement<select id="eventDance"><option value="idol">Idol</option><option value="step">Step</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="reach">Reach</option><option value="spin">Spin</option><option value="pose">Pose</option></select></label><label>Scène<select id="eventStage"></select></label><button id="addEventButton">＋ Ajouter un plan</button><button id="importVideo">Associer une vidéo</button><button id="importLyrics">Paroles .lrc</button></div><div class="selection-tools"><button id="autoPV">Créer un montage rythmique</button><label>Transition des plans (s)<input id="pvBlend" type="number" min="0" max="3" step=".1" value="0.5"></label><label>Décalage vidéo (s)<input id="videoOffset" type="number" min="-30" max="30" step=".01" value="0"></label></div><div id="eventList" class="event-list"></div></details></div><aside class="note-inspector"><h3 aria-level="2">CIBLE SÉLECTIONNÉE</h3><p id="noteEmpty" class="muted">Clique dans la timeline ou ouvre « Édition au clavier » pour ajouter ou sélectionner une note.</p><div id="noteFields"><label>Touche<select id="noteLane"></select></label><label>Type<select id="noteType"><option value="tap">Tap</option><option value="hold">Hold bonus</option><option value="slide">Slide</option><option value="chain">Chain slide</option></select></label><div class="two-col"><label>Temps (s)<input id="noteTime" type="number" min="0" step=".001"></label><label>Durée (s)<input id="noteDuration" type="number" min="0" max="30" step=".01"></label></div><div class="two-col"><label>X (0–1)<input id="noteX" type="number" min="-4" max="5" step=".001"></label><label>Y (0–1)<input id="noteY" type="number" min="-4" max="5" step=".001"></label></div><label>Approche (s)<input id="noteApproach" type="number" min=".08" max="15" step=".05"></label><div class="two-col"><label>Angle d’entrée (°)<input id="noteAngle" type="number" step="1" value="0"></label><label>Distance d’entrée<input id="noteDistance" type="number" min="0" max="4" step=".01" value=".65"></label></div><canvas id="placement" aria-label="Cliquer pour déplacer la cible sur l’écran"></canvas><p class="muted">Le rectangle représente la zone de jeu 16:9. Cliquer pour placer précisément la cible.</p></div></aside></div></section>
+ <section id="settings" role="main" aria-label="Réglages" class="view settings-view"><div class="eyebrow">04 / SYSTEM SETTINGS</div><h1>À TON <em>TEMPO.</em></h1><div class="settings-grid"><section class="panel"><h3 aria-level="2">AUDIO & SYNCHRONISATION</h3><label>Volume musique <output id="musicVolumeOut"></output><input id="musicVolume" type="range" min="0" max="1" step=".01"></label><label>Volume des touches<input id="sfxVolume" type="range" min="0" max=".6" step=".01"></label><div class="two-col"><label>Compensation saisie (ms)<input id="inputOffset" type="number" min="-500" max="500" step="1"></label><label>Décalage visuel (ms)<input id="visualOffset" type="number" min="-500" max="500" step="1"></label></div><p class="muted">Saisie positive : compense une frappe systématiquement tardive. Le décalage propre à chaque partition reste indépendant.</p><label class="check"><input id="outputClock" type="checkbox"> Synchroniser sur la sortie audio estimée</label><p id="clockInfo" class="muted"></p><button id="calibrateButton" class="secondary">Calibrer en rythme</button>
+<div id="latencyProfiles" hidden><label>Profils de compensation<select id="latencyProfile"></select></label><p class="muted" id="latencyDetail"></p><div class="buttons"><button id="recallLatency">Appliquer le profil</button><button id="removeLatency">Supprimer le profil</button></div></div></section><section class="panel"><h3 aria-level="2">AFFICHAGE & ACCESSIBILITÉ</h3><label class="check"><input id="contrastNotes" type="checkbox"> Fond assombri pour la lisibilité des notes</label><label class="check"><input id="hitSound" type="checkbox"> Sons sur les frappes manuelles</label><label class="check"><input id="earlyLate" type="checkbox"> Indicateur avance / retard</label><label>Vitesse d’approche<select id="approachSpeed"><option value=".75">0,75× · plus lent</option><option value="1">1× · partition originale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label>Qualité 3D<select id="graphicsQuality"><option value="0">Rythme prioritaire · scène figée en partie</option><option value="1">Économie</option><option value="1.5">Équilibrée</option><option value="2">Haute</option></select></label><label class="check"><input type="checkbox" id="cinematicLighting" aria-describedby="lightingHint"> Rendu cinéma</label><small id="lightingHint">Ombres et brume dès la qualité équilibrée, rayons volumétriques en haute qualité. Les effets réduits désactivent cet éclairage. Décoche pour retrouver la scène V37.</small>
 <label class="check"><input type="checkbox" id="concertDetails" aria-describedby="concertHint"> Détails de concert en qualité Haute</label>
 <small id="concertHint">Reflets du sol, halos, ombres de contact et éclairage rythmé. Les détails se coupent si la fluidité baisse. Le mode adaptatif limite aussi la définition sur écran tactile.</small>
 <details id="concertOptics">
@@ -1145,10 +1187,10 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
 <p id="runSummary" role="status"></p>
 <div class="buttons"><button id="runReport" disabled>Exporter le relevé JSON</button>
 <button id="clearRunReport">Effacer le relevé</button></div>
-</details><label class="check"><input type="checkbox" id="reduceMotion"> Réduire les mouvements de caméra</label><label class="check"><input type="checkbox" id="showTouch"> Afficher les commandes tactiles</label><label class="check"><input type="checkbox" id="useVideo"> Utiliser le clip vidéo lorsqu’il est associé</label><label class="check"><input type="checkbox" id="noFail"> Désactiver l’échec (records désactivés)</label></section><section class="panel"><h3>COMMANDES</h3><div id="keyBindings" class="bindings"></div><p class="muted">Clique sur une touche pour la réassigner. Échap : pause. Manette standard : boutons de façade / croix directionnelle ; L1 et R1 ou stick horizontal pour les slides.</p><p id="gamepadStatus" class="tag" role="status">Aucune manette détectée</p><label hidden id="padChoice">Manette active pour cette session<select id="padSelect"></select></label><p hidden id="padMonitor" aria-live="off"></p><button id="resetBindings">Réinitialiser les touches</button></section><section class="panel"><h3>BIBLIOTHÈQUE & CONFIDENTIALITÉ</h3><p>Audio, modèles et partitions restent dans le navigateur. Aucune connexion à un catalogue officiel ni téléchargement automatique de chansons.</p><button id="loadReplay">Importer un replay</button><button id="persistentStorage">Demander un stockage durable</button><p id="storageInfo" class="muted"></p><div class="two-col"><button id="exportLibrary" class="secondary">Exporter .pulsepack</button><button id="restoreLibrary">Importer .pulsepack</button></div><h3>RECORDS</h3><div id="globalStats" class="stats-inline"></div><p class="muted">Autoplay, entraînement, désactivation de l’échec et modifications de partition ne remplacent jamais un record normal.</p></section></div></section>
- <section id="game" class="view game-view">
+</details><label class="check"><input type="checkbox" id="reduceMotion"> Réduire les mouvements de caméra</label><label class="check"><input type="checkbox" id="showTouch"> Afficher les commandes tactiles</label><label class="check"><input type="checkbox" id="useVideo"> Utiliser le clip vidéo lorsqu’il est associé</label><label class="check"><input type="checkbox" id="noFail"> Désactiver l’échec (records désactivés)</label></section><section class="panel"><h3 aria-level="2">COMMANDES</h3><div id="keyBindings" class="bindings"></div><p class="muted">Clique sur une touche pour la réassigner. Échap : pause. Manette standard : boutons de façade / croix directionnelle ; L1 et R1 ou stick horizontal pour les slides.</p><p id="gamepadStatus" class="tag" role="status">Aucune manette détectée</p><label hidden id="padChoice">Manette active pour cette session<select id="padSelect"></select></label><p hidden id="padMonitor" aria-live="off"></p><button id="resetBindings">Réinitialiser les touches</button></section><section class="panel"><h3 aria-level="2">BIBLIOTHÈQUE & CONFIDENTIALITÉ</h3><p>Audio, modèles et partitions restent dans le navigateur. Aucune connexion à un catalogue officiel ni téléchargement automatique de chansons.</p><button id="loadReplay">Importer un replay</button><button id="persistentStorage">Demander un stockage durable</button><p id="storageInfo" class="muted"></p><div class="two-col"><button id="exportLibrary" class="secondary">Exporter .pulsepack</button><button id="restoreLibrary">Importer .pulsepack</button></div><h3 aria-level="2">RECORDS</h3><div id="globalStats" class="stats-inline"></div><p class="muted">Autoplay, entraînement, désactivation de l’échec et modifications de partition ne remplacent jamais un record normal.</p></section></div></section>
+ <section id="game" role="main" aria-label="Partie" class="view game-view">
   <div id="gameHUD" role="group" aria-label="Suivi du morceau" aria-live="off">
-   <div class="hud-song"><span id="gameModeLabel" class="tag"></span><h3 id="gameTitle"></h3><small id="gameDifficulty"></small></div>
+   <div class="hud-song"><span id="gameModeLabel" class="tag"></span><h3 id="gameTitle" aria-level="1"></h3><small id="gameDifficulty"></small></div>
    <div class="hud-combo" id="comboBox" hidden><span id="combo"></span><small>COMBO</small></div>
    <div id="gameStats" class="hud-center">
     <div><small>PRÉCISION</small><strong id="gameAccuracy">—</strong></div>
@@ -1172,7 +1214,7 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
   <div id="touchControls"></div>
   <div class="game-bottom"><span id="gameClock">00:00</span><div class="progress-track"><div id="gameProgress"></div></div><button id="pvCapture" hidden>PHOTO</button><span id="hudCount" hidden></span><span id="gameDuration"></span></div>
  </section>
- <section id="results" class="view results-view"><div class="result-card"><div id="resultMode" class="eyebrow">LIVE RESULT</div><h1 id="resultTitle" tabindex="-1" aria-describedby="resultSong resultCombo resultAccuracy">LIVE CLEAR</h1><p id="resultSong"></p><div class="result-main"><div id="resultRank" class="result-rank">S</div><div><strong id="resultAccuracy">100.00%</strong><p id="resultCombo"></p><span id="newRecord" class="tag"></span></div></div><div id="resultCounts" class="result-counts"></div><canvas id="timingGraph" aria-label="Répartition des erreurs de timing"></canvas><p id="timingSummary" class="muted"></p><div id="performanceStats" class="performance-stats"></div><div id="practiceSuggestions" class="practice-suggestions"></div><div class="result-tools"><button id="exportReplay">Exporter le replay</button><button id="watchReplay">Revoir la partie</button><button id="applyTiming">Appliquer le décalage conseillé</button><button id="setlistNext" hidden>Morceau suivant ▶</button></div><div class="result-actions"><button id="retryButton" class="primary">REJOUER</button><button id="resultEdit">Éditer la partition</button><button id="resultBack">Retour aux morceaux</button></div></div></section>
+ <section id="results" role="main" aria-label="Résultats" class="view results-view"><div class="result-card"><div id="resultMode" class="eyebrow">LIVE RESULT</div><h1 id="resultTitle" tabindex="-1" aria-describedby="resultSong resultCombo resultAccuracy">LIVE CLEAR</h1><p id="resultSong"></p><div class="result-main"><div id="resultRank" class="result-rank">S</div><div><strong id="resultAccuracy">100.00%</strong><p id="resultCombo"></p><span id="newRecord" class="tag"></span></div></div><div id="resultCounts" class="result-counts"></div><canvas id="timingGraph" aria-label="Répartition des erreurs de timing"></canvas><p id="timingSummary" class="muted"></p><div id="performanceStats" class="performance-stats"></div><div id="practiceSuggestions" class="practice-suggestions"></div><div class="result-tools"><button id="exportReplay">Exporter le replay</button><button id="watchReplay">Revoir la partie</button><button id="applyTiming">Appliquer le décalage conseillé</button><button id="setlistNext" hidden>Morceau suivant ▶</button></div><div class="result-actions"><button id="retryButton" class="primary">REJOUER</button><button id="resultEdit">Éditer la partition</button><button id="resultBack">Retour aux morceaux</button></div></div></section>
 </div>
 <div id="toast" role="status" hidden></div><div id="busy" class="overlay" hidden><div class="dialog busy-dialog"><div class="spinner"></div><h2 id="busyTitle">Préparation…</h2><p id="busyText"></p><button id="cancelAnalysis" hidden>Annuler l’analyse</button></div></div>
 <dialog id="modal" aria-label="Diva Pulse"><div id="modalContent"></div><button id="closeModal" class="close-modal" aria-label="Fermer">×</button></dialog>
@@ -6666,6 +6708,50 @@ root.PulseStagePost=StagePost;
         document.addEventListener('visibilitychange',cancel,options);
         el.closest('dialog')?.addEventListener('close',cancel,options);
     }
+    // Solve collisions only in the overlay. Never move a dancer or change a
+    // Bézier tangent to make room for its label. Units here are CSS pixels.
+    function separate(points,width,height){
+        const anchors=[],gap=46,margin=Math.min(23,(width-gap)/2,(height-gap)/2);
+        for(const [x,y] of points){
+            const base=[clamp(x,margin,width-margin),clamp(y,margin,height-margin)];
+            const open=([a,b])=>anchors.every(([u,v])=>Math.hypot(u-a,v-b)>=gap-.01);
+            let best=base,distance=Infinity;
+            if(!open(base)){
+                // Include candidates on the safe borders for corner cases where
+                // all four dancers have the exact same projected position.
+                for(let radius=1;radius<=3;radius++){
+                    for(let i=0;i<16;i++){
+                        const theta=i*Math.PI/8;
+                        const u=clamp(base[0]+radius*gap*Math.cos(theta),margin,width-margin);
+                        const v=clamp(base[1]+radius*gap*Math.sin(theta),margin,height-margin);
+                        const d=Math.hypot(u-x,v-y);
+                        if(d<distance-.01&&open([u,v])){distance=d;best=[u,v];}
+                    }
+                }
+            }
+            if(!open(best)){
+                // Degenerate projections can leave the fourth handle no legal
+                // position. Fit a two-by-two grid, then assign at most 4! labels.
+                const axis=(i,size)=>clamp(points.reduce((sum,p)=>sum+p[i],0)/points.length-gap/2,margin,size-margin-gap);
+                const left=axis(0,width),top=axis(1,height);
+                const grid=[[left,top],[left+gap,top],[left,top+gap],[left+gap,top+gap]];
+                let cost=Infinity,chosen;
+                const assign=(placed,available,total)=>{
+                    if(total>=cost)return;
+                    if(placed.length===points.length){
+                        cost=total;chosen=placed;
+                        return;
+                    }
+                    const [x,y]=points[placed.length];
+                    for(const q of available)assign([...placed,q],available.filter(v=>v!==q),total+Math.hypot(q[0]-x,q[1]-y));
+                };
+                assign([],grid,0);
+                return chosen;
+            }
+            anchors.push(best);
+        }
+        return anchors;
+    }
     function plot(width,height,label){
         const host=make('div','path-plot'),canvas=make('canvas');
         host.style.aspectRatio=width+'/'+height;
@@ -6675,36 +6761,65 @@ root.PulseStagePost=StagePost;
         const line=(a,b,color='#264451',size=1)=>{
             ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=color;ctx.lineWidth=size;ctx.stroke();
         };
+        function place(points,colors){
+            const w=canvas.clientWidth||width,h=canvas.clientHeight||height;
+            const pixels=points.map(([x,y])=>[x*w/width,y*h/height]);
+            return separate(pixels,w,h).map(([x,y],i)=>{
+                const shown=[x*width/w,y*height/h];
+                if(Math.hypot(x-pixels[i][0],y-pixels[i][1])>1){
+                    line(points[i],shown,colors[i],1.5);
+                    ctx.beginPath();ctx.arc(...points[i],3,0,Math.PI*2);
+                    ctx.fillStyle=colors[i];ctx.fill();
+                }
+                return shown;
+            });
+        }
+        function observe(draw){
+            if(typeof ResizeObserver==='undefined')return;
+            const observer=new ResizeObserver(()=>{
+                if(!host.isConnected)observer.disconnect();
+                else if(canvas.clientWidth)draw();
+            });
+            observer.observe(host);
+        }
         function handle(label,tag,color,move,commit,reset,nudge){
             const button=make('button','path-handle',tag);
             button.setAttribute('aria-label',label);button.style.setProperty('--line',color);
             host.append(button);
-            button.onpointerdown=e=>gesture(button,e,{
-                move(ev){
-                    const r=canvas.getBoundingClientRect();
-                    if(r.width&&r.height)move((ev.clientX-r.left)*width/r.width,(ev.clientY-r.top)*height/r.height);
-                },
-                commit,reset
-            });
+            let anchor;
+            button.onpointerdown=e=>{
+                const start=anchor;
+                gesture(button,e,{
+                    move(ev){
+                        const r=canvas.getBoundingClientRect();
+                        if(r.width&&r.height)move(
+                            start[0]+(ev.clientX-e.clientX)*width/r.width,
+                            start[1]+(ev.clientY-e.clientY)*height/r.height);
+                    },
+                    commit,reset
+                });
+            };
+            button.setAttribute('aria-description','Flèches pour affiner la position. Maj et flèche pour un grand pas.');
             button.onkeydown=e=>{
                 const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]}[e.key];
                 if(!delta||pending)return;
                 e.preventDefault();e.stopPropagation();
                 nudge(...delta,e.shiftKey);commit();
             };
-            return (x,y,description)=>{
+            return (x,y,description,point)=>{
+                anchor=point;
                 button.style.left=x/width*100+'%';button.style.top=y/height*100+'%';
                 button.setAttribute('aria-label',label+' · '+description);
             };
         }
-        return {host,ctx,line,handle};
+        return {host,ctx,line,handle,place,observe};
     }
 
     function curveEditor(parent,points,apply,label='Transition'){
         const panel=make('div','path-curve'),fields=make('div','path-fields');
-        const {host,ctx,line,handle}=plot(310,180,label);
+        const {host,ctx,line,handle,place,observe}=plot(310,180,label);
         const status=make('output');
-        status.setAttribute('aria-live','polite');
+        status.setAttribute('aria-live','off');
         const start=[26,154],end=[284,26];
         let values=points.slice(),source=points.slice();
         const commit=()=>{
@@ -6745,9 +6860,11 @@ root.PulseStagePost=StagePost;
             ctx.lineWidth=2.8;ctx.strokeStyle='#f0fbff';ctx.stroke();
             const mid=Path.cubic(...values,.5);
             ctx.beginPath();ctx.arc(155,154-128*mid,4,0,Math.PI*2);ctx.fillStyle='#ffcb74';ctx.fill();
-            [a,b].forEach((p,i)=>handles[i](...p,values[i*2]+' / '+values[i*2+1]));
+            const points=[a,b];
+            place(points,colors).forEach((p,i)=>handles[i](...p,values[i*2]+' / '+values[i*2+1],points[i]));
             inputs.forEach((v,i)=>v.value=values[i]);
-            status.textContent='À mi-parcours · '+(mid*100).toFixed(1)+' %';
+            const info='À mi-parcours · '+(mid*100).toFixed(1)+' %';
+            if(status.textContent!==info)status.textContent=info;
         }
         const presets=make('div','buttons');
         for(const [name,v] of [['Linéaire',[.25,.25,.75,.75]],['Doux',[.42,0,.58,1]],['Impulsion',[.17,.82,.22,1]]]){
@@ -6755,16 +6872,16 @@ root.PulseStagePost=StagePost;
             presets.append(b);
         }
         fields.append(presets,status);
-        panel.append(host,fields);parent.append(panel);draw();
+        panel.append(host,fields);parent.append(panel);draw();observe(draw);
         return {read:()=>values.slice(),set:p=>{source=p.slice();reset();}};
     }
 
     const colors=['#74ecdf','#ffc778','#c7acff','#ff91bc'];
     function formation(parent,previous,key,index,mutate,error){
         const panel=make('div','path-formation');
-        const {host,ctx,line,handle}=plot(520,260,'Plateau · formation '+(index+1));
+        const {host,ctx,line,handle,place,observe}=plot(520,260,'Plateau · formation '+(index+1));
         const status=make('output');
-        status.setAttribute('aria-live','polite');
+        status.setAttribute('aria-live','off');
         const active=structuredClone(key);
         const mode=make('select'),label=make('label','','Plan de déplacement');
         mode.append(new Option('Largeur et profondeur · XZ','floor'),new Option('Largeur et hauteur · XY','vertical'));
@@ -6796,6 +6913,7 @@ root.PulseStagePost=StagePost;
             for(let i=-5;i<=5;i++)line(grid(-9,i),grid(9,i),i?'#213849':'#466574');
             const prior=previous||active;
             const alerts=Path.crossings(prior,active);
+            const anchors=place(active.positions.map(xy),colors);
             buttons.forEach((set,i)=>{
                 const pos=active.positions[i],p=xy(pos);
                 const alert=alerts.some(c=>c.i===i||c.j===i);
@@ -6807,11 +6925,12 @@ root.PulseStagePost=StagePost;
                 ctx.beginPath();ctx.ellipse(...p,scale*.54,scale*.4,0,0,2*Math.PI);
                 ctx.strokeStyle=alert?'#ff8b89':colors[i];ctx.lineWidth=active.lead===i?4:1;ctx.stroke();
                 const tag=(active.lead===i?'principal · ':'')+(active.visible[i]?'':'masqué · ');
-                set(clamp(p[0],28,492),clamp(p[1],28,232),tag+pos.join(', '));
+                set(...anchors[i],tag+pos.join(', '),p);
                 host.children[i+1].style.opacity=active.visible[i]?'1':'.48';
             });
-            status.textContent=alerts.length?'Proximité · '+alerts.map(v=>'D'+(v.i+1)+' et D'+(v.j+1)+' à '+v.distance.toFixed(2)).join(' · '):
+            const info=alerts.length?'Proximité · '+alerts.map(v=>'D'+(v.i+1)+' et D'+(v.j+1)+' à '+v.distance.toFixed(2)).join(' · '):
                 'Trajets libres à 1,02 unité au sol. Vérifier les gestes et déplacements du VMD dans l’aperçu.';
+            if(status.textContent!==info)status.textContent=info;
             status.classList.toggle('path-alert',!!alerts.length);
         }
         const tools=make('div','path-tools');
@@ -6827,10 +6946,10 @@ root.PulseStagePost=StagePost;
             reset.onclick=()=>mutate(d=>delete d.formations[index].path);
             tools.append(avoid,reset);
         }
-        panel.append(host,tools);parent.append(panel);draw();
+        panel.append(host,tools);parent.append(panel);draw();observe(draw);
     }
     let projectionMode='floor';
-    root.PulseHandles={curveEditor,formation,gesture,cancel:()=>pending?.()};
+    root.PulseHandles={curveEditor,formation,gesture,separate,cancel:()=>pending?.()};
 })(globalThis);
 </script><script>/* Dependency-free WebGL2 stage, hierarchical character rigs, embedded GLB 2 loader. */
 (function (root) {
@@ -9613,13 +9732,116 @@ function install(app){
     for(const c of song.charts){let row=document.createElement('div');row.className='event-row';let text=document.createElement('span');text.textContent=`${c.difficulty} · ${c.source} · ${c.notes.length} notes`;let choose=document.createElement('button');choose.textContent='Choisir';choose.onclick=()=>{this.selectedChartId=c.id;this.difficulty=c.difficulty;this.renderLibrary();this.closeModal();};row.append(text,choose);$('manageCharts').append(row);}
   };bind('songManage',()=>app.songManager());
   // Setlists are queues of actual chart identities, never randomly substituted levels.
-  app.setlistDialog=function(){this.queueDraft=this.queueDraft||[];const redraw=()=>{this.openModal(`<div class="eyebrow">SETLISTS / TON CONCERT</div><h2>ENCHAÎNE TES MORCEAUX.</h2><label>Nom<input id="setlistTitle" maxlength="80" value="${esc(this.queueTitle||'Mon concert')}"></label><p>Ajoute la partition actuellement sélectionnée, ou change de morceau dans la bibliothèque puis reviens ici.</p><div class="buttons"><button id="queueAdd">＋ ${esc(this.song.title)} · ${esc(this.difficulty)}</button><button id="queueClear">Vider</button></div><div id="queueList" class="audit-list"></div><div class="buttons"><button id="queueSave">Enregistrer la setlist</button><button id="queueLaunch" class="primary">LANCER LE CONCERT</button></div><h3>SETLISTS SAUVEGARDÉES</h3><div id="savedLists"></div><p class="muted">Chaque morceau garde son résultat normal. Le suivant démarre quand tu le demandes, sans lancement automatique.</p>`);
-      const sync=()=>this.queueTitle=$('setlistTitle').value.trim()||'Mon concert';$('setlistTitle').oninput=sync;
-      $('queueAdd').onclick=()=>{sync();if(!this.chart)return this.toast('Aucune partition dans cette difficulté.',true);if(this.queueDraft.length>=30)return this.toast('Maximum 30 morceaux par setlist.',true);this.queueDraft.push({songId:this.song.id,chartId:this.chart.id,difficulty:this.chart.difficulty});redraw();};$('queueClear').onclick=()=>{sync();this.queueDraft=[];redraw();};
-      this.queueDraft.forEach((e,i)=>{const s=this.songs.find(s=>s.id===e.songId),c=s?.charts.find(c=>c.id===e.chartId),row=document.createElement('div');row.className='event-row';const label=document.createElement('span');label.textContent=`${i+1}. ${s?.title||'Morceau absent'} · ${c?.difficulty||'Partition absente'}`;row.append(label);for(const [txt,delta] of [['↑',-1],['↓',1],['×',0]]){let b=document.createElement('button');b.textContent=txt;b.onclick=()=>{sync();if(!delta)this.queueDraft.splice(i,1);else if(i+delta>=0&&i+delta<this.queueDraft.length)[this.queueDraft[i],this.queueDraft[i+delta]]=[this.queueDraft[i+delta],this.queueDraft[i]];redraw();};row.append(b);}$('queueList').append(row);});
-      $('queueSave').onclick=()=>this.run(async()=>{sync();if(!this.queueDraft.length)throw Error('Ajoute au moins un morceau.');const next=structuredClone(this.v3State);next.setlists.push({id:C.uid(),title:this.queueTitle,entries:structuredClone(this.queueDraft)});await this.store.put('settings',next);this.v3State=next;redraw();},'Enregistrement de la setlist…');$('queueLaunch').disabled=!this.queueDraft.length;$('queueLaunch').onclick=()=>{sync();this.activeSetlist={title:this.queueTitle,entries:structuredClone(this.queueDraft),index:0};this.closeModal();this.run(()=>this.launchQueueEntry(),'Préparation du concert…');};
-      for(const list of this.v3State.setlists){const row=document.createElement('div');row.className='event-row';const b=document.createElement('button');b.textContent=`${list.title} · ${list.entries.length} morceaux`;b.onclick=()=>{this.queueDraft=structuredClone(list.entries);this.queueTitle=list.title;redraw();};const del=document.createElement('button');del.textContent='×';del.onclick=()=>this.run(async()=>{const next={...this.v3State,setlists:this.v3State.setlists.filter(l=>l.id!==list.id)};await this.store.put('settings',next);this.v3State=next;redraw();},'Suppression de la setlist…');row.append(b,del);$('savedLists').append(row);}
-    };redraw();
+  app.setlistDialog=function(){
+    this.queueDraft ||= [];
+    this.openModal('<section id="setlistEditor"><div class="eyebrow">SETLISTS / TON CONCERT</div>'+
+      '<h2>Enchaîne tes morceaux.</h2><label>Nom<input id="setlistTitle" maxlength="80"></label>'+
+      '<p>Ajoute la partition sélectionnée. Pour changer de morceau, reviens dans la bibliothèque. Ta liste reste ici.</p>'+
+      '<div class="buttons"><button id="queueAdd"></button><button id="queueClear">Vider</button></div>'+
+      '<p id="queueStatus" role="status" aria-atomic="true"></p>'+
+      '<div id="queueList" class="audit-list" role="list" aria-label="Ordre de passage"></div>'+
+      '<div class="buttons"><button id="queueSave">Enregistrer la setlist</button>'+
+      '<button id="queueLaunch" class="primary">Lancer le concert</button></div>'+
+      '<h3>Setlists sauvegardées</h3><div id="savedLists"></div>'+
+      '<p class="muted">Chaque morceau garde son résultat. À la fin, choisis quand passer au suivant.</p></section>');
+    const editor=$('setlistEditor'),status=$('queueStatus'),saved=$('savedLists'),list=$('queueList');
+    const title=$('setlistTitle'),add=$('queueAdd'),clear=$('queueClear'),save=$('queueSave'),launch=$('queueLaunch');
+    const sync=()=>this.queueTitle=title.value.trim()||'Mon concert';
+    title.value=this.queueTitle||'Mon concert';
+    title.oninput=sync;
+    const message=(text,problem=false)=>{
+      status.classList.toggle('queue-error',problem);
+      status.textContent=text;
+    };
+    const button=(row,text,label,action)=>{
+      const b=document.createElement('button');
+      b.textContent=text;b.setAttribute('aria-label',label);
+      b.onclick=action;row.append(b);
+      return b;
+    };
+    const draw=()=>{
+      list.replaceChildren();
+      launch.disabled=save.disabled=clear.disabled=!this.queueDraft.length;
+      add.disabled=!this.chart||this.queueDraft.length>=30;
+      add.textContent='Ajouter · '+this.song.title+' · '+this.difficulty;
+      message(!this.chart?'Aucune partition à cette difficulté. Choisis un autre niveau.':
+        this.queueDraft.length===30?'Limite de 30 morceaux atteinte.':
+        this.queueDraft.length?this.queueDraft.length+' / 30 morceaux':'Ajoute un premier morceau pour lancer le concert.');
+      this.queueDraft.forEach((entry,i)=>{
+        const song=this.songs.find(s=>s.id===entry.songId),chart=song?.charts.find(c=>c.id===entry.chartId);
+        const row=document.createElement('div'),label=document.createElement('span');
+        row.className='event-row';row.setAttribute('role','listitem');
+        label.textContent=(i+1)+'. '+(song?.title||'Morceau absent')+' · '+(chart?.difficulty||'Partition absente');
+        row.append(label);
+        for(const [text,delta,action] of [['↑',-1,'Monter'],['↓',1,'Descendre'],['×',0,'Retirer']]){
+          const next=i+delta;
+          const control=button(row,text,action+' · '+label.textContent,()=>{
+            if(this.busy)return;
+            sync();
+            if(delta)[this.queueDraft[i],this.queueDraft[next]]=[this.queueDraft[next],this.queueDraft[i]];
+            else this.queueDraft.splice(i,1);
+            draw();
+            const placed=list.children[Math.min(next,list.children.length-1)];
+            const same=placed?.querySelector('[data-move="'+delta+'"]');
+            (same&&!same.disabled?same:placed?.querySelector('button:not(:disabled)')||add).focus();
+            message(delta?'Passage déplacé en position '+(next+1)+'.':'Passage retiré. '+this.queueDraft.length+' restant(s).');
+          });
+          control.dataset.move=String(delta);
+          control.disabled=next<0||next>=this.queueDraft.length;
+        }
+        list.append(row);
+      });
+    };
+    const drawSaved=()=>{
+      saved.replaceChildren();
+      if(!this.v3State.setlists.length)saved.textContent='Aucune setlist enregistrée.';
+      for(const entry of this.v3State.setlists){
+        const row=document.createElement('div');row.className='event-row';
+        const label=entry.title+' · '+entry.entries.length+' morceaux';
+        button(row,label,'Charger · '+label,()=>{
+          if(this.busy)return;
+          this.queueDraft=structuredClone(entry.entries);
+          this.queueTitle=title.value=entry.title;draw();
+          message('Setlist chargée · '+label);title.focus();
+        });
+        button(row,'×','Supprimer la setlist · '+entry.title,()=>{
+          if(this.busy || !root.confirm('Supprimer la setlist « '+entry.title+' » ? Les morceaux restent dans la bibliothèque.'))return;
+          write(rows=>rows.filter(r=>r.id!==entry.id),'Setlist supprimée.');
+        });
+        saved.append(row);
+      }
+    };
+    const write=(transform,notice)=>this.run(async()=>{
+      sync();
+      try{
+        const next={...this.v3State,setlists:transform(this.v3State.setlists)};
+        await this.store.put('settings',next);
+        this.v3State=next;
+        if(!editor.isConnected||!$('modal').open)return;
+        drawSaved();message(notice);(save.disabled?title:save).focus();
+      }catch(err){
+        if(!editor.isConnected||!$('modal').open)throw err;
+        message('Modification non enregistrée. '+err.message+' Reprends avec le même bouton.',true);
+        status.scrollIntoView({block:'nearest'});
+      }
+    },'Mise à jour des setlists…');
+    add.onclick=()=>{
+      if(this.busy||!this.chart||this.queueDraft.length>=30)return;
+      sync();
+      this.queueDraft.push({songId:this.song.id,chartId:this.chart.id,difficulty:this.chart.difficulty});
+      draw();
+      if(add.disabled)clear.focus();
+    };
+    clear.onclick=()=>{if(!this.busy){sync();this.queueDraft=[];draw();add.focus();}};
+    save.onclick=()=>write(rows=>[...rows,{id:C.uid(),title:this.queueTitle,entries:structuredClone(this.queueDraft)}],
+      this.store.persistent?'Setlist enregistrée sur cet appareil.':'Setlist temporaire. Exporte la bibliothèque avant de fermer.');
+    launch.onclick=()=>{
+      if(this.busy||!this.queueDraft.length)return;
+      sync();
+      this.activeSetlist={title:this.queueTitle,entries:structuredClone(this.queueDraft),index:0};
+      this.closeModal();this.run(()=>this.launchQueueEntry(),'Préparation du concert…');
+    };
+    draw();drawSaved();
   };
   app.launchQueueEntry=async function(index=this.activeSetlist?.index){
     const list=this.activeSetlist,e=list?.entries[index];
@@ -11838,8 +12060,11 @@ function install(app){
   if(!app.song?.scene?.mmd)return app.toast('Importe d’abord un pack contenant un PMX ou PMD.',true);
   const base=app.song.scene.mmdDirector||root.PulseAutoShow?.effectiveDirector(app.song.scene);const initial=D.normalizeDirector({...base,duration:app.song.duration,count:base?.count||1});
   session={song:app.song,recoveryState:'loading',recoveryRead:0,recoveryBase:null,draft:initial,initialJSON:JSON.stringify(initial),lastQueued:JSON.stringify(initial),owner:app.song.id,packId:app.song.scene.mmd.id,history:[],redo:[],loaded:false,time:0,selection:new Set(),clipboard:null,snap:0,audition:null,audioRate:1,audioVolume:app.settings.volume??.65,loopEnabled:false,loopA:0,loopB:Math.min(20,app.song.duration)};
-  app.openModal('<div class="eyebrow">DIRECTOR / ÉDITION NON DESTRUCTIVE</div><h2>MONTE TON SPECTACLE.</h2><p>Temps exprimés en secondes de la chanson. Les changements restent un brouillon jusqu’à Enregistrer. Lecture audio et animation partagent la même horloge ; les notes et records restent inchangés.</p><div id="dRecovery" hidden></div><p id="dDraftStatus" role="status">Aucune modification non enregistrée.</p><p id="directorMessage" role="status"></p><div id="directorContent" tabindex="-1"></div>');
+  app.openModal('<div class="eyebrow">DIRECTOR / ÉDITION NON DESTRUCTIVE</div><h2>MONTE TON SPECTACLE.</h2><p>Temps exprimés en secondes de la chanson. Les changements restent un brouillon jusqu’à Enregistrer. Lecture audio et animation partagent la même horloge ; les notes et records restent inchangés.</p><div id="dRecovery" hidden></div><p id="dDraftStatus" role="status">Aucune modification non enregistrée.</p><p id="directorMessage" role="status"></p><div id="directorContent" role="group" aria-label="Outils de montage" tabindex="-1"></div>');
   $('modal').classList.add('director-modal');
+  const heading=$('modalContent').querySelector('h2');
+  heading.tabIndex=-1;
+  heading.focus({preventScroll:true});
   session.recoveryBox=$('dRecovery');renderDirector();return offerRecovery(session);
  };
  $('openMmdDirector').onclick=app.openMMDDirector;
@@ -11849,7 +12074,13 @@ function install(app){
  function renderDirector(){
   root.PulseHandles.cancel();
   if(!session)return;
-  const focused=document.activeElement,focusSelector=focused?.closest('.path-plot')?{
+  // Editing rebuilds the rows. Restore the exact control in the same section,
+  // including unnamed fields such as the second tangent of the third key.
+  const content=$('directorContent'),focused=document.activeElement;
+  const interactive='button,input,textarea,select,summary,[tabindex="0"]';
+  const position=el=>[...content.querySelectorAll(interactive)].indexOf(el);
+  const oldIndex=content.contains(focused)?position(focused):-1;
+  const focusSelector=focused?.closest('.path-plot')?{
     panel:focused.closest('[data-path-id]')?.dataset.pathId,
     index:[...focused.parentElement.children].indexOf(focused)}:null;
   $('directorContent').inert=!recoveryReady();pauseAudition();
@@ -11857,7 +12088,7 @@ function install(app){
   const batch=fn=>mutate(next=>Object.assign(next,fn(next)));
   const reportError=e=>{$('directorMessage').textContent=e.message;};
   const refreshSelection=()=>{for(const el of $('directorContent').querySelectorAll('[data-select]'))el.checked=session.selection.has(el.dataset.select);for(const el of $('directorContent').querySelectorAll('[data-event-key]'))el.setAttribute('aria-pressed',String(session.selection.has(el.dataset.eventKey)));$('dSelected').textContent=session.selection.size+' éléments sélectionnés';};stashDraft();const d=session.draft,files=app.song.scene.mmd.files||[],models=files.filter(f=>f.role==='model'),motions=files.filter(f=>f.role==='motion'),sc=$('modal').scrollTop,expanded=new Set([...$('directorContent').querySelectorAll('details[open]')].map(el=>el.dataset.panel));
-  $('directorContent').innerHTML=`<div class="director-toolbar"><label class="check"><input id="dEnabled" type="checkbox" ${d.enabled?'checked':''}> Activer</label>${field('Danseurs',d.count,'id="dCount"','min="1" max="4"')}${field('Espacement',d.spacing,'id="dSpacing"','min=".4" max="4"')}<label class="check"><input id="dCamera" type="checkbox" ${d.useCamera?'checked':''}> Caméra VMD</label></div><div class="buttons"><button id="dUndo" ${session.history.length?'':'disabled'}>Annuler</button><button id="dRedo" ${session.redo.length?'':'disabled'}>Rétablir</button><button id="dAuto">Auto-PV · remplacer le brouillon</button><button id="dExport">Exporter le Director JSON</button></div><fieldset class="director-batch"><legend>MONTAGE GROUPÉ</legend><div class="buttons"><button id="dSelectAll">Tout sélectionner</button><button id="dSelectNone">Désélectionner</button><button id="dCopy">Copier</button><button id="dPaste" ${session.clipboard?'':'disabled'}>Coller au curseur</button><button id="dDeleteSelected">Supprimer la sélection</button><button id="dSplit">Scinder au curseur</button><button id="dMerge">Fusionner les clips</button></div><div class="director-row"><label>Coller vers<select id="dPasteTarget"><option value="">Pistes d’origine</option>${d.slots.map((_,i)=>`<option value="${i}">À partir de D${i+1}</option>`).join('')}</select></label><label>Décalage (s)<input id="dMoveDelta" type="number" step=".01" value="1"></label><button id="dMoveSelected">Déplacer le groupe</button><label>Grille musicale<select id="dSnap"><option value="0">Libre</option><option value=".25">Quart de temps</option><option value="0.3333333333333333">Triolet</option><option value=".5">Demi-temps</option><option value="1">Temps</option><option value="4">4 temps</option><option value="bar">Mesure réelle</option></select></label><button id="dSnapCursor">Aligner le curseur</button><button id="dAlignSelected">Aligner le groupe</button></div><output id="dSelected" aria-live="polite">${session.selection.size} éléments sélectionnés</output><p class="muted">Coche les clips et clés ci-dessous. Le collage conserve leurs écarts et leurs pistes. Toute collision ou sortie de durée annule l’opération entière. La grille suit les changements de tempo, la signature et les décalages de la partition. Aligner le groupe déplace son premier élément sans modifier les écarts. Scinder conserve le temps source, y compris le tempo variable. Les boucles VMD en temps et les coupes dans un fondu sont refusées. Fusionner exige des clips contigus avec une motion et un temps source continus. Le transfert entre danseurs exige le même modèle identifié ; les autres pistes restent communes.</p><details><summary>Raccourcis de montage</summary><p>Ctrl/Cmd+A : tout sélectionner · C : copier · V : coller · Z : annuler · Maj+Z ou Y : rétablir · Ctrl/Cmd+S : enregistrer. Sans modificateur : Suppr : supprimer · S : scinder · M : fusionner · Espace : lecture/pause · G : aligner · flèches : curseur ±0,1 s. Les champs de saisie gardent leurs commandes natives.</p></details></fieldset><div id="dOverview" class="director-overview"></div><section class="director-preview"><label>Curseur <output id="dTimeLabel">${session.time.toFixed(2)} s</output><input id="dTime" type="range" min="0" max="${d.duration}" step=".01" value="${session.time}"></label><div class="buttons"><button id="dPreview">Charger l’aperçu du brouillon</button><button id="dPlay" aria-pressed="false">▶ Écouter le brouillon</button><button id="dStop">Arrêt · retour à A</button><button id="dSave" class="primary">ENREGISTRER LE SPECTACLE</button></div><div class="director-row"><label>Vitesse d’écoute<select id="dAudioRate">${[.25,.5,.75,1,1.25,1.5,2].map(v=>`<option value="${v}" ${session.audioRate===v?'selected':''}>${v}×</option>`).join('')}</select></label><label>Volume<input id="dAudioVolume" type="range" min="0" max="1" step=".01" value="${session.audioVolume}"></label><label class="check"><input id="dLoop" type="checkbox" ${session.loopEnabled?'checked':''}> Boucle A/B</label>${field('A (s)',session.loopA,'id="dLoopA"')}${field('B (s)',session.loopB,'id="dLoopB"')}</div><p id="dPlaybackStatus" role="status">Écoute arrêtée · aucun record modifié. La vitesse change aussi la hauteur du son.</p><canvas id="dPreviewCanvas" width="800" height="360" aria-label="Aperçu MMD au curseur"></canvas><p class="muted">Cliquer ou Entrée sélectionne un bloc ; Ctrl/Cmd/clic ajoute ou retire. Glisser un bloc sélectionné déplace tout son groupe et suit la grille. Les champs permettent le réglage précis. Les chevauchements sont refusés. Transition : fondu depuis la dernière pose du clip précédent, uniquement s’il est adjacent.</p></section><div id="dSlots"></div><details data-panel="keys" ${expanded.has("keys")?"open":""}><summary>Caméra & éclairage · clés manuelles</summary><p>La piste caméra manuelle est prioritaire sur une caméra VMD. Vide la piste pour revenir au VMD.</p><div class="buttons"><button id="dAddCamera">＋ Clé caméra au curseur</button><button id="dAddLight">＋ Clé lumière au curseur</button><button id="dClearCamera">Vider caméra</button><button id="dClearLight">Vider lumière</button></div><div id="dCameraRows"></div><div id="dLightRows"></div></details>`;
+  $('directorContent').innerHTML=`<div class="director-toolbar"><label class="check"><input id="dEnabled" type="checkbox" ${d.enabled?'checked':''}> Activer</label>${field('Danseurs',d.count,'id="dCount"','min="1" max="4"')}${field('Espacement',d.spacing,'id="dSpacing"','min=".4" max="4"')}<label class="check"><input id="dCamera" type="checkbox" ${d.useCamera?'checked':''}> Caméra VMD</label></div><div class="buttons"><button id="dUndo" ${session.history.length?'':'disabled'}>Annuler</button><button id="dRedo" ${session.redo.length?'':'disabled'}>Rétablir</button><button id="dAuto">Auto-PV · remplacer le brouillon</button><button id="dExport">Exporter le Director JSON</button></div><fieldset class="director-batch"><legend>MONTAGE GROUPÉ</legend><div class="buttons"><button id="dSelectAll">Tout sélectionner</button><button id="dSelectNone">Désélectionner</button><button id="dCopy">Copier</button><button id="dPaste" ${session.clipboard?'':'disabled'}>Coller au curseur</button><button id="dDeleteSelected">Supprimer la sélection</button><button id="dSplit">Scinder au curseur</button><button id="dMerge">Fusionner les clips</button></div><div class="director-row"><label>Coller vers<select id="dPasteTarget"><option value="">Pistes d’origine</option>${d.slots.map((_,i)=>`<option value="${i}">À partir de D${i+1}</option>`).join('')}</select></label><label>Décalage (s)<input id="dMoveDelta" type="number" step=".01" value="1"></label><button id="dMoveSelected">Déplacer le groupe</button><label>Grille musicale<select id="dSnap"><option value="0">Libre</option><option value=".25">Quart de temps</option><option value="0.3333333333333333">Triolet</option><option value=".5">Demi-temps</option><option value="1">Temps</option><option value="4">4 temps</option><option value="bar">Mesure réelle</option></select></label><button id="dSnapCursor">Aligner le curseur</button><button id="dAlignSelected">Aligner le groupe</button></div><output id="dSelected" aria-live="polite">${session.selection.size} éléments sélectionnés</output><p class="muted">Coche les clips et clés ci-dessous. Le collage conserve leurs écarts et leurs pistes. Toute collision ou sortie de durée annule l’opération entière. La grille suit les changements de tempo, la signature et les décalages de la partition. Aligner le groupe déplace son premier élément sans modifier les écarts. Scinder conserve le temps source, y compris le tempo variable. Les boucles VMD en temps et les coupes dans un fondu sont refusées. Fusionner exige des clips contigus avec une motion et un temps source continus. Le transfert entre danseurs exige le même modèle identifié ; les autres pistes restent communes.</p><details><summary>Raccourcis de montage</summary><p>Ctrl/Cmd+A : tout sélectionner · C : copier · V : coller · Z : annuler · Maj+Z ou Y : rétablir · Ctrl/Cmd+S : enregistrer. Sans modificateur : Suppr : supprimer · S : scinder · M : fusionner · Espace : lecture/pause · G : aligner · flèches : curseur ±0,1 s. Les champs de saisie gardent leurs commandes natives.</p></details></fieldset><div id="dOverview" class="director-overview"></div><section class="director-preview"><label>Curseur <span id="dTimeLabel" aria-hidden="true">${session.time.toFixed(2)} s</span><input id="dTime" aria-label="Curseur du spectacle, en secondes" type="range" min="0" max="${d.duration}" step=".01" value="${session.time}"></label><div class="buttons"><button id="dPreview">Charger l’aperçu du brouillon</button><button id="dPlay" aria-pressed="false">▶ Écouter le brouillon</button><button id="dStop">Arrêt · retour à A</button><button id="dSave" class="primary">ENREGISTRER LE SPECTACLE</button></div><div class="director-row"><label>Vitesse d’écoute<select id="dAudioRate">${[.25,.5,.75,1,1.25,1.5,2].map(v=>`<option value="${v}" ${session.audioRate===v?'selected':''}>${v}×</option>`).join('')}</select></label><label>Volume<input id="dAudioVolume" type="range" min="0" max="1" step=".01" value="${session.audioVolume}"></label><label class="check"><input id="dLoop" type="checkbox" ${session.loopEnabled?'checked':''}> Boucle A/B</label>${field('A (s)',session.loopA,'id="dLoopA"')}${field('B (s)',session.loopB,'id="dLoopB"')}</div><p id="dPlaybackStatus" role="status">Écoute arrêtée · aucun record modifié. La vitesse change aussi la hauteur du son.</p><canvas id="dPreviewCanvas" width="800" height="360" aria-label="Aperçu MMD au curseur"></canvas><p class="muted">Cliquer ou Entrée sélectionne un bloc ; Ctrl/Cmd/clic ajoute ou retire. Glisser un bloc sélectionné déplace tout son groupe et suit la grille. Les champs permettent le réglage précis. Les chevauchements sont refusés. Transition : fondu depuis la dernière pose du clip précédent, uniquement s’il est adjacent.</p></section><div id="dSlots"></div><details data-panel="keys" ${expanded.has("keys")?"open":""}><summary>Caméra & éclairage · clés manuelles</summary><p>La piste caméra manuelle est prioritaire sur une caméra VMD. Vide la piste pour revenir au VMD.</p><div class="buttons"><button id="dAddCamera">＋ Clé caméra au curseur</button><button id="dAddLight">＋ Clé lumière au curseur</button><button id="dClearCamera">Vider caméra</button><button id="dClearLight">Vider lumière</button></div><div id="dCameraRows"></div><div id="dLightRows"></div></details>`;
   for(let i=0;i<d.count;i++){
    const slot=d.slots[i],el=document.createElement('fieldset');el.className='director-slot';el.innerHTML=`<legend>DANSEUR ${i+1}</legend><div class="director-row"><label>Modèle<select data-s="${i}" data-field="modelAssetId">${options(models,slot.modelAssetId,'Modèle par défaut')}</select></label><label>Motion de base<select data-s="${i}" data-field="motionAssetId">${options(motions,slot.motionAssetId,'Motion par défaut')}</select></label>${field('Rotation °',slot.rotationY,`data-s="${i}" data-field="rotationY"`)}${field('Taille',slot.scale,`data-s="${i}" data-field="scale"`,'min=".25" max="3"')}</div><details data-panel="clips${i}" ${expanded.has("clips"+i)?"open":""}><summary>${slot.clips.length} clips · réglages détaillés</summary><button data-add="${i}">＋ Clip au curseur</button><div id="dClips${i}"></div></details>`;$('dSlots').append(el);
    slot.clips.forEach((c,j)=>{const row=document.createElement('div');row.className='director-clip';row.innerHTML=`<label class="check"><input type="checkbox" data-select="clip:${i}:${j}" aria-label="Sélectionner clip ${j+1} danseur ${i+1}"> Sélection</label><strong>${j+1}</strong><label>VMD<select data-s="${i}" data-c="${j}" data-field="motionAssetId">${options(motions,c.motionAssetId,'Sans VMD / mouvement ci-dessous')}</select></label><label>Mouvement procédural<select data-s="${i}" data-c="${j}" data-field="proceduralStyle">${['','pose','step','wave','clap','reach','idol'].map(v=>`<option value="${v}" ${c.proceduralStyle===v?'selected':''}>${v||'Pose VPD / repos'}</option>`).join('')}</select></label>${['start','end','rate','motionStart','transition','sourceBpm','loopBeats','loopPhaseBeats'].map((k,n)=>field(['Début s','Fin s','Vitesse','Départ VMD s','Fondu s','BPM source (vide = naturel)','Boucle (temps)','Phase (temps)'][n],c[k]??'',`data-s="${i}" data-c="${j}" data-field="${k}"`)).join('')}<label class="check"><input type="checkbox" data-s="${i}" data-c="${j}" data-field="loop" ${c.loop?'checked':''}> Boucle</label><label class="check"><input type="checkbox" data-s="${i}" data-c="${j}" data-field="camera" ${c.camera?'checked':''}> Caméra VMD</label><button data-del="${i},${j}" aria-label="Supprimer clip ${j+1} danseur ${i+1}">×</button>`;$('dClips'+i).append(row);});
@@ -11993,18 +12224,31 @@ function install(app){
    }catch(e){$('dLoop').checked=session.loopEnabled;$('dLoopA').value=session.loopA;$('dLoopB').value=session.loopB;reportError(e);}
   };
   $('dSave').onclick=()=>app.run(async()=>{const current=session,owner=app.song;if(!recoveryReady(current))throw Error('Choisis d’abord une action pour le brouillon sauvegardé.');if(current.owner!==owner.id)throw Error('Le morceau a changé.');await app.directorDraftWrite;if(session!==current||app.song!==owner)throw Error('La session Director a changé.');const rows=E.publication(owner,current.draft,current.packId);await app.store.atomic(rows);Object.assign(owner,rows[0][1]);app.directorRecoveries.delete(current.owner);if(session===current){app.closeModal();renderMMD();}app.toast('Spectacle et fin du brouillon enregistrés ensemble. Les partitions sont inchangées.');},'Sauvegarde du spectacle…');
-  if(focusSelector?.panel){
-   const replacement=$('directorContent').querySelector('[data-path-id="'+focusSelector.panel+'"] .path-plot');
-   replacement?.children[focusSelector.index]?.focus({preventScroll:true});
+  if(oldIndex>=0 && !content.inert){
+   const controls=[...content.querySelectorAll(interactive)];
+   const visible=el=>el && !el.disabled && el.getClientRects().length;
+   const plot=focusSelector?.panel&&content.querySelector('[data-path-id="'+focusSelector.panel+'"] .path-plot');
+   const equivalent=plot?.children?.[focusSelector?.index] || (focused.id && $(focused.id)) || controls[oldIndex];
+   const next=visible(equivalent)?equivalent:controls.slice(oldIndex).find(visible)||controls.slice(0,oldIndex).reverse().find(visible);
+   (next||content).focus({preventScroll:true});
   }
-  $('modal').scrollTop=sc;$('directorMessage').textContent='Brouillon — '+d.slots.reduce((n,s)=>n+s.clips.length,0)+' clips · '+d.cameraTrack.length+' clés caméra · '+d.lightTrack.length+' clés lumière.';
+  $('modal').scrollTop=sc;
+  const summary='Brouillon — '+d.slots.reduce((n,s)=>n+s.clips.length,0)+' clips · '+d.cameraTrack.length+' clés caméra · '+d.lightTrack.length+' clés lumière.';
+  if($('directorMessage').textContent!==summary)$('directorMessage').textContent=summary;
  }
  app.pauseDirectorAudition=()=>pauseAudition();
  function pauseAudition(){
   if(!session?.audition)return;
   session.time=session.audition.pause();
-  if($('dPlay')){$('dPlay').textContent='▶ Reprendre l’écoute';$('dPlay').setAttribute('aria-pressed','false');}
-  if($('dPlaybackStatus'))$('dPlaybackStatus').textContent='Écoute en pause · aucun record modifié.';
+  playbackStatus(false);
+ }
+ function playbackStatus(playing){
+  const button=$('dPlay'),status=$('dPlaybackStatus');
+  const label=playing?'Ⅱ Pause':'▶ Reprendre l’écoute';
+  const text=playing?'Lecture du brouillon · horloge audio · aucun record modifié.':'Écoute en pause · aucun record modifié.';
+  if(button&&button.textContent!==label)button.textContent=label;
+  if(button&&button.getAttribute('aria-pressed')!==String(playing))button.setAttribute('aria-pressed',String(playing));
+  if(status&&status.textContent!==text)status.textContent=text;
  }
  async function loadAudition(withAudio){
   const current=session,owner=app.song;if(!recoveryReady(current)||current.owner!==owner.id)return;
@@ -12028,16 +12272,18 @@ function install(app){
    const chart=app.chart||{},chartTime=time-(chart.offset||0);
    return {time,bpm:C.tempoAt(chart,chartTime),beat:C.timeToBeat(chart,chartTime)};
   };
-  app.stage.directorPreview=current.time;drawPreview();clearInterval(previewTimer);previewTimer=setInterval(drawPreview,100);
-  $('directorMessage').textContent=withAudio?'Écoute du brouillon · horloge audio commune.':'Aperçu chargé. Déplace le curseur pour examiner le spectacle.';
+  app.stage.directorPreview=current.time;
+  if(!withAudio){
+   drawPreview();
+   $('directorMessage').textContent='Aperçu chargé. Déplace le curseur pour examiner le spectacle.';
+  }
+  clearInterval(previewTimer);previewTimer=setInterval(drawPreview,100);
  }
  function drawPreview(){
   if(!session)return;
   const audio=session.audition;
   if(audio){session.time=audio.time;if(audio.playing&&!audio.loop&&session.time>=audio.duration)audio.pause();
-   if($('dPlay')){$('dPlay').textContent=audio.playing?'Ⅱ Pause':'▶ Reprendre l’écoute';$('dPlay').setAttribute('aria-pressed',String(audio.playing));}
-   const text=audio.playing?'Lecture du brouillon · horloge audio · aucun record modifié.':'Écoute en pause · aucun record modifié.';
-   if($('dPlaybackStatus')&&$('dPlaybackStatus').textContent!==text)$('dPlaybackStatus').textContent=text;
+   playbackStatus(audio.playing);
   }
   if($('dTime'))$('dTime').value=session.time;if($('dTimeLabel'))$('dTimeLabel').textContent=session.time.toFixed(2)+' s';
   const cv=$('dPreviewCanvas');if(!session.loaded||!cv||!app.stage.available)return;
@@ -12054,13 +12300,14 @@ function install(app){
  document.addEventListener('keydown',event=>{
   if(!recoveryReady()||!$('modal').classList.contains('director-modal')||app.busy)return;
   const target=event.target,editing=!!(target?.isContentEditable||target?.closest?.('input,textarea,select,[role="textbox"]'));
-  if(target?.closest?.('.director-block')&&(event.key===' '||event.key==='Enter'))return;
+  if(target?.closest?.('button,summary,a[href]')&&(event.key===' '||event.key==='Enter'))return;
+  if(target?.closest?.('.path-handle')&&event.key.startsWith('Arrow'))return;
   const command=root.PulseDirectorEdit.shortcut(event,editing);if(!command)return;
   event.preventDefault();event.stopImmediatePropagation();
   if(command==='cursorBack'||command==='cursorForward'){
    $('dTime').value=C.clamp(session.time+(command==='cursorBack'?-.1:.1),0,session.draft.duration);$('dTime').dispatchEvent(new Event('input'));
   }else{const button=$(command);if(button&&!button.disabled)button.click();}
-  if(session&&$('modal').open)$('directorContent')?.focus({preventScroll:true});
+  if(session&&$('modal').open&&!$('modal').contains(document.activeElement))$('directorContent')?.focus({preventScroll:true});
  },true);
  const close=app.closeModal.bind(app);app.closeModal=function(){const r=close();$('modal').classList.remove('director-modal');return r;};
 }
