@@ -232,6 +232,12 @@ Sur ces 960 mesures, l’écart à la meilleure distance permise reste inférieu
 
 La cible reste fixe dans le repère du modèle, même lorsque son os racine tourne ou avance. Une formation Director qui déplace tout le modèle continue de le faire. L’outil traite les os avant dynamique secondaire et ignore la géométrie des décors. Aux limites, des clés de garde préservent les positions juste avant et juste après l’intervalle. La courbe entrante ou sortante peut être scindée et arrondie selon la précision de sept bits du VMD. Un mouvement brusque de reprise reste possible. Vérifie le pas suivant.
 
+### Retrouver les repères
+
+Dans **Repères d’appui**, nomme la plage et choisis **Marquer la plage**. Le repère mémorise les deux bornes, le pied et les options de correction. Il reste modifiable et supprimable. La touche **Annuler** restaure le dernier changement. Changer les os ou le modèle peut modifier le résultat du geste. Mesure-le à nouveau avant de fixer l’appui.
+
+La copie conserve jusqu’à 128 repères, chacun avec un nom de 48 caractères au maximum. Ils accompagnent le projet et ses archives `.pulsebundle`. Aucun champ privé n’est ajouté au VMD natif. Une copie reprend aussi le calage musical validé de la motion. Si une coupe laisse une partie de la boucle hors de sa durée, l’enregistrement est interrompu avant écriture. `python3 tests/stance_archive.py` vérifie les inscriptions, la restauration avec de nouveaux identifiants, les champs invalides et la relecture à froid.
+
 ### Mesures après export
 
 `PULSE_IK_DIR=/tmp node --test tests/project/stance.cjs` écrit six motions de contrôle et le [relevé par motion](validation/stance.json). Les deux modèles d’Orbite suivent chacun trois essais. Le premier immobilise une cheville pendant 61 images, le deuxième immobilise les deux pendant 240 images, le troisième ajoute une translation et une rotation à la racine et corrige 193 images. Le test réimporte les octets et utilise les matrices du lecteur pour suivre la cheville et deux points locaux de semelle. Il effectue 3 934 observations de pose espacées d’un quart d’image VMD.

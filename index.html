@@ -4347,6 +4347,13 @@ function validateLibrary(raw){
    if(root.PulseMMDProject)for(const f of files){
     if(f.role==='accessory')check(()=>root.PulseMMDProject.attachment(f.info?.attachment),path+'.files.accessory');
    }
+   for(const [j,f] of files.entries()){
+    if(f.info?.stance===undefined)continue;
+    const markPath=path+'.files['+j+'].info.stance';
+    if(f.role!=='motion')archiveError(markPath,'repères sans motion.');
+    const validator=root.PulseFootPlant||(typeof require==='function'&&require('./foot-plant.js'));
+    check(()=>validator.ranges(f.info.stance),markPath);
+   }
    // Match director-app's resource cache: all models/motions, the first camera.
    let camera=false;for(const id of ids){const role=meta.get(id)?.role;if(role==='camera'){if(camera)continue;camera=true;}pack.roles.set(id,role);}
   }
@@ -15331,7 +15338,9 @@ root.PulseAutoShowApp=install;
         }
         if(!bones.length&&motion.bones.length)throw Error('Aucun os associé au modèle.');
         const displays=motion.displays.map(d=>({...d,ik:d.ik.map(k=>({...k,name:map.get(k.name)?.to||k.name}))}));
-        return {...motion,bones,displays};
+        const draft={...motion,bones,displays};
+        if(motion.stance)draft.stance=motion.stance.map(mark=>({...mark,name:map.get(mark.name)?.to||mark.name}));
+        return draft;
     }
 
     function canTransfer(source,target,motion){
@@ -16279,7 +16288,8 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
         get dirty(){return this.current!==this.base;}
         get changes(){
             const changed=channels.filter(k=>this.current[k]!==this.base[k]);
-            return {actor:changed.some(k=>!scenic(k)),scene:changed.some(scenic)};
+            return {actor:changed.some(k=>!scenic(k))||this.current.stance!==this.base.stance,
+                scene:changed.some(scenic)};
         }
         apply(next){
             if(next===this.current)return;
@@ -16564,7 +16574,36 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
         if(rows.length>250000)throw Error('Le fichier dépasserait 250 000 clés. Raccourcis l’appui.');
         return {state:{...state,bones:rows},report,samples};
     }
-    const api={plant,isFoot};
+    // VMD has no annotation section. Optional contact ranges are kept in
+    // the local pack manifest; they describe intent, never a measured result.
+    function ranges(data){
+        if(data===undefined)return [];
+        if(!data||data.version!==1||!Array.isArray(data.ranges)||data.ranges.length>128)
+            throw Error('Repères d’appui non reconnus ou plus de 128 repères.');
+        const used=new Set();
+        return data.ranges.map(r=>{
+            if(!r||!Number.isInteger(r.from)||!Number.isInteger(r.to)||r.from<0||
+               r.to>216000||r.from>=r.to||r.to-r.from>=450||
+               typeof r.name!=='string'||!r.name.trim()||r.name.length>128||
+               typeof r.label!=='string'||r.label.length>48||/[\0-\x1f\x7f]/.test(r.name+r.label)||
+               [r.sole,r.both,r.pelvis].some(v=>typeof v!=='boolean'))
+                throw Error('Repère d’appui incorrect. Vérifie le pied et la plage de 2 à 450 images.');
+            const key=[r.from,r.to,r.both?'both':r.name].join('\0');
+            if(used.has(key))throw Error('Cet appui existe déjà. Sélectionne son repère pour le modifier.');
+            used.add(key);
+            return {name:r.name,label:r.label.trim(),from:r.from,to:r.to,both:r.both,pelvis:r.pelvis,sole:r.sole};
+        });
+    }
+    function annotate(state,range,index=-1){
+        const list=(state.stance||[]).slice();
+        if(!Number.isInteger(index)||index < -1||index>=list.length||!range&&index===-1)
+            throw Error('Choisis un repère existant.');
+        if(index<0)list.push(range);
+        else if(range)list[index]=range;
+        else list.splice(index,1);
+        return {...state,stance:ranges({version:1,ranges:list})};
+    }
+    const api={plant,isFoot,ranges,annotate};
     root.PulseFootPlant=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
@@ -16631,6 +16670,12 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
         '<label><input id="mdTwin" type="checkbox"> Les deux pieds</label>'+
         '<label><input id="mdSole" type="checkbox" checked> Garder l’angle de la cheville</label>'+
         '<label><input id="mdPelvis" type="checkbox" checked> Ajuster le bassin (±0,35)</label></div>'+
+        '<details id="mdMarks"><summary>Repères d’appui <span id="mdMarkCount"></span></summary>'+
+        '<div class="md-row"><label>Repère<select id="mdMarked"></select></label>'+
+        '<label>Nom du repère<input type="text" maxlength="48" id="mdMarkLabel" placeholder="Fin du refrain"></label></div>'+
+        '<div class="buttons"><button id="mdMarkSave">Marquer la plage</button>'+
+        '<button id="mdMarkDrop" disabled>Supprimer le repère</button></div>'+
+        '<p>Les repères accompagnent la copie dans le projet et dans la sauvegarde .pulsebundle. Le fichier VMD seul contient les clés. Marquer une plage ne modifie aucun geste.</p></details>'+
         '<div class="buttons"><button id="mdPlantTest">Essayer et mesurer</button>'+
         '<button id="mdPlantReset" hidden>Revenir au brouillon</button>'+
         '<button id="mdPlant" class="primary">Fixer l’appui</button></div>'+
@@ -17024,11 +17069,19 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
                 $('mdLocalFoot').disabled=$('mdPlant').disabled=$('mdPlantTest').disabled=!feet.length;
                 $('mdTwin').disabled=targets.size!==2;
                 if($('mdTwin').disabled)$('mdTwin').checked=false;
+                const marks=session.current.stance||[];
+                $('mdMarkCount').textContent='· '+marks.length;
+                choose($('mdMarked'),[['Nouveau repère',''],...marks.map((k,i)=>[
+                    (k.label?k.label+' · ':'')+(k.both?'Deux pieds':k.name)+' · '+k.from+'–'+k.to,i])]);
+                $('mdMarkLabel').value='';
+                $('mdMarkSave').disabled=!feet.length;
+                $('mdMarkSave').textContent='Marquer la plage';$('mdMarkDrop').disabled=true;
                 const contacts=E.detectContacts(session.current);
                 choose($('mdDetected'),[['Intervalle manuel',''],...contacts.map((c,i)=>[c.name+' · '+c.from+'–'+c.to,i])]);
                 $('mdDetected').onchange=()=>{
                     resetPlant();
                     const item=contacts[$('mdDetected').value];if(!item)return;
+                    $('mdMarked').value='';selectMark();
                     $('mdA').value=item.from;$('mdB').value=item.to;$('mdFoot').value=item.name;seek(item.from);
                 };
             }
@@ -17077,6 +17130,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
                         models.find(m=>m.info?.name===actorName)?.id||'');
                     const next=E.empty(actorName);
                     next.attachments=propFiles.map(f=>structuredClone(f.info.attachment));
+                    next.stance=root.PulseFootPlant.ranges(selected?.info?.stance);
                     for(const k of ['bones','morphs','displays'])next[k]=actor[k];
                     for(const k of ['cameras','lights','shadows'])next[k]=sceneMotion[k];
                     protect();dispose();
@@ -17137,6 +17191,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
                 for(const k of ['actor','scene'])if(changes[k])copy.push(new File([output(k)],'Atelier-'+tag+'-'+k+'.vmd'));
                 const setting={activate:$('mdActivate').checked,slot:+$('mdSlot').value,modelId:slotTarget,sourceId:source};
                 if(target.attachments!==session.base.attachments)setting.attachments=target.attachments;
+                if(changes.actor&&target.stance?.length)setting.stance={version:1,ranges:target.stance};
                 loading=true;$('mdSave').disabled=true;workspace.inert=true;
                 message('Vérification de la copie VMD…');
                 try{
@@ -17193,6 +17248,33 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!==
             bind('mdTestRig',()=>remap(false));bind('mdBake',()=>remap(true));
             const contact=()=>({name:$('mdFoot').value,from:$('mdA').valueAsNumber,to:$('mdB').valueAsNumber,
                 both:$('mdTwin').checked,sole:$('mdSole').checked,pelvis:$('mdPelvis').checked});
+            const markIndex=()=>$('mdMarked').value===''?-1:Number($('mdMarked').value);
+            function selectMark(){
+                resetPlant();
+                const mark=session.current.stance?.[markIndex()];
+                $('mdMarkSave').textContent=mark?'Mettre à jour le repère':'Marquer la plage';
+                $('mdMarkDrop').disabled=!mark;
+                $('mdMarkLabel').value=mark?.label||'';
+                if(!mark)return;
+                $('mdDetected').value='';
+                $('mdA').value=mark.from;$('mdB').value=mark.to;$('mdFoot').value=mark.name;
+                $('mdSole').checked=mark.sole;$('mdPelvis').checked=mark.pelvis;
+                $('mdTwin').checked=mark.both&&!$('mdTwin').disabled;
+                seek(mark.from);
+                if(!$('mdFoot').value||mark.both&&$('mdTwin').disabled)
+                    message('Piste du repère absente de ce modèle. Choisis le pied correspondant avant de mesurer.',true);
+                else message('Repère retrouvé. Mesure l’appui sur la pose actuelle.');
+            }
+            bind('mdMarked',selectMark,'onchange');
+            bind('mdMarkSave',()=>{
+                const mark={...contact(),label:$('mdMarkLabel').value};
+                session.apply(root.PulseFootPlant.annotate(session.current,mark,markIndex()));
+                frame=mark.from;refresh('Repère ajouté au brouillon. Les os sont inchangés.');
+            });
+            bind('mdMarkDrop',()=>{
+                session.apply(root.PulseFootPlant.annotate(session.current,null,markIndex()));
+                refresh('Repère supprimé du brouillon. Les os sont inchangés.');
+            });
             const num=v=>v.toLocaleString('fr',{maximumFractionDigits:5});
             function clearReading(){
                 $('mdMeasure').hidden=true;$('mdReading').hidden=true;measurement=null;
@@ -17607,6 +17689,22 @@ function install(app){
     const summary=project.compatibilityReport?.project?.accessories?.find(a=>a.name===f.name);
     if(summary)Object.assign(summary,{anchor:data.animation[0].bone,frames:data.animation.length});
    }
+  }
+  if(studio){
+   const actor=entries.find(f=>f.role==='motion');
+   const original=project.files.find(f=>f.id===studio.sourceId&&f.role==='motion');
+   if(actor){
+    if(studio.stance){
+     const ranges=root.PulseFootPlant.ranges(studio.stance);
+     if(ranges.length)actor.info.stance={version:1,ranges};
+    }
+    // A copy does not change the user's approved tempo. The animation
+    // duration can change after removing a key, so re-check the loop.
+    if(original?.info?.sync){
+     try{actor.info.sync=root.PulseMotionSync.normalize(original.info.sync,actor.info.duration);}
+     catch{throw Error('La nouvelle durée ne contient plus le calage validé. Rétablis la fin de la motion ou ajuste son calage avant de copier.');}
+    }
+   }else if(studio.stance)throw Error('Les repères d’appui nécessitent une motion corporelle.');
   }
   if(studio?.activate&&entries.length){
    const initial=scene.mmdDirector||root.PulseAutoShow.effectiveDirector(scene);

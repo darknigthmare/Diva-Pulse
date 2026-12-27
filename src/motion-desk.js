@@ -61,6 +61,12 @@
         '<label><input id="mdTwin" type="checkbox"> Les deux pieds</label>'+
         '<label><input id="mdSole" type="checkbox" checked> Garder l’angle de la cheville</label>'+
         '<label><input id="mdPelvis" type="checkbox" checked> Ajuster le bassin (±0,35)</label></div>'+
+        '<details id="mdMarks"><summary>Repères d’appui <span id="mdMarkCount"></span></summary>'+
+        '<div class="md-row"><label>Repère<select id="mdMarked"></select></label>'+
+        '<label>Nom du repère<input type="text" maxlength="48" id="mdMarkLabel" placeholder="Fin du refrain"></label></div>'+
+        '<div class="buttons"><button id="mdMarkSave">Marquer la plage</button>'+
+        '<button id="mdMarkDrop" disabled>Supprimer le repère</button></div>'+
+        '<p>Les repères accompagnent la copie dans le projet et dans la sauvegarde .pulsebundle. Le fichier VMD seul contient les clés. Marquer une plage ne modifie aucun geste.</p></details>'+
         '<div class="buttons"><button id="mdPlantTest">Essayer et mesurer</button>'+
         '<button id="mdPlantReset" hidden>Revenir au brouillon</button>'+
         '<button id="mdPlant" class="primary">Fixer l’appui</button></div>'+
@@ -454,11 +460,19 @@
                 $('mdLocalFoot').disabled=$('mdPlant').disabled=$('mdPlantTest').disabled=!feet.length;
                 $('mdTwin').disabled=targets.size!==2;
                 if($('mdTwin').disabled)$('mdTwin').checked=false;
+                const marks=session.current.stance||[];
+                $('mdMarkCount').textContent='· '+marks.length;
+                choose($('mdMarked'),[['Nouveau repère',''],...marks.map((k,i)=>[
+                    (k.label?k.label+' · ':'')+(k.both?'Deux pieds':k.name)+' · '+k.from+'–'+k.to,i])]);
+                $('mdMarkLabel').value='';
+                $('mdMarkSave').disabled=!feet.length;
+                $('mdMarkSave').textContent='Marquer la plage';$('mdMarkDrop').disabled=true;
                 const contacts=E.detectContacts(session.current);
                 choose($('mdDetected'),[['Intervalle manuel',''],...contacts.map((c,i)=>[c.name+' · '+c.from+'–'+c.to,i])]);
                 $('mdDetected').onchange=()=>{
                     resetPlant();
                     const item=contacts[$('mdDetected').value];if(!item)return;
+                    $('mdMarked').value='';selectMark();
                     $('mdA').value=item.from;$('mdB').value=item.to;$('mdFoot').value=item.name;seek(item.from);
                 };
             }
@@ -507,6 +521,7 @@
                         models.find(m=>m.info?.name===actorName)?.id||'');
                     const next=E.empty(actorName);
                     next.attachments=propFiles.map(f=>structuredClone(f.info.attachment));
+                    next.stance=root.PulseFootPlant.ranges(selected?.info?.stance);
                     for(const k of ['bones','morphs','displays'])next[k]=actor[k];
                     for(const k of ['cameras','lights','shadows'])next[k]=sceneMotion[k];
                     protect();dispose();
@@ -567,6 +582,7 @@
                 for(const k of ['actor','scene'])if(changes[k])copy.push(new File([output(k)],'Atelier-'+tag+'-'+k+'.vmd'));
                 const setting={activate:$('mdActivate').checked,slot:+$('mdSlot').value,modelId:slotTarget,sourceId:source};
                 if(target.attachments!==session.base.attachments)setting.attachments=target.attachments;
+                if(changes.actor&&target.stance?.length)setting.stance={version:1,ranges:target.stance};
                 loading=true;$('mdSave').disabled=true;workspace.inert=true;
                 message('Vérification de la copie VMD…');
                 try{
@@ -623,6 +639,33 @@
             bind('mdTestRig',()=>remap(false));bind('mdBake',()=>remap(true));
             const contact=()=>({name:$('mdFoot').value,from:$('mdA').valueAsNumber,to:$('mdB').valueAsNumber,
                 both:$('mdTwin').checked,sole:$('mdSole').checked,pelvis:$('mdPelvis').checked});
+            const markIndex=()=>$('mdMarked').value===''?-1:Number($('mdMarked').value);
+            function selectMark(){
+                resetPlant();
+                const mark=session.current.stance?.[markIndex()];
+                $('mdMarkSave').textContent=mark?'Mettre à jour le repère':'Marquer la plage';
+                $('mdMarkDrop').disabled=!mark;
+                $('mdMarkLabel').value=mark?.label||'';
+                if(!mark)return;
+                $('mdDetected').value='';
+                $('mdA').value=mark.from;$('mdB').value=mark.to;$('mdFoot').value=mark.name;
+                $('mdSole').checked=mark.sole;$('mdPelvis').checked=mark.pelvis;
+                $('mdTwin').checked=mark.both&&!$('mdTwin').disabled;
+                seek(mark.from);
+                if(!$('mdFoot').value||mark.both&&$('mdTwin').disabled)
+                    message('Piste du repère absente de ce modèle. Choisis le pied correspondant avant de mesurer.',true);
+                else message('Repère retrouvé. Mesure l’appui sur la pose actuelle.');
+            }
+            bind('mdMarked',selectMark,'onchange');
+            bind('mdMarkSave',()=>{
+                const mark={...contact(),label:$('mdMarkLabel').value};
+                session.apply(root.PulseFootPlant.annotate(session.current,mark,markIndex()));
+                frame=mark.from;refresh('Repère ajouté au brouillon. Les os sont inchangés.');
+            });
+            bind('mdMarkDrop',()=>{
+                session.apply(root.PulseFootPlant.annotate(session.current,null,markIndex()));
+                refresh('Repère supprimé du brouillon. Les os sont inchangés.');
+            });
             const num=v=>v.toLocaleString('fr',{maximumFractionDigits:5});
             function clearReading(){
                 $('mdMeasure').hidden=true;$('mdReading').hidden=true;measurement=null;

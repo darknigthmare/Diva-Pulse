@@ -265,7 +265,36 @@
         if(rows.length>250000)throw Error('Le fichier dépasserait 250 000 clés. Raccourcis l’appui.');
         return {state:{...state,bones:rows},report,samples};
     }
-    const api={plant,isFoot};
+    // VMD has no annotation section. Optional contact ranges are kept in
+    // the local pack manifest; they describe intent, never a measured result.
+    function ranges(data){
+        if(data===undefined)return [];
+        if(!data||data.version!==1||!Array.isArray(data.ranges)||data.ranges.length>128)
+            throw Error('Repères d’appui non reconnus ou plus de 128 repères.');
+        const used=new Set();
+        return data.ranges.map(r=>{
+            if(!r||!Number.isInteger(r.from)||!Number.isInteger(r.to)||r.from<0||
+               r.to>216000||r.from>=r.to||r.to-r.from>=450||
+               typeof r.name!=='string'||!r.name.trim()||r.name.length>128||
+               typeof r.label!=='string'||r.label.length>48||/[\0-\x1f\x7f]/.test(r.name+r.label)||
+               [r.sole,r.both,r.pelvis].some(v=>typeof v!=='boolean'))
+                throw Error('Repère d’appui incorrect. Vérifie le pied et la plage de 2 à 450 images.');
+            const key=[r.from,r.to,r.both?'both':r.name].join('\0');
+            if(used.has(key))throw Error('Cet appui existe déjà. Sélectionne son repère pour le modifier.');
+            used.add(key);
+            return {name:r.name,label:r.label.trim(),from:r.from,to:r.to,both:r.both,pelvis:r.pelvis,sole:r.sole};
+        });
+    }
+    function annotate(state,range,index=-1){
+        const list=(state.stance||[]).slice();
+        if(!Number.isInteger(index)||index < -1||index>=list.length||!range&&index===-1)
+            throw Error('Choisis un repère existant.');
+        if(index<0)list.push(range);
+        else if(range)list[index]=range;
+        else list.splice(index,1);
+        return {...state,stance:ranges({version:1,ranges:list})};
+    }
+    const api={plant,isFoot,ranges,annotate};
     root.PulseFootPlant=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

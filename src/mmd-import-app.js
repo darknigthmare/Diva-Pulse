@@ -110,6 +110,22 @@ function install(app){
     if(summary)Object.assign(summary,{anchor:data.animation[0].bone,frames:data.animation.length});
    }
   }
+  if(studio){
+   const actor=entries.find(f=>f.role==='motion');
+   const original=project.files.find(f=>f.id===studio.sourceId&&f.role==='motion');
+   if(actor){
+    if(studio.stance){
+     const ranges=root.PulseFootPlant.ranges(studio.stance);
+     if(ranges.length)actor.info.stance={version:1,ranges};
+    }
+    // A copy does not change the user's approved tempo. The animation
+    // duration can change after removing a key, so re-check the loop.
+    if(original?.info?.sync){
+     try{actor.info.sync=root.PulseMotionSync.normalize(original.info.sync,actor.info.duration);}
+     catch{throw Error('La nouvelle durée ne contient plus le calage validé. Rétablis la fin de la motion ou ajuste son calage avant de copier.');}
+    }
+   }else if(studio.stance)throw Error('Les repères d’appui nécessitent une motion corporelle.');
+  }
   if(studio?.activate&&entries.length){
    const initial=scene.mmdDirector||root.PulseAutoShow.effectiveDirector(scene);
    const target=project.files.find(f=>f.id===studio.modelId&&f.role==='model');

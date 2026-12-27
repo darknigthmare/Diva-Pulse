@@ -69,6 +69,13 @@ function validateLibrary(raw){
    if(root.PulseMMDProject)for(const f of files){
     if(f.role==='accessory')check(()=>root.PulseMMDProject.attachment(f.info?.attachment),path+'.files.accessory');
    }
+   for(const [j,f] of files.entries()){
+    if(f.info?.stance===undefined)continue;
+    const markPath=path+'.files['+j+'].info.stance';
+    if(f.role!=='motion')archiveError(markPath,'repères sans motion.');
+    const validator=root.PulseFootPlant||(typeof require==='function'&&require('./foot-plant.js'));
+    check(()=>validator.ranges(f.info.stance),markPath);
+   }
    // Match director-app's resource cache: all models/motions, the first camera.
    let camera=false;for(const id of ids){const role=meta.get(id)?.role;if(role==='camera'){if(camera)continue;camera=true;}pack.roles.set(id,role);}
   }

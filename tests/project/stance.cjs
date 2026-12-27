@@ -168,3 +168,28 @@ test('Split Bézier curves protect the poses immediately before and after the ed
     }
     assert.equal(b.filter(k=>k.frame>=37&&k.frame<=86).length,50);
 });
+
+test('Named ranges are edit history, never inserted into VMD channels or evidence of current support',()=>{
+    const {motion}=orb();
+    const draft=new E.Session({...motion,stance:[]});
+    const range={...E.detectContacts(motion)[0],label:' Bridge ',both:true,pelvis:false,sole:true};
+    draft.apply(F.annotate(draft.current,range));
+    assert.deepEqual(draft.changes,{actor:true,scene:false});
+    assert.equal(draft.current.stance[0].label,'Bridge');
+    assert.equal(sha(encode(draft.current)),sha(encode(motion)));
+    draft.back();assert.equal(draft.dirty,false);
+    draft.forward();assert.equal(draft.current.stance.length,1);
+    assert.throws(()=>F.annotate(draft.current,{...range,name:'左足ＩＫ'}),/déjà/);
+    for(const variant of [{from:-2},{label:'a'.repeat(49)},{to:450},{name:''},{sole:'yes'},{label:'a\nb'}])
+        assert.throws(()=>F.annotate(draft.current,{...range,...variant},0),/incorrect/);
+    assert.throws(()=>F.ranges({version:2,ranges:[range]}),/reconnus/);
+    const updated=F.annotate(draft.current,{...range,label:'A',from:10},0);
+    assert.equal(updated.stance[0].label,'A');
+    assert.equal(draft.current.stance[0].from,0);
+    const altered=src('rig-map').remap(updated,[{from:range.name,to:'RightFootIK',ratio:1,
+        frame:identity,correction:identity}],{partial:true});
+    assert.equal(altered.stance[0].name,'RightFootIK');
+    assert.equal(updated.stance[0].name,range.name);
+    assert.deepEqual(F.annotate(updated,null,0).stance,[]);
+    assert.throws(()=>F.annotate(updated,null,2),/repère/);
+});

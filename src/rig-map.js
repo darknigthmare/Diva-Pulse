@@ -133,7 +133,9 @@
         }
         if(!bones.length&&motion.bones.length)throw Error('Aucun os associé au modèle.');
         const displays=motion.displays.map(d=>({...d,ik:d.ik.map(k=>({...k,name:map.get(k.name)?.to||k.name}))}));
-        return {...motion,bones,displays};
+        const draft={...motion,bones,displays};
+        if(motion.stance)draft.stance=motion.stance.map(mark=>({...mark,name:map.get(mark.name)?.to||mark.name}));
+        return draft;
     }
 
     function canTransfer(source,target,motion){

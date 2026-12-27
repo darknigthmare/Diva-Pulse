@@ -211,7 +211,8 @@
         get dirty(){return this.current!==this.base;}
         get changes(){
             const changed=channels.filter(k=>this.current[k]!==this.base[k]);
-            return {actor:changed.some(k=>!scenic(k)),scene:changed.some(scenic)};
+            return {actor:changed.some(k=>!scenic(k))||this.current.stance!==this.base.stance,
+                scene:changed.some(scenic)};
         }
         apply(next){
             if(next===this.current)return;
