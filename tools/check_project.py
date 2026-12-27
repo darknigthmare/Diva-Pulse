@@ -20,6 +20,16 @@ SCENARIOS = (
 )
 
 
+SUITES = {
+    "project": SCENARIOS,
+    "scene": ("stage_instancing", "stage_lighting", "mmd_contours", "hud-live", "sfx_preview", "academy_feedback"),
+    "live": ("keyboard_studio", "progression", "mmd_materials", "show_expression"),
+    "concert": ("cloth_layers", "visemes", "career", "concert_feedback", "concert_post", "concert_mobile"),
+    "studio": ("cloth_motion", "voice_cues", "career_xp", "crowd_feedback", "hud_custom", "stage_files", "mmd_append"),
+    "matrix": ("scene_matrix", "hud_matrix"),
+}
+
+
 def run(script):
     path = f"tests/{script}.py"
     start = time.monotonic()
@@ -41,7 +51,7 @@ def run(script):
                 location += ",line="+match[1]
                 break
         # The runner interprets % escapes. Keep the title static, the detail single-line.
-        message = next((line for line in reversed(tail) if "Error:" in line),
+        message = next((line.strip() for line in reversed(tail) if "Error:" in line or line.strip().startswith('assert ')),
                        f"Sortie du scénario avec le code {job.returncode}")
         text = message[:400].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
         print(f"::error {location},title={script}::{text}", flush=True)
@@ -49,7 +59,8 @@ def run(script):
 
 
 if __name__ == "__main__":
-    failed = [script for script in SCENARIOS if not run(script)]
-    print(f"Scénarios réussis {len(SCENARIOS)-len(failed)}/{len(SCENARIOS)}", flush=True)
+    suite = SUITES[sys.argv[1] if len(sys.argv)>1 else "project"]
+    failed = [script for script in suite if not run(script)]
+    print(f"Scénarios réussis {len(suite)-len(failed)}/{len(suite)}", flush=True)
     if failed:
         sys.exit("Échecs dans " + ", ".join(failed))

@@ -75,24 +75,24 @@ jobs:
         env:
           PULSE_V37_REFERENCE: .v37-reference/index.html
           PULSE_QA_DIR: qa/v37/scene
-        run: npm run test:browser:scene | tee qa/v37/scene-run.log
+        run: npm run test:browser:scene 2>&1 | tee qa/v37/scene-run.log
       - name: Check adaptive rendering, MMD, Auto Show, progression and keyboard access
         env:
           PULSE_QA_DIR: qa/v37/scene
-        run: npm run test:live | tee qa/v37/live-run.log
+        run: npm run test:live 2>&1 | tee qa/v37/live-run.log
       - name: Check cloth contacts, timed vowels, tours, concert effects and touch scheduling
         env:
           PULSE_QA_DIR: qa/v37/scene
-        run: npm run test:concert | tee qa/v37/concert-run.log
+        run: npm run test:concert 2>&1 | tee qa/v37/concert-run.log
       - name: Check MMD file import and playback, materials, cloth, voice, rewards, audience and HUD
         env:
           PULSE_QA_DIR: qa/v37/scene
-        run: npm run test:studio | tee qa/v37/studio-run.log
+        run: npm run test:studio 2>&1 | tee qa/v37/studio-run.log
       - name: Compare 20 scenes and 30 gameplay captures to the pinned V37 build
         env:
           PULSE_V37_REFERENCE: .v37-reference/index.html
           PULSE_QA_DIR: qa/v37/scene
-        run: npm run test:matrix | tee qa/v37/matrix-run.log
+        run: npm run test:matrix 2>&1 | tee qa/v37/matrix-run.log
       - name: Check the project and the full Bible journey
         env:
           PULSE_QA_DIR: qa/v37/project
