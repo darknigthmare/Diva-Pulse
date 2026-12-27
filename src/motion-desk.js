@@ -309,8 +309,8 @@
                     number('fov','Champ °',{min:1,max:179,step:1});flag('perspective','Perspective',k.perspective);
                 }
                 if(kind==='shadows'){
-                    number('mode','Mode 0, 1, 2',{min:0,max:2,step:1});
-                    number('distance','Distance',{min:0,max:1,step:.0001});
+                    number('mode','Mode · 0 sans ombre, 1 large, 2 serré',{min:0,max:2,step:1});
+                    number('distance','Distance VMD · 0 à 0,1',{min:0,max:.1,step:.00001});
                 }
                 if(kind==='displays'){
                     flag('visible','Visible',k.visible);

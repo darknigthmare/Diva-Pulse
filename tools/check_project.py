@@ -11,7 +11,7 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = {
     "creation": (
-        "mapping_worker", "score_studio", "music_listen", "pulse_studio", "control_profiles", "orbit_stage", "director_paths", "motion_desk",
+        "mapping_worker", "score_studio", "music_listen", "pulse_studio", "control_profiles", "vmd_sampling", "orbit_stage", "director_paths", "motion_desk",
         "tempo_motion", "rehearsal", "director_gestures", "twist_gpu", "dynamics_reference",
         "parade", "acting_desk", "lumi", "ensemble", "album",
     ),
@@ -46,7 +46,12 @@ def run(script):
     start = time.monotonic()
     print(f"RUN {path}", flush=True)
     tail = deque(maxlen=32)
-    with subprocess.Popen([sys.executable, "-u", path], cwd=ROOT, text=True,
+    command = [sys.executable, "-u", path]
+    if environ.get("GITHUB_ACTIONS") == "true" and sys.platform == "linux":
+        # A wedged browser must fail its own scenario before the job deadline,
+        # so the next scenarios run and all logs can still be uploaded.
+        command = ["timeout", "--kill-after=10s", "5m", *command]
+    with subprocess.Popen(command, cwd=ROOT, text=True,
                           stderr=subprocess.STDOUT, stdout=subprocess.PIPE,
                           encoding="utf-8", errors="replace") as job:
         for line in job.stdout:
@@ -64,6 +69,8 @@ def run(script):
         # The runner interprets % escapes. Keep the title static, the detail single-line.
         message = next((line.strip() for line in reversed(tail) if "Error:" in line or line.strip().startswith('assert ')),
                        f"Sortie du scénario avec le code {job.returncode}")
+        if job.returncode in (124, 137):
+            message = "Délai de 5 min dépassé ou processus interrompu. Dernier jalon · " + (tail[-1] if tail else path)
         text = message[:400].replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
         print(f"::error {location},title={script}::{text}", flush=True)
     return passed

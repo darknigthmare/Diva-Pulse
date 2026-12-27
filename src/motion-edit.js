@@ -52,7 +52,7 @@
         if(kind==='bones'||kind==='cameras'||kind==='morphs'){
             const mode={bones:'bone',cameras:'camera',morphs:'morph'}[kind];
             sample=sampler._mmdSample(list,frame,mode);
-        }else sample=M.keyAt(list,frame,kind==='lights')||list[0];
+        }else sample=M.keyAt(list,frame,kind==='lights'||kind==='shadows')||list[0];
         return {...base,...structuredClone(sample),frame};
     }
     function change(state,kind,key,oldId=null){

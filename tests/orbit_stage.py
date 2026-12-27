@@ -77,6 +77,50 @@ with project(1000,690) as p:
             return draw(false,[])!==draw(false,list)&&draw(true,[])===draw(true,list)&&!s.gl.getError();
         }finally{Object.assign(s,settings);delete s.directorPreview;}
     }"""))
+    shadows=p.evaluate("""()=>{
+        const s=PulseApp.stage,g=s.gl;
+        Object.assign(s,{quality:3,concertDetails:true,cinematicLighting:true,lights:true,
+            directorPreview:1,adaptiveRendering:false,reduceMotion:false});
+        const tracks=s.director.models.flatMap(m=>m.directorClips.map(c=>c.motion));
+        const frame=(keys,calm=false)=>{
+            for(const motion of tracks)motion.shadowTracks=keys;
+            s.reduceMotion=calm;
+            s.render(1,120,{preview:true});
+            const b=new Uint8Array(g.drawingBufferWidth*g.drawingBufferHeight*4);
+            g.readPixels(0,0,g.drawingBufferWidth,g.drawingBufferHeight,g.RGBA,g.UNSIGNED_BYTE,b);
+            if(g.getError())throw Error('Shadow pass invalid');
+            return {b,d:s.diagnostics()};
+        };
+        const tween=[{mode:1,frame:0,distance:.005},{mode:2,frame:60,distance:.0175}];
+        const diff=(a,b)=>{
+            let changed=0;
+            for(let i=0;i<a.b.length;i+=4)
+                if([0,1,2].some(j=>a.b[i+j]!==b.b[i+j]))changed++;
+            return changed;
+        };
+        const a=frame(tween),fb=s.shadow.framebuffer;
+        const b=frame([{mode:1,frame:0,distance:.01125}]);
+        const c=frame([{mode:2,frame:0,distance:.01125}]);
+        const d=frame([{mode:1,frame:0,distance:.04}]);
+        const calm=frame(tween,true);
+        const reused=s.shadow.framebuffer===fb;
+        const zero=frame([{mode:0,frame:0,distance:.01}]);
+        const gone=!g.isFramebuffer(fb);
+        const again=frame(tween);
+        const none=frame([]);
+        return {width:a.d.shadowSpan,mode:a.d.shadowMode,zoom:c.d.shadowSpan,calm:calm.d.shadowSpan,
+            stable:diff(a,b),zoomPixels:diff(a,c),rangePixels:diff(b,d),reused,gone,
+            zero:zero.d.shadowSize,reload:diff(a,again),reset:none.d.shadowSpan};
+    }""")
+    print(shadows)
+    check('Shadow VMD interpolation, previous mode and first frame in reduced motion',
+          abs(shadows['width']-10)<1e-5 and shadows['mode']==1 and shadows['stable']==0
+          and shadows['calm']>shadows['width']>shadows['zoom'])
+    check('Shadow coverage and distance visibly change the same paused scene',
+          min(shadows['rangePixels'],shadows['zoomPixels'])>40)
+    check('One framebuffer for both modes, released on off, same result on return',
+          shadows['reused'] and shadows['gone'] and shadows['zero']==0
+          and shadows['reload']==0 and shadows['reset']==10)
     p.reload()
     p.wait_for_function(READY)
     p.evaluate("PulseApp.showView('settings')")

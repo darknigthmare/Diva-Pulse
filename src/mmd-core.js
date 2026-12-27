@@ -27,7 +27,12 @@ function parseVmd(buf,{full=false}={}){
  for(let i=0;i<motionCount;i++,o+=111){
   const frame=time(o+15),pos=vector(o+19),rot=[-f(o+31),-f(o+35),f(o+39),f(o+43)];
   if([...pos,...rot].some(x=>!Number.isFinite(x))||Math.hypot(...rot)<1e-8)throw Error('Transformation VMD non finie ou rotation nulle.');
-  if(full)bones.push({name:fixed(v,o,15,dec),frame,pos,rot,interp:v.slice(o+47,o+111)});
+  if(full){
+   // Non-unit exporter quaternions would stretch the pose at exact keys and
+   // change the arc length between them. The file itself stays untouched.
+   const length=Math.hypot(...rot);
+   bones.push({name:fixed(v,o,15,dec),frame,pos,rot:rot.map(v=>v/length),interp:v.slice(o+47,o+111)});
+  }
  }
  const morphCount=count(23,250000,'morphs');
  for(let i=0;i<morphCount;i++,o+=23){
@@ -115,7 +120,17 @@ function compileMotions(motions){
    for(const cmd of k.ik)append(ikTracks,{...cmd,frame:k.frame});
   }
  }
- for(const track of [...boneTracks.values(),...morphTracks.values(),...ikTracks.values(),cameraTracks,lightTracks,shadowTracks,displayTracks])track.sort((a,b)=>a.frame-b.frame);
+ for(const track of [...boneTracks.values(),...morphTracks.values(),...ikTracks.values(),cameraTracks,lightTracks,shadowTracks,displayTracks]){
+  // Stable sort and keep the last row, including at the first key. IK switches
+  // have already been separated by name, so sparse commands do not collide.
+  track.sort((a,b)=>a.frame-b.frame);
+  let length=0;
+  for(const key of track){
+   if(length&&track[length-1].frame===key.frame)length--;
+   track[length++]=key;
+  }
+  track.length=length;
+ }
  return {boneTracks,morphTracks,ikTracks,cameraTracks,lightTracks,shadowTracks,displayTracks};
 }
 // Sparse switches are held from their key onwards, including after a backward seek.
@@ -127,6 +142,7 @@ function keyAt(track,frame,blend=false){
  if(!blend||!b)return a||null;
  if(!a)return b;
  const t=(frame-a.frame)/(b.frame-a.frame);
+ if(a.mode!==undefined)return {mode:a.mode,distance:a.distance+(b.distance-a.distance)*t};
  const mix=k=>a[k].map((x,i)=>x+(b[k][i]-x)*t);
  return {color:mix('color'),direction:mix('direction')};
 }

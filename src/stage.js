@@ -58,7 +58,7 @@
     function slerp(a, b, t) { let d = dot(a, b); if (d < 0) {
         b = b.map(v => -v);
         d = -d;
-    } if (d > .9995)
+    } if (d > .9999995)
         return norm(a.map((v, i) => v + (b[i] - v) * t)); let angle = Math.acos(Math.min(1, d)), s = Math.sin(angle); return a.map((v, i) => (Math.sin((1 - t) * angle) * v + Math.sin(t * angle) * b[i]) / s); }
     const rgb = (hex) => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
     const qmul=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];
@@ -189,7 +189,7 @@ uniform sampler2D uMap, uSphereMap, uMetalMap;
 uniform vec2 uPbr;
 uniform bool uMetalTexture;
 uniform highp sampler2D uDepth;
-uniform float uTexel;
+uniform float uTexel, uShadowSpan;
 out vec4 frag;
 
 uniform vec3 key;
@@ -229,10 +229,10 @@ float visibility(vec3 q, float incidence, out float thickness) {
     if (uTexel == 0. || !inMap(q)) return 1.;
     if(uLinearOutput&&uTexel<.0015){
         // A tent centred on the receiver moves continuously across texel boundaries.
-        // Orthographic span is 10 m wide with a 28 m depth range.
+        // Track the animated footprint in world space, over a 28 m depth range.
         float cosine=clamp(incidence,.12,1.);
         float slope=min(3.,sqrt(max(0.,1.-cosine*cosine))/cosine);
-        float bias=.00035+(10./28.)*uTexel*(.45+1.6*slope);
+        float bias=.00035+(uShadowSpan/28.)*uTexel*(.45+1.6*slope);
         vec2 f=fract(q.xy/uTexel)-.5;
         float sum=0.,light=0.,depth=0.;
         for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
@@ -422,7 +422,7 @@ void main() {
         }
         initGL() { const gl = this.gl; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
             throw Error(gl.getShaderInfoLog(s)); return s; } const vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'RigidPalette', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'NativeToon', 'Material', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'Shafts'])
+            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'RigidPalette', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'NativeToon', 'Material', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'ShadowSpan', 'Shafts'])
             this.u[k] = gl.getUniformLocation(p, 'u' + k); gl.useProgram(p); gl.uniform1i(this.u.Map, 0); gl.uniform1i(this.u.Bones, 1); gl.uniform1i(this.u.SphereMap, 2); this.boneCapacity=Math.min(1024,gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.boneTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, this.boneCapacity, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
             this.shadow = null;
             this.shadowUnavailable = false;
@@ -432,6 +432,8 @@ void main() {
             this.u.Key=gl.getUniformLocation(p,'key');
             gl.uniform3f(this.u.Key,-1/3,2/3,2/3);
             this.vmdDirection=null;
+            this.shadowSpan=10;
+            gl.uniform1f(this.u.ShadowSpan,this.shadowSpan);
             const ortho = this.lightProjection = I();
             ortho[0] = ortho[5] = 1/5;
             ortho[10] = -2/28;
@@ -980,6 +982,7 @@ void main() {
                 nonRigidPalettes:this.nonRigidPalettes||0,
                 ik:(this.director?.models||[this.custom]).map(m=>m?.ikStats).filter(Boolean),
                 shadowSize: this.shadow?.size || 0, shadowUnavailable: this.shadowUnavailable,
+                shadowSpan:this.shadowSpan, shadowMode:this.shadowMode??null,
                 textureBytes:this.resources().textureBytes,
                 resources:{...this.resources(),limits:this.resourceLimits(),builtins:Resources.countGeos(this.geos.values()),
                     warning:this.resourceWarning||'',forcedTier:this.forcedTier||0,lod:this.lod||0,
@@ -1157,11 +1160,20 @@ void main() {
             const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
             let viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,calmCamera?.far??150),viewMatrix);
             if(lod!==this.sceneryLOD)this.prepareInstances(this.environment,lod);
-            const rig=this.director?.models?.find(m=>m.sceneLight||m.sceneShadow)||this.custom;
+            const rig=this.director?.models?.find(m=>m.sceneLight)||this.custom;
+            const shade=this.director?.models?.find(m=>m.sceneShadow)?.sceneShadow||this.custom?.sceneShadow;
+            this.shadowMode=shade?.mode;
+            // VMD encodes (10000 - slider) / 100000. Map to the stage's bounded
+            // orthographic footprint. Type 2 concentrates it on the performer.
+            const scale=shade?.mode?C.clamp(shade.distance,0,.1)/.01125*(shade.mode===2?1.5:1):1;
+            const span=4+12/(1+scale);
             const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight)||rig?.sceneLight;
             // MMD stores the incoming light vector. Keep the shadow camera aligned with it.
             const d=light?.direction;
-            if(d||this.vmdDirection){
+            if(d||this.vmdDirection||span!==(this.shadowSpan??10)){
+                this.shadowSpan=span;
+                this.lightProjection[0]=this.lightProjection[5]=2/span;
+                gl.uniform1f(this.u.ShadowSpan,span);
                 this.vmdDirection=d&&Math.hypot(...d)>.0001?norm(d.map(x=>-x)):null;
                 const dir=this.vmdDirection||[-1/3,2/3,2/3];
                 const origin=dir.map((v,i)=>v*15+(i===1?1:0));
@@ -1318,7 +1330,7 @@ void main() {
                 }
             };
             const shadowSize = (this.quality >= 2 && !(adaptive && this.touchDisplay) ? 1024 : 512) >> level;
-            const shadow = this.shadowTarget(cinema && rig?.sceneShadow?.mode!==0 && level < 2 && this.lights && list.length > firstActor ? shadowSize : 0);
+            const shadow = this.shadowTarget(cinema && this.shadowMode!==0 && level < 2 && this.lights && list.length > firstActor ? shadowSize : 0);
             this.shadowDraws = 0;
             if (shadow) {
                 // Both passes share the animated geometry, palette cache and alpha cutouts.
@@ -1545,7 +1557,7 @@ void main() {
             m.root.hidden ||= keyAt?.(motion.displayTracks,frame)?.visible===false;
             const sceneFrame=this.reduceMotion?0:D.sceneFrame(motion,samples?time:local,loop,frame);
             m.sceneLight=keyAt?.(motion.lightTracks,sceneFrame,true);
-            m.sceneShadow=keyAt?.(motion.shadowTracks,sceneFrame);
+            m.sceneShadow=keyAt?.(motion.shadowTracks,sceneFrame,true);
             const pose=this._mmdPose(m,motion,frame);
             if(samples?.previous&&samples.alpha<1){
                 const prev=samples.previous,old=this._mmdPose(m,prev.motion,D.motionFrame(prev.motion,prev.local,prev.loop)),a=samples.alpha;

@@ -2,10 +2,10 @@
  * IndexedDB media and user files are never routed through this worker. */
 'use strict';
 const VERSION="37.0.0";
-const RELEASE="688aa2c55a060f52e873d923175dd1181e6c40ff6ec309dd836685bc80033ed0";
+const RELEASE="2c46a7d58b4b3b2335c27b526af5afbce6017baaab3f3b0799f78ad4ba35c9e5";
 const DIGESTS={
-    "./": "4716034c857339bd1b79a5a75feb3e24f6228645554e39bbead07a9cc53b247c",
-    "./index.html": "4716034c857339bd1b79a5a75feb3e24f6228645554e39bbead07a9cc53b247c",
+    "./": "16f8d2062e23bbc813962219e1cbad73f7fae9511df3d8cf88910bb7482920c8",
+    "./index.html": "16f8d2062e23bbc813962219e1cbad73f7fae9511df3d8cf88910bb7482920c8",
     "./manifest.webmanifest": "827732a8743048204ef353541b100aa27106fa0d30bba1a0b2a50b238c812988",
     "./icons/icon-192.png": "5691aee545505ff7282d0b1721023b696e495e1780f9eca6b246644ec577c96d",
     "./icons/icon-512.png": "0947ea337f9431a9ef9c202422f717b2fffafea517634f246b64c361ad58b62c"
