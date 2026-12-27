@@ -1149,7 +1149,7 @@ void main() {
             const distance=Math.max(.35,height*1.52);
             return {target,eye:target.map((v,k)=>v+front[k]*distance)};
         }
-        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0 } = {}) {
+        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0 } = {}) {
             if (!this.available)
                 return;
             // V31: sample the audition clock at render time, not from an older UI timer.
@@ -1159,13 +1159,13 @@ void main() {
             else if(menu&&this.autoShowPlan&&this.autoShowPlan.mode!=='off'){const duration=this.autoShowPlan.duration;time=((time%duration)+duration)%duration;beat=root.PulseAutoShow.beatAt(this.autoShowPlan,time);}
             const plan=this.directorPreview!==undefined?null:this.autoShowPlan, A=root.PulseAutoShow;
             const show=plan&&(!menu||preview)?A.sample(plan,time,{
-                reduceMotion:this.reduceMotion,aspect:(this.canvas.clientWidth||960)/(this.canvas.clientHeight||540),
+                reduceMotion:this.reduceMotion,aspect:dynamics?720/320:(this.canvas.clientWidth||960)/(this.canvas.clientHeight||540),
                 config:this.director?.config,skipCamera:this.reduceMotion||plan.overrides.camera,
                 castPositions:plan.overrides.formations&&!this.director?this.rigs?.map(r=>[r.baseX*(this.spacing||1),0,r.baseZ]):null
             }):null;
             this.lastAutoShowSample=show;
             if(show){energy=show.section?.energy??energy;if(!this.reduceMotion&&!plan.overrides.stage&&show.stage&&show.stage!==this.stageId)this.setStage(show.stage);}
-            const gl = this.gl, w = portrait?640:this.directorPreview!==undefined?960:this.canvas.clientWidth, h = portrait?280:this.directorPreview!==undefined?432:this.canvas.clientHeight;
+            const gl = this.gl, w = dynamics?720:portrait?640:this.directorPreview!==undefined?960:this.canvas.clientWidth, h = dynamics?320:portrait?280:this.directorPreview!==undefined?432:this.canvas.clientHeight;
             if (!w || !h)
                 return;
             const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
@@ -1180,7 +1180,7 @@ void main() {
             this.lod=lod;
             this.trianglesSubmitted=this.trianglesSaved=0;
             // Cap the preview framebuffer independently from material and lighting quality.
-            const ratio=preview&&this.previewLimit
+            const ratio=dynamics ? 1 : preview&&this.previewLimit
                 ? Math.min(root.devicePixelRatio||1,this.previewLimit[0]/w,this.previewLimit[1]/h)
                 : root.devicePixelRatio||1;
             const [width,height] = SceneBudget.resolution(w,h,ratio,this.quality,adaptive,this.touchDisplay,level);

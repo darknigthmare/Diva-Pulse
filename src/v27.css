@@ -18,3 +18,19 @@
  #library .song-detail{top:auto!important;margin-bottom:28px}
  #library .library-footer{position:relative;bottom:auto;left:auto;right:auto;margin-top:20px;flex-wrap:wrap}
 }
+
+#physicsLive27 {
+ white-space: pre-line;
+ font-variant-numeric: tabular-nums;
+ border-inline-start: 3px solid #68e4d7;
+ background: #0a1626;
+ padding: .65rem .85rem;
+ margin-block: .8rem;
+}
+#physicsLive27:empty {display: none}
+#physicsTime27 {color: #82f2e3; font-variant-numeric: tabular-nums}
+#physicsPlay27[aria-pressed=true] {background: #7febdc; color: #0a1626; border-color: #7febdc}
+@media (max-width: 460px) {
+ #physicsCursor27 {width: 100%}
+ #physicsPlay27 {flex-basis: 100%}
+}

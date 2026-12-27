@@ -19,12 +19,14 @@ def check(label, result):
 
 
 @contextmanager
-def project(width=900, height=650, *, engine='chromium', quota=None, **options):
+def project(width=900, height=650, *, engine='chromium', quota=None, back_cache=False, **options):
     OUT.mkdir(exist_ok=True, parents=True)
     with serve_build() as url, sync_playwright() as pw:
-        browser = (pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'), args=ARGS)
+        browser = (pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH','/usr/bin/chromium'), args=ARGS,
+                                      ignore_default_args=['--disable-back-forward-cache'] if back_cache else None)
                    if engine=='chromium' else getattr(pw,engine).launch())
-        p = browser.new_page(viewport=dict(width=width,height=height),**options)
+        context = dict(viewport=dict(width=width,height=height),**options)
+        p = browser.new_context(**context).new_page() if back_cache else browser.new_page(**context)
         errors = []
         p.on('pageerror', lambda e: errors.append(str(e)))
         try:

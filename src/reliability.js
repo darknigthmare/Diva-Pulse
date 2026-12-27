@@ -6,12 +6,29 @@ function install(app){
  $('settings').append(panel);
  const mb=x=>(Number(x||0)/1048576).toFixed(1)+' Mio';
  app.storageCapabilities=async function(){const api=root.navigator?.storage,errors=[];const safe=async name=>{try{return api?.[name]?await api[name]():null;}catch(e){errors.push(name+' : '+e.message);return null;}};return {persistentDatabase:!!this.store.persistent,readOnly:!!(this.store.readOnly||this.store.lease?.released),writerGuard:this.store.writerGuard||'unavailable',estimate:await safe('estimate'),durable:await safe('persisted'),origin:root.location?.origin||'unknown',errors};};
- const draw=async()=>{const d=await app.storageCapabilities();$('storage24Status').textContent=!d.persistentDatabase?'TEMPORAIRE : exporter avant de fermer.':d.readOnly?'LECTURE SEULE : une autre fenêtre V24 ou ultérieure utilise cette bibliothèque.':d.writerGuard==='locked'?'IndexedDB actif · écriture réservée à cette fenêtre.':'IndexedDB actif · protection multi-fenêtres indisponible.';
+ const draw=async()=>{const d=await app.storageCapabilities();$('storage24Status').textContent=!d.persistentDatabase?'TEMPORAIRE : exporter avant de fermer.':d.readOnly?'LECTURE SEULE · Une autre fenêtre utilise la bibliothèque ou le droit d’écriture a expiré.':d.writerGuard==='locked'?'IndexedDB actif · écriture réservée à cette fenêtre.':'IndexedDB actif · protection multi-fenêtres indisponible.';
  $('storage24Details').textContent=(d.estimate?mb(d.estimate.usage)+' utilisés / '+mb(d.estimate.quota)+' de quota estimé. ':'')+(d.durable===true?'Stockage protégé contre l’éviction automatique.':d.durable===false?'Protection contre l’éviction non accordée.':'Protection non disponible.')+' Adresse : '+d.origin+(d.errors.length?' · Diagnostic partiel : '+d.errors.join(' ; '):'');};
  $('storage24Refresh').onclick=()=>app.run(draw,'Diagnostic du stockage…');
  $('storage24Export').onclick=()=>app.run(()=>app.exportBackup(),'Export de secours…');
  $('storage24Persist').onclick=()=>app.run(async()=>{if(!app.store.persistent||!root.navigator?.storage?.persist)throw Error('Protection indisponible ici : utilise le lanceur local ou HTTPS.');const granted=await navigator.storage.persist();await draw();app.toast(granted?'Protection accordée. Garde une copie .pulsepack externe.':'Le navigateur n’a pas accordé la protection. Exporte régulièrement.',!granted);},'Demande au navigateur…');
- const oldInit=app.init.bind(app);app.init=async()=>{await oldInit();await draw();if(app.store.readOnly){const bar=document.createElement('div');bar.className='readonly24';bar.setAttribute('role','status');bar.textContent='LECTURE SEULE · Une autre fenêtre utilise cette bibliothèque. Export possible ; fermer les autres fenêtres puis recharger pour modifier.';document.body.append(bar);$('saveStatus').textContent='LECTURE SEULE';}document.documentElement.dataset.reliabilityReady='true';};
+ function writerStatus(resumed=false){
+  if(!app.store.readOnly||document.querySelector('.readonly24'))return;
+  const bar=document.createElement('div');
+  bar.className='readonly24';bar.setAttribute('role','status');
+  const message=resumed?'Le droit d’écriture a expiré pendant la suspension.':'Une autre fenêtre utilise cette bibliothèque.';
+  bar.textContent='LECTURE SEULE · '+message+' Exporte les brouillons, ferme les autres fenêtres puis recharge.';
+  document.body.append(bar);
+  $('saveStatus').textContent='LECTURE SEULE';
+  if(resumed)app.toast(bar.textContent,true,15000);
+ }
+ app.store.watch(event=>{
+  if(event.type==='writer'){writerStatus(true);draw();}
+ });
+ const oldInit=app.init.bind(app);
+ app.init=async()=>{
+  await oldInit();await draw();writerStatus();
+  document.documentElement.dataset.reliabilityReady='true';
+ };
  const oldOpen=$('motionSyncOpen').onclick;
  $('motionSyncOpen').onclick=()=>{oldOpen();const rows=$('motionSyncRows');if(!rows)return;const owner=app.song.id,files=app.song.scene.mmd.files.filter(f=>f.role==='motion');
   for(const [i,f]of files.entries()){

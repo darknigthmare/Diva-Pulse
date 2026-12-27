@@ -816,6 +816,22 @@ dialog#modal:has(#faceGraph25){width:min(1050px,calc(100vw - 24px));max-width:ca
  #library .library-footer{position:relative;bottom:auto;left:auto;right:auto;margin-top:20px;flex-wrap:wrap}
 }
 
+#physicsLive27 {
+ white-space: pre-line;
+ font-variant-numeric: tabular-nums;
+ border-inline-start: 3px solid #68e4d7;
+ background: #0a1626;
+ padding: .65rem .85rem;
+ margin-block: .8rem;
+}
+#physicsLive27:empty {display: none}
+#physicsTime27 {color: #82f2e3; font-variant-numeric: tabular-nums}
+#physicsPlay27[aria-pressed=true] {background: #7febdc; color: #0a1626; border-color: #7febdc}
+@media (max-width: 460px) {
+ #physicsCursor27 {width: 100%}
+ #physicsPlay27 {flex-basis: 100%}
+}
+
 /* V3 additions preserve the full-screen game and provide a readable creative workspace. */
 .library-tools,.selection-tools,.result-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:12px 0}.library-tools button{font-size:10px;padding:7px 9px;background:#162137c9}.selection-tools{padding:9px;border:1px solid #294154;border-radius:6px;background:#101e31}.selection-tools button,.result-tools button{font-size:10px;padding:8px 10px}.selection-tools label{display:flex;align-items:center;gap:7px;font-size:10px}.selection-tools input[type=number]{width:82px;min-height:32px;padding:6px}.selection-tools select{width:105px;min-height:32px;font-size:11px}.selection-tools input[type=checkbox]{width:auto;min-height:0}#selectionCount{font:11px monospace;color:#9ff7eb;margin-right:auto}.tempo-panel{margin:0 0 16px}.tempo-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-top:12px}.tempo-toolbar label{font-size:11px;max-width:150px}.tempo-toolbar input{min-height:34px}.tempo-toolbar button{font-size:11px;height:35px}#tempoList{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;max-height:180px;overflow:auto}.tempo-row{display:flex;border:1px solid #496056;border-radius:5px}.tempo-row button{border:0;background:#152b31;font:11px monospace;color:#f5d9a9;padding:7px 9px}.performance-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.performance-stats>div{background:#112338;border:1px solid #294554;padding:11px;border-radius:6px}.performance-stats strong{display:block;font-size:16px;color:#a1f7e6}.performance-stats small{display:block;margin-top:4px;font-size:8px;letter-spacing:.08em;color:#a6bfd0}.practice-suggestions p{font-size:12px;margin:12px 0 8px}.practice-suggestions button{font-size:11px;margin:0 5px 6px 0}.audit-summary{display:flex;gap:8px;margin:12px 0}.audit-summary b{padding:8px 10px;border:1px solid #3b5261;border-radius:4px;font-size:11px}.audit-list{max-height:300px;overflow:auto;margin:12px 0;padding:1px}.audit-item{display:block;width:100%;text-align:left;margin:5px 0;font-size:12px;line-height:1.6;padding:10px}.audit-item.error{border-left:3px solid #ff8aac}.audit-item.warning{border-left:3px solid #ffcb82}.audit-item.info{border-left:3px solid #79dddb}.import-preview{font-size:12px;line-height:1.7;padding:12px;background:#0c1e2a;border:1px solid #2c4d61;border-radius:6px;margin:16px 0}.contrast-notes .mode-game .stage-vignette{background:rgba(0,4,15,.50)}#clockInfo{font-size:11px}#performanceStats:empty,#practiceSuggestions:empty{display:none}.mode-results .result-card{max-width:880px}.result-card{margin-bottom:40px}.editor-view .toolbar{justify-content:flex-end}.group-tools{margin-bottom:0}#editorAudit{border-color:#678274;color:#b7ffdf}#gameModeLabel{max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mode-game .stage-vignette{pointer-events:none}
 @media(max-width:900px){.performance-stats{grid-template-columns:repeat(2,1fr)}.library-tools{margin:8px 0}.library-tools button{font-size:9px}.editor-view{padding:18px 12px 35px}.tempo-toolbar label{max-width:120px}.selection-tools{gap:5px}.selection-tools button{font-size:9px;padding:7px}.result-tools{justify-content:center}.editor-head{align-items:flex-start}.audit-summary{flex-wrap:wrap}.stage-label{max-width:45%}.song-detail{top:44vh}.result-card{padding-bottom:25px}}
@@ -9697,7 +9713,7 @@ void main() {
             const distance=Math.max(.35,height*1.52);
             return {target,eye:target.map((v,k)=>v+front[k]*distance)};
         }
-        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0 } = {}) {
+        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0 } = {}) {
             if (!this.available)
                 return;
             // V31: sample the audition clock at render time, not from an older UI timer.
@@ -9707,13 +9723,13 @@ void main() {
             else if(menu&&this.autoShowPlan&&this.autoShowPlan.mode!=='off'){const duration=this.autoShowPlan.duration;time=((time%duration)+duration)%duration;beat=root.PulseAutoShow.beatAt(this.autoShowPlan,time);}
             const plan=this.directorPreview!==undefined?null:this.autoShowPlan, A=root.PulseAutoShow;
             const show=plan&&(!menu||preview)?A.sample(plan,time,{
-                reduceMotion:this.reduceMotion,aspect:(this.canvas.clientWidth||960)/(this.canvas.clientHeight||540),
+                reduceMotion:this.reduceMotion,aspect:dynamics?720/320:(this.canvas.clientWidth||960)/(this.canvas.clientHeight||540),
                 config:this.director?.config,skipCamera:this.reduceMotion||plan.overrides.camera,
                 castPositions:plan.overrides.formations&&!this.director?this.rigs?.map(r=>[r.baseX*(this.spacing||1),0,r.baseZ]):null
             }):null;
             this.lastAutoShowSample=show;
             if(show){energy=show.section?.energy??energy;if(!this.reduceMotion&&!plan.overrides.stage&&show.stage&&show.stage!==this.stageId)this.setStage(show.stage);}
-            const gl = this.gl, w = portrait?640:this.directorPreview!==undefined?960:this.canvas.clientWidth, h = portrait?280:this.directorPreview!==undefined?432:this.canvas.clientHeight;
+            const gl = this.gl, w = dynamics?720:portrait?640:this.directorPreview!==undefined?960:this.canvas.clientWidth, h = dynamics?320:portrait?280:this.directorPreview!==undefined?432:this.canvas.clientHeight;
             if (!w || !h)
                 return;
             const cinema = this.cinematicLighting && !this.reducedEffects && this.quality > 1;
@@ -9728,7 +9744,7 @@ void main() {
             this.lod=lod;
             this.trianglesSubmitted=this.trianglesSaved=0;
             // Cap the preview framebuffer independently from material and lighting quality.
-            const ratio=preview&&this.previewLimit
+            const ratio=dynamics ? 1 : preview&&this.previewLimit
                 ? Math.min(root.devicePixelRatio||1,this.previewLimit[0]/w,this.previewLimit[1]/h)
                 : root.devicePixelRatio||1;
             const [width,height] = SceneBudget.resolution(w,h,ratio,this.quality,adaptive,this.touchDisplay,level);
@@ -10620,19 +10636,41 @@ void main() {
     'use strict';
     const C = root.PulseCore;
     // One writer per origin among V24 pages. This does not coordinate older versions.
+    // Each suspended writer leaves one opaque continuity marker. A new
+    // writer invalidates it under the same exclusive Web Lock, even if it
+    // closes before the first page returns. It never grants access by itself.
+    const SUSPENDED='DIVA-PULSE-V37-SUSPENDED';
+    function suspendMarker(){
+        try{
+            const marker=root.crypto.randomUUID();
+            root.localStorage.setItem(SUSPENDED,marker);
+            return marker;
+        }catch{return null;}
+    }
+    function consumeMarker(expected){
+        try{
+            if(expected&&root.localStorage.getItem(SUSPENDED)!==expected)return false;
+            root.localStorage.removeItem(SUSPENDED);
+            return true;
+        }catch{return !expected;}
+    }
     let writerLease;
-    function acquireWriter(){
-        if(!root.document||!root.navigator?.locks?.request)return Promise.resolve({writable:true,supported:false});
-        if(writerLease)return writerLease;
+    function acquireWriter(previous){
+        if(!root.document||!root.navigator?.locks?.request)return Promise.resolve({writable:!previous,supported:false});
+        if(previous){
+            if(!previous.marker)return Promise.resolve(previous);
+            if(previous.renewal)return previous.renewal;
+        }else if(writerLease)return writerLease;
         writerLease=new Promise(resolve=>{
             // On a reload Chromium may release the previous tab's lock after
             // the new connection opens. Retry only during startup. A second
             // live editor stays read-only and never steals the first lease.
-            const reload=root.performance?.getEntriesByType?.('navigation')?.[0]?.type==='reload';
+            const reload=!previous&&root.performance?.getEntriesByType?.('navigation')?.[0]?.type==='reload';
             const gaps=reload?[80,160,320,640,800]:[];
             const state={writable:false,supported:true,released:false};
             let timer,unlock;
-            const close=()=>{
+            const close=event=>{
+                if(event?.persisted&&state.writable)state.marker=suspendMarker();
                 state.writable=false;
                 state.released=true;
                 if(timer!==undefined)root.clearTimeout(timer);
@@ -10646,12 +10684,13 @@ void main() {
                     timer=root.setTimeout(()=>attempt(i+1),gaps[i]);
                     return;
                 }
-                state.writable=!!lock;
+                state.writable=!!lock&&consumeMarker(previous?.marker);
                 resolve(state);
-                if(lock)await new Promise(release=>{unlock=release;});
+                if(state.writable)await new Promise(release=>{unlock=release;});
             }).catch(()=>resolve(state));
             attempt(0);
         });
+        if(previous)previous.renewal=writerLease;
         return writerLease;
     }
     class Store {
@@ -10675,9 +10714,30 @@ void main() {
                 });
                 this.db.onversionchange=()=>this.invalidate('La base a été ouverte par une autre version. Recharger avant de continuer.');
                 this.db.onclose=()=>this.invalidate('Le navigateur a fermé le stockage. Recharger avant de continuer.');
-                this.persistent=true;this.reason=null;const lease=await acquireWriter();this.lease=lease;this.readOnly=!lease.writable;this.writerGuard=lease.supported?(this.readOnly?'read-only':'locked'):'unavailable';
+                this.persistent=true;
+                this.reason=null;
+                this.useLease(await acquireWriter());
+                if(this.lease.supported&&!this.readOnly&&!this.onHistoryReturn){
+                    this.onHistoryReturn=event=>{
+                        if(!event.persisted||!this.lease.released||this.invalidated||this.readOnly)return;
+                        this.readOnly=true;
+                        this.writerGuard='read-only';
+                        this.renewing=acquireWriter(this.lease).then(lease=>{
+                            if(this.invalidated)return;
+                            this.useLease(lease);
+                            this.renewing=null;
+                            this.emit({type:'writer',writable:!this.readOnly});
+                        });
+                    };
+                    root.addEventListener('pageshow',this.onHistoryReturn);
+                }
             }catch(e){this.db=null;this.reason=e.message;this.persistent=false;}
             return this;
+        }
+        useLease(lease){
+            this.lease=lease;
+            this.readOnly=!lease.writable;
+            this.writerGuard=lease.supported?(this.readOnly?'read-only':'locked'):'unavailable';
         }
         remember(store,value){if(['songs','settings'].includes(store))this.lastCommitted.set(store+':'+value.id,structuredClone(value));}
         committed(store,id){const v=this.lastCommitted.get(store+':'+id);return v===undefined?undefined:structuredClone(v);}
@@ -10747,6 +10807,7 @@ void main() {
             const deletes=(options.deletes??[]).map(row=>{if(!Array.isArray(row)||row.length!==2)throw Error('Suppression de transaction invalide.');const [store,id]=row;this.guard(store);if(typeof id!=='string'||!id)throw Error('Identifiant de suppression manquant.');const key=JSON.stringify([store,id]);if(seen.has(key)||writes.has(key))throw Error('Suppression dupliquée ou en conflit avec une écriture.');seen.add(key);return [store,id];});
             if(!staged.length&&!deletes.length)return;
             try{
+                if(this.renewing)await this.renewing;
                 this.assertWritable();
                 if(!this.db){for(const [store,id]of deletes)this.memory[store].delete(id);for(const [store,value]of staged)this.memory[store].set(value.id,value);}
                 else{
@@ -19279,6 +19340,7 @@ function install(app){
    if(!preview)await app.applyScene();
    if(!current())return;
    app.actingDesk?.paint();
+   app.physicsPreview?.restore();
    const media=song?.scene?.modelAsset||song?.scene?.mmd?.assetIds?.length;
    if(media&&!app.modelLoaded)throw Error('Modèle non chargé. Vérifie les fichiers du morceau.');
    const notice=$('devicePause');
@@ -19301,6 +19363,7 @@ function install(app){
   app.mmdGeneration=(app.mmdGeneration||0)+1;
   app.modelLoaded=null;
   app.interruptDirectorPreview?.();
+  app.physicsPreview?.interrupt();
   app.actingDesk?.stop();
   fallback.hidden=false;
   if($('toast').textContent===restoredText)$('toast').hidden=true;
@@ -19352,12 +19415,29 @@ function install(app){
  $('settings').append(panel);
  const mb=x=>(Number(x||0)/1048576).toFixed(1)+' Mio';
  app.storageCapabilities=async function(){const api=root.navigator?.storage,errors=[];const safe=async name=>{try{return api?.[name]?await api[name]():null;}catch(e){errors.push(name+' : '+e.message);return null;}};return {persistentDatabase:!!this.store.persistent,readOnly:!!(this.store.readOnly||this.store.lease?.released),writerGuard:this.store.writerGuard||'unavailable',estimate:await safe('estimate'),durable:await safe('persisted'),origin:root.location?.origin||'unknown',errors};};
- const draw=async()=>{const d=await app.storageCapabilities();$('storage24Status').textContent=!d.persistentDatabase?'TEMPORAIRE : exporter avant de fermer.':d.readOnly?'LECTURE SEULE : une autre fenêtre V24 ou ultérieure utilise cette bibliothèque.':d.writerGuard==='locked'?'IndexedDB actif · écriture réservée à cette fenêtre.':'IndexedDB actif · protection multi-fenêtres indisponible.';
+ const draw=async()=>{const d=await app.storageCapabilities();$('storage24Status').textContent=!d.persistentDatabase?'TEMPORAIRE : exporter avant de fermer.':d.readOnly?'LECTURE SEULE · Une autre fenêtre utilise la bibliothèque ou le droit d’écriture a expiré.':d.writerGuard==='locked'?'IndexedDB actif · écriture réservée à cette fenêtre.':'IndexedDB actif · protection multi-fenêtres indisponible.';
  $('storage24Details').textContent=(d.estimate?mb(d.estimate.usage)+' utilisés / '+mb(d.estimate.quota)+' de quota estimé. ':'')+(d.durable===true?'Stockage protégé contre l’éviction automatique.':d.durable===false?'Protection contre l’éviction non accordée.':'Protection non disponible.')+' Adresse : '+d.origin+(d.errors.length?' · Diagnostic partiel : '+d.errors.join(' ; '):'');};
  $('storage24Refresh').onclick=()=>app.run(draw,'Diagnostic du stockage…');
  $('storage24Export').onclick=()=>app.run(()=>app.exportBackup(),'Export de secours…');
  $('storage24Persist').onclick=()=>app.run(async()=>{if(!app.store.persistent||!root.navigator?.storage?.persist)throw Error('Protection indisponible ici : utilise le lanceur local ou HTTPS.');const granted=await navigator.storage.persist();await draw();app.toast(granted?'Protection accordée. Garde une copie .pulsepack externe.':'Le navigateur n’a pas accordé la protection. Exporte régulièrement.',!granted);},'Demande au navigateur…');
- const oldInit=app.init.bind(app);app.init=async()=>{await oldInit();await draw();if(app.store.readOnly){const bar=document.createElement('div');bar.className='readonly24';bar.setAttribute('role','status');bar.textContent='LECTURE SEULE · Une autre fenêtre utilise cette bibliothèque. Export possible ; fermer les autres fenêtres puis recharger pour modifier.';document.body.append(bar);$('saveStatus').textContent='LECTURE SEULE';}document.documentElement.dataset.reliabilityReady='true';};
+ function writerStatus(resumed=false){
+  if(!app.store.readOnly||document.querySelector('.readonly24'))return;
+  const bar=document.createElement('div');
+  bar.className='readonly24';bar.setAttribute('role','status');
+  const message=resumed?'Le droit d’écriture a expiré pendant la suspension.':'Une autre fenêtre utilise cette bibliothèque.';
+  bar.textContent='LECTURE SEULE · '+message+' Exporte les brouillons, ferme les autres fenêtres puis recharge.';
+  document.body.append(bar);
+  $('saveStatus').textContent='LECTURE SEULE';
+  if(resumed)app.toast(bar.textContent,true,15000);
+ }
+ app.store.watch(event=>{
+  if(event.type==='writer'){writerStatus(true);draw();}
+ });
+ const oldInit=app.init.bind(app);
+ app.init=async()=>{
+  await oldInit();await draw();writerStatus();
+  document.documentElement.dataset.reliabilityReady='true';
+ };
  const oldOpen=$('motionSyncOpen').onclick;
  $('motionSyncOpen').onclick=()=>{oldOpen();const rows=$('motionSyncRows');if(!rows)return;const owner=app.song.id,files=app.song.scene.mmd.files.filter(f=>f.role==='motion');
   for(const [i,f]of files.entries()){
@@ -20331,7 +20411,12 @@ function install(app){
  };
  const models=()=>app.stage.director?.models||[app.stage.custom].filter(m=>m?.kind==='mmd');let preview=null;
  function resetWorlds(){for(const m of models()){m.secondaryWorld?.dispose();m.secondaryWorld=null;m.secondaryError=null;m.secondaryKey=null;}}
- function restore(){if(!preview)return;preview=null;app.stage.secondarySettings=P.normalize(app.song?.scene?.secondaryPhysics27);resetWorlds();$('modal').classList.remove('physics27-modal');}
+ function restore(){
+  if(!preview)return;
+  preview=null;delete app.physicsPreview;
+  app.stage.secondarySettings=P.normalize(app.song?.scene?.secondaryPhysics27);
+  resetWorlds();$('modal').classList.remove('physics27-modal');
+ }
  wrap('openModal',(old,...args)=>{restore();return old(...args);});wrap('closeModal',old=>{restore();return old();});
  wrap('selectSong',async(old,...args)=>{restore();return old(...args);});
  wrap('applyScene',async old=>{app.stage.secondarySettings=P.normalize(app.song?.scene?.secondaryPhysics27);const out=await old();return out;});
@@ -20346,23 +20431,132 @@ function install(app){
   if(this.song===owner){this.stage.secondarySettings=settings;resetWorlds();}return settings;
  };
  $('mmdPanel').insertAdjacentHTML('beforeend','<div class="buttons"><button id="physicsOpen27">DYNAMIQUE SECONDAIRE · EXPÉRIMENTALE</button></div>');
- const render=app.stage.render.bind(app.stage);app.stage.render=(time,bpm,options)=>{
-  if(preview){if(preview.playing){const now=performance.now();preview.time+=Math.min(1,(now-preview.last)/1000);preview.last=now;if(preview.time>preview.owner.duration){preview.time=0;resetWorlds();}}time=preview.time;options={...options,menu:false,preview:false};}
-  const out=render(time,bpm,options);
-  if(preview&&$('physicsCanvas27')&&app.stage.available){const cv=$('physicsCanvas27'),ctx=cv.getContext('2d');ctx.drawImage(app.stage.canvas,0,0,cv.width,cv.height);$('physicsTime27').textContent=preview.time.toFixed(2)+' s';$('physicsCursor27').value=preview.time;$('physicsLive27').textContent=app.physicsReport().map(m=>'Danseur '+m.slot+' : '+(m.error||m.stats?m.error||`${m.stats.steps} pas · ${m.stats.resets} remise(s) à zéro · retard ${Math.round((m.stats.backlogSeconds||0)*1000)} ms · ${m.stats.reason}${m.stats.strandImpacts?' · '+m.stats.strandImpacts+' impacts de mèches':''}${m.clothLayers?' · '+m.stats.layerContacts+' contacts entre couches · '+m.stats.selfContacts+' dans les plis · '+m.stats.sweptContacts+' par balayage · '+m.stats.edgeContacts+' sur les arêtes · '+m.stats.bendingLinks+' liens de flexion'+(m.stats.faceBudgetReached||m.stats.sweepBudgetReached||m.stats.edgeBudgetReached||m.stats.edgeSweepBudgetReached||m.stats.bendLimit?' (limite atteinte)':'')+(m.stats.skinFallbacks?' · '+m.stats.skinFallbacks+' sommets sur la pose animée':''):''}`:m.canSimulate?'dynamique désactivée':'sans données simulables')).join(' · ');}
-  return out;
- };
+ function previewReport(m){
+  const first='Danseur '+m.slot+' · ',s=m.stats;
+  if(m.error)return first+m.error;
+  if(!s)return first+(m.canSimulate?'dynamique désactivée':'sans données simulables');
+  const details=[s.steps+' pas',s.resets+(s.resets>1?' remises à zéro':' remise à zéro'), 'retard '+Math.round((s.backlogSeconds||0)*1000)+' ms',s.reason];
+  if(s.strandImpacts)details.push(s.strandImpacts+' impacts de mèches');
+  if(m.clothLayers){
+   details.push(s.layerContacts+' contacts entre couches',s.selfContacts+' dans les plis',
+    s.sweptContacts+' par balayage',s.edgeContacts+' sur les arêtes',s.bendingLinks+' liens de flexion');
+   if(s.faceBudgetReached||s.sweepBudgetReached||s.edgeBudgetReached||s.edgeSweepBudgetReached||s.bendLimit)details.push('limite atteinte');
+   if(s.skinFallbacks)details.push(s.skinFallbacks+' sommets sur la pose animée');
+  }
+  return first+details.join(' · ');
+ }
+ // The application already owns a frame callback. The silent preview replaces
+ // the background draw, never the game or the audio transport.
+ function openPreview(owner,settings){
+  const stage=app.stage,cv=$('physicsCanvas27'),ctx=cv.getContext('2d');
+  const state={owner,settings,time:0,playing:false,last:0,dirty:true,reason:'position initiale',frame,interrupt,restore:rebuild};
+  function playing(on,message){
+   state.playing=on;
+   state.last=performance.now();
+   $('physicsPlay27').setAttribute('aria-pressed',String(on));
+   if(message)$('physicsMessage27').textContent=message;
+  }
+  function position(){
+   $('physicsTime27').textContent=state.time.toFixed(2)+' s';
+   $('physicsCursor27').value=state.time;
+  }
+  function reset(time,value,reason){
+   state.time=time;state.settings=value;state.reason=reason;state.dirty=true;
+   state.last=performance.now();
+   stage.secondarySettings=value;
+   resetWorlds();position();
+  }
+  function interrupt(){
+   playing(false,'La 3D est interrompue. Réglages et position conservés. La lecture restera en pause.');
+  }
+  function rebuild(){
+   if(preview!==state||owner!==app.song)return;
+   playing(false,'La 3D est de retour. Simulation réinitialisée à la position conservée. Relance la lecture quand tu es prêt.');
+   reset(state.time,state.settings,'retour de la 3D');
+  }
+  function frame(ts){
+   if(preview!==state||document.hidden||app.sceneRestoring||!stage.available||stage.gl.isContextLost())return;
+   if(!state.dirty&&(!state.playing||ts-state.last<1000/60-1))return;
+   if(state.playing&&!state.dirty){
+    // Gaps visible on the clock are passed on to the bounded solver. Do not
+    // disguise an overloaded frame as exactly one second of motion.
+    state.time+=(ts-state.last)/1000;
+    if(state.time>=owner.duration)reset(state.time%owner.duration,state.settings,'nouvelle boucle');
+   }
+   state.last=ts;state.dirty=false;
+   const chart=app.chart,t=state.time,offset=t-(chart?.offset||0);
+   const bpm=chart?C.tempoAt(chart,offset):owner.bpm||120;
+   const beat=chart?C.timeToBeat(chart,offset):t*bpm/60;
+   try{
+    stage.render(t,bpm,{dynamics:true,preview:true,pv:true,beat});
+    if(stage.gl.isContextLost())return;
+    if(state.reason){
+     for(const m of models()){
+      const stats=m.secondaryWorld?.stats;
+      if(stats?.reason==='initial')stats.reason=state.reason;
+     }
+     state.reason=null;
+    }
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ctx.drawImage(stage.canvas,0,0,cv.width,cv.height);
+    position();
+    $('physicsLive27').textContent=app.physicsReport().map(previewReport).join('\n');
+   }catch(e){playing(false,'Aperçu arrêté. '+e.message);}
+  }
+  return Object.assign(state,{setPlaying:playing,reset});
+ }
+ function suspend(){
+  if(preview?.playing)preview.setPlaying(false,'Onglet suspendu. La pose est en pause. Relance la lecture quand tu es prêt.');
+ }
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();});
+ document.addEventListener('freeze',suspend);
+ root.addEventListener('pagehide',suspend);
+ $('modal').addEventListener('close',()=>{if(!$('modal').open)restore();});
  app.openSecondaryPhysics=function(){
   if(!this.song)return;const owner=this.song,settings=P.normalize(owner.scene.secondaryPhysics27),reports=this.physicsReport();
-  this.openModal(`<div class="eyebrow">28 / MMD &amp; MOUVEMENTS SECONDAIRES</div><h2>DES CHAÎNES QUI RÉAGISSENT.</h2><p>Mode expérimental local : corps guidés par les os, gravité, articulations et collisions approchées. <strong>Ce n’est pas Bullet et ce n’est pas une compatibilité MMD exhaustive.</strong> Désactivé par défaut ; aucune note ni motion source n’est réécrite.</p><section id="physicsRecovery28" class="physics27-report" hidden><h3>REPRENDRE SON TRAVAIL</h3><p id="physicsRecoveryInfo28"></p><div class="buttons"><button id="physicsRecover28">Reprendre le brouillon</button><button id="physicsDiscard28">Écarter ce brouillon</button></div></section><p id="physicsDraftStatus28" role="status">Les changements valides sont conservés à part, sans remplacer la scène.</p><div id="physicsReports27">${reports.length?reports.map(r=>`<section class="physics27-report"><h3>Danseur ${r.slot} · ${esc(r.name)}</h3><p>${r.bodies} corps, dont ${r.dynamic} dynamiques · ${r.supportedJoints}/${r.joints} articulations prises en compte, ${r.clothLayers}/${r.softBodies} nappes de tissu, ${r.clothVertices} sommets et ${r.clothAnchors} ancres. ${r.clothVertices?'Sommets BDEF1 / BDEF2 / BDEF4 · '+r.clothWeights.join(' / ')+'.':''} ${r.canSimulate?'Simulable avec les limites ci-dessous.':'Pas de dynamique appliquée à ce modèle.'}</p><p>${r.warnings.map(esc).join(' ')}</p></section>`).join(''):'Charger un PMX/PMD avec des corps articulés ou un PMX 2.1 avec un tissu épinglé ou ancré.'}</div><label class="check"><input type="checkbox" id="physicsEnabled27" ${settings.enabled?'checked':''}>Activer la dynamique secondaire pour ce morceau</label><div class="physics27-controls"><label>Gravité (unités modèle / s²)<input id="physicsGravity27" type="number" min="0" max="100" step=".1" value="${settings.gravity}"></label><label>Amortissement additionnel<input id="physicsDamping27" type="number" min="0" max=".95" step=".01" value="${settings.damping}"></label><label>Influence 0–1<input id="physicsStrength27" type="number" min="0" max="1" step=".05" value="${settings.strength}"></label><label>Itérations par pas<input id="physicsIterations27" type="number" min="2" max="12" step="1" value="${settings.iterations}"></label></div><label class="check"><input type="checkbox" id="physicsCollisions27" ${settings.collisions?'checked':''}>Collisions locales selon les groupes du modèle</label><label class="check"><input type="checkbox" id="physicsGround27" ${settings.ground?'checked':''}>Plan de sol à Y = 0 dans le modèle</label><canvas id="physicsCanvas27" width="720" height="320" aria-label="Aperçu silencieux de la dynamique secondaire"></canvas><label>Position d’aperçu <output id="physicsTime27">0.00 s</output><input id="physicsCursor27" type="range" min="0" max="${owner.duration}" step=".01" value="0"></label><div class="buttons"><button id="physicsPlay27">Lire l’aperçu silencieux</button><button id="physicsPause27">Pause</button><button id="physicsReset27">Repartir de la pose</button></div><p id="physicsLive27" role="status"></p><p id="physicsMessage27" role="status">Aperçu uniquement. Brouillon indépendant ; Enregistrer pour appliquer au morceau.</p><details><summary>Limites de cette simulation</summary><p>Pas fixe 60 Hz, 128 corps et 256 articulations par modèle. Les contacts des mèches avec les capsules, sphères et boîtes orientées suivent la longueur des capsules. Les boîtes dynamiques sont approchées par des sphères pour le sol et les autres boîtes. Masse scalaire pour les contraintes de rotation, pas de tenseur d’inertie complet. Les tissus PMX 2.1 acceptent les épingles et les ancres rigides directes. Jusqu’à 4 nappes disjointes par modèle, 192 sommets, 384 triangles et 32 corps rigides au total. Chaque nappe est limitée à 96 sommets, 192 triangles et 16 os en BDEF1, BDEF2 ou BDEF4. Si les rotations des os s’annulent, le sommet garde la pose animée. Les contacts sommet-face respectent les groupes du modèle, y compris dans les plis hors voisinage direct. Le balayage des sommets détecte les changements de côté sur les triangles et les traversées de corps rigides. Chaque pas admet 4 096 candidats sommet-face et 512 balayages. Les rotations rapides, plusieurs traversées par pas ou des contacts entre arêtes peuvent échapper au calcul. Les ancres par proximité, les impulsions de morphs et les interactions entre danseurs restent hors périmètre. Le modèle est simulé dans son propre repère : les déplacements de formation ne génèrent pas d’inertie.</p><p>Rattrapage borné à 12 pas par image : les images lentes conservent l’élan, avec un retard affiché. Retour, saut de plus de 1 s, retard accumulé supérieur à 1 s ou discontinuité de pose : remise à zéro de sécurité. Le déplacement du curseur ne recalcule pas l’historique physique. Les corps marqués dynamiques peuvent modifier la pose animée ; désactiver pour retrouver le VMD sans simulation.</p></details><div class="buttons"><button id="physicsSave27" class="primary">ENREGISTRER LA DYNAMIQUE</button><button id="physicsExport27">Exporter le diagnostic JSON</button><button id="physicsCancel27">Fermer sans appliquer</button></div>`);
-  $('modal').classList.add('physics27-modal');preview={owner,time:0,playing:false,last:performance.now()};app.stage.secondarySettings=settings;resetWorlds();const session=preview;
+  this.openModal(`<div class="eyebrow">28 / MMD &amp; MOUVEMENTS SECONDAIRES</div><h2>DES CHAÎNES QUI RÉAGISSENT.</h2><p>Les os guident les corps articulés. La gravité et les collisions sont simulées localement. <strong>Ce n’est pas Bullet et ce n’est pas une compatibilité MMD exhaustive.</strong> Mode désactivé par défaut. Les notes et la motion source restent intactes.</p><section id="physicsRecovery28" class="physics27-report" hidden><h3>REPRENDRE SON TRAVAIL</h3><p id="physicsRecoveryInfo28"></p><div class="buttons"><button id="physicsRecover28">Reprendre le brouillon</button><button id="physicsDiscard28">Écarter ce brouillon</button></div></section><p id="physicsDraftStatus28" role="status">Les changements valides sont conservés à part, sans remplacer la scène.</p><div id="physicsReports27">${reports.length?reports.map(r=>`<section class="physics27-report"><h3>Danseur ${r.slot} · ${esc(r.name)}</h3><p>${r.bodies} corps, dont ${r.dynamic} dynamiques · ${r.supportedJoints}/${r.joints} articulations prises en compte, ${r.clothLayers}/${r.softBodies} nappes de tissu, ${r.clothVertices} sommets et ${r.clothAnchors} ancres. ${r.clothVertices?'Sommets BDEF1 / BDEF2 / BDEF4 · '+r.clothWeights.join(' / ')+'.':''} ${r.canSimulate?'Simulable avec les limites ci-dessous.':'Pas de dynamique appliquée à ce modèle.'}</p><p>${r.warnings.map(esc).join(' ')}</p></section>`).join(''):'Charger un PMX/PMD avec des corps articulés ou un PMX 2.1 avec un tissu épinglé ou ancré.'}</div><label class="check"><input type="checkbox" id="physicsEnabled27" ${settings.enabled?'checked':''}>Activer la dynamique secondaire pour ce morceau</label><div class="physics27-controls"><label>Gravité (unités modèle / s²)<input id="physicsGravity27" type="number" min="0" max="100" step=".1" value="${settings.gravity}"></label><label>Amortissement additionnel<input id="physicsDamping27" type="number" min="0" max=".95" step=".01" value="${settings.damping}"></label><label>Influence 0–1<input id="physicsStrength27" type="number" min="0" max="1" step=".05" value="${settings.strength}"></label><label>Itérations par pas<input id="physicsIterations27" type="number" min="2" max="12" step="1" value="${settings.iterations}"></label></div><label class="check"><input type="checkbox" id="physicsCollisions27" ${settings.collisions?'checked':''}>Collisions locales selon les groupes du modèle</label><label class="check"><input type="checkbox" id="physicsGround27" ${settings.ground?'checked':''}>Plan de sol à Y = 0 dans le modèle</label><canvas id="physicsCanvas27" width="720" height="320" aria-label="Aperçu silencieux de la dynamique secondaire"></canvas><label>Position d’aperçu <span aria-live="off" id="physicsTime27">0.00 s</span><input id="physicsCursor27" aria-label="Position de l’aperçu en secondes" type="range" min="0" max="${owner.duration}" step=".01" value="0"></label><div class="buttons"><button id="physicsPlay27" aria-pressed="false">Lire l’aperçu silencieux</button><button id="physicsPause27">Pause</button><button id="physicsReset27">Repartir de la pose</button></div><p id="physicsLive27" aria-live="off"></p><p id="physicsMessage27" role="status">Aperçu uniquement. Enregistre les réglages pour les appliquer au morceau.</p><details><summary>Limites de cette simulation</summary><p>Pas fixe 60 Hz, 128 corps et 256 articulations par modèle. Les contacts des mèches avec les capsules, sphères et boîtes orientées suivent la longueur des capsules. Les boîtes dynamiques sont approchées par des sphères pour le sol et les autres boîtes. Les rotations utilisent les moments d’inertie principaux du corps. Les capsules combinent un cylindre et deux hémisphères. Les tissus PMX 2.1 acceptent les épingles et les ancres rigides directes. Jusqu’à 4 nappes disjointes par modèle, 192 sommets, 384 triangles et 32 corps rigides au total. Chaque nappe est limitée à 96 sommets, 192 triangles et 16 os en BDEF1, BDEF2 ou BDEF4. Si les rotations des os s’annulent, le sommet garde la pose animée. Les contacts sommet-face respectent les groupes du modèle, y compris dans les plis hors voisinage direct. Le balayage des sommets détecte les changements de côté sur les triangles et les traversées de corps rigides. Les contacts entre arêtes et avec les capsules sont limités par pas, comme les 4 096 candidats sommet-face et les 512 balayages de sommet. Les rotations rapides, plusieurs traversées par pas ou des contacts entre arêtes peuvent échapper au calcul. Les ancres par proximité, les impulsions de morphs et les interactions entre danseurs restent hors périmètre. Le modèle est simulé dans son propre repère : les déplacements de formation ne génèrent pas d’inertie.</p><p>Le rattrapage se limite à 12 pas par image. Le retard est affiché. Un retour, un saut ou un retard de plus de 1 s, plus de 128 poses en attente ou un déplacement discontinu réinitialisent la simulation. Une interruption de l’onglet met l’aperçu en pause. La reprise reste manuelle. Le déplacement du curseur ne recalcule pas l’historique physique. Les corps marqués dynamiques peuvent modifier la pose animée ; désactiver pour retrouver le VMD sans simulation.</p></details><div class="buttons"><button id="physicsSave27" class="primary">ENREGISTRER LA DYNAMIQUE</button><button id="physicsExport27">Exporter le diagnostic JSON</button><button id="physicsCancel27">Fermer sans appliquer</button></div>`);
+  $('modal').classList.add('physics27-modal');
+  const session=openPreview(owner,settings);
+  preview=app.physicsPreview=session;
+  app.stage.secondarySettings=settings;resetWorlds();
   const fields=()=>P.normalize({enabled:$('physicsEnabled27').checked,gravity:$('physicsGravity27').value,damping:$('physicsDamping27').value,strength:$('physicsStrength27').value,iterations:$('physicsIterations27').value,collisions:$('physicsCollisions27').checked,ground:$('physicsGround27').checked});
-  const refresh=()=>{try{const value=fields();app.stage.secondarySettings=value;resetWorlds();app.queuePhysicsRecovery(owner,value,preview.time);$('physicsMessage27').textContent='Aperçu non appliqué. Fermer rétablit la scène ; le brouillon reste récupérable.';}catch(e){$('physicsMessage27').textContent=e.message;}};
+  const refresh=()=>{
+   try{
+    const value=fields();
+    session.reset(session.time,value,'réglages modifiés');
+    app.queuePhysicsRecovery(owner,value,session.time);
+    $('physicsMessage27').textContent='Aperçu non appliqué. Fermer rétablit la scène. Le brouillon reste récupérable.';
+   }catch(e){$('physicsMessage27').textContent=e.message;}
+  };
   for(const id of ['physicsEnabled27','physicsGravity27','physicsDamping27','physicsStrength27','physicsIterations27','physicsCollisions27','physicsGround27'])$(id).onchange=refresh;
-  $('physicsCursor27').oninput=()=>{preview.time=Number($('physicsCursor27').value);preview.last=performance.now();resetWorlds();};$('physicsCursor27').onchange=()=>{try{app.queuePhysicsRecovery(owner,fields(),preview.time);}catch(e){$('physicsMessage27').textContent=e.message;}};
-  $('physicsPlay27').onclick=()=>{try{fields();if(!app.stage.available)throw Error('WebGL2 indisponible : réglages conservables, aperçu 3D absent.');preview.playing=true;preview.last=performance.now();}catch(e){$('physicsMessage27').textContent=e.message;}};
-  $('physicsPause27').onclick=()=>{preview.playing=false;};$('physicsReset27').onclick=()=>{preview.time=0;preview.last=performance.now();resetWorlds();};
-  $('physicsSave27').onclick=()=>app.run(async()=>{const value=fields();await app.saveSecondarySettings(owner,value);this.closeModal();this.toast(value.enabled?'Dynamique secondaire enregistrée. Contrôler le rendu en PV.':'Dynamique désactivée. La motion source est conservée.');},'Enregistrement de la dynamique…');
+  $('physicsCursor27').oninput=()=>{
+   session.setPlaying(false,'Position modifiée. La simulation repart de la pose choisie.');
+   session.reset(Number($('physicsCursor27').value),session.settings,'déplacement du curseur');
+  };
+  $('physicsCursor27').onchange=()=>{
+   try{app.queuePhysicsRecovery(owner,fields(),session.time);}
+   catch(e){$('physicsMessage27').textContent=e.message;}
+  };
+  $('physicsPlay27').onclick=()=>{
+   try{
+    fields();
+    if(!app.stage.available||app.sceneRestoring)throw Error('La 3D est indisponible. Tu peux conserver les réglages.');
+    if(session.playing)return;
+    session.setPlaying(true,'Aperçu silencieux en cours. La scène enregistrée reste inchangée.');
+   }catch(e){$('physicsMessage27').textContent=e.message;}
+  };
+  $('physicsPause27').onclick=()=>session.setPlaying(false,'Aperçu en pause. La pose et le retard de simulation sont conservés.');
+  $('physicsReset27').onclick=()=>{
+   session.setPlaying(false,'Retour à la pose de départ. La simulation est en pause.');
+   session.reset(0,session.settings,'retour au départ');
+  };
+  $('physicsSave27').onclick=()=>app.run(async()=>{
+   const value=fields();
+   session.setPlaying(false);
+   await app.saveSecondarySettings(owner,value);
+   if(preview===session)this.closeModal();
+   this.toast(value.enabled?'Dynamique secondaire enregistrée. Contrôler le rendu en PV.':'Dynamique désactivée. La motion source est conservée.');
+  },'Enregistrement de la dynamique…');
   // Read-only discovery: existing drafts are not applied before an explicit recovery click.
   app.getPhysicsRecovery(owner).then(recovery=>{
    if(preview!==session||app.song!==owner||!recovery)return;
@@ -20372,8 +20566,9 @@ function install(app){
     if(preview!==session)return;const v=recovery.settings;
     for(const [id,key]of [['physicsGravity27','gravity'],['physicsDamping27','damping'],['physicsStrength27','strength'],['physicsIterations27','iterations']])$(id).value=v[key];
     for(const [id,key]of [['physicsEnabled27','enabled'],['physicsCollisions27','collisions'],['physicsGround27','ground']])$(id).checked=v[key];
-    preview.time=recovery.cursor;preview.playing=false;preview.last=performance.now();$('physicsCursor27').value=recovery.cursor;
-    app.stage.secondarySettings=P.normalize(v);resetWorlds();$('physicsRecovery28').hidden=true;
+    session.setPlaying(false);
+    session.reset(recovery.cursor,P.normalize(v),'reprise du brouillon');
+    $('physicsRecovery28').hidden=true;
     $('physicsMessage27').textContent='Brouillon repris dans l’aperçu, pas dans la scène. Enregistrer pour publier.';
    };
    $('physicsDiscard28').onclick=()=>app.run(async()=>{await app.discardPhysicsRecovery(owner);if(preview===session){$('physicsRecovery28').hidden=true;$('physicsDraftStatus28').textContent='Brouillon écarté. Scène enregistrée inchangée.';}},'Abandon du brouillon seulement…');
@@ -23908,7 +24103,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 const isGame = this.view === 'game', time = isGame ? this.audio.time : this.view === 'editor' ? this.editor.cursor : (ts - this.boot) / 1000, activeChart=isGame?this.gameChart:this.chart,bpm=activeChart?C.tempoAt(activeChart,time-activeChart.offset):this.song?.bpm||120;
                 // A covered library needs no new stage frame during album synthesis.
                 const covered=this.view==='library'&&(this.busy||this.album?.open);
-                const liveScene = !covered && !this.actingDesk && !this.stage.directorClock && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
+                const liveScene = !covered && !this.actingDesk && !this.physicsPreview && !this.stage.directorClock && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
                     && (!isGame || !this.plainGame && (this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered));
                 // Measure display callbacks independently of the 3D refresh cap.
                 // Audio, input, judgments and the 2D layer still run on every frame.
@@ -23942,6 +24137,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                     }
                     this.drawGame(time, ts);
                 }
+                if (!isGame) this.physicsPreview?.frame(ts);
                 const touchCap = isGame && this.stage.adaptiveRendering && this.stage.touchDisplay;
                 // Judge and draw the HUD first. Only the 3D layer can wait for the GPU.
                 const gate=this.stage.frameGate;

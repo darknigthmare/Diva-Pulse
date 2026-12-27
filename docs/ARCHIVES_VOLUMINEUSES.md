@@ -66,3 +66,11 @@ python3 tests/storage_recovery.py
 ```
 
 Pour recréer les quatre mires dans le répertoire de résultats, exécuter `python3 tests/history_sources.py` dans une copie avec historique Git complet. Les identifiants créés par l’ancienne application peuvent varier. Le banc courant relit les fichiers figés et vérifie leurs empreintes.
+
+## Retour dans l’historique du navigateur
+
+Une page peut être gelée pour permettre un retour instantané. Quand on la quitte, elle rend son verrou Web Locks. À son retour, le jeu tente une seule fois de reprendre l’écriture, sans évincer une autre fenêtre. Cette reprise exige le verrou libre **et** un marqueur temporaire intact dans le stockage local de la même origine. Le marqueur est aléatoire et ne contient aucune donnée du projet. Chaque nouvelle fenêtre qui obtient l’écriture dans cette version l’efface, même si elle se ferme immédiatement après.
+
+Si un autre éditeur est passé, si le marqueur manque ou si le navigateur refuse de le conserver, la page restaurée indique **Lecture seule**. Exporte tes brouillons avant de recharger. Un second retour dans l’historique ne redonne aucun droit à une copie périmée. Le contrôle concerne les fenêtres de cette version sur une même origine avec Web Locks. Ferme les anciennes versions avant de modifier la bibliothèque, car elles ne connaissent pas ce marqueur. Sans Web Locks, le diagnostic continue d’indiquer que la coordination entre fenêtres est indisponible.
+
+`python3 tests/history_lease.py` teste deux fenêtres avec de vrais verrous, une bibliothèque IndexedDB et le cache de navigation de Chromium. Dans chacun des deux parcours, le second éditeur change le titre du morceau, puis reste ouvert ou se ferme. La page restituée ne peut pas écraser le titre ni le brouillon en base. Une copie de secours téléchargée conserve sa modification locale. Le rechargement retrouve le titre récent. `tests/project/lease.cjs` couvre également le refus du stockage, les marqueurs absents ou remplacés et une nouvelle suspension pendant la demande.

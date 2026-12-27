@@ -13,7 +13,7 @@ PROJECT = {
     "creation": (
         "mapping_worker", "score_studio", "music_listen", "pulse_studio", "control_profiles", "vmd_sampling", "orbit_stage", "relay_stage", "pack_report", "director_paths", "motion_desk", "travel_desk",
         "tempo_motion", "rehearsal", "director_gestures", "twist_gpu", "dynamics_reference",
-        "parade", "acting_desk", "lumi", "ensemble", "album",
+        "parade", "dynamics_cadence", "acting_desk", "lumi", "ensemble", "album",
     ),
     "play": (
         "surface_book", "hdr_stage", "house", "camera_stage", "session_report", "room_audio", "hud_layout", "take_report",
@@ -24,7 +24,7 @@ PROJECT = {
         "library_integrity", "bible_journey", "offline_install", "desktop_pwa",
         "desktop_package", "stance_archive", "texture_paths", "keyboard_director", "recovery_actions", "file_stream",
         "archive_matrix", "restore_interruption", "storage_recovery", "model_corpus",
-        "gpu_recovery", "gpu_workshops", "preview_clock",
+        "gpu_recovery", "gpu_workshops", "preview_clock", "dynamics_preview", "history_lease",
     ),
 }
 SCENARIOS = tuple(script for group in PROJECT.values() for script in group)

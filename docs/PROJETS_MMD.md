@@ -178,6 +178,12 @@ La comparaison porte sur ces déformations et sur le moteur graphique exécutant
 
 Le générateur `python3 tools/couture.py` produit le PMX 2.1, le VMD, le TGA et le manifeste CC0 avec les empreintes des trois fichiers. La construction reprend la géométrie originale d’Orbite. Le contrôle indépendant nanoem a consommé 902 876 octets de modèle et 41 976 octets de mouvement sans erreur. Vela Parade comporte 14 724 sommets, neuf corps dont quatre mobiles, quatre liaisons et 369 clés d’os. Deux nappes de 72 sommets, 112 triangles chacune et neuf épingles par pan utilisent B-Link aux distances 2 et 3.
 
+### Interrompre et reprendre la simulation
+
+L’atelier utilise une seule horloge silencieuse. En pause, le canevas conserve la dernière image et la simulation garde sa file de poses. Déplacer le curseur repart de la pose choisie et dessine une fois. Le départ de l’onglet suspend la lecture. Au retour, utilise **Lire l’aperçu silencieux**. La perte du contexte WebGL conserve les réglages non publiés et la position. La 3D rétablie repart de cette position sans simuler l’intervalle manquant. Les messages précisent la cause d’une remise à zéro. Le rapport téléchargeable reprend les mêmes données.
+
+`python3 tests/dynamics_preview.py` utilise le [costume Défilé](../examples/couture/Defile.zip), les événements natifs de gel et de reprise du cache de navigation de Chromium et une perte du contexte par l’extension WebGL. Il contrôle l’image, les vitesses, la file d’attente, les positions des 144 sommets et les réglages, puis teste l’abandon et la reprise du brouillon. Une suspension conserve la pose exacte. Une perte du contexte redessine la pose au curseur avec des vitesses initiales nulles.
+
 ### Référence de mouvement et budgets
 
 Le solveur local utilise Verlet en vitesse, les inerties des sphères, boîtes et capsules et la projection des contraintes de position et de vitesse. L’impulsion des ressorts se répartit sur deux demi-pas, indépendamment du nombre d’itérations. Les axes très raides utilisent une intégration implicite. La dynamique reste facultative. Ce modèle omet le terme gyroscopique et ne cherche pas à reproduire tous les comportements de Bullet.

@@ -2,19 +2,41 @@
     'use strict';
     const C = root.PulseCore;
     // One writer per origin among V24 pages. This does not coordinate older versions.
+    // Each suspended writer leaves one opaque continuity marker. A new
+    // writer invalidates it under the same exclusive Web Lock, even if it
+    // closes before the first page returns. It never grants access by itself.
+    const SUSPENDED='DIVA-PULSE-V37-SUSPENDED';
+    function suspendMarker(){
+        try{
+            const marker=root.crypto.randomUUID();
+            root.localStorage.setItem(SUSPENDED,marker);
+            return marker;
+        }catch{return null;}
+    }
+    function consumeMarker(expected){
+        try{
+            if(expected&&root.localStorage.getItem(SUSPENDED)!==expected)return false;
+            root.localStorage.removeItem(SUSPENDED);
+            return true;
+        }catch{return !expected;}
+    }
     let writerLease;
-    function acquireWriter(){
-        if(!root.document||!root.navigator?.locks?.request)return Promise.resolve({writable:true,supported:false});
-        if(writerLease)return writerLease;
+    function acquireWriter(previous){
+        if(!root.document||!root.navigator?.locks?.request)return Promise.resolve({writable:!previous,supported:false});
+        if(previous){
+            if(!previous.marker)return Promise.resolve(previous);
+            if(previous.renewal)return previous.renewal;
+        }else if(writerLease)return writerLease;
         writerLease=new Promise(resolve=>{
             // On a reload Chromium may release the previous tab's lock after
             // the new connection opens. Retry only during startup. A second
             // live editor stays read-only and never steals the first lease.
-            const reload=root.performance?.getEntriesByType?.('navigation')?.[0]?.type==='reload';
+            const reload=!previous&&root.performance?.getEntriesByType?.('navigation')?.[0]?.type==='reload';
             const gaps=reload?[80,160,320,640,800]:[];
             const state={writable:false,supported:true,released:false};
             let timer,unlock;
-            const close=()=>{
+            const close=event=>{
+                if(event?.persisted&&state.writable)state.marker=suspendMarker();
                 state.writable=false;
                 state.released=true;
                 if(timer!==undefined)root.clearTimeout(timer);
@@ -28,12 +50,13 @@
                     timer=root.setTimeout(()=>attempt(i+1),gaps[i]);
                     return;
                 }
-                state.writable=!!lock;
+                state.writable=!!lock&&consumeMarker(previous?.marker);
                 resolve(state);
-                if(lock)await new Promise(release=>{unlock=release;});
+                if(state.writable)await new Promise(release=>{unlock=release;});
             }).catch(()=>resolve(state));
             attempt(0);
         });
+        if(previous)previous.renewal=writerLease;
         return writerLease;
     }
     class Store {
@@ -57,9 +80,30 @@
                 });
                 this.db.onversionchange=()=>this.invalidate('La base a été ouverte par une autre version. Recharger avant de continuer.');
                 this.db.onclose=()=>this.invalidate('Le navigateur a fermé le stockage. Recharger avant de continuer.');
-                this.persistent=true;this.reason=null;const lease=await acquireWriter();this.lease=lease;this.readOnly=!lease.writable;this.writerGuard=lease.supported?(this.readOnly?'read-only':'locked'):'unavailable';
+                this.persistent=true;
+                this.reason=null;
+                this.useLease(await acquireWriter());
+                if(this.lease.supported&&!this.readOnly&&!this.onHistoryReturn){
+                    this.onHistoryReturn=event=>{
+                        if(!event.persisted||!this.lease.released||this.invalidated||this.readOnly)return;
+                        this.readOnly=true;
+                        this.writerGuard='read-only';
+                        this.renewing=acquireWriter(this.lease).then(lease=>{
+                            if(this.invalidated)return;
+                            this.useLease(lease);
+                            this.renewing=null;
+                            this.emit({type:'writer',writable:!this.readOnly});
+                        });
+                    };
+                    root.addEventListener('pageshow',this.onHistoryReturn);
+                }
             }catch(e){this.db=null;this.reason=e.message;this.persistent=false;}
             return this;
+        }
+        useLease(lease){
+            this.lease=lease;
+            this.readOnly=!lease.writable;
+            this.writerGuard=lease.supported?(this.readOnly?'read-only':'locked'):'unavailable';
         }
         remember(store,value){if(['songs','settings'].includes(store))this.lastCommitted.set(store+':'+value.id,structuredClone(value));}
         committed(store,id){const v=this.lastCommitted.get(store+':'+id);return v===undefined?undefined:structuredClone(v);}
@@ -129,6 +173,7 @@
             const deletes=(options.deletes??[]).map(row=>{if(!Array.isArray(row)||row.length!==2)throw Error('Suppression de transaction invalide.');const [store,id]=row;this.guard(store);if(typeof id!=='string'||!id)throw Error('Identifiant de suppression manquant.');const key=JSON.stringify([store,id]);if(seen.has(key)||writes.has(key))throw Error('Suppression dupliquée ou en conflit avec une écriture.');seen.add(key);return [store,id];});
             if(!staged.length&&!deletes.length)return;
             try{
+                if(this.renewing)await this.renewing;
                 this.assertWritable();
                 if(!this.db){for(const [store,id]of deletes)this.memory[store].delete(id);for(const [store,value]of staged)this.memory[store].set(value.id,value);}
                 else{

@@ -835,7 +835,7 @@
                 const isGame = this.view === 'game', time = isGame ? this.audio.time : this.view === 'editor' ? this.editor.cursor : (ts - this.boot) / 1000, activeChart=isGame?this.gameChart:this.chart,bpm=activeChart?C.tempoAt(activeChart,time-activeChart.offset):this.song?.bpm||120;
                 // A covered library needs no new stage frame during album synthesis.
                 const covered=this.view==='library'&&(this.busy||this.album?.open);
-                const liveScene = !covered && !this.actingDesk && !this.stage.directorClock && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
+                const liveScene = !covered && !this.actingDesk && !this.physicsPreview && !this.stage.directorClock && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
                     && (!isGame || !this.plainGame && (this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered));
                 // Measure display callbacks independently of the 3D refresh cap.
                 // Audio, input, judgments and the 2D layer still run on every frame.
@@ -869,6 +869,7 @@
                     }
                     this.drawGame(time, ts);
                 }
+                if (!isGame) this.physicsPreview?.frame(ts);
                 const touchCap = isGame && this.stage.adaptiveRendering && this.stage.touchDisplay;
                 // Judge and draw the HUD first. Only the 3D layer can wait for the GPU.
                 const gate=this.stage.frameGate;

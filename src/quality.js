@@ -88,6 +88,7 @@ function install(app){
    if(!preview)await app.applyScene();
    if(!current())return;
    app.actingDesk?.paint();
+   app.physicsPreview?.restore();
    const media=song?.scene?.modelAsset||song?.scene?.mmd?.assetIds?.length;
    if(media&&!app.modelLoaded)throw Error('Modèle non chargé. Vérifie les fichiers du morceau.');
    const notice=$('devicePause');
@@ -110,6 +111,7 @@ function install(app){
   app.mmdGeneration=(app.mmdGeneration||0)+1;
   app.modelLoaded=null;
   app.interruptDirectorPreview?.();
+  app.physicsPreview?.interrupt();
   app.actingDesk?.stop();
   fallback.hidden=false;
   if($('toast').textContent===restoredText)$('toast').hidden=true;
