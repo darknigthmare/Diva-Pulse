@@ -365,7 +365,12 @@ function install(app){
    catch(e){if(preview!==stage)return;disposePreview();throw e;}
    if(active!==plan||preview!==stage){stage.clearCustom();return;}
    stage.custom.useIK=true;stage.custom.loop=true;
-   if(!v)Object.assign(stage.custom,root.PulseAutoShow.proceduralMotion(stage.custom.bones,'wave',.5));
+   if(!v){
+    const gesture=root.PulseDanceRoutine?root.PulseDanceRoutine.bind(stage.custom.pmx)({
+     proceduralStyle:'wave',proceduralEnergy:.5,danceCycle:{version:1,beats:8,swing:false,crowd:false,phase:0}
+    }):root.PulseAutoShow.proceduralMotion(stage.custom.bones,'wave',.5);
+    Object.defineProperties(stage.custom,Object.getOwnPropertyDescriptors(gesture));
+   }
    animatePreview(stage);
    const details=root.PulseMMDInspection.describe(info.model,stage,1,false);
    const glError=stage.gl.getError(),rendered=!glError&&details.state==='drawn';

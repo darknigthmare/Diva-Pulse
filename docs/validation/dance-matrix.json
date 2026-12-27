@@ -1,0 +1,146 @@
+{
+  "game": "63fb53a494870a199476462e49d176821d3df2c8ee5941f318f0d41c3bf1389a",
+  "hz": 30,
+  "actors": [
+    "orbite/Vela.pmx",
+    "relais/Aube.pmx",
+    "orbite/Kilo.pmd",
+    "orbite/Vela.pmx"
+  ],
+  "results": [
+    {
+      "id": "quai",
+      "seed": 4327,
+      "actors": 4,
+      "beats": 8,
+      "swing": true,
+      "frames": 1935,
+      "guests": 7515,
+      "chains": 15030,
+      "transitions": 380,
+      "styles": [
+        "wave",
+        "clap",
+        "reach",
+        "idol",
+        "pose",
+        "step"
+      ],
+      "signature": "607fbd8193d878de9054634152714ab99a2b0bd5e0bc9ee72c9bed4475ab3b95",
+      "unsupported": 0,
+      "extreme": {
+        "peakError": 2.47772e-15,
+        "tilt": 1.66597e-16,
+        "centres": 1.13774,
+        "heads": 1.01798,
+        "torsos": 1.07735,
+        "landmarks": 0.422436,
+        "closest": [
+          980,
+          3,
+          "left.wrist",
+          2,
+          "right.forearm"
+        ],
+        "clearance": 0.186865,
+        "contact": [
+          149,
+          3,
+          "left.arm",
+          2,
+          "right.arm"
+        ],
+        "contacts": 0
+      }
+    },
+    {
+      "id": "parhelie",
+      "seed": 7811,
+      "actors": 4,
+      "beats": 8,
+      "swing": false,
+      "frames": 1831,
+      "guests": 7147,
+      "chains": 14294,
+      "transitions": 312,
+      "styles": [
+        "step",
+        "reach",
+        "clap",
+        "idol",
+        "pose",
+        "wave"
+      ],
+      "signature": "9173aedae3777466e9ea71264b72a4cf47031f6447608bcc932b5b9ba8a04b7c",
+      "unsupported": 0,
+      "extreme": {
+        "peakError": 2.75097e-15,
+        "tilt": 2.2199e-16,
+        "centres": 1.11136,
+        "heads": 0.983417,
+        "torsos": 1.06172,
+        "landmarks": 0.286955,
+        "closest": [
+          1557,
+          1,
+          "left.wrist",
+          0,
+          "right.wrist"
+        ],
+        "clearance": 0.0591214,
+        "contact": [
+          1558,
+          1,
+          "left.wrist",
+          0,
+          "right.arm"
+        ],
+        "contacts": 0
+      }
+    },
+    {
+      "id": "verre",
+      "seed": 3819,
+      "actors": 4,
+      "beats": 6,
+      "swing": false,
+      "frames": 2117,
+      "guests": 8291,
+      "chains": 16582,
+      "transitions": 440,
+      "styles": [
+        "wave",
+        "reach",
+        "idol",
+        "step",
+        "pose"
+      ],
+      "signature": "940edbd225a6a885b6cfc4d5971a3cae141326b25b92b3e25b996253613f1753",
+      "unsupported": 0,
+      "extreme": {
+        "peakError": 2.32882e-15,
+        "tilt": 2.00058e-16,
+        "centres": 1.13749,
+        "heads": 1.1881,
+        "torsos": 1.17211,
+        "landmarks": 0.244848,
+        "closest": [
+          271,
+          1,
+          "right.forearm",
+          0,
+          "left.forearm"
+        ],
+        "clearance": 0.0255347,
+        "contact": [
+          271,
+          1,
+          "right.arm",
+          0,
+          "left.arm"
+        ],
+        "contacts": 0
+      }
+    }
+  ]
+}

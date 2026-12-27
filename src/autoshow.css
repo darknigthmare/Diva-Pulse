@@ -24,3 +24,17 @@
 #asPosition{font-variant-numeric:tabular-nums;line-height:1.55}
 #asTravel{margin:5px 0}
 #modal .path-tools .path-minimum{max-width:100%;height:auto;min-height:42px;white-space:normal;line-height:1.4;padding:9px}
+#asGestureControls[hidden],#asGestureFile[hidden]{display:none}
+#asGestureControls{margin-top:12px;align-items:end}
+#asGestureControls input{width:100%;margin:4px 0 0;min-height:42px}
+#asAmount{color:#80efe7;font-variant-numeric:tabular-nums}
+#asCycle{font-size:.875rem;line-height:1.55;color:#c1d9ec;margin:10px 0;overflow-wrap:anywhere}
+#asGestureFile{white-space:normal;line-height:1.35;height:auto;min-height:44px;max-width:100%;padding:10px 16px}
+.as-gesture-preview{margin:12px 0}
+.as-gesture-preview button{height:auto;min-height:44px;max-width:100%;white-space:normal;line-height:1.35;padding:9px 16px}
+#asGestureView canvas{aspect-ratio:5 / 3;max-height:340px;object-fit:contain;background:#081321}
+#asGestureView>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#asGestureTime{font-size:.875rem;line-height:1.5;font-variant-numeric:tabular-nums}
+#asGestureFrame{width:100%;min-height:38px;margin:6px 0}
+#asGestureStatus{font-size:.875rem;color:#c1d9ec;margin:6px 0 0;overflow-wrap:anywhere}
+#asCastGestures{white-space:normal;line-height:1.4;padding:10px 14px;max-width:100%;height:auto;min-height:44px;margin:6px 0 14px}

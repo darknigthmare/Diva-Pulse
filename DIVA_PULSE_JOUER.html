@@ -1337,6 +1337,20 @@ button.career-badge,#careerButton.career-badge{
 #asPosition{font-variant-numeric:tabular-nums;line-height:1.55}
 #asTravel{margin:5px 0}
 #modal .path-tools .path-minimum{max-width:100%;height:auto;min-height:42px;white-space:normal;line-height:1.4;padding:9px}
+#asGestureControls[hidden],#asGestureFile[hidden]{display:none}
+#asGestureControls{margin-top:12px;align-items:end}
+#asGestureControls input{width:100%;margin:4px 0 0;min-height:42px}
+#asAmount{color:#80efe7;font-variant-numeric:tabular-nums}
+#asCycle{font-size:.875rem;line-height:1.55;color:#c1d9ec;margin:10px 0;overflow-wrap:anywhere}
+#asGestureFile{white-space:normal;line-height:1.35;height:auto;min-height:44px;max-width:100%;padding:10px 16px}
+.as-gesture-preview{margin:12px 0}
+.as-gesture-preview button{height:auto;min-height:44px;max-width:100%;white-space:normal;line-height:1.35;padding:9px 16px}
+#asGestureView canvas{aspect-ratio:5 / 3;max-height:340px;object-fit:contain;background:#081321}
+#asGestureView>div{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#asGestureTime{font-size:.875rem;line-height:1.5;font-variant-numeric:tabular-nums}
+#asGestureFrame{width:100%;min-height:38px;margin:6px 0}
+#asGestureStatus{font-size:.875rem;color:#c1d9ec;margin:6px 0 0;overflow-wrap:anywhere}
+#asCastGestures{white-space:normal;line-height:1.4;padding:10px 14px;max-width:100%;height:auto;min-height:44px;margin:6px 0 14px}
 
 .mmd-import-guide{margin-top:20px;padding:18px;border:1px solid #7eaac64d;border-radius:12px;background:#0b1729}.mmd-import-guide label{display:grid;gap:6px}.mmd-import-modal{width:min(1100px,94vw);max-width:1100px}.mmd-model-audits{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px}.mmd-model-audit{padding:16px;border:1px solid #7da4c466;border-radius:12px;background:#102136;min-width:0}.mmd-model-audit.blocked{border-color:#e7888877}.mmd-model-audit strong,.mmd-model-audit p{overflow-wrap:anywhere}.mmd-model-audit details{margin-top:10px}.mmd-model-audit details p{font-size:.85rem;line-height:1.5}.mmd-alert{color:#ffbd9b}.mmd-report{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.8rem;max-height:55vh;overflow:auto}#miCanvas{width:100%;height:auto;aspect-ratio:16/9;border:1px solid #518198;border-radius:12px;margin-top:16px}#miCanvas[hidden]{display:none}#miCount{font-weight:700;color:#a7f7e0}.mmd-import-modal .buttons{flex-wrap:wrap;gap:8px}.mmd-import-modal .check{align-items:flex-start}#miMessage{min-height:1.5em}@media(max-width:600px){.mmd-import-modal{padding:18px}.mmd-model-audits{grid-template-columns:1fr}.mmd-import-modal h2{font-size:1.6rem}.mmd-import-guide .buttons{display:grid;grid-template-columns:1fr}}
 /* Match the actual dialog content, not only its transparent outer shell. */
@@ -9916,6 +9930,7 @@ void main() {
               if(this.reduceMotion&&shot==='orbit')shot='front';
               let eye=[0,2.55,7.6],target=[0,1.6,0];
               if(shot==='close'){eye=[.3,2.75,4.4];target=[0,2.03,0];}
+              if(preview&&shot==='rehearsal'){eye=[0,1.95,5.55];target=[0,1.5,0];}
               if(shot==='wide')eye=[.6,3.7,10];
               if(shot==='high'){eye=[0,7,6];target=[0,1,0];}
               if(shot==='orbit'){const a=Math.sin(t*.15)*.46;eye=[Math.sin(a)*8,2.8,Math.cos(a)*8];}
@@ -10409,11 +10424,17 @@ void main() {
         _mmdBezier(x1,y1,x2,y2,t){return root.PulsePath.cubic(x1,y1,x2,y2,t);}
         _mmdCurve(bytes,channel,t,kind='bone'){if(!bytes?.length)return t;let a;if(kind==='camera'){const o=channel*4;a=[bytes[o],bytes[o+2],bytes[o+1],bytes[o+3]]}else{a=[bytes[channel],bytes[channel+4],bytes[channel+8],bytes[channel+12]]}if(a.some(v=>!Number.isFinite(v)))return t;return this._mmdBezier(a[0]/127,a[1]/127,a[2]/127,a[3]/127,t)}
         _mmdSample(arr,frame,kind='bone'){if(!arr?.length)return null;if(frame<=arr[0].frame)return arr[0];if(frame>=arr[arr.length-1].frame)return arr[arr.length-1];let lo=0,hi=arr.length-1;while(lo+1<hi){let mid=(lo+hi)>>1;if(arr[mid].frame<=frame)lo=mid;else hi=mid}const a=arr[lo],b=arr[hi],t=C.clamp((frame-a.frame)/(b.frame-a.frame||1),0,1);if(kind==='morph')return {weight:a.weight+(b.weight-a.weight)*t};if(kind==='camera'){const tx=this._mmdCurve(b.interp,0,t,'camera'),ty=this._mmdCurve(b.interp,1,t,'camera'),tz=this._mmdCurve(b.interp,2,t,'camera'),tr=this._mmdCurve(b.interp,3,t,'camera'),td=this._mmdCurve(b.interp,4,t,'camera'),tf=this._mmdCurve(b.interp,5,t,'camera');return {pos:a.pos.map((x,i)=>x+(b.pos[i]-x)*[tx,ty,tz][i]),rot:a.rot.map((x,i)=>x+(b.rot[i]-x)*tr),distance:a.distance+(b.distance-a.distance)*td,fov:a.fov+(b.fov-a.fov)*tf,perspective:a.perspective};}const tx=this._mmdCurve(b.interp,0,t),ty=this._mmdCurve(b.interp,1,t),tz=this._mmdCurve(b.interp,2,t),tr=this._mmdCurve(b.interp,3,t);return {pos:a.pos.map((x,i)=>x+(b.pos[i]-x)*[tx,ty,tz][i]),rot:slerp(a.rot,b.rot,tr)}}
-        _mmdPose(m,motion,frame,expressions=true){
+        _mmdPose(m,motion,frame,expressions=true,stance=null){
             const pose={transforms:m.bones.map(b=>({p:[...b.baseP],q:[...b.baseQ]})),morphs:new Map()};
             const indexes=m.boneIndexes||(m.boneIndexes=new Map(m.bones.map((b,i)=>[b.name,i])));
             for(const e of m.pose?.entries||[]){const i=indexes.get(e.name);if(i!==undefined)pose.transforms[i]={p:m.bones[i].baseP.map((v,j)=>v+e.pos[j]),q:[...e.rot]};}
-            for(const [name,track] of motion.boneTracks){const i=indexes.get(name);if(i===undefined)continue;const k=this._mmdSample(track,frame,'bone');if(k)pose.transforms[i]={p:m.bones[i].baseP.map((v,j)=>v+k.pos[j]),q:[...k.rot]};}
+            const dance=motion.sampleDance?.(frame,stance||undefined);
+            for(const [name,track] of dance||motion.boneTracks){
+                const i=indexes.get(name);
+                if(i===undefined)continue;
+                const k=dance?track:this._mmdSample(track,frame,'bone');
+                if(k)pose.transforms[i]={p:m.bones[i].baseP.map((v,j)=>v+k.pos[j]),q:[...k.rot]};
+            }
             if(!expressions)return pose;
             for(const e of m.pose?.morphs||[])pose.morphs.set(e.name,C.clamp(e.weight,0,1));
             for(const [name,track] of motion.morphTracks){const k=this._mmdSample(track,frame,'morph');if(k)pose.morphs.set(name,C.clamp(k.weight,0,1));}
@@ -10428,10 +10449,14 @@ void main() {
             const local=samples?.current?.local??Math.max(0,(time-(m.offsetMs||0)/1000)*(m.rate||1));
             const loop=samples?.current?.loop??m.loop,frame=D.motionFrame(motion,local,loop);
             const facial=!work||m.jointMorphs;
-            const pose=this._mmdPose(m,motion,frame,facial),bones=pose.transforms;
-            if(samples?.previous&&samples.alpha<1){
-                const prev=samples.previous,a=samples.alpha;
-                const old=this._mmdPose(m,prev.motion,D.motionFrame(prev.motion,prev.local,prev.loop),facial);
+            const prev=samples?.alpha<1?samples.previous:null;
+            const prevFrame=prev?D.motionFrame(prev.motion,prev.local,prev.loop):0;
+            const stance=prev?.motion.support&&motion.support?
+                root.PulseDanceRoutine.blendSupport(prev.motion.support(prevFrame),motion.support(frame),samples.alpha):null;
+            const pose=this._mmdPose(m,motion,frame,facial,stance),bones=pose.transforms;
+            if(prev){
+                const a=samples.alpha;
+                const old=this._mmdPose(m,prev.motion,prevFrame,facial,stance);
                 for(let i=0;i<bones.length;i++){
                     const p=bones[i],o=old.transforms[i];
                     p.p=p.p.map((v,k)=>o.p[k]+(v-o.p[k])*a);
@@ -10468,12 +10493,14 @@ void main() {
                 let local=regular;
                 if(clip.musicalClock&&clip.motion?.procedural&&this.autoShowPlan){
                     const beat=t=>root.PulseAutoShow.beatAt(this.autoShowPlan,t);
-                    local=Math.max(0,(beat(t)-Math.floor(beat(clip.start)+1e-7))*.5)+clip.motionStart;
+                    local=clip.danceCycle&&root.PulseDanceRoutine?
+                        root.PulseDanceRoutine.local(clip,beat(t)):
+                        Math.max(0,(beat(t)-Math.floor(beat(clip.start)+1e-7))*.5)+clip.motionStart;
                 }
                 return {motion:clip.motion,loop:clip.loop,local};
             };
             return {current:sample(current,at,state.local),alpha:state.alpha,
-                previous:previous?sample(previous,previous.end,state.previousLocal):null};
+                previous:previous?sample(previous,previous.danceCycle&&current.danceCycle?at:previous.end,state.previousLocal):null};
         }
         _physicsSampler(m,samples){
             // A single shared IK work allowance for all additional steps of
@@ -13702,6 +13729,14 @@ function vector(x,d,label,min=-100,max=100){const a=x??d;if(!Array.isArray(a)||a
 function normalizeClip(c={},duration=7200){
  const start=number(c.start,0,0,duration,'Début du clip'),end=number(c.end,duration,0,duration,'Fin du clip');
  if(end<=start)throw Error('La fin du clip doit suivre son début.');
+ if(c.danceCycle!==undefined){
+  const cycle=c.danceCycle;
+  if(cycle?.version!==1||![6,8].includes(cycle.beats)||typeof cycle.swing!=='boolean'||
+    typeof cycle.crowd!=='boolean'||!Number.isFinite(cycle.phase)||Math.abs(cycle.phase)>16||
+    !Number.isFinite(c.proceduralEnergy)||c.proceduralEnergy<0||c.proceduralEnergy>1||
+    !['pose','step','wave','clap','reach','idol','spin'].includes(c.proceduralStyle))
+   throw Error('Cycle de danse MMD invalide.');
+ }
  return {...c,...(root.PulseMotionSync?.normalizeClip(c)||{}),id:String(c.id||''),start,end,motionAssetId:c.motionAssetId||null,rate:number(c.rate,1,.25,4,'Vitesse'),motionStart:number(c.motionStart,0,0,7200,'Départ VMD'),transition:Math.min(number(c.transition,0,0,5,'Transition'),end-start),loop:c.loop!==false,camera:!!c.camera};
 }
 function normalizeTrack(raw=[],kind='camera',duration=7200){
@@ -14217,9 +14252,15 @@ async function applyDirector(app,scene){
    m.useIK=scene.mmd.ik!==false&&slot.ik!==false;m.directorTransform={...slot,x:positions[i][0],y:positions[i][1],z:positions[i][2]};
    const targetRig=meta.get(model.id).info?.rig||(root.PulseRigMap&&m.pmx&&root.PulseRigMap.profile(m.pmx));
    const mapped=new Map();
+   const routine=clips.some(c=>c.danceCycle&&!c.motionAssetId)&&root.PulseDanceRoutine?.bind(m.pmx);
    m.directorClips=clips.map(c=>{
-    let motion=cache.get(c.motionAssetId)||(c.proceduralStyle&&root.PulseAutoShow?root.PulseAutoShow.proceduralMotion(m.bones,c.proceduralStyle,c.proceduralEnergy):emptyMotion());
-    if(targetRig&&root.PulseRigMap&&motion.boneTracks.size&&!motion.procedural){
+    let motion=cache.get(c.motionAssetId);
+    if(!motion){
+     if(c.danceCycle&&routine)motion=routine(c);
+     else motion=c.proceduralStyle&&root.PulseAutoShow?
+      root.PulseAutoShow.proceduralMotion(m.bones,c.proceduralStyle,c.proceduralEnergy):emptyMotion();
+    }
+    if(!motion.procedural&&targetRig&&root.PulseRigMap&&motion.boneTracks.size){
      const label=c.rigSource||meta.get(c.motionAssetId)?.info?.model;
      const sources=models.map(a=>meta.get(a.id)).filter(f=>c.rigSource?f.name===label:f.info?.name===label);
      const source=sources.length===1?sources[0].info?.rig:null,ref=JSON.stringify([label,c.motionAssetId]);
@@ -14832,6 +14873,39 @@ function dancePhrase(plan,token,sec,i,j,lead){
  const style=pool[C.hashText(key)%pool.length];
  return {start:sec.from,end:sec.to,style,energy,phase:delay?-delay*.25:0,transition:transitionFor(plan,sec)};
 }
+function cycleFor(song,plan,dance){
+ const rhythm=plan.rhythm;
+ const meter=at(rhythm.meterMap,beatAt(plan,dance.start)+rhythm.originBeat+1e-7,'beat');
+ const triple=meter?.numerator===3&&meter.denominator===4;
+ const release=song.release;
+ const score=release?.id==='cartes-de-nuit'&&root.PulseOriginalScore?.album.find(t=>t.id===release.track);
+ const swing=score?score.swing>.56:!!song.analysis?.swing;
+ return {version:1,beats:triple?6:8,swing,phase:dance.phase,crowd:plan.count>1};
+}
+function castFor(model,group){
+ const rotationY=group&&root.PulseDanceRoutine?root.PulseDanceRoutine.facing(model.info?.rig):0;
+ return {modelAssetId:model.id,motionAssetId:null,rate:1,scale:group?.86:1,rotationY};
+}
+// A frozen show contains the edited gestures, including per-person offsets.
+// Casting them is explicit and must leave the five protected tracks intact.
+function castGestures(song,raw){
+ const p=validate(raw),scene=song.scene,pack=scene.mmd;
+ const models=pack?.files?.filter(f=>f.role==='model');
+ if(!models?.length||p.mode==='off'||p.director||scene.mmdDirector||p.overrides.choreography||
+    pack.files.some(f=>f.role==='motion'||f.role==='pose'))
+  throw Error('Choisis un pack sans mouvement ni pose et conserve les montages Director existants.');
+ const slots=p.danceTracks.map((track,index)=>({
+  ...castFor(models[index%models.length],p.count>1),ik:pack.ik!==false,
+  clips:track.map(d=>({start:d.start,end:d.end,motionAssetId:null,rate:1,motionStart:0,
+   transition:d.transition,loop:true,camera:false,proceduralStyle:d.style,
+   proceduralEnergy:d.energy,musicalClock:true,danceCycle:cycleFor(song,p,d)}))
+ }));
+ p.director=D.normalizeDirector({duration:p.duration,rhythm:clone(p.rhythm),count:p.count,
+  enabled:true,spacing:1.55,useCamera:false,slots,formations:p.formations,
+  cameraTrack:p.cameraTrack,lightTrack:p.lightTrack});
+ p.packId=pack.id;p.basis=sourceKey(song);p.locks.choreography=true;
+ return validate(p);
+}
 function generate(song,{seed=0,mood='balanced'}={}){
  bounded(song.duration,.1,7200,'Durée du spectacle');if(!['balanced','calm','concert'].includes(mood))throw Error('Style de spectacle inconnu.');
  const s=song.scene||{},rhythm=rhythmFor(song),sections=sectionsFor(song,rhythm),models=(s.mmd?.files||[]).filter(f=>f.role==='model'),motions=(s.mmd?.files||[]).filter(f=>f.role==='motion'),count=clamp(s.mmdDirector?.count||models.length||s.cast?.length||1,1,models.length?4:3);
@@ -14858,9 +14932,11 @@ function generate(song,{seed=0,mood='balanced'}={}){
   plan.lightTrack.push({time:sec.from,intensity:sec.role==='silence'?.45:clamp(.55+energy*.85,.55,1.4),color:palette.map((v,j)=>clamp(v+(sec.role==='chorus'&&j===0?.15:0),0,1)),easing:'smooth'});
  }
  if(models.length){
-  const slots=Array.from({length:count},(_,j)=>{const model=models[j%models.length];return {modelAssetId:model.id,motionAssetId:null,rate:1,scale:1,rotationY:0,ik:s.mmd?.ik!==false,clips:sections.map((sec,i)=>{
+  const slots=Array.from({length:count},(_,j)=>{
+   const model=models[j%models.length],group=count>1&&!motions.length;
+   return {...castFor(model,group),ik:s.mmd?.ik!==false,clips:sections.map((sec,i)=>{
    const motion=sec.role==='silence'?null:chooseMotion(motions,model,sec.energy,token,j,i),d=plan.danceTracks[j][i];
-   const sync=motion?.info?.sync?root.PulseMotionSync.normalize(motion.info.sync,motion.info.duration):null;return {start:sec.from,end:sec.to,motionAssetId:motion?.id||null,rate:1,sourceBpm:sync?.bpm||null,loopBeats:sync?.loopBeats||null,motionStart:sync?.firstBeat||0,transition:d.transition,loop:true,camera:false,proceduralStyle:motion?null:d.style,proceduralEnergy:d.energy,musicalClock:!motion};
+   const sync=motion?.info?.sync?root.PulseMotionSync.normalize(motion.info.sync,motion.info.duration):null;return {start:sec.from,end:sec.to,motionAssetId:motion?.id||null,rate:1,sourceBpm:sync?.bpm||null,loopBeats:sync?.loopBeats||null,motionStart:sync?.firstBeat||0,transition:d.transition,loop:true,camera:false,proceduralStyle:motion?null:d.style,proceduralEnergy:d.energy,musicalClock:!motion,...(!motion?{danceCycle:cycleFor(song,plan,d)}:{})};
   })};});
   plan.director=D.normalizeDirector({duration:song.duration,rhythm:clone(rhythm),count,enabled:true,spacing:1.55,useCamera:false,slots,formations:plan.formations,cameraTrack:plan.cameraTrack,lightTrack:plan.lightTrack});
   if(motions.length)plan.warnings.push(motions.some(m=>m.info?.sync)?'VMD calés avec les tempos source fournis. Les motions sans réglage gardent leur vitesse originale. Vérifier les pas et les boucles.':'Les VMD fournis sont montés en phrases et bouclés si nécessaire. Leur tempo propre n’est pas deviné ni corrigé automatiquement.');
@@ -14912,7 +14988,7 @@ function prepare(song,{enabled=true,regenerate=false,seed,mood,unlock=[]}={}){
 }
 // An explicit edit protects only the affected tracks. An imported Director
 // or a hand-authored scene is never rewritten from this view.
-function editPhrase(plan,index,{lead,dancer,style}={}){
+function editPhrase(plan,index,{lead,dancer,style,energy,phase}={}){
  const p=validate(plan),f=p.formations[index];
  if(p.mode==='off'||!f||!Number.isInteger(index))throw Error('Phrase absente ou spectacle désactivé.');
  if(lead!==undefined&&lead!==f.lead){
@@ -14930,13 +15006,21 @@ function editPhrase(plan,index,{lead,dancer,style}={}){
   if(p.director)p.director.formations=clone(p.formations);
   p.locks.formations=true;
  }
- if(style!==undefined){
+ if(style!==undefined||energy!==undefined||phase!==undefined){
   if(p.overrides.choreography)throw Error('La chorégraphie manuelle a la priorité.');
   const d=p.danceTracks[dancer]?.[index],clip=p.director?.slots[dancer]?.clips[index];
-  if(!d||!Number.isInteger(dancer)||!STYLES.includes(style))throw Error('Danse ou danseur absent.');
+  if(!d||!Number.isInteger(dancer)||style!==undefined&&!STYLES.includes(style))throw Error('Danse ou danseur absent.');
   if(clip?.motionAssetId)throw Error('Modifie cette motion VMD dans Director.');
-  if(clip)clip.proceduralStyle=style;
-  d.style=style;p.locks.choreography=true;
+  if(style!==undefined)d.style=style;
+  if(energy!==undefined)d.energy=bounded(energy,0,1,'Énergie de danse');
+  if(phase!==undefined)d.phase=bounded(phase,-16,16,'Phase');
+  if(clip){
+   clip.proceduralStyle=d.style;
+   clip.proceduralEnergy=d.energy;
+   if(clip.danceCycle)clip.danceCycle.phase=d.phase;
+   else if(phase!==undefined||energy!==undefined)clip.danceCycle=cycleFor({},p,d);
+  }
+  p.locks.choreography=true;
  }
  return validate(p);
 }
@@ -14996,7 +15080,7 @@ function proceduralMotion(bones,style='step',energy=.5){
 }
 function references(scene){const p=scene?.autoShow;if(!p?.director)return [];return D.assetReferences({mmdDirector:p.director});}
 function remapPlan(scene,map){const p=scene?.autoShow;if(!p)return scene;const s=clone(scene);if(p.director){const d=clone(p.director);for(const slot of d.slots){for(const key of ['modelAssetId','motionAssetId'])if(slot[key]){if(!map.has(slot[key]))throw Error('Média du spectacle automatique absent.');slot[key]=map.get(slot[key]);}for(const c of slot.clips)if(c.motionAssetId){if(!map.has(c.motionAssetId))throw Error('Motion automatique absente.');c.motionAssetId=map.get(c.motionAssetId);}}s.autoShow.director=d;}s.autoShow.snapshots=snapshots(s);return s;}
-root.PulseAutoShow={TRACKS,STAGES,STYLES,generate,prepare,validate,editPhrase,snapshots,legacyLocks,trackProtection,referenceChart,rhythmFor,sectionsFor,sourceKey,effectiveDirector,sample,beatAt,at,motionFeatures,proceduralMotion,references,remapPlan};
+root.PulseAutoShow={TRACKS,STAGES,STYLES,generate,prepare,validate,editPhrase,castGestures,snapshots,legacyLocks,trackProtection,referenceChart,rhythmFor,sectionsFor,sourceKey,effectiveDirector,sample,beatAt,at,motionFeatures,proceduralMotion,references,remapPlan};
 if(typeof module!=='undefined')module.exports=root.PulseAutoShow;
 })(globalThis);
 </script><script>/* A seekable stage chart. Edits live only in the open Auto Show form. */
@@ -15022,9 +15106,34 @@ if(typeof module!=='undefined')module.exports=root.PulseAutoShow;
             '<label>Soliste à l’arrivée<select id="asLead"></select></label>'+
             '<label>Interprète<select id="asDancer"></select></label>'+
             '<label>Geste<select id="asStyle"></select></label></div>'+
+            '<div class="auto-show-options" id="asGestureControls">'+
+            '<label>Intensité <output id="asAmount" for="asEnergy"></output><input id="asEnergy" type="range" min="0" max="100" step="1"></label>'+
+            '<label>Retard en temps<input id="asDelay" type="number" step="0.25" min="-16" max="16" required aria-describedby="asCycle"></label></div>'+
+            '<p id="asCycle"></p><button id="asGestureFile" type="button" hidden>Télécharger le geste VMD</button>'+
             '<p class="muted" id="asPhraseNote"></p>';
         document.querySelector('#modal .auto-show-summary').before(panel);
         const phrase=byId('asPhrase'),travel=byId('asTravel'),lead=byId('asLead'),dancer=byId('asDancer'),style=byId('asStyle');
+        const energy=byId('asEnergy'),delay=byId('asDelay'),save=byId('asGestureFile');
+        const status=byId('asMessage'),owner=root.PulseApp.song;
+        const members=owner.scene.mmd?.files?.filter(f=>f.role==='model');
+        if(!manual&&!plan.director&&members?.length&&!protection.overrides.choreography&&
+            !owner.scene.mmd.files.some(f=>f.role==='motion'||f.role==='pose')){
+            const wrap=document.createElement('div'),action=document.createElement('button');
+            const desc=document.createElement('p');
+            desc.textContent='Conserver les '+plan.count+' places du spectacle. '+
+                (members.length<plan.count?'Les modèles sont réutilisés dans l’ordre du pack.':
+                 members.length>plan.count?'Les modèles supplémentaires restent en réserve.':'Chaque modèle reprend une place.');
+            action.type='button';action.id='asCastGestures';action.textContent='Confier les gestes aux modèles MMD';
+            action.onclick=()=>{
+                try{
+                    draft=A.castGestures(owner,draft);
+                    const lock=byId('asLock-choreography');lock.checked=true;lock.disabled=true;
+                    status.textContent='Distribution en attente. Enregistre le spectacle pour la conserver.';
+                    wrap.remove();fields();phrase.focus();
+                }catch(e){status.textContent=e.message;}
+            };
+            wrap.append(desc,action);phrase.parentElement.before(wrap);
+        }
         const ctx=byId('asFloor').getContext('2d');
         const hasManual=protection.overrides.formations;
         const useDirector=!!(hasManual&&manual?.formations?.length);
@@ -15106,6 +15215,10 @@ if(typeof module!=='undefined')module.exports=root.PulseAutoShow;
                 (Number.isFinite(min)?' · écart entre centres '+min.toFixed(4):'')+
                 (nearest?.distance<1.02?' · croisement à vérifier':'');
         }
+        const preview=root.PulseGesturePreview?.mount(panel,()=>{
+            const slot=draft.director?.slots[Number(dancer.value)];
+            return {slot,clip:style.disabled?null:slot?.clips[index()]};
+        });
         function fields(){
             const i=index(),j=Number(dancer.value),f=pose();
             lead.value=f.lead;lead.disabled=!!hasManual||plan.count<2;
@@ -15114,10 +15227,23 @@ if(typeof module!=='undefined')module.exports=root.PulseAutoShow;
             style.disabled=!!fixed;style.replaceChildren();
             if(fixed)style.append(new Option(clip?.motionAssetId?'Motion VMD':'Piste manuelle',''));
             else for(const key of A.STYLES)style.append(new Option(actions[key],key,false,key===gesture.style));
+            byId('asGestureControls').hidden=!!fixed;
+            save.hidden=!!fixed||!clip?.danceCycle;
+            const cycle=byId('asCycle');
+            cycle.hidden=!!fixed;
+            if(!fixed){
+                energy.value=Math.round(gesture.energy*100);delay.value=Number((-gesture.phase).toFixed(4));
+                byId('asAmount').textContent=energy.value+' %';
+                cycle.textContent='Un retard négatif avance le geste.'+(clip?.danceCycle?
+                    ' Deux mesures de '+(clip.danceCycle.beats/2)+' temps'+
+                    (clip.danceCycle.swing?' en swing':'')+'. Le VMD contient la boucle à 120 BPM, retard compris.':
+                    clip?' Modifier le retard ou l’intensité active les nouveaux appuis sur cette phrase.':'');
+            }
             byId('asPhraseNote').textContent=(hasManual?'Formations manuelles prioritaires. ':'')+
                 (fixed?'Pour modifier la motion, utilise Director. ':'')+
                 'Un changement protège la piste concernée. Utilise « Enregistrer » pour le conserver.';
             draw();
+            preview?.();
         }
         function apply(track,change){
             try{
@@ -15131,6 +15257,32 @@ if(typeof module!=='undefined')module.exports=root.PulseAutoShow;
         }
         lead.onchange=()=>apply('formations',{lead:Number(lead.value)});
         style.onchange=()=>apply('choreography',{style:style.value,dancer:Number(dancer.value)});
+        energy.oninput=()=>{byId('asAmount').textContent=energy.value+' %';};
+        energy.onchange=()=>apply('choreography',{energy:Number(energy.value)/100,dancer:Number(dancer.value)});
+        delay.onchange=()=>{
+            if(!delay.reportValidity())return;
+            apply('choreography',{phase:-Number(delay.value),dancer:Number(dancer.value)});
+        };
+        save.onclick=async()=>{
+            if(save.disabled||save.hidden)return;
+            const app=root.PulseApp,snapshot=draft,j=Number(dancer.value),i=index();
+            const slot=snapshot.director.slots[j],clip=slot.clips[i];
+            save.disabled=true;
+            try{
+                const asset=await app.store.get('assets',slot.modelAssetId);
+                if(!asset?.blob)throw Error('Modèle du geste introuvable.');
+                const bytes=await asset.blob.arrayBuffer();
+                if(!panel.isConnected||!panel.closest('dialog')?.open)return;
+                if(app.song!==owner||snapshot!==draft||index()!==i||j!==Number(dancer.value))
+                    throw Error('La sélection a changé. Relance le téléchargement.');
+                const M=root.PulseMMD,pmx=new Uint8Array(bytes)[1]===77;
+                const model=(pmx?M.parsePmx:M.parsePmd)(bytes,{full:true});
+                const vmd=root.PulseDanceRoutine.exportMotion(model,clip);
+                root.PulseServices.download(vmd,'Geste-D'+(j+1)+'-phrase-'+(i+1)+'.vmd','application/octet-stream');
+                status.textContent='Geste exporté. Tu peux ajouter ce VMD au modèle et le modifier dans l’atelier de mouvement.';
+            }catch(e){if(panel.isConnected)status.textContent=e.message;}
+            finally{save.disabled=false;}
+        };
         dancer.onchange=fields;
         phrase.onchange=()=>{travel.value=100;fields();};
         travel.oninput=draw;
@@ -16622,6 +16774,436 @@ root.PulseAutoShowApp=install;
     root.PulseCalibration=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
+</script><script>/* Auto Show rehearsal. One user-started, silent loop at its 120 BPM source
+ * tempo. The active song's cast, camera and transport stay untouched. */
+(function(root){
+    'use strict';
+    function mount(panel,source){
+        const $=id=>panel.querySelector('#'+id);
+        const box=document.createElement('div');
+        box.className='as-gesture-preview';box.hidden=true;
+        box.innerHTML='<button id="asTry" type="button" aria-controls="asGestureView" aria-expanded="false">Essayer le geste</button>'+
+            '<div id="asGestureView" hidden>'+
+            '<canvas id="asGestureCanvas" width="600" height="360" aria-label="Répétition du geste MMD"></canvas>'+
+            '<label>Image du geste<input type="range" min="0" step="1" value="0" id="asGestureFrame"></label>'+
+            '<div><button id="asGesturePlay" type="button" aria-pressed="false">Lire une fois</button>'+
+            '<span id="asGestureTime" aria-live="off"></span></div></div>'+
+            '<p role="status" id="asGestureStatus"></p>';
+        $('asGestureFile').before(box);
+        const modal=panel.closest('dialog'),app=root.PulseApp,owner=app.song;
+        const open=$('asTry'),view=$('asGestureView'),play=$('asGesturePlay');
+        const status=$('asGestureStatus'),frame=$('asGestureFrame'),time=$('asGestureTime');
+        const current=()=>modal.open&&panel.isConnected&&app.song===owner;
+        let stage=null,bind=null,ready=null,generation=0,fence=null,request=0,playing=false;
+        let stamp=0,lastDraw=-Infinity;
+        function stop(){
+            playing=false;
+            play.textContent='Lire une fois';play.setAttribute('aria-pressed','false');
+        }
+        function release(){
+            generation++;
+            cancelAnimationFrame(request);request=0;
+            stop();bind=null;ready=null;
+            frame.disabled=play.disabled=true;
+            const prev=stage;stage=null;
+            if(!prev)return;
+            prev.onError=prev.onRestored=null;
+            if(fence&&!prev.gl.isContextLost())prev.gl.deleteSync(fence);
+            fence=null;
+            prev.clearCustom();prev.clearDirector();
+            if(prev.gl&&!prev.gl.isContextLost())prev.gl.getExtension('WEBGL_lose_context')?.loseContext();
+        }
+        function close(){
+            release();
+            status.textContent='';
+            view.hidden=true;open.textContent='Essayer le geste';open.setAttribute('aria-expanded','false');
+        }
+        function fail(error){
+            close();
+            status.textContent=error.message||'Aperçu indisponible. Le geste reste modifiable.';
+        }
+        function schedule(){
+            if(!request)request=requestAnimationFrame(tick);
+        }
+        function tick(now){
+            request=0;
+            if(!current()||!stage||!stage.available||!panel.open||document.hidden){stop();return;}
+            if(!bind||stage.gl.isContextLost())return;
+            const gl=stage.gl;
+            try{
+                if(fence){
+                    const state=gl.clientWaitSync(fence,0,0);
+                    if(state===gl.TIMEOUT_EXPIRED){schedule();return;}
+                    gl.deleteSync(fence);fence=null;
+                    if(state===gl.WAIT_FAILED)throw Error('Aperçu interrompu. Relance le geste.');
+                }
+                if(playing){
+                    if(now-lastDraw<1000/30-1){schedule();return;}
+                    frame.value=Math.min(Number(frame.max),Math.round((now-stamp)*.03));
+                }
+                const index=Number(frame.value),seconds=index/30;
+                time.textContent='Image '+index+' / '+frame.max+' · '+seconds.toFixed(2)+' s';
+                frame.setAttribute('aria-valuetext',time.textContent);
+                stage.render(seconds,120,{preview:true});
+                if(!stage?.available)return;
+                lastDraw=now;
+                fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+                if(!fence)throw Error('Aperçu interrompu. Relance le geste.');
+                if(index>=Number(frame.max))stop();
+                if(playing)schedule();
+            }catch(e){fail(e);}
+        }
+        function refresh(){
+            const {slot,clip}=source();
+            if(!clip?.danceCycle||clip.motionAssetId){
+                close();box.hidden=true;return;
+            }
+            box.hidden=false;
+            if(view.hidden)return;
+            if(ready!==slot.modelAssetId){load(slot.modelAssetId);return;}
+            if(!bind)return;
+            stop();
+            const motion=bind(clip);
+            if(!motion.matchedBones){fail(Error('Aucun os de danse reconnu sur ce modèle.'));return;}
+            frame.max=motion._maxFrame;
+            const actor=stage.custom;
+            stage.modelRotation=slot.rotationY||0;
+            actor.sampleDance=t=>motion.sampleDance(t+clip.danceCycle.phase*15);
+            actor._maxFrame=motion._maxFrame;
+            actor.loop=false;actor.procedural=true;actor.useIK=slot.ik!==false&&owner.scene.mmd.ik!==false;
+            frame.disabled=play.disabled=false;
+            status.textContent=motion.matchedBones+' os · 120 BPM · sans son';
+            schedule();
+        }
+        async function load(id){
+            release();
+            ready=id;
+            const serial=generation;
+            const valid=()=>serial===generation&&current()&&panel.open&&!view.hidden;
+            status.textContent='Préparation du geste…';
+            try{
+                const asset=await app.store.get('assets',id);
+                const bytes=await asset?.blob?.arrayBuffer();
+                if(!valid())return;
+                if(!bytes)throw Error('Modèle du geste introuvable.');
+                const textures=[];
+                for(const f of owner.scene.mmd.files){
+                    if(f.role!=='texture')continue;
+                    const entry=await app.store.get('assets',f.id);
+                    if(!valid())return;
+                    if(entry?.blob)textures.push({...entry,name:f.name});
+                }
+                const old=$('asGestureCanvas'),canvas=old.cloneNode(false);
+                old.replaceWith(canvas);
+                const local=stage=new root.PulseStage.Stage(canvas);
+                if(!stage.available)throw Error('Aperçu WebGL 2 indisponible. Le fichier reste exportable.');
+                stage.onError=()=>{if(valid())fail(Error('Scène interrompue. Relance le geste pour reprendre à la même image.'));};
+                stage.previewLimit=[840,450];stage.quality=1;stage.cameraMode='rehearsal';
+                stage.cinematicLighting=true;stage.lights=true;stage.reducedEffects=!!app.settings.reducedEffects;
+                stage.reduceMotion=!!app.settings.reduceMotion;
+                stage.setStage(owner.scene.stage||'arena');
+                await local.loadMMD(bytes,[],null,textures,asset.name);
+                if(!valid()){local.clearCustom();return;}
+                bind=root.PulseDanceRoutine.bind(local.custom.pmx);
+                refresh();
+            }catch(e){if(valid())fail(e);}
+        }
+        open.onclick=()=>{
+            if(!view.hidden){close();return;}
+            view.hidden=false;open.setAttribute('aria-expanded','true');open.textContent='Refermer le geste';
+            refresh();
+        };
+        frame.oninput=()=>{stop();schedule();};
+        play.onclick=()=>{
+            if(playing){stop();return;}
+            if(frame.value===frame.max)frame.value=0;
+            stamp=performance.now()-Number(frame.value)*1000/30;
+            playing=true;play.textContent='Pause';play.setAttribute('aria-pressed','true');schedule();
+        };
+        const interrupt=()=>{if(document.hidden)stop();else if(bind&&!view.hidden)schedule();};
+        const toggle=()=>{if(!panel.open)close();};
+        panel.addEventListener('toggle',toggle);
+        document.addEventListener('visibilitychange',interrupt);
+        const observer=new MutationObserver(()=>{if(!panel.isConnected||!modal.open)cleanup();});
+        observer.observe(modal,{attributes:true,attributeFilter:['open'],childList:true,subtree:true});
+        function cleanup(){
+            observer.disconnect();release();
+            document.removeEventListener('visibilitychange',interrupt);
+            panel.removeEventListener('toggle',toggle);
+            modal.removeEventListener('close',cleanup);
+        }
+        modal.addEventListener('close',cleanup);
+        return refresh;
+    }
+    root.PulseGesturePreview={mount};
+})(globalThis);
+</script><script>/* Auto Show, cycle 1. Original steps in the performer's bind space.
+ * A beat occupies 15 VMD frames. The transport selects the beat, while
+ * this module only shapes the movement inside the loop. */
+(function(root){
+    'use strict';
+    const S=root.PulseSkeleton||(typeof require==='function'&&require('./skeleton.js'));
+    const R=root.PulseRigMap||(typeof require==='function'&&require('./rig-map.js'));
+    const zero=[0,0,0],id=[0,0,0,1],pi=Math.PI;
+    const clamp=(v,l,h)=>Math.max(l,Math.min(v,h));
+    const add=(a,b)=>a.map((v,i)=>v+b[i]);
+    const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+    const scale=(a,w)=>a.map(x=>x*w);
+    const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+    const length=a=>Math.hypot(...a);
+    const unit=a=>scale(a,1/(length(a)||1));
+    const inv=q=>[-q[0],-q[1],-q[2],q[3]];
+    const mul=S.multiply,rot=S.rotate;
+    const wrap=(v,n)=>v-n*Math.floor(v/n);
+    const smooth=x=>x*x*(3-2*x);
+
+    // Time on the performance grid, including a negative canon offset.
+    function local(clip,beat){
+        const {beats,phase}=clip.danceCycle;
+        return .5*wrap(beat+phase,beats);
+    }
+    function clock(t,cycle,style,energy){
+        const triplet=cycle.beats===6,bar=cycle.beats/2;
+        const f=t-Math.floor(t);
+        // Smoothly place the offbeat at two thirds without a speed jump.
+        if(cycle.swing)t-=2/9*Math.sin(pi*f)**2;
+        const quiet=style==='pose',amplitude=quiet?.1:.34+.66*energy;
+        const bounce=Math.sin(pi*t)**2;
+        const sway=Math.cos(2*pi*t/(triplet?6:2));
+        const accent=.5+.5*Math.cos(t*2*pi/bar);
+        const breath=Math.sin(t*2*pi/cycle.beats);
+        const turn=style==='spin'?2*pi*smooth(clamp((t/bar-.5),0,1)):0;
+        return {t,bar,amplitude,bounce,sway,accent,breath,turn,quiet,triplet};
+    }
+    function support(c,style){
+        const {amplitude:a,bounce,sway,breath,accent,triplet,quiet,t}=c;
+        const shift=scale([-.053*sway,-.025-.055*(1-bounce)*(.7+.3*accent),.014*breath],a);
+        const period=triplet?3:1;
+        const phase=wrap(t,2*period);
+        const f=phase%period,sign=phase<period?1:-1;
+        const arc=quiet||f>=1?0:Math.sin(pi*f)**2;
+        const power=style==='step'||style==='idol'?1:.59;
+        return {shift,lift:sign*arc*power*a};
+    }
+    function blendSupport(old,next,t){
+        // Mix a signed step, not two independent lifted feet. With opposing
+        // steps the transfer through double support has zero vertical speed.
+        const a=old.lift*(1-t),b=next.lift*t,total=Math.abs(a)+Math.abs(b);
+        const lift=total?(a+b)*Math.abs(a+b)/total:0;
+        return {shift:add(scale(old.shift,1-t),scale(next.shift,t)),lift};
+    }
+    function arms(upper,lower,tip,sign){
+        if(!upper||!lower||!tip)return null;
+        const u=sub(lower.pos,upper.pos),v=sub(tip.pos,lower.pos);
+        const a=length(u),b=length(v),span=a+b;
+        if(Math.min(a,b)<1e-5)return null;
+        // Solve in the space of the shoulder. Keep an outward elbow pole
+        // while the hand crosses in front of the chest.
+        return (target,basis,crowd)=>{
+            const direction=unit(rot(basis,target));
+            const dist=clamp(length(target)*span,Math.abs(a-b)+1e-6,span*.987);
+            const along=(a*a+dist*dist-b*b)/(2*dist);
+            const pole=rot(basis,crowd?[sign*.26,-.9,-.47]:[sign*.92,-.71,-.28]);
+            const normal=unit(sub(pole,scale(direction,dot(direction,pole))));
+            const elbow=add(scale(direction,along),scale(normal,Math.sqrt(Math.max(0,a*a-along*along))));
+            const shoulder=R.between(u,elbow);
+            const wrist=sub(scale(direction,dist),elbow);
+            const forearm=R.between(v,rot(inv(shoulder),wrist));
+            return [shoulder,forearm];
+        };
+    }
+    function hand(c,style,sign,inset,crowd){
+        const {t,amplitude:a,bounce,sway,breath,accent,bar}=c;
+        const side=.5+.5*sign*Math.cos(t*pi/bar);
+        const beat=sign*Math.cos(t*pi),lift=.5+.5*beat;
+        let x=.27,y=-.76,z=.42;
+        switch(style){
+        case 'clap':
+            // Close on the beat. Retain the gap between the two palms.
+            x=.203-inset+(.41+.25*a)*bounce;
+            y=-.2+.085*breath;z=.69-.13*bounce;break;
+        case 'wave':
+            x=.33+.2*Math.sin(2*pi*t)*side;
+            y=-.58+1.24*side;
+            z=.49+.13*a*(1-side);break;
+        case 'reach':
+            x=.37+.13*side;y=-.52+1.23*side;
+            z=.66-.42*side;break;
+        case 'idol':
+            x=.26+.12*sway*sign;y=-.51+.91*lift;
+            z=.52+.19*(1-lift);break;
+        case 'step':
+            x=.23+.095*accent;y=-.76+.18*bounce;
+            z=.22+.4*lift;break;
+        case 'spin':
+            x=.69-.45*(1-Math.cos(c.turn))*.5;
+            y=.015+.22*sign*breath;z=.34+.34*accent;break;
+        default:
+            z=.19+.05*breath;y=-.91;x=.27;
+        }
+        // A compact group opens the arms toward the audience, keeping
+        // side-by-side dancers clear without changing their stage positions.
+        if(crowd&&x>.17){z+=.5*(x-.17);x=.17;}
+        const strength=style==='clap'?1:.42+.58*a;
+        return [sign*x,-.88+strength*(y+.88),.12+strength*(z-.12)];
+    }
+
+    function leg(bones,upper,knee,ankle,ik){
+        if(!upper||!knee||!ankle)return null;
+        const a=sub(knee.pos,upper.pos),b=sub(ankle.pos,knee.pos);
+        const span=length(a)+length(b);
+        if(Math.min(length(a),length(b))<1e-5)return null;
+        const source=ik?.ik;
+        const named=i=>bones[i]?.name;
+        const match=source?.links.length===2&&named(source.target)===ankle.name&&
+            named(source.links[0].bone)===knee.name&&named(source.links[1].bone)===upper.name;
+        // Prepare just this limb. No unrelated grant, secondary simulation,
+        // external parent or facial controller may run during synthesis.
+        const joint=bone=>({name:bone.name,fixedAxis:bone.fixedAxis,localAxes:bone.localAxes});
+        const links=match?source.links.map((link,i)=>({...link,bone:1-i})):
+            [{bone:1,limited:true,min:[0,0,0],max:[2.68,0,0]},{bone:0}];
+        const limb=[joint(upper),{...joint(knee),parent:0},{name:ankle.name,parent:1},
+            {name:'goal',pmdType:ik?.pmdType,ik:{target:2,loops:12,limit:Math.PI,links}}];
+        const plan=S.compile(limb),reach=sub(ankle.pos,upper.pos);
+        return {span,match,solve(shift,foot){
+            const goal=add(reach,sub(foot,shift));
+            const nodes=[zero,a,b,goal].map(p=>({p,q:id}));
+            S.solve(limb,nodes,plan);
+            const top=nodes[0].q,lower=nodes[1].q;
+            return [top,lower,inv(mul(top,lower))];
+        }};
+    }
+    function prepare(model){
+        const bones=model.bones,profile=R.describe(R.profile(model));
+        const lookup=new Map(bones.map(b=>[b.name,b]));
+        const get=k=>lookup.get(profile.parts.get(k)?.name);
+        const basis=profile.basis||id,undo=inv(basis);
+        const orient=(x,y,z)=>mul(basis,mul(S.fromEuler([x,y,z]),undo));
+        const center=get('center'),origin=get('root'),spine=get('spine'),head=get('head');
+        const sides=['left','right'].map((side,i)=>{
+            const part=name=>get(side+'.'+name);
+            const sign=i?-1:1,arm=part('arm'),elbow=part('forearm'),wrist=part('wrist');
+            const hip=part('thigh'),knee=part('shin'),ankle=part('ankle'),goal=part('footIK');
+            const swing=arms(arm,elbow,wrist,sign);
+            const reach=leg(bones,hip,knee,ankle,goal);
+            let inset=.47;
+            if(swing&&spine){
+                const x=rot(undo,sub(arm.pos,spine.pos))[0];
+                const span=length(sub(arm.pos,elbow.pos))+length(sub(elbow.pos,wrist.pos));
+                inset=clamp(Math.abs(x)/span,.2,.65);
+            }
+            return {arm,elbow,wrist,hip,knee,ankle,goal,sign,swing,reach,inset};
+        });
+        const legs=sides.every(s=>s.reach);
+        const stride=legs?Math.min(...sides.map(s=>s.reach.span)):0;
+        const pivot=origin&&center?sub(center.pos,origin.pos):zero;
+        const articulated=head||spine||legs||sides.some(s=>s.arm||s.wrist);
+        return function pose(c,style,crowd,stance=support(c,style)){
+            const keys=new Map();
+            function key(bone,q,p=zero){
+                if(bone)keys.set(bone.name,{pos:p,rot:q});
+            }
+            const {amplitude:a,t,bounce,sway,bar}=c;
+            const variation=Math.sin(t*pi/bar),turn=origin?c.turn:0;
+            if(origin&&articulated){
+                const yaw=orient(0,turn,0);
+                key(origin,yaw,sub(pivot,rot(yaw,pivot)));
+            }
+            const shift=center&&legs?rot(basis,scale(stance.shift,stride)):zero;
+            if(legs)key(center,id,shift);
+            key(spine,orient(-.04-.08*a*bounce,.19*a*variation,.085*a*sway));
+            key(head,orient(.057*a*Math.cos(2*pi*t),-.22*a*variation,-.08*a*sway));
+            for(const s of sides){
+                const {sign,reach,swing}=s;
+                if(swing){
+                    const [upper,lower]=swing(hand(c,style,sign,s.inset,crowd),basis,crowd);
+                    key(s.arm,upper);key(s.elbow,lower);
+                }else if(s.arm)key(s.arm,orient(-.21*a*bounce,0,sign*.25*a*sway));
+                key(s.wrist,orient(.14*a*bounce,sign*.12*variation,
+                    sign*a*(style==='wave'?.49:.15)*Math.sin(2*pi*t)));
+                if(!legs)continue;
+                const amount=Math.max(0,stance.lift*sign);
+                const foot=rot(basis,scale([sign*.046,.12,.098],amount*stride));
+                const [top,bend,ankle]=reach.solve(shift,foot);
+                key(s.hip,top);key(s.knee,bend);key(s.ankle,ankle);
+                if(reach.match)key(s.goal,id,foot);
+            }
+            return keys;
+        };
+    }
+    function bind(model){
+        const make=prepare(model),cache=new Map();
+        const matchedBones=make(clock(0,{beats:8},'pose',.1),'pose',false).size;
+        // Generate only the requested instant during playback. Materialize
+        // full editable tracks on inspection or export, never on a beat cut.
+        function timing(clip,frame){
+            const cycle=clip.danceCycle;
+            return clock(wrap(frame/15,cycle.beats),cycle,clip.proceduralStyle,clip.proceduralEnergy);
+        }
+        function sample(clip,frame,stance){
+            return make(timing(clip,frame),clip.proceduralStyle,clip.danceCycle.crowd,stance);
+        }
+        function tracks(clip){
+            const cycle=clip.danceCycle,style=clip.proceduralStyle;
+            const energy=clamp(clip.proceduralEnergy??.5,0,1);
+            const token=[style,energy,cycle.beats,cycle.swing,cycle.crowd].join(':');
+            const previous=cache.get(token);
+            if(previous){
+                cache.delete(token);cache.set(token,previous);
+                return previous;
+            }
+            const data=new Map(),end=cycle.beats*15;
+            for(let frame=0;frame<end;frame++){
+                const pose=sample(clip,frame);
+                for(const [name,key] of pose){
+                    if(!data.has(name))data.set(name,[]);
+                    data.get(name).push({frame,...key});
+                }
+            }
+            for(const keys of data.values())keys.push({...keys[0],frame:end});
+            if(cache.size>=3)cache.delete(cache.keys().next().value);
+            cache.set(token,data);
+            return data;
+        }
+        function bindClip(clip){
+            return {
+                procedural:true,cycle:clip.danceCycle,_maxFrame:clip.danceCycle.beats*15,
+                sampleDance:(frame,stance)=>sample(clip,frame,stance),
+                support:frame=>support(timing(clip,frame),clip.proceduralStyle),
+                get boneTracks(){return tracks(clip);},
+                matchedBones,
+                morphTracks:new Map(),cameraTracks:[]
+            };
+        }
+        bindClip.matchedBones=matchedBones;
+        return bindClip;
+    }
+    function exportMotion(model,clip){
+        const motion=bind(model)(clip),bones=[];
+        if(!motion.matchedBones)throw Error('Aucun os de danse reconnu sur ce modèle.');
+        const max=motion._maxFrame;
+        // A canon need not start on an integer VMD frame. Bake its phase
+        // into the exported keys and close on the identical first pose.
+        for(let frame=0;frame<=max;frame++){
+            const t=(frame===max?0:frame)+clip.danceCycle.phase*15;
+            for(const [name,key] of motion.sampleDance(t))bones.push({frame,name,...key});
+        }
+        const codec=root.PulseMotionCodec||(typeof require==='function'&&require('./motion-codec.js'));
+        let label='Diva Pulse';
+        try{if(model.name?.trim()&&codec.sjis(model.name).length<=20)label=model.name;}
+        catch{/* A project label can fall back. Bone names must remain exact. */}
+        return codec.writeVmd({model:label,bones});
+    }
+    function facing(profile){
+        const basis=profile&&R.describe(profile).basis;
+        if(!basis)return 0;
+        const [x,,z]=rot(basis,[0,0,1]);
+        return Math.hypot(x,z)>.7?Math.atan2(-x,z)*180/pi:0;
+    }
+    const api={bind,local,exportMotion,blendSupport,facing};
+    root.PulseDanceRoutine=api;
+    if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
 </script><script>/* V21 bounded local ZIP reader. Only data files are returned; no code is run. */
 (function(root){'use strict';
 const MB=1024*1024,MAX={archive:180*MB,total:180*MB,file:80*MB,entries:1200,files:200};
@@ -16721,7 +17303,9 @@ function auditModel(m,name,files=[]){
  const surface=root.PulseMMDSurface||(typeof require==='function'?require('./mmd-surface.js'):null);
  if(surface)warnings.push(...surface.options(m).warnings);
  const boneNames=m.bones.map(b=>b.name),morphNames=m.morphs.filter(x=>[0,1,2,3,8].includes(x.type)||(x.type===4&&m.subUV)).map(b=>b.name);
- const procedural=root.PulseAutoShow?.proceduralMotion(m.bones,'wave',.5).matchedBones||0;
+ const procedural=!blockers.length&&root.PulseDanceRoutine?
+  root.PulseDanceRoutine.bind(m).matchedBones:
+  root.PulseAutoShow?.proceduralMotion(m.bones,'wave',.5).matchedBones||0;
  if(!procedural)warnings.push('Squelette non reconnu pour la danse automatique : pose statique sans VMD adapté.');
  const rig=root.PulseRigMap&&!blockers.length?root.PulseRigMap.describe(root.PulseRigMap.profile(m)):null;
  const exact=new Set(boneNames),facialNames=new Set(morphNames);
@@ -19380,7 +19964,12 @@ function install(app){
    catch(e){if(preview!==stage)return;disposePreview();throw e;}
    if(active!==plan||preview!==stage){stage.clearCustom();return;}
    stage.custom.useIK=true;stage.custom.loop=true;
-   if(!v)Object.assign(stage.custom,root.PulseAutoShow.proceduralMotion(stage.custom.bones,'wave',.5));
+   if(!v){
+    const gesture=root.PulseDanceRoutine?root.PulseDanceRoutine.bind(stage.custom.pmx)({
+     proceduralStyle:'wave',proceduralEnergy:.5,danceCycle:{version:1,beats:8,swing:false,crowd:false,phase:0}
+    }):root.PulseAutoShow.proceduralMotion(stage.custom.bones,'wave',.5);
+    Object.defineProperties(stage.custom,Object.getOwnPropertyDescriptors(gesture));
+   }
    animatePreview(stage);
    const details=root.PulseMMDInspection.describe(info.model,stage,1,false);
    const glError=stage.gl.getError(),rendered=!glError&&details.state==='drawn';

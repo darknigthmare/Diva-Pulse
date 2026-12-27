@@ -21,9 +21,34 @@
             '<label>Soliste à l’arrivée<select id="asLead"></select></label>'+
             '<label>Interprète<select id="asDancer"></select></label>'+
             '<label>Geste<select id="asStyle"></select></label></div>'+
+            '<div class="auto-show-options" id="asGestureControls">'+
+            '<label>Intensité <output id="asAmount" for="asEnergy"></output><input id="asEnergy" type="range" min="0" max="100" step="1"></label>'+
+            '<label>Retard en temps<input id="asDelay" type="number" step="0.25" min="-16" max="16" required aria-describedby="asCycle"></label></div>'+
+            '<p id="asCycle"></p><button id="asGestureFile" type="button" hidden>Télécharger le geste VMD</button>'+
             '<p class="muted" id="asPhraseNote"></p>';
         document.querySelector('#modal .auto-show-summary').before(panel);
         const phrase=byId('asPhrase'),travel=byId('asTravel'),lead=byId('asLead'),dancer=byId('asDancer'),style=byId('asStyle');
+        const energy=byId('asEnergy'),delay=byId('asDelay'),save=byId('asGestureFile');
+        const status=byId('asMessage'),owner=root.PulseApp.song;
+        const members=owner.scene.mmd?.files?.filter(f=>f.role==='model');
+        if(!manual&&!plan.director&&members?.length&&!protection.overrides.choreography&&
+            !owner.scene.mmd.files.some(f=>f.role==='motion'||f.role==='pose')){
+            const wrap=document.createElement('div'),action=document.createElement('button');
+            const desc=document.createElement('p');
+            desc.textContent='Conserver les '+plan.count+' places du spectacle. '+
+                (members.length<plan.count?'Les modèles sont réutilisés dans l’ordre du pack.':
+                 members.length>plan.count?'Les modèles supplémentaires restent en réserve.':'Chaque modèle reprend une place.');
+            action.type='button';action.id='asCastGestures';action.textContent='Confier les gestes aux modèles MMD';
+            action.onclick=()=>{
+                try{
+                    draft=A.castGestures(owner,draft);
+                    const lock=byId('asLock-choreography');lock.checked=true;lock.disabled=true;
+                    status.textContent='Distribution en attente. Enregistre le spectacle pour la conserver.';
+                    wrap.remove();fields();phrase.focus();
+                }catch(e){status.textContent=e.message;}
+            };
+            wrap.append(desc,action);phrase.parentElement.before(wrap);
+        }
         const ctx=byId('asFloor').getContext('2d');
         const hasManual=protection.overrides.formations;
         const useDirector=!!(hasManual&&manual?.formations?.length);
@@ -105,6 +130,10 @@
                 (Number.isFinite(min)?' · écart entre centres '+min.toFixed(4):'')+
                 (nearest?.distance<1.02?' · croisement à vérifier':'');
         }
+        const preview=root.PulseGesturePreview?.mount(panel,()=>{
+            const slot=draft.director?.slots[Number(dancer.value)];
+            return {slot,clip:style.disabled?null:slot?.clips[index()]};
+        });
         function fields(){
             const i=index(),j=Number(dancer.value),f=pose();
             lead.value=f.lead;lead.disabled=!!hasManual||plan.count<2;
@@ -113,10 +142,23 @@
             style.disabled=!!fixed;style.replaceChildren();
             if(fixed)style.append(new Option(clip?.motionAssetId?'Motion VMD':'Piste manuelle',''));
             else for(const key of A.STYLES)style.append(new Option(actions[key],key,false,key===gesture.style));
+            byId('asGestureControls').hidden=!!fixed;
+            save.hidden=!!fixed||!clip?.danceCycle;
+            const cycle=byId('asCycle');
+            cycle.hidden=!!fixed;
+            if(!fixed){
+                energy.value=Math.round(gesture.energy*100);delay.value=Number((-gesture.phase).toFixed(4));
+                byId('asAmount').textContent=energy.value+' %';
+                cycle.textContent='Un retard négatif avance le geste.'+(clip?.danceCycle?
+                    ' Deux mesures de '+(clip.danceCycle.beats/2)+' temps'+
+                    (clip.danceCycle.swing?' en swing':'')+'. Le VMD contient la boucle à 120 BPM, retard compris.':
+                    clip?' Modifier le retard ou l’intensité active les nouveaux appuis sur cette phrase.':'');
+            }
             byId('asPhraseNote').textContent=(hasManual?'Formations manuelles prioritaires. ':'')+
                 (fixed?'Pour modifier la motion, utilise Director. ':'')+
                 'Un changement protège la piste concernée. Utilise « Enregistrer » pour le conserver.';
             draw();
+            preview?.();
         }
         function apply(track,change){
             try{
@@ -130,6 +172,32 @@
         }
         lead.onchange=()=>apply('formations',{lead:Number(lead.value)});
         style.onchange=()=>apply('choreography',{style:style.value,dancer:Number(dancer.value)});
+        energy.oninput=()=>{byId('asAmount').textContent=energy.value+' %';};
+        energy.onchange=()=>apply('choreography',{energy:Number(energy.value)/100,dancer:Number(dancer.value)});
+        delay.onchange=()=>{
+            if(!delay.reportValidity())return;
+            apply('choreography',{phase:-Number(delay.value),dancer:Number(dancer.value)});
+        };
+        save.onclick=async()=>{
+            if(save.disabled||save.hidden)return;
+            const app=root.PulseApp,snapshot=draft,j=Number(dancer.value),i=index();
+            const slot=snapshot.director.slots[j],clip=slot.clips[i];
+            save.disabled=true;
+            try{
+                const asset=await app.store.get('assets',slot.modelAssetId);
+                if(!asset?.blob)throw Error('Modèle du geste introuvable.');
+                const bytes=await asset.blob.arrayBuffer();
+                if(!panel.isConnected||!panel.closest('dialog')?.open)return;
+                if(app.song!==owner||snapshot!==draft||index()!==i||j!==Number(dancer.value))
+                    throw Error('La sélection a changé. Relance le téléchargement.');
+                const M=root.PulseMMD,pmx=new Uint8Array(bytes)[1]===77;
+                const model=(pmx?M.parsePmx:M.parsePmd)(bytes,{full:true});
+                const vmd=root.PulseDanceRoutine.exportMotion(model,clip);
+                root.PulseServices.download(vmd,'Geste-D'+(j+1)+'-phrase-'+(i+1)+'.vmd','application/octet-stream');
+                status.textContent='Geste exporté. Tu peux ajouter ce VMD au modèle et le modifier dans l’atelier de mouvement.';
+            }catch(e){if(panel.isConnected)status.textContent=e.message;}
+            finally{save.disabled=false;}
+        };
         dancer.onchange=fields;
         phrase.onchange=()=>{travel.value=100;fields();};
         travel.oninput=draw;

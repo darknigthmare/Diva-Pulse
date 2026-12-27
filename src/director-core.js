@@ -14,6 +14,14 @@ function vector(x,d,label,min=-100,max=100){const a=x??d;if(!Array.isArray(a)||a
 function normalizeClip(c={},duration=7200){
  const start=number(c.start,0,0,duration,'Début du clip'),end=number(c.end,duration,0,duration,'Fin du clip');
  if(end<=start)throw Error('La fin du clip doit suivre son début.');
+ if(c.danceCycle!==undefined){
+  const cycle=c.danceCycle;
+  if(cycle?.version!==1||![6,8].includes(cycle.beats)||typeof cycle.swing!=='boolean'||
+    typeof cycle.crowd!=='boolean'||!Number.isFinite(cycle.phase)||Math.abs(cycle.phase)>16||
+    !Number.isFinite(c.proceduralEnergy)||c.proceduralEnergy<0||c.proceduralEnergy>1||
+    !['pose','step','wave','clap','reach','idol','spin'].includes(c.proceduralStyle))
+   throw Error('Cycle de danse MMD invalide.');
+ }
  return {...c,...(root.PulseMotionSync?.normalizeClip(c)||{}),id:String(c.id||''),start,end,motionAssetId:c.motionAssetId||null,rate:number(c.rate,1,.25,4,'Vitesse'),motionStart:number(c.motionStart,0,0,7200,'Départ VMD'),transition:Math.min(number(c.transition,0,0,5,'Transition'),end-start),loop:c.loop!==false,camera:!!c.camera};
 }
 function normalizeTrack(raw=[],kind='camera',duration=7200){

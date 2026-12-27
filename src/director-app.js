@@ -48,9 +48,15 @@ async function applyDirector(app,scene){
    m.useIK=scene.mmd.ik!==false&&slot.ik!==false;m.directorTransform={...slot,x:positions[i][0],y:positions[i][1],z:positions[i][2]};
    const targetRig=meta.get(model.id).info?.rig||(root.PulseRigMap&&m.pmx&&root.PulseRigMap.profile(m.pmx));
    const mapped=new Map();
+   const routine=clips.some(c=>c.danceCycle&&!c.motionAssetId)&&root.PulseDanceRoutine?.bind(m.pmx);
    m.directorClips=clips.map(c=>{
-    let motion=cache.get(c.motionAssetId)||(c.proceduralStyle&&root.PulseAutoShow?root.PulseAutoShow.proceduralMotion(m.bones,c.proceduralStyle,c.proceduralEnergy):emptyMotion());
-    if(targetRig&&root.PulseRigMap&&motion.boneTracks.size&&!motion.procedural){
+    let motion=cache.get(c.motionAssetId);
+    if(!motion){
+     if(c.danceCycle&&routine)motion=routine(c);
+     else motion=c.proceduralStyle&&root.PulseAutoShow?
+      root.PulseAutoShow.proceduralMotion(m.bones,c.proceduralStyle,c.proceduralEnergy):emptyMotion();
+    }
+    if(!motion.procedural&&targetRig&&root.PulseRigMap&&motion.boneTracks.size){
      const label=c.rigSource||meta.get(c.motionAssetId)?.info?.model;
      const sources=models.map(a=>meta.get(a.id)).filter(f=>c.rigSource?f.name===label:f.info?.name===label);
      const source=sources.length===1?sources[0].info?.rig:null,ref=JSON.stringify([label,c.motionAssetId]);

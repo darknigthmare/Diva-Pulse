@@ -18,7 +18,9 @@ function auditModel(m,name,files=[]){
  const surface=root.PulseMMDSurface||(typeof require==='function'?require('./mmd-surface.js'):null);
  if(surface)warnings.push(...surface.options(m).warnings);
  const boneNames=m.bones.map(b=>b.name),morphNames=m.morphs.filter(x=>[0,1,2,3,8].includes(x.type)||(x.type===4&&m.subUV)).map(b=>b.name);
- const procedural=root.PulseAutoShow?.proceduralMotion(m.bones,'wave',.5).matchedBones||0;
+ const procedural=!blockers.length&&root.PulseDanceRoutine?
+  root.PulseDanceRoutine.bind(m).matchedBones:
+  root.PulseAutoShow?.proceduralMotion(m.bones,'wave',.5).matchedBones||0;
  if(!procedural)warnings.push('Squelette non reconnu pour la danse automatique : pose statique sans VMD adapté.');
  const rig=root.PulseRigMap&&!blockers.length?root.PulseRigMap.describe(root.PulseRigMap.profile(m)):null;
  const exact=new Set(boneNames),facialNames=new Set(morphNames);

@@ -1211,6 +1211,7 @@ void main() {
               if(this.reduceMotion&&shot==='orbit')shot='front';
               let eye=[0,2.55,7.6],target=[0,1.6,0];
               if(shot==='close'){eye=[.3,2.75,4.4];target=[0,2.03,0];}
+              if(preview&&shot==='rehearsal'){eye=[0,1.95,5.55];target=[0,1.5,0];}
               if(shot==='wide')eye=[.6,3.7,10];
               if(shot==='high'){eye=[0,7,6];target=[0,1,0];}
               if(shot==='orbit'){const a=Math.sin(t*.15)*.46;eye=[Math.sin(a)*8,2.8,Math.cos(a)*8];}
@@ -1704,11 +1705,17 @@ void main() {
         _mmdBezier(x1,y1,x2,y2,t){return root.PulsePath.cubic(x1,y1,x2,y2,t);}
         _mmdCurve(bytes,channel,t,kind='bone'){if(!bytes?.length)return t;let a;if(kind==='camera'){const o=channel*4;a=[bytes[o],bytes[o+2],bytes[o+1],bytes[o+3]]}else{a=[bytes[channel],bytes[channel+4],bytes[channel+8],bytes[channel+12]]}if(a.some(v=>!Number.isFinite(v)))return t;return this._mmdBezier(a[0]/127,a[1]/127,a[2]/127,a[3]/127,t)}
         _mmdSample(arr,frame,kind='bone'){if(!arr?.length)return null;if(frame<=arr[0].frame)return arr[0];if(frame>=arr[arr.length-1].frame)return arr[arr.length-1];let lo=0,hi=arr.length-1;while(lo+1<hi){let mid=(lo+hi)>>1;if(arr[mid].frame<=frame)lo=mid;else hi=mid}const a=arr[lo],b=arr[hi],t=C.clamp((frame-a.frame)/(b.frame-a.frame||1),0,1);if(kind==='morph')return {weight:a.weight+(b.weight-a.weight)*t};if(kind==='camera'){const tx=this._mmdCurve(b.interp,0,t,'camera'),ty=this._mmdCurve(b.interp,1,t,'camera'),tz=this._mmdCurve(b.interp,2,t,'camera'),tr=this._mmdCurve(b.interp,3,t,'camera'),td=this._mmdCurve(b.interp,4,t,'camera'),tf=this._mmdCurve(b.interp,5,t,'camera');return {pos:a.pos.map((x,i)=>x+(b.pos[i]-x)*[tx,ty,tz][i]),rot:a.rot.map((x,i)=>x+(b.rot[i]-x)*tr),distance:a.distance+(b.distance-a.distance)*td,fov:a.fov+(b.fov-a.fov)*tf,perspective:a.perspective};}const tx=this._mmdCurve(b.interp,0,t),ty=this._mmdCurve(b.interp,1,t),tz=this._mmdCurve(b.interp,2,t),tr=this._mmdCurve(b.interp,3,t);return {pos:a.pos.map((x,i)=>x+(b.pos[i]-x)*[tx,ty,tz][i]),rot:slerp(a.rot,b.rot,tr)}}
-        _mmdPose(m,motion,frame,expressions=true){
+        _mmdPose(m,motion,frame,expressions=true,stance=null){
             const pose={transforms:m.bones.map(b=>({p:[...b.baseP],q:[...b.baseQ]})),morphs:new Map()};
             const indexes=m.boneIndexes||(m.boneIndexes=new Map(m.bones.map((b,i)=>[b.name,i])));
             for(const e of m.pose?.entries||[]){const i=indexes.get(e.name);if(i!==undefined)pose.transforms[i]={p:m.bones[i].baseP.map((v,j)=>v+e.pos[j]),q:[...e.rot]};}
-            for(const [name,track] of motion.boneTracks){const i=indexes.get(name);if(i===undefined)continue;const k=this._mmdSample(track,frame,'bone');if(k)pose.transforms[i]={p:m.bones[i].baseP.map((v,j)=>v+k.pos[j]),q:[...k.rot]};}
+            const dance=motion.sampleDance?.(frame,stance||undefined);
+            for(const [name,track] of dance||motion.boneTracks){
+                const i=indexes.get(name);
+                if(i===undefined)continue;
+                const k=dance?track:this._mmdSample(track,frame,'bone');
+                if(k)pose.transforms[i]={p:m.bones[i].baseP.map((v,j)=>v+k.pos[j]),q:[...k.rot]};
+            }
             if(!expressions)return pose;
             for(const e of m.pose?.morphs||[])pose.morphs.set(e.name,C.clamp(e.weight,0,1));
             for(const [name,track] of motion.morphTracks){const k=this._mmdSample(track,frame,'morph');if(k)pose.morphs.set(name,C.clamp(k.weight,0,1));}
@@ -1723,10 +1730,14 @@ void main() {
             const local=samples?.current?.local??Math.max(0,(time-(m.offsetMs||0)/1000)*(m.rate||1));
             const loop=samples?.current?.loop??m.loop,frame=D.motionFrame(motion,local,loop);
             const facial=!work||m.jointMorphs;
-            const pose=this._mmdPose(m,motion,frame,facial),bones=pose.transforms;
-            if(samples?.previous&&samples.alpha<1){
-                const prev=samples.previous,a=samples.alpha;
-                const old=this._mmdPose(m,prev.motion,D.motionFrame(prev.motion,prev.local,prev.loop),facial);
+            const prev=samples?.alpha<1?samples.previous:null;
+            const prevFrame=prev?D.motionFrame(prev.motion,prev.local,prev.loop):0;
+            const stance=prev?.motion.support&&motion.support?
+                root.PulseDanceRoutine.blendSupport(prev.motion.support(prevFrame),motion.support(frame),samples.alpha):null;
+            const pose=this._mmdPose(m,motion,frame,facial,stance),bones=pose.transforms;
+            if(prev){
+                const a=samples.alpha;
+                const old=this._mmdPose(m,prev.motion,prevFrame,facial,stance);
                 for(let i=0;i<bones.length;i++){
                     const p=bones[i],o=old.transforms[i];
                     p.p=p.p.map((v,k)=>o.p[k]+(v-o.p[k])*a);
@@ -1763,12 +1774,14 @@ void main() {
                 let local=regular;
                 if(clip.musicalClock&&clip.motion?.procedural&&this.autoShowPlan){
                     const beat=t=>root.PulseAutoShow.beatAt(this.autoShowPlan,t);
-                    local=Math.max(0,(beat(t)-Math.floor(beat(clip.start)+1e-7))*.5)+clip.motionStart;
+                    local=clip.danceCycle&&root.PulseDanceRoutine?
+                        root.PulseDanceRoutine.local(clip,beat(t)):
+                        Math.max(0,(beat(t)-Math.floor(beat(clip.start)+1e-7))*.5)+clip.motionStart;
                 }
                 return {motion:clip.motion,loop:clip.loop,local};
             };
             return {current:sample(current,at,state.local),alpha:state.alpha,
-                previous:previous?sample(previous,previous.end,state.previousLocal):null};
+                previous:previous?sample(previous,previous.danceCycle&&current.danceCycle?at:previous.end,state.previousLocal):null};
         }
         _physicsSampler(m,samples){
             // A single shared IK work allowance for all additional steps of

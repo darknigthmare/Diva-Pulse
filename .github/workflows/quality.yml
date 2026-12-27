@@ -36,6 +36,7 @@ jobs:
           git diff --exit-code -- index.html DIVA_PULSE_JOUER.html sw.js
           npm test | tee qa/v37/logic.tap
           node --test --test-reporter=tap tests/project/*.cjs | tee qa/v37/project.tap
+          node tests/choreography_matrix.cjs
           python3 tests/launcher_test.py | tee qa/v37/launcher.txt
       - name: Install pinned driver and identify the runner browser
         timeout-minutes: 4

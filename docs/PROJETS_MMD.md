@@ -1,5 +1,27 @@
 # Projets MMD dans Diva Pulse
 
+## Faire danser un modèle sans VMD
+
+1. Choisis un morceau et ajoute un ou plusieurs PMX ou PMD avec leurs textures. Pour essayer les deux silhouettes du dépôt, sélectionne [Vela](../examples/orbite/Vela.pmx), [Aube](../examples/relais/Aube.pmx) et [Tissu.tga](../examples/orbite/Tissu.tga).
+2. Ouvre **Auto Show**, puis **Répétition**. Un spectacle automatique prépare ses mouvements à l’import. Pour les gestes déjà écrits d’un spectacle figé, comme ceux de *Cartes de nuit*, choisis **Confier les gestes aux modèles MMD**. Chaque place conserve son geste. Les modèles reviennent dans l’ordre du pack si nécessaire. Les interprètes supplémentaires restent en réserve.
+3. Sélectionne une phrase et un interprète. **Essayer le geste** ouvre une vue silencieuse. Les flèches du curseur permettent de vérifier chaque image. **Lire une fois** s’arrête en fin de cycle. Modifie le geste, son intensité et son retard en temps. Une valeur négative avance le geste. Après une interruption graphique, relance l’essai sur la même image.
+4. **Télécharger le geste VMD** livre deux mesures à 120 BPM. Le fichier contient les clés natives à 30 images/s avec le décalage choisi. Tu peux l’ajouter au modèle et reprendre ces clés dans l’atelier de mouvement. Le cycle isolé ne contient ni le mouvement de caméra, ni la formation, ni le fondu vers la phrase suivante.
+5. Pour garder la nouvelle distribution ou le geste dans ce morceau, utilise **Enregistrer**. Quitter sans enregistrer laisse la scène précédente intacte. Une piste de danse déjà confiée à Director ou à un VMD se modifie dans ces outils.
+
+### Portée des gestes et des essais
+
+Les sept gestes originaux utilisent les bras, les coudes, les poignets, le haut du corps, la tête, les jambes et les appuis reconnus. Une mesure à trois temps utilise un cycle de six temps, les autres cycles en comptent huit. Le swing reporte le contretemps aux deux tiers du temps. Le canon suit la grille musicale, y compris au retour en arrière. Un fondu transfère l’appui entre les jambes avant le calcul des rotations. Les chaînes de jambe PMD conservent le sens de flexion du genou. Les pas sont relatifs au modèle en mouvement sur le plateau.
+
+Pour une nouvelle troupe sans VMD, l’échelle initiale de chaque modèle vaut 86 % de la hauteur standard. Si le squelette le permet, les épaules et le bassin définissent son orientation face au public. Les bras s’ouvrent davantage vers l’avant. Les anciens clips sans champ `danceCycle` gardent le comportement antérieur. Modifier l’intensité ou le retard d’un ancien geste MMD active le cycle version 1 sur cette phrase. Un cycle inconnu est refusé. Les modèles qui ne présentent aucun membre reconnu conservent leur pose.
+
+Le [relevé ANI-10](validation/dance-matrix.json) suit les trois morceaux de *Cartes de nuit* à 30 Hz, avec Vela, Aube, Kilo et une seconde Vela. Le test relève 22 953 poses visibles sur 5 883 images, dont 1 132 poses en transition. Chaque pose conserve au moins un appui. Les enveloppes des bras, des mains, des têtes et des torses restent séparées, avec au moins 0,0255 unité de scène entre elles. Ce sont des volumes de contrôle sur cette distribution. Les costumes, accessoires, proportions et gestes personnalisés demandent une vérification dans leur propre scène.
+
+```sh
+node --test tests/project/dance.cjs
+node tests/choreography_matrix.cjs
+python3 tests/dance_show.py
+```
+
 ## Essayer le duo Relais hors ligne
 
 Dans le panneau MMD d’un morceau, sélectionne **Essayer le duo**. Le jeu ouvre un aperçu de Vela et Aube avec un seul VMD. L’archive est intégrée aux deux fichiers HTML. **Télécharger le ZIP** extrait cette même archive. Tu peux examiner la distribution et les mouvements, puis annuler sans remplacer le pack actuel.
