@@ -790,6 +790,10 @@ dialog#modal:has(#faceGraph25){width:min(1050px,calc(100vw - 24px));max-width:ca
  #queueList .event-row span{grid-column:1/-1}
 }
 
+/* Keep every musical cue, including subtitles and HOLD, above a motionless field. */
+.mode-game.plain-game .stage-window,.mode-game.plain-game #pvVideo{display:none}
+.mode-game.plain-game #game{background:radial-gradient(ellipse at 50% 40%,#13243a,#050b16 82%)}
+
 /* V4: compact local-first workflows. Distinct panels, readable on small screens. */
 .library-tools{display:flex;align-items:end;gap:10px;margin:10px 0}.library-tools label{flex:1;font-size:10px;margin:0}.library-tools select{padding:7px;min-height:32px}.library-tools button{min-height:34px;font-size:10px;white-space:nowrap}.density-strip{display:block;width:100%;height:28px;opacity:.8;margin:4px 0 12px}.match-notice{padding:10px 12px;border:1px solid #65e1c64a;background:#69e4c811;border-radius:8px;display:flex;gap:12px;justify-content:space-between;align-items:center;margin:12px 0;font-size:11px;line-height:1.5}.match-notice[hidden]{display:none}.match-notice button{font-size:10px;padding:8px;flex-shrink:0}.catalog-list{max-height:45vh;overflow:auto;margin-top:15px}.catalog-entry{padding:14px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid #334458}.catalog-entry strong,.catalog-entry small{display:block;line-height:1.7}.catalog-entry small{font-size:11px;color:#a9bbce}.catalog-entry>div{min-width:0;overflow-wrap:anywhere}.catalog-entry button{flex-shrink:0;font-size:10px;padding:10px}.generation-table{display:grid;gap:8px}.generation-row{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:8px;padding:12px;background:#17273a;border-radius:8px;font-size:12px}.generation-row>strong{color:#85f0de}.generation-row>span:last-of-type{grid-column:1/4;font-size:11px;color:#aabcce}.generation-row canvas{grid-column:1/4;width:100%;height:28px}.v4-settings{margin:20px auto;max-width:1100px;padding:24px;border:1px solid #2b4057;border-radius:16px;background:#101a2b}.v4-settings h2{font-size:24px;margin:10px 0 25px}.v4-settings h3{margin-top:26px}.v4-settings p{line-height:1.7;max-width:800px}.chord-row{display:grid;grid-template-columns:80px 1fr 1fr 40px;gap:12px;align-items:center;padding:6px 0}.chord-row label{margin:0}.chord-row span{font-size:16px;text-align:center}.chord-row input{font-family:monospace;text-transform:uppercase}.v4-sections{border:1px solid #2a4057;background:#132237;padding:12px;border-radius:8px;margin:10px 0;grid-column:1/-1}.v4-sections summary{letter-spacing:1px;font-size:11px;font-weight:bold;cursor:pointer}.section-form{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-top:12px}.section-row{display:flex;gap:6px;align-items:center;border-top:1px solid #31425a;padding:10px 0;font-size:12px}.section-row>span{flex:1}.section-row small{display:block;font-size:10px;color:#a9bbce}.section-row button{font-size:9px;padding:7px}.draft-status{font-size:10px;color:#a1cec6;margin:4px 10px;display:inline-block}.draft-entry{display:block;width:100%;margin:10px 0;text-align:left;padding:14px}.practice-progress{position:fixed;left:50%;transform:translateX(-50%);top:84px;padding:8px 12px;max-width:88vw;background:#0b192ccf;border:1px solid #65ded35a;border-radius:8px;z-index:10;font:11px monospace;text-align:center;pointer-events:none}.practice-summary{text-align:center;grid-column:1/-1}.mode-game .stage-vignette{background:rgba(0,0,0,var(--play-dim,.25));pointer-events:none}.danger{border-color:#ca8092;color:#ffbdd0}.fallback-label{position:absolute!important;inset:auto 16px 12px auto!important;font-size:9px!important;line-height:1.5!important;width:auto!important;max-width:230px!important;color:#87b6c3!important;opacity:.8;pointer-events:none}#fallbackStage{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}#stage{position:relative;z-index:1}#catalogCount{padding:1px 6px;border-radius:9px;background:#65cfbe22;margin-left:2px;color:#a2ffed}.mode-game .practice-progress[hidden]{display:none}
 @media(max-width:700px){.v4-settings{padding:15px;margin:12px 0}.chord-row{grid-template-columns:55px 1fr 1fr 32px;gap:6px}.chord-row span{font-size:13px}.section-form{grid-template-columns:1fr 1fr}.section-form>label:first-child{grid-column:1/3}.catalog-entry{align-items:flex-start}.catalog-entry button{padding:8px}.library-tools{gap:6px}.library-tools button{font-size:9px}.match-notice{display:block}.match-notice button{margin-top:5px}.practice-progress{top:65px;font-size:9px}.section-row{flex-wrap:wrap}.section-row>span{min-width:100px}.generation-row{font-size:10px}.fallback-label{font-size:8px!important;max-width:170px!important}.v4-sections{max-width:100%;box-sizing:border-box}}
@@ -1161,7 +1165,7 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
     <p id="entryReport" role="status" aria-atomic="true"></p>
    </details><canvas id="timeline" aria-label="Partition graphique. Pour créer et parcourir les notes sans souris, ouvrir Édition au clavier."></canvas><input id="timelineScroll" type="range" min="0" max="60" step=".1" value="0" aria-label="Position dans la timeline"><div class="timeline-tips"><span>Maj+clic : sélection multiple · Alt+glisser : cadre · Ctrl+C/V : copier/coller · Ctrl+A : tout</span><span id="editorStats"></span></div><div class="editor-bottom"><button id="quantizeButton">Quantifier la sélection</button><button id="mirrorButton">Miroir visuel</button><button id="duplicateButton">Dupliquer</button><button id="deleteNoteButton" class="danger">Supprimer la note</button><button id="testChartButton">Tester la partition</button></div><div class="selection-tools group-tools"><label>Décaler (s)<input id="groupShift" type="number" step=".01" value="0.5"></label><button id="shiftNotes">Décaler le groupe</button><button id="swapLanes">Inverser les touches</button><label>Disposition<select id="layoutPattern"><option value="line">Ligne</option><option value="arc">Arc</option><option value="zigzag">Zigzag</option><option value="circle">Cercle</option></select></label><button id="applyLayout">Placer les cibles</button></div><details class="pv-director" open><summary>PV DIRECTOR — montage et chorégraphie</summary><div class="pv-tools"><label>À (s)<input id="eventTime" type="number" min="0" step=".01" value="0"></label><label>Caméra<select id="eventCamera"><option value="front">Face</option><option value="close">Portrait</option><option value="wide">Large</option><option value="orbit">Orbital</option><option value="high">Plongée</option></select></label><label>Mouvement<select id="eventDance"><option value="idol">Idol</option><option value="step">Step</option><option value="wave">Wave</option><option value="clap">Clap</option><option value="reach">Reach</option><option value="spin">Spin</option><option value="pose">Pose</option></select></label><label>Scène<select id="eventStage"></select></label><button id="addEventButton">＋ Ajouter un plan</button><button id="importVideo">Associer une vidéo</button><button id="importLyrics">Paroles .lrc</button></div><div class="selection-tools"><button id="autoPV">Créer un montage rythmique</button><label>Transition des plans (s)<input id="pvBlend" type="number" min="0" max="3" step=".1" value="0.5"></label><label>Décalage vidéo (s)<input id="videoOffset" type="number" min="-30" max="30" step=".01" value="0"></label></div><div id="eventList" class="event-list"></div></details></div><aside class="note-inspector"><h3 aria-level="2">CIBLE SÉLECTIONNÉE</h3><p id="noteEmpty" class="muted">Clique dans la timeline ou ouvre « Édition au clavier » pour ajouter ou sélectionner une note.</p><div id="noteFields"><label>Touche<select id="noteLane"></select></label><label>Type<select id="noteType"><option value="tap">Tap</option><option value="hold">Hold bonus</option><option value="slide">Slide</option><option value="chain">Chain slide</option></select></label><div class="two-col"><label>Temps (s)<input id="noteTime" type="number" min="0" step=".001"></label><label>Durée (s)<input id="noteDuration" type="number" min="0" max="30" step=".01"></label></div><div class="two-col"><label>X (0–1)<input id="noteX" type="number" min="-4" max="5" step=".001"></label><label>Y (0–1)<input id="noteY" type="number" min="-4" max="5" step=".001"></label></div><label>Approche (s)<input id="noteApproach" type="number" min=".08" max="15" step=".05"></label><div class="two-col"><label>Angle d’entrée (°)<input id="noteAngle" type="number" step="1" value="0"></label><label>Distance d’entrée<input id="noteDistance" type="number" min="0" max="4" step=".01" value=".65"></label></div><canvas id="placement" aria-label="Cliquer pour déplacer la cible sur l’écran"></canvas><p class="muted">Le rectangle représente la zone de jeu 16:9. Cliquer pour placer précisément la cible.</p></div></aside></div></section>
  <section id="settings" role="main" aria-label="Réglages" class="view settings-view"><div class="eyebrow">04 / SYSTEM SETTINGS</div><h1>À TON <em>TEMPO.</em></h1><div class="settings-grid"><section class="panel"><h3 aria-level="2">AUDIO & SYNCHRONISATION</h3><label>Volume musique <output id="musicVolumeOut"></output><input id="musicVolume" type="range" min="0" max="1" step=".01"></label><label>Volume des touches<input id="sfxVolume" type="range" min="0" max=".6" step=".01"></label><div class="two-col"><label>Compensation saisie (ms)<input id="inputOffset" type="number" min="-500" max="500" step="1"></label><label>Décalage visuel (ms)<input id="visualOffset" type="number" min="-500" max="500" step="1"></label></div><p class="muted">Saisie positive : compense une frappe systématiquement tardive. Le décalage propre à chaque partition reste indépendant.</p><label class="check"><input id="outputClock" type="checkbox"> Synchroniser sur la sortie audio estimée</label><p id="clockInfo" class="muted"></p><button id="calibrateButton" class="secondary">Calibrer en rythme</button>
-<div id="latencyProfiles" hidden><label>Profils de compensation<select id="latencyProfile"></select></label><p class="muted" id="latencyDetail"></p><div class="buttons"><button id="recallLatency">Appliquer le profil</button><button id="removeLatency">Supprimer le profil</button></div></div></section><section class="panel"><h3 aria-level="2">AFFICHAGE & ACCESSIBILITÉ</h3><label class="check"><input id="contrastNotes" type="checkbox"> Fond assombri pour la lisibilité des notes</label><label class="check"><input id="hitSound" type="checkbox"> Sons sur les frappes manuelles</label><label class="check"><input id="earlyLate" type="checkbox"> Indicateur avance / retard</label><label>Vitesse d’approche<select id="approachSpeed"><option value=".75">0,75× · plus lent</option><option value="1">1× · partition originale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label>Qualité 3D<select id="graphicsQuality"><option value="0">Rythme prioritaire · scène figée en partie</option><option value="1">Économie</option><option value="1.5">Équilibrée</option><option value="2">Haute</option></select></label><label class="check"><input type="checkbox" id="cinematicLighting" aria-describedby="lightingHint"> Rendu cinéma</label><small id="lightingHint">Ombres et brume dès la qualité équilibrée, rayons volumétriques en haute qualité. Les effets réduits désactivent cet éclairage. Décoche pour retrouver la scène V37.</small>
+<div id="latencyProfiles" hidden><label>Profils de compensation<select id="latencyProfile"></select></label><p class="muted" id="latencyDetail"></p><div class="buttons"><button id="recallLatency">Appliquer le profil</button><button id="removeLatency">Supprimer le profil</button></div></div></section><section class="panel"><h3 aria-level="2">AFFICHAGE & ACCESSIBILITÉ</h3><label class="check"><input id="contrastNotes" type="checkbox"> Assombrir la scène et renforcer les cibles du HUD moderne</label><label class="check"><input id="hitSound" type="checkbox"> Sons sur les frappes manuelles</label><label class="check"><input id="earlyLate" type="checkbox"> Indicateur avance / retard</label><label>Vitesse d’approche<select id="approachSpeed"><option value=".75">0,75× · plus lent</option><option value="1">1× · partition originale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label>Qualité 3D<select id="graphicsQuality"><option value="0">Rythme prioritaire · scène figée en partie</option><option value="1">Économie</option><option value="1.5">Équilibrée</option><option value="2">Haute</option></select></label><label class="check"><input type="checkbox" id="cinematicLighting" aria-describedby="lightingHint"> Rendu cinéma</label><small id="lightingHint">Ombres et brume dès la qualité équilibrée, rayons volumétriques en haute qualité. Les effets réduits désactivent cet éclairage. Décoche pour retrouver la scène V37.</small>
 <label class="check"><input type="checkbox" id="concertDetails" aria-describedby="concertHint"> Détails de concert en qualité Haute</label>
 <small id="concertHint">Reflets du sol, halos, ombres de contact et éclairage rythmé. Les détails se coupent si la fluidité baisse. Le mode adaptatif limite aussi la définition sur écran tactile.</small>
 <details id="concertOptics">
@@ -1187,7 +1191,7 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
 <p id="runSummary" role="status"></p>
 <div class="buttons"><button id="runReport" disabled>Exporter le relevé JSON</button>
 <button id="clearRunReport">Effacer le relevé</button></div>
-</details><label class="check"><input type="checkbox" id="reduceMotion"> Réduire les mouvements de caméra</label><label class="check"><input type="checkbox" id="showTouch"> Afficher les commandes tactiles</label><label class="check"><input type="checkbox" id="useVideo"> Utiliser le clip vidéo lorsqu’il est associé</label><label class="check"><input type="checkbox" id="noFail"> Désactiver l’échec (records désactivés)</label></section><section class="panel"><h3 aria-level="2">COMMANDES</h3><div id="keyBindings" class="bindings"></div><p class="muted">Clique sur une touche pour la réassigner. Échap : pause. Manette standard : boutons de façade / croix directionnelle ; L1 et R1 ou stick horizontal pour les slides.</p><p id="gamepadStatus" class="tag" role="status">Aucune manette détectée</p><label hidden id="padChoice">Manette active pour cette session<select id="padSelect"></select></label><p hidden id="padMonitor" aria-live="off"></p><button id="resetBindings">Réinitialiser les touches</button></section><section class="panel"><h3 aria-level="2">BIBLIOTHÈQUE & CONFIDENTIALITÉ</h3><p>Audio, modèles et partitions restent dans le navigateur. Aucune connexion à un catalogue officiel ni téléchargement automatique de chansons.</p><button id="loadReplay">Importer un replay</button><button id="persistentStorage">Demander un stockage durable</button><p id="storageInfo" class="muted"></p><div class="two-col"><button id="exportLibrary" class="secondary">Exporter .pulsepack</button><button id="restoreLibrary">Importer .pulsepack</button></div><h3 aria-level="2">RECORDS</h3><div id="globalStats" class="stats-inline"></div><p class="muted">Autoplay, entraînement, désactivation de l’échec et modifications de partition ne remplacent jamais un record normal.</p></section></div></section>
+</details><label class="check"><input type="checkbox" id="reduceMotion"> Réduire les mouvements de caméra</label><label class="check"><input type="checkbox" id="plainBackdrop"> Fond fixe en partie, sans scène ni vidéo (hors mode clip)</label><label class="check"><input type="checkbox" id="showTouch"> Afficher les commandes tactiles</label><label class="check"><input type="checkbox" id="useVideo"> Utiliser le clip vidéo lorsqu’il est associé</label><label class="check"><input type="checkbox" id="noFail"> Désactiver l’échec (records désactivés)</label></section><section class="panel"><h3 aria-level="2">COMMANDES</h3><div id="keyBindings" class="bindings"></div><p class="muted">Clique sur une touche pour la réassigner. Échap : pause. Manette standard : boutons de façade / croix directionnelle ; L1 et R1 ou stick horizontal pour les slides.</p><p id="gamepadStatus" class="tag" role="status">Aucune manette détectée</p><label hidden id="padChoice">Manette active pour cette session<select id="padSelect"></select></label><p hidden id="padMonitor" aria-live="off"></p><button id="resetBindings">Réinitialiser les touches</button></section><section class="panel"><h3 aria-level="2">BIBLIOTHÈQUE & CONFIDENTIALITÉ</h3><p>Audio, modèles et partitions restent dans le navigateur. Aucune connexion à un catalogue officiel ni téléchargement automatique de chansons.</p><button id="loadReplay">Importer un replay</button><button id="persistentStorage">Demander un stockage durable</button><p id="storageInfo" class="muted"></p><div class="two-col"><button id="exportLibrary" class="secondary">Exporter .pulsepack</button><button id="restoreLibrary">Importer .pulsepack</button></div><h3 aria-level="2">RECORDS</h3><div id="globalStats" class="stats-inline"></div><p class="muted">Autoplay, entraînement, désactivation de l’échec et modifications de partition ne remplacent jamais un record normal.</p></section></div></section>
  <section id="game" role="main" aria-label="Partie" class="view game-view">
   <div id="gameHUD" role="group" aria-label="Suivi du morceau" aria-live="off">
    <div class="hud-song"><span id="gameModeLabel" class="tag"></span><h3 id="gameTitle" aria-level="1"></h3><small id="gameDifficulty"></small></div>
@@ -10282,7 +10286,7 @@ function install(app){
  app.audio.analyze=async function(buffer,opts={}){if(opts.signal?.aborted)throw Error('Analyse annulée.');let best=0,max=-1;for(let ch=0;ch<buffer.numberOfChannels;ch++){const data=buffer.getChannelData(ch);let power=0;for(let i=0;i<data.length;i+=64)power+=data[i]*data[i];if(power>max){max=power;best=ch;}}const proxy={duration:buffer.duration,sampleRate:buffer.sampleRate,numberOfChannels:1,getChannelData:()=>buffer.getChannelData(best)};return oldAnalyze(proxy,opts);};
  // A lightweight musical stage replaces an empty background on WebGL failure.
  app.setupFallbackStage=function(){if(this.stage.available)return;const cv=document.createElement('canvas');cv.id='fallbackStage';cv.setAttribute('aria-label','Scène 2D de secours, sans modèle 3D');document.querySelector('.stage-window').prepend(cv);$('no3d').textContent='SCÈNE 2D DE SECOURS · WebGL 2 indisponible';$('no3d').classList.add('fallback-label');document.querySelector('.stage-label .eyebrow').textContent='LIVE PREVIEW / 2D DE SECOURS';document.querySelector('.wardrobe-right .tag').textContent='APERÇU 2D DE SECOURS';let last=0;
-   const draw=t=>{if(t-last>55&&['library','wardrobe','game','results'].includes(this.view)){last=t;this.drawFallback(cv,t);}requestAnimationFrame(draw);};requestAnimationFrame(draw);
+   const draw=t=>{if(t-last>55&&!(this.view==='game'&&this.plainGame)&&['library','wardrobe','game','results'].includes(this.view)){last=t;this.drawFallback(cv,t);}requestAnimationFrame(draw);};requestAnimationFrame(draw);
  };
  app.drawFallback=function(cv,ts){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,1.5);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);const reduced=this.isMotionReduced?.()??this.settings.reduceMotion,t=this.view==='game'?this.audio.time:ts/1000,bpm=this.chart?.bpm||120,plan=this.song.scene.autoShow,show=root.PulseAutoShow?.sample(plan,t,{reduceMotion:reduced,aspect:w/h}),beat=show?.beat??t*bpm/60,still=reduced||this.settings.graphicsQuality===0,phase=still?0:beat,colors=['#67ded4','#f3c772','#8baceb'],scene=!reduced&&show&&!plan.overrides.stage?show.stage:this.song.scene.stage;
    const grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,scene==='sakura'?'#261126':'#06121e');grad.addColorStop(1,'#111a2b');g.fillStyle=grad;g.fillRect(0,0,w,h);g.save();const center=this.view==='library'?w*.71:this.view==='wardrobe'?w*.74:w*.5,base=h*.78;
@@ -15441,7 +15445,7 @@ function preferences(raw={}, {strict=false}={}){
  const keys=['KeyD','KeyF','KeyJ','KeyK','KeyS','KeyL'];
  if('keys'in raw&&(!Array.isArray(raw.keys)||raw.keys.length!==6||new Set(raw.keys).size!==6||raw.keys.some(k=>typeof k!=='string'||!/^(Key[A-Z]|Digit\d|Numpad\w+|Arrow(Left|Right|Up|Down)|Bracket(Left|Right)|Semicolon|Quote|Comma|Period|Slash|Backslash|Minus|Equal|Intl\w+)$/.test(k))))bad('keys',keys);
  if('midiMapping'in raw&&(!Array.isArray(raw.midiMapping)||raw.midiMapping.length!==6||new Set(raw.midiMapping).size!==6||raw.midiMapping.some(x=>!Number.isInteger(x)||x<0||x>127)))bad('midiMapping',[60,62,64,65,67,69]);
- for(const key of ['holdGauge','resultSound','crowdSound','concertBursts','cinematicLighting','concertDetails','hdrLighting','ambientOcclusion','contactShadows','deckReflections','adaptiveRendering','reduceMotion','showTouch','useVideo','noFail','outputClock','contrastNotes','hitSound','earlyLate','reducedEffects','padChords','autoMapImport','autoShowImport','autoFaceImport','audioMatchImport'])if(key in raw&&typeof raw[key]!=='boolean')bad(key,false);
+ for(const key of ['holdGauge','resultSound','crowdSound','concertBursts','cinematicLighting','concertDetails','hdrLighting','ambientOcclusion','contactShadows','deckReflections','adaptiveRendering','plainBackdrop','reduceMotion','showTouch','useVideo','noFail','outputClock','contrastNotes','hitSound','earlyLate','reducedEffects','padChords','autoMapImport','autoShowImport','autoFaceImport','audioMatchImport'])if(key in raw&&typeof raw[key]!=='boolean')bad(key,false);
  if('calibrations'in raw&&!root.PulseCalibration?.valid(raw.calibrations))bad('calibrations',{version:1,items:[]});
  if('soundSpace'in raw&&!['flat','speakers','headphones'].includes(raw.soundSpace))bad('soundSpace','flat');
  if('hallPreset'in raw&&!['stage','arena','rooftop','sakura','orbital'].includes(raw.hallPreset))bad('hallPreset','stage');
@@ -18070,7 +18074,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
 </script><script>(function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
-    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
+    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, plainBackdrop: false, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
     const sceneDefault = stage => ({ cast: ['miku'], costumes: ['classic', 'classic', 'classic'], stage: stage || 'arena', camera: 'auto', dance: 'idol', events: [], modelAsset: null, blend:.5,lights:true,spacing:1,modelRotation:0,modelScale:1 });
     function cleanScene(raw, fallback = 'arena') { if(raw?.secondaryPhysics27)raw={...raw,secondaryPhysics27:root.PulseSecondaryPhysics.normalize(raw.secondaryPhysics27)}; if(raw?.faceTrack)raw={...raw,faceTrack:root.PulseFace.validate(raw.faceTrack)}; const s = { ...sceneDefault(fallback), ...(raw || {}) }, ids = P.AVATARS.map(x => x.id), stages = P.STAGES.map(x => x.id), cameras = ['auto', 'front', 'close', 'wide', 'orbit', 'high'], dances = ['idol', 'step', 'wave', 'clap', 'reach', 'spin', 'pose']; s.cast = Array.isArray(s.cast) ? s.cast.filter(x => ids.includes(x)).slice(0, 3) : ['miku']; if (!s.cast.length)
         s.cast = ['miku']; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
@@ -18222,9 +18226,9 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             on('importLyrics', 'click', () => $('lyricsInput').click());
             on('lyricsInput', 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 await this.importLyrics(f); });
-            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
+            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'plainBackdrop', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
-                    if (['inputOffset', 'visualOffset', 'noFail', 'reduceMotion', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering'].includes(id)) {
+                    if (['inputOffset', 'visualOffset', 'noFail', 'plainBackdrop', 'reduceMotion', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering'].includes(id)) {
                         const value = el.type==='checkbox'?el.checked:Number(el.value), disabled = el.disabled;
                         if (['inputOffset','visualOffset'].includes(id) && (!el.value || !el.validity.valid)) {
                             el.value = this.settings[id];
@@ -18313,8 +18317,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             await this.editor.autosave(); if (this.view === 'game' && view !== 'game') {
             this.audio.stop();
             this.engine = null;
-            $('pvVideo').pause();
-            $('pvVideo').hidden = true;
+            this.releaseVideo();
             this.clearSources();
         } this.view = view; $('app').className = 'mode-' + view; document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === view)); document.querySelectorAll('.nav').forEach(n => {
             const current = n.dataset.view === view;
@@ -18527,9 +18530,10 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             if (mode !== 'pv' && !chart?.notes.length) throw Error('Aucune partition jouable dans cette difficulté.');
             await this.prepareAudio();
             if (!current() || this.audio.ctx?.state !== 'running') return false;
-            await this.applyScene();
+            const plain = mode !== 'pv' && this.settings.plainBackdrop === true;
+            if (!plain) await this.applyScene();
             if (!current() || this.audio.ctx?.state !== 'running') return false;
-            await this.prepareVideo();
+            await this.prepareVideo(plain, () => current() && this.audio.ctx?.state === 'running');
             if (!current() || this.audio.ctx?.state !== 'running') return false;
             this.lastMode = mode; this.mode = mode;
             this.practice = mode === 'practice' ? (practice || { from: 0, to: song.duration, rate: 1, loop: false }) : null;
@@ -18545,7 +18549,8 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.engine?.reset(from, this.practice?.to ?? Infinity);
             this.audio.play(this.buffer, from - 1.7, this.practice?.rate || 1);
             $('pvVideo').playbackRate = this.practice?.rate || 1;
-            this.view = 'game'; $('app').className = 'mode-game';
+            this.plainGame = plain;
+            this.view = 'game'; $('app').className = plain ? 'mode-game plain-game' : 'mode-game';
             this.runMeter?.begin();
             document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'game'));
             $('gameTitle').textContent = song.title;
@@ -18556,19 +18561,41 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             $('pvCapture').hidden = mode !== 'pv'; $('touchControls').hidden = !this.settings.showTouch || mode === 'pv'; $('notesCanvas').hidden = mode === 'pv';
             this.closeModal(); window.scrollTo(0, 0); return true;
         }
-        async prepareVideo() { let video = $('pvVideo'); video.pause(); video.hidden = true; if (this.videoURL) {
-            URL.revokeObjectURL(this.videoURL);
-            this.videoURL = null;
-        } video.removeAttribute('src'); if (this.settings.useVideo && this.song.videoAsset) {
-            const a = await this.store.get('assets', this.song.videoAsset);
-            if (a?.blob) {
-                this.videoURL = URL.createObjectURL(a.blob);
-                video.src = this.videoURL;
+        releaseVideo() {
+            const video = $('pvVideo');
+            video.pause();
+            video.hidden = true;
+            video.onerror = null;
+            this.videoPlayPending = null;
+            if (this.videoURL) {
+                const url = this.videoURL;
+                this.videoURL = null;
+                video.removeAttribute('src');
                 video.load();
-                video.hidden = false;
-                video.playbackRate = this.practice?.rate || 1;
+                URL.revokeObjectURL(url);
             }
-        } }
+        }
+        async prepareVideo(plain = false, current = () => true) {
+            this.releaseVideo();
+            if (plain || !this.settings.useVideo || !this.song.videoAsset) return;
+            const a = await this.store.get('assets', this.song.videoAsset);
+            if (!current()) return;
+            if (!a?.blob) {
+                this.toast('Vidéo manquante. La scène 3D reste active. Réassocie le clip dans le studio.', true);
+                return;
+            }
+            const video = $('pvVideo');
+            const url = this.videoURL = URL.createObjectURL(a.blob);
+            video.onerror = () => {
+                if (url !== this.videoURL || !video.error) return;
+                this.releaseVideo();
+                this.toast('Clip illisible. La lecture continue sur la scène 3D. Vérifie le format du fichier.', true);
+            };
+            video.src = url;
+            video.preload = 'auto';
+            video.load();
+            video.hidden = false;
+        }
         async importVideo(file) { if (file.size > 120 * 1024 * 1024)
             throw Error('Vidéo limitée à 120 Mo.'); if (!/\.(mp4|webm)$/i.test(file.name))
             throw Error('Vidéo MP4 ou WebM attendue.'); const video = document.createElement('video'); video.preload = 'metadata'; const url = URL.createObjectURL(file); try {
@@ -18763,7 +18790,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 this.gamepads();
                 const isGame = this.view === 'game', time = isGame ? this.audio.time : this.view === 'editor' ? this.editor.cursor : (ts - this.boot) / 1000, activeChart=isGame?this.gameChart:this.chart,bpm=activeChart?C.tempoAt(activeChart,time-activeChart.offset):this.song?.bpm||120;
                 const liveScene = !this.actingDesk && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
-                    && (!isGame || this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered);
+                    && (!isGame || !this.plainGame && (this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered));
                 // Measure display callbacks independently of the 3D refresh cap.
                 // Audio, input, judgments and the 2D layer still run on every frame.
                 const budget = this.stage.budget;
@@ -18838,9 +18865,15 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             if (v.currentTime < v.duration - .05)
                 v.currentTime = Math.max(0, v.duration - .01);
             return;
-        } if (v.readyState >= 2 && v.paused && !this.videoPlayPending) {
-            this.videoPlayPending = true;
-            v.play().catch(() => { this.toast('Lecture du clip bloquée par le navigateur ; la partie continue en 3D.', true); v.hidden = true; }).finally(() => this.videoPlayPending = false);
+        } if (v.readyState >= 1 && v.paused && !this.videoPlayPending) {
+            const play = this.videoPlayPending = v.play();
+            play.catch(error => {
+                if (this.videoPlayPending !== play || this.paused || error.name === 'AbortError') return;
+                this.releaseVideo();
+                this.toast('Lecture du clip bloquée. La partie continue sur la scène 3D.', true);
+            }).finally(() => {
+                if (this.videoPlayPending === play) this.videoPlayPending = null;
+            });
         } if (ts - (this.lastVideoSync || 0) > 600 && v.readyState >= 2) {
             const target = C.clamp(time + (this.song.videoOffset || 0), 0, Math.max(0, v.duration - .01));
             if (Math.abs(v.currentTime - target) > .11)
@@ -18848,7 +18881,27 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.lastVideoSync = ts;
         } }
         rect(w, h) { let width = Math.min(w - 30, (h - 130) * 16 / 9), height = width * 9 / 16; return { x: (w - width) / 2, y: (h - height) / 2, width, height }; }
-        drawGlyph(ctx, lane, x, y, r, fill, alpha = 1) { ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.lineWidth = Math.max(2, r * .105); ctx.strokeStyle = fill; ctx.fillStyle = '#0b1422cc'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.strokeStyle = fill; ctx.lineWidth = Math.max(2.4, r * .12); const s = r * .47; ctx.beginPath(); if (lane === 0) {
+        drawGlyph(ctx, lane, x, y, r, fill, alpha = 1, contrast = false) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(x, y);
+            ctx.strokeStyle = fill;
+            ctx.fillStyle = contrast ? '#071323' : '#0b1422cc';
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+            if (contrast) {
+                ctx.strokeStyle = '#071323';
+                ctx.lineWidth = Math.max(6, r * .2);
+                ctx.stroke();
+            }
+            ctx.strokeStyle = fill;
+            ctx.lineWidth = Math.max(2, r * .105);
+            ctx.stroke();
+            ctx.lineWidth = contrast ? Math.max(2.8, r * .15) : Math.max(2.4, r * .12);
+            const s = r * .47;
+            ctx.beginPath();
+            if (lane === 0) {
             ctx.moveTo(0, -s);
             ctx.lineTo(s, s * .8);
             ctx.lineTo(-s, s * .8);
@@ -18901,12 +18954,20 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                     ctx.stroke();
                 }
             }
+            const contrast = this.settings.contrastNotes && !this.referenceHud?.active;
             for (const { n, x, y, p } of visible) {
                 const col = colors[n.lane];
-                this.drawGlyph(ctx, n.lane, x, y, rad, col, .5);
+                this.drawGlyph(ctx, n.lane, x, y, rad, col, contrast ? 1 : .5, contrast);
+                if (contrast) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, rad + 7, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#071323';
+                    ctx.lineWidth = 5;
+                    ctx.stroke();
+                }
                 ctx.strokeStyle = col;
-                ctx.lineWidth = 2;
-                ctx.globalAlpha = .7;
+                ctx.lineWidth = contrast ? 2.5 : 2;
+                ctx.globalAlpha = contrast ? 1 : .7;
                 ctx.beginPath();
                 ctx.arc(x, y, rad + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * C.clamp(p, 0, 1));
                 ctx.stroke();
@@ -18919,13 +18980,27 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                     ctx.moveTo(x, y);
                     ctx.lineTo(nx, ny);
                     ctx.stroke();
-                    this.drawGlyph(ctx, n.lane, nx, ny, rad, col, C.clamp(p * 3, .15, 1));
+                    this.drawGlyph(ctx, n.lane, nx, ny, rad, col, C.clamp(p * 3, .15, 1), contrast);
                 }
                 if (n.type === 'hold' || n.type === 'chain') {
-                    ctx.fillStyle = '#ffe6a6';
-                    ctx.font = 'bold 8px system-ui';
+                    const label = n.type === 'hold' ? 'HOLD' : 'CHAIN';
                     ctx.textAlign = 'center';
-                    ctx.fillText(n.type === 'hold' ? 'HOLD' : 'CHAIN', x, y + rad + 18);
+                    if (contrast) {
+                        const font = C.clamp(Math.round(rad * .63), 11, 14);
+                        const half = Math.ceil(font * (label === 'HOLD' ? 1.93 : 2.19));
+                        const cx = C.clamp(x, half, w - half), cy = y + rad + 9;
+                        ctx.fillStyle = '#071323';
+                        ctx.beginPath();
+                        ctx.roundRect(cx - half, cy, half * 2, font + 5, 5);
+                        ctx.fill();
+                        ctx.fillStyle = '#ffe6a6';
+                        ctx.font = 'bold ' + font + 'px system-ui';
+                        ctx.fillText(label, cx, cy + font + 1);
+                    } else {
+                        ctx.fillStyle = '#ffe6a6';
+                        ctx.font = 'bold 8px system-ui';
+                        ctx.fillText(label, x, y + rad + 18);
+                    }
                 }
             }
             this.bursts = this.settings.reducedEffects ? [] : this.bursts.filter(b => ts - b.when < 430);
@@ -18957,7 +19032,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.runMeter?.stop('finish');
             const mode = this.mode, engine = this.engine, token = this.takeToken, epoch = this.liveTakeEpoch?.();
             const current = () => this.takeToken === token && this.engine === engine && this.liveTakeEpoch?.() === epoch && (this.view === 'game' || this.view === 'results');
-            this.audio.pause(); $('pvVideo').pause(); $('pvVideo').hidden = true;
+            this.audio.pause(); this.releaseVideo();
             this.clearSources();
             if (mode === 'pv') {
                 await this.showView('library');

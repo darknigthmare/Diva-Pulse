@@ -19,3 +19,7 @@
  #queueList .event-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-block:10px}
  #queueList .event-row span{grid-column:1/-1}
 }
+
+/* Keep every musical cue, including subtitles and HOLD, above a motionless field. */
+.mode-game.plain-game .stage-window,.mode-game.plain-game #pvVideo{display:none}
+.mode-game.plain-game #game{background:radial-gradient(ellipse at 50% 40%,#13243a,#050b16 82%)}

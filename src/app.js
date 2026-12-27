@@ -1,7 +1,7 @@
 (function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
-    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
+    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, plainBackdrop: false, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
     const sceneDefault = stage => ({ cast: ['miku'], costumes: ['classic', 'classic', 'classic'], stage: stage || 'arena', camera: 'auto', dance: 'idol', events: [], modelAsset: null, blend:.5,lights:true,spacing:1,modelRotation:0,modelScale:1 });
     function cleanScene(raw, fallback = 'arena') { if(raw?.secondaryPhysics27)raw={...raw,secondaryPhysics27:root.PulseSecondaryPhysics.normalize(raw.secondaryPhysics27)}; if(raw?.faceTrack)raw={...raw,faceTrack:root.PulseFace.validate(raw.faceTrack)}; const s = { ...sceneDefault(fallback), ...(raw || {}) }, ids = P.AVATARS.map(x => x.id), stages = P.STAGES.map(x => x.id), cameras = ['auto', 'front', 'close', 'wide', 'orbit', 'high'], dances = ['idol', 'step', 'wave', 'clap', 'reach', 'spin', 'pose']; s.cast = Array.isArray(s.cast) ? s.cast.filter(x => ids.includes(x)).slice(0, 3) : ['miku']; if (!s.cast.length)
         s.cast = ['miku']; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
@@ -153,9 +153,9 @@
             on('importLyrics', 'click', () => $('lyricsInput').click());
             on('lyricsInput', 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 await this.importLyrics(f); });
-            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
+            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'plainBackdrop', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
-                    if (['inputOffset', 'visualOffset', 'noFail', 'reduceMotion', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering'].includes(id)) {
+                    if (['inputOffset', 'visualOffset', 'noFail', 'plainBackdrop', 'reduceMotion', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering'].includes(id)) {
                         const value = el.type==='checkbox'?el.checked:Number(el.value), disabled = el.disabled;
                         if (['inputOffset','visualOffset'].includes(id) && (!el.value || !el.validity.valid)) {
                             el.value = this.settings[id];
@@ -244,8 +244,7 @@
             await this.editor.autosave(); if (this.view === 'game' && view !== 'game') {
             this.audio.stop();
             this.engine = null;
-            $('pvVideo').pause();
-            $('pvVideo').hidden = true;
+            this.releaseVideo();
             this.clearSources();
         } this.view = view; $('app').className = 'mode-' + view; document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === view)); document.querySelectorAll('.nav').forEach(n => {
             const current = n.dataset.view === view;
@@ -458,9 +457,10 @@
             if (mode !== 'pv' && !chart?.notes.length) throw Error('Aucune partition jouable dans cette difficulté.');
             await this.prepareAudio();
             if (!current() || this.audio.ctx?.state !== 'running') return false;
-            await this.applyScene();
+            const plain = mode !== 'pv' && this.settings.plainBackdrop === true;
+            if (!plain) await this.applyScene();
             if (!current() || this.audio.ctx?.state !== 'running') return false;
-            await this.prepareVideo();
+            await this.prepareVideo(plain, () => current() && this.audio.ctx?.state === 'running');
             if (!current() || this.audio.ctx?.state !== 'running') return false;
             this.lastMode = mode; this.mode = mode;
             this.practice = mode === 'practice' ? (practice || { from: 0, to: song.duration, rate: 1, loop: false }) : null;
@@ -476,7 +476,8 @@
             this.engine?.reset(from, this.practice?.to ?? Infinity);
             this.audio.play(this.buffer, from - 1.7, this.practice?.rate || 1);
             $('pvVideo').playbackRate = this.practice?.rate || 1;
-            this.view = 'game'; $('app').className = 'mode-game';
+            this.plainGame = plain;
+            this.view = 'game'; $('app').className = plain ? 'mode-game plain-game' : 'mode-game';
             this.runMeter?.begin();
             document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'game'));
             $('gameTitle').textContent = song.title;
@@ -487,19 +488,41 @@
             $('pvCapture').hidden = mode !== 'pv'; $('touchControls').hidden = !this.settings.showTouch || mode === 'pv'; $('notesCanvas').hidden = mode === 'pv';
             this.closeModal(); window.scrollTo(0, 0); return true;
         }
-        async prepareVideo() { let video = $('pvVideo'); video.pause(); video.hidden = true; if (this.videoURL) {
-            URL.revokeObjectURL(this.videoURL);
-            this.videoURL = null;
-        } video.removeAttribute('src'); if (this.settings.useVideo && this.song.videoAsset) {
-            const a = await this.store.get('assets', this.song.videoAsset);
-            if (a?.blob) {
-                this.videoURL = URL.createObjectURL(a.blob);
-                video.src = this.videoURL;
+        releaseVideo() {
+            const video = $('pvVideo');
+            video.pause();
+            video.hidden = true;
+            video.onerror = null;
+            this.videoPlayPending = null;
+            if (this.videoURL) {
+                const url = this.videoURL;
+                this.videoURL = null;
+                video.removeAttribute('src');
                 video.load();
-                video.hidden = false;
-                video.playbackRate = this.practice?.rate || 1;
+                URL.revokeObjectURL(url);
             }
-        } }
+        }
+        async prepareVideo(plain = false, current = () => true) {
+            this.releaseVideo();
+            if (plain || !this.settings.useVideo || !this.song.videoAsset) return;
+            const a = await this.store.get('assets', this.song.videoAsset);
+            if (!current()) return;
+            if (!a?.blob) {
+                this.toast('Vidéo manquante. La scène 3D reste active. Réassocie le clip dans le studio.', true);
+                return;
+            }
+            const video = $('pvVideo');
+            const url = this.videoURL = URL.createObjectURL(a.blob);
+            video.onerror = () => {
+                if (url !== this.videoURL || !video.error) return;
+                this.releaseVideo();
+                this.toast('Clip illisible. La lecture continue sur la scène 3D. Vérifie le format du fichier.', true);
+            };
+            video.src = url;
+            video.preload = 'auto';
+            video.load();
+            video.hidden = false;
+        }
         async importVideo(file) { if (file.size > 120 * 1024 * 1024)
             throw Error('Vidéo limitée à 120 Mo.'); if (!/\.(mp4|webm)$/i.test(file.name))
             throw Error('Vidéo MP4 ou WebM attendue.'); const video = document.createElement('video'); video.preload = 'metadata'; const url = URL.createObjectURL(file); try {
@@ -694,7 +717,7 @@
                 this.gamepads();
                 const isGame = this.view === 'game', time = isGame ? this.audio.time : this.view === 'editor' ? this.editor.cursor : (ts - this.boot) / 1000, activeChart=isGame?this.gameChart:this.chart,bpm=activeChart?C.tempoAt(activeChart,time-activeChart.offset):this.song?.bpm||120;
                 const liveScene = !this.actingDesk && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
-                    && (!isGame || this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered);
+                    && (!isGame || !this.plainGame && (this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered));
                 // Measure display callbacks independently of the 3D refresh cap.
                 // Audio, input, judgments and the 2D layer still run on every frame.
                 const budget = this.stage.budget;
@@ -769,9 +792,15 @@
             if (v.currentTime < v.duration - .05)
                 v.currentTime = Math.max(0, v.duration - .01);
             return;
-        } if (v.readyState >= 2 && v.paused && !this.videoPlayPending) {
-            this.videoPlayPending = true;
-            v.play().catch(() => { this.toast('Lecture du clip bloquée par le navigateur ; la partie continue en 3D.', true); v.hidden = true; }).finally(() => this.videoPlayPending = false);
+        } if (v.readyState >= 1 && v.paused && !this.videoPlayPending) {
+            const play = this.videoPlayPending = v.play();
+            play.catch(error => {
+                if (this.videoPlayPending !== play || this.paused || error.name === 'AbortError') return;
+                this.releaseVideo();
+                this.toast('Lecture du clip bloquée. La partie continue sur la scène 3D.', true);
+            }).finally(() => {
+                if (this.videoPlayPending === play) this.videoPlayPending = null;
+            });
         } if (ts - (this.lastVideoSync || 0) > 600 && v.readyState >= 2) {
             const target = C.clamp(time + (this.song.videoOffset || 0), 0, Math.max(0, v.duration - .01));
             if (Math.abs(v.currentTime - target) > .11)
@@ -779,7 +808,27 @@
             this.lastVideoSync = ts;
         } }
         rect(w, h) { let width = Math.min(w - 30, (h - 130) * 16 / 9), height = width * 9 / 16; return { x: (w - width) / 2, y: (h - height) / 2, width, height }; }
-        drawGlyph(ctx, lane, x, y, r, fill, alpha = 1) { ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.lineWidth = Math.max(2, r * .105); ctx.strokeStyle = fill; ctx.fillStyle = '#0b1422cc'; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.strokeStyle = fill; ctx.lineWidth = Math.max(2.4, r * .12); const s = r * .47; ctx.beginPath(); if (lane === 0) {
+        drawGlyph(ctx, lane, x, y, r, fill, alpha = 1, contrast = false) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(x, y);
+            ctx.strokeStyle = fill;
+            ctx.fillStyle = contrast ? '#071323' : '#0b1422cc';
+            ctx.beginPath();
+            ctx.arc(0, 0, r, 0, Math.PI * 2);
+            ctx.fill();
+            if (contrast) {
+                ctx.strokeStyle = '#071323';
+                ctx.lineWidth = Math.max(6, r * .2);
+                ctx.stroke();
+            }
+            ctx.strokeStyle = fill;
+            ctx.lineWidth = Math.max(2, r * .105);
+            ctx.stroke();
+            ctx.lineWidth = contrast ? Math.max(2.8, r * .15) : Math.max(2.4, r * .12);
+            const s = r * .47;
+            ctx.beginPath();
+            if (lane === 0) {
             ctx.moveTo(0, -s);
             ctx.lineTo(s, s * .8);
             ctx.lineTo(-s, s * .8);
@@ -832,12 +881,20 @@
                     ctx.stroke();
                 }
             }
+            const contrast = this.settings.contrastNotes && !this.referenceHud?.active;
             for (const { n, x, y, p } of visible) {
                 const col = colors[n.lane];
-                this.drawGlyph(ctx, n.lane, x, y, rad, col, .5);
+                this.drawGlyph(ctx, n.lane, x, y, rad, col, contrast ? 1 : .5, contrast);
+                if (contrast) {
+                    ctx.beginPath();
+                    ctx.arc(x, y, rad + 7, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#071323';
+                    ctx.lineWidth = 5;
+                    ctx.stroke();
+                }
                 ctx.strokeStyle = col;
-                ctx.lineWidth = 2;
-                ctx.globalAlpha = .7;
+                ctx.lineWidth = contrast ? 2.5 : 2;
+                ctx.globalAlpha = contrast ? 1 : .7;
                 ctx.beginPath();
                 ctx.arc(x, y, rad + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * C.clamp(p, 0, 1));
                 ctx.stroke();
@@ -850,13 +907,27 @@
                     ctx.moveTo(x, y);
                     ctx.lineTo(nx, ny);
                     ctx.stroke();
-                    this.drawGlyph(ctx, n.lane, nx, ny, rad, col, C.clamp(p * 3, .15, 1));
+                    this.drawGlyph(ctx, n.lane, nx, ny, rad, col, C.clamp(p * 3, .15, 1), contrast);
                 }
                 if (n.type === 'hold' || n.type === 'chain') {
-                    ctx.fillStyle = '#ffe6a6';
-                    ctx.font = 'bold 8px system-ui';
+                    const label = n.type === 'hold' ? 'HOLD' : 'CHAIN';
                     ctx.textAlign = 'center';
-                    ctx.fillText(n.type === 'hold' ? 'HOLD' : 'CHAIN', x, y + rad + 18);
+                    if (contrast) {
+                        const font = C.clamp(Math.round(rad * .63), 11, 14);
+                        const half = Math.ceil(font * (label === 'HOLD' ? 1.93 : 2.19));
+                        const cx = C.clamp(x, half, w - half), cy = y + rad + 9;
+                        ctx.fillStyle = '#071323';
+                        ctx.beginPath();
+                        ctx.roundRect(cx - half, cy, half * 2, font + 5, 5);
+                        ctx.fill();
+                        ctx.fillStyle = '#ffe6a6';
+                        ctx.font = 'bold ' + font + 'px system-ui';
+                        ctx.fillText(label, cx, cy + font + 1);
+                    } else {
+                        ctx.fillStyle = '#ffe6a6';
+                        ctx.font = 'bold 8px system-ui';
+                        ctx.fillText(label, x, y + rad + 18);
+                    }
                 }
             }
             this.bursts = this.settings.reducedEffects ? [] : this.bursts.filter(b => ts - b.when < 430);
@@ -888,7 +959,7 @@
             this.runMeter?.stop('finish');
             const mode = this.mode, engine = this.engine, token = this.takeToken, epoch = this.liveTakeEpoch?.();
             const current = () => this.takeToken === token && this.engine === engine && this.liveTakeEpoch?.() === epoch && (this.view === 'game' || this.view === 'results');
-            this.audio.pause(); $('pvVideo').pause(); $('pvVideo').hidden = true;
+            this.audio.pause(); this.releaseVideo();
             this.clearSources();
             if (mode === 'pv') {
                 await this.showView('library');

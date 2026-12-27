@@ -37,3 +37,15 @@ if debug.debugFile:
 Dans un premier terminal du bureau de test, démarrer `orca --debug-file "$PULSE_ORCA_LOG"` avec un chemin de journal neuf. Dans un second terminal de la même session, utiliser ce même chemin et lancer `python3 tests/reader_orca.py`. Le script lit les nouvelles annonces après chaque geste. Il conserve seulement les chaînes attendues du jeu, leur longueur et l’empreinte du build. Ne pas publier les journaux bruts d’un lecteur d’écran.
 
 Ce contrôle ne juge ni la prononciation d’une voix de synthèse ni l’expérience d’un joueur. Les essais humains et les lecteurs d’autres systèmes restent séparés.
+
+## Lire les cibles sur une scène claire
+
+Dans **Affichage & accessibilité**, le réglage de contraste protège aussi le disque central et l’anneau de progression du HUD moderne. Les indications HOLD et CHAIN ont un fond opaque et une taille de 11 à 14 px selon le réglage des notes. Le profil de référence V37 conserve ses glyphes d’origine pour la comparaison des images.
+
+`python3 tests/notes_contrast.py` compose les notes du vrai Canvas sur du blanc pur et sur un rendu WebGL du projet Orbite. Le test porte sur les six formes à 80, 100 et 150 %, avec une largeur de 320, 390, 800 ou 1280 px. Dans le cœur du disque, il compare les 94ᵉ et 25ᵉ centiles de luminance relative en sRGB linéarisé, sans inclure le halo. Le seuil local choisi est de 4,5 pour 1. Le minimum relevé sur les 144 mesures dans Chromium est de 9,41 pour 1. Ce contrôle vérifie les pixels des cibles fixes. Il laisse aux essais de jeu la détection des superpositions de trajectoires ou d’un inconfort individuel.
+
+## Jouer sur fond fixe
+
+L’option **Fond fixe en partie** suspend le rendu WebGL ou Canvas de la scène et évite de charger la vidéo associée pour le jeu, l’entraînement, les replays et la lecture automatique. Le mode clip reste disponible pour consulter le spectacle. Les notes, le temps musical, les paroles et les jauges continuent d’avancer. Les choix de caméra calme, de réduction des effets et de fond fixe sont indépendants. Les fichiers d’origine restent dans la bibliothèque.
+
+`python3 tests/still_stage.py` vérifie le rechargement du choix, la poursuite du HUD, le retour au clip MP4 fourni, la libération de la vidéo et la reprise en 3D si le décodeur refuse le média. Les essais de préférence système, caméra, lumière et jauge HOLD sont dans `python3 tests/v36_motion_browser.py`.
