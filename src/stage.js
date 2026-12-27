@@ -2,6 +2,7 @@
 (function (root) {
     'use strict';
     const C = root.PulseCore;
+    root.PulsePath ||= typeof require==='function'?require('./stage-path.js'):null;
     root.PulseSkinning ||= typeof require==='function'?require('./skinning.js'):null;
     root.PulseSkeleton ||= typeof require==='function'?require('./skeleton.js'):null;
     const I = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
@@ -1205,17 +1206,17 @@ void main() {
             gl.depthMask(true);
             gl.bindVertexArray(null);
             if(post){
-                const strength=nativeEffects?.size?[
+                this.postWeights=nativeEffects?.size?[
                     (nativeEffects.has('bloom')?1.35:1)+(nativeEffects.has('diffusion') ? .2 : 0),
                     nativeEffects.has('ssao')?1.35:nativeEffects.has('shadow')?1.15:1,
                     1
                 ]:undefined;
-                post.compose(this,vp,inv(vp),strength);
+                post.compose(this,vp,inv(vp));
             }
             this.drawCalls = (post ? 4 : 0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
         }
 
-        async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0) {
+        async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0, motionInfo = []) {
             if (!this.available) throw Error('WebGL 2 indisponible pour MMD.');
             if (!root.PulseMMD) throw Error('Runtime MMD absent.');
             const generation=this.contextGeneration||0;
@@ -1223,8 +1224,15 @@ void main() {
             const compatibilityWarnings=root.PulseMMDCompat.validateModel(pmx);
             if (pmx.bones.length > this.boneCapacity) throw Error(`Ce modèle MMD contient ${pmx.bones.length} os ; limite du renderer : ${this.boneCapacity}.`);
             if (pmx.vertexCount > 350000 || pmx.indices.length/3 > 500000) throw Error('Modèle MMD trop complexe pour le runtime temps réel.');
-            const motions=motionBuffers.map(b=>root.PulseMMD.parseVmd(b,{full:true}));
-            const tracks=root.PulseMMD.compileMotions(motions);
+            const motions=motionBuffers.map((b,i)=>{
+                const data=root.PulseMMD.parseVmd(b,{full:true});
+                return motionInfo[i]?.aliases?root.PulseMMDProject.restoreNames(data,motionInfo[i]):data;
+            });
+            let tracks=root.PulseMMD.compileMotions(motions);
+            if(root.PulseRigMap&&tracks.boneTracks.size){
+                tracks=root.PulseRigMap.compileFor(tracks,null,root.PulseRigMap.profile(pmx));
+                if(tracks.retargeted)compatibilityWarnings.push(tracks.retargeted+' alias d’os appliqués.');
+            }
             const pose=poseText?root.PulseMMD.parseVpd(poseText,{full:true}):null;
             const modelRoot=node(name), boneRoot=add(modelRoot,node('mmd-skeleton'));
             const bones=pmx.bones.map((b,i)=>{const parent=b.parent>=0?pmx.bones[b.parent]:null;const base=parent?b.pos.map((x,k)=>x-parent.pos[k]):b.pos;const n=node(b.name,base);n.baseP=[...base];n.baseQ=[0,0,0,1];n.mmdIndex=i;return n});
@@ -1297,24 +1305,7 @@ void main() {
             if(!preserve){this.clearCustom();this.custom=loaded;}this.applyMMDPose(loaded);return {name:pmx.name||name,triangles:loaded.triangles,bones:bones.length,morphs:pmx.morphs.length,motions:motions.length,warnings,model:loaded};
         }
         applyMMDPose(m){if(!m?.pose?.entries)return;const map=new Map(m.bones.map(b=>[b.name,b]));for(const e of m.pose.entries){const b=map.get(e.name);if(!b)continue;b.p=b.baseP.map((x,i)=>x+e.pos[i]);b.q=e.rot}}
-        _mmdBezier(x1,y1,x2,y2,t){
-            x1=C.clamp(x1,0,1);y1=C.clamp(y1,0,1);
-            x2=C.clamp(x2,0,1);y2=C.clamp(y2,0,1);
-            if(t<=0||t>=1||(x1===y1&&x2===y2))return C.clamp(t,0,1);
-            // Maintain a bracket when the slope vanishes (including vertical
-            // start/end tangents). Most authored curves converge in 3–5 steps.
-            let lo=0,hi=1,u=t;
-            for(let i=0;i<28;i++){
-                const v=1-u,x=3*v*v*u*x1+3*v*u*u*x2+u*u*u;
-                if(Math.abs(x-t)<1e-13)break;
-                if(x<t)lo=u;else hi=u;
-                const slope=3*v*v*x1+6*v*u*(x2-x1)+3*u*u*(1-x2);
-                const next=slope>1e-10?u-(x-t)/slope:NaN;
-                u=next>lo&&next<hi?next:(lo+hi)*.5;
-            }
-            const v=1-u;
-            return 3*v*v*u*y1+3*v*u*u*y2+u*u*u;
-        }
+        _mmdBezier(x1,y1,x2,y2,t){return root.PulsePath.cubic(x1,y1,x2,y2,t);}
         _mmdCurve(bytes,channel,t,kind='bone'){if(!bytes?.length)return t;let a;if(kind==='camera'){const o=channel*4;a=[bytes[o],bytes[o+2],bytes[o+1],bytes[o+3]]}else{a=[bytes[channel],bytes[channel+4],bytes[channel+8],bytes[channel+12]]}if(a.some(v=>!Number.isFinite(v)))return t;return this._mmdBezier(a[0]/127,a[1]/127,a[2]/127,a[3]/127,t)}
         _mmdSample(arr,frame,kind='bone'){if(!arr?.length)return null;if(frame<=arr[0].frame)return arr[0];if(frame>=arr[arr.length-1].frame)return arr[arr.length-1];let lo=0,hi=arr.length-1;while(lo+1<hi){let mid=(lo+hi)>>1;if(arr[mid].frame<=frame)lo=mid;else hi=mid}const a=arr[lo],b=arr[hi],t=C.clamp((frame-a.frame)/(b.frame-a.frame||1),0,1);if(kind==='morph')return {weight:a.weight+(b.weight-a.weight)*t};if(kind==='camera'){const tx=this._mmdCurve(b.interp,0,t,'camera'),ty=this._mmdCurve(b.interp,1,t,'camera'),tz=this._mmdCurve(b.interp,2,t,'camera'),tr=this._mmdCurve(b.interp,3,t,'camera'),td=this._mmdCurve(b.interp,4,t,'camera'),tf=this._mmdCurve(b.interp,5,t,'camera');return {pos:a.pos.map((x,i)=>x+(b.pos[i]-x)*[tx,ty,tz][i]),rot:a.rot.map((x,i)=>x+(b.rot[i]-x)*tr),distance:a.distance+(b.distance-a.distance)*td,fov:a.fov+(b.fov-a.fov)*tf,perspective:a.perspective};}const tx=this._mmdCurve(b.interp,0,t),ty=this._mmdCurve(b.interp,1,t),tz=this._mmdCurve(b.interp,2,t),tr=this._mmdCurve(b.interp,3,t);return {pos:a.pos.map((x,i)=>x+(b.pos[i]-x)*[tx,ty,tz][i]),rot:slerp(a.rot,b.rot,tr)}}
         _mmdPose(m,motion,frame){

@@ -119,7 +119,7 @@
     copy.sourceModels=d.slots.map((slot,i)=>slot.modelAssetId||models[i%models.length]?.id||null);
     return copy;
   }
-  function pasteTo(raw,clipboard,time,target,models=[]){
+  function pasteTo(raw,clipboard,time,target,models=[],motions=[]){
     const d=D.normalizeDirector(raw);
     if(target===null||target===undefined)return E.paste(d,clipboard,time);
     if(!Number.isInteger(target)||!d.slots[target])throw Error('Danseur cible inexistant.');
@@ -132,7 +132,13 @@
     for(const clip of clips){
       const dest=target+clip.slot-origin;
       if(!Number.isInteger(clip.slot)||!d.slots[clip.slot]||!d.slots[dest])throw Error('Le groupe dépasse les danseurs disponibles.');
-      if(dest!==clip.slot&&(!clipboard.sourceModels?.[clip.slot]||clipboard.sourceModels[clip.slot]!==model(dest)))throw Error('Modèles différents ou inconnus : transfert refusé sans retargeting validé.');
+      if(dest!==clip.slot&&(!clipboard.sourceModels?.[clip.slot]||clipboard.sourceModels[clip.slot]!==model(dest))){
+        const source=models.find(m=>m.id===clipboard.sourceModels?.[clip.slot]);
+        const target=models.find(m=>m.id===model(dest));
+        const motion=motions.find(m=>m.id===clip.value?.motionAssetId);
+        if(!root.PulseRigMap?.canTransfer(source,target,motion))throw Error('Modèles différents ou inconnus : transfert refusé sans retargeting validé.');
+        clip.value.rigSource=source.name;
+      }
       clip.slot=dest;
     }
     return E.paste(d,copy,time);

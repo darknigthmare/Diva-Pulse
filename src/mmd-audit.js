@@ -17,8 +17,20 @@ function auditModel(m,name,files=[]){
  const boneNames=m.bones.map(b=>b.name),morphNames=m.morphs.filter(x=>[0,1,2,3,8].includes(x.type)).map(b=>b.name);
  const procedural=root.PulseAutoShow?.proceduralMotion(m.bones,'wave',.5).matchedBones||0;
  if(!procedural)warnings.push('Squelette non reconnu pour la danse automatique : pose statique sans VMD adapté.');
- const compatibleMotions=files.filter(f=>f.kind==='vmd'&&f.role!=='camera'&&f.info?.motionFeatures).map(f=>{const names=f.info.motionFeatures.boneNames||[],matched=names.filter(n=>boneNames.includes(n));const facial=f.info.motionFeatures.morphNames||[];return {name:f.name,matched:matched.length,total:names.length,matchedMorphs:facial.filter(n=>morphNames.includes(n)).length,totalMorphs:facial.length,ratio:names.length?matched.length/names.length:0};});
- if(compatibleMotions.length&&!compatibleMotions.some(m=>m.matched>0||m.matchedMorphs>0))warnings.push('Aucun nom d’os commun aux VMD du pack. Les motions ne sont pas reciblées automatiquement.');
+ const rig=root.PulseRigMap&&!blockers.length?root.PulseRigMap.describe(root.PulseRigMap.profile(m)):null;
+ const exact=new Set(boneNames),facialNames=new Set(morphNames);
+ const compatibleMotions=files.filter(f=>f.kind==='vmd'&&f.role!=='camera'&&f.info?.motionFeatures).map(f=>{
+  const names=f.info.motionFeatures.boneNames||[],facial=f.info.motionFeatures.morphNames||[];
+  const matched=names.filter(n=>exact.has(n)).length;
+  const targets=rig?names.map(n=>rig.resolve(n)?.name).filter(Boolean):[];
+  const collision=new Set(targets).size<targets.length;
+  const aliases=collision?0:Math.max(0,targets.length-matched);
+  if(collision)warnings.push(f.name+' · plusieurs pistes visent le même os. Corrige les associations dans l’atelier avant de les appliquer.');
+  return {name:f.name,matched,aliases,collision,total:names.length,matchedMorphs:facial.filter(n=>facialNames.has(n)).length,
+   totalMorphs:facial.length,ratio:names.length?matched/names.length:0};
+ });
+ if(compatibleMotions.length&&!compatibleMotions.some(x=>x.matched||x.aliases||x.matchedMorphs))
+  warnings.push('Aucun os ou morph compatible reconnu dans les VMD. Ouvre l’atelier pour associer les os manuellement.');
  const missingTextures=tex.filter(t=>!t.resolved||t.decodeError).length;
  return {name,physics,format:m.kind.toUpperCase(),status:blockers.length?'blocked':warnings.length?'partial':'importable',blockers,warnings,textures:tex,missingTextures,compatibleMotions,stats:{vertices:m.vertexCount,triangles:m.indices.length/3,bones:m.bones.length,materials:m.materials.length,morphs:m.morphs.length,skinTypes:types,proceduralBones:procedural,estimatedGeometryBytes:m.vertexCount*64+m.indices.length*4},boneNames,morphNames};
 }

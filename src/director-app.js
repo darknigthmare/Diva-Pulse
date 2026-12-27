@@ -39,8 +39,21 @@ async function applyDirector(app,scene){
    const info=await app.stage.loadMMD(await model.blob.arrayBuffer(),[],pose?M.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,true,used),m=info.model;
    out.push(m);
    m.useIK=scene.mmd.ik!==false&&slot.ik!==false;m.directorTransform={...slot,x:positions[i][0],y:positions[i][1],z:positions[i][2]};
+   const targetRig=meta.get(model.id).info?.rig||(root.PulseRigMap&&m.pmx&&root.PulseRigMap.profile(m.pmx));
+   const mapped=new Map();
    m.directorClips=clips.map(c=>{
-    const motion=cache.get(c.motionAssetId)||(c.proceduralStyle&&root.PulseAutoShow?root.PulseAutoShow.proceduralMotion(m.bones,c.proceduralStyle,c.proceduralEnergy):emptyMotion());
+    let motion=cache.get(c.motionAssetId)||(c.proceduralStyle&&root.PulseAutoShow?root.PulseAutoShow.proceduralMotion(m.bones,c.proceduralStyle,c.proceduralEnergy):emptyMotion());
+    if(targetRig&&root.PulseRigMap&&motion.boneTracks.size&&!motion.procedural){
+     const label=c.rigSource||meta.get(c.motionAssetId)?.info?.model;
+     const sources=models.map(a=>meta.get(a.id)).filter(f=>c.rigSource?f.name===label:f.info?.name===label);
+     const source=sources.length===1?sources[0].info?.rig:null,ref=JSON.stringify([label,c.motionAssetId]);
+     if(!mapped.has(ref)){
+      const converted=root.PulseRigMap.compileFor(motion,source,targetRig);
+      mapped.set(ref,converted);
+      if(converted.retargeted)m.warnings.push(converted.retargeted+' os reciblés · '+converted.unmapped+' piste(s) sans os.');
+     }
+     motion=mapped.get(ref);
+    }
     if(motion.procedural&&!motion.matchedBones)m.warnings.push('Danse procédurale : aucun os compatible reconnu, pose conservée.');
     return {...c,motion:c.camera&&rigs.length?M.withRig(motion,rigs):motion};
    });
@@ -195,6 +208,9 @@ function install(app){
  function field(label,value,scope,extra=''){return `<label>${label}<input type="number" step=".01" value="${value}" ${scope} ${extra}></label>`;}
  function renderDirector(){
   if(!session)return;
+  const focused=document.activeElement,focusSelector=focused?.closest('.path-plot')?{
+    panel:focused.closest('[data-path-id]')?.dataset.pathId,
+    index:[...focused.parentElement.children].indexOf(focused)}:null;
   $('directorContent').inert=!recoveryReady();pauseAudition();
   const E=root.PulseDirectorEdit;const picked=()=>[...session.selection];
   const batch=fn=>mutate(next=>Object.assign(next,fn(next)));
@@ -243,19 +259,54 @@ function install(app){
   d.formations.forEach((f,i)=>{
    const row=document.createElement('fieldset');row.className='director-slot';row.innerHTML=`<legend>FORMATION ${i+1}</legend><label class="check"><input type="checkbox" data-select="formation:${i}" aria-label="Sélectionner formation ${i+1}"> Sélection</label><div class="director-row">${field('Instant s',f.time,`data-track="formation" data-k="${i}" data-field="time"`)}${field('Principal (0 = D1)',f.lead,`data-track="formation" data-k="${i}" data-field="lead"`,'min="0" max="'+(d.count-1)+'"')}<button data-delkey="formation,${i}">Supprimer formation</button></div>`+f.positions.map((pos,j)=>`<div class="director-row"><label class="check"><input type="checkbox" data-f="${i}" data-dancer="${j}" data-visible ${f.visible[j]?'checked':''}> D${j+1} visible</label>${pos.map((v,axis)=>field(['X','Y','Z'][axis],v,`data-f="${i}" data-dancer="${j}" data-axis="${axis}"`)).join('')}</div>`).join('');$('dFormationRows').append(row);
   });
+  if(d.formations.length){
+   const label=document.createElement('label'),select=document.createElement('select'),editor=document.createElement('div');
+   select.id='dPathIndex';editor.dataset.pathId='formation';
+   label.textContent='Déplacer sur le plateau · glisser ou utiliser les flèches';
+   d.formations.forEach((f,i)=>select.append(new Option('Formation '+(i+1)+' · '+f.time.toFixed(2)+' s · D'+(f.lead+1)+' en tête',i)));
+   select.value=String(Math.min(session.pathIndex||0,d.formations.length-1));
+   label.append(select);
+   $('dFormationRows').before(label,editor);
+   select.onchange=()=>{
+    session.pathIndex=Number(select.value);
+    const i=session.pathIndex;
+    editor.replaceChildren();
+    root.PulseHandles.formation(editor,d.formations[i-1],d.formations[i],i,mutate,reportError);
+   };
+   select.onchange();
+  }
   $('dAddFormation').onclick=()=>mutate(next=>next.formations.push({time:session.time,lead:0}));
   for(const el of formationPanel.querySelectorAll('[data-f]'))el.onchange=()=>mutate(next=>{const f=next.formations[+el.dataset.f],j=+el.dataset.dancer;if(el.hasAttribute('data-visible'))f.visible[j]=el.checked;else f.positions[j][+el.dataset.axis]=Number(el.value);});
   for(const [kind,rows] of [['camera',d.cameraTrack],['light',d.lightTrack]])rows.forEach((k,i)=>{
-   const row=document.createElement('div');row.className='director-key';const fields=kind==='camera'?['time','yaw','pitch','distance','fov']:['time','intensity'];row.innerHTML=`<label class="check"><input type="checkbox" data-select="${kind}:${i}" aria-label="Sélectionner clé ${kind} ${i+1}"> Sélection</label>`+fields.map(f=>field(({time:'Instant s',yaw:'Azimut °',pitch:'Inclinaison °',distance:'Distance',fov:'FOV °',intensity:'Intensité'})[f],k[f],`data-track="${kind}" data-k="${i}" data-field="${f}"`)).join('')+(kind==='light'?`<label>Couleur<input type="color" data-track="light" data-k="${i}" data-field="color" value="#${k.color.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}"></label>`:'')+`<label>Courbe<select data-track="${kind}" data-k="${i}" data-field="easing">${['smooth','linear','step'].map(v=>`<option ${k.easing===v?'selected':''}>${v}</option>`).join('')}</select></label><button data-delkey="${kind},${i}" aria-label="Supprimer clé ${kind} ${i+1}">×</button>`;$(kind==='camera'?'dCameraRows':'dLightRows').append(row);
+   const row=document.createElement('div');row.className='director-key';const fields=kind==='camera'?['time','yaw','pitch','distance','fov']:['time','intensity'];row.innerHTML=`<label class="check"><input type="checkbox" data-select="${kind}:${i}" aria-label="Sélectionner clé ${kind} ${i+1}"> Sélection</label>`+fields.map(f=>field(({time:'Instant s',yaw:'Azimut °',pitch:'Inclinaison °',distance:'Distance',fov:'FOV °',intensity:'Intensité'})[f],k[f],`data-track="${kind}" data-k="${i}" data-field="${f}"`)).join('')+(kind==='light'?`<label>Couleur<input type="color" data-track="light" data-k="${i}" data-field="color" value="#${k.color.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}"></label>`:'')+`<label>Courbe<select data-track="${kind}" data-k="${i}" data-field="easing">${['smooth','linear','step','bezier'].map(v=>`<option value="${v}" ${k.easing===v?'selected':''}>${({smooth:'Douce',linear:'Linéaire',step:'Coupe',bezier:'Bézier'})[v]}</option>`).join('')}</select></label><button data-delkey="${kind},${i}" aria-label="Supprimer clé ${kind} ${i+1}">×</button>`;$(kind==='camera'?'dCameraRows':'dLightRows').append(row);
+   if(kind==='camera'){
+    k.target.forEach((v,j)=>row.insertAdjacentHTML('beforeend',field('Cible '+'XYZ'[j],v,'data-target="'+j+'" data-k="'+i+'"')));
+    for(const input of row.querySelectorAll('[data-target]'))input.onchange=()=>mutate(next=>{
+     if(!Number.isFinite(input.valueAsNumber))throw Error('Indique la position de la cible.');
+     next.cameraTrack[i].target[Number(input.dataset.target)]=input.valueAsNumber;
+    });
+   }
+   if(k.easing==='bezier'){
+    const id=kind+'-'+i,edit=document.createElement('button');
+    edit.type='button';edit.textContent='Tangentes';edit.dataset.editCurve=id;
+    edit.setAttribute('aria-expanded',String(session.editCurve===id));
+    edit.onclick=()=>{session.editCurve=session.editCurve===id?null:id;renderDirector();};
+    row.append(edit);
+    if(session.editCurve===id){
+     row.dataset.pathId=id;
+     root.PulseHandles.curveEditor(row,k.curve.points,points=>mutate(next=>next[kind+'Track'][i].curve={version:1,points}),
+       (kind==='camera'?'Caméra':'Lumière')+' · clé '+(i+1));
+    }
+   }
   });
-  for(const el of $('directorContent').querySelectorAll('[data-field]'))el.onchange=()=>{const k=el.dataset.field;let value=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?el.value:el.type==='color'?[1,3,5].map(i=>parseInt(el.value.slice(i,i+2),16)/255):Number(el.value);if(k.endsWith('AssetId'))value||=null;if(['sourceBpm','loopBeats'].includes(k)&&el.value==='')value=null;mutate(next=>{if(el.dataset.track)(el.dataset.track==='formation'?next.formations:next[el.dataset.track+'Track'])[+el.dataset.k][k]=value;else if(el.dataset.c!==undefined){const clip=next.slots[+el.dataset.s].clips[+el.dataset.c];clip[k]=value;if(k==='motionAssetId'){clip.sourceBpm=null;clip.loopBeats=null;delete clip.loopPhaseBeats;}}else next.slots[+el.dataset.s][k]=value;});};
+  for(const el of $('directorContent').querySelectorAll('[data-field]'))el.onchange=()=>{const k=el.dataset.field;let value=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?el.value:el.type==='color'?[1,3,5].map(i=>parseInt(el.value.slice(i,i+2),16)/255):Number(el.value);if(k==='easing'&&value==='bezier')session.editCurve=el.dataset.track+'-'+el.dataset.k;if(k.endsWith('AssetId'))value||=null;if(['sourceBpm','loopBeats'].includes(k)&&el.value==='')value=null;mutate(next=>{if(el.dataset.track)(el.dataset.track==='formation'?next.formations:next[el.dataset.track+'Track'])[+el.dataset.k][k]=value;else if(el.dataset.c!==undefined){const clip=next.slots[+el.dataset.s].clips[+el.dataset.c];clip[k]=value;if(k==='motionAssetId'){delete clip.rigSource;clip.sourceBpm=null;clip.loopBeats=null;delete clip.loopPhaseBeats;}}else next.slots[+el.dataset.s][k]=value;});};
   for(const id of ['dEnabled','dCount','dSpacing','dCamera'])$(id).onchange=()=>mutate(next=>{next[{dEnabled:'enabled',dCount:'count',dSpacing:'spacing',dCamera:'useCamera'}[id]]=$(id).type==='checkbox'?$(id).checked:Number($(id).value);});
   $('dUndo').onclick=()=>{if(!recoveryReady())return;session.redo.push(session.draft);session.draft=session.history.pop();session.selection.clear();session.loaded=false;renderDirector();};$('dRedo').onclick=()=>{if(!recoveryReady())return;session.history.push(session.draft);session.draft=session.redo.pop();session.selection.clear();session.loaded=false;renderDirector();};
   for(const el of $('directorContent').querySelectorAll('[data-select]'))el.onchange=()=>{if(el.checked)session.selection.add(el.dataset.select);else session.selection.delete(el.dataset.select);refreshSelection();};
   $('dSelectAll').onclick=()=>{session.selection=new Set(E.all(session.draft));refreshSelection();};
   $('dSelectNone').onclick=()=>{session.selection.clear();refreshSelection();};
   $('dCopy').onclick=()=>{try{session.clipboard=E.copyForTransfer(session.draft,picked(),models);$('dPaste').disabled=false;$('directorMessage').textContent='Sélection copiée. Place le curseur puis colle.';}catch(e){reportError(e);}};
-  $('dPaste').onclick=()=>{const target=$('dPasteTarget').value;batch(next=>E.pasteTo(next,session.clipboard,session.time,target===''?null:Number(target),models));};
+  $('dPaste').onclick=()=>{const target=$('dPasteTarget').value;batch(next=>E.pasteTo(next,session.clipboard,session.time,target===''?null:Number(target),models,motions));};
   $('dMoveSelected').onclick=()=>batch(next=>E.move(next,picked(),Number($('dMoveDelta').value)));
   $('dDeleteSelected').onclick=()=>batch(next=>E.remove(next,picked()));
   $('dSnap').value=String(session.snap);$('dSnap').onchange=()=>session.snap=$('dSnap').value==='bar'?'bar':Number($('dSnap').value);
@@ -283,6 +334,10 @@ function install(app){
    }catch(e){$('dLoop').checked=session.loopEnabled;$('dLoopA').value=session.loopA;$('dLoopB').value=session.loopB;reportError(e);}
   };
   $('dSave').onclick=()=>app.run(async()=>{const current=session,owner=app.song;if(!recoveryReady(current))throw Error('Choisis d’abord une action pour le brouillon sauvegardé.');if(current.owner!==owner.id)throw Error('Le morceau a changé.');await app.directorDraftWrite;if(session!==current||app.song!==owner)throw Error('La session Director a changé.');const rows=E.publication(owner,current.draft,current.packId);await app.store.atomic(rows);Object.assign(owner,rows[0][1]);app.directorRecoveries.delete(current.owner);if(session===current){app.closeModal();renderMMD();}app.toast('Spectacle et fin du brouillon enregistrés ensemble. Les partitions sont inchangées.');},'Sauvegarde du spectacle…');
+  if(focusSelector?.panel){
+   const replacement=$('directorContent').querySelector('[data-path-id="'+focusSelector.panel+'"] .path-plot');
+   replacement?.children[focusSelector.index]?.focus({preventScroll:true});
+  }
   $('modal').scrollTop=sc;$('directorMessage').textContent='Brouillon — '+d.slots.reduce((n,s)=>n+s.clips.length,0)+' clips · '+d.cameraTrack.length+' clés caméra · '+d.lightTrack.length+' clés lumière.';
  }
  app.pauseDirectorAudition=()=>pauseAudition();

@@ -81,7 +81,7 @@ function install(app){
   supplements.set(plan,{song,sceneVersion,entries:structuredClone(entries),models:structuredClone(report.models)});
   return plan;
  }
- async function commitSupplement(plan,confirmed){
+ async function commitSupplement(plan,confirmed,studio=null){
   const pending=supplements.get(plan);
   if(!confirmed||!pending)throw Error('Confirme explicitement l’ajout au pack actuel.');
   const {song,sceneVersion,entries,models}=pending;
@@ -98,6 +98,47 @@ function install(app){
    const file=project.files.find(f=>f.role==='model'&&f.name===model.name);
    file.info={...file.info,compatibility:model,warnings:model.warnings};
   }
+  if(studio?.attachments){
+   const props=project.files.filter(f=>f.role==='accessory');
+   if(props.length!==studio.attachments.length)throw Error('La liste des accessoires a changé.');
+   for(const [i,f] of props.entries()){
+    const data=studio.attachments[i];
+    root.PulseMMDProject.attachment(data);
+    f.info.attachment=structuredClone(data);
+    const summary=project.compatibilityReport?.project?.accessories?.find(a=>a.name===f.name);
+    if(summary)Object.assign(summary,{anchor:data.animation[0].bone,frames:data.animation.length});
+   }
+  }
+  if(studio?.activate&&entries.length){
+   const initial=scene.mmdDirector||root.PulseAutoShow.effectiveDirector(scene);
+   const target=project.files.find(f=>f.id===studio.modelId&&f.role==='model');
+   const actor=entries.find(f=>f.role==='motion');
+   const slotIndex=studio.slot;
+   if(!target||!Number.isInteger(slotIndex)||slotIndex<0||slotIndex>3)throw Error('Danseur cible invalide.');
+   const d=root.PulseDirector.normalizeDirector({...initial,enabled:true,count:initial?.count||1,duration:song.duration});
+   const slot=d.slots[slotIndex];
+   if(!slot)throw Error('Le danseur choisi n’est plus présent.');
+   if(actor){
+    const replace=slot.clips.filter(c=>c.motionAssetId===studio.sourceId);
+    if(slot.clips.length&&!replace.length)throw Error('Ce danseur ne joue pas la motion choisie. Décoche la mise en scène pour sauvegarder une copie indépendante.');
+    if(replace.length)for(const clip of replace){clip.motionAssetId=actor.id;delete clip.rigSource;}
+    if(!slot.clips.length||slot.motionAssetId===studio.sourceId)slot.motionAssetId=actor.id;
+    slot.modelAssetId=target.id;
+    if(scene.autoShow){
+     scene.autoShow.locks.choreography=true;
+     scene.autoShow.overrides.choreography=true;
+    }
+   }
+   if(entries.some(f=>f.role==='camera')){
+    d.useCamera=true;
+    for(const c of slot.clips)c.camera=true;
+    if(scene.autoShow)for(const key of ['camera','lighting']){
+     scene.autoShow.locks[key]=true;
+     scene.autoShow.overrides[key]=true;
+    }
+   }
+   scene.mmdDirector=d;
+  }
   const candidate={...song,scene};
   // Adding a choice must not cause Auto Show to regenerate its existing tracks.
   if(scene.autoShow)scene.autoShow.basis=root.PulseAutoShow.sourceKey(candidate);
@@ -111,7 +152,7 @@ function install(app){
    app.modelLoaded=null;
    try{await app.applyScene();}catch(e){app.lastMMDDiagnostic=['Ajout enregistré mais rendu non chargé. '+e.message];}
    app.renderMMD();app.renderLibrary();$('mmdPanel').open=true;
-   app.toast(entries.length+' fichier(s) ajouté(s). Les pistes Director sont conservées.');
+   app.toast(!entries.length?'Attaches enregistrées.':studio?.activate?'Copie VMD enregistrée et reliée au danseur.':entries.length+' fichier(s) ajouté(s). Les pistes Director sont conservées.');
   }
   return candidate.scene.mmd;
  }
@@ -130,7 +171,7 @@ function install(app){
    Object.assign(e.info,conversion?.extra.get(blob));
    if(e.info.attachment)e.role='accessory';
    entries.push(e);if(model)continue;
-   try{const info=await M.inspect(blob);e.role=M.role(info);e.info={...e.info,kind:info.kind,duration:info.duration,motionCount:info.motionCount,cameraCount:info.cameraCount,morphCount:info.morphCount};
+   try{const info=await M.inspect(blob);e.role=M.role(info);e.info={...e.info,kind:info.kind,model:info.model,duration:info.duration,motionCount:info.motionCount,cameraCount:info.cameraCount,morphCount:info.morphCount};
     if(kind==='vmd'){
      for(const key of ['version','lightCount','shadowCount','displayCount','ikCount'])e.info[key]=info[key];
      e.info.motionFeatures=root.PulseAutoShow.motionFeatures(root.PulseMMDProject.restoreNames(M.parseVmd(await blob.arrayBuffer(),{full:true}),e.info));
@@ -141,7 +182,7 @@ function install(app){
    await new Promise(r=>setTimeout(r,0));
   }
   for(const e of entries.filter(f=>f.role==='model'||f.role==='accessory')){
-   try{const m=e.kind==='pmx'?M.parsePmx(await e.blob.arrayBuffer(),{full:true}):M.parsePmd(await e.blob.arrayBuffer(),{full:true});const report=A.auditModel(m,e.name,entries);e.info={...e.info,kind:e.kind,name:m.name,version:m.version,boneNames:report.boneNames,morphNames:report.morphNames,warnings:report.warnings,compatibility:report};
+   try{const m=e.kind==='pmx'?M.parsePmx(await e.blob.arrayBuffer(),{full:true}):M.parsePmd(await e.blob.arrayBuffer(),{full:true});const report=A.auditModel(m,e.name,entries);e.info={...e.info,kind:e.kind,name:m.name,version:m.version,rig:!report.blockers.length&&e.role==='model'?root.PulseRigMap.profile(m):undefined,boneNames:report.boneNames,morphNames:report.morphNames,warnings:report.warnings,compatibility:report};
     if(e.role==='accessory'){
      root.PulseMMDProject.attachment(e.info.attachment);
      if(report.blockers.length)throw Error(report.blockers.join(' '));
@@ -190,7 +231,7 @@ function install(app){
     'VMD '+i.version+' · '+i.motionCount+' clés d’os · '+i.morphCount+' morphs · '+i.cameraCount+' caméras · '+i.lightCount+' lumières · '+i.shadowCount+' ombres · '+i.displayCount+' affichages · '+i.ikCount+' commandes IK';
    const match=f.role==='motion'?report.models.map(m=>{
     const v=m.compatibleMotions.find(v=>v.name===f.name);
-    return v?'<p>'+esc(m.name)+' · '+v.matched+'/'+v.total+' noms d’os et '+v.matchedMorphs+'/'+v.totalMorphs+' morphs communs.</p>':'';
+    return v?'<p>'+esc(m.name)+' · '+v.matched+'/'+v.total+' noms d’os identiques'+(v.aliases?' · '+v.aliases+' par alias':'')+' · '+v.matchedMorphs+'/'+v.totalMorphs+' morphs communs.</p>':'';
    }).join(''):'';
    return '<article class="mmd-model-audit"><strong>'+esc(f.name)+'</strong><p>'+labels[f.role]+' · '+counts+'</p>'+match+'</article>';
   }).join('');
@@ -220,10 +261,10 @@ function install(app){
   $('miCancel').onclick=()=>app.closeModal();$('miExport').onclick=()=>root.PulseServices.download(JSON.stringify(plan.report,null,2),'DIVA_PULSE_DIAGNOSTIC_MMD.json');
   $('miCommit').onclick=()=>app.run(async()=>{await app.commitMMDImport(plan,{models:chosen(),allowMissing:$('miMissing').checked,nativeEffects:$('miEffects')?.checked!==false});app.closeModal();},'Enregistrement atomique du pack MMD…');
   $('miPreview').onclick=()=>app.run(async()=>{
-   disposePreview();const m=plan.entries.find(e=>e.name===chosen()[0]),textures=plan.entries.filter(e=>e.role==='texture'&&!e.decodeError),r=plan.report.models.find(e=>e.name===m.name),match=r.compatibleMotions.find(x=>x.matched>0||x.matchedMorphs>0),v=match?plan.entries.find(e=>e.name===match.name):null;
+   disposePreview();const m=plan.entries.find(e=>e.name===chosen()[0]),textures=plan.entries.filter(e=>e.role==='texture'&&!e.decodeError),r=plan.report.models.find(e=>e.name===m.name),match=r.compatibleMotions.find(x=>x.matched>0||x.aliases>0||x.matchedMorphs>0),v=match?plan.entries.find(e=>e.name===match.name):null;
    // The previous canvas may own a deliberately lost WebGL context.
    const old=$('miCanvas'),canvas=old.cloneNode(false);old.replaceWith(canvas);canvas.hidden=false;preview=new root.PulseStage.Stage(canvas);if(!preview.available)throw Error('Aperçu WebGL2 indisponible.');preview.cameraMode='front';
-   const stage=preview;const info=await stage.loadMMD(await m.blob.arrayBuffer(),v?[await v.blob.arrayBuffer()]:[],null,textures,m.name);if(active!==plan||preview!==stage){stage.clearCustom();stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();return;}stage.custom.useIK=true;stage.custom.loop=true;
+   const stage=preview;const info=await stage.loadMMD(await m.blob.arrayBuffer(),v?[await v.blob.arrayBuffer()]:[],null,textures,m.name,false,0,[v?.info]);if(active!==plan||preview!==stage){stage.clearCustom();stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();return;}stage.custom.useIK=true;stage.custom.loop=true;
    if(!v)Object.assign(stage.custom,root.PulseAutoShow.proceduralMotion(stage.custom.bones,'wave',.5));
    animatePreview(stage);
    app.lastMMDPreview={name:m.name,bones:info.bones,rendered:true,glError:stage.gl.getError()};$('miMessage').textContent='Aperçu technique à 120 BPM : '+info.bones+' os. '+(v?'VMD : '+v.name:'Mouvement procédural sur les os reconnus.')+' Rien n’est enregistré.';
@@ -251,6 +292,14 @@ function install(app){
  async function inherited(song){if(!app.settings.mmdDefaultSourceId||app.songs.some(s=>s.id===song.id))return song;const source=await app.store.get('songs',app.settings.mmdDefaultSourceId);if(!source?.scene?.mmd)return song;for(const id of source.scene.mmd.assetIds||[]){const a=await app.store.get('assets',id);if(!a?.blob)return song;}return A.attachDefault(song,source);}
  app.store.put=async function(n,v){if(n!=='songs')return put(n,v);const next=await inherited(v);await put(n,next);v.scene=next.scene;};
  app.store.atomic=async function(rows,options={}){const opts=structuredClone(options);const restoring=rows.some(([n])=>n==='settings'),staged=[];for(const [n,v] of rows)staged.push([n,n==='songs'&&!restoring?await inherited(v):v]);await atomic(staged,opts);rows.forEach(([n,v],i)=>{if(n==='songs')v.scene=staged[i][1].scene;});};
+ root.PulseMotionDesk?.install(app,(plan,options)=>{
+  if(plan.propsOnly&&options.attachments){
+   const song=app.song;
+   const models=song.scene.mmd.compatibilityReport.models;
+   supplements.set(plan,{song,sceneVersion:JSON.stringify(song.scene),entries:[],models});
+  }
+  return commitSupplement(plan,true,options);
+ });
  document.documentElement.dataset.mmdImportReady='true';
 }
 root.PulseMMDImportApp=install;

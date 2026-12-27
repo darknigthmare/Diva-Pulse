@@ -50,3 +50,35 @@ cc -std=c99 -O1 -I"$NANOEM" tools/crosscheck_mmd.c "$NANOEM/nanoem.c" \
 La vérification mesure le nombre de sommets ou clés et la consommation de tous les octets. Le callback PMM 1 est réservé au modèle Kilo du corpus. L’outil est indépendant du jeu distribué.
 
 Suivi concerné dans la bible du projet · MMD-07 à MMD-14, ART-01, ART-03, ANI-01 et DIR-09.
+
+## Éditer une motion
+
+Depuis la fiche MMD du morceau, ouvre **Atelier de mouvement · VMD**. Sélectionne le modèle, la danse et, si nécessaire, le VMD de scène. Charge les pistes puis place le curseur à une image précise (30 images par seconde). Six pistes partagent le même axe temporel.
+
+- Sur **Os**, règle la position et les trois angles en degrés. La courbe représente l’arrivée sur la clé choisie. Pour les rotations, la lecture interpole les quaternions.
+- Sur **Visage**, modifie le poids du morph. Les pistes **Caméra**, **Lumière**, **Ombres** et **Visibilité et IK** servent à synchroniser les autres changements.
+- Pour chaque piste, inscris la clé avant de changer de cible. Tu peux déplacer, copier, coller, supprimer, annuler, rétablir et télécharger le VMD. L’aperçu permet aussi de vérifier la pose de repos.
+- **Enregistrer une copie** écrit les nouvelles motions et les changements de références dans la même transaction. Les sources restent disponibles. La nouvelle caméra VMD prend la priorité sur la précédente. Les commandes manuelles de Director gardent la priorité sur les caméras VMD. Avant d’abandonner un brouillon modifié, confirme sa fermeture.
+
+### Transférer un geste
+
+Les noms et alias japonais et anglais, y compris les formes normalisées de plusieurs os Mixamo, permettent de proposer des associations. Le rapport sépare les correspondances exactes des alias. Deux pistes vers le même os bloquent la conversion automatique. Choisis alors un autre os cible ou décide explicitement des pistes à ignorer.
+
+Le VMD contient des clés relatives. Pour adapter les longueurs et orientations, sélectionne aussi le squelette source dans le pack. L’atelier compare les membres au repos et ajuste les positions et rotations. Une correction par os est possible. Vérifie le résultat sur le modèle de destination puis applique-le au brouillon. Sans squelette source, seuls les noms sont rapprochés. Une chaîne d’os supplémentaire ou une convention d’axes inconnue peut nécessiter un réglage manuel.
+
+Dans Director, un collage entre deux modèles différents exige deux profils de repos, une association injective des pistes osseuses et la présence de chaque morph utilisé. Pour les anciens packs dépourvus de profils, réimporte les modèles ou enregistre une copie avec l’atelier. L’outil de contact immobilise une cible IK sur un intervalle choisi et compense une partie du déplacement du bassin. Contrôle les appuis à la lecture. La détection utilise les clés du pied et ne connaît pas la géométrie des décors. Les modes sur place et boucle agissent sur les pistes de déplacement.
+
+### Courbes, formations et accessoires
+
+Dans Director, glisse les poignées de Bézier ou règle-les avec les flèches. L’aperçu des formations permet d’ajuster le sol et la hauteur. En cas de croisement, sélectionne la clé d’arrivée, repère la paire signalée et demande une séparation des trajectoires. Les détours sont stockés avec cette clé. Une estimation de distance entre centres ne garantit pas l’absence de contact entre tous les sommets des vêtements.
+
+L’atelier permet de modifier le parent d’un accessoire, son décalage, sa rotation, son échelle et sa visibilité. Le modèle parent doit rester dans le pack. La sauvegarde du morceau et l’archive conservent le lien.
+
+Contrôles reproductibles pour DIR-05, DIR-07, DIR-09, DIR-12, MMD-13, ANI-01 à ANI-04 et ART-03.
+
+```sh
+python3 build.py
+node --test tests/project/paths.cjs tests/project/rig.cjs
+python3 tests/director_paths.py
+python3 tests/motion_desk.py
+```

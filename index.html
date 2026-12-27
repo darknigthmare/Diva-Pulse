@@ -513,6 +513,82 @@ button.career-badge,#careerButton.career-badge{
 #dPlaybackStatus{min-height:2.5em}
 @media(prefers-reduced-motion:reduce){.director-block{transition:none!important}}
 
+/* Editable transition paths. Touch targets stay in CSS pixels. */
+.path-formation,.path-curve{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(192px,1fr);align-items:center;gap:14px;width:100%;margin:12px 0}
+.path-curve{flex:1 0 100%;grid-template-columns:minmax(0,360px) minmax(220px,1fr);justify-content:start}
+.path-plot{position:relative;background:#081822;border:1px solid #355561;border-radius:12px;min-width:0}
+.path-plot canvas{display:block;width:100%;height:auto;max-width:100%;border-radius:inherit}
+#modal .path-plot .path-handle{
+ position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);padding:0;
+ width:40px;height:40px;min-width:40px;min-height:40px;background:var(--line);border:3px solid #0b2530;
+ font-size:12px;letter-spacing:0;border-radius:50%;font-weight:850;color:#081822;touch-action:none;cursor:grab;
+ box-shadow:0 0 0 1px var(--line);user-select:none
+}
+#modal .path-plot .path-handle:focus-visible{outline:3px solid white;outline-offset:3px}
+#modal .path-plot .path-handle:active{cursor:grabbing}
+.path-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+#modal .path-fields label,#modal .path-tools label{min-width:0;white-space:normal}
+.path-fields :is(.buttons,output){grid-column:1/-1}
+.path-fields .buttons{margin:0;gap:6px}
+.path-tools{display:grid;gap:10px;min-width:0}
+#modal :is(.path-tools,.path-fields) output{font-size:13px;font-weight:650;line-height:1.55;color:#88e8db}
+#modal .path-tools output.path-alert{color:#ffb5a4}
+@media(max-width:780px){
+ .path-formation,.path-curve{grid-template-columns:minmax(0,1fr)}
+ #modal .path-handle{letter-spacing:0}
+}
+
+/* VMD workspace */
+#modal.motion-modal{width:min(1200px,97vw);max-width:97vw;max-height:94dvh;overflow:auto;background:#0d1826}
+#modal.motion-modal .dialog{width:100%;max-width:none;padding:clamp(14px,2.4vw,30px)}
+#modal.motion-modal h2{margin:.35em 0 .55em;font-size:clamp(27px,4vw,43px);line-height:1.04}
+.motion-modal :is(.md-sources,.md-row,.md-cursor,.md-fields,.md-grid){display:grid;align-items:end;gap:12px;min-width:0}
+.motion-modal :is(.md-grid,.md-row,.md-fields,.md-cursor,.md-sources)>*{min-width:0}
+.motion-modal :is(.md-sources,.md-row){grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+.motion-modal .md-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:22px}
+.motion-modal .md-cursor{grid-template-columns:90px minmax(0,1fr) 65px;align-items:center;margin-bottom:12px}
+.motion-modal .md-cursor output{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;color:#8cead8}
+.motion-modal .md-fields{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}
+.motion-modal :is(label,input,select){min-width:0;max-width:100%;font-size:13px}
+.motion-modal :is(select,input:not([type=checkbox])){width:100%}
+.motion-modal :is(details,.md-inspector){border:1px solid #335064;border-radius:13px;padding:14px;background:#102131}
+.motion-modal details{margin:14px 0}
+.motion-modal details summary{color:#86e9db;cursor:pointer;font-weight:700}
+.motion-modal details[open] summary{margin-bottom:12px}
+.motion-modal :is(p,label){line-height:1.5;overflow-wrap:anywhere}
+#modal.motion-modal .buttons{margin:12px 0;gap:7px;display:flex;flex-wrap:wrap}
+#modal.motion-modal button:not(.path-handle){min-width:0;min-height:40px;height:auto;padding:10px 13px;font-size:12px;line-height:1.23;white-space:normal;overflow-wrap:anywhere}
+#modal.motion-modal #mdStatus{position:sticky;z-index:2;top:0;background:#133443;color:#a6f5e1;border-left:3px solid currentColor;padding:10px 13px;font-size:14px;margin:12px 0 16px}
+#modal.motion-modal #mdStatus.path-alert{color:#ffb198;background:#392729}
+.motion-modal .md-preview{position:relative;background:#070e17;border-radius:12px;overflow:hidden}
+.motion-modal .md-preview span{position:absolute;inset:auto 12px 12px;color:#ffe0b6}
+#mdStage,#mdTracks{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:16/9}
+#mdTracks{aspect-ratio:20/7;border:1px solid #3b5868;border-radius:10px;cursor:crosshair;touch-action:pan-y}
+#mdTracks:focus-visible{outline:2px solid #86e9db}
+#mdCurve .path-curve{grid-template-columns:minmax(0,1fr)}
+#mdCurve .path-plot{max-width:360px;width:100%;justify-self:center}
+@media(max-width:850px){
+ .motion-modal .md-grid{grid-template-columns:minmax(0,1fr)}
+ .motion-modal .md-sources{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #modal.motion-modal #mdStatus{position:static}
+}
+
+#modal.motion-modal .dialog label{margin:0;gap:6px}
+#modal.motion-modal .dialog :is(.md-row,.md-fields){margin-block:10px}
+#modal.motion-modal .dialog .check{display:flex;align-items:center;flex-direction:row;gap:8px;min-height:40px}
+#modal.motion-modal .buttons button{flex:1 0 auto;max-width:100%}
+#modal.motion-modal .buttons button.primary{flex-basis:100%}
+#modal.motion-modal #mdPreviewStatus:empty{display:none}
+#modal.motion-modal #mdTracks{min-height:110px}
+@media(min-width:851px) and (max-height:900px){
+ #modal.motion-modal .dialog{padding:18px 24px}
+ #modal.motion-modal h2{font-size:32px}
+ #modal.motion-modal #mdStatus{margin-block:10px;padding-block:6px}
+ #modal.motion-modal .md-grid{grid-template-columns:1fr 1fr}
+ #modal.motion-modal #mdStage{max-height:32vh}
+ #modal.motion-modal .md-cursor{margin-bottom:6px}
+}
+
 .auto-show-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid #385358;background:linear-gradient(120deg,#122329,#131d32);border-radius:10px;margin:10px 0}.auto-show-card p{font-size:12px;margin:4px 0;color:#bacbd1}.auto-show-card button{flex-shrink:0;font-size:11px}.auto-show-options{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin:16px 0}.auto-show-locks{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;padding:14px;background:#111d2c;border-radius:10px}.auto-show-sections{max-height:240px;overflow:auto;font-size:13px}.auto-show-summary{margin-top:16px;padding:14px;border-left:3px solid #72e0cb;background:#101d28}.automap-importbar{flex-wrap:wrap}.auto-show-settings{margin-top:16px}
 @media(max-width:700px){.auto-show-card{align-items:stretch;flex-direction:column}.auto-show-options,.auto-show-locks{grid-template-columns:1fr}.auto-show-card button{white-space:normal}.auto-show-summary p{overflow-wrap:anywhere}}
 
@@ -3947,7 +4023,7 @@ class StagePost {
             gl.activeTexture(gl.TEXTURE0);
         }
     }
-    compose(stage,vp,inverseVP,strength=[1,1,1],optics=[true,true]){
+    compose(stage,vp,inverseVP,strength=stage.postWeights||[1,1,1],optics=[true,true]){
         const gl=this.gl,u=this.u,[scene,a,b]=this.targets;
         const bind=(unit,texture)=>{
             gl.activeTexture(gl.TEXTURE0+unit);
@@ -3989,10 +4065,315 @@ class StagePost {
 root.PulseStagePost=StagePost;
 })(globalThis);
 
-/* Dependency-free WebGL2 stage, hierarchical character rigs, embedded GLB 2 loader. */
+/* Shared motion math, independent of the renderer and of the music clock. */
+(function(root){
+    'use strict';
+    const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+    function cubic(x1,y1,x2,y2,t){
+        x1=clamp(x1,0,1);y1=clamp(y1,0,1);x2=clamp(x2,0,1);y2=clamp(y2,0,1);
+        if(t<=0||t>=1||(x1===y1&&x2===y2))return clamp(t,0,1);
+        // Safeguarded Newton. Vertical and stationary tangents stay bracketed.
+        let lo=0,hi=1,u=t;
+        for(let i=0;i<28;i++){
+            const v=1-u,x=3*v*v*u*x1+3*v*u*u*x2+u*u*u;
+            if(Math.abs(x-t)<1e-13)break;
+            if(x<t)lo=u;else hi=u;
+            const slope=3*v*v*x1+6*v*u*(x2-x1)+3*u*u*(1-x2);
+            const next=slope>1e-10?u-(x-t)/slope:NaN;
+            u=next>lo&&next<hi?next:(lo+hi)*.5;
+        }
+        const v=1-u;
+        return 3*v*v*u*y1+3*v*u*u*y2+u*u*u;
+    }
+
+    function curve(value){
+        if(value===undefined)return {version:1,points:[.3,.05,.7,.95]};
+        if(value?.version!==1||!Array.isArray(value.points)||value.points.length!==4||
+            !value.points.every(x=>Number.isFinite(x)&&x>=0&&x<=1))throw Error('Courbe de transition invalide. Quatre tangentes entre 0 et 1 attendues.');
+        return {version:1,points:value.points.slice()};
+    }
+    function paths(value,count){
+        if(!value||value.version!==1||!Array.isArray(value.offsets)||value.offsets.length>4)
+            throw Error('Trajectoires de formation invalides.');
+        for(const v of value.offsets)if(!Array.isArray(v)||v.length!==3||!v.every(x=>Number.isFinite(x)&&Math.abs(x)<=8))
+            throw Error('Décalage de trajectoire hors limites.');
+        return {version:1,offsets:Array.from({length:count},(_,i)=>value.offsets[i]?.slice()||[0,0,0])};
+    }
+    // A formation owns the incoming path. Zero tangential velocity at both
+    // endpoints comes from the time easing, not from the spatial control point.
+    function at(a,b,i,t,offset=b.path?.offsets?.[i]){
+        const p=a.positions[i]||[0,0,0],q=b.positions[i]||p;
+        return p.map((v,j)=>v+(q[j]-v)*t+4*t*(1-t)*(offset?.[j]||0));
+    }
+    function visible(key,i){return key.visible?.[i]!==false;}
+    // Sweep each pair of ground footprints between consecutive curve samples.
+    // The test is continuous for straight segments, independent of frame rate.
+    function clearance(a,b,i,j,oi,oj){
+        const steps=oi||oj||b.path?40:1;
+        let lastX=0,lastZ=0,closest=Infinity,fraction=0;
+        for(let k=0;k<=steps;k++){
+            const p=at(a,b,i,k/steps,oi),q=at(a,b,j,k/steps,oj);
+            const x=p[0]-q[0],z=p[2]-q[2];
+            if(k){
+                const dx=x-lastX,dz=z-lastZ;
+                const f=clamp(-(lastX*dx+lastZ*dz)/(dx*dx+dz*dz||1),0,1);
+                const d=Math.hypot(lastX+dx*f,lastZ+dz*f);
+                if(d<closest){closest=d;fraction=(k-1+f)/steps;}
+            }
+            lastX=x;lastZ=z;
+        }
+        return {i,j,distance:closest,fraction};
+    }
+    function crossings(a,b,gap=1.02){
+        const alerts=[];
+        for(let i=0;i<b.positions.length;i++)for(let j=0;j<i;j++){
+            const both=visible(a,i)&&visible(a,j);
+            if(!both&&(!visible(b,i)||!visible(b,j)))continue;
+            const hit=both?clearance(a,b,j,i):clearance(b,b,j,i,[0,0,0],[0,0,0]);
+            if(hit.distance<gap)alerts.push(hit);
+        }
+        return alerts.sort((u,v)=>u.distance-v.distance);
+    }
+    function avoid(a,b,gap=1.02){
+        const count=b.positions.length,zero=[0,0,0];
+        if(count>4||!count||a.positions.length!==count)throw Error('Distribution de formation invalide.');
+        const clean={...b,path:undefined};
+        if(crossings({...a,path:undefined},{...a,path:undefined},gap).length||crossings(clean,clean,gap).length)
+            throw Error('Écarte d’abord les positions de départ et d’arrivée.');
+        const result=Array.from({length:count},()=>zero);
+        // Prefer a straight path and then progressively wider arcs. Protect
+        // earlier paths, try permutations if a soloist is boxed in.
+        const offsets=[zero];
+        for(const step of [.65,1.15,1.65,2.25,3,4]){
+            for(const [x,z] of [[0,1],[0,-1],[1,0],[-1,0],[.7,.7],[-.7,-.7],[.7,-.7],[-.7,.7]])
+                offsets.push([x*step,0,z*step]);
+        }
+        const ids=Array.from({length:count},(_,i)=>i);
+        const valid=(i,v,j)=>!visible(a,i)||!visible(a,j)||
+            clearance(a,clean,i,j,v,result[j]).distance>=gap+.01;
+        for(let n=0;n<count;n++){
+            let ok=true;const done=[];
+            for(const i of ids){
+                const v=offsets.find(v=>done.every(j=>valid(i,v,j)));
+                if(!v){ok=false;break;}
+                result[i]=v;done.push(i);
+            }
+            if(ok)return paths({version:1,offsets:result},count);
+            ids.push(ids.shift());
+        }
+        throw Error('Aucun trajet libre dans cette zone. Ajoute une formation intermédiaire.');
+    }
+
+    const api={cubic,curve,paths,at,clearance,crossings,avoid};
+    root.PulsePath=api;
+    if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
+</script><script>/* Visual controls also have numeric and keyboard equivalents. The draft is
+ * committed once, after pointerup, never on a cancelled or interrupted drag. */
+(function(root){
+    'use strict';
+    const Path=root.PulsePath;
+    const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+    const round=n=>Math.round(n*1000)/1000;
+    const make=(tag,cls,label)=>{
+        const el=document.createElement(tag);
+        if(cls)el.className=cls;
+        if(label)el.textContent=label;
+        if(tag==='button')el.type='button';
+        return el;
+    };
+    function plot(width,height,label){
+        const host=make('div','path-plot'),canvas=make('canvas');
+        host.style.aspectRatio=width+'/'+height;
+        canvas.width=width*2;canvas.height=height*2;canvas.setAttribute('aria-hidden','true');
+        host.append(canvas);host.setAttribute('role','group');host.setAttribute('aria-label',label);
+        const ctx=canvas.getContext('2d');ctx.scale(2,2);
+        const line=(a,b,color='#264451',size=1)=>{
+            ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle=color;ctx.lineWidth=size;ctx.stroke();
+        };
+        function handle(label,tag,color,move,commit,reset,nudge){
+            const button=make('button','path-handle',tag);
+            button.setAttribute('aria-label',label);button.style.setProperty('--line',color);
+            host.append(button);
+            let active=null;
+            function cleanup(){
+                window.removeEventListener('blur',cancel);
+                document.removeEventListener('visibilitychange',cancel);
+                active=null;
+            }
+            function cancel(ev){
+                if(active===null||(ev?.pointerId!==undefined&&ev.pointerId!==active))return;
+                cleanup();reset();
+            }
+            button.onpointerdown=e=>{
+                if(e.button!==0||!e.isPrimary||active!==null)return;
+                button.setPointerCapture(e.pointerId);
+                active=e.pointerId;
+                window.addEventListener('blur',cancel);
+                document.addEventListener('visibilitychange',cancel);
+            };
+            button.onpointermove=e=>{
+                if(e.pointerId!==active)return;
+                const r=canvas.getBoundingClientRect();
+                move((e.clientX-r.left)*width/r.width,(e.clientY-r.top)*height/r.height);
+            };
+            button.onpointerup=e=>{
+                if(e.pointerId!==active)return;
+                cleanup();commit();
+            };
+            button.onpointercancel=button.onlostpointercapture=cancel;
+            button.onkeydown=e=>{
+                if(e.key==='Escape'&&active!==null){e.preventDefault();cancel();return;}
+                const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0],ArrowLeft:[-1,0]}[e.key];
+                if(!delta||active!==null)return;
+                e.preventDefault();e.stopPropagation();
+                nudge(...delta,e.shiftKey);commit();
+            };
+            return (x,y,description)=>{
+                button.style.left=x/width*100+'%';button.style.top=y/height*100+'%';
+                button.setAttribute('aria-label',label+' · '+description);
+            };
+        }
+        return {host,ctx,line,handle};
+    }
+
+    function curveEditor(parent,points,apply,label='Transition'){
+        const panel=make('div','path-curve'),fields=make('div','path-fields');
+        const {host,ctx,line,handle}=plot(310,180,label);
+        const status=make('output');
+        status.setAttribute('aria-live','polite');
+        const start=[26,154],end=[284,26];
+        let values=points.slice(),source=points.slice();
+        const commit=()=>{
+            if(!values.some((v,i)=>v!==source[i]))return;
+            source=values.slice();apply(values.slice());
+        };
+        const reset=()=>{values=source.slice();draw();};
+        const inputs=['X départ','Y départ','X arrivée','Y arrivée'].map((name,i)=>{
+            const label=make('label','',name),input=make('input');
+            input.type='number';input.min=0;input.max=1;input.step=.001;
+            label.append(input);fields.append(label);
+            input.onchange=()=>{
+                const v=input.valueAsNumber;
+                if(Number.isFinite(v)){values[i]=round(clamp(v,0,1));commit();}
+                draw();
+            };
+            return input;
+        });
+        const colors=['#68e9d1','#feb982'];
+        const handles=colors.map((color,i)=>{
+            const j=i*2;
+            function change(x,y){
+                values[j]=round(clamp(x,0,1));values[j+1]=round(clamp(y,0,1));draw();
+            }
+            return handle(label+(i?' · tangente finale':' · tangente initiale'),i?'B':'A',color,
+                (x,y)=>change((x-26)/258,(154-y)/128),commit,reset,
+                (dx,dy,fast)=>change(values[j]+dx*(fast ? .1 : .01),values[j+1]-dy*(fast ? .1 : .01)));
+        });
+        function draw(){
+            ctx.clearRect(0,0,310,180);
+            for(let i=0;i<=4;i++){
+                line([26+64.5*i,26],[26+64.5*i,154]);
+                line([26,26+32*i],[284,26+32*i]);
+            }
+            const a=[26+258*values[0],154-128*values[1]],b=[26+258*values[2],154-128*values[3]];
+            line(start,a,colors[0],1.6);line(end,b,colors[1],1.6);
+            ctx.beginPath();ctx.moveTo(...start);ctx.bezierCurveTo(...a,...b,...end);
+            ctx.lineWidth=2.8;ctx.strokeStyle='#f0fbff';ctx.stroke();
+            const mid=Path.cubic(...values,.5);
+            ctx.beginPath();ctx.arc(155,154-128*mid,4,0,Math.PI*2);ctx.fillStyle='#ffcb74';ctx.fill();
+            [a,b].forEach((p,i)=>handles[i](...p,values[i*2]+' / '+values[i*2+1]));
+            inputs.forEach((v,i)=>v.value=values[i]);
+            status.textContent='À mi-parcours · '+(mid*100).toFixed(1)+' %';
+        }
+        const presets=make('div','buttons');
+        for(const [name,v] of [['Linéaire',[.25,.25,.75,.75]],['Doux',[.42,0,.58,1]],['Impulsion',[.17,.82,.22,1]]]){
+            const b=make('button','',name);b.onclick=()=>{values=v.slice();draw();commit();};
+            presets.append(b);
+        }
+        fields.append(presets,status);
+        panel.append(host,fields);parent.append(panel);draw();
+        return {read:()=>values.slice(),set:p=>{source=p.slice();reset();}};
+    }
+
+    const colors=['#74ecdf','#ffc778','#c7acff','#ff91bc'];
+    function formation(parent,previous,key,index,mutate,error){
+        const panel=make('div','path-formation');
+        const {host,ctx,line,handle}=plot(520,260,'Plateau · formation '+(index+1));
+        const status=make('output');
+        status.setAttribute('aria-live','polite');
+        const active=structuredClone(key);
+        const mode=make('select'),label=make('label','','Plan de déplacement');
+        mode.append(new Option('Largeur et profondeur · XZ','floor'),new Option('Largeur et hauteur · XY','vertical'));
+        label.append(mode);mode.onchange=()=>{projectionMode=mode.value;draw();};
+        mode.value=projectionMode;
+        const axis=()=>mode.value==='floor'?2:1;
+        const scale=Math.min(48,198/Math.max(1,...key.positions.map(p=>Math.abs(p[0]))),
+            80/Math.max(1,...key.positions.flatMap(p=>p.slice(1).map(Math.abs))));
+        const xy=p=>[260+(p[0]-.25*p[axis()])*scale,130-p[axis()]*scale*.74];
+        const from=(x,y)=>{
+            const z=(130-y)/(.74*scale);
+            return [(x-260)/scale+.25*z,z];
+        };
+        const buttons=key.positions.map((p,i)=>{
+            function update(x,y){
+                active.positions[i][0]=round(clamp(x,-8,8));
+                active.positions[i][axis()]=round(clamp(y,axis()===1?0:-4,4));draw();
+            }
+            return handle('Formation '+(index+1)+' · danseur '+(i+1),'D'+(i+1),colors[i],
+                (x,y)=>update(...from(x,y)),
+                ()=>mutate(d=>{d.formations[index].positions[i]=active.positions[i].slice();}),
+                ()=>{active.positions[i]=p.slice();draw();},
+                (dx,dy,fast)=>update(p[0]+dx*(fast?.25:.05),p[axis()]-dy*(fast?.25:.05)));
+        });
+        function draw(){
+            ctx.clearRect(0,0,520,260);
+            const grid=(x,y)=>xy([x,y,y]);
+            for(let i=-9;i<=9;i++)line(grid(i,-5),grid(i,5),i?'#213849':'#466574');
+            for(let i=-5;i<=5;i++)line(grid(-9,i),grid(9,i),i?'#213849':'#466574');
+            const prior=previous||active;
+            const alerts=Path.crossings(prior,active);
+            buttons.forEach((set,i)=>{
+                const pos=active.positions[i],p=xy(pos);
+                const alert=alerts.some(c=>c.i===i||c.j===i);
+                let last=xy(prior.positions[i]);
+                if(previous)for(let k=1;k<=32;k++){
+                    const next=xy(Path.at(prior,active,i,k/32));
+                    line(last,next,alert?'#ff8b89':colors[i],2);last=next;
+                }
+                ctx.beginPath();ctx.ellipse(...p,scale*.54,scale*.4,0,0,2*Math.PI);
+                ctx.strokeStyle=alert?'#ff8b89':colors[i];ctx.lineWidth=active.lead===i?4:1;ctx.stroke();
+                const tag=(active.lead===i?'principal · ':'')+(active.visible[i]?'':'masqué · ');
+                set(clamp(p[0],28,492),clamp(p[1],28,232),tag+pos.join(', '));
+                host.children[i+1].style.opacity=active.visible[i]?'1':'.48';
+            });
+            status.textContent=alerts.length?'Proximité · '+alerts.map(v=>'D'+(v.i+1)+' et D'+(v.j+1)+' à '+v.distance.toFixed(2)).join(' · '):
+                'Trajets libres à 1,02 unité au sol. Vérifier les gestes et déplacements du VMD dans l’aperçu.';
+            status.classList.toggle('path-alert',!!alerts.length);
+        }
+        const tools=make('div','path-tools');
+        tools.append(label,status);
+        if(previous){
+            const avoid=make('button','','Éviter les croisements'),reset=make('button','','Trajets directs');
+            avoid.onclick=()=>{
+                try{
+                    const path=Path.avoid(previous,key);
+                    mutate(d=>d.formations[index].path=path);
+                }catch(e){error(e);}
+            };
+            reset.onclick=()=>mutate(d=>delete d.formations[index].path);
+            tools.append(avoid,reset);
+        }
+        panel.append(host,tools);parent.append(panel);draw();
+    }
+    let projectionMode='floor';
+    root.PulseHandles={curveEditor,formation};
+})(globalThis);
+</script><script>/* Dependency-free WebGL2 stage, hierarchical character rigs, embedded GLB 2 loader. */
 (function (root) {
     'use strict';
     const C = root.PulseCore;
+    root.PulsePath ||= typeof require==='function'?require('./stage-path.js'):null;
     root.PulseSkinning ||= typeof require==='function'?require('./skinning.js'):null;
     root.PulseSkeleton ||= typeof require==='function'?require('./skeleton.js'):null;
     const I = () => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
@@ -5196,17 +5577,17 @@ void main() {
             gl.depthMask(true);
             gl.bindVertexArray(null);
             if(post){
-                const strength=nativeEffects?.size?[
+                this.postWeights=nativeEffects?.size?[
                     (nativeEffects.has('bloom')?1.35:1)+(nativeEffects.has('diffusion') ? .2 : 0),
                     nativeEffects.has('ssao')?1.35:nativeEffects.has('shadow')?1.15:1,
                     1
                 ]:undefined;
-                post.compose(this,vp,inv(vp),strength);
+                post.compose(this,vp,inv(vp));
             }
             this.drawCalls = (post ? 4 : 0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
         }
 
-        async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0) {
+        async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0, motionInfo = []) {
             if (!this.available) throw Error('WebGL 2 indisponible pour MMD.');
             if (!root.PulseMMD) throw Error('Runtime MMD absent.');
             const generation=this.contextGeneration||0;
@@ -5214,8 +5595,15 @@ void main() {
             const compatibilityWarnings=root.PulseMMDCompat.validateModel(pmx);
             if (pmx.bones.length > this.boneCapacity) throw Error(`Ce modèle MMD contient ${pmx.bones.length} os ; limite du renderer : ${this.boneCapacity}.`);
             if (pmx.vertexCount > 350000 || pmx.indices.length/3 > 500000) throw Error('Modèle MMD trop complexe pour le runtime temps réel.');
-            const motions=motionBuffers.map(b=>root.PulseMMD.parseVmd(b,{full:true}));
-            const tracks=root.PulseMMD.compileMotions(motions);
+            const motions=motionBuffers.map((b,i)=>{
+                const data=root.PulseMMD.parseVmd(b,{full:true});
+                return motionInfo[i]?.aliases?root.PulseMMDProject.restoreNames(data,motionInfo[i]):data;
+            });
+            let tracks=root.PulseMMD.compileMotions(motions);
+            if(root.PulseRigMap&&tracks.boneTracks.size){
+                tracks=root.PulseRigMap.compileFor(tracks,null,root.PulseRigMap.profile(pmx));
+                if(tracks.retargeted)compatibilityWarnings.push(tracks.retargeted+' alias d’os appliqués.');
+            }
             const pose=poseText?root.PulseMMD.parseVpd(poseText,{full:true}):null;
             const modelRoot=node(name), boneRoot=add(modelRoot,node('mmd-skeleton'));
             const bones=pmx.bones.map((b,i)=>{const parent=b.parent>=0?pmx.bones[b.parent]:null;const base=parent?b.pos.map((x,k)=>x-parent.pos[k]):b.pos;const n=node(b.name,base);n.baseP=[...base];n.baseQ=[0,0,0,1];n.mmdIndex=i;return n});
@@ -5288,24 +5676,7 @@ void main() {
             if(!preserve){this.clearCustom();this.custom=loaded;}this.applyMMDPose(loaded);return {name:pmx.name||name,triangles:loaded.triangles,bones:bones.length,morphs:pmx.morphs.length,motions:motions.length,warnings,model:loaded};
         }
         applyMMDPose(m){if(!m?.pose?.entries)return;const map=new Map(m.bones.map(b=>[b.name,b]));for(const e of m.pose.entries){const b=map.get(e.name);if(!b)continue;b.p=b.baseP.map((x,i)=>x+e.pos[i]);b.q=e.rot}}
-        _mmdBezier(x1,y1,x2,y2,t){
-            x1=C.clamp(x1,0,1);y1=C.clamp(y1,0,1);
-            x2=C.clamp(x2,0,1);y2=C.clamp(y2,0,1);
-            if(t<=0||t>=1||(x1===y1&&x2===y2))return C.clamp(t,0,1);
-            // Maintain a bracket when the slope vanishes (including vertical
-            // start/end tangents). Most authored curves converge in 3–5 steps.
-            let lo=0,hi=1,u=t;
-            for(let i=0;i<28;i++){
-                const v=1-u,x=3*v*v*u*x1+3*v*u*u*x2+u*u*u;
-                if(Math.abs(x-t)<1e-13)break;
-                if(x<t)lo=u;else hi=u;
-                const slope=3*v*v*x1+6*v*u*(x2-x1)+3*u*u*(1-x2);
-                const next=slope>1e-10?u-(x-t)/slope:NaN;
-                u=next>lo&&next<hi?next:(lo+hi)*.5;
-            }
-            const v=1-u;
-            return 3*v*v*u*y1+3*v*u*u*y2+u*u*u;
-        }
+        _mmdBezier(x1,y1,x2,y2,t){return root.PulsePath.cubic(x1,y1,x2,y2,t);}
         _mmdCurve(bytes,channel,t,kind='bone'){if(!bytes?.length)return t;let a;if(kind==='camera'){const o=channel*4;a=[bytes[o],bytes[o+2],bytes[o+1],bytes[o+3]]}else{a=[bytes[channel],bytes[channel+4],bytes[channel+8],bytes[channel+12]]}if(a.some(v=>!Number.isFinite(v)))return t;return this._mmdBezier(a[0]/127,a[1]/127,a[2]/127,a[3]/127,t)}
         _mmdSample(arr,frame,kind='bone'){if(!arr?.length)return null;if(frame<=arr[0].frame)return arr[0];if(frame>=arr[arr.length-1].frame)return arr[arr.length-1];let lo=0,hi=arr.length-1;while(lo+1<hi){let mid=(lo+hi)>>1;if(arr[mid].frame<=frame)lo=mid;else hi=mid}const a=arr[lo],b=arr[hi],t=C.clamp((frame-a.frame)/(b.frame-a.frame||1),0,1);if(kind==='morph')return {weight:a.weight+(b.weight-a.weight)*t};if(kind==='camera'){const tx=this._mmdCurve(b.interp,0,t,'camera'),ty=this._mmdCurve(b.interp,1,t,'camera'),tz=this._mmdCurve(b.interp,2,t,'camera'),tr=this._mmdCurve(b.interp,3,t,'camera'),td=this._mmdCurve(b.interp,4,t,'camera'),tf=this._mmdCurve(b.interp,5,t,'camera');return {pos:a.pos.map((x,i)=>x+(b.pos[i]-x)*[tx,ty,tz][i]),rot:a.rot.map((x,i)=>x+(b.rot[i]-x)*tr),distance:a.distance+(b.distance-a.distance)*td,fov:a.fov+(b.fov-a.fov)*tf,perspective:a.perspective};}const tx=this._mmdCurve(b.interp,0,t),ty=this._mmdCurve(b.interp,1,t),tz=this._mmdCurve(b.interp,2,t),tr=this._mmdCurve(b.interp,3,t);return {pos:a.pos.map((x,i)=>x+(b.pos[i]-x)*[tx,ty,tz][i]),rot:slerp(a.rot,b.rot,tr)}}
         _mmdPose(m,motion,frame){
@@ -7771,7 +8142,7 @@ function positions(count,spacing=1.5){if(count<=1)return [[0,0,0]];const start=-
 function formationPositions(kind,count,spacing=1.5){const line=positions(count,spacing);if(kind==='solo')return Array.from({length:count},(_,i)=>i===0?[0,0,0]:[(i%2?1:-1)*spacing*(1+Math.floor((i-1)/2)),0,.9+Math.floor((i-1)/2)*.25]);if(kind==='duo-front')return Array.from({length:count},(_,i)=>i<2?[(i?1:-1)*spacing*.48,0,0]:[(i%2?1:-1)*spacing*(.75+Math.floor((i-2)/2)*.6),0,.8]);if(kind==='arc')return line.map((p,i)=>[p[0],0,Math.abs(i-(count-1)/2)*.38]);if(kind==='diamond'&&count>=3){const pts=[[0,0,-.35],[-spacing*.72,0,.35],[spacing*.72,0,.35],[0,0,1.05]];return Array.from({length:count},(_,i)=>pts[i]||line[i]);}return line;}
 function formationKind(section,index=0){const role=section?.role||'verse';return ({intro:'line',verse:index%2?'arc':'line',build:'duo-front',chorus:'diamond',solo:'solo',break:'arc',outro:'line'})[role]||'line';}
 function autoFormations(song,chart,director){const d=normalizeDirector({...director,duration:+song?.duration||60}),sections=musicalSections(song,chart);return sections.map((sec,i)=>{const kind=formationKind(sec,i),lead=(sec.role==='solo'?i%d.count:(sec.role==='chorus'?i%d.count:0)),visible=Array.from({length:d.count},(_,j)=>sec.role==='intro'?j===lead:sec.role==='solo'?j===lead:true);return {time:sec.from,end:sec.to,kind,positions:formationPositions(kind,d.count,d.spacing),role:sec.role||'phrase',lead,visible};});}
-function formationAt(formations,time,count,spacing){if(!formations?.length)return positions(count,spacing);let a=formations[0],b=null;for(let i=0;i<formations.length;i++){if(formations[i].time<=time)a=formations[i];if(formations[i].time>time){b=formations[i];break;}}if(!b)return a.positions;const transition=Math.min(.8,Math.max(.25,(b.time-a.time)*.08)),start=b.time-transition;if(time<=start)return a.positions;const t=clamp((time-start)/transition,0,1),smooth=t*t*(3-2*t);return Array.from({length:count},(_,i)=>{const p=a.positions[i]||[0,0,0],q=b.positions[i]||p;return p.map((v,j)=>v+(q[j]-v)*smooth);});}
+function formationAt(formations,time,count,spacing){if(!formations?.length)return positions(count,spacing);let a=formations[0],b=null;for(let i=0;i<formations.length;i++){if(formations[i].time<=time)a=formations[i];if(formations[i].time>time){b=formations[i];break;}}if(!b)return a.positions;const transition=Math.min(.8,Math.max(.25,(b.time-a.time)*.08)),start=b.time-transition;if(time<=start)return a.positions;const t=clamp((time-start)/transition,0,1),smooth=t*t*(3-2*t);if(b.path)return Array.from({length:count},(_,i)=>(root.PulsePath||require('./stage-path.js')).at(a,b,i,smooth));return Array.from({length:count},(_,i)=>{const p=a.positions[i]||[0,0,0],q=b.positions[i]||p;return p.map((v,j)=>v+(q[j]-v)*smooth);});}
 function musicalSections(song,chart){const duration=Math.max(1,+song?.duration||60),raw=(chart?.sections||[]).filter(s=>Number.isFinite(+s.from)&&Number.isFinite(+s.to)&&+s.to>+s.from).map(s=>({label:s.label||'Section',role:s.role||'phrase',energy:Number.isFinite(+s.energy)?+s.energy:null,density:Number.isFinite(+s.density)?+s.density:null,confidence:Number.isFinite(+s.confidence)?+s.confidence:null,from:clamp(+s.from,0,duration),to:clamp(+s.to,0,duration)})).filter(s=>s.to>s.from+.05).sort((a,b)=>a.from-b.from);if(raw.length)return raw;const bpm=Math.max(20,+chart?.bpm||+song?.bpm||120),phrase=8*60/bpm,out=[];for(let t=0,i=0;t<duration;t+=phrase,i++)out.push({label:`Phrase ${i+1}`,from:+t.toFixed(3),to:+Math.min(duration,t+phrase).toFixed(3)});return out;}
 function autoShow(song,chart,director,motionIds=[]){const d=normalizeDirector({...director,duration:+song?.duration||60}),sections=musicalSections(song,chart),motions=motionIds.filter(Boolean);d.slots=d.slots.map((s,si)=>({...s,clips:sections.map((sec,j)=>({start:sec.from,end:sec.to,motionAssetId:motions.length?motions[(j+si+({intro:0,verse:1,build:2,chorus:3,solo:4,break:0,outro:Math.max(0,motions.length-1)}[sec.role]||0))%motions.length]:s.motionAssetId,rate:s.rate,motionStart:0,loop:true,camera:d.useCamera&&si===0&&j%2===0}))}));d.cuts=autoCuts(song,chart);d.formations=autoFormations(song,chart,d);return d;}
 function activeClip(clips,time){if(!Array.isArray(clips)||!clips.length)return null;return clips.find(c=>time>=c.start&&time<c.end)||null;}
@@ -7785,6 +8156,7 @@ root.PulseV10Core={normalizeClip,normalizeDirector,autoCuts,positions,formationP
 'use strict';
 const legacy=root.PulseV10Core||(typeof require==='function'?require('./v10-core.js'):{});
 const C=root.PulseCore;
+const Path=root.PulsePath||(typeof require==='function'?require('./stage-path.js'):null);
 const finite=(x,d=0)=>x===undefined||x===null?d:Number(x);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -7798,7 +8170,8 @@ function normalizeClip(c={},duration=7200){
 function normalizeTrack(raw=[],kind='camera',duration=7200){
  if(!Array.isArray(raw)||raw.length>512)throw Error('Piste limitée à 512 clés.');
  const out=raw.map(k=>{
-  const a={...k,time:number(k.time,0,0,duration,'Instant de clé'),easing:['linear','smooth','step'].includes(k.easing)?k.easing:'smooth'};
+  const a={...k,time:number(k.time,0,0,duration,'Instant de clé'),easing:['linear','smooth','step','bezier'].includes(k.easing)?k.easing:'smooth'};
+  if(a.easing==='bezier'||k.curve!==undefined)a.curve=Path.curve(k.curve);
   if(kind==='camera')Object.assign(a,{yaw:number(k.yaw,0,-7200,7200,'Azimut'),pitch:number(k.pitch,10,-80,80,'Inclinaison'),distance:number(k.distance,7,.5,40,'Distance'),fov:number(k.fov,40,15,100,'Champ de vision'),target:vector(k.target,[0,1.6,0],'Cible caméra')});
   else Object.assign(a,{intensity:number(k.intensity,1,0,3,'Intensité'),color:vector(k.color,[1,1,1],'Couleur',0,1)});
   return a;
@@ -7819,7 +8192,7 @@ function normalizeDirector(raw={}){
  const formations=(raw.formations||[]).map(f=>{
   const lead=Math.round(number(f.lead,0,0,3,'Danseur principal'))%count;
   const positions=Array.from({length:count},(_,i)=>vector(f.positions?.[i],legacy.positions(count,spacing)[i],'Position'));
-  return {...f,time:number(f.time,0,0,duration,'Instant de formation'),lead,visible:Array.from({length:count},(_,i)=>f.visible?.[i]!==false),positions};
+  return {...f,...(f.path!==undefined?{path:Path.paths(f.path,count)}:{}),time:number(f.time,0,0,duration,'Instant de formation'),lead,visible:Array.from({length:count},(_,i)=>f.visible?.[i]!==false),positions};
  }).sort((a,b)=>a.time-b.time);
  for(let i=1;i<formations.length;i++)if(Math.abs(formations[i].time-formations[i-1].time)<1e-7)throw Error('Deux formations occupent le même instant.');
  if(raw.cuts!==undefined&&(!Array.isArray(raw.cuts)||raw.cuts.length>2000))throw Error('Coupes caméra invalides.');for(const c of raw.cuts||[]){number(c.time,0,0,duration,'Instant de coupe');if(!['auto','front','close','wide','orbit','high'].includes(c.camera))throw Error('Caméra de coupe inconnue.');}
@@ -7847,7 +8220,9 @@ function sampleTrack(track,time,kind='camera'){
  if(time<=track[0].time)return {...track[0]};if(time>=track.at(-1).time)return {...track.at(-1)};
  let lo=0,hi=track.length-1;while(lo+1<hi){const m=(lo+hi)>>1;if(track[m].time<=time)lo=m;else hi=m;}
  const a=track[lo],b=track[hi];let t=(time-a.time)/(b.time-a.time);
- if(a.easing==='step')t=0;else if(a.easing!=='linear')t=t*t*(3-2*t);
+ if(a.easing==='step')t=0;
+ else if(a.easing==='bezier')t=Path.cubic(...a.curve.points,t);
+ else if(a.easing!=='linear')t=t*t*(3-2*t);
  if(kind==='light')return {intensity:lerp(a.intensity,b.intensity,t),color:a.color.map((v,i)=>lerp(v,b.color[i],t))};
  const delta=((b.yaw-a.yaw+540)%360+360)%360-180;
  return {yaw:a.yaw+delta*t,pitch:lerp(a.pitch,b.pitch,t),distance:lerp(a.distance,b.distance,t),fov:lerp(a.fov,b.fov,t),target:a.target.map((v,i)=>lerp(v,b.target[i],t))};
@@ -8135,7 +8510,7 @@ if(typeof module!=='undefined')module.exports=root.PulseDirectorEdit;
     copy.sourceModels=d.slots.map((slot,i)=>slot.modelAssetId||models[i%models.length]?.id||null);
     return copy;
   }
-  function pasteTo(raw,clipboard,time,target,models=[]){
+  function pasteTo(raw,clipboard,time,target,models=[],motions=[]){
     const d=D.normalizeDirector(raw);
     if(target===null||target===undefined)return E.paste(d,clipboard,time);
     if(!Number.isInteger(target)||!d.slots[target])throw Error('Danseur cible inexistant.');
@@ -8148,7 +8523,13 @@ if(typeof module!=='undefined')module.exports=root.PulseDirectorEdit;
     for(const clip of clips){
       const dest=target+clip.slot-origin;
       if(!Number.isInteger(clip.slot)||!d.slots[clip.slot]||!d.slots[dest])throw Error('Le groupe dépasse les danseurs disponibles.');
-      if(dest!==clip.slot&&(!clipboard.sourceModels?.[clip.slot]||clipboard.sourceModels[clip.slot]!==model(dest)))throw Error('Modèles différents ou inconnus : transfert refusé sans retargeting validé.');
+      if(dest!==clip.slot&&(!clipboard.sourceModels?.[clip.slot]||clipboard.sourceModels[clip.slot]!==model(dest))){
+        const source=models.find(m=>m.id===clipboard.sourceModels?.[clip.slot]);
+        const target=models.find(m=>m.id===model(dest));
+        const motion=motions.find(m=>m.id===clip.value?.motionAssetId);
+        if(!root.PulseRigMap?.canTransfer(source,target,motion))throw Error('Modèles différents ou inconnus : transfert refusé sans retargeting validé.');
+        clip.value.rigSource=source.name;
+      }
       clip.slot=dest;
     }
     return E.paste(d,copy,time);
@@ -8280,8 +8661,21 @@ async function applyDirector(app,scene){
    const info=await app.stage.loadMMD(await model.blob.arrayBuffer(),[],pose?M.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,true,used),m=info.model;
    out.push(m);
    m.useIK=scene.mmd.ik!==false&&slot.ik!==false;m.directorTransform={...slot,x:positions[i][0],y:positions[i][1],z:positions[i][2]};
+   const targetRig=meta.get(model.id).info?.rig||(root.PulseRigMap&&m.pmx&&root.PulseRigMap.profile(m.pmx));
+   const mapped=new Map();
    m.directorClips=clips.map(c=>{
-    const motion=cache.get(c.motionAssetId)||(c.proceduralStyle&&root.PulseAutoShow?root.PulseAutoShow.proceduralMotion(m.bones,c.proceduralStyle,c.proceduralEnergy):emptyMotion());
+    let motion=cache.get(c.motionAssetId)||(c.proceduralStyle&&root.PulseAutoShow?root.PulseAutoShow.proceduralMotion(m.bones,c.proceduralStyle,c.proceduralEnergy):emptyMotion());
+    if(targetRig&&root.PulseRigMap&&motion.boneTracks.size&&!motion.procedural){
+     const label=c.rigSource||meta.get(c.motionAssetId)?.info?.model;
+     const sources=models.map(a=>meta.get(a.id)).filter(f=>c.rigSource?f.name===label:f.info?.name===label);
+     const source=sources.length===1?sources[0].info?.rig:null,ref=JSON.stringify([label,c.motionAssetId]);
+     if(!mapped.has(ref)){
+      const converted=root.PulseRigMap.compileFor(motion,source,targetRig);
+      mapped.set(ref,converted);
+      if(converted.retargeted)m.warnings.push(converted.retargeted+' os reciblés · '+converted.unmapped+' piste(s) sans os.');
+     }
+     motion=mapped.get(ref);
+    }
     if(motion.procedural&&!motion.matchedBones)m.warnings.push('Danse procédurale : aucun os compatible reconnu, pose conservée.');
     return {...c,motion:c.camera&&rigs.length?M.withRig(motion,rigs):motion};
    });
@@ -8436,6 +8830,9 @@ function install(app){
  function field(label,value,scope,extra=''){return `<label>${label}<input type="number" step=".01" value="${value}" ${scope} ${extra}></label>`;}
  function renderDirector(){
   if(!session)return;
+  const focused=document.activeElement,focusSelector=focused?.closest('.path-plot')?{
+    panel:focused.closest('[data-path-id]')?.dataset.pathId,
+    index:[...focused.parentElement.children].indexOf(focused)}:null;
   $('directorContent').inert=!recoveryReady();pauseAudition();
   const E=root.PulseDirectorEdit;const picked=()=>[...session.selection];
   const batch=fn=>mutate(next=>Object.assign(next,fn(next)));
@@ -8484,19 +8881,54 @@ function install(app){
   d.formations.forEach((f,i)=>{
    const row=document.createElement('fieldset');row.className='director-slot';row.innerHTML=`<legend>FORMATION ${i+1}</legend><label class="check"><input type="checkbox" data-select="formation:${i}" aria-label="Sélectionner formation ${i+1}"> Sélection</label><div class="director-row">${field('Instant s',f.time,`data-track="formation" data-k="${i}" data-field="time"`)}${field('Principal (0 = D1)',f.lead,`data-track="formation" data-k="${i}" data-field="lead"`,'min="0" max="'+(d.count-1)+'"')}<button data-delkey="formation,${i}">Supprimer formation</button></div>`+f.positions.map((pos,j)=>`<div class="director-row"><label class="check"><input type="checkbox" data-f="${i}" data-dancer="${j}" data-visible ${f.visible[j]?'checked':''}> D${j+1} visible</label>${pos.map((v,axis)=>field(['X','Y','Z'][axis],v,`data-f="${i}" data-dancer="${j}" data-axis="${axis}"`)).join('')}</div>`).join('');$('dFormationRows').append(row);
   });
+  if(d.formations.length){
+   const label=document.createElement('label'),select=document.createElement('select'),editor=document.createElement('div');
+   select.id='dPathIndex';editor.dataset.pathId='formation';
+   label.textContent='Déplacer sur le plateau · glisser ou utiliser les flèches';
+   d.formations.forEach((f,i)=>select.append(new Option('Formation '+(i+1)+' · '+f.time.toFixed(2)+' s · D'+(f.lead+1)+' en tête',i)));
+   select.value=String(Math.min(session.pathIndex||0,d.formations.length-1));
+   label.append(select);
+   $('dFormationRows').before(label,editor);
+   select.onchange=()=>{
+    session.pathIndex=Number(select.value);
+    const i=session.pathIndex;
+    editor.replaceChildren();
+    root.PulseHandles.formation(editor,d.formations[i-1],d.formations[i],i,mutate,reportError);
+   };
+   select.onchange();
+  }
   $('dAddFormation').onclick=()=>mutate(next=>next.formations.push({time:session.time,lead:0}));
   for(const el of formationPanel.querySelectorAll('[data-f]'))el.onchange=()=>mutate(next=>{const f=next.formations[+el.dataset.f],j=+el.dataset.dancer;if(el.hasAttribute('data-visible'))f.visible[j]=el.checked;else f.positions[j][+el.dataset.axis]=Number(el.value);});
   for(const [kind,rows] of [['camera',d.cameraTrack],['light',d.lightTrack]])rows.forEach((k,i)=>{
-   const row=document.createElement('div');row.className='director-key';const fields=kind==='camera'?['time','yaw','pitch','distance','fov']:['time','intensity'];row.innerHTML=`<label class="check"><input type="checkbox" data-select="${kind}:${i}" aria-label="Sélectionner clé ${kind} ${i+1}"> Sélection</label>`+fields.map(f=>field(({time:'Instant s',yaw:'Azimut °',pitch:'Inclinaison °',distance:'Distance',fov:'FOV °',intensity:'Intensité'})[f],k[f],`data-track="${kind}" data-k="${i}" data-field="${f}"`)).join('')+(kind==='light'?`<label>Couleur<input type="color" data-track="light" data-k="${i}" data-field="color" value="#${k.color.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}"></label>`:'')+`<label>Courbe<select data-track="${kind}" data-k="${i}" data-field="easing">${['smooth','linear','step'].map(v=>`<option ${k.easing===v?'selected':''}>${v}</option>`).join('')}</select></label><button data-delkey="${kind},${i}" aria-label="Supprimer clé ${kind} ${i+1}">×</button>`;$(kind==='camera'?'dCameraRows':'dLightRows').append(row);
+   const row=document.createElement('div');row.className='director-key';const fields=kind==='camera'?['time','yaw','pitch','distance','fov']:['time','intensity'];row.innerHTML=`<label class="check"><input type="checkbox" data-select="${kind}:${i}" aria-label="Sélectionner clé ${kind} ${i+1}"> Sélection</label>`+fields.map(f=>field(({time:'Instant s',yaw:'Azimut °',pitch:'Inclinaison °',distance:'Distance',fov:'FOV °',intensity:'Intensité'})[f],k[f],`data-track="${kind}" data-k="${i}" data-field="${f}"`)).join('')+(kind==='light'?`<label>Couleur<input type="color" data-track="light" data-k="${i}" data-field="color" value="#${k.color.map(v=>Math.round(v*255).toString(16).padStart(2,'0')).join('')}"></label>`:'')+`<label>Courbe<select data-track="${kind}" data-k="${i}" data-field="easing">${['smooth','linear','step','bezier'].map(v=>`<option value="${v}" ${k.easing===v?'selected':''}>${({smooth:'Douce',linear:'Linéaire',step:'Coupe',bezier:'Bézier'})[v]}</option>`).join('')}</select></label><button data-delkey="${kind},${i}" aria-label="Supprimer clé ${kind} ${i+1}">×</button>`;$(kind==='camera'?'dCameraRows':'dLightRows').append(row);
+   if(kind==='camera'){
+    k.target.forEach((v,j)=>row.insertAdjacentHTML('beforeend',field('Cible '+'XYZ'[j],v,'data-target="'+j+'" data-k="'+i+'"')));
+    for(const input of row.querySelectorAll('[data-target]'))input.onchange=()=>mutate(next=>{
+     if(!Number.isFinite(input.valueAsNumber))throw Error('Indique la position de la cible.');
+     next.cameraTrack[i].target[Number(input.dataset.target)]=input.valueAsNumber;
+    });
+   }
+   if(k.easing==='bezier'){
+    const id=kind+'-'+i,edit=document.createElement('button');
+    edit.type='button';edit.textContent='Tangentes';edit.dataset.editCurve=id;
+    edit.setAttribute('aria-expanded',String(session.editCurve===id));
+    edit.onclick=()=>{session.editCurve=session.editCurve===id?null:id;renderDirector();};
+    row.append(edit);
+    if(session.editCurve===id){
+     row.dataset.pathId=id;
+     root.PulseHandles.curveEditor(row,k.curve.points,points=>mutate(next=>next[kind+'Track'][i].curve={version:1,points}),
+       (kind==='camera'?'Caméra':'Lumière')+' · clé '+(i+1));
+    }
+   }
   });
-  for(const el of $('directorContent').querySelectorAll('[data-field]'))el.onchange=()=>{const k=el.dataset.field;let value=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?el.value:el.type==='color'?[1,3,5].map(i=>parseInt(el.value.slice(i,i+2),16)/255):Number(el.value);if(k.endsWith('AssetId'))value||=null;if(['sourceBpm','loopBeats'].includes(k)&&el.value==='')value=null;mutate(next=>{if(el.dataset.track)(el.dataset.track==='formation'?next.formations:next[el.dataset.track+'Track'])[+el.dataset.k][k]=value;else if(el.dataset.c!==undefined){const clip=next.slots[+el.dataset.s].clips[+el.dataset.c];clip[k]=value;if(k==='motionAssetId'){clip.sourceBpm=null;clip.loopBeats=null;delete clip.loopPhaseBeats;}}else next.slots[+el.dataset.s][k]=value;});};
+  for(const el of $('directorContent').querySelectorAll('[data-field]'))el.onchange=()=>{const k=el.dataset.field;let value=el.type==='checkbox'?el.checked:el.tagName==='SELECT'?el.value:el.type==='color'?[1,3,5].map(i=>parseInt(el.value.slice(i,i+2),16)/255):Number(el.value);if(k==='easing'&&value==='bezier')session.editCurve=el.dataset.track+'-'+el.dataset.k;if(k.endsWith('AssetId'))value||=null;if(['sourceBpm','loopBeats'].includes(k)&&el.value==='')value=null;mutate(next=>{if(el.dataset.track)(el.dataset.track==='formation'?next.formations:next[el.dataset.track+'Track'])[+el.dataset.k][k]=value;else if(el.dataset.c!==undefined){const clip=next.slots[+el.dataset.s].clips[+el.dataset.c];clip[k]=value;if(k==='motionAssetId'){delete clip.rigSource;clip.sourceBpm=null;clip.loopBeats=null;delete clip.loopPhaseBeats;}}else next.slots[+el.dataset.s][k]=value;});};
   for(const id of ['dEnabled','dCount','dSpacing','dCamera'])$(id).onchange=()=>mutate(next=>{next[{dEnabled:'enabled',dCount:'count',dSpacing:'spacing',dCamera:'useCamera'}[id]]=$(id).type==='checkbox'?$(id).checked:Number($(id).value);});
   $('dUndo').onclick=()=>{if(!recoveryReady())return;session.redo.push(session.draft);session.draft=session.history.pop();session.selection.clear();session.loaded=false;renderDirector();};$('dRedo').onclick=()=>{if(!recoveryReady())return;session.history.push(session.draft);session.draft=session.redo.pop();session.selection.clear();session.loaded=false;renderDirector();};
   for(const el of $('directorContent').querySelectorAll('[data-select]'))el.onchange=()=>{if(el.checked)session.selection.add(el.dataset.select);else session.selection.delete(el.dataset.select);refreshSelection();};
   $('dSelectAll').onclick=()=>{session.selection=new Set(E.all(session.draft));refreshSelection();};
   $('dSelectNone').onclick=()=>{session.selection.clear();refreshSelection();};
   $('dCopy').onclick=()=>{try{session.clipboard=E.copyForTransfer(session.draft,picked(),models);$('dPaste').disabled=false;$('directorMessage').textContent='Sélection copiée. Place le curseur puis colle.';}catch(e){reportError(e);}};
-  $('dPaste').onclick=()=>{const target=$('dPasteTarget').value;batch(next=>E.pasteTo(next,session.clipboard,session.time,target===''?null:Number(target),models));};
+  $('dPaste').onclick=()=>{const target=$('dPasteTarget').value;batch(next=>E.pasteTo(next,session.clipboard,session.time,target===''?null:Number(target),models,motions));};
   $('dMoveSelected').onclick=()=>batch(next=>E.move(next,picked(),Number($('dMoveDelta').value)));
   $('dDeleteSelected').onclick=()=>batch(next=>E.remove(next,picked()));
   $('dSnap').value=String(session.snap);$('dSnap').onchange=()=>session.snap=$('dSnap').value==='bar'?'bar':Number($('dSnap').value);
@@ -8524,6 +8956,10 @@ function install(app){
    }catch(e){$('dLoop').checked=session.loopEnabled;$('dLoopA').value=session.loopA;$('dLoopB').value=session.loopB;reportError(e);}
   };
   $('dSave').onclick=()=>app.run(async()=>{const current=session,owner=app.song;if(!recoveryReady(current))throw Error('Choisis d’abord une action pour le brouillon sauvegardé.');if(current.owner!==owner.id)throw Error('Le morceau a changé.');await app.directorDraftWrite;if(session!==current||app.song!==owner)throw Error('La session Director a changé.');const rows=E.publication(owner,current.draft,current.packId);await app.store.atomic(rows);Object.assign(owner,rows[0][1]);app.directorRecoveries.delete(current.owner);if(session===current){app.closeModal();renderMMD();}app.toast('Spectacle et fin du brouillon enregistrés ensemble. Les partitions sont inchangées.');},'Sauvegarde du spectacle…');
+  if(focusSelector?.panel){
+   const replacement=$('directorContent').querySelector('[data-path-id="'+focusSelector.panel+'"] .path-plot');
+   replacement?.children[focusSelector.index]?.focus({preventScroll:true});
+  }
   $('modal').scrollTop=sc;$('directorMessage').textContent='Brouillon — '+d.slots.reduce((n,s)=>n+s.clips.length,0)+' clips · '+d.cameraTrack.length+' clés caméra · '+d.lightTrack.length+' clés lumière.';
  }
  app.pauseDirectorAudition=()=>pauseAudition();
@@ -9488,6 +9924,171 @@ root.PulseAutoShowApp=install;
     root.PulseDirectX=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
+</script><script>/* Non-destructive retargeting. Basis changes are computed in rest space,
+ * never accumulated from the last displayed pose. */
+(function(root){
+    'use strict';
+    const S=root.PulseSkeleton||(typeof require==='function'&&require('./skeleton.js'));
+    const identity=[0,0,0,1];
+    const inverse=([x,y,z,w])=>[-x,-y,-z,w];
+    const add=(a,b)=>a.map((x,i)=>x+b[i]);
+    const sub=(a,b)=>a.map((x,i)=>x-b[i]);
+    const scale=(v,s)=>v.map(x=>x*s);
+    const cross=([x,y,z],[u,v,w])=>[y*w-z*v,z*u-x*w,x*v-y*u];
+    const unit=v=>scale(v,1/(Math.hypot(...v)||1));
+    const clamp=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+    function rotate(q,v){
+        const t=scale(cross(q,v),2);
+        return add(add(v,scale(t,q[3])),cross(q,t));
+    }
+    function between(u,v){
+        if(!u||!v||Math.hypot(...u)<1e-6||Math.hypot(...v)<1e-6)return identity;
+        const a=unit(u),b=unit(v),cos=a.reduce((s,x,i)=>s+x*b[i],0);
+        if(cos<-.999999)return [...unit(cross(a,Math.abs(a[0])<.9?[1,0,0]:[0,1,0])),0];
+        return S.normal([...cross(a,b),1+cos]);
+    }
+
+    const clean=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/^mixamorig[:_]?/,'').replace(/[\s.:_-]/g,'');
+    const aliases=new Map();
+    function define(role,names){for(const name of names)aliases.set(clean(name),role);}
+    define('root',['全ての親','すべての親','root','master','motherbone']);
+    define('center',['センター','centre','center','hips','hip','pelvis']);
+    define('groove',['グルーブ','groove']);
+    define('pelvis',['下半身','lowerbody']);
+    define('spine',['上半身','upperbody','spine','torso']);
+    define('chest',['上半身2','upperbody2','spine1','chest']);
+    define('upperchest',['上半身3','upperbody3','spine2','upperchest']);
+    define('neck',['首','neck']);define('head',['頭','head']);define('eyes',['両目','eyes']);
+    const paired=[
+        ['eye','目','eye'],['shoulder','肩','shoulder','clavicle'],['arm','腕','arm','upperarm'],
+        ['forearm','ひじ','肘','forearm','elbow','lowerarm'],['wrist','手首','wrist','hand'],
+        ['thigh','足','upperleg','upleg','thigh'],['shin','ひざ','膝','leg','knee','calf','shin','lowerleg'],
+        ['ankle','足首','foot','ankle'],['toe','つま先','toe','toebase'],
+        ['footIK','足IK','足首IK','footik','legik','ikfoot'],['toeIK','つま先IK','toeik','iktoe']
+    ];
+    for(const [side,jp] of [['left','左'],['right','右']]){
+        for(const [part,...words] of paired){
+            const names=[];
+            for(const word of words)for(const tag of [jp,side,side[0]])names.push(tag+word,word+tag);
+            define(side+'.'+part,names);
+        }
+    }
+    const role=name=>aliases.get(clean(name))||null;
+    const relatives=new Map([
+        ['center','spine'],['spine','neck'],['chest','neck'],['neck','head'],
+        ...['left','right'].flatMap(s=>[['shoulder','arm'],['arm','forearm'],['forearm','wrist'],
+            ['thigh','shin'],['shin','ankle'],['ankle','toe']].map(([a,b])=>[s+'.'+a,s+'.'+b]))
+    ]);
+    const valid3=v=>Array.isArray(v)&&v.length===3&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<100000);
+    function profile(model){
+        const bones=model.bones.map(b=>({name:b.name,alias:b.nameEn||'',parent:b.parent,pos:[...b.pos]}));
+        if(bones.length>1024||bones.some(b=>!valid3(b.pos)))throw Error('Profil de squelette hors limites.');
+        return {version:1,name:model.name||'',bones};
+    }
+    function describe(profile){
+        const bones=profile?.bones||[];
+        if(!Array.isArray(bones)||bones.length>1024)throw Error('Squelette invalide.');
+        const exact=new Map(),normal=new Map(),parts=new Map();
+        const register=(map,key,b)=>{
+            if(!key)return;
+            if(map.has(key)&&map.get(key)!==b)map.set(key,null);
+            else map.set(key,b);
+        };
+        for(const b of bones){
+            if(!valid3(b.pos)||typeof b.name!=='string')throw Error('Os invalide dans le profil.');
+            register(exact,b.name,b);
+            for(const n of [b.name,b.alias]){
+                if(!n)continue;
+                register(normal,clean(n),b);
+                register(parts,role(n),b);
+            }
+        }
+        const resolve=name=>exact.get(name)||normal.get(clean(name))||parts.get(role(name));
+        const direction=b=>{
+            if(!b)return null;
+            const key=role(b.name)||role(b.alias);
+            const child=parts.get(relatives.get(key));
+            if(child)return sub(child.pos,b.pos);
+            const parent=bones[b.parent];
+            return parent&&!['root','center','groove'].includes(key)?sub(b.pos,parent.pos):null;
+        };
+        const head=parts.get('head'),foot=parts.get('left.ankle')||parts.get('right.ankle');
+        const height=head&&foot?Math.hypot(...sub(head.pos,foot.pos)):0;
+        return {resolve,direction,height,parts};
+    }
+
+    function mapping(names,source,target,edits=[]){
+        const src=describe(source),dst=describe(target),seen=new Set();
+        const manual=new Map(edits.map(e=>[e.from,e]));
+        const ratio=src.height&&dst.height?clamp(dst.height/src.height,.1,10):1;
+        const rows=[];
+        for(const from of new Set(names)){
+            const edit=manual.get(from),a=src.resolve(from);
+            const b=edit?.to!==undefined?edit.to&&dst.resolve(edit.to):dst.resolve(from)||dst.resolve(a?.alias);
+            const calibration=edit?.degrees||[0,0,0],gain=edit?.gain??1;
+            if(!valid3(calibration)||calibration.some(v=>Math.abs(v)>180)||!Number.isFinite(gain)||gain<.01||gain>10)
+                throw Error('Correction hors limites · '+from);
+            const body=role(from)||role(a?.alias);
+            const u=src.direction(a),v=dst.direction(b);
+            const frame=between(u,v);
+            let factor=ratio;
+            if(!body?.endsWith('IK')&&!['root','center','groove'].includes(body)&&u&&v&&
+                    Math.hypot(...u)>.001&&Math.hypot(...v)>.001)factor=clamp(Math.hypot(...v)/Math.hypot(...u),.1,10);
+            const correction=S.fromEuler(calibration.map(x=>x*Math.PI/180));
+            const to=b?.name||'',collision=!!to&&seen.has(to);
+            const row={from,to,collision,ratio:factor*gain,frame,correction,manual:!!edit,
+                exact:from===to,neutral:!!source&&!!a&&!!b};
+            if(to)seen.add(to);
+            rows.push(row);
+        }
+        return rows;
+    }
+    function transform(key,row){
+        const {frame,correction,ratio,to}=row;
+        const q=S.multiply(frame,S.multiply(key.rot,inverse(frame)));
+        return {...key,name:to,pos:scale(rotate(frame,key.pos),ratio),rot:S.multiply(correction,q)};
+    }
+    function remap(motion,rows,{partial=false}={}){
+        const map=new Map(rows.map(r=>[r.from,r]));
+        if(rows.some(r=>r.collision))throw Error('Deux pistes visent le même os. Désactive ou corrige un alias.');
+        if(!partial&&rows.some(r=>!r.to))throw Error('Certaines pistes ne correspondent pas au modèle choisi.');
+        const bones=[];
+        for(const k of motion.bones){
+            const row=map.get(k.name);
+            if(row?.to)bones.push(transform(k,row));
+        }
+        if(!bones.length&&motion.bones.length)throw Error('Aucun os associé au modèle.');
+        const displays=motion.displays.map(d=>({...d,ik:d.ik.map(k=>({...k,name:map.get(k.name)?.to||k.name}))}));
+        return {...motion,bones,displays};
+    }
+
+    function canTransfer(source,target,motion){
+        const a=source?.info?.rig,b=target?.info?.rig,features=motion?.info?.motionFeatures;
+        if(!a||!b||!features?.boneNames?.length)return false;
+        const rows=mapping(features.boneNames,a,b);
+        // No guessed loss of a limb or unsupported facial track when pasting.
+        return rows.every(r=>r.to&&r.neutral&&!r.collision)&&
+            (features.morphNames||[]).every(name=>target.info.morphNames?.includes(name));
+    }
+    function compileFor(motion,source,target){
+        const rows=mapping([...motion.boneTracks.keys()],source,target);
+        const changed=rows.filter(r=>r.to&&!r.collision&&(!r.exact||Math.abs(r.ratio-1)>.00001||Math.abs(r.frame[3])<.999999));
+        if(!changed.length||rows.some(r=>r.collision))return motion;
+        const names=new Map(rows.map(r=>[r.from,r.to]));
+        const boneTracks=new Map();
+        for(const r of rows){
+            const track=motion.boneTracks.get(r.from);
+            const k=r.to||r.from;
+            boneTracks.set(k,r.to?track.map(v=>transform(v,r)):track);
+        }
+        const ikTracks=new Map([...(motion.ikTracks||[])].map(([name,keys])=>[names.get(name)||name,keys]));
+        return {...motion,boneTracks,ikTracks,retargeted:changed.length,unmapped:rows.filter(r=>!r.to).length};
+    }
+
+    const api={profile,describe,mapping,remap,role,canTransfer,transform,compileFor,between,rotate};
+    root.PulseRigMap=api;
+    if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
 </script><script>/* PMM, DirectX and MME preflight. There is deliberately no script or URL loader. */
 (function(root){
     'use strict';
@@ -9780,8 +10381,20 @@ function auditModel(m,name,files=[]){
  const boneNames=m.bones.map(b=>b.name),morphNames=m.morphs.filter(x=>[0,1,2,3,8].includes(x.type)).map(b=>b.name);
  const procedural=root.PulseAutoShow?.proceduralMotion(m.bones,'wave',.5).matchedBones||0;
  if(!procedural)warnings.push('Squelette non reconnu pour la danse automatique : pose statique sans VMD adapté.');
- const compatibleMotions=files.filter(f=>f.kind==='vmd'&&f.role!=='camera'&&f.info?.motionFeatures).map(f=>{const names=f.info.motionFeatures.boneNames||[],matched=names.filter(n=>boneNames.includes(n));const facial=f.info.motionFeatures.morphNames||[];return {name:f.name,matched:matched.length,total:names.length,matchedMorphs:facial.filter(n=>morphNames.includes(n)).length,totalMorphs:facial.length,ratio:names.length?matched.length/names.length:0};});
- if(compatibleMotions.length&&!compatibleMotions.some(m=>m.matched>0||m.matchedMorphs>0))warnings.push('Aucun nom d’os commun aux VMD du pack. Les motions ne sont pas reciblées automatiquement.');
+ const rig=root.PulseRigMap&&!blockers.length?root.PulseRigMap.describe(root.PulseRigMap.profile(m)):null;
+ const exact=new Set(boneNames),facialNames=new Set(morphNames);
+ const compatibleMotions=files.filter(f=>f.kind==='vmd'&&f.role!=='camera'&&f.info?.motionFeatures).map(f=>{
+  const names=f.info.motionFeatures.boneNames||[],facial=f.info.motionFeatures.morphNames||[];
+  const matched=names.filter(n=>exact.has(n)).length;
+  const targets=rig?names.map(n=>rig.resolve(n)?.name).filter(Boolean):[];
+  const collision=new Set(targets).size<targets.length;
+  const aliases=collision?0:Math.max(0,targets.length-matched);
+  if(collision)warnings.push(f.name+' · plusieurs pistes visent le même os. Corrige les associations dans l’atelier avant de les appliquer.');
+  return {name:f.name,matched,aliases,collision,total:names.length,matchedMorphs:facial.filter(n=>facialNames.has(n)).length,
+   totalMorphs:facial.length,ratio:names.length?matched/names.length:0};
+ });
+ if(compatibleMotions.length&&!compatibleMotions.some(x=>x.matched||x.aliases||x.matchedMorphs))
+  warnings.push('Aucun os ou morph compatible reconnu dans les VMD. Ouvre l’atelier pour associer les os manuellement.');
  const missingTextures=tex.filter(t=>!t.resolved||t.decodeError).length;
  return {name,physics,format:m.kind.toUpperCase(),status:blockers.length?'blocked':warnings.length?'partial':'importable',blockers,warnings,textures:tex,missingTextures,compatibleMotions,stats:{vertices:m.vertexCount,triangles:m.indices.length/3,bones:m.bones.length,materials:m.materials.length,morphs:m.morphs.length,skinTypes:types,proceduralBones:procedural,estimatedGeometryBytes:m.vertexCount*64+m.indices.length*4},boneNames,morphNames};
 }
@@ -9791,6 +10404,791 @@ function attachDefault(song,source){
  const s=structuredClone(song);s.scene||={};s.scene.mmd=structuredClone(source.scene.mmd);s.scene.mmdInheritedFrom={songId:source.id,title:source.title,packId:source.scene.mmd.id};return s;
 }
 root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!=='undefined')module.exports=root.PulseMMDAudit;
+})(globalThis);
+</script><script>/* VMD editor transactions. All indexes are in 30 Hz source frames. No
+ * operation changes a song, chart, timer, replay or stored source file. */
+(function(root){
+    'use strict';
+    const Codec=root.PulseMotionCodec||(typeof require==='function'&&require('./motion-codec.js'));
+    const Rig=root.PulseRigMap||(typeof require==='function'&&require('./rig-map.js'));
+    const M=root.PulseMMD||(typeof require==='function'&&require('./mmd-core.js'));
+    const channels=['bones','morphs','cameras','lights','shadows','displays'];
+    const named=kind=>kind==='bones'||kind==='morphs';
+    const scenic=kind=>['cameras','lights','shadows'].includes(kind);
+    const validFrame=n=>Number.isSafeInteger(n)&&n>=0&&n<=7200*30;
+    function id(kind,k){return named(kind)?k.name+'\0'+k.frame:k.frame;}
+    function empty(model='Diva Pulse'){
+        return {model,bones:[],morphs:[],cameras:[],lights:[],shadows:[],displays:[]};
+    }
+    function initial(kind,name,frame){
+        switch(kind){
+            case 'bones':return {name,frame,pos:[0,0,0],rot:[0,0,0,1]};
+            case 'morphs':return {name,frame,weight:0};
+            case 'cameras':return {frame,distance:-35,pos:[0,8,0],rot:[0,0,0],fov:40,perspective:true};
+            case 'lights':return {frame,color:[1,1,1],direction:[-.3,-.7,-.6]};
+            case 'shadows':return {frame,mode:1,distance:.005};
+            case 'displays':return {frame,visible:true,ik:[]};
+            default:throw Error('Piste VMD inconnue.');
+        }
+    }
+    function validateKey(kind,k){
+        if(!validFrame(k.frame))throw Error('Image hors limites, entre 0 et 216 000.');
+        if(named(kind)&&!k.name?.trim())throw Error('Choisis un nom de piste.');
+        for(const v of ['pos','rot','direction','color']){
+            if(k[v]&&(!Array.isArray(k[v])||k[v].length!==(v==='rot'&&kind==='bones'?4:3)||
+                 !k[v].every(n=>Number.isFinite(n)&&Math.abs(n)<100000)))throw Error('Transformation non valide.');
+        }
+        if(k.weight!==undefined&&(k.weight<0||k.weight>1))throw Error('Le poids doit être compris entre 0 et 1.');
+        if(k.fov!==undefined&&(k.fov<1||k.fov>179))throw Error('Angle caméra entre 1° et 179°.');
+        if(k.color?.some(n=>n<0||n>1))throw Error('Couleur hors limites.');
+        Codec.writeVmd({[kind]:[k]});
+    }
+    function sorted(rows){
+        return rows.slice().sort((a,b)=>a.frame-b.frame);
+    }
+    function track(motion,kind,name){
+        if(!channels.includes(kind))throw Error('Piste inconnue.');
+        return sorted(named(kind)?motion[kind].filter(k=>k.name===name):motion[kind]);
+    }
+    function at(motion,kind,name,frame,sampler){
+        const list=track(motion,kind,name),key=list.find(k=>k.frame===frame);
+        if(key)return structuredClone(key);
+        const base=initial(kind,name,frame);
+        if(!list.length)return base;
+        let sample;
+        if(kind==='bones'||kind==='cameras'||kind==='morphs'){
+            const mode={bones:'bone',cameras:'camera',morphs:'morph'}[kind];
+            sample=sampler._mmdSample(list,frame,mode);
+        }else sample=M.keyAt(list,frame,kind==='lights')||list[0];
+        return {...base,...structuredClone(sample),frame};
+    }
+    function change(state,kind,key,oldId=null){
+        if(!channels.includes(kind))throw Error('Piste inconnue.');
+        const group=state[kind],value=key?structuredClone(key):null;
+        if(value)validateKey(kind,value);
+        const prev=group.filter(k=>id(kind,k)===oldId);
+        if(oldId!==null&&prev.length!==1)throw Error('La clé source manque ou est ambiguë.');
+        const kept=group.filter(k=>id(kind,k)!==oldId);
+        if(value){
+            if(kept.some(k=>id(kind,k)===id(kind,value)))throw Error('Une clé occupe déjà cet instant.');
+            kept.push(value);
+        }
+        if(kept.length>(named(kind)?250000:100000))throw Error('Piste trop longue.');
+        return {...state,[kind]:kept};
+    }
+    function split(state){
+        const actor=empty(state.model),scene=empty('カメラ・照明');
+        for(const kind of channels)(scenic(kind)?scene:actor)[kind]=sorted(state[kind]);
+        return {actor,scene};
+    }
+    function names(state,kind){return [...new Set(state[kind].map(k=>k.name))];}
+    function detectContacts(motion,window=4){
+        const result=[];
+        for(const name of names(motion,'bones').filter(n=>Rig.role(n)?.endsWith('footIK'))){
+            const keys=track(motion,'bones',name);
+            const ground=keys.reduce((a,k)=>Math.min(a,k.pos[1]),Infinity);
+            let start=null;
+            for(let i=1;i<=keys.length;i++){
+                const a=keys[i-1],b=keys[i],dt=b?b.frame-a.frame:0;
+                const planted=b&&dt>0&&Math.max(a.pos[1],b.pos[1])-ground<=.12&&
+                    Math.hypot(a.pos[0]-b.pos[0],a.pos[2]-b.pos[2])/dt<.045;
+                if(planted&&start===null)start=a.frame;
+                if(!planted&&start!==null){
+                    if(a.frame-start>=window)result.push({name,from:start,to:a.frame});
+                    start=null;
+                }
+            }
+        }
+        return result.sort((a,b)=>a.from-b.from);
+    }
+    function lockContact(state,{name,from,to},sampler,pelvis=true){
+        const list=track(state,'bones',name);
+        if(!validFrame(from)||!validFrame(to)||to<=from||!list.length||!Rig.role(name)?.endsWith('footIK'))
+            throw Error('Indique une piste IK du pied et deux images croissantes.');
+        const anchor=at(state,'bones',name,from,sampler);
+        const keys=state.bones.filter(k=>k.name!==name||k.frame<from||k.frame>to);
+        const affected=list.filter(k=>k.frame>=from&&k.frame<=to);
+        const first=affected[0],last=affected.at(-1);
+        if(first?.frame!==from)affected.unshift(anchor);
+        if(last?.frame!==to)affected.push(at(state,'bones',name,to,sampler));
+        for(const k of affected)keys.push({...k,pos:anchor.pos.slice()});
+        // Keep the planted ankle within reach. Limit the pelvis lift to avoid
+        // displacing the other leg or accumulating a correction on reapply.
+        if(pelvis){
+            const center=names(state,'bones').find(n=>Rig.role(n)==='center');
+            for(let i=0;i<keys.length;i++){
+                const k=keys[i];
+                if(k.name!==center||k.frame<from||k.frame>to)continue;
+                const foot=sampler._mmdSample(list,k.frame,'bone');
+                const dy=Math.max(-.35,Math.min(.35,anchor.pos[1]-foot.pos[1]));
+                keys[i]={...k,pos:[k.pos[0],k.pos[1]+dy,k.pos[2]]};
+            }
+        }
+        return {...state,bones:keys};
+    }
+
+    function rootMotion(state,mode,sampler){
+        if(!['stationary','loop'].includes(mode))throw Error('Mode de déplacement inconnu.');
+        const list=names(state,'bones'),moving=n=>{
+            const keys=track(state,'bones',n);
+            return keys.length>1&&keys.some(k=>[0,2].some(i=>Math.abs(k.pos[i]-keys[0].pos[i])>.0001));
+        };
+        const rootName=['root','center','groove'].map(r=>list.find(n=>Rig.role(n)===r&&moving(n))).find(Boolean);
+        if(!rootName)throw Error('Aucun déplacement horizontal de la racine.');
+        const keys=track(state,'bones',rootName),a=keys[0],b=keys.at(-1);
+        const root=Rig.role(rootName)==='root';
+        const applies=key=>key.name===rootName||(!root&&/\.(footIK|toeIK)$/.test(Rig.role(key.name)||''));
+        const bones=state.bones.map(k=>{
+            if(!applies(k))return k;
+            const f=Math.max(0,Math.min(1,(k.frame-a.frame)/(b.frame-a.frame)));
+            const sample=mode==='stationary'?sampler._mmdSample(keys,k.frame,'bone'):b;
+            const pos=k.pos.map((v,i)=>i===1?v:v-(sample.pos[i]-a.pos[i])*(mode==='loop'?f:1));
+            if(k.name===rootName&&mode==='loop'&&k.frame===b.frame)return {...k,pos:a.pos.slice(),rot:a.rot.slice()};
+            return {...k,pos};
+        });
+        return {...state,bones};
+    }
+
+    class Session {
+        constructor(motion){
+            this.base=motion;this.current=motion;
+            this.undo=[];this.redo=[];
+        }
+        get dirty(){return this.current!==this.base;}
+        get changes(){
+            const changed=channels.filter(k=>this.current[k]!==this.base[k]);
+            return {actor:changed.some(k=>!scenic(k)),scene:changed.some(scenic)};
+        }
+        apply(next){
+            if(next===this.current)return;
+            const total=channels.reduce((sum,k)=>sum+next[k].length,0);
+            if(total>500000||next.bones.length>250000)throw Error('Trop de clés dans le studio.');
+            const limit=Math.min(60,Math.max(1,Math.floor(600000/(total||1))));
+            this.undo.push(this.current);this.undo=this.undo.slice(-limit);
+            this.current=next;this.redo=[];
+        }
+        set(kind,key,old=null){this.apply(change(this.current,kind,key,old? id(kind,old):null));}
+        back(){if(this.undo.length){this.redo.push(this.current);this.current=this.undo.pop();}}
+        forward(){if(this.redo.length){this.undo.push(this.current);this.current=this.redo.pop();}}
+    }
+    const api={Session,channels,empty,initial,at,track,split,names,change,detectContacts,lockContact,rootMotion};
+    root.PulseMotionEdit=api;
+    if(typeof module!=='undefined')module.exports=api;
+})(globalThis);
+</script><script>/* Local VMD workspace. The renderer and draft are disposable. Publication
+ * goes through the same quota, ownership and atomic preflight as VMD imports. */
+(function(root){
+    'use strict';
+    const E=root.PulseMotionEdit,Codec=root.PulseMotionCodec,R=root.PulseRigMap;
+    const M=root.PulseMMD,S=root.PulseSkeleton;
+    const $=id=>document.getElementById(id);
+    const label={bones:'Os',morphs:'Visage',cameras:'Caméra',lights:'Lumière',shadows:'Ombres',displays:'Visibilité et IK'};
+    const color=['#67edd4','#ff9db7','#a5baff','#ffd385','#8baac3','#daaeff'];
+    const degrees=180/Math.PI;
+    const shown=n=>Number(n.toFixed(5));
+    const choose=(el,rows,selected)=>{
+        el.replaceChildren(...rows.map(([text,value])=>new Option(text,String(value))));
+        if(selected!==undefined&&rows.some(r=>String(r[1])===String(selected)))el.value=String(selected);
+    };
+    const markup=
+        '<div class="eyebrow">MMD / 30 IMAGES PAR SECONDE</div><h2>Atelier de mouvement</h2>'+
+        '<div class="md-sources"><label>Modèle cible<select id="mdModel"></select></label>'+
+        '<label>Danse source<select id="mdSource"></select></label><label>Caméra et lumière<select id="mdScene"></select></label>'+
+        '<button id="mdLoad">Charger les pistes</button></div>'+
+        '<p id="mdStatus" role="status"></p>'+
+        '<div id="mdWorkspace" hidden><div class="md-grid"><section>'+
+        '<div class="md-preview"><canvas id="mdStage" width="640" height="360" aria-label="Aperçu du modèle et du mouvement"></canvas>'+
+        '<span id="mdPreviewStatus"></span></div>'+
+        '<div class="buttons"><button id="mdPlay" aria-pressed="false">▶ Lire</button>'+
+        '<button id="mdRest" aria-pressed="false">Pose neutre</button>'+
+        '<label class="check"><input type="checkbox" id="mdUseCamera"> Caméra VMD</label></div>'+
+        '<div class="md-cursor"><label>Image<input type="number" step="1" min="0" max="216000" id="mdFrame"></label>'+
+        '<input type="range" min="0" step="1" id="mdSeek" aria-label="Parcourir la motion"><output id="mdClock"></output></div>'+
+        '<canvas id="mdTracks" width="1200" height="420" tabindex="0" role="slider" aria-label="Pistes VMD, flèches pour naviguer" aria-valuemin="0"></canvas>'+
+        '<div class="buttons"><button id="mdPrev">← Clé</button><button id="mdNext">Clé →</button>'+
+        '<button id="mdUndo">Annuler</button><button id="mdRedo">Rétablir</button></div>'+
+        '</section><section class="md-inspector"><div class="md-row"><label>Piste<select id="mdKind"></select></label>'+
+        '<label id="mdNameLabel">Cible<select id="mdName"></select></label></div>'+
+        '<p id="mdKeyStatus"></p><div class="md-fields" id="mdParams"></div>'+
+        '<details id="mdCurveBox"><summary>Interpolation vers cette clé</summary><label>Canal<select id="mdChannel"></select></label>'+
+        '<div id="mdCurve"></div></details><div class="buttons">'+
+        '<button id="mdSet" class="primary">Inscrire la clé</button><button id="mdMove">Déplacer</button>'+
+        '<button id="mdCopy">Copier</button><button id="mdPaste">Coller</button><button id="mdDelete">Supprimer</button></div>'+
+        '<label>Destination du déplacement<input id="mdTo" type="number" min="0" max="216000" step="1"></label>'+
+        '</section></div>'+
+        '<details id="mdRig"><summary>Correspondance des os et proportions</summary>'+
+        '<p>La pose de repos sert à convertir les axes et les longueurs. Choisis une autre cible ou corrige la rotation en degrés, puis vérifie le geste avant de l’appliquer.</p>'+
+        '<div class="md-row"><label>Squelette source<select id="mdRigSource"></select></label><label>Os source<select id="mdFrom"></select></label>'+
+        '<label>Os cible<select id="mdTarget"></select></label></div><div class="md-fields" id="mdCalibration"></div>'+
+        '<p id="mdMapping" role="status"></p><div class="buttons"><button id="mdTestRig">Aperçu du geste</button>'+
+        '<button id="mdAuto">Recalculer les alias</button><button id="mdBake">Appliquer au brouillon</button></div>'+
+        '<label class="check"><input type="checkbox" id="mdPartial"> Ignorer les pistes sans cible dans la copie.</label></details>'+
+        '<details id="mdProps" hidden><summary>Accessoires et points d’attache</summary>'+
+        '<p>L’image courante devient une clé de l’accessoire. Le parent change à la clé, les positions intermédiaires suivent le geste.</p>'+
+        '<div class="md-row"><label>Accessoire<select id="mdProp"></select></label>'+
+        '<label>Ancrage<select id="mdAnchor"></select></label><label>Parent<select id="mdParent"></select></label></div>'+
+        '<div class="md-fields" id="mdOffsets"></div><label class="check"><input type="checkbox" id="mdShowProp"> Visible</label>'+
+        '<div class="buttons"><button id="mdPin">Inscrire l’attache</button><button id="mdUnpin">Supprimer cette clé</button></div></details>'+
+        '<details id="mdFeet"><summary>Appuis et trajectoire de la racine</summary>'+
+        '<p>Les intervalles proposés utilisent les pistes IK des pieds. Vérifie le sol dans l’aperçu. La correction verticale du bassin est limitée à 0,35 unité MMD.</p>'+
+        '<div class="md-row"><label>Appuis détectés<select id="mdDetected"></select></label>'+
+        '<label>Pied<select id="mdFoot"></select></label><label>Début<input type="number" min="0" step="1" id="mdA" value="0"></label>'+
+        '<label>Fin<input type="number" min="1" step="1" id="mdB" value="15"></label></div>'+
+        '<div class="buttons"><button id="mdPlant">Fixer le pied</button><button id="mdStill">Danser sur place</button>'+
+        '<button id="mdLoop">Refermer la trajectoire</button></div></details>'+
+        '<div class="md-row"><label>Danseur Director<select id="mdSlot"></select></label>'+
+        '<label class="check"><input type="checkbox" id="mdActivate"> Remplacer la référence à la motion choisie sur cette piste</label></div>'+
+        '<p>Les originaux restent dans le pack. Une copie de caméra devient prioritaire pour la lecture VMD. Les clés Director manuelles restent prioritaires.</p>'+
+        '<div class="buttons"><button id="mdExport">Télécharger le VMD</button>'+
+        '<button id="mdSave" class="primary">Enregistrer une copie</button></div></div>'+
+        '<div class="buttons"><button id="mdLeave">Fermer</button></div>';
+
+    function install(app,commit){
+        const button=document.createElement('button');button.id='openMotionDesk';
+        button.textContent='Atelier de mouvement · VMD';
+        $('mmdPanel').append(button);
+        button.onclick=()=>app.run(open,'Ouverture des pistes VMD…');
+        async function open(){
+            const owner=app.song,scene=owner?.scene,pack=scene?.mmd;
+            if(!pack)throw Error('Ajoute un modèle PMX ou PMD pour ouvrir l’atelier.');
+            const guard=JSON.stringify(scene),files=pack.files;
+            const models=files.filter(f=>f.role==='model'),motions=files.filter(f=>f.role==='motion');
+            const sceneFiles=files.filter(f=>f.role==='camera'||f.info?.cameraCount||f.info?.lightCount||f.info?.shadowCount);
+            const director=scene.mmdDirector||root.PulseAutoShow.effectiveDirector(scene);
+            app.openModal(markup);
+            const modal=$('modal'),status=$('mdStatus'),workspace=$('mdWorkspace');
+            modal.classList.add('motion-modal');
+            let stage,session,model,source,sourceProfile,sourceName,slotTarget;
+            let kind='bones',name='',frame=0,last=60,clipboard=null,previewMotion,workingKey;
+            let player=0,rest=false,fence=null,retryDraw=0,closed=false,loading=false;
+            const propFiles=files.filter(f=>f.role==='accessory');
+            const props=()=>session.current.attachments||[];
+            const current=()=>!closed&&status.isConnected&&modal.open;
+            const protect=()=>{
+                if(!current()||app.song!==owner||JSON.stringify(owner.scene)!==guard)
+                    throw Error('La scène a changé. Rouvre l’atelier pour retrouver la version enregistrée.');
+            };
+            const message=(text,bad=false)=>{status.textContent=text;status.classList.toggle('path-alert',bad);};
+            const bind=(id,fn,event='onclick')=>$(id)[event]=async()=>{
+                try{protect();await fn();}catch(e){if(current())message(e.message,true);}
+            };
+            const options=group=>group.map(f=>[f.name,f.id]);
+            const textureIds=files.filter(f=>f.role==='texture');
+            const rigProfiles=new Map(models.filter(m=>m.info?.rig).map(m=>[m.id,m.info.rig]));
+            const first=director?.slots?.[0];
+            choose($('mdModel'),options(models),first?.modelAssetId);
+            choose($('mdSource'),[...options(motions),['Nouvelle motion','']],first?.clips?.[0]?.motionAssetId||first?.motionAssetId);
+            choose($('mdScene'),[...options(sceneFiles),['Sans piste de scène','']]);
+            choose($('mdKind'),E.channels.map(k=>[label[k],k]));
+            choose($('mdSlot'),Array.from({length:director?.count||1},(_,i)=>['Danseur '+(i+1),i]));
+            async function asset(f){
+                const row=await app.store.get('assets',f.id);
+                if(!row?.blob)throw Error('Fichier absent · '+f.name);
+                return row.blob;
+            }
+            async function parseVmd(f){
+                if(!f)return E.empty();
+                return root.PulseMMDProject.restoreNames(M.parseVmd(await (await asset(f)).arrayBuffer(),{full:true}),f.info);
+            }
+            function stop(){
+                cancelAnimationFrame(player);player=0;
+                if(current()){$('mdPlay').textContent='▶ Lire';$('mdPlay').setAttribute('aria-pressed','false');}
+            }
+            function dispose(){
+                stop();
+                cancelAnimationFrame(retryDraw);retryDraw=0;
+                if(!stage)return;
+                if(fence)stage.gl.deleteSync(fence);
+                fence=null;stage.clearCustom();stage.clearDirector();
+                stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();stage=null;
+            }
+            function cleanup(){
+                if(closed)return;
+                closed=true;dispose();
+                document.removeEventListener('visibilitychange',stop);
+                modal.removeEventListener('cancel',cancel,true);
+                $('closeModal').removeEventListener('click',cancel,true);
+                modal.classList.remove('motion-modal');
+            }
+            function cancel(e){
+                if(session?.dirty&&current()){
+                    e.preventDefault();e.stopImmediatePropagation?.();message('Le brouillon contient des changements. Enregistre une copie ou choisis « Fermer et abandonner ».');
+                    $('mdLeave').textContent='Fermer et abandonner';
+                }
+            }
+            modal.addEventListener('close',cleanup,{once:true});
+            modal.addEventListener('cancel',cancel,true);
+            $('closeModal').addEventListener('click',cancel,true);
+            document.addEventListener('visibilitychange',stop);
+            bind('mdLeave',()=>{if(session?.dirty&&$('mdLeave').textContent==='Fermer'){cancel({preventDefault(){}});return;}app.closeModal();});
+
+            const sampler=Object.create(root.PulseStage.Stage.prototype);
+            function setMotion(motion=session.current){
+                previewMotion=M.compileMotions([motion]);
+                rest=false;$('mdRest').setAttribute('aria-pressed','false');
+                const actor=stage?.director?.models[0];
+                if(actor)actor.directorClips[0].motion=previewMotion;
+                refreshProps();
+            }
+            function preview(){
+                if(!stage?.director?.models[0]||!stage.available||!current())return;
+                const gl=stage.gl;
+                if(fence){
+                    if(gl.clientWaitSync(fence,0,0)===gl.TIMEOUT_EXPIRED){
+                        if(!retryDraw)retryDraw=requestAnimationFrame(()=>{retryDraw=0;if(!player)preview();});
+                        return;
+                    }
+                    gl.deleteSync(fence);fence=null;
+                }
+                stage.director.config.useCamera=$('mdUseCamera').checked;
+                stage.render(frame/30,120,{preview:true});
+                fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();
+            }
+            function play(){
+                if(player){stop();fields();preview();return;}
+                if(frame>=last)seek(0);
+                const start=performance.now(),origin=frame;
+                const tick=now=>{
+                    if(!current()||document.hidden){stop();return;}
+                    const next=Math.min(last,origin+Math.floor((now-start)*.03));
+                    if(next!==frame){frame=next;cursor();preview();}
+                    if(frame>=last){stop();fields();return;}
+                    player=requestAnimationFrame(tick);
+                };
+                player=requestAnimationFrame(tick);
+                $('mdPlay').textContent='Ⅱ Pause';$('mdPlay').setAttribute('aria-pressed','true');
+            }
+
+            let trackCache,plotCache;
+            function resetTracks(){
+                trackCache=new Map();plotCache=null;
+                for(const k of E.channels){
+                    const map=new Map();
+                    for(const row of session.current[k]){
+                        const n=row.name||'';
+                        if(!map.has(n))map.set(n,[]);
+                        map.get(n).push(row);
+                    }
+                    for(const list of map.values())list.sort((a,b)=>a.frame-b.frame);
+                    trackCache.set(k,map);
+                }
+            }
+            const list=()=>trackCache.get(kind).get(name)||[];
+            function select(next,preferred){
+                stop();kind=next;$('mdKind').value=kind;
+                const named=kind==='bones'||kind==='morphs';
+                $('mdNameLabel').hidden=!named;
+                const targets=kind==='bones'?model.bones:model.morphs;
+                const names=named?[...new Set([...trackCache.get(kind).keys(),...targets.map(v=>v.name)])]:[];
+                choose($('mdName'),names.map(n=>[n+' · '+(trackCache.get(kind).get(n)?.length||0),n]),preferred);
+                name=$('mdName').value;
+                $('mdSet').disabled=named&&!name;
+                plotCache=null;cursor();fields();
+            }
+            function plotTracks(){
+                const cv=document.createElement('canvas');
+                cv.width=1200;cv.height=420;
+                const ctx=cv.getContext('2d');ctx.scale(2,2);
+                ctx.fillStyle='#0a1522';ctx.fillRect(0,0,600,210);
+                ctx.font='600 12px system-ui';ctx.textBaseline='middle';
+                E.channels.forEach((lane,i)=>{
+                    const y=i*34+20;
+                    if(lane===kind){ctx.fillStyle='#1b3544';ctx.fillRect(0,y-16,600,32);}
+                    ctx.fillStyle=color[i];ctx.fillText(label[lane],10,y);
+                    ctx.fillStyle='#263d51';ctx.fillRect(114,y,471,1);
+                    const all=new Set();
+                    for(const items of trackCache.get(lane).values())for(const k of items)all.add(Math.round(116+466*k.frame/last));
+                    ctx.fillStyle=color[i];ctx.globalAlpha=lane===kind?.4:.9;
+                    for(const x of all)ctx.fillRect(x-1,y-6,2,12);
+                    ctx.globalAlpha=1;
+                    if(lane===kind)for(const k of list()){
+                        const x=116+466*k.frame/last;
+                        ctx.beginPath();ctx.moveTo(x,y-7);ctx.lineTo(x+5,y);
+                        ctx.lineTo(x,y+7);ctx.lineTo(x-5,y);ctx.fill();
+                    }
+                });
+                return cv;
+            }
+            function cursor(){
+                const cv=$('mdTracks'),ctx=cv.getContext('2d');
+                plotCache||=plotTracks();ctx.drawImage(plotCache,0,0);
+                ctx.fillStyle='#fff';ctx.fillRect(2*(116+466*frame/last),0,3,420);
+                cv.setAttribute('aria-valuenow',frame);cv.setAttribute('aria-valuemax',last);
+                cv.setAttribute('aria-valuetext',label[kind]+' '+name+' · image '+frame);
+                $('mdSeek').max=last;$('mdSeek').value=frame;$('mdFrame').value=frame;
+                $('mdClock').textContent=(frame/30).toFixed(2)+' s';
+            }
+            function seek(value){
+                stop();frame=Math.max(0,Math.min(216000,Math.round(Number(value)||0)));
+                if(frame>last){last=frame;plotCache=null;}
+                cursor();fields();preview();
+            }
+            function step(sign){
+                const keys=list();
+                const k=sign>0?keys.find(v=>v.frame>frame):keys.findLast(v=>v.frame<frame);
+                if(k)seek(k.frame);
+            }
+            function timeline(e){
+                const box=$('mdTracks').getBoundingClientRect();
+                const lane=E.channels[Math.max(0,Math.min(5,Math.floor((e.clientY-box.top)/box.height*210/34)))];
+                const n=((e.clientX-box.left)/box.width*600-116)*last/466;
+                if(lane!==kind){
+                    const groups=trackCache.get(lane);
+                    let best=Infinity,preferred;
+                    for(const [target,ks] of groups)for(const k of ks)if(Math.abs(k.frame-n)<best){
+                        best=Math.abs(k.frame-n);preferred=target;
+                    }
+                    select(lane,preferred);
+                }
+                if(n<0)return;
+                const closest=list().reduce((a,k)=>Math.abs(k.frame-n)<Math.abs(a-n)?k.frame:a,Infinity);
+                seek(Math.abs(closest-n)<last/70?closest:Math.min(n,last));
+            }
+            function input(host,title,id,value,{min=-100000,max=100000,step=.001,onchange}={}){
+                const span=document.createElement('label'),el=document.createElement('input');
+                span.textContent=title;el.type='number';el.id=id;
+                el.step=step;el.min=min;el.max=max;el.value=shown(value);el.onchange=onchange||null;
+                span.append(el);host.append(span);return el;
+            }
+            const scalar=id=>{
+                const v=$(id).valueAsNumber;
+                if(!Number.isFinite(v)||v<Number($(id).min)||v>Number($(id).max))
+                    throw Error('Valeur à corriger · '+$(id).parentElement.textContent);
+                return v;
+            };
+            const onKey=()=>list().find(k=>k.frame===frame);
+            function fields(){
+                propFields();
+                const k=workingKey=E.at(session.current,kind,name,frame,sampler),exact=!!onKey(),host=$('mdParams');
+                $('mdKeyStatus').textContent=(exact?'Clé enregistrée':'Position interpolée')+' · '+list().length+' clé(s)';
+                $('mdSet').textContent=exact?'Mettre à jour la clé':'Inscrire la clé';
+                $('mdMove').disabled=$('mdDelete').disabled=!exact;$('mdPaste').disabled=clipboard?.kind!==kind;
+                $('mdTo').value=Math.min(frame+1,216000);
+                host.replaceChildren();
+                const number=(prop,title,options)=>input(host,title,'md_'+prop,k[prop],options);
+                const flag=(prop,title,value)=>{
+                    const label=document.createElement('label'),el=document.createElement('input');
+                    label.className='check';el.type='checkbox';el.id='md_'+prop;el.checked=value;
+                    label.append(el,document.createTextNode(title));host.append(label);
+                };
+                for(const [prop,title] of [['pos','Position'],['rot','Angle °'],['direction','Direction'],['color','Lumière']]){
+                    if(!k[prop])continue;
+                    const values=prop==='rot'?(kind==='bones'?S.toEuler(k.rot):k.rot).map(v=>v*degrees):k[prop];
+                    values.forEach((value,i)=>input(host,title+' '+(prop==='color'?'RVB':'XYZ')[i],'md_'+prop+i,value,
+                        prop==='color'?{min:0,max:1}:{step:prop==='rot'?.25:.01}));
+                }
+                if(kind==='morphs')number('weight','Poids',{min:0,max:1,step:.01});
+                if(kind==='cameras'){
+                    number('distance','Distance MMD',{step:.1});
+                    number('fov','Champ °',{min:1,max:179,step:1});flag('perspective','Perspective',k.perspective);
+                }
+                if(kind==='shadows'){
+                    number('mode','Mode 0, 1, 2',{min:0,max:2,step:1});
+                    number('distance','Distance',{min:0,max:1,step:.0001});
+                }
+                if(kind==='displays'){
+                    flag('visible','Visible',k.visible);
+                    const states=new Map(k.ik.map(it=>[it.name,it.enabled]));
+                    for(const b of model.bones)if(b.ik&&!states.has(b.name))states.set(b.name,true);
+                    k.ik=[...states].map(([name,enabled])=>({name,enabled}));
+                    k.ik.forEach((it,i)=>flag('ik'+i,it.name,it.enabled));
+                }
+                const camera=kind==='cameras',show=camera||kind==='bones';
+                $('mdCurveBox').hidden=!show;
+                if(show){
+                    const channels=['X','Y','Z','Rotation',...(camera?['Distance','Champ de vision']:[])];
+                    choose($('mdChannel'),channels.map((t,i)=>[t,i]),$('mdChannel').value);
+                    curve();
+                }
+            }
+            function curve(){
+                const i=Number($('mdChannel').value),camera=kind==='cameras',key=workingKey;
+                const v=Codec.curve(key,i,camera).map(x=>Math.max(0,Math.min(1,x/127)));
+                $('mdCurve').replaceChildren();
+                root.PulseHandles.curveEditor($('mdCurve'),v,points=>Codec.setCurve(key,i,points.map(x=>Math.round(x*127)),camera),
+                    'Courbe VMD · '+$('mdChannel').selectedOptions[0].text);
+            }
+            function readKey(){
+                const k=structuredClone(workingKey);
+                for(const prop of ['pos','rot','direction','color'])if(k[prop]){
+                    const v=[0,1,2].map(i=>scalar('md_'+prop+i));
+                    if(prop==='rot'){
+                        const angles=v.map(x=>x/degrees);
+                        const old=kind==='bones'?S.toEuler(k.rot):k.rot;
+                        if(angles.some((x,i)=>Math.abs(x-old[i])>1e-6))k.rot=kind==='bones'?S.fromEuler(angles):angles;
+                    }else k[prop]=v;
+                }
+                for(const prop of ['weight','distance','fov','mode'])if(k[prop]!==undefined)k[prop]=scalar('md_'+prop);
+                for(const prop of ['perspective','visible'])if(k[prop]!==undefined)k[prop]=$('md_'+prop).checked;
+                if(k.ik)k.ik.forEach((it,i)=>it.enabled=$('md_ik'+i).checked);
+                return k;
+            }
+
+            function refreshProps(){
+                const accessories=stage?.director?.accessories||[];
+                // This preview has one visible rig. Only show props for its slot.
+                accessories.forEach((m,i)=>{
+                    m.attachment=props()[i].animation.map(k=>({...k,slot:k.slot<0?-1:0,
+                        visible:k.visible&&(k.slot<0||k.slot===Number($('mdSlot').value))}));
+                });
+            }
+            function propFields(){
+                $('mdProps').hidden=!propFiles.length;
+                if(!propFiles.length)return;
+                const current=props()[Number($('mdProp').value)||0];
+                const k=root.PulseMMDProject.pose(current.animation,frame);
+                choose($('mdAnchor'),[['Au sol',''],...model.bones.map(b=>[b.name,b.name])],k.bone);
+                choose($('mdParent'),Array.from({length:director?.count||1},(_,i)=>['Danseur '+(i+1),i]),Math.max(0,k.slot));
+                $('mdParent').disabled=!k.bone;
+                $('mdShowProp').checked=k.visible;
+                $('mdUnpin').disabled=current.animation.length<2||!current.animation.some(k=>k.frame===frame);
+                const host=$('mdOffsets');
+                host.replaceChildren();
+                for(let j=0;j<3;j++)input(host,'Écart '+'XYZ'[j],'mdDelta'+j,k.pos[j],{step:.01});
+                for(let j=0;j<3;j++)input(host,'Inclinaison '+'XYZ'[j]+' °','mdTilt'+j,k.rot[j]*degrees,{step:1});
+                input(host,'Échelle','mdSize',k.scale,{min:.001,max:100,step:.01});
+                input(host,'Opacité','mdOpacity',k.opacity,{min:0,max:1,step:.01});
+            }
+            function editProp(remove){
+                const attachments=props().slice(),index=Number($('mdProp').value),old=attachments[index];
+                const animation=old.animation.filter(k=>k.frame!==frame);
+                if(!remove){
+                    const bone=$('mdAnchor').value;
+                    const key={...root.PulseMMDProject.pose(old.animation,frame),frame,bone,slot:bone?Number($('mdParent').value):-1,
+                        pos:[0,1,2].map(j=>scalar('mdDelta'+j)),rot:[0,1,2].map(j=>scalar('mdTilt'+j)/degrees),
+                        visible:$('mdShowProp').checked,scale:scalar('mdSize'),opacity:scalar('mdOpacity')};
+                    animation.push(key);animation.sort((a,b)=>a.frame-b.frame);
+                }
+                attachments[index]={...old,animation};
+                root.PulseMMDProject.attachment(attachments[index]);
+                session.apply({...session.current,attachments});refresh('Piste de l’accessoire mise à jour.');
+            }
+            choose($('mdProp'),propFiles.map((f,i)=>[f.info.attachment.name||f.name,i]));
+            bind('mdProp',propFields,'onchange');
+            bind('mdAnchor',()=>{$('mdParent').disabled=!$('mdAnchor').value;},'onchange');
+            bind('mdPin',()=>editProp(false));bind('mdUnpin',()=>editProp(true));
+            bind('mdSlot',()=>{refreshProps();preview();},'onchange');
+            let edits=new Map(),rows=[];
+            function mapRows(){
+                const rig=rigProfiles.get($('mdRigSource').value);
+                rows=R.mapping([...trackCache.get('bones').keys()],rig,sourceProfile,[...edits.values()]);
+                const from=$('mdFrom').value,match=rows.find(r=>r.from===from);
+                const missing=rows.filter(r=>!r.to),collision=rows.find(r=>r.collision);
+                $('mdMapping').textContent=(rows.length-missing.length)+' / '+rows.length+' os associés'+
+                    (match?' · échelle '+shown(match.ratio)+(match.neutral?' · axes de repos calculés':' · axes source conservés'):'')+
+                    (missing.length?' · sans cible '+missing.slice(0,5).map(r=>r.from).join(', '):'')+
+                    (collision?' · cible en double '+collision.to:'');
+                $('mdBake').disabled=$('mdTestRig').disabled=!rows.length||!!collision;
+                return match;
+            }
+            function calibration(){
+                const from=$('mdFrom').value,match=mapRows();
+                const host=$('mdCalibration');
+                choose($('mdTarget'),[['Ignorer la piste',''],...model.bones.map(b=>[b.name,b.name])],match?.to||'');
+                host.replaceChildren();
+                if(!match)return;
+                const prev=edits.get(from);
+                const update=()=>{
+                    try{
+                        const values=[0,1,2].map(i=>scalar('mdAngle'+i));
+                        edits.set(from,{from,to:$('mdTarget').value,gain:scalar('mdGain'),degrees:values});
+                        mapRows();
+                    }catch(e){message(e.message,true);}
+                };
+                for(let i=0;i<3;i++)input(host,'Axe '+'XYZ'[i]+' °','mdAngle'+i,prev?.degrees[i]||0,
+                    {min:-180,max:180,step:.25,onchange:update});
+                input(host,'Échelle','mdGain',prev?.gain??1,{min:.01,max:10,step:.01,onchange:update});
+                $('mdTarget').onchange=update;
+            }
+            function syncTools(){
+                const names=[...trackCache.get('bones').keys()];
+                choose($('mdFrom'),names.map(n=>[n,n]),$('mdFrom').value);calibration();
+                const feet=names.filter(n=>R.role(n)?.endsWith('footIK'));
+                choose($('mdFoot'),feet.map(n=>[n,n]),$('mdFoot').value);
+                $('mdPlant').disabled=!feet.length;
+                const contacts=E.detectContacts(session.current);
+                choose($('mdDetected'),[['Intervalle manuel',''],...contacts.map((c,i)=>[c.name+' · '+c.from+'–'+c.to,i])]);
+                $('mdDetected').onchange=()=>{
+                    const item=contacts[$('mdDetected').value];if(!item)return;
+                    $('mdA').value=item.from;$('mdB').value=item.to;$('mdFoot').value=item.name;seek(item.from);
+                };
+            }
+            function remap(save){
+                const result=R.remap(session.current,rows,{partial:$('mdPartial').checked});
+                result.model=model.name||'Diva Pulse';
+                if(save){
+                    session.apply(result);
+                    edits.clear();$('mdRigSource').value=slotTarget;refresh('Geste reciblé dans le brouillon.');
+                }else{
+                    setMotion(result);preview();
+                    message('Aperçu du geste reciblé. « Appliquer au brouillon » conserve la correction.');
+                }
+            }
+            function refresh(text){
+                stop();
+                resetTracks();setMotion();
+                $('mdUndo').disabled=!session.undo.length;$('mdRedo').disabled=!session.redo.length;
+                $('mdSave').disabled=!session.dirty;
+                for(const id of ['mdModel','mdSource','mdScene','mdLoad'])$(id).disabled=session.dirty;
+                $('mdLeave').textContent='Fermer';
+                last=Math.max(last,frame);
+                select(kind,name);syncTools();preview();
+                message(text);
+            }
+            async function load(){
+                if(loading)return;
+                if(session?.dirty)throw Error('Enregistre ou annule les modifications avant de changer de source.');
+                loading=true;stop();workspace.hidden=true;
+                message('Lecture des fichiers locaux…');
+                $('mdLoad').disabled=true;
+                try{
+                    const file=models.find(f=>f.id===$('mdModel').value);
+                    if(!file)throw Error('Modèle absent du pack.');
+                    const selected=motions.find(f=>f.id===$('mdSource').value);
+                    const camera=sceneFiles.find(f=>f.id===$('mdScene').value);
+                    const buffer=await (await asset(file)).arrayBuffer();
+                    model=(file.kind==='pmx'?M.parsePmx:M.parsePmd)(buffer,{full:true});
+                    sourceProfile=R.profile(model);slotTarget=file.id;
+                    rigProfiles.set(file.id,sourceProfile);
+                    const actor=await parseVmd(selected),sceneMotion=camera===selected?actor:await parseVmd(camera);
+                    const actorName=actor.model||model.name||'Diva Pulse';
+                    source=selected?.id||null;
+                    sourceName=actorName;
+                    choose($('mdRigSource'),[['Axes du VMD',''],...options(models.filter(f=>rigProfiles.has(f.id)))],
+                        models.find(m=>m.info?.name===actorName)?.id||'');
+                    const next=E.empty(actorName);
+                    next.attachments=propFiles.map(f=>structuredClone(f.info.attachment));
+                    for(const k of ['bones','morphs','displays'])next[k]=actor[k];
+                    for(const k of ['cameras','lights','shadows'])next[k]=sceneMotion[k];
+                    protect();dispose();
+                    session=new E.Session(next);frame=0;kind='bones';name='';clipboard=null;edits.clear();
+                    last=Math.max(60,actor.maxFrame||0,sceneMotion.maxFrame||0);
+                    const canvas=$('mdStage').cloneNode(false);
+                    $('mdStage').replaceWith(canvas);
+                    workspace.hidden=false;
+                    $('mdPreviewStatus').textContent='Préparation de l’aperçu…';
+                    stage=new root.PulseStage.Stage(canvas);
+                    if(stage.available){
+                        try{
+                            const textures=[];
+                            for(const f of textureIds)textures.push({name:f.name,blob:await asset(f)});
+                            protect();
+                            stage.previewLimit=[640,360];stage.quality=2;
+                            stage.cinematicLighting=app.settings.cinematicLighting!==false;
+                            stage.reducedEffects=!!app.settings.reducedEffects;stage.reduceMotion=!!app.settings.reduceMotion;
+                            stage.setStage(scene.stage||'arena');
+                            const local=stage;
+                            const {model:actor}=await local.loadMMD(buffer,[],null,textures,file.name,true);
+                            if(!current()){local._disposeCustom(actor);return;}
+                            actor.directorClips=[{start:0,end:7201,rate:1,motionStart:0,loop:false,camera:true,motion:M.compileMotions([])}];
+                            local.setMMDDirector([actor],{count:1,spacing:1,useCamera:false},[]);
+                            let used=actor.textureBytes||0;
+                            for(const f of propFiles){
+                                const input=await (await asset(f)).arrayBuffer();
+                                protect();
+                                const {model:prop}=await local.loadMMD(input,[],null,textures,f.name,true,used);
+                                if(!current()){local._disposeCustom(prop);return;}
+                                prop.anchors=[new Map(actor.bones.map(b=>[b.name,b]))];
+                                local.director.accessories.push(prop);
+                                used+=prop.textureBytes||0;
+                            }
+                            $('mdPreviewStatus').textContent='';
+                        }catch(e){
+                            if(current())$('mdPreviewStatus').textContent='Aperçu indisponible · '+e.message;
+                        }
+                    }else $('mdPreviewStatus').textContent='WebGL 2 indisponible. Les pistes restent éditables.';
+                    if(current())refresh('À 30 images/s · '+model.name+' · ajuster puis inscrire une clé. Les sources restent intactes.');
+                }finally{loading=false;if(current())$('mdLoad').disabled=false;}
+            }
+            function output(part){
+                const source=E.split(session.current)[part];
+                if(part==='actor'){
+                    const label=session.current.model||sourceName;
+                    try{source.model=Codec.sjis(label).length<=20?label:'Diva Pulse';}
+                    catch{source.model='Diva Pulse';}
+                }
+                if(!E.channels.some(k=>source[k].length))throw Error('La piste est vide. Ajoute une clé avant l’export.');
+                return Codec.writeVmd(source);
+            }
+            async function publish(){
+                stop();
+                if(!session.dirty||loading)return;
+                const changes=session.changes,copy=[],target=session.current;
+                const tag=root.PulseCore.uid().slice(0,10);
+                for(const k of ['actor','scene'])if(changes[k])copy.push(new File([output(k)],'Atelier-'+tag+'-'+k+'.vmd'));
+                const setting={activate:$('mdActivate').checked,slot:+$('mdSlot').value,modelId:slotTarget,sourceId:source};
+                if(target.attachments!==session.base.attachments)setting.attachments=target.attachments;
+                loading=true;$('mdSave').disabled=true;workspace.inert=true;
+                message('Vérification de la copie VMD…');
+                try{
+                    const plan=copy.length?await app.prepareMMDImport(copy):{append:true,propsOnly:true};
+                    protect();
+                    if(target!==session.current||!plan.append)throw Error('Le brouillon a changé. Relance la vérification.');
+                    await commit(plan,setting);
+                    if(current())app.closeModal();
+                }finally{loading=false;if(current()){workspace.inert=false;$('mdSave').disabled=false;}}
+            }
+
+            bind('mdLoad',load);bind('mdPlay',play);
+            for(const id of ['mdModel','mdSource','mdScene'])bind(id,()=>{
+                stop();workspace.hidden=true;message('Choisis « Charger les pistes » pour ouvrir cette sélection.');
+            },'onchange');
+            bind('mdUseCamera',preview,'onchange');
+            bind('mdRest',()=>{
+                stop();rest=!rest;
+                const actor=stage?.director?.models[0];
+                if(actor)actor.directorClips[0].motion=rest?M.compileMotions([]):previewMotion;
+                $('mdRest').setAttribute('aria-pressed',String(rest));preview();
+            });
+            bind('mdKind',()=>select($('mdKind').value),'onchange');
+            bind('mdName',()=>select(kind,$('mdName').value),'onchange');
+            bind('mdChannel',curve,'onchange');
+            bind('mdFrame',()=>seek($('mdFrame').value),'onchange');
+            bind('mdSeek',()=>seek($('mdSeek').value),'oninput');
+            $('mdTracks').onpointerdown=timeline;
+            $('mdTracks').onkeydown=ev=>{
+                const v={Home:0,End:last,ArrowRight:frame+(ev.shiftKey?30:1),ArrowLeft:frame-(ev.shiftKey?30:1)}[ev.key];
+                if(v!==undefined){ev.preventDefault();seek(v);}
+                if(ev.key==='ArrowDown'||ev.key==='ArrowUp'){
+                    ev.preventDefault();select(E.channels[(E.channels.indexOf(kind)+(ev.key==='ArrowDown'?1:5))%6]);
+                }
+            };
+            bind('mdPrev',()=>step(-1));bind('mdNext',()=>step(1));
+            bind('mdSet',()=>{session.set(kind,readKey(),onKey());refresh('Clé inscrite dans le brouillon.');});
+            bind('mdCopy',()=>{clipboard={kind,k:readKey()};$('mdPaste').disabled=false;message('Clé copiée. Choisis l’image de destination.');});
+            bind('mdPaste',()=>{
+                const copy={...clipboard.k,frame};
+                if(copy.name)copy.name=name;
+                session.set(kind,copy);refresh('Clé collée.');
+            });
+            bind('mdMove',()=>{
+                const target=$('mdTo').valueAsNumber;
+                session.set(kind,{...onKey(),frame:target},onKey());frame=target;refresh('Clé déplacée.');
+            });
+            bind('mdDelete',()=>{session.set(kind,null,onKey());refresh('Clé supprimée du brouillon.');});
+            bind('mdUndo',()=>{session.back();refresh('Modification annulée.');});
+            bind('mdRedo',()=>{session.forward();refresh('Modification rétablie.');});
+            bind('mdRigSource',()=>{edits.clear();calibration();},'onchange');
+            bind('mdFrom',()=>{calibration();select('bones',$('mdFrom').value);},'onchange');
+            bind('mdAuto',()=>{edits.clear();calibration();setMotion();preview();});
+            bind('mdTestRig',()=>remap(false));bind('mdBake',()=>remap(true));
+            bind('mdPlant',()=>{
+                const contact={name:$('mdFoot').value,from:$('mdA').valueAsNumber,to:$('mdB').valueAsNumber};
+                session.apply(E.lockContact(session.current,contact,sampler,true));
+                kind='bones';name=contact.name;frame=contact.from;refresh('Appui stabilisé sur la plage choisie.');
+            });
+            for(const [id,mode] of [['mdStill','stationary'],['mdLoop','loop']])
+                bind(id,()=>{session.apply(E.rootMotion(session.current,mode,sampler));refresh('Trajectoire modifiée dans le brouillon.');});
+            bind('mdSave',publish);
+            bind('mdExport',()=>{
+                const part=['bones','morphs','displays'].includes(kind)?'actor':'scene';
+                root.PulseServices.download(output(part),'Diva-Pulse-'+part+'.vmd','application/octet-stream');
+                message(part==='actor'?'Danse, visage, visibilité et IK exportés.':'Caméra, lumières et ombres exportées.');
+            });
+            try{await load();}catch(e){message(e.message,true);}
+        }
+    }
+    root.PulseMotionDesk={install};
 })(globalThis);
 </script><script>/* V21 explicit preflight, local ZIP, disposable renderer preview and reusable cast. */
 (function(root){'use strict';
@@ -9875,7 +11273,7 @@ function install(app){
   supplements.set(plan,{song,sceneVersion,entries:structuredClone(entries),models:structuredClone(report.models)});
   return plan;
  }
- async function commitSupplement(plan,confirmed){
+ async function commitSupplement(plan,confirmed,studio=null){
   const pending=supplements.get(plan);
   if(!confirmed||!pending)throw Error('Confirme explicitement l’ajout au pack actuel.');
   const {song,sceneVersion,entries,models}=pending;
@@ -9892,6 +11290,47 @@ function install(app){
    const file=project.files.find(f=>f.role==='model'&&f.name===model.name);
    file.info={...file.info,compatibility:model,warnings:model.warnings};
   }
+  if(studio?.attachments){
+   const props=project.files.filter(f=>f.role==='accessory');
+   if(props.length!==studio.attachments.length)throw Error('La liste des accessoires a changé.');
+   for(const [i,f] of props.entries()){
+    const data=studio.attachments[i];
+    root.PulseMMDProject.attachment(data);
+    f.info.attachment=structuredClone(data);
+    const summary=project.compatibilityReport?.project?.accessories?.find(a=>a.name===f.name);
+    if(summary)Object.assign(summary,{anchor:data.animation[0].bone,frames:data.animation.length});
+   }
+  }
+  if(studio?.activate&&entries.length){
+   const initial=scene.mmdDirector||root.PulseAutoShow.effectiveDirector(scene);
+   const target=project.files.find(f=>f.id===studio.modelId&&f.role==='model');
+   const actor=entries.find(f=>f.role==='motion');
+   const slotIndex=studio.slot;
+   if(!target||!Number.isInteger(slotIndex)||slotIndex<0||slotIndex>3)throw Error('Danseur cible invalide.');
+   const d=root.PulseDirector.normalizeDirector({...initial,enabled:true,count:initial?.count||1,duration:song.duration});
+   const slot=d.slots[slotIndex];
+   if(!slot)throw Error('Le danseur choisi n’est plus présent.');
+   if(actor){
+    const replace=slot.clips.filter(c=>c.motionAssetId===studio.sourceId);
+    if(slot.clips.length&&!replace.length)throw Error('Ce danseur ne joue pas la motion choisie. Décoche la mise en scène pour sauvegarder une copie indépendante.');
+    if(replace.length)for(const clip of replace){clip.motionAssetId=actor.id;delete clip.rigSource;}
+    if(!slot.clips.length||slot.motionAssetId===studio.sourceId)slot.motionAssetId=actor.id;
+    slot.modelAssetId=target.id;
+    if(scene.autoShow){
+     scene.autoShow.locks.choreography=true;
+     scene.autoShow.overrides.choreography=true;
+    }
+   }
+   if(entries.some(f=>f.role==='camera')){
+    d.useCamera=true;
+    for(const c of slot.clips)c.camera=true;
+    if(scene.autoShow)for(const key of ['camera','lighting']){
+     scene.autoShow.locks[key]=true;
+     scene.autoShow.overrides[key]=true;
+    }
+   }
+   scene.mmdDirector=d;
+  }
   const candidate={...song,scene};
   // Adding a choice must not cause Auto Show to regenerate its existing tracks.
   if(scene.autoShow)scene.autoShow.basis=root.PulseAutoShow.sourceKey(candidate);
@@ -9905,7 +11344,7 @@ function install(app){
    app.modelLoaded=null;
    try{await app.applyScene();}catch(e){app.lastMMDDiagnostic=['Ajout enregistré mais rendu non chargé. '+e.message];}
    app.renderMMD();app.renderLibrary();$('mmdPanel').open=true;
-   app.toast(entries.length+' fichier(s) ajouté(s). Les pistes Director sont conservées.');
+   app.toast(!entries.length?'Attaches enregistrées.':studio?.activate?'Copie VMD enregistrée et reliée au danseur.':entries.length+' fichier(s) ajouté(s). Les pistes Director sont conservées.');
   }
   return candidate.scene.mmd;
  }
@@ -9924,7 +11363,7 @@ function install(app){
    Object.assign(e.info,conversion?.extra.get(blob));
    if(e.info.attachment)e.role='accessory';
    entries.push(e);if(model)continue;
-   try{const info=await M.inspect(blob);e.role=M.role(info);e.info={...e.info,kind:info.kind,duration:info.duration,motionCount:info.motionCount,cameraCount:info.cameraCount,morphCount:info.morphCount};
+   try{const info=await M.inspect(blob);e.role=M.role(info);e.info={...e.info,kind:info.kind,model:info.model,duration:info.duration,motionCount:info.motionCount,cameraCount:info.cameraCount,morphCount:info.morphCount};
     if(kind==='vmd'){
      for(const key of ['version','lightCount','shadowCount','displayCount','ikCount'])e.info[key]=info[key];
      e.info.motionFeatures=root.PulseAutoShow.motionFeatures(root.PulseMMDProject.restoreNames(M.parseVmd(await blob.arrayBuffer(),{full:true}),e.info));
@@ -9935,7 +11374,7 @@ function install(app){
    await new Promise(r=>setTimeout(r,0));
   }
   for(const e of entries.filter(f=>f.role==='model'||f.role==='accessory')){
-   try{const m=e.kind==='pmx'?M.parsePmx(await e.blob.arrayBuffer(),{full:true}):M.parsePmd(await e.blob.arrayBuffer(),{full:true});const report=A.auditModel(m,e.name,entries);e.info={...e.info,kind:e.kind,name:m.name,version:m.version,boneNames:report.boneNames,morphNames:report.morphNames,warnings:report.warnings,compatibility:report};
+   try{const m=e.kind==='pmx'?M.parsePmx(await e.blob.arrayBuffer(),{full:true}):M.parsePmd(await e.blob.arrayBuffer(),{full:true});const report=A.auditModel(m,e.name,entries);e.info={...e.info,kind:e.kind,name:m.name,version:m.version,rig:!report.blockers.length&&e.role==='model'?root.PulseRigMap.profile(m):undefined,boneNames:report.boneNames,morphNames:report.morphNames,warnings:report.warnings,compatibility:report};
     if(e.role==='accessory'){
      root.PulseMMDProject.attachment(e.info.attachment);
      if(report.blockers.length)throw Error(report.blockers.join(' '));
@@ -9984,7 +11423,7 @@ function install(app){
     'VMD '+i.version+' · '+i.motionCount+' clés d’os · '+i.morphCount+' morphs · '+i.cameraCount+' caméras · '+i.lightCount+' lumières · '+i.shadowCount+' ombres · '+i.displayCount+' affichages · '+i.ikCount+' commandes IK';
    const match=f.role==='motion'?report.models.map(m=>{
     const v=m.compatibleMotions.find(v=>v.name===f.name);
-    return v?'<p>'+esc(m.name)+' · '+v.matched+'/'+v.total+' noms d’os et '+v.matchedMorphs+'/'+v.totalMorphs+' morphs communs.</p>':'';
+    return v?'<p>'+esc(m.name)+' · '+v.matched+'/'+v.total+' noms d’os identiques'+(v.aliases?' · '+v.aliases+' par alias':'')+' · '+v.matchedMorphs+'/'+v.totalMorphs+' morphs communs.</p>':'';
    }).join(''):'';
    return '<article class="mmd-model-audit"><strong>'+esc(f.name)+'</strong><p>'+labels[f.role]+' · '+counts+'</p>'+match+'</article>';
   }).join('');
@@ -10014,10 +11453,10 @@ function install(app){
   $('miCancel').onclick=()=>app.closeModal();$('miExport').onclick=()=>root.PulseServices.download(JSON.stringify(plan.report,null,2),'DIVA_PULSE_DIAGNOSTIC_MMD.json');
   $('miCommit').onclick=()=>app.run(async()=>{await app.commitMMDImport(plan,{models:chosen(),allowMissing:$('miMissing').checked,nativeEffects:$('miEffects')?.checked!==false});app.closeModal();},'Enregistrement atomique du pack MMD…');
   $('miPreview').onclick=()=>app.run(async()=>{
-   disposePreview();const m=plan.entries.find(e=>e.name===chosen()[0]),textures=plan.entries.filter(e=>e.role==='texture'&&!e.decodeError),r=plan.report.models.find(e=>e.name===m.name),match=r.compatibleMotions.find(x=>x.matched>0||x.matchedMorphs>0),v=match?plan.entries.find(e=>e.name===match.name):null;
+   disposePreview();const m=plan.entries.find(e=>e.name===chosen()[0]),textures=plan.entries.filter(e=>e.role==='texture'&&!e.decodeError),r=plan.report.models.find(e=>e.name===m.name),match=r.compatibleMotions.find(x=>x.matched>0||x.aliases>0||x.matchedMorphs>0),v=match?plan.entries.find(e=>e.name===match.name):null;
    // The previous canvas may own a deliberately lost WebGL context.
    const old=$('miCanvas'),canvas=old.cloneNode(false);old.replaceWith(canvas);canvas.hidden=false;preview=new root.PulseStage.Stage(canvas);if(!preview.available)throw Error('Aperçu WebGL2 indisponible.');preview.cameraMode='front';
-   const stage=preview;const info=await stage.loadMMD(await m.blob.arrayBuffer(),v?[await v.blob.arrayBuffer()]:[],null,textures,m.name);if(active!==plan||preview!==stage){stage.clearCustom();stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();return;}stage.custom.useIK=true;stage.custom.loop=true;
+   const stage=preview;const info=await stage.loadMMD(await m.blob.arrayBuffer(),v?[await v.blob.arrayBuffer()]:[],null,textures,m.name,false,0,[v?.info]);if(active!==plan||preview!==stage){stage.clearCustom();stage.gl?.getExtension('WEBGL_lose_context')?.loseContext();return;}stage.custom.useIK=true;stage.custom.loop=true;
    if(!v)Object.assign(stage.custom,root.PulseAutoShow.proceduralMotion(stage.custom.bones,'wave',.5));
    animatePreview(stage);
    app.lastMMDPreview={name:m.name,bones:info.bones,rendered:true,glError:stage.gl.getError()};$('miMessage').textContent='Aperçu technique à 120 BPM : '+info.bones+' os. '+(v?'VMD : '+v.name:'Mouvement procédural sur les os reconnus.')+' Rien n’est enregistré.';
@@ -10045,6 +11484,14 @@ function install(app){
  async function inherited(song){if(!app.settings.mmdDefaultSourceId||app.songs.some(s=>s.id===song.id))return song;const source=await app.store.get('songs',app.settings.mmdDefaultSourceId);if(!source?.scene?.mmd)return song;for(const id of source.scene.mmd.assetIds||[]){const a=await app.store.get('assets',id);if(!a?.blob)return song;}return A.attachDefault(song,source);}
  app.store.put=async function(n,v){if(n!=='songs')return put(n,v);const next=await inherited(v);await put(n,next);v.scene=next.scene;};
  app.store.atomic=async function(rows,options={}){const opts=structuredClone(options);const restoring=rows.some(([n])=>n==='settings'),staged=[];for(const [n,v] of rows)staged.push([n,n==='songs'&&!restoring?await inherited(v):v]);await atomic(staged,opts);rows.forEach(([n,v],i)=>{if(n==='songs')v.scene=staged[i][1].scene;});};
+ root.PulseMotionDesk?.install(app,(plan,options)=>{
+  if(plan.propsOnly&&options.attachments){
+   const song=app.song;
+   const models=song.scene.mmd.compatibilityReport.models;
+   supplements.set(plan,{song,sceneVersion:JSON.stringify(song.scene),entries:[],models});
+  }
+  return commitSupplement(plan,true,options);
+ });
  document.documentElement.dataset.mmdImportReady='true';
 }
 root.PulseMMDImportApp=install;
@@ -11650,7 +13097,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.stage.setStage(scene.stage); this.stage.setCast(scene.cast, scene.costumes); this.stage.cameraMode = scene.camera; this.stage.dance = scene.dance; this.stage.events = scene.events;
             if(root.PulseV10&&await root.PulseV10.applyDirector(this,scene)) return;
 
-            if(scene.mmd?.assetIds?.length){const key='mmd:'+scene.mmd.id+':'+scene.mmd.assetIds.join(',');if(this.modelLoaded!==key){try{const assets=[];for(const id of scene.mmd.assetIds){const a=await this.store.get('assets',id);if(a?.blob)assets.push(a)}const meta=new Map((scene.mmd.files||[]).map(f=>[f.id,f]));const model=assets.find(a=>meta.get(a.id)?.role==='model'),motions=[assets.find(a=>meta.get(a.id)?.role==='motion'),...root.PulseMMD.sceneFiles(assets,meta)].filter(Boolean),pose=assets.find(a=>meta.get(a.id)?.role==='pose'),textures=assets.filter(a=>meta.get(a.id)?.role==='texture').map(a=>({name:a.name,blob:a.blob}));if(!model)throw Error('modèle PMX/PMD absent');if(!/\.(pmx|pmd)$/i.test(model.name))throw Error('modèle PMX/PMD attendu');const info=await this.stage.loadMMD(await model.blob.arrayBuffer(),await Promise.all(motions.map(a=>a.blob.arrayBuffer())),pose?root.PulseMMD.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name);this.lastMMDDiagnostic=info.warnings||[];this.modelLoaded=key;this.toast(`MMD chargé : ${info.bones} os · ${info.motions} motion(s).`)}catch(e){this.stage.clearCustom();this.modelLoaded=null;this.toast('MMD non chargé : '+e.message,true)}}if(this.stage.custom?.kind==='mmd'){this.stage.custom.offsetMs=scene.mmd.offsetMs||0;this.stage.custom.rate=scene.mmd.rate||1;this.stage.custom.useCamera=scene.mmd.useCamera!==false;this.stage.custom.useIK=scene.mmd.ik!==false;this.stage.custom.loop=!!scene.mmd.loop;}}
+            if(scene.mmd?.assetIds?.length){const key='mmd:'+scene.mmd.id+':'+scene.mmd.assetIds.join(',');if(this.modelLoaded!==key){try{const assets=[];for(const id of scene.mmd.assetIds){const a=await this.store.get('assets',id);if(a?.blob)assets.push(a)}const meta=new Map((scene.mmd.files||[]).map(f=>[f.id,f]));const model=assets.find(a=>meta.get(a.id)?.role==='model'),motions=[assets.find(a=>meta.get(a.id)?.role==='motion'),...root.PulseMMD.sceneFiles(assets,meta)].filter(Boolean),pose=assets.find(a=>meta.get(a.id)?.role==='pose'),textures=assets.filter(a=>meta.get(a.id)?.role==='texture').map(a=>({name:a.name,blob:a.blob}));if(!model)throw Error('modèle PMX/PMD absent');if(!/\.(pmx|pmd)$/i.test(model.name))throw Error('modèle PMX/PMD attendu');const info=await this.stage.loadMMD(await model.blob.arrayBuffer(),await Promise.all(motions.map(a=>a.blob.arrayBuffer())),pose?root.PulseMMD.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,false,0,motions.map(a=>meta.get(a.id)?.info));this.lastMMDDiagnostic=info.warnings||[];this.modelLoaded=key;this.toast(`MMD chargé : ${info.bones} os · ${info.motions} motion(s).`)}catch(e){this.stage.clearCustom();this.modelLoaded=null;this.toast('MMD non chargé : '+e.message,true)}}if(this.stage.custom?.kind==='mmd'){this.stage.custom.offsetMs=scene.mmd.offsetMs||0;this.stage.custom.rate=scene.mmd.rate||1;this.stage.custom.useCamera=scene.mmd.useCamera!==false;this.stage.custom.useIK=scene.mmd.ik!==false;this.stage.custom.loop=!!scene.mmd.loop;}}
             else if (scene.modelAsset) {if (this.modelLoaded !== scene.modelAsset) {let asset = await this.store.get('assets', scene.modelAsset);if (asset?.blob) {try {await this.stage.loadGLB(await asset.blob.arrayBuffer(), asset.name);this.modelLoaded = asset.id;}catch (e) {this.toast('Modèle non chargé : ' + e.message, true);this.modelLoaded = null;}}}if (this.stage.custom&&this.stage.custom.kind!=='mmd')this.stage.custom.clipIndex = C.clamp(scene.modelClip || 0, 0, this.stage.custom.clips.length - 1);}
             else {this.stage.clearCustom();this.modelLoaded = null;} }
         renderWardrobe() { const s = this.song.scene, slot = +$('castSlot').value, grid = $('avatarGrid'); grid.replaceChildren(); for (const a of P.AVATARS) {

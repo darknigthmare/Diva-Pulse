@@ -5,6 +5,7 @@
 'use strict';
 const legacy=root.PulseV10Core||(typeof require==='function'?require('./v10-core.js'):{});
 const C=root.PulseCore;
+const Path=root.PulsePath||(typeof require==='function'?require('./stage-path.js'):null);
 const finite=(x,d=0)=>x===undefined||x===null?d:Number(x);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -18,7 +19,8 @@ function normalizeClip(c={},duration=7200){
 function normalizeTrack(raw=[],kind='camera',duration=7200){
  if(!Array.isArray(raw)||raw.length>512)throw Error('Piste limitée à 512 clés.');
  const out=raw.map(k=>{
-  const a={...k,time:number(k.time,0,0,duration,'Instant de clé'),easing:['linear','smooth','step'].includes(k.easing)?k.easing:'smooth'};
+  const a={...k,time:number(k.time,0,0,duration,'Instant de clé'),easing:['linear','smooth','step','bezier'].includes(k.easing)?k.easing:'smooth'};
+  if(a.easing==='bezier'||k.curve!==undefined)a.curve=Path.curve(k.curve);
   if(kind==='camera')Object.assign(a,{yaw:number(k.yaw,0,-7200,7200,'Azimut'),pitch:number(k.pitch,10,-80,80,'Inclinaison'),distance:number(k.distance,7,.5,40,'Distance'),fov:number(k.fov,40,15,100,'Champ de vision'),target:vector(k.target,[0,1.6,0],'Cible caméra')});
   else Object.assign(a,{intensity:number(k.intensity,1,0,3,'Intensité'),color:vector(k.color,[1,1,1],'Couleur',0,1)});
   return a;
@@ -39,7 +41,7 @@ function normalizeDirector(raw={}){
  const formations=(raw.formations||[]).map(f=>{
   const lead=Math.round(number(f.lead,0,0,3,'Danseur principal'))%count;
   const positions=Array.from({length:count},(_,i)=>vector(f.positions?.[i],legacy.positions(count,spacing)[i],'Position'));
-  return {...f,time:number(f.time,0,0,duration,'Instant de formation'),lead,visible:Array.from({length:count},(_,i)=>f.visible?.[i]!==false),positions};
+  return {...f,...(f.path!==undefined?{path:Path.paths(f.path,count)}:{}),time:number(f.time,0,0,duration,'Instant de formation'),lead,visible:Array.from({length:count},(_,i)=>f.visible?.[i]!==false),positions};
  }).sort((a,b)=>a.time-b.time);
  for(let i=1;i<formations.length;i++)if(Math.abs(formations[i].time-formations[i-1].time)<1e-7)throw Error('Deux formations occupent le même instant.');
  if(raw.cuts!==undefined&&(!Array.isArray(raw.cuts)||raw.cuts.length>2000))throw Error('Coupes caméra invalides.');for(const c of raw.cuts||[]){number(c.time,0,0,duration,'Instant de coupe');if(!['auto','front','close','wide','orbit','high'].includes(c.camera))throw Error('Caméra de coupe inconnue.');}
@@ -67,7 +69,9 @@ function sampleTrack(track,time,kind='camera'){
  if(time<=track[0].time)return {...track[0]};if(time>=track.at(-1).time)return {...track.at(-1)};
  let lo=0,hi=track.length-1;while(lo+1<hi){const m=(lo+hi)>>1;if(track[m].time<=time)lo=m;else hi=m;}
  const a=track[lo],b=track[hi];let t=(time-a.time)/(b.time-a.time);
- if(a.easing==='step')t=0;else if(a.easing!=='linear')t=t*t*(3-2*t);
+ if(a.easing==='step')t=0;
+ else if(a.easing==='bezier')t=Path.cubic(...a.curve.points,t);
+ else if(a.easing!=='linear')t=t*t*(3-2*t);
  if(kind==='light')return {intensity:lerp(a.intensity,b.intensity,t),color:a.color.map((v,i)=>lerp(v,b.color[i],t))};
  const delta=((b.yaw-a.yaw+540)%360+360)%360-180;
  return {yaw:a.yaw+delta*t,pitch:lerp(a.pitch,b.pitch,t),distance:lerp(a.distance,b.distance,t),fov:lerp(a.fov,b.fov,t),target:a.target.map((v,i)=>lerp(v,b.target[i],t))};

@@ -223,7 +223,7 @@ class StagePost {
             gl.activeTexture(gl.TEXTURE0);
         }
     }
-    compose(stage,vp,inverseVP,strength=[1,1,1],optics=[true,true]){
+    compose(stage,vp,inverseVP,strength=stage.postWeights||[1,1,1],optics=[true,true]){
         const gl=this.gl,u=this.u,[scene,a,b]=this.targets;
         const bind=(unit,texture)=>{
             gl.activeTexture(gl.TEXTURE0+unit);
