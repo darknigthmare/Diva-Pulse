@@ -137,6 +137,7 @@
     }
     const AVATARS = [{ id: 'miku', name: 'MIKU', full: 'Hatsune Miku', hair: '#42dbcd', accent: '#29e5d1', style: 'twintails', outfit: 'skirt', skin: '#ffe5d4' }, { id: 'rin', name: 'RIN', full: 'Kagamine Rin', hair: '#ffd76b', accent: '#ffbc40', style: 'bow', outfit: 'shorts', skin: '#ffe7d7' }, { id: 'len', name: 'LEN', full: 'Kagamine Len', hair: '#ffe079', accent: '#ffce50', style: 'spikes', outfit: 'shorts', skin: '#ffe4ce' }, { id: 'luka', name: 'LUKA', full: 'Megurine Luka', hair: '#f2a6cf', accent: '#ed92ca', style: 'long', outfit: 'dress', skin: '#ffe5db' }, { id: 'kaito', name: 'KAITO', full: 'KAITO', hair: '#508ee5', accent: '#51a5ff', style: 'short', outfit: 'coat', skin: '#ffe6d2' }, { id: 'meiko', name: 'MEIKO', full: 'MEIKO', hair: '#874d46', accent: '#f36f80', style: 'bob', outfit: 'skirt', skin: '#ffe1c9' }];
     if(root.PulseEnsemble)AVATARS.push(...root.PulseEnsemble.cast);
+    if(root.PulsePerformers)AVATARS.push(...root.PulsePerformers.cast);
     // Scene colours only fill in when neither Director nor Auto Show specifies a light.
     const FILL = {
         arena: [1,1,1], rooftop: [.78,.86,1], sakura: [1,.82,.77], orbital: [.84,.79,1]
@@ -275,12 +276,19 @@ float visibility(vec3 q, float incidence, out float thickness) {
         thickness=max(0.,q.z-depth/sum)*28.;
         return light/sum;
     }
-    float z = q.z - (.00065 + .0013*(1.-max(incidence,0.)));
-    vec2 d = vec2(.65,-.65)*uTexel;
-    vec4 depths = vec4(texture(uDepth,q.xy+d.xx).r,texture(uDepth,q.xy+d.xy).r,
-                       texture(uDepth,q.xy+d.yx).r,texture(uDepth,q.xy+d.yy).r);
-    thickness = max(0.,q.z-dot(depths,vec4(.25)))*28.;
-    return dot(step(vec4(z),depths),vec4(.25));
+    // Four samples around the exact texel centre, weighted continuously.
+    // The bias must grow with both the footprint and the receiver's slope.
+    // A constant depth offset exposes each face triangle on 256/512 maps.
+    vec2 f=fract(q.xy/uTexel-.5);
+    vec2 a=q.xy-f*uTexel,b=a+uTexel;
+    vec4 w=vec4((1.-f.x)*(1.-f.y),f.x*(1.-f.y),(1.-f.x)*f.y,f.x*f.y);
+    vec4 depths=vec4(texture(uDepth,a).r,texture(uDepth,vec2(b.x,a.y)).r,
+                     texture(uDepth,vec2(a.x,b.y)).r,texture(uDepth,b).r);
+    float cosine=clamp(incidence,.12,1.);
+    float slope=min(4.,sqrt(max(0.,1.-cosine*cosine))/cosine);
+    float bias=.00026+(uShadowSpan/28.)*uTexel*(.32+1.35*slope);
+    thickness=max(0.,q.z-dot(depths,w))*28.;
+    return dot(step(vec4(q.z-bias),depths),w);
 }
 vec3 air(vec3 radiance, vec3 view, vec3 q, float distanceToEye) {
     // Single scattering in a height-dependent haze, with directional forward scattering.
@@ -620,6 +628,7 @@ void main() {
             return this.resourceMetrics;
         }
         lodMesh(n,tier){
+            if(tier&&n.geo.performer)return root.PulsePerformerGeometry.mesh(this,n.geo.performer,tier);
             if(tier&&n.geo.variants)return n.geo.variants[tier]||n.geo.variants[1]||n.geo;
             const name=n.geo.primitive;
             if(!name||!tier)return n.geo;
@@ -627,7 +636,9 @@ void main() {
             return key===name?n.geo:this.geo(key);
         }
         mesh(parent, kind, color, p = [0, 0, 0], s = [1, 1, 1], glow = 0, alpha = 1) { let n = add(parent, node(kind, p, s)); n.geo = typeof kind === 'string' ? this.geo(kind) : kind; n.color = [...rgb(color), alpha]; n.glow = glow; return n; }
-        rig(id, costume) {
+        rig(id, costume, slot=0) {
+            const singer=root.PulsePerformers?.cast.find(a=>a.id===id);
+            if(singer)return root.PulsePerformers.build(this,singer,costume,slot,{node,add,quatEuler});
             const automaton=root.PulseEnsemble?.cast.find(a=>a.id===id);
             if(automaton)return root.PulseEnsemble.build(this,automaton,costume,{node,add,quatEuler});
             let a = AVATARS.find(a => a.id === id) || AVATARS[0], r = node(id), skin = a.skin, hair = a.hair, accent = a.accent, dark = costume === 'snow' ? '#f4f4ff' : costume === 'noir' ? '#17151f' : '#252839', cloth = costume === 'neon' ? '#253247' : costume === 'snow' ? '#f0f3ff' : costume === 'noir' ? '#30263c' : a.id === 'meiko' ? '#bb4259' : a.id === 'kaito' ? '#eff2ff' : '#c8d2e2';
@@ -751,7 +762,7 @@ void main() {
             return r;
         }
         setCast(ids, costume = this.costume) { this.cast = ids.slice(0, 3); this.costume = costume; if (!this.available)
-            return; this.performers = node('performers'); this.rigs = []; this.cast.forEach((id, i) => { let r = this.rig(id, Array.isArray(costume) ? costume[i] || 'classic' : costume); r.p = [this.cast.length === 1 ? 0 : this.cast.length === 2 ? (i === 0 ? -.75 : .75) : [0, -1.65, 1.65][i], 0, this.cast.length === 3 && i > 0 ? -.35 : 0]; if (this.cast.length === 3)
+            return; this.performers = node('performers'); this.rigs = []; this.cast.forEach((id, i) => { let r = this.rig(id, Array.isArray(costume) ? costume[i] || 'classic' : costume,i); r.p = [this.cast.length === 1 ? 0 : this.cast.length === 2 ? (i === 0 ? -.75 : .75) : [0, -1.65, 1.65][i], 0, this.cast.length === 3 && i > 0 ? -.35 : 0]; if (this.cast.length === 3)
             r.s = [.91, .91, .91]; r.baseX=r.p[0];r.baseZ=r.p[2];add(this.performers, r); this.rigs.push(r); }); }
         // One VAO and stream per repeated primitive, retained across stage changes.
         // Ordinary meshes (including actors) keep their original, non-instanced VAOs.
@@ -980,10 +991,19 @@ void main() {
                 const shoe=legs[i].knee.shoe;
                 shoe.p[1]=-.57;shoe.p[2]=.08;shoe.q=[0,0,0,1];
             }
+            if ((parts.face || parts.meters) && !this.reduceMotion && root.PulseDanceRoutine) {
+                const pose=root.PulseDanceRoutine.vocalist(beat,style,strength,this.cast.length>1);
+                for(const [i,arm] of arms.entries())[arm.q,arm.elbow.q]=pose[i];
+            }
             tails.forEach((n, i) => n.q = quatEuler(Math.sin(phase / 2 + i) * .12 * amount, 0, Math.sin(phase / 2 + i) * .08 * amount));
             r.q = quatEuler(0, style === 'spin' && !this.reduceMotion ? beat * Math.PI / 8 : Math.sin(phase / 8) * .08, 0);
         }
         animateFace(r, time, slot, lead, show) {
+            if (r.parts.face) {
+                const pose=root.PulsePerformers.expression(this,time,slot,lead,show,this.reduceMotion);
+                root.PulsePerformers.animate(r,pose,this.reduceMotion||time<0?0:time,slot,quatEuler);
+                return;
+            }
             if (!root.PulseFace || (!this.faceTrack && !show && !r.faceActive)) return;
             const {open,blink,smile,gaze,vertical=0,width,slope=0,soften=0,lift=0}=root.PulseFace.expression(this.faceTrack,time,{
                 slot,lead,show,seed:this.autoShowPlan?.seed,reduceMotion:this.reduceMotion
@@ -1218,6 +1238,21 @@ void main() {
             if(!target.every(Number.isFinite)||Math.abs(front[1])>.98||dot(front,front)<.5)return null;
             const distance=Math.max(.35,height*1.52);
             return {target,eye:target.map((v,k)=>v+front[k]*distance)};
+        }
+        async finishMenu(active) {
+            // On a plain background the last library image can still be in
+            // flight. Retire only that work before the count-in, never load
+            // the song's scene or submit another draw.
+            if(!this.available || !this.adaptiveRendering || !this.gl.fenceSync)return;
+            const generation=this.contextGeneration,token=this.opening={};
+            const ready=()=>this.opening===token && active() && this.available &&
+                this.contextGeneration===generation && this.adaptiveRendering;
+            try {
+                this.frameGate?.clear();
+                await Resources.openingFrame(this.gl,()=>true,ready);
+            }finally{
+                if(this.opening===token)this.opening=null;
+            }
         }
         async prepareOpening(time,bpm,beat,active) {
             if (!this.available || !this.adaptiveRendering || this.directorPreview!==undefined ||

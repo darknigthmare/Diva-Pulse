@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(os.environ.get('PULSE_QA_DIR', ROOT/'qa/v37/project'))
 ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader',
         '--autoplay-policy=no-user-gesture-required']
-READY = 'window.PulseApp && document.documentElement.dataset.live34Ready==="true" && !PulseApp.busy'
+READY = ('window.PulseApp && document.documentElement.dataset.live34Ready==="true" && '
+         'document.documentElement.dataset.gameReady==="true" && !PulseApp.busy')
 
 
 def check(label, result):

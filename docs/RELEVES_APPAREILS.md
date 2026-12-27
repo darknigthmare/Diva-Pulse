@@ -74,3 +74,20 @@ Le [relevé de 600 cycles](validation/long-session.json) concerne le build ident
 - Le plus long délai observé pour avancer de 50 ms a été de 1 517 ms sous charge partagée. Ce test contrôle les ressources, la reprise et la progression. La cadence, les interruptions audibles et les performances d’une scène 3D doivent être mesurées à part.
 
 Pour reproduire sur Linux, lance `PULSE_CYCLES=600 PULSE_PLAY_SECONDS=6 npm run test:endurance` dans le projet reconstruit. Le navigateur a un profil temporaire distinct. La durée varie avec la machine. Le rapport est écrit dans `PULSE_QA_DIR` si cette variable est définie.
+
+## Latence des rappels avec rendu logiciel
+
+Le [journal de cadence](validation/cadence.json) conserve un passage sur `6ef7d34` et trois passages sur `991d488`, avant le correctif qui attend la fin de la dernière image du menu sur fond fixe. Chromium Linux, ANGLE SwiftShader, budget de quatre cœurs. Parhélie en HARD, 21 secondes en lecture automatique, mêmes 62 notes attendues avant 20,9 secondes, jugements COOL sur 744/744 événements attendus dans les douze passages du second build.
+
+Le délai indiqué est l’écart entre l’heure de jugement de la note et l’heure audio lue au premier rappel du jeu qui inclut son résultat. La mesure n’inclut ni l’affichage physique des pixels, ni le temps d’un périphérique d’entrée, ni le trajet du son jusqu’à l’oreille. Un intervalle désigne le minimum et le maximum des trois relevés.
+
+| Format émulé | Médiane initiale (ms) | Médiane après adaptation (ms) | 95ᵉ percentile après adaptation (ms) | Incidents audio après adaptation |
+| --- | ---: | ---: | ---: | ---: |
+| 800 × 520 | 834,15 | 12,33 à 16,31 | 32,65 à 47,23 | 0 / 0 / 0 |
+| 1 140 × 720 | 853,81 | 14,62 à 18,37 | 38,27 à 55,28 | 0 / 0 / 0 |
+| 390 × 844 | 538,17 | 12,33 à 14,62 | 38,89 à 48,60 | 0 / 0 / 0 |
+| 800 × 520, fond fixe | 13,71 | 10,94 à 17,22 | 31,60 à 40,26 | 2 / 0 / 4 |
+
+Dans les neuf essais avec scène 3D, deux images d’ouverture trop lentes ont déclenché le maintien du premier décor pendant la prise. La préparation a pris de 1,75 à 3,21 secondes avant le décompte. Les chiffres établissent que le HUD peut reprendre son rythme dans ce cas. Ils ne mesurent pas la cadence d’une scène 3D animée. Deux passages sur fond fixe ont échoué au contrôle d’absence de coupure, avec six interruptions de 10 ms au total. Le journal conserve ces résultats négatifs.
+
+Sur le fond fixe, la préparation adaptative attend désormais la fin des commandes déjà émises par le menu, dans la même limite d’une seconde. Elle ne charge aucun décor, n’ajoute aucune image 3D et respecte l’annulation par navigation avant le lancement audio. La commande `npm run test:cadence` fournit aussi les instants de détection des incidents de sortie quand le navigateur les expose. Le relevé mémoire et la latence native de sortie varient selon le système.

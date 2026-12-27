@@ -25,7 +25,11 @@ def load(browser,url,old,errors):
     if old:
         page.route(url,lambda route: route.fulfill(content_type='text/html; charset=utf-8',body=reference))
     page.goto(url)
-    page.wait_for_function(READY)
+    # The pinned 37.0.0 page predates the end-of-boot signal. Its last
+    # asynchronous migration (v28) and live layer (v34) must both be ready.
+    original_ready = ('window.PulseApp && document.documentElement.dataset.live34Ready==="true" && '
+                      'document.documentElement.dataset.v28Ready==="true" && !PulseApp.busy')
+    page.wait_for_function(original_ready if old else READY)
     page.evaluate("PulseApp.showView('settings')")
     page.clock.pause_at(origin+timedelta(hours=1))
     page.add_style_tag(content='*,*::after,*::before{transition:none!important;animation:none!important}')

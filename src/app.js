@@ -306,7 +306,7 @@
             this.renderLibrary();
             if (event.detail === 0) tabs.querySelector('[aria-pressed="true"]')?.focus();
         }; tabs.append(b); }); const variants = s.charts.filter(c => c.difficulty === this.difficulty), sel = $('chartVariant'); sel.replaceChildren(); variants.forEach((c, i) => sel.add(new Option(`${i + 1}. ${c.source.toUpperCase()} · ${c.notes.length} notes · ${c.title}`, c.id))); sel.value = c?.id || ''; sel.hidden = variants.length <= 1; $('chartInfo').textContent = c ? `${stats.chords} accords · ${stats.holds} HOLD · ${stats.slides} slides${c.source === 'dsc' ? ' · trajectoires et scoring non garantis 1:1' : ''}` : 'Aucune partition à ce niveau. Importe-la, génère-la ou écris-la dans le studio.'; for (const id of ['playButton', 'autoButton', 'practiceButton'])
-            $(id).disabled = !c?.notes.length; $('stageName').textContent = P.STAGES.find(x => x.id === s.scene.stage)?.name || 'SCÈNE'; $('castLabel').textContent = this.stage.custom ? this.stage.custom.name : s.scene.cast.map(id => P.AVATARS.find(a => a.id === id)?.name).join(' + ') + ' • SILHOUETTES DE TRAVAIL'; }
+            $(id).disabled = !c?.notes.length; $('stageName').textContent = P.STAGES.find(x => x.id === s.scene.stage)?.name || 'SCÈNE'; $('castLabel').textContent = this.stage.custom ? this.stage.custom.name : s.scene.cast.map(id => P.AVATARS.find(a => a.id === id)?.name).join(' + '); }
         async applyScene() {
             if (!this.song) return;
             const scene=this.song.scene,stage=this.stage,generation=stage.contextGeneration;
@@ -395,14 +395,23 @@
             info.model.packId=pack.id;
             return info;
         }
-        renderWardrobe() { const s = this.song.scene, slot = +$('castSlot').value, grid = $('avatarGrid'); grid.replaceChildren(); for (const a of P.AVATARS) {
+        renderWardrobe() {
+        const s = this.song.scene, slot = +$('castSlot').value, grid = $('avatarGrid');
+        const groups = [grid, $('costumeGrid'), $('stageGrid')];
+        const focused = document.activeElement;
+        const previous = groups.find(group => group.contains(focused));
+        const index = previous ? [...previous.children].indexOf(focused) : -1;
+        grid.replaceChildren();
+        for (const a of P.AVATARS) {
             let b = document.createElement('button');
             b.className = 'avatar-choice' + (s.cast[slot] === a.id ? ' active' : '');
             b.innerHTML = `<strong style="color:${a.accent}">${a.name}</strong><small>${esc(a.full)}</small>`;
             b.onclick = () => this.run(async () => { while (s.cast.length < slot)
                 s.cast.push('miku'); s.cast[slot] = a.id; s.modelAsset = null; await this.saveSong(); await this.applyScene(); this.renderWardrobe(); }, 'Changement de module…');
+            const portrait=root.PulseFlatCast?.icon(a);
+            if(portrait)b.append(portrait);
             grid.append(b);
-        } $('removeCast').hidden = slot === 0 || !s.cast[slot]; const costumes = $('costumeGrid'); costumes.replaceChildren(); for (const [id, name, sub] of [['classic', 'CLASSIQUE', 'Étude de silhouette'], ['neon', 'NEON CIRCUIT', 'Accents lumineux'], ['snow', 'SNOW SIGNAL', 'Blanc, col et jupe'], ['noir', 'NOCTURNE', 'Tenue sombre & chapeau']]) {
+        } $('removeCast').hidden = slot === 0 || !s.cast[slot]; const costumes = $('costumeGrid'); costumes.replaceChildren(); for (const [id, name, sub] of [['classic', 'CLASSIQUE', 'Couleurs de scène'], ['neon', 'NEON CIRCUIT', 'Accents lumineux'], ['snow', 'SNOW SIGNAL', 'Blanc et bleu glacier'], ['noir', 'NOCTURNE', 'Nuit et or']]) {
             let b = document.createElement('button');
             b.className = s.costumes[slot] === id ? 'active' : '';
             b.innerHTML = `${name}<small>${sub}</small>`;
@@ -415,6 +424,11 @@
             b.onclick = () => this.run(async () => { s.stage = st.id; await this.saveSong(); this.stage.setStage(st.id); this.renderWardrobe(); }, 'Changement de scène…');
             stages.append(b);
         }
+        for (const group of groups) {
+            for (const button of group.children)
+                button.setAttribute('aria-pressed',String(button.classList.contains('active')));
+        }
+        if (index >= 0) previous.children[index]?.focus({ preventScroll:true });
         const venue=root.PulseHouse.normalize(s.venue);
         $('venueLook').value=venue.look;$('venueCrowd').value=venue.crowd;
         $('venueSeed').value=venue.seed;$('venueProps').checked=venue.props;
@@ -576,9 +590,10 @@
             await this.prepareVideo(plain, () => current() && this.audio.ctx?.state === 'running');
             if (!current() || this.audio.ctx?.state !== 'running') return false;
             const begin = mode === 'practice' ? (practice?.from || 0) : 0;
+            const liveRequest = () => current() && this.audio.ctx?.state === 'running';
+            if (plain && this.stage?.adaptiveRendering) await this.stage.finishMenu(liveRequest);
             const opening = plain || mode === 'pv' || !this.stage?.adaptiveRendering ? [] : await this.stage.prepareOpening(
-                begin,C.tempoAt(chart,begin-chart.offset),C.timeToBeat(chart,begin-chart.offset),
-                () => current() && this.audio.ctx?.state === 'running');
+                begin,C.tempoAt(chart,begin-chart.offset),C.timeToBeat(chart,begin-chart.offset),liveRequest);
             if (!current() || this.audio.ctx?.state !== 'running') return false;
             this.lastMode = mode; this.mode = mode;
             this.practice = mode === 'practice' ? (practice || { from: 0, to: song.duration, rate: 1, loop: false }) : null;
@@ -1211,8 +1226,18 @@
             }
             this.paintTiming();
         }
-        capture() { if (!this.stage.available)
-            return this.toast('Scène 3D indisponible.', true); const data = this.stage.screenshot(), a = document.createElement('a'); a.href = data; a.download = `DIVA_PULSE_${this.song.id}_${Date.now()}.png`; a.click(); this.toast('Capture de la scène 3D créée (sans la vidéo externe).'); }
+        capture() {
+            const flat = !this.stage.available && $('fallbackStage');
+            if (!this.stage.available && !flat?.clientWidth)
+                return this.toast('Aucun aperçu disponible pour la capture.', true);
+            if (flat) this.drawFallback(flat,performance.now());
+            const data = flat ? flat.toDataURL('image/png') : this.stage.screenshot();
+            const link = document.createElement('a');
+            link.href = data;
+            link.download = `DIVA_PULSE_${this.song.id}_${Date.now()}.png`;
+            link.click();
+            this.toast(`Capture de la scène ${flat ? '2D' : '3D'} créée (sans la vidéo externe).`);
+        }
         startCalibration() { return root.PulseCalibration.open(this); }
         calibrationTap(stamp, source) { root.PulseCalibration.tap(this,stamp,source); }
         updateCalibration() { root.PulseCalibration.draw(this); }
@@ -1258,5 +1283,9 @@
     root.PulseBackupReminder.install(app);
     root.PulseSessionMeter.install(app);
     root.PulseAlbum.install(app);
-    app.init().catch(app.notices.startup);
+    // Extension installation precedes IndexedDB recovery, the fallback
+    // canvas and asynchronous migrations. Only signal the completed boot.
+    app.init().then(() => {
+        document.documentElement.dataset.gameReady='true';
+    }).catch(app.notices.startup);
 })(globalThis);

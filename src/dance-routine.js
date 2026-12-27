@@ -109,6 +109,19 @@
         return [sign*x,-.88+strength*(y+.88),.12+strength*(z-.12)];
     }
 
+    // The local cast uses the same reach solver as imported rigs. Put the
+    // target at the centre of a palm, 45 cm below each elbow at rest.
+    const sleeves=[-1,1].map(side=>arms({pos:zero},{pos:[0,-.45,0]},{pos:[0,-.9,0]},side));
+    function vocalist(beat,style,strength,crowd){
+        const c=clock(beat,{beats:8},style,strength);
+        return sleeves.map((solve,i)=>{
+            const sign=i?1:-1;
+            const target=hand(c,style,sign,.36/.9,crowd);
+            if(style==='clap')target[0]-=sign*(.203-.076/.9)*(1-c.bounce);
+            return solve(target,id,crowd);
+        });
+    }
+
     function leg(bones,upper,knee,ankle,ik){
         if(!upper||!knee||!ankle)return null;
         const a=sub(knee.pos,upper.pos),b=sub(ankle.pos,knee.pos);
@@ -261,7 +274,7 @@
         const [x,,z]=rot(basis,[0,0,1]);
         return Math.hypot(x,z)>.7?Math.atan2(-x,z)*180/pi:0;
     }
-    const api={bind,local,exportMotion,blendSupport,facing};
+    const api={bind,local,exportMotion,blendSupport,facing,vocalist};
     root.PulseDanceRoutine=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

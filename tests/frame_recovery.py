@@ -37,15 +37,26 @@ def run(profile, duration):
             await a.startGame('autoplay');
             window.stats=new PulseSessionMeter.Session(a,'emulated');
             window.samples=[];
+            window.drops=[];
+            const playback=a.audio.ctx.playbackStats;
+            const count=()=>playback?.underrunEvents??playback?.glitchCount??0;
+            let previous=count();
             const original=a.runMeter.sample;
             a.runMeter.sample=function(ts){
                 original.call(this,ts);
                 stats.sample(ts,a);
+                const now=count();
+                if(now>previous){
+                    drops.push({clock:+a.audio.time.toFixed(3),events:now-previous,
+                        previousFrameMs:samples.length?+(ts-samples.at(-1)[0]).toFixed(2):null});
+                }
+                previous=now;
                 samples.push([ts,a.audio.time,a.stage.frame,a.stage.budget.level,a.engine?.log.length]);
             };
             const g=a.stage.gl,e=g.getExtension('WEBGL_debug_renderer_info');
             return {engine:navigator.userAgent.split('Chrome/')[1]?.split(' ')[0],
                 gpu:e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'undisclosed',
+                baseLatency:a.audio.ctx.baseLatency,outputLatency:a.audio.ctx.outputLatency,
                 samplesZero:a.audio.time,mode:a.mode,channels:a.buffer.numberOfChannels,
                 notes:a.gameChart.notes.length,chart:a.gameChart.difficulty,
                 beforePlaybackMs:Math.round(performance.now()-start),initialFrame:a.stage.frame};
@@ -78,7 +89,7 @@ def run(profile, duration):
             const frames=samples.filter((s,i)=>s[2]!== (i?samples[i-1][2]:initialFrame));
             const changes=frames.filter((s,i)=>!i||s[3]!==frames[i-1][3]).map(s=>[+s[1].toFixed(3),s[3]]);
             a.pause();
-            return {clock,judged:judged.length,total,score,valid,tail:tail.summary(),changes,
+            return {clock,drops,judged:judged.length,total,score,valid,tail:tail.summary(),changes,
                 report:out,last3D:frames.at(-1)?.[1]??null,feedbackMs:lag.summary(),
                 expected,matched:matched.size};
         }""", dict(end=duration, initialFrame=setup['initialFrame']))

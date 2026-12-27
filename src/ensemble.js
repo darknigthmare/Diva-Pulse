@@ -67,6 +67,16 @@
         }finally{gl.bindTexture(gl.TEXTURE_2D,binding);}
     }
 
+    function palette(a,costume){
+        const charcoal='#142039',rubber='#17233d',glass='#08112a',chalk='#f5ecd9';
+        const enamel=costume==='snow'?'#f0fcff':costume==='noir'?'#292441':a.case;
+        const trim=costume==='neon'?a.light:costume==='noir'?'#f0ba68':a.accent;
+        const coat=costume==='neon'?'#213454':costume==='snow'?'#b7d3fa':enamel;
+        const glow=costume==='neon'?.77:.29;
+        const ceramic=costume==='noir'?a.case:chalk;
+        return {charcoal,rubber,glass,chalk,enamel,trim,coat,glow,ceramic,
+            main:coat,dark:charcoal,edge:trim};
+    }
     function build(stage,a,costume,{node,add,quatEuler}){
         const rig=node(a.id),hinge=(p,name,pos)=>add(p,node(name,pos));
         const shape=(p,kind,color,pos,scale,light=0,turn)=>{
@@ -77,12 +87,7 @@
         const shell=(p,c,pos,scale,light,rot)=>shape(p,'ceramic',c,pos,scale,light,rot);
         const orb=(p,c,pos,scale,light,rot)=>shape(p,'orb',c,pos,scale,light,rot);
         const stripe=(p,c,pos,scale,light,rot)=>shape(p,'tube',c,pos,scale,light,rot);
-        const charcoal='#142039',rubber='#17233d',glass='#08112a',chalk='#f5ecd9';
-        const enamel=costume==='snow'?'#f0fcff':costume==='noir'?'#292441':a.case;
-        const trim=costume==='neon'?a.light:costume==='noir'?'#f0ba68':a.accent;
-        const coat=costume==='neon'?'#213454':costume==='snow'?'#b7d3fa':enamel;
-        const glow=costume==='neon'?.77:.29;
-        const ceramic=costume==='noir'?a.case:chalk;
+        const {charcoal,rubber,glass,chalk,enamel,trim,coat,glow,ceramic}=palette(a,costume);
         const printed=texture(stage.gl,a.id);
         const body=hinge(rig,'hip',[0,1.33,0]),torso=hinge(body,'torso',[0,.39,0]);
         const head=hinge(torso,'head',[0,.91,.01]);
@@ -203,6 +208,6 @@
             v.p[1]=-.126+(i===1?-.012*smile:.008*smile);
         });
     }
-    root.PulseEnsemble={cast,build,expression,shell,weave};
+    root.PulseEnsemble={cast,build,expression,shell,weave,palette};
     if(typeof module!=='undefined')module.exports=root.PulseEnsemble;
 })(typeof globalThis!=='undefined'?globalThis:this);

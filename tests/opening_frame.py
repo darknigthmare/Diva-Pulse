@@ -35,6 +35,22 @@ with project(840, 620) as p:
         const result=await pending;
         return result===false&&!a.stage.opening&&a.view==='settings'&&!a.audio.playing&&starts===0;
     }"""))
+    p.evaluate("""()=>{
+        a.settings.plainBackdrop=true;
+        window.first=a.stage.frame;
+        window.releaseMeasure=null;
+        window.pending=a.startGame('play');
+    }""")
+    p.wait_for_function('!!window.releaseMeasure')
+    check('Settling the old menu frame for a plain take draws nothing and remains cancellable',
+          p.evaluate("""async()=>{
+        const waiting=!!a.stage.opening && a.stage.frame===first && !starts;
+        await a.showView('settings');
+        releaseMeasure();
+        const result=await pending;
+        a.settings.plainBackdrop=false;
+        return waiting&&result===false&&!a.stage.opening&&a.stage.frame===first&&!starts;
+    }"""))
     state = p.evaluate("""async()=>{
         // Force two consecutive slow measurements with real rendering and sync.
         PulseResources.openingFrame=async(...args)=>{

@@ -125,11 +125,25 @@ function install(app){
    const draw=t=>{if(t-last>55&&!(this.view==='game'&&this.plainGame)&&['library','wardrobe','game','results'].includes(this.view)){last=t;this.drawFallback(cv,t);}requestAnimationFrame(draw);};requestAnimationFrame(draw);
  };
  app.drawFallback=function(cv,ts){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,1.5);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);const reduced=this.isMotionReduced?.()??this.settings.reduceMotion,t=this.view==='game'?this.audio.time:ts/1000,bpm=this.chart?.bpm||120,plan=this.song.scene.autoShow,show=root.PulseAutoShow?.sample(plan,t,{reduceMotion:reduced,aspect:w/h}),beat=show?.beat??t*bpm/60,still=reduced||this.settings.graphicsQuality===0,phase=still?0:beat,colors=['#67ded4','#f3c772','#8baceb'],scene=!reduced&&show&&!plan.overrides.stage?show.stage:this.song.scene.stage;
-   const grad=g.createLinearGradient(0,0,0,h);grad.addColorStop(0,scene==='sakura'?'#261126':'#06121e');grad.addColorStop(1,'#111a2b');g.fillStyle=grad;g.fillRect(0,0,w,h);g.save();const center=this.view==='library'?w*.71:this.view==='wardrobe'?w*.74:w*.5,base=h*.78;
-   g.strokeStyle='#45a2b533';g.lineWidth=1;for(let i=0;i<18;i++){g.beginPath();g.moveTo(center,base-h*.17);g.lineTo((i/17)*w,h);g.stroke();}for(let i=0;i<7;i++){g.beginPath();g.ellipse(center,base+h*.06+i*i*2,w*.36+i*25,h*.06+i*4,0,0,Math.PI*2);g.stroke();}
-   if(this.song.scene.lights!==false){for(let i=0;i<5;i++){g.fillStyle=['#65efd00c','#ca98ff0c','#eefcfb0c'][i%3];g.beginPath();g.moveTo(w*(.4+i*.1),h*.08);g.lineTo(center+(i-2)*w*.12+Math.sin(phase*.19+i)*50,h);g.lineTo(center+(i-2)*w*.12+w*.11,h);g.fill();}}
-   const pulse=.5+.5*Math.cos(phase*Math.PI*2);g.strokeStyle='#79ece1';g.globalAlpha=.25+.1*pulse;g.lineWidth=2;g.beginPath();g.ellipse(center,base+12,w*.18,h*.042,0,0,Math.PI*2);g.stroke();g.globalAlpha=1;
-   const cast=this.song.scene.cast||['miku'];for(let i=0;i<cast.length;i++){if(show&&!plan.overrides.formations&&show.form?.visible?.[i]===false)continue;let x=center+(i===0?0:i===1?-1:1)*Math.min(115,w*.13)*(this.song.scene.spacing||1),scale=Math.min(h/660,w/820)*(i===0?1:.88),y=base;if(show&&!plan.overrides.formations)x=center+(show.positions[i]?.[0]||0)*Math.min(75,w*.09);g.save();g.translate(x,y);g.scale(scale,scale);const bounce=still||show?.dances[i]?.style==='pose'?0:Math.sin(phase*Math.PI)*5*(show?.dances[i]?.energy??1),accent=PulseStage.AVATARS.find(a=>a.id===cast[i])?.accent||colors[i],swing=still||show?.dances[i]?.style==='pose'?0:Math.sin(phase*Math.PI*.5+i)*.35*(show?.dances[i]?.energy??1);g.translate(0,bounce);g.lineCap='round';g.lineJoin='round';
+   g.save();
+   const layout=root.PulseFlatCast.backdrop(g,w,h,this,scene,phase,show);
+   const {center,base,spread}=layout;
+   const cast=this.song.scene.cast||['miku'];
+   for(let i=0;i<cast.length;i++){
+     if(show&&!plan.overrides.formations&&show.form?.visible?.[i]===false)continue;
+     const offset=cast.length===2?i-.5:i===0?0:i===1?-1:1;
+     const scale=layout.scale*(i===0?1:.91);
+     let x=center+offset*spread;
+     if(show&&!plan.overrides.formations)x=center+(show.positions[i]?.[0]||0)*Math.min(spread/1.53,w*.128);
+     x=Math.max(55*scale,Math.min(w-55*scale,x));
+     g.save();g.translate(x,base);g.scale(scale,scale);
+     const groove=still||show?.dances[i]?.style==='pose'?0:show?.dances[i]?.energy??1;
+     const bounce=Math.sin(phase*Math.PI)*5*groove;
+     const swing=Math.sin(phase*Math.PI*.5+i)*.35*groove;
+     const accent=PulseStage.AVATARS.find(a=>a.id===cast[i])?.accent||colors[i];
+     g.translate(0,bounce);g.lineCap='round';g.lineJoin='round';
+     const actor=PulseStage.AVATARS.find(a=>a.id===cast[i]);
+     if(root.PulseFlatCast?.draw(g,this,i,actor,{phase,time:t,still,show,swing,bounce})){g.restore();continue;}
      // Stylized stage mannequin with separate limbs and hair, not official art.
      g.strokeStyle='#192b42';g.lineWidth=20;for(const side of [-1,1]){g.beginPath();g.moveTo(side*15,-100);g.lineTo(side*(18+swing*10),-52);g.lineTo(side*27,0);g.stroke();g.strokeStyle=accent;g.lineWidth=3;g.beginPath();g.moveTo(side*27,-4);g.lineTo(side*40,-4);g.stroke();g.strokeStyle='#192b42';g.lineWidth=20;}
      g.fillStyle=this.song.scene.costumes?.[i]==='snow'?'#d5e2ec':'#1b3048';g.beginPath();g.moveTo(-23,-175);g.lineTo(23,-175);g.lineTo(22,-125);g.lineTo(39,-94);g.lineTo(-39,-94);g.lineTo(-22,-125);g.closePath();g.fill();g.strokeStyle=accent;g.lineWidth=3;g.beginPath();g.moveTo(-38,-96);g.lineTo(38,-96);g.stroke();
