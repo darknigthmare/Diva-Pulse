@@ -21,6 +21,9 @@
 }
 
 /* Keep every musical cue, including subtitles and HOLD, above a motionless field. */
+.stage-window:has(#no3d:not([hidden])) #stage{visibility:hidden}
+.mode-game #no3d{display:none}
+.mode-game .stage-window:has(#no3d:not([hidden])){background:radial-gradient(ellipse at 50% 40%,#13243a,#050b16 82%)}
 .mode-game.plain-game .stage-window,.mode-game.plain-game #pvVideo{display:none}
 .mode-game.plain-game #game{background:radial-gradient(ellipse at 50% 40%,#13243a,#050b16 82%)}
 

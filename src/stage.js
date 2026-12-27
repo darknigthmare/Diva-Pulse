@@ -437,6 +437,7 @@ void main() {
             this.budget = new SceneBudget();
             this.gl = canvas.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
             this.available = !!this.gl;
+            this.contextGeneration = 0;
             this.geos = new Map();
             this.custom = null;
             this.cast = ['miku'];
@@ -457,8 +458,32 @@ void main() {
             if (!this.gl)
                 return;
             try{this.initGL();this.setStage('arena');this.setCast(['miku']);}catch(e){this.available=false;this.initError=e.message;return;}
-            canvas.addEventListener('webglcontextlost', e => { e.preventDefault();this.available=false;this.contextGeneration=(this.contextGeneration||0)+1;this.onError?.('Contexte 3D perdu. Le spectacle sera rechargé à son retour ; le rythme est préservé.'); });
-            canvas.addEventListener('webglcontextrestored',()=>{try{const stage=this.stageId,cast=[...this.cast],costume=this.costume;this.custom=null;this.director=null;this.geos=new Map();this.root=node('stage');this.available=true;this.initGL();this.setStage(stage);this.setCast(cast,costume);Promise.resolve(this.onRestored?.()).catch(e=>this.onError?.(e.message));}catch(e){this.available=false;this.onError?.('Récupération 3D impossible : '+e.message);}});
+            canvas.addEventListener('webglcontextlost',event=>{
+                event.preventDefault();
+                this.available=false;
+                this.contextGeneration++;
+                this.frameGate?.clear();
+                // The driver invalidates every handle. Release CPU simulations
+                // without sending any of these names to a future context.
+                this.clearDirector();
+                this.clearCustom();
+                this.onError?.('La scène 3D est interrompue. Le jeu reste disponible sur fond fixe.');
+            });
+            canvas.addEventListener('webglcontextrestored',()=>{
+                try{
+                    const {stageId,cast,costume}=this;
+                    this.geos=new Map();
+                    this.root=node('stage');
+                    this.available=true;
+                    this.initGL();
+                    this.setStage(stageId);
+                    this.setCast([...cast],costume);
+                    Promise.resolve(this.onRestored?.()).catch(e=>this.onError?.(e.message));
+                }catch(e){
+                    this.available=false;
+                    this.onError?.('Récupération 3D impossible · '+e.message);
+                }
+            });
         }
         initGL() { const gl = this.gl; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
             throw Error(gl.getShaderInfoLog(s)); return s; } const vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS))
@@ -1524,7 +1549,7 @@ void main() {
             const limits=this.resourceLimits();
             let textureReductions=0;
             let textureBytes=0;
-            const current=()=>this.available&&generation===(this.contextGeneration||0);
+            const current=()=>this.available&&generation===this.contextGeneration&&!gl.isContextLost();
             const paths=[...pmx.textures],ramps=new Map();
             for(const mat of pmx.materials){
                 if(mat.toonFlag!==1||mat.toon<0||mat.toon>9||ramps.has(mat.toon))continue;
@@ -1582,22 +1607,19 @@ void main() {
                     textures.push(tex);
                     if(uploaded.size%4===0)await new Promise(resolve=>setTimeout(resolve,0));
                 }catch(e){
-                    if(tex)gl.deleteTexture(tex);
+                    if(tex&&current())gl.deleteTexture(tex);
                     textures.push(null);
                     warnings.push('Texture non chargée : '+path+' ('+e.message+')');
                 }
             }
-            if(!this.available||generation!==(this.contextGeneration||0)){uploaded.forEach(t=>gl.deleteTexture(t));throw Error('Chargement MMD annulé : contexte graphique renouvelé.');}
+            if(!current())throw Error('Chargement MMD annulé, contexte graphique renouvelé.');
             const lodStart=performance.now();
             let alternates=[];
             if(MeshLOD&&pmx.indices.length>=135000){
                 try{alternates=await MeshLOD.prepare(pmx,current)}
                 catch(e){warnings.push('Détail original conservé · '+e.message)}
             }
-            if(!current()){
-                uploaded.forEach(t=>gl.deleteTexture(t));
-                throw Error('Chargement MMD annulé, contexte graphique renouvelé.');
-            }
+            if(!current())throw Error('Chargement MMD annulé, contexte graphique renouvelé.');
             const lodEnd=performance.now();
             const surface=root.PulseMMDSurface,options=surface.options(pmx);
             const shared=this.upload({
@@ -1651,7 +1673,7 @@ void main() {
             let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<pmx.positions.length;i+=3)for(let k=0;k<3;k++){min[k]=Math.min(min[k],pmx.positions[i+k]);max[k]=Math.max(max[k],pmx.positions[i+k])}const scale=3/(max[1]-min[1]||1);modelRoot.s=[scale,scale,scale];modelRoot.p=[-(min[0]+max[0])/2*scale,-min[1]*scale,-(min[2]+max[2])/2*scale];
             const measured={decodeMs:parsedAt-startLoad,lodMs:lodEnd-lodStart,
                 loadMs:performance.now()-startLoad,lodTriangles:counts};
-            const loaded={kind:'mmd',measured,receipt,root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,textureReductions,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
+            const loaded={kind:'mmd',generation,measured,receipt,root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,textureReductions,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
             if(!preserve){this.clearCustom();this.custom=loaded;}this.applyMMDPose(loaded);return {name:pmx.name||name,triangles:loaded.triangles,bones:bones.length,morphs:pmx.morphs.length,motions:motions.length,warnings,model:loaded};
         }
         applyMMDPose(m){if(!m?.pose?.entries)return;const map=new Map(m.bones.map(b=>[b.name,b]));for(const e of m.pose.entries){const b=map.get(e.name);if(!b)continue;b.p=b.baseP.map((x,i)=>x+e.pos[i]);b.q=e.rot}}
@@ -1773,7 +1795,19 @@ void main() {
                 }
             }
         }
-        _disposeCustom(m){this.lastOwners=null;if(!m)return;m.secondaryWorld?.dispose();m.secondaryWorld=null;for(const g of m.geos||[]){this.gl.deleteVertexArray(g.vao);(g.buffers||[]).forEach(b=>this.gl.deleteBuffer(b));}(m.textures||[]).forEach(t=>this.gl.deleteTexture(t));}
+        _disposeCustom(m){
+            this.lastOwners=null;
+            if(!m||m.disposed)return;
+            m.disposed=true;
+            m.secondaryWorld?.dispose();
+            m.secondaryWorld=null;
+            if(m.generation!==this.contextGeneration||this.gl.isContextLost())return;
+            for(const g of m.geos||[]){
+                this.gl.deleteVertexArray(g.vao);
+                for(const buffer of g.buffers||[])this.gl.deleteBuffer(buffer);
+            }
+            for(const texture of m.textures||[])this.gl.deleteTexture(texture);
+        }
         animateDirector(time){
             if(!this.director)return;const {models,config}=this.director,D=root.PulseDirector;let cam=null;
             const forms=config.formations||[],active=[...forms].reverse().find(f=>f.time<=time)||forms[0];
@@ -1971,7 +2005,7 @@ void main() {
                     throw Error('Animations LINEAR ou STEP uniquement : convertir les clés CUBICSPLINE.'); if (!['translation', 'rotation', 'scale'].includes(ch.target.path))
                     throw Error('Piste d’animation GLB non prise en charge.'); const times = acc(s.input), values = acc(s.output), dim = ch.target.path === 'rotation' ? 4 : 3; if (!nodes[ch.target.node] || !times.length || values.length !== times.length * dim || times.some((t, i) => !Number.isFinite(t) || t < 0 || (i > 0 && t <= times[i - 1])) || values.some(v => !Number.isFinite(v)))
                     throw Error('Clés d’animation GLB invalides.'); return { node: nodes[ch.target.node], path: ch.target.path, times, values, interpolation: s.interpolation || 'LINEAR' }; }); return { name: a.name || `Animation ${i + 1}`, duration: Math.max(0, ...channels.map(c => c.times.at(-1))), channels }; });
-                const loaded = { root: rootNode,baseScale:[...rootNode.s],basePosition:[...rootNode.p], nodes, clips, clipIndex: 0, textures:[...images.values()], textureBytes, textureReductions, geos, name, triangles };
+                const loaded = { generation,root: rootNode,baseScale:[...rootNode.s],basePosition:[...rootNode.p], nodes, clips, clipIndex: 0, textures:[...images.values()], textureBytes, textureReductions, geos, name, triangles };
                 const info = { name, triangles, clips: clips.map(c => c.name), skinned: skins.length > 0 };
                 // A replacement is published only after the owner's transaction commits.
                 if (prepare) return { ...info, model:loaded };
@@ -1979,7 +2013,7 @@ void main() {
                 this.custom = loaded;
                 return info;
             } catch(error) {
-                this._disposeCustom({geos,textures:[...images.values()]});
+                this._disposeCustom({generation,geos,textures:[...images.values()]});
                 throw error;
             }
         }
@@ -1994,11 +2028,10 @@ void main() {
             delete c.node.matrix;
             c.node[c.path === 'translation' ? 'p' : c.path === 'rotation' ? 'q' : 's'] = v;
         } }
-        clearCustom() { this.lastOwners=null;this.custom?.secondaryWorld?.dispose(); if (!this.custom)
-            return; for (const g of this.custom.geos) {
-            this.gl.deleteVertexArray(g.vao);
-            g.buffers.forEach(b => this.gl.deleteBuffer(b));
-        } this.custom.textures.forEach(t => this.gl.deleteTexture(t)); this.custom = null; }
+        clearCustom() {
+            this._disposeCustom(this.custom);
+            this.custom=null;
+        }
         screenshot() { return this.canvas.toDataURL('image/png'); }
     }
     root.PulseStage = { Stage, SceneBudget, AVATARS, STAGES, math: { I, mul, trs, inv, lookAt, perspective, cameraProjection, mmdCameraPose, quatEuler, point, slerp }, geometry };

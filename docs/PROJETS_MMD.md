@@ -45,6 +45,31 @@ Les seuls noms lus dans les déclarations EMM sont Bloom, Diffusion, AutoLuminou
 
 Dans une copie de travail, lancer `python3 tools/orbit_pack.py`, `python3 build.py`, `node --test tests/project/formats.cjs` puis `python3 tests/orbit_stage.py`. Le test navigateur contrôle les pixels des deux silhouettes, la position du micro par rapport au poignet, le retour arrière, le rechargement, les réglages EMM et les médias dans la sauvegarde. Ces contrôles s’ajoutent aux tests de transparence, de contours et de gestion du contexte WebGL. Un import valide ne garantit aucune équivalence visuelle sur des modèles tiers.
 
+### Sept modèles originaux après import et réouverture
+
+Le [relevé par modèle](validation/model-corpus.json) relie chaque PMX ou PMD à son générateur, à sa licence CC0-1.0, à l’empreinte SHA-256 du fichier relu dans IndexedDB, aux avertissements et aux deux images observées. Les 27 contrôles de `python3 tests/model_corpus.py` parcourent le contrôle d’import et le rendu réel dans Chromium. Chaque comparaison de pixels se fait avec la même carte graphique logicielle au sein du même essai. Les sept fichiers distincts occupent huit rôles, car Vela danse aussi dans Relais.
+
+| Rôle | Triangles dessinés | Pistes d’os avec mouvement | Pistes d’expression avec mouvement | Dynamique observée |
+|---|---:|---:|---:|---|
+| Vela dans Orbite | 18 212 | 9 | 2 | Antenne articulée |
+| Kilo dans Orbite | 5 248 | 9 | 2 | Antenne articulée PMD |
+| Vela dans Relais | 18 212 | 12 | 2 | Antenne articulée |
+| Aube dans Relais | 17 256 | 12 | 2 | Aucun corps secondaire déclaré |
+| Vela dans Défilé | 22 468 | 9 | 1 | Neuf corps et deux nappes déformées |
+| Lumi | 20 708 | 7 | 0 | Antenne articulée |
+| Verrière SDEF | 1 728 | 1 | 0 | Sculpture sans corps secondaires |
+| Verrière QDEF | 1 728 | 1 | 0 | Sculpture sans corps secondaires |
+
+Les chiffres de mouvement comptent les pistes liées dont les clés changent. Le rendu avance de 0 à 0,75 seconde en 45 pas. Le VMD livré avec Lumi anime le haut du corps. Son [étude faciale séparée](VISAGE_ET_VOIX.md) utilise les 21 morphs. Les deux sculptures de [Verrière](../examples/torsion/ORIGINE.json) isolent la déformation des sommets. Ce corpus couvre les fonctions et limites de ces modèles. Il ne garantit pas la lecture d’autres productions.
+
+### Changement de scène et perte du contexte graphique
+
+Le [relevé MMD-15](validation/gpu-recovery.json) accompagne `python3 tests/gpu_recovery.py`. Le test intercepte les créations et suppressions de ressources WebGL 2 sur le canevas principal. Après préchauffage, huit rotations entre Orbite, Défilé, Lumi et la scène initiale retrouvent les mêmes nombres de tampons, de textures et de tableaux de sommets à chaque passage. Ces décomptes mesurent des objets, sans estimation de la mémoire privée du pilote.
+
+Sept changements rapides retardent l’arrivée d’un acteur MMD, d’une troupe ou d’un GLB après la nouvelle sélection. Seule la dernière sélection peut remplacer le rendu. Le test provoque ensuite quatre interruptions avec l’extension WebGL de perte de contexte, dont une pendant l’enregistrement d’un GLB. Les anciens objets disparaissent avec le contexte. Un objet chargé en retard ne peut pas servir dans le contexte restauré.
+
+Si la scène s’interrompt en jeu, la musique se met en pause et la fenêtre précise la cause. **Reprendre** permet de continuer sur fond fixe avec les notes et les jugements. Une scène restaurée pendant la pause attend cette commande. Si la partie a déjà repris sur fond fixe, la scène revient sans couper la musique. Le contrôle vérifie la même prise, le temps musical, le score, une frappe sur fond fixe et le retour des deux modèles avec leur micro. Il ne reproduit pas une panne physique de carte graphique.
+
 ### Contrôle croisé des formats
 
 Le [lecteur indépendant de test](../tools/crosscheck_mmd.c) utilise les en-têtes et objets compilés hors du dépôt de [nanoem, révision 30acffaa](https://github.com/hkrn/nanoem/tree/30acffaa29f5d2eb9e997d69418f2e4b97b5894f/nanoem) sous licence MIT. Cette révision sert de référence pour la structure PMM. Pour la disposition des courbes caméra VMD, les octets sont groupés par canal dans l’ordre x₀, x₁, y₀, y₁ décrit par [l’export de Blender MMD Tools](https://github.com/MMD-Blender/blender_mmd_tools/blob/6ec6f0ee4f33b548b92528f9d8d797705c89fbf2/mmd_tools/core/vmd/exporter.py#L452-L459). Un PMM les stocke dans l’ordre x₀, y₀, x₁, y₁.

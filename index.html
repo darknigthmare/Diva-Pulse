@@ -839,6 +839,9 @@ dialog#modal:has(#faceGraph25){width:min(1050px,calc(100vw - 24px));max-width:ca
 }
 
 /* Keep every musical cue, including subtitles and HOLD, above a motionless field. */
+.stage-window:has(#no3d:not([hidden])) #stage{visibility:hidden}
+.mode-game #no3d{display:none}
+.mode-game .stage-window:has(#no3d:not([hidden])){background:radial-gradient(ellipse at 50% 40%,#13243a,#050b16 82%)}
 .mode-game.plain-game .stage-window,.mode-game.plain-game #pvVideo{display:none}
 .mode-game.plain-game #game{background:radial-gradient(ellipse at 50% 40%,#13243a,#050b16 82%)}
 
@@ -1350,7 +1353,7 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
  <div class="issue-actions"><button id="startupRetry" class="primary">Réessayer le démarrage</button><button id="startupDetail">Voir le détail</button></div>
 </main>
 <div id="app" class="mode-library">
- <div class="stage-window" role="region" aria-label="Aperçu de la scène"><canvas id="stage" aria-label="Scène de concert 3D"></canvas><div id="no3d" hidden>WebGL 2 est indisponible. Le jeu de rythme reste accessible sans scène 3D.</div></div>
+ <div class="stage-window" role="region" aria-label="Aperçu de la scène"><canvas id="stage" aria-label="Scène de concert 3D"></canvas><div id="no3d" role="status" hidden>WebGL 2 est indisponible. Le jeu de rythme reste accessible sans scène 3D.</div></div>
  <video id="pvVideo" playsinline muted preload="metadata" hidden></video><div class="stage-vignette"></div>
  <header id="header"><button class="brand" data-view="library" aria-label="Bibliothèque DIVA PULSE">DIVA<span>//</span>PULSE<small>ÉCOUTE & MONTAGE <b>37.0.0</b></small></button><nav aria-label="Navigation principale"><button class="nav active" aria-current="page" data-view="library">JOUER</button><button class="nav" data-view="wardrobe">MODULES</button><button class="nav" data-view="editor">STUDIO</button><button class="nav" data-view="settings">RÉGLAGES</button></nav><button id="fullscreen" class="icon" aria-label="Plein écran">⛶</button><span id="saveStatus" class="local-status">LOCAL</span></header>
  <main id="library" class="view active">
@@ -8878,6 +8881,7 @@ void main() {
             this.budget = new SceneBudget();
             this.gl = canvas.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: true, powerPreference: 'high-performance' });
             this.available = !!this.gl;
+            this.contextGeneration = 0;
             this.geos = new Map();
             this.custom = null;
             this.cast = ['miku'];
@@ -8898,8 +8902,32 @@ void main() {
             if (!this.gl)
                 return;
             try{this.initGL();this.setStage('arena');this.setCast(['miku']);}catch(e){this.available=false;this.initError=e.message;return;}
-            canvas.addEventListener('webglcontextlost', e => { e.preventDefault();this.available=false;this.contextGeneration=(this.contextGeneration||0)+1;this.onError?.('Contexte 3D perdu. Le spectacle sera rechargé à son retour ; le rythme est préservé.'); });
-            canvas.addEventListener('webglcontextrestored',()=>{try{const stage=this.stageId,cast=[...this.cast],costume=this.costume;this.custom=null;this.director=null;this.geos=new Map();this.root=node('stage');this.available=true;this.initGL();this.setStage(stage);this.setCast(cast,costume);Promise.resolve(this.onRestored?.()).catch(e=>this.onError?.(e.message));}catch(e){this.available=false;this.onError?.('Récupération 3D impossible : '+e.message);}});
+            canvas.addEventListener('webglcontextlost',event=>{
+                event.preventDefault();
+                this.available=false;
+                this.contextGeneration++;
+                this.frameGate?.clear();
+                // The driver invalidates every handle. Release CPU simulations
+                // without sending any of these names to a future context.
+                this.clearDirector();
+                this.clearCustom();
+                this.onError?.('La scène 3D est interrompue. Le jeu reste disponible sur fond fixe.');
+            });
+            canvas.addEventListener('webglcontextrestored',()=>{
+                try{
+                    const {stageId,cast,costume}=this;
+                    this.geos=new Map();
+                    this.root=node('stage');
+                    this.available=true;
+                    this.initGL();
+                    this.setStage(stageId);
+                    this.setCast([...cast],costume);
+                    Promise.resolve(this.onRestored?.()).catch(e=>this.onError?.(e.message));
+                }catch(e){
+                    this.available=false;
+                    this.onError?.('Récupération 3D impossible · '+e.message);
+                }
+            });
         }
         initGL() { const gl = this.gl; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
             throw Error(gl.getShaderInfoLog(s)); return s; } const vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS))
@@ -9965,7 +9993,7 @@ void main() {
             const limits=this.resourceLimits();
             let textureReductions=0;
             let textureBytes=0;
-            const current=()=>this.available&&generation===(this.contextGeneration||0);
+            const current=()=>this.available&&generation===this.contextGeneration&&!gl.isContextLost();
             const paths=[...pmx.textures],ramps=new Map();
             for(const mat of pmx.materials){
                 if(mat.toonFlag!==1||mat.toon<0||mat.toon>9||ramps.has(mat.toon))continue;
@@ -10023,22 +10051,19 @@ void main() {
                     textures.push(tex);
                     if(uploaded.size%4===0)await new Promise(resolve=>setTimeout(resolve,0));
                 }catch(e){
-                    if(tex)gl.deleteTexture(tex);
+                    if(tex&&current())gl.deleteTexture(tex);
                     textures.push(null);
                     warnings.push('Texture non chargée : '+path+' ('+e.message+')');
                 }
             }
-            if(!this.available||generation!==(this.contextGeneration||0)){uploaded.forEach(t=>gl.deleteTexture(t));throw Error('Chargement MMD annulé : contexte graphique renouvelé.');}
+            if(!current())throw Error('Chargement MMD annulé, contexte graphique renouvelé.');
             const lodStart=performance.now();
             let alternates=[];
             if(MeshLOD&&pmx.indices.length>=135000){
                 try{alternates=await MeshLOD.prepare(pmx,current)}
                 catch(e){warnings.push('Détail original conservé · '+e.message)}
             }
-            if(!current()){
-                uploaded.forEach(t=>gl.deleteTexture(t));
-                throw Error('Chargement MMD annulé, contexte graphique renouvelé.');
-            }
+            if(!current())throw Error('Chargement MMD annulé, contexte graphique renouvelé.');
             const lodEnd=performance.now();
             const surface=root.PulseMMDSurface,options=surface.options(pmx);
             const shared=this.upload({
@@ -10092,7 +10117,7 @@ void main() {
             let min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<pmx.positions.length;i+=3)for(let k=0;k<3;k++){min[k]=Math.min(min[k],pmx.positions[i+k]);max[k]=Math.max(max[k],pmx.positions[i+k])}const scale=3/(max[1]-min[1]||1);modelRoot.s=[scale,scale,scale];modelRoot.p=[-(min[0]+max[0])/2*scale,-min[1]*scale,-(min[2]+max[2])/2*scale];
             const measured={decodeMs:parsedAt-startLoad,lodMs:lodEnd-lodStart,
                 loadMs:performance.now()-startLoad,lodTriangles:counts};
-            const loaded={kind:'mmd',measured,receipt,root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,textureReductions,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
+            const loaded={kind:'mmd',generation,measured,receipt,root:modelRoot,baseScale:[...modelRoot.s],basePosition:[...modelRoot.p],bones,pmx,geos,textures:[...uploaded.values()],textureBytes,textureReductions,parts,...tracks,pose,morphByName,name,triangles:pmx.indices.length/3,warnings,offsetMs:0,rate:1,useCamera:true};
             if(!preserve){this.clearCustom();this.custom=loaded;}this.applyMMDPose(loaded);return {name:pmx.name||name,triangles:loaded.triangles,bones:bones.length,morphs:pmx.morphs.length,motions:motions.length,warnings,model:loaded};
         }
         applyMMDPose(m){if(!m?.pose?.entries)return;const map=new Map(m.bones.map(b=>[b.name,b]));for(const e of m.pose.entries){const b=map.get(e.name);if(!b)continue;b.p=b.baseP.map((x,i)=>x+e.pos[i]);b.q=e.rot}}
@@ -10214,7 +10239,19 @@ void main() {
                 }
             }
         }
-        _disposeCustom(m){this.lastOwners=null;if(!m)return;m.secondaryWorld?.dispose();m.secondaryWorld=null;for(const g of m.geos||[]){this.gl.deleteVertexArray(g.vao);(g.buffers||[]).forEach(b=>this.gl.deleteBuffer(b));}(m.textures||[]).forEach(t=>this.gl.deleteTexture(t));}
+        _disposeCustom(m){
+            this.lastOwners=null;
+            if(!m||m.disposed)return;
+            m.disposed=true;
+            m.secondaryWorld?.dispose();
+            m.secondaryWorld=null;
+            if(m.generation!==this.contextGeneration||this.gl.isContextLost())return;
+            for(const g of m.geos||[]){
+                this.gl.deleteVertexArray(g.vao);
+                for(const buffer of g.buffers||[])this.gl.deleteBuffer(buffer);
+            }
+            for(const texture of m.textures||[])this.gl.deleteTexture(texture);
+        }
         animateDirector(time){
             if(!this.director)return;const {models,config}=this.director,D=root.PulseDirector;let cam=null;
             const forms=config.formations||[],active=[...forms].reverse().find(f=>f.time<=time)||forms[0];
@@ -10412,7 +10449,7 @@ void main() {
                     throw Error('Animations LINEAR ou STEP uniquement : convertir les clés CUBICSPLINE.'); if (!['translation', 'rotation', 'scale'].includes(ch.target.path))
                     throw Error('Piste d’animation GLB non prise en charge.'); const times = acc(s.input), values = acc(s.output), dim = ch.target.path === 'rotation' ? 4 : 3; if (!nodes[ch.target.node] || !times.length || values.length !== times.length * dim || times.some((t, i) => !Number.isFinite(t) || t < 0 || (i > 0 && t <= times[i - 1])) || values.some(v => !Number.isFinite(v)))
                     throw Error('Clés d’animation GLB invalides.'); return { node: nodes[ch.target.node], path: ch.target.path, times, values, interpolation: s.interpolation || 'LINEAR' }; }); return { name: a.name || `Animation ${i + 1}`, duration: Math.max(0, ...channels.map(c => c.times.at(-1))), channels }; });
-                const loaded = { root: rootNode,baseScale:[...rootNode.s],basePosition:[...rootNode.p], nodes, clips, clipIndex: 0, textures:[...images.values()], textureBytes, textureReductions, geos, name, triangles };
+                const loaded = { generation,root: rootNode,baseScale:[...rootNode.s],basePosition:[...rootNode.p], nodes, clips, clipIndex: 0, textures:[...images.values()], textureBytes, textureReductions, geos, name, triangles };
                 const info = { name, triangles, clips: clips.map(c => c.name), skinned: skins.length > 0 };
                 // A replacement is published only after the owner's transaction commits.
                 if (prepare) return { ...info, model:loaded };
@@ -10420,7 +10457,7 @@ void main() {
                 this.custom = loaded;
                 return info;
             } catch(error) {
-                this._disposeCustom({geos,textures:[...images.values()]});
+                this._disposeCustom({generation,geos,textures:[...images.values()]});
                 throw error;
             }
         }
@@ -10435,11 +10472,10 @@ void main() {
             delete c.node.matrix;
             c.node[c.path === 'translation' ? 'p' : c.path === 'rotation' ? 'q' : 's'] = v;
         } }
-        clearCustom() { this.lastOwners=null;this.custom?.secondaryWorld?.dispose(); if (!this.custom)
-            return; for (const g of this.custom.geos) {
-            this.gl.deleteVertexArray(g.vao);
-            g.buffers.forEach(b => this.gl.deleteBuffer(b));
-        } this.custom.textures.forEach(t => this.gl.deleteTexture(t)); this.custom = null; }
+        clearCustom() {
+            this._disposeCustom(this.custom);
+            this.custom=null;
+        }
         screenshot() { return this.canvas.toDataURL('image/png'); }
     }
     root.PulseStage = { Stage, SceneBudget, AVATARS, STAGES, math: { I, mul, trs, inv, lookAt, perspective, cameraProjection, mmdCameraPose, quatEuler, point, slerp }, geometry };
@@ -13721,15 +13757,20 @@ function compileMotion(buffer,info){
  return M.compileMotions([info?.aliases?.length?root.PulseMMDProject.restoreNames(motion,info):motion]);
 }
 async function applyDirector(app,scene){
- if(!scene?.mmdDirector?.enabled){app.mmdGeneration=(app.mmdGeneration||0)+1;app.stage.clearDirector?.();return false;}
+ // Even a cache hit supersedes pending uploads of an older selection.
+ const generation=(app.mmdGeneration||0)+1;app.mmdGeneration=generation;
+ const stage=app.stage,context=stage.contextGeneration;
+ const current=()=>app.mmdGeneration===generation&&app.stage===stage&&stage.available&&
+    stage.contextGeneration===context&&!stage.gl?.isContextLost?.();
+ if(!scene?.mmdDirector?.enabled){stage.clearDirector?.();return false;}
  const cfg=D.normalizeDirector({...scene.mmdDirector,duration:app.song.duration}),key='director19:'+scene.mmd?.id+JSON.stringify(cfg);
  if(app.modelLoaded===key&&app.stage.director)return true;
  if(!app.stage.available){app.lastMMDDiagnostic=['Scène 2D de secours : le spectacle MMD est conservé, mais pas rendu.'];return true;}
- const generation=(app.mmdGeneration||0)+1;app.mmdGeneration=generation;
  const out=[],accessories=[];
- const dispose=()=>{for(const m of [...out,...accessories])app.stage._disposeCustom(m);};
+ const dispose=()=>{for(const m of [...out,...accessories])stage._disposeCustom(m);};
  try{
   const assets=[];for(const id of scene.mmd?.assetIds||[]){const a=await app.store.get('assets',id);if(!a?.blob)throw Error('Fichier MMD absent : '+id);assets.push(a);}
+  if(!current())return true;
   const meta=new Map((scene.mmd?.files||[]).map(f=>[f.id,f]));
   const models=assets.filter(a=>meta.get(a.id)?.role==='model'),motions=assets.filter(a=>meta.get(a.id)?.role==='motion'),cameras=M.sceneFiles(assets,meta),pose=assets.find(a=>meta.get(a.id)?.role==='pose'),textures=assets.filter(a=>meta.get(a.id)?.role==='texture');
   if(!models.length)throw Error('Aucun modèle PMX/PMD dans ce pack.');
@@ -13749,6 +13790,7 @@ async function applyDirector(app,scene){
    const used=out.reduce((sum,m)=>sum+(m.textureBytes||0),0);
    const info=await app.stage.loadMMD(await model.blob.arrayBuffer(),[],pose?M.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,true,used),m=info.model;
    out.push(m);
+   if(!current()){dispose();return true;}
    m.packId=scene.mmd.id;
    m.useIK=scene.mmd.ik!==false&&slot.ik!==false;m.directorTransform={...slot,x:positions[i][0],y:positions[i][1],z:positions[i][2]};
    const targetRig=meta.get(model.id).info?.rig||(root.PulseRigMap&&m.pmx&&root.PulseRigMap.profile(m.pmx));
@@ -13779,6 +13821,7 @@ async function applyDirector(app,scene){
    const used=[...out,...accessories].reduce((sum,m)=>sum+(m.textureBytes||0),0);
    const {model}=await app.stage.loadMMD(await a.blob.arrayBuffer(),[],null,textures,a.name,true,used);
    accessories.push(model);
+   if(!current()){dispose();return true;}
    model.packId=scene.mmd.id;
    vertices+=model.pmx.vertexCount;triangles+=model.triangles;
    if(vertices>180000||triangles>250000)throw Error('Budget de géométrie des accessoires dépassé.');
@@ -13787,10 +13830,10 @@ async function applyDirector(app,scene){
    if(animation.some(k=>k.slot>=0&&!model.anchors[k.slot]?.has(k.bone)))
     model.warnings.push('Accessoire masqué sur les pistes sans parent · '+a.name);
   }
-  if(generation!==app.mmdGeneration){dispose();return true;}
+  if(!current()){dispose();return true;}
   app.stage.clearCustom();app.stage.setMMDDirector(out,cfg,accessories);app.modelLoaded=key;
   app.lastMMDDiagnostic=[...new Set([...out,...accessories].flatMap(m=>m.warnings))];return true;
- }catch(e){dispose();app.lastMMDDiagnostic=['MMD non chargé : '+e.message];throw e;}
+ }catch(e){dispose();if(!current())return true;app.lastMMDDiagnostic=['MMD non chargé : '+e.message];throw e;}
 }
 root.PulseV10.applyDirector=applyDirector;
 function install(app){
@@ -17994,7 +18037,7 @@ function install(app){
    await new Promise(r=>setTimeout(r,0));
   }
   checkpoint();
-  const report={version:21,archive:archive?.archive||null,encoding:archive?.encoding||null,models,ignored,invalidFiles,rendererAvailable:app.stage.available,limits:{bones:1024,vertices:350000,triangles:500000,models:4},notice:'Contrôle technique, fidélité non certifiée. Tissus PMX 2.1 limités à quatre nappes BDEF1, BDEF2 ou BDEF4 épinglées ou ancrées. Toon simplifié. Bullet et effets MME non exécutés.'};
+  const report={version:21,archive:archive?.archive||null,encoding:archive?.encoding||null,models,ignored,invalidFiles,rendererAvailable:app.stage.available,limits:{bones:1024,vertices:350000,triangles:500000,models:4},notice:'Contrôle technique, fidélité non certifiée. Tissus PMX 2.1 limités à quatre nappes BDEF1, BDEF2 ou BDEF4 épinglées ou ancrées. Éclairage toon adapté et solveur local sans Bullet. Les profils EMM reconnus activent des effets natifs. Aucun script FX exécuté.'};
   report.budget=root.PulseResources.forecast([...models.slice(0,4),...accessories],app.stage.resourceLimits());
   if(conversion){
    report.project=conversion.special;
@@ -18296,8 +18339,47 @@ function install(app){
  };
  wrap('init',async old=>{await old();for(const song of app.songs)if(!app.store.committed('songs',song.id))app.store.remember('songs',song);app.store.remember('settings',app.settings);app.store.remember('settings',app.v3State);status();if(app.preferenceWarnings?.length)app.toast('Réglages invalides réinitialisés : '+app.preferenceWarnings.join(', '),true,12000);document.documentElement.dataset.qualityReady='true';});
  // Recover WebGL resources, then reload scene assets from the store. Never overwrite notes.
- app.stage.onRestored=async()=>{app.modelLoaded=null;app.frameError=null;app.frozenStageRendered=false;$('no3d').hidden=true;try{await app.applyScene();app.toast('Scène 3D rechargée. La partie reste en pause jusqu’à ta reprise.');}catch(e){app.toast('La 3D est revenue mais le spectacle n’a pas pu être rechargé : '+e.message,true);}};
- const onError=app.stage.onError;app.stage.onError=m=>{onError?.(m);if(!app.stage.available){app.modelLoaded=null;if(app.view==='game'&&!app.paused)app.pause();}};
+ const lostText='La scène 3D est interrompue. Tu peux reprendre sur fond fixe.';
+ const fallback=$('no3d'),restoredText='Scène 3D rechargée.';
+ app.stage.onRestored=async()=>{
+  const stage=app.stage,token=stage.contextGeneration,song=app.song;
+  const current=()=>stage.available&&token===stage.contextGeneration&&song===app.song;
+  app.sceneRestoring=token;
+  app.modelLoaded=null;app.frameError=null;app.frozenStageRendered=false;
+  try{
+   await app.applyScene();
+   if(!current())return;
+   const media=song?.scene?.modelAsset||song?.scene?.mmd?.assetIds?.length;
+   if(media&&!app.modelLoaded)throw Error('Modèle non chargé. Vérifie les fichiers du morceau.');
+   const notice=$('devicePause');
+   if(notice?.dataset.interruption==='graphics'){
+    notice.textContent='La scène 3D est de retour. Reprends quand tu es prêt.';
+   }else if(app.view!=='game')app.toast(restoredText);
+  }catch(e){
+   if(current())app.toast('La 3D est revenue mais le spectacle n’a pas pu être rechargé. '+e.message,true);
+  }finally{
+   if(app.sceneRestoring===token){
+    app.sceneRestoring=null;
+    fallback.hidden=stage.available;
+   }
+  }
+ };
+ const onError=app.stage.onError;
+ app.stage.onError=message=>{
+  if(app.stage.available){onError?.(message);return;}
+  app.sceneRestoring=null;
+  app.mmdGeneration=(app.mmdGeneration||0)+1;
+  app.modelLoaded=null;
+  fallback.hidden=false;
+  if($('toast').textContent===restoredText)$('toast').hidden=true;
+  // A paused or finished take keeps its own dialog. A live one gets the
+  // same explicit resume controls as a disconnected input device.
+  if(app.view==='game'&&!app.paused&&!app.finishing){
+   app.pauseForDevice(lostText);
+   const notice=$('devicePause');
+   if(notice)notice.dataset.interruption='graphics';
+  }else onError?.(message);
+ };
  const section=document.createElement('section');section.className='settings-card';section.id='qualityPanel';section.innerHTML='<div class="eyebrow">23 / DIAGNOSTIC DU PROJET</div><h2>CONTRÔLER AVANT DE JOUER.</h2><p>Vérifie les niveaux, les médias et les spectacles présents. Aucun fichier n’est modifié ni supprimé. Ce contrôle ne certifie pas la fidélité musicale ou MMD.</p><div class="buttons"><button id="runQuality" class="secondary">Auditer ma bibliothèque</button><button id="exportQuality">Exporter le diagnostic JSON</button></div><p id="qualityStatus" role="status"></p><div id="qualityRows"></div>';
  $('settings').append(section);
  const shortcuts=document.createElement('div');shortcuts.className='settings-shortcuts';shortcuts.setAttribute('role','navigation');shortcuts.setAttribute('aria-label','Rubriques des réglages');
@@ -18316,7 +18398,13 @@ function install(app){
   return {sampleRate:ctx.sampleRate,baseLatencyMs:ms(ctx.baseLatency),outputLatencyMs:ms(ctx.outputLatency),
    outputClock:!!(app.settings.outputClock&&ctx.getOutputTimestamp),inputOffsetMs:app.settings.inputOffset};
  };
- app.auditLibraryQuality=async function(){const assets=await this.store.all('assets'),songs=this.songs.map(s=>songAudit(s,assets));return {version:C.VERSION,createdAt:new Date().toISOString(),storage:this.store.invalidated?'closed':this.store.persistent?'indexeddb':'temporary',webgl:this.stage.available,scene:this.stage.diagnostics?.(),audio:audioReport(),limitations:['Tissus PMX 2.1 limités à quatre nappes BDEF1, BDEF2 ou BDEF4 épinglées ou ancrées. Bullet et MME absents.','Retargeting universel et appuis des pieds absents ; animation de bouche par enveloppe ou clés, pas reconnaissance des phonèmes.','Partition officielle : catalogue local uniquement ; comparaison 1:1 non certifiée.','Matériaux, IK et héritage d’os partiels.'],songs};};
+ app.auditLibraryQuality=async function(){const assets=await this.store.all('assets'),songs=this.songs.map(s=>songAudit(s,assets));return {version:C.VERSION,createdAt:new Date().toISOString(),storage:this.store.invalidated?'closed':this.store.persistent?'indexeddb':'temporary',webgl:this.stage.available,scene:this.stage.diagnostics?.(),audio:audioReport(),limitations:[
+   'Le solveur local limite les tissus PMX 2.1 à quatre nappes BDEF épinglées ou ancrées par modèle. Les résultats peuvent différer de Bullet.',
+   'Les axes, les appuis et les visèmes dépendent des os, des morphs et des repères du fichier. Les suggestions vocales nécessitent une vérification.',
+   'Le catalogue et les tests V37 portent sur les ressources locales et les états documentés.',
+   'Les profils EMM reconnus utilisent des effets natifs. Les scripts FX sont ignorés. Les matériaux transparents sont triés par centre de surface.',
+   'Les limites IK, les héritages et les animations reconnus sont à contrôler par modèle dans le panneau MMD.'
+  ],songs};};
  const draw=report=>{app.lastQualityReport=report;const list=$('qualityRows');list.replaceChildren();let count=0;for(const row of report.songs){const details=document.createElement('details'),summary=document.createElement('summary');count+=row.issues.length;summary.textContent=row.title+' — '+(row.issues.length?row.issues.length+' points à examiner':'Contrôles structurels réussis');details.append(summary);for(const issue of row.issues){const p=document.createElement('p');p.textContent=({error:'ERREUR',warning:'À VÉRIFIER',info:'INFO'})[issue.severity]+' · '+issue.message;details.append(p);}list.append(details);} $('qualityStatus').textContent=`${report.songs.length} morceaux · ${count} points à vérifier · stockage ${report.storage}.`};
  $('runQuality').onclick=()=>app.run(async()=>draw(await app.auditLibraryQuality()),'Audit non destructif…');
  $('exportQuality').onclick=()=>app.run(async()=>S.download(JSON.stringify(await app.auditLibraryQuality(),null,2),'DIVA_PULSE_DIAGNOSTIC.json'),'Export du diagnostic…');
@@ -22355,16 +22443,94 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             if (event.detail === 0) tabs.querySelector('[aria-pressed="true"]')?.focus();
         }; tabs.append(b); }); const variants = s.charts.filter(c => c.difficulty === this.difficulty), sel = $('chartVariant'); sel.replaceChildren(); variants.forEach((c, i) => sel.add(new Option(`${i + 1}. ${c.source.toUpperCase()} · ${c.notes.length} notes · ${c.title}`, c.id))); sel.value = c?.id || ''; sel.hidden = variants.length <= 1; $('chartInfo').textContent = c ? `${stats.chords} accords · ${stats.holds} HOLD · ${stats.slides} slides${c.source === 'dsc' ? ' · trajectoires et scoring non garantis 1:1' : ''}` : 'Aucune partition à ce niveau. Importe-la, génère-la ou écris-la dans le studio.'; for (const id of ['playButton', 'autoButton', 'practiceButton'])
             $(id).disabled = !c?.notes.length; $('stageName').textContent = P.STAGES.find(x => x.id === s.scene.stage)?.name || 'SCÈNE'; $('castLabel').textContent = this.stage.custom ? this.stage.custom.name : s.scene.cast.map(id => P.AVATARS.find(a => a.id === id)?.name).join(' + ') + ' • SILHOUETTES DE TRAVAIL'; }
-        async applyScene() { if (!this.song)
-            return; const scene = this.song.scene;
-            this.stage.venue=root.PulseHouse.normalize(scene.venue);
-            this.stage.nativeEffects=new Set(Array.isArray(scene.mmd?.nativeEffects)?scene.mmd.nativeEffects:[]);
-            this.stage.setStage(scene.stage); this.stage.setCast(scene.cast, scene.costumes); this.stage.cameraMode = scene.camera; this.stage.dance = scene.dance; this.stage.events = scene.events;
-            if(root.PulseV10&&await root.PulseV10.applyDirector(this,scene)) return;
+        async applyScene() {
+            if (!this.song) return;
+            const scene=this.song.scene,stage=this.stage,generation=stage.contextGeneration;
+            const request=this.sceneRequest=(this.sceneRequest||0)+1;
+            const current=()=>request===this.sceneRequest && this.song?.scene===scene && this.stage===stage &&
+                generation===stage.contextGeneration && stage.available && !stage.gl.isContextLost();
+            stage.venue=root.PulseHouse.normalize(scene.venue);
+            stage.nativeEffects=new Set(Array.isArray(scene.mmd?.nativeEffects)?scene.mmd.nativeEffects:[]);
+            stage.setStage(scene.stage);
+            stage.setCast(scene.cast,scene.costumes);
+            stage.cameraMode=scene.camera;
+            stage.dance=scene.dance;
+            stage.events=scene.events;
+            if (root.PulseV10 && await root.PulseV10.applyDirector(this,scene)) return;
+            if (!current()) return;
 
-            if(scene.mmd?.assetIds?.length){const key='mmd:'+scene.mmd.id+':'+scene.mmd.assetIds.join(',');if(this.modelLoaded!==key){try{const assets=[];for(const id of scene.mmd.assetIds){const a=await this.store.get('assets',id);if(a?.blob)assets.push(a)}const meta=new Map((scene.mmd.files||[]).map(f=>[f.id,f]));const model=assets.find(a=>meta.get(a.id)?.role==='model'),motions=[assets.find(a=>meta.get(a.id)?.role==='motion'),...root.PulseMMD.sceneFiles(assets,meta)].filter(Boolean),pose=assets.find(a=>meta.get(a.id)?.role==='pose'),textures=assets.filter(a=>meta.get(a.id)?.role==='texture').map(a=>({name:a.name,blob:a.blob}));if(!model)throw Error('modèle PMX/PMD absent');if(!/\.(pmx|pmd)$/i.test(model.name))throw Error('modèle PMX/PMD attendu');const info=await this.stage.loadMMD(await model.blob.arrayBuffer(),await Promise.all(motions.map(a=>a.blob.arrayBuffer())),pose?root.PulseMMD.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,false,0,motions.map(a=>meta.get(a.id)?.info));info.model.packId=scene.mmd.id;this.lastMMDDiagnostic=info.warnings||[];this.modelLoaded=key;this.toast(`MMD chargé : ${info.bones} os · ${info.motions} motion(s).`)}catch(e){this.stage.clearCustom();this.modelLoaded=null;this.toast('MMD non chargé : '+e.message,true)}}if(this.stage.custom?.kind==='mmd'){this.stage.custom.offsetMs=scene.mmd.offsetMs||0;this.stage.custom.rate=scene.mmd.rate||1;this.stage.custom.useCamera=scene.mmd.useCamera!==false;this.stage.custom.useIK=scene.mmd.ik!==false;this.stage.custom.loop=!!scene.mmd.loop;}}
-            else if (scene.modelAsset) {if (this.modelLoaded !== scene.modelAsset) {let asset = await this.store.get('assets', scene.modelAsset);if (asset?.blob) {try {await this.stage.loadGLB(await asset.blob.arrayBuffer(), asset.name);this.modelLoaded = asset.id;}catch (e) {this.toast('Modèle non chargé : ' + e.message, true);this.modelLoaded = null;}}}if (this.stage.custom&&this.stage.custom.kind!=='mmd')this.stage.custom.clipIndex = C.clamp(scene.modelClip || 0, 0, this.stage.custom.clips.length - 1);}
-            else {this.stage.clearCustom();this.modelLoaded = null;} }
+            const pack=scene.mmd?.assetIds?.length?scene.mmd:null;
+            const key=pack?'mmd:'+pack.id+':'+pack.assetIds.join(','):scene.modelAsset;
+            if (!key) {
+                stage.clearCustom();
+                this.modelLoaded=null;
+                return;
+            }
+            if (this.modelLoaded!==key || !stage.custom) {
+                // Both loaders can finish after a switch or context restoration.
+                // Keep their GPU resources private until the selection is current.
+                let info;
+                try {
+                    if (pack) info=await this.prepareSingleMMD(pack,current);
+                    else {
+                        const asset=await this.store.get('assets',key);
+                        if (!current()) return;
+                        if (!asset?.blob) throw Error('Fichier GLB absent.');
+                        info=await stage.loadGLB(await asset.blob.arrayBuffer(),asset.name,{prepare:true});
+                    }
+                    if (!current()) {
+                        stage._disposeCustom(info?.model);
+                        return;
+                    }
+                    stage.clearCustom();
+                    stage.custom=info.model;
+                    this.modelLoaded=key;
+                    if (pack) {
+                        this.lastMMDDiagnostic=info.warnings||[];
+                        this.toast(`MMD chargé : ${info.bones} os · ${info.motions} motion(s).`);
+                    }
+                } catch (e) {
+                    if (!current()) return;
+                    stage.clearCustom();
+                    this.modelLoaded=null;
+                    const error=(pack?'MMD':'Modèle')+' non chargé : '+e.message;
+                    if (pack) this.lastMMDDiagnostic=[error];
+                    this.toast(error,true);
+                    return;
+                }
+            }
+            const m=stage.custom;
+            if (pack) {
+                m.offsetMs=pack.offsetMs||0;
+                m.rate=pack.rate||1;
+                m.useCamera=pack.useCamera!==false;
+                m.useIK=pack.ik!==false;
+                m.loop=!!pack.loop;
+            } else m.clipIndex=C.clamp(scene.modelClip||0,0,m.clips.length-1);
+        }
+        async prepareSingleMMD(pack,current) {
+            const assets=[];
+            for (const id of pack.assetIds) {
+                const asset=await this.store.get('assets',id);
+                if (!current()) return;
+                if (asset?.blob) assets.push(asset);
+            }
+            const meta=new Map((pack.files||[]).map(f=>[f.id,f]));
+            const role=a=>meta.get(a.id)?.role;
+            const model=assets.find(a=>role(a)==='model');
+            if (!model||!/\.(pmx|pmd)$/i.test(model.name)) throw Error('Modèle PMX/PMD absent.');
+            const motions=[assets.find(a=>role(a)==='motion'),...root.PulseMMD.sceneFiles(assets,meta)].filter(Boolean);
+            const pose=assets.find(a=>role(a)==='pose');
+            const textures=assets.filter(a=>role(a)==='texture');
+            const bytes=await model.blob.arrayBuffer();
+            const animation=await Promise.all(motions.map(a=>a.blob.arrayBuffer()));
+            const poseText=pose?root.PulseMMD.decodeVpdBytes(await pose.blob.arrayBuffer()):null;
+            if (!current()) return;
+            const info=await this.stage.loadMMD(bytes,animation,poseText,textures,model.name,true,0,
+                motions.map(a=>meta.get(a.id)?.info));
+            info.model.packId=pack.id;
+            return info;
+        }
         renderWardrobe() { const s = this.song.scene, slot = +$('castSlot').value, grid = $('avatarGrid'); grid.replaceChildren(); for (const a of P.AVATARS) {
             let b = document.createElement('button');
             b.className = 'avatar-choice' + (s.cast[slot] === a.id ? ' active' : '');
@@ -22607,16 +22773,20 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             if (scene.mmd?.assetIds?.length) throw Error('Retire le pack MMD actif avant de choisir un GLB pour ce morceau.');
             if (file.size > 80 * 1048576) throw Error('GLB trop volumineux. Limite de 80 Mio.');
             const info = await stage.loadGLB(await file.arrayBuffer(), file.name, {prepare:true});
+            // WebGL keeps the same JS context after restoration, while all
+            // previously allocated buffers have become invalid.
+            const valid=()=>stage===this.stage && stage.gl===gl && stage.available &&
+                !gl.isContextLost() && info.model.generation===stage.contextGeneration;
             let adopted = false;
             try {
-                if (owner !== this.song || owner.scene !== scene || stage.gl !== gl || !stage.available || gl.isContextLost())
+                if (owner !== this.song || owner.scene !== scene || !valid())
                     throw Error('La scène a changé. Sélectionne à nouveau le modèle.');
                 const id = C.uid(), next = { ...scene, modelAsset:id, modelClip:0 };
                 await this.store.atomic([['assets', { id, name:file.name, blob:file, kind:'model' }],
                     ['songs', { ...owner, scene:next }]]);
                 owner.scene = next;
                 if (owner !== this.song) return;
-                if (stage.gl !== gl || !stage.available || gl.isContextLost()) {
+                if (!valid()) {
                     this.modelLoaded = null;
                     if (stage.available && !stage.gl.isContextLost()) await this.applyScene();
                     return;

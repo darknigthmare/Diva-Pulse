@@ -73,8 +73,47 @@ function install(app){
  };
  wrap('init',async old=>{await old();for(const song of app.songs)if(!app.store.committed('songs',song.id))app.store.remember('songs',song);app.store.remember('settings',app.settings);app.store.remember('settings',app.v3State);status();if(app.preferenceWarnings?.length)app.toast('Réglages invalides réinitialisés : '+app.preferenceWarnings.join(', '),true,12000);document.documentElement.dataset.qualityReady='true';});
  // Recover WebGL resources, then reload scene assets from the store. Never overwrite notes.
- app.stage.onRestored=async()=>{app.modelLoaded=null;app.frameError=null;app.frozenStageRendered=false;$('no3d').hidden=true;try{await app.applyScene();app.toast('Scène 3D rechargée. La partie reste en pause jusqu’à ta reprise.');}catch(e){app.toast('La 3D est revenue mais le spectacle n’a pas pu être rechargé : '+e.message,true);}};
- const onError=app.stage.onError;app.stage.onError=m=>{onError?.(m);if(!app.stage.available){app.modelLoaded=null;if(app.view==='game'&&!app.paused)app.pause();}};
+ const lostText='La scène 3D est interrompue. Tu peux reprendre sur fond fixe.';
+ const fallback=$('no3d'),restoredText='Scène 3D rechargée.';
+ app.stage.onRestored=async()=>{
+  const stage=app.stage,token=stage.contextGeneration,song=app.song;
+  const current=()=>stage.available&&token===stage.contextGeneration&&song===app.song;
+  app.sceneRestoring=token;
+  app.modelLoaded=null;app.frameError=null;app.frozenStageRendered=false;
+  try{
+   await app.applyScene();
+   if(!current())return;
+   const media=song?.scene?.modelAsset||song?.scene?.mmd?.assetIds?.length;
+   if(media&&!app.modelLoaded)throw Error('Modèle non chargé. Vérifie les fichiers du morceau.');
+   const notice=$('devicePause');
+   if(notice?.dataset.interruption==='graphics'){
+    notice.textContent='La scène 3D est de retour. Reprends quand tu es prêt.';
+   }else if(app.view!=='game')app.toast(restoredText);
+  }catch(e){
+   if(current())app.toast('La 3D est revenue mais le spectacle n’a pas pu être rechargé. '+e.message,true);
+  }finally{
+   if(app.sceneRestoring===token){
+    app.sceneRestoring=null;
+    fallback.hidden=stage.available;
+   }
+  }
+ };
+ const onError=app.stage.onError;
+ app.stage.onError=message=>{
+  if(app.stage.available){onError?.(message);return;}
+  app.sceneRestoring=null;
+  app.mmdGeneration=(app.mmdGeneration||0)+1;
+  app.modelLoaded=null;
+  fallback.hidden=false;
+  if($('toast').textContent===restoredText)$('toast').hidden=true;
+  // A paused or finished take keeps its own dialog. A live one gets the
+  // same explicit resume controls as a disconnected input device.
+  if(app.view==='game'&&!app.paused&&!app.finishing){
+   app.pauseForDevice(lostText);
+   const notice=$('devicePause');
+   if(notice)notice.dataset.interruption='graphics';
+  }else onError?.(message);
+ };
  const section=document.createElement('section');section.className='settings-card';section.id='qualityPanel';section.innerHTML='<div class="eyebrow">23 / DIAGNOSTIC DU PROJET</div><h2>CONTRÔLER AVANT DE JOUER.</h2><p>Vérifie les niveaux, les médias et les spectacles présents. Aucun fichier n’est modifié ni supprimé. Ce contrôle ne certifie pas la fidélité musicale ou MMD.</p><div class="buttons"><button id="runQuality" class="secondary">Auditer ma bibliothèque</button><button id="exportQuality">Exporter le diagnostic JSON</button></div><p id="qualityStatus" role="status"></p><div id="qualityRows"></div>';
  $('settings').append(section);
  const shortcuts=document.createElement('div');shortcuts.className='settings-shortcuts';shortcuts.setAttribute('role','navigation');shortcuts.setAttribute('aria-label','Rubriques des réglages');
@@ -93,7 +132,13 @@ function install(app){
   return {sampleRate:ctx.sampleRate,baseLatencyMs:ms(ctx.baseLatency),outputLatencyMs:ms(ctx.outputLatency),
    outputClock:!!(app.settings.outputClock&&ctx.getOutputTimestamp),inputOffsetMs:app.settings.inputOffset};
  };
- app.auditLibraryQuality=async function(){const assets=await this.store.all('assets'),songs=this.songs.map(s=>songAudit(s,assets));return {version:C.VERSION,createdAt:new Date().toISOString(),storage:this.store.invalidated?'closed':this.store.persistent?'indexeddb':'temporary',webgl:this.stage.available,scene:this.stage.diagnostics?.(),audio:audioReport(),limitations:['Tissus PMX 2.1 limités à quatre nappes BDEF1, BDEF2 ou BDEF4 épinglées ou ancrées. Bullet et MME absents.','Retargeting universel et appuis des pieds absents ; animation de bouche par enveloppe ou clés, pas reconnaissance des phonèmes.','Partition officielle : catalogue local uniquement ; comparaison 1:1 non certifiée.','Matériaux, IK et héritage d’os partiels.'],songs};};
+ app.auditLibraryQuality=async function(){const assets=await this.store.all('assets'),songs=this.songs.map(s=>songAudit(s,assets));return {version:C.VERSION,createdAt:new Date().toISOString(),storage:this.store.invalidated?'closed':this.store.persistent?'indexeddb':'temporary',webgl:this.stage.available,scene:this.stage.diagnostics?.(),audio:audioReport(),limitations:[
+   'Le solveur local limite les tissus PMX 2.1 à quatre nappes BDEF épinglées ou ancrées par modèle. Les résultats peuvent différer de Bullet.',
+   'Les axes, les appuis et les visèmes dépendent des os, des morphs et des repères du fichier. Les suggestions vocales nécessitent une vérification.',
+   'Le catalogue et les tests V37 portent sur les ressources locales et les états documentés.',
+   'Les profils EMM reconnus utilisent des effets natifs. Les scripts FX sont ignorés. Les matériaux transparents sont triés par centre de surface.',
+   'Les limites IK, les héritages et les animations reconnus sont à contrôler par modèle dans le panneau MMD.'
+  ],songs};};
  const draw=report=>{app.lastQualityReport=report;const list=$('qualityRows');list.replaceChildren();let count=0;for(const row of report.songs){const details=document.createElement('details'),summary=document.createElement('summary');count+=row.issues.length;summary.textContent=row.title+' — '+(row.issues.length?row.issues.length+' points à examiner':'Contrôles structurels réussis');details.append(summary);for(const issue of row.issues){const p=document.createElement('p');p.textContent=({error:'ERREUR',warning:'À VÉRIFIER',info:'INFO'})[issue.severity]+' · '+issue.message;details.append(p);}list.append(details);} $('qualityStatus').textContent=`${report.songs.length} morceaux · ${count} points à vérifier · stockage ${report.storage}.`};
  $('runQuality').onclick=()=>app.run(async()=>draw(await app.auditLibraryQuality()),'Audit non destructif…');
  $('exportQuality').onclick=()=>app.run(async()=>S.download(JSON.stringify(await app.auditLibraryQuality(),null,2),'DIVA_PULSE_DIAGNOSTIC.json'),'Export du diagnostic…');

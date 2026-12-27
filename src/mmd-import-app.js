@@ -221,7 +221,7 @@ function install(app){
    await new Promise(r=>setTimeout(r,0));
   }
   checkpoint();
-  const report={version:21,archive:archive?.archive||null,encoding:archive?.encoding||null,models,ignored,invalidFiles,rendererAvailable:app.stage.available,limits:{bones:1024,vertices:350000,triangles:500000,models:4},notice:'Contrôle technique, fidélité non certifiée. Tissus PMX 2.1 limités à quatre nappes BDEF1, BDEF2 ou BDEF4 épinglées ou ancrées. Toon simplifié. Bullet et effets MME non exécutés.'};
+  const report={version:21,archive:archive?.archive||null,encoding:archive?.encoding||null,models,ignored,invalidFiles,rendererAvailable:app.stage.available,limits:{bones:1024,vertices:350000,triangles:500000,models:4},notice:'Contrôle technique, fidélité non certifiée. Tissus PMX 2.1 limités à quatre nappes BDEF1, BDEF2 ou BDEF4 épinglées ou ancrées. Éclairage toon adapté et solveur local sans Bullet. Les profils EMM reconnus activent des effets natifs. Aucun script FX exécuté.'};
   report.budget=root.PulseResources.forecast([...models.slice(0,4),...accessories],app.stage.resourceLimits());
   if(conversion){
    report.project=conversion.special;

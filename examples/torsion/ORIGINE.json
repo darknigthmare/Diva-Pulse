@@ -1,0 +1,22 @@
+{
+  "title": "Verrière",
+  "producer": "Diva Pulse",
+  "generator": "tools/torsion.py",
+  "origin": "Sculptures et étude de torsion originales construites par calcul.",
+  "license": "CC0-1.0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "files": {
+    "Verriere-SDEF.pmx": {
+      "bytes": 81257,
+      "sha256": "0f11c95b22bc3845e05b5d5e8c8abc4fe69e47373f26c8ee89558bf0b4ccaee5"
+    },
+    "Verriere-QDEF.pmx": {
+      "bytes": 61721,
+      "sha256": "6b2b072f1b3617e2c68f0e8575e52350fdcb301684c4ca738b65731393454fba"
+    },
+    "Torsion.vmd": {
+      "bytes": 851,
+      "sha256": "35fe0fe375fe2cacf467f78555fe7836fb14e617fb291693b28c93cf0ad241aa"
+    }
+  }
+}

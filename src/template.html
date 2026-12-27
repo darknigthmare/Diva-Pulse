@@ -32,7 +32,7 @@ if(/^https?:$/.test(location.protocol)){
  <div class="issue-actions"><button id="startupRetry" class="primary">Réessayer le démarrage</button><button id="startupDetail">Voir le détail</button></div>
 </main>
 <div id="app" class="mode-library">
- <div class="stage-window" role="region" aria-label="Aperçu de la scène"><canvas id="stage" aria-label="Scène de concert 3D"></canvas><div id="no3d" hidden>WebGL 2 est indisponible. Le jeu de rythme reste accessible sans scène 3D.</div></div>
+ <div class="stage-window" role="region" aria-label="Aperçu de la scène"><canvas id="stage" aria-label="Scène de concert 3D"></canvas><div id="no3d" role="status" hidden>WebGL 2 est indisponible. Le jeu de rythme reste accessible sans scène 3D.</div></div>
  <video id="pvVideo" playsinline muted preload="metadata" hidden></video><div class="stage-vignette"></div>
  <header id="header"><button class="brand" data-view="library" aria-label="Bibliothèque DIVA PULSE">DIVA<span>//</span>PULSE<small>ÉCOUTE & MONTAGE <b>/*__BRAND_VERSION__*/</b></small></button><nav aria-label="Navigation principale"><button class="nav active" aria-current="page" data-view="library">JOUER</button><button class="nav" data-view="wardrobe">MODULES</button><button class="nav" data-view="editor">STUDIO</button><button class="nav" data-view="settings">RÉGLAGES</button></nav><button id="fullscreen" class="icon" aria-label="Plein écran">⛶</button><span id="saveStatus" class="local-status">LOCAL</span></header>
  <main id="library" class="view active">

@@ -307,16 +307,94 @@
             if (event.detail === 0) tabs.querySelector('[aria-pressed="true"]')?.focus();
         }; tabs.append(b); }); const variants = s.charts.filter(c => c.difficulty === this.difficulty), sel = $('chartVariant'); sel.replaceChildren(); variants.forEach((c, i) => sel.add(new Option(`${i + 1}. ${c.source.toUpperCase()} · ${c.notes.length} notes · ${c.title}`, c.id))); sel.value = c?.id || ''; sel.hidden = variants.length <= 1; $('chartInfo').textContent = c ? `${stats.chords} accords · ${stats.holds} HOLD · ${stats.slides} slides${c.source === 'dsc' ? ' · trajectoires et scoring non garantis 1:1' : ''}` : 'Aucune partition à ce niveau. Importe-la, génère-la ou écris-la dans le studio.'; for (const id of ['playButton', 'autoButton', 'practiceButton'])
             $(id).disabled = !c?.notes.length; $('stageName').textContent = P.STAGES.find(x => x.id === s.scene.stage)?.name || 'SCÈNE'; $('castLabel').textContent = this.stage.custom ? this.stage.custom.name : s.scene.cast.map(id => P.AVATARS.find(a => a.id === id)?.name).join(' + ') + ' • SILHOUETTES DE TRAVAIL'; }
-        async applyScene() { if (!this.song)
-            return; const scene = this.song.scene;
-            this.stage.venue=root.PulseHouse.normalize(scene.venue);
-            this.stage.nativeEffects=new Set(Array.isArray(scene.mmd?.nativeEffects)?scene.mmd.nativeEffects:[]);
-            this.stage.setStage(scene.stage); this.stage.setCast(scene.cast, scene.costumes); this.stage.cameraMode = scene.camera; this.stage.dance = scene.dance; this.stage.events = scene.events;
-            if(root.PulseV10&&await root.PulseV10.applyDirector(this,scene)) return;
+        async applyScene() {
+            if (!this.song) return;
+            const scene=this.song.scene,stage=this.stage,generation=stage.contextGeneration;
+            const request=this.sceneRequest=(this.sceneRequest||0)+1;
+            const current=()=>request===this.sceneRequest && this.song?.scene===scene && this.stage===stage &&
+                generation===stage.contextGeneration && stage.available && !stage.gl.isContextLost();
+            stage.venue=root.PulseHouse.normalize(scene.venue);
+            stage.nativeEffects=new Set(Array.isArray(scene.mmd?.nativeEffects)?scene.mmd.nativeEffects:[]);
+            stage.setStage(scene.stage);
+            stage.setCast(scene.cast,scene.costumes);
+            stage.cameraMode=scene.camera;
+            stage.dance=scene.dance;
+            stage.events=scene.events;
+            if (root.PulseV10 && await root.PulseV10.applyDirector(this,scene)) return;
+            if (!current()) return;
 
-            if(scene.mmd?.assetIds?.length){const key='mmd:'+scene.mmd.id+':'+scene.mmd.assetIds.join(',');if(this.modelLoaded!==key){try{const assets=[];for(const id of scene.mmd.assetIds){const a=await this.store.get('assets',id);if(a?.blob)assets.push(a)}const meta=new Map((scene.mmd.files||[]).map(f=>[f.id,f]));const model=assets.find(a=>meta.get(a.id)?.role==='model'),motions=[assets.find(a=>meta.get(a.id)?.role==='motion'),...root.PulseMMD.sceneFiles(assets,meta)].filter(Boolean),pose=assets.find(a=>meta.get(a.id)?.role==='pose'),textures=assets.filter(a=>meta.get(a.id)?.role==='texture').map(a=>({name:a.name,blob:a.blob}));if(!model)throw Error('modèle PMX/PMD absent');if(!/\.(pmx|pmd)$/i.test(model.name))throw Error('modèle PMX/PMD attendu');const info=await this.stage.loadMMD(await model.blob.arrayBuffer(),await Promise.all(motions.map(a=>a.blob.arrayBuffer())),pose?root.PulseMMD.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,false,0,motions.map(a=>meta.get(a.id)?.info));info.model.packId=scene.mmd.id;this.lastMMDDiagnostic=info.warnings||[];this.modelLoaded=key;this.toast(`MMD chargé : ${info.bones} os · ${info.motions} motion(s).`)}catch(e){this.stage.clearCustom();this.modelLoaded=null;this.toast('MMD non chargé : '+e.message,true)}}if(this.stage.custom?.kind==='mmd'){this.stage.custom.offsetMs=scene.mmd.offsetMs||0;this.stage.custom.rate=scene.mmd.rate||1;this.stage.custom.useCamera=scene.mmd.useCamera!==false;this.stage.custom.useIK=scene.mmd.ik!==false;this.stage.custom.loop=!!scene.mmd.loop;}}
-            else if (scene.modelAsset) {if (this.modelLoaded !== scene.modelAsset) {let asset = await this.store.get('assets', scene.modelAsset);if (asset?.blob) {try {await this.stage.loadGLB(await asset.blob.arrayBuffer(), asset.name);this.modelLoaded = asset.id;}catch (e) {this.toast('Modèle non chargé : ' + e.message, true);this.modelLoaded = null;}}}if (this.stage.custom&&this.stage.custom.kind!=='mmd')this.stage.custom.clipIndex = C.clamp(scene.modelClip || 0, 0, this.stage.custom.clips.length - 1);}
-            else {this.stage.clearCustom();this.modelLoaded = null;} }
+            const pack=scene.mmd?.assetIds?.length?scene.mmd:null;
+            const key=pack?'mmd:'+pack.id+':'+pack.assetIds.join(','):scene.modelAsset;
+            if (!key) {
+                stage.clearCustom();
+                this.modelLoaded=null;
+                return;
+            }
+            if (this.modelLoaded!==key || !stage.custom) {
+                // Both loaders can finish after a switch or context restoration.
+                // Keep their GPU resources private until the selection is current.
+                let info;
+                try {
+                    if (pack) info=await this.prepareSingleMMD(pack,current);
+                    else {
+                        const asset=await this.store.get('assets',key);
+                        if (!current()) return;
+                        if (!asset?.blob) throw Error('Fichier GLB absent.');
+                        info=await stage.loadGLB(await asset.blob.arrayBuffer(),asset.name,{prepare:true});
+                    }
+                    if (!current()) {
+                        stage._disposeCustom(info?.model);
+                        return;
+                    }
+                    stage.clearCustom();
+                    stage.custom=info.model;
+                    this.modelLoaded=key;
+                    if (pack) {
+                        this.lastMMDDiagnostic=info.warnings||[];
+                        this.toast(`MMD chargé : ${info.bones} os · ${info.motions} motion(s).`);
+                    }
+                } catch (e) {
+                    if (!current()) return;
+                    stage.clearCustom();
+                    this.modelLoaded=null;
+                    const error=(pack?'MMD':'Modèle')+' non chargé : '+e.message;
+                    if (pack) this.lastMMDDiagnostic=[error];
+                    this.toast(error,true);
+                    return;
+                }
+            }
+            const m=stage.custom;
+            if (pack) {
+                m.offsetMs=pack.offsetMs||0;
+                m.rate=pack.rate||1;
+                m.useCamera=pack.useCamera!==false;
+                m.useIK=pack.ik!==false;
+                m.loop=!!pack.loop;
+            } else m.clipIndex=C.clamp(scene.modelClip||0,0,m.clips.length-1);
+        }
+        async prepareSingleMMD(pack,current) {
+            const assets=[];
+            for (const id of pack.assetIds) {
+                const asset=await this.store.get('assets',id);
+                if (!current()) return;
+                if (asset?.blob) assets.push(asset);
+            }
+            const meta=new Map((pack.files||[]).map(f=>[f.id,f]));
+            const role=a=>meta.get(a.id)?.role;
+            const model=assets.find(a=>role(a)==='model');
+            if (!model||!/\.(pmx|pmd)$/i.test(model.name)) throw Error('Modèle PMX/PMD absent.');
+            const motions=[assets.find(a=>role(a)==='motion'),...root.PulseMMD.sceneFiles(assets,meta)].filter(Boolean);
+            const pose=assets.find(a=>role(a)==='pose');
+            const textures=assets.filter(a=>role(a)==='texture');
+            const bytes=await model.blob.arrayBuffer();
+            const animation=await Promise.all(motions.map(a=>a.blob.arrayBuffer()));
+            const poseText=pose?root.PulseMMD.decodeVpdBytes(await pose.blob.arrayBuffer()):null;
+            if (!current()) return;
+            const info=await this.stage.loadMMD(bytes,animation,poseText,textures,model.name,true,0,
+                motions.map(a=>meta.get(a.id)?.info));
+            info.model.packId=pack.id;
+            return info;
+        }
         renderWardrobe() { const s = this.song.scene, slot = +$('castSlot').value, grid = $('avatarGrid'); grid.replaceChildren(); for (const a of P.AVATARS) {
             let b = document.createElement('button');
             b.className = 'avatar-choice' + (s.cast[slot] === a.id ? ' active' : '');
@@ -559,16 +637,20 @@
             if (scene.mmd?.assetIds?.length) throw Error('Retire le pack MMD actif avant de choisir un GLB pour ce morceau.');
             if (file.size > 80 * 1048576) throw Error('GLB trop volumineux. Limite de 80 Mio.');
             const info = await stage.loadGLB(await file.arrayBuffer(), file.name, {prepare:true});
+            // WebGL keeps the same JS context after restoration, while all
+            // previously allocated buffers have become invalid.
+            const valid=()=>stage===this.stage && stage.gl===gl && stage.available &&
+                !gl.isContextLost() && info.model.generation===stage.contextGeneration;
             let adopted = false;
             try {
-                if (owner !== this.song || owner.scene !== scene || stage.gl !== gl || !stage.available || gl.isContextLost())
+                if (owner !== this.song || owner.scene !== scene || !valid())
                     throw Error('La scène a changé. Sélectionne à nouveau le modèle.');
                 const id = C.uid(), next = { ...scene, modelAsset:id, modelClip:0 };
                 await this.store.atomic([['assets', { id, name:file.name, blob:file, kind:'model' }],
                     ['songs', { ...owner, scene:next }]]);
                 owner.scene = next;
                 if (owner !== this.song) return;
-                if (stage.gl !== gl || !stage.available || gl.isContextLost()) {
+                if (!valid()) {
                     this.modelLoaded = null;
                     if (stage.available && !stage.gl.isContextLost()) await this.applyScene();
                     return;

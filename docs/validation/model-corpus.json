@@ -1,0 +1,434 @@
+{
+  "buildSha256": "286c4a7e24c3f89d326d05c7e262b837f3c23df9d5ef5d8d79ef99b2430c2f90",
+  "test": "tests/model_corpus.py",
+  "times": [
+    0,
+    0.75
+  ],
+  "packs": [
+    {
+      "file": "orbite/Orbite.zip",
+      "license": "CC0-1.0",
+      "generator": "tools/orbit_pack.py",
+      "original": "Geometries, mouvements et materiaux proceduraux originaux. Aucun media externe.",
+      "reloaded": true,
+      "models": [
+        {
+          "file": "Orbite/Vela.pmx",
+          "model": "Vela",
+          "format": "PMX",
+          "vertices": 11920,
+          "sha256": "f541a60c65985b99cd63ba0edb2d64d02e0dbc525acca4e4ba2ce067b636b0fc",
+          "bones": 25,
+          "morphs": 7,
+          "triangles": 18212,
+          "surfaces": 6,
+          "textured": 1,
+          "edges": 5,
+          "motion": {
+            "total": 25,
+            "matched": 25,
+            "moving": 9
+          },
+          "expressions": {
+            "total": 7,
+            "matched": 7,
+            "moving": 2
+          },
+          "ik": 2,
+          "converged": 2,
+          "skeletonMoved": true,
+          "physics": "active",
+          "bodies": 2,
+          "layers": 0,
+          "cloth": false,
+          "steps": 45,
+          "warnings": [
+            "380 sommets SDEF : déformation sphérique active, à contrôler sur ce modèle.",
+            "380 sommets QDEF : quaternions duaux actifs, à contrôler sur ce modèle.",
+            "2 chaînes IK à limites actives. Maximum 64 passes par chaîne et 4 096 corrections par pose.",
+            "2 corps rigides, 0/0 nappes, 0 sommets de tissu et 0 ancres, dynamique secondaire optionnelle. ",
+            "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+            "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+            "Dynamique secondaire expérimentale, sans Bullet."
+          ],
+          "limits": "PMM 2 avec IK, morphs et accès au micro. Une antenne dynamique avec un point d’attache."
+        },
+        {
+          "file": "Orbite/Kilo.pmd",
+          "model": "Kilo",
+          "format": "PMD",
+          "vertices": 4266,
+          "sha256": "f107f39877676c83d5fa3ee304cd2204dead40796b1693825a3d21456d6d8a3e",
+          "bones": 25,
+          "morphs": 7,
+          "triangles": 5248,
+          "surfaces": 6,
+          "textured": 1,
+          "edges": 5,
+          "motion": {
+            "total": 25,
+            "matched": 25,
+            "moving": 9
+          },
+          "expressions": {
+            "total": 7,
+            "matched": 7,
+            "moving": 2
+          },
+          "ik": 2,
+          "converged": 2,
+          "skeletonMoved": true,
+          "physics": "active",
+          "bodies": 2,
+          "layers": 0,
+          "cloth": false,
+          "steps": 45,
+          "warnings": [
+            "2 corps rigides, 0/0 nappes, 0 sommets de tissu et 0 ancres, dynamique secondaire optionnelle. ",
+            "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+            "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "Dynamique secondaire expérimentale, sans Bullet."
+          ],
+          "limits": "PMD avec morphs. Les matériaux PMD ont leur propre éclairage et aucune nappe PMX."
+        }
+      ],
+      "images": [
+        "785a54bb48ea594e2078467edb38f5425de5b052f835e40797b9c1776f8fba02",
+        "f1a038ac25390b460606aee560bb03ce30ab942f64cd41833e3fe68e54ac3cfd"
+      ]
+    },
+    {
+      "file": "relais/Relais.zip",
+      "license": "CC0-1.0",
+      "generator": "tools/relay.py",
+      "original": "Géométries, textures et chorégraphie originales. Aucun fichier externe.",
+      "reloaded": true,
+      "models": [
+        {
+          "file": "Relais/Vela.pmx",
+          "model": "Vela",
+          "format": "PMX",
+          "vertices": 11920,
+          "sha256": "f541a60c65985b99cd63ba0edb2d64d02e0dbc525acca4e4ba2ce067b636b0fc",
+          "bones": 25,
+          "morphs": 7,
+          "triangles": 18212,
+          "surfaces": 6,
+          "textured": 1,
+          "edges": 5,
+          "motion": {
+            "total": 12,
+            "matched": 12,
+            "moving": 12
+          },
+          "expressions": {
+            "total": 2,
+            "matched": 2,
+            "moving": 2
+          },
+          "ik": 2,
+          "converged": 2,
+          "skeletonMoved": true,
+          "physics": "active",
+          "bodies": 2,
+          "layers": 0,
+          "cloth": false,
+          "steps": 45,
+          "warnings": [
+            "380 sommets SDEF : déformation sphérique active, à contrôler sur ce modèle.",
+            "380 sommets QDEF : quaternions duaux actifs, à contrôler sur ce modèle.",
+            "2 chaînes IK à limites actives. Maximum 64 passes par chaîne et 4 096 corrections par pose.",
+            "2 corps rigides, 0/0 nappes, 0 sommets de tissu et 0 ancres, dynamique secondaire optionnelle. ",
+            "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+            "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+            "Dynamique secondaire expérimentale, sans Bullet."
+          ],
+          "limits": "PMM 2 avec IK, morphs et accès au micro. Une antenne dynamique avec un point d’attache."
+        },
+        {
+          "file": "Relais/Aube.pmx",
+          "model": "Aube",
+          "format": "PMX",
+          "vertices": 12170,
+          "sha256": "f2cd906a64b79b3d1f75bff00bdd767cbe1b36d94b53e4750f6a9d2201a0d784",
+          "bones": 25,
+          "morphs": 7,
+          "triangles": 17256,
+          "surfaces": 7,
+          "textured": 1,
+          "edges": 6,
+          "motion": {
+            "total": 12,
+            "matched": 12,
+            "moving": 12
+          },
+          "expressions": {
+            "total": 2,
+            "matched": 2,
+            "moving": 2
+          },
+          "ik": 2,
+          "converged": 2,
+          "skeletonMoved": true,
+          "physics": "absent",
+          "bodies": 0,
+          "layers": 0,
+          "cloth": false,
+          "steps": 0,
+          "warnings": [
+            "256 sommets SDEF : déformation sphérique active, à contrôler sur ce modèle.",
+            "256 sommets QDEF : quaternions duaux actifs, à contrôler sur ce modèle.",
+            "2 chaînes IK à limites actives. Maximum 64 passes par chaîne et 4 096 corrections par pose.",
+            "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+            "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+            "Dynamique secondaire expérimentale, sans Bullet.",
+            "12 os reciblés · 0 piste(s) sans os."
+          ],
+          "limits": "Reciblage depuis Vela. Le VMD partagé couvre les commandes reconnues du duo."
+        }
+      ],
+      "images": [
+        "11582f2a3535275b538de0e2c2eef534ec4ad5d74c47dc7b80ab965bdf8a1379",
+        "e544e05577d75bc6193b4f7909f382fc8616971d9d70f03e8f10b8ab71addea9"
+      ]
+    },
+    {
+      "file": "couture/Defile.zip",
+      "license": "CC0-1.0",
+      "generator": "tools/couture.py",
+      "original": "Création procédurale originale sans média externe.",
+      "reloaded": true,
+      "models": [
+        {
+          "file": "Defile/Parade.pmx",
+          "model": "Vela Parade",
+          "format": "PMX",
+          "vertices": 14724,
+          "sha256": "41134ed8920ec9b05df2014ba75bd23b71e55297e11d29b15a5b38903e9e7fa0",
+          "bones": 29,
+          "morphs": 7,
+          "triangles": 22468,
+          "surfaces": 9,
+          "textured": 1,
+          "edges": 8,
+          "motion": {
+            "total": 9,
+            "matched": 9,
+            "moving": 9
+          },
+          "expressions": {
+            "total": 1,
+            "matched": 1,
+            "moving": 1
+          },
+          "ik": 2,
+          "converged": 2,
+          "skeletonMoved": true,
+          "physics": "active",
+          "bodies": 9,
+          "layers": 2,
+          "cloth": true,
+          "steps": 45,
+          "warnings": [
+            "380 sommets SDEF : déformation sphérique active, à contrôler sur ce modèle.",
+            "380 sommets QDEF : quaternions duaux actifs, à contrôler sur ce modèle.",
+            "2 chaînes IK à limites actives. Maximum 64 passes par chaîne et 4 096 corrections par pose.",
+            "9 corps rigides, 2/2 nappes, 144 sommets de tissu et 0 ancres, dynamique secondaire optionnelle. Tissus expérimentaux, contacts sommet-face et arête-arête entre couches et dans les plis. Balayage borné des sommets et arêtes. Clusters et aérodynamique ignorés.",
+            "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+            "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+            "Dynamique secondaire expérimentale, sans Bullet.",
+            "Tissus expérimentaux, contacts sommet-face et arête-arête entre couches et dans les plis. Balayage borné des sommets et arêtes. Clusters et aérodynamique ignorés."
+          ],
+          "limits": "Deux nappes triangulées, deux mèches articulées. Pas de reproduction de la physique Bullet."
+        }
+      ],
+      "images": [
+        "00e4dd2e1a9abc2b8778db91f9da61290fbb555b24b3dc863fdba6344d9f0621",
+        "80636e71f63fbbfcd139c8ed50128946921b440b874aad6a49f391d0f3fbea33"
+      ]
+    },
+    {
+      "file": "lumi/Lumi.zip",
+      "license": "CC0-1.0",
+      "generator": "tools/lumi.py",
+      "original": "Géométrie, réplique, mouvement et textures originaux sans média externe.",
+      "reloaded": true,
+      "models": [
+        {
+          "file": "Lumi/Lumi.pmx",
+          "model": "Lumi",
+          "format": "PMX",
+          "vertices": 13646,
+          "sha256": "a2fbde91a503faf350cf85c00c07d58e3a743b56554feedc3537113a079f30e2",
+          "bones": 25,
+          "morphs": 21,
+          "triangles": 20708,
+          "surfaces": 7,
+          "textured": 1,
+          "edges": 6,
+          "motion": {
+            "total": 7,
+            "matched": 7,
+            "moving": 7
+          },
+          "expressions": {
+            "total": 0,
+            "matched": 0,
+            "moving": 0
+          },
+          "ik": 2,
+          "converged": 0,
+          "skeletonMoved": true,
+          "physics": "active",
+          "bodies": 2,
+          "layers": 0,
+          "cloth": false,
+          "steps": 45,
+          "warnings": [
+            "380 sommets SDEF : déformation sphérique active, à contrôler sur ce modèle.",
+            "380 sommets QDEF : quaternions duaux actifs, à contrôler sur ce modèle.",
+            "2 chaînes IK à limites actives. Maximum 64 passes par chaîne et 4 096 corrections par pose.",
+            "2 corps rigides, 0/0 nappes, 0 sommets de tissu et 0 ancres, dynamique secondaire optionnelle. ",
+            "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+            "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+            "Dynamique secondaire expérimentale, sans Bullet.",
+            "Une cible dépasse la portée autorisée par la longueur des segments ou les limites articulaires. Vérifie les appuis et la hauteur du bassin dans l’atelier VMD."
+          ],
+          "limits": "Rig facial à 21 morphs. Les clés du VMD sont indépendantes d’une analyse du son."
+        }
+      ],
+      "images": [
+        "1ba91c65e2efdd5917ed273293ec845e05b307e2f991b36b609c4ec8d405e8d8",
+        "3e71f27fa1ef98b3e1ed8baef21c1e9ad0cbfd2f1956b7c7fbbe3369cc729a45"
+      ]
+    },
+    {
+      "file": "torsion/Verriere-SDEF.pmx",
+      "license": "CC0-1.0",
+      "generator": "tools/torsion.py",
+      "original": "Sculptures et étude de torsion originales construites par calcul.",
+      "reloaded": true,
+      "models": [
+        {
+          "file": "Verriere-SDEF.pmx",
+          "model": "Verrière SDEF",
+          "format": "PMX",
+          "vertices": 888,
+          "sha256": "0f11c95b22bc3845e05b5d5e8c8abc4fe69e47373f26c8ee89558bf0b4ccaee5",
+          "bones": 4,
+          "morphs": 0,
+          "triangles": 1728,
+          "surfaces": 3,
+          "textured": 0,
+          "edges": 3,
+          "motion": {
+            "total": 1,
+            "matched": 1,
+            "moving": 1
+          },
+          "expressions": {
+            "total": 0,
+            "matched": 0,
+            "moving": 0
+          },
+          "ik": 0,
+          "converged": 0,
+          "skeletonMoved": true,
+          "physics": "absent",
+          "bodies": 0,
+          "layers": 0,
+          "cloth": false,
+          "steps": 0,
+          "warnings": [
+            "888 sommets SDEF : déformation sphérique active, à contrôler sur ce modèle.",
+            "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "Squelette non reconnu pour la danse automatique : pose statique sans VMD adapté.",
+            "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+            "Dynamique secondaire expérimentale, sans Bullet."
+          ],
+          "limits": "Sculpture de diagnostic à palette rigide, sans visage ni marche."
+        }
+      ],
+      "images": [
+        "b6f846a77f57326408ef868d74045da38d818923378c68c751af9d2e4fe19742",
+        "91b4676fcb4d37c73d3adc14a1aa7580bd3488c6235f71283f8308b66ed577b1"
+      ]
+    },
+    {
+      "file": "torsion/Verriere-QDEF.pmx",
+      "license": "CC0-1.0",
+      "generator": "tools/torsion.py",
+      "original": "Sculptures et étude de torsion originales construites par calcul.",
+      "reloaded": true,
+      "models": [
+        {
+          "file": "Verriere-QDEF.pmx",
+          "model": "Verrière QDEF",
+          "format": "PMX",
+          "vertices": 888,
+          "sha256": "6b2b072f1b3617e2c68f0e8575e52350fdcb301684c4ca738b65731393454fba",
+          "bones": 4,
+          "morphs": 0,
+          "triangles": 1728,
+          "surfaces": 3,
+          "textured": 0,
+          "edges": 3,
+          "motion": {
+            "total": 1,
+            "matched": 1,
+            "moving": 1
+          },
+          "expressions": {
+            "total": 0,
+            "matched": 0,
+            "moving": 0
+          },
+          "ik": 0,
+          "converged": 0,
+          "skeletonMoved": true,
+          "physics": "absent",
+          "bodies": 0,
+          "layers": 0,
+          "cloth": false,
+          "steps": 0,
+          "warnings": [
+            "888 sommets QDEF : quaternions duaux actifs, à contrôler sur ce modèle.",
+            "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "Squelette non reconnu pour la danse automatique : pose statique sans VMD adapté.",
+            "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+            "Dynamique secondaire expérimentale, sans Bullet."
+          ],
+          "limits": "Sculpture de diagnostic à palette rigide, sans visage ni marche."
+        }
+      ],
+      "images": [
+        "9b090260c6a084a5e68410f83690ddc31b944635c03725e8ec5f22a2514a0bab",
+        "360e06e0745df93ea9d13b6b6f856fc96dfc006fd080fbbe214791032d933c1d"
+      ]
+    }
+  ],
+  "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+  "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+}

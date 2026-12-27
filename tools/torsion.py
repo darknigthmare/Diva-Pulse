@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Original four-weight ribbon sculpture for independent PMX deformation checks."""
+import hashlib
+import json
 import math
 from orbit_pack import Data, ROOT, rgba
 
@@ -96,5 +98,11 @@ def samples():
 
 if __name__=='__main__':
     FOLDER.mkdir(parents=True,exist_ok=True)
-    for name,data in samples().items():
+    files=samples()
+    for name,data in files.items():
         (FOLDER/name).write_bytes(data)
+    note=dict(title="Verrière",producer="Diva Pulse",generator="tools/torsion.py",
+              origin="Sculptures et étude de torsion originales construites par calcul.",
+              license="CC0-1.0",licenseURL="https://creativecommons.org/publicdomain/zero/1.0/",
+              files={k:dict(bytes=len(v),sha256=hashlib.sha256(v).hexdigest()) for k,v in files.items()})
+    (FOLDER/'ORIGINE.json').write_text(json.dumps(note,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
