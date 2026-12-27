@@ -39,3 +39,30 @@ python3 tests/v36_archive_browser.py
 ```
 
 Le test du flux remplace le sélecteur système par un handle du stockage privé de Chromium. L’écriture, la fermeture, l’abandon et la relecture utilisent les API réelles. Un échec de relecture injecté vérifie que le rappel ne valide pas ce fichier. Le banc de capacité mesure le trajet de téléchargement standard. Il accepte des multiples de 16 Mio de 16 à 768 et enregistre le rapport de la taille réellement testée.
+
+## Reprise après interruption et migration
+
+En cas de stockage plein, **garde la fenêtre ouverte**. Dans le détail de l’erreur, télécharge une copie de secours. Le fichier inclut la partition modifiée en mémoire, même si sa dernière écriture a échoué. Vérifie le fichier dans les réglages. Sur une installation neuve, le jeu peut en contrôler l’intégrité sans disposer de l’historique des exports. L’import crée des copies. Retrouve ensuite le brouillon dans l’éditeur du morceau importé. Conserve une copie en dehors du stockage du site.
+
+Le jeu recalcule les empreintes des sources et des pistes Auto Show quand il attribue de nouveaux identifiants aux copies. Sans cette étape, le démarrage pouvait interpréter un changement de propriétaire comme une modification de la chanson et remplacer une danse archivée. Le contrôle compare les champs d’origine, y compris les pistes de danse, puis les données complètes d’un nouvel export après rechargement.
+
+| Épreuve sous Chromium | Résultat et portée |
+| --- | --- |
+| [Dix archives](validation/history.json) | 33 morceaux, 11 brouillons et 32 médias. Les 282 304 valeurs attendues sont conservées avec réattribution des références et recalcul des empreintes. Le nouveau fichier restitue les mêmes objets et blocs de médias. |
+| Arrêt du processus de rendu | La page de test s’arrête après dix requêtes réussies, avant la validation. Au redémarrage, ni import partiel ni remplacement ni suppression ne subsiste. La nouvelle tentative conserve un morceau, deux médias et deux brouillons après un second redémarrage. |
+| Quota de 2 Mio | Le navigateur refuse la protection du stockage puis l’écriture. L’export de secours contient la partition de 26 000 notes et le curseur à 3,12 s. Après effacement explicite de la base de test, restauration et redémarrage, la signature et le curseur correspondent. |
+
+L’arrêt concerne le moteur de rendu d’un profil Chromium jetable. Le système d’exploitation reste actif. La perte de la base est déclenchée par le banc de test. L’éviction automatique par le navigateur en situation réelle de pression disque et une coupure de courant restent à observer séparément.
+
+### Origines et reproduction
+
+Les six fichiers de V25 à V28 proviennent des répertoires de tests de ces versions. Les quatre autres proviennent d’exports du jeu V24 archivé et de V29 au commit `1552fd8`. Les programmes V22 et V23 manquent dans les archives disponibles. Les profils 22 et 23 combinent leurs médias d’époque avec l’exporteur V24. Un contrôle des deux exporteurs d’origine demeure ouvert. [Origine, médias et empreintes des fichiers](../tests/fixtures/versions/origin.json).
+
+```sh
+python3 build.py
+python3 tests/archive_matrix.py
+python3 tests/restore_interruption.py
+python3 tests/storage_recovery.py
+```
+
+Pour recréer les quatre mires dans le répertoire de résultats, exécuter `python3 tests/history_sources.py` dans une copie avec historique Git complet. Les identifiants créés par l’ancienne application peuvent varier. Le banc courant relit les fichiers figés et vérifie leurs empreintes.

@@ -17,6 +17,7 @@ SCENARIOS = (
     "take_report", "offline_install", "desktop_pwa", "desktop_package", "controls_live",
     "records_delivery", "calibration", "academy_workshop", "mobile_views",
     "keyboard_director", "notes_contrast", "still_stage", "recovery_actions", "file_stream",
+    "archive_matrix", "restore_interruption", "storage_recovery",
 )
 
 

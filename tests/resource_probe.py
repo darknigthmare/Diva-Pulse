@@ -46,7 +46,7 @@ def proportional_mib(ids):
 
 
 @contextmanager
-def observe(p, report, label):
+def observe(p, report, label, interval=.1):
     session = p.context.new_cdp_session(p)
     ids = browser_ids(p.context.browser)
     start = stats(session, collect=True)
@@ -56,7 +56,7 @@ def observe(p, report, label):
     stop = Event()
 
     def sample():
-        while not stop.wait(.1):
+        while not stop.wait(interval):
             samples.append(proportional_mib(ids))
 
     monitor = Thread(target=sample, daemon=True)
@@ -72,7 +72,8 @@ def observe(p, report, label):
         before_gc = stats(session)
         end = stats(session, collect=True)
         session.detach()
-        report[label] = {'ms':duration,'start':start,'beforeGC':before_gc,'afterGC':end,
+        report[label] = {'ms':duration,'pssIntervalMs':round(interval*1000),
+                         'start':start,'beforeGC':before_gc,'afterGC':end,
                          'pssMiB':{'start':samples[0],'max':max(samples),'median':round(median(samples),2),
                                    'last':samples[-1],'peakIncrease':round(max(samples)-samples[0],2),
                                    'sampleCount':len(samples)}}
@@ -115,6 +116,6 @@ def isolated_browser(width=800, height=520):
 def save_report(p, report, name):
     report['browser'] = p.context.browser.version
     report['buildSha256'] = sha256((ROOT/'index.html').read_bytes()).hexdigest()
-    report['measure'] = ('Linux Chromium, SwiftShader, new local profile. PSS in MiB every 100 ms '
+    report['measure'] = ('Linux Chromium, SwiftShader, new local profile. PSS in MiB at stated intervals '
                          'for the initial PID list of each phase. Memory counters from CDP, after GC where noted.')
     (OUT/name).write_text(json.dumps(report,indent=2,ensure_ascii=False)+'\n')

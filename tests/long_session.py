@@ -6,7 +6,10 @@ from resource_probe import isolated_browser, observe, stats, save_report
 cycles = int(os.getenv('PULSE_CYCLES','80'))
 if cycles<10 or cycles%10:
     raise ValueError('PULSE_CYCLES must be a positive multiple of ten, at least ten')
-report={'cycles':cycles,'warmup':5,'samples':[]}
+seconds = float(os.getenv('PULSE_PLAY_SECONDS','.05'))
+if not .05 <= seconds <= 60:
+    raise ValueError('PULSE_PLAY_SECONDS must be between .05 and 60')
+report={'cycles':cycles,'warmup':5,'playSecondsPerCycle':seconds,'samples':[]}
 
 SETUP = """async()=>{
     Object.assign(a.settings,{autoShowImport:false,autoFaceImport:false,autoMapImport:false,
@@ -17,7 +20,7 @@ SETUP = """async()=>{
     window.output=await directory.getFileHandle('Endurance.pulsebundle',{create:true});
     const wav=await (await fetch('examples/CONTROLE_120_BPM.wav')).blob();
     window.revision=new File([wav],'Endurance.wav',{type:'audio/wav'});
-    const watch=window.watch={started:0,ended:0,clock:0,voices:0,readback:0,maxWaitMs:0};
+    const watch=window.watch={started:0,ended:0,clock:0,voices:0,readback:0,maxWaitMs:0,loops:0,seconds:0};
     const original=AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start=function(...args){
         this.addEventListener('ended',()=>watch.ended++,{once:true});
@@ -32,7 +35,7 @@ SETUP = """async()=>{
         copies:a.songs.filter(s=>s.title==='Endurance').length,open:!!document.querySelector('dialog[open]')
     });
 }"""
-STEP = """async number=>{
+STEP = """async ([number,seconds])=>{
     // Same exact media and same mutable chart on each pass. The expected library size is constant.
     const C=PulseCore,ed=a.editor;
     const r=await a.importAudio(revision,{quiet:true,auto:false});
@@ -45,10 +48,10 @@ STEP = """async number=>{
     const before=structuredClone(ed.chart),x=number%2?.28:.34;
     ed.chart.notes[0].x=x;ed.commit(before);
     await ed.save();
-    const entered=await a.startGame('practice',{from:2,to:5,rate:1,loop:false,countClicks:false});
+    const entered=await a.startGame('practice',{from:2,to:5,rate:1,loop:true,countClicks:false});
     if(entered===false||!a.audio.playing)throw Error('Transport '+number);
     // Display and audio devices may tick at different frequencies.
-    const t=a.audio.time,start=performance.now();
+    const t=a.audio.time,start=performance.now(),contextStart=a.audio.ctx.currentTime;
     do{
         await new Promise(resolve=>requestAnimationFrame(resolve));
         if(performance.now()-start>2000 || !a.audio.playing)throw Error('Clock '+number);
@@ -57,6 +60,13 @@ STEP = """async number=>{
     watch.clock++;
     if(a.feedback33.sounds.play({rating:'COOL',note:{lane:1,type:'tap'}},a.settings))watch.voices++;
     a.pressSource('soak',1);a.releaseSource('soak');
+    while(a.audio.ctx.currentTime-contextStart<seconds){
+        await new Promise(resolve=>requestAnimationFrame(resolve));
+        if(performance.now()-start>seconds*2000+3000||!a.audio.playing||a.view!=='game')
+            throw Error('Playback interruption '+number);
+    }
+    watch.seconds+=a.audio.ctx.currentTime-contextStart;
+    watch.loops+=a.practiceTakes.length;
     a.pause();
     if(a.audio.playing||!a.paused)throw Error('Pause '+number);
     await a.resume();
@@ -88,11 +98,11 @@ with isolated_browser() as launch:
     session=p.context.new_cdp_session(p)
     p.evaluate(SETUP)
     for step in range(1,report['warmup']+1):
-        p.evaluate(STEP,step)
+        p.evaluate(STEP,[step,.05])
     measure(p,session,0)
-    with observe(p,report,'endurance'):
+    with observe(p,report,'endurance',interval=1 if seconds>=1 else .1):
         for step in range(1,cycles+1):
-            p.evaluate(STEP,step+report['warmup'])
+            p.evaluate(STEP,[step+report['warmup'],seconds])
             if step%10==0:
                 measure(p,session,step)
     session.detach()
@@ -102,6 +112,8 @@ with isolated_browser() as launch:
     total=cycles+report['warmup']
     check('Audible graph, chart edit, advancing time and archive reread on every cycle',
           last['clock']==last['readback']==last['voices']==total and last['ended']>=3*total)
+    check('Minimum play time reached and practice loops restarted when expected',
+          last['seconds']>=seconds*cycles and (seconds<6 or last['loops']>=cycles))
     check('No new listeners or detached document retained after collection',
           all(row['documents']==1 and row['jsEventListeners']<=first['jsEventListeners']+2 and
               row['nodes']<=first['nodes']+15 and row['storageListeners']==first['storageListeners'] for row in rest))

@@ -1,0 +1,127 @@
+{
+  "buildSha256": "26cb30ed672b0186d36c630c453ed8fa207d15e2da38789c06cf937aed5f2ece",
+  "browser": "156.0.8078.79",
+  "scope": "Profiles 22 and 23 use the matching original media exported by V24. Other profiles use their own exporter.",
+  "cases": [
+    {
+      "profile": 22,
+      "version": 24,
+      "pack": "mire-22.pulsepack",
+      "sha256": "170ce7da450afafdf1b591507ef4150e1dde4d3c7bc70ce6a72b5b1192595762",
+      "songs": 1,
+      "media": 3,
+      "fields": 1198,
+      "bytes": 1076,
+      "drafts": 2,
+      "failures": []
+    },
+    {
+      "profile": 23,
+      "version": 24,
+      "pack": "mire-23.pulsepack",
+      "sha256": "1c9b25e81efb04c927e8d38d5d6e10f04a2e65b16298573b8c6a0509fb8297fb",
+      "songs": 1,
+      "media": 3,
+      "fields": 1414,
+      "bytes": 2422,
+      "drafts": 2,
+      "failures": []
+    },
+    {
+      "profile": 24,
+      "version": 24,
+      "pack": "mire-24.pulsepack",
+      "sha256": "fc4906040128ed100c3f5ccfe1710322e9b001fbd0234e17a4945231b931b52c",
+      "songs": 1,
+      "media": 2,
+      "fields": 1175,
+      "bytes": 40687,
+      "drafts": 2,
+      "failures": []
+    },
+    {
+      "profile": 25,
+      "version": 25,
+      "pack": "read-only-rescue.pulsebundle",
+      "sha256": "3e853ec897d2d894e25a9223a51b1a37ee4ee2efcc95f6d680faf7fb0b335b80",
+      "songs": 8,
+      "media": 6,
+      "fields": 63922,
+      "bytes": 1029360,
+      "drafts": 0,
+      "failures": []
+    },
+    {
+      "profile": 25,
+      "version": 25,
+      "pack": "roundtrip.pulsebundle",
+      "sha256": "690c19a3269d3827cff6356df37d21f7adb1d0264f69e64971fa55886dfd8a15",
+      "songs": 4,
+      "media": 3,
+      "fields": 31492,
+      "bytes": 514680,
+      "drafts": 0,
+      "failures": []
+    },
+    {
+      "profile": 26,
+      "version": 26,
+      "pack": "facial-rescue.pulsebundle",
+      "sha256": "409f4ea0ab29ac48871645af03ff33c3b294d94359fe60e8b8876c4da10c77ee",
+      "songs": 8,
+      "media": 7,
+      "fields": 101506,
+      "bytes": 2223675,
+      "drafts": 1,
+      "failures": []
+    },
+    {
+      "profile": 27,
+      "version": 27,
+      "pack": "dynamics-backup.pulsebundle",
+      "sha256": "0909469a1d11cfee9fe8b0770e3adaa14065f5872554467696c02743d72b915e",
+      "songs": 3,
+      "media": 2,
+      "fields": 26800,
+      "bytes": 1783,
+      "drafts": 0,
+      "failures": []
+    },
+    {
+      "profile": 28,
+      "version": 28,
+      "pack": "recovery.pulsebundle",
+      "sha256": "c4ed9ea729ca088e74ab245515a8c6688a4b6e47562073c811d0a72fbe7d7536",
+      "songs": 3,
+      "media": 2,
+      "fields": 26806,
+      "bytes": 1783,
+      "drafts": 1,
+      "failures": []
+    },
+    {
+      "profile": 28,
+      "version": 28,
+      "pack": "recovery.pulsepack",
+      "sha256": "470bd4e5826e536b4f95b7419eba49ea105aabc74fab10dca850b4d77d93a8e0",
+      "songs": 3,
+      "media": 2,
+      "fields": 26806,
+      "bytes": 1783,
+      "drafts": 1,
+      "failures": []
+    },
+    {
+      "profile": 29,
+      "version": 29,
+      "pack": "mire-29.pulsepack",
+      "sha256": "22b13525644e4c8b9027ed37c24e670218c810666ef8aa13c33e674bf807e5b0",
+      "songs": 1,
+      "media": 2,
+      "fields": 1185,
+      "bytes": 1783,
+      "drafts": 2,
+      "failures": []
+    }
+  ]
+}

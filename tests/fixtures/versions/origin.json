@@ -1,0 +1,48 @@
+[
+  {
+    "profile": 22,
+    "exporter": 24,
+    "html": "d3435fc9cdc9136f252bd088b5566b403f724ada48b7817eff34c1416ace17d3",
+    "media": [
+      "v22/SURFACE_TEST.pmx",
+      "v22/COLOR.tga",
+      "v22/GROUP.vmd"
+    ],
+    "pack": "mire-22.pulsepack",
+    "sha256": "170ce7da450afafdf1b591507ef4150e1dde4d3c7bc70ce6a72b5b1192595762"
+  },
+  {
+    "profile": 23,
+    "exporter": 24,
+    "html": "d3435fc9cdc9136f252bd088b5566b403f724ada48b7817eff34c1416ace17d3",
+    "media": [
+      "v23/SDEF_STRIP.pmx",
+      "v23/QDEF_STRIP.pmx",
+      "v23/BEND.vmd"
+    ],
+    "pack": "mire-23.pulsepack",
+    "sha256": "1c9b25e81efb04c927e8d38d5d6e10f04a2e65b16298573b8c6a0509fb8297fb"
+  },
+  {
+    "profile": 24,
+    "exporter": 24,
+    "html": "d3435fc9cdc9136f252bd088b5566b403f724ada48b7817eff34c1416ace17d3",
+    "media": [
+      "v24/APPEND_STANDARD.pmx",
+      "v24/CYCLE_1_SECONDE.vmd"
+    ],
+    "pack": "mire-24.pulsepack",
+    "sha256": "fc4906040128ed100c3f5ccfe1710322e9b001fbd0234e17a4945231b931b52c"
+  },
+  {
+    "profile": 29,
+    "exporter": 29,
+    "html": "6b22f0cab9ab1123d037a618a7339a8de3c855e5c2f8d75992a0531e165eaf01",
+    "media": [
+      "v27/PENDULE.pmx",
+      "v27/ANCRAGE.vmd"
+    ],
+    "pack": "mire-29.pulsepack",
+    "sha256": "22b13525644e4c8b9027ed37c24e670218c810666ef8aa13c33e674bf807e5b0"
+  }
+]

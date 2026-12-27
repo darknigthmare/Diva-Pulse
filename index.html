@@ -9799,7 +9799,27 @@ function install(app){
       root.PulseBundle.validateLibrary(raw);
       if(binary!==null&&(!(binary instanceof Map)||raw.assets.some(a=>!(binary.get(a.id) instanceof Blob)||binary.get(a.id).size!==a.size)))throw Error('Média binaire absent ou taille différente du manifeste.');
       const idMap=new Map(),songMap=new Map();for(const a of raw.assets){if(!a.id||idMap.has(a.id))throw Error('Identifiants de médias invalides.');idMap.set(a.id,C.uid());}
-      const songs=raw.songs.map(s=>{if(songMap.has(s.id))throw Error('Identifiants de morceaux dupliqués.');const id=C.uid();songMap.set(s.id,id);for(const ref of [s.audioAsset,s.videoAsset,s.scene?.modelAsset])if(ref&&!idMap.has(ref))throw Error('Le pack fait référence à un média absent.');if(s.builtin&&!C.DEMOS.some(d=>d.id===s.demoId))throw Error('Démo inconnue dans le pack.');return {...structuredClone(s),id,title:String(s.title||'Sans titre').slice(0,180),audioAsset:idMap.get(s.audioAsset)||null,videoAsset:idMap.get(s.videoAsset)||null,scene:app.cleanSceneV3(root.PulseDirector.remapScene(s.scene,idMap)),charts:s.charts.map(c=>C.validateChart(c)),duration:C.clamp(C.finite(s.duration,60),1,7200)};});
+      const songs=raw.songs.map(s=>{
+        if(songMap.has(s.id))throw Error('Identifiants de morceaux dupliqués.');
+        const id=C.uid();
+        songMap.set(s.id,id);
+        for(const ref of [s.audioAsset,s.videoAsset,s.scene?.modelAsset])
+          if(ref&&!idMap.has(ref))throw Error('Le pack fait référence à un média absent.');
+        if(s.builtin&&!C.DEMOS.some(d=>d.id===s.demoId))throw Error('Démo inconnue dans le pack.');
+        const copy={...structuredClone(s),id,title:String(s.title||'Sans titre').slice(0,180),
+          audioAsset:idMap.get(s.audioAsset)||null,videoAsset:idMap.get(s.videoAsset)||null,
+          scene:app.cleanSceneV3(root.PulseDirector.remapScene(s.scene,idMap)),
+          charts:s.charts.map(c=>C.validateChart(c)),duration:C.clamp(C.finite(s.duration,60),1,7200)};
+        // New owner and asset IDs change the generation key. Rebase the copies
+        // before the store sees them, otherwise import rewrites archived dance tracks.
+        const plan=copy.scene?.autoShow;
+        if(plan){
+          plan.packId=copy.scene.mmd?.id||null;
+          plan.snapshots=root.PulseAutoShow.snapshots(copy.scene);
+          plan.basis=root.PulseAutoShow.sourceKey(copy);
+        }
+        return copy;
+      });
       const scores=[];if($('restoreScores').checked)for(const old of (raw.scores||[]).slice(0,20000)){const song=songs.find(s=>s.id===songMap.get(old.songId)),chart=song?.charts.find(c=>c.id===old.chartId);if(chart&&Number.isFinite(old.score)&&Number.isFinite(old.accuracy)&&old.accuracy>=0&&old.accuracy<=100)scores.push({...old,songId:song.id,id:`${song.id}/${chart.id}/${root.PulseBundle.scoreSuffix(old,chart)}`});}
       const state=structuredClone(this.v3State);for(const list of (raw.v3State?.setlists||[]).slice(0,100)){const entries=(list.entries||[]).map(e=>({...e,songId:songMap.get(e.songId)})).filter(e=>songs.some(s=>s.id===e.songId&&s.charts.some(c=>c.id===e.chartId)));if(entries.length)state.setlists.push({id:C.uid(),title:String(list.title||'Setlist importée').slice(0,80),entries});}
       let prefs=null;if($('restorePreferences').checked&&raw.settings){prefs={...this.settings,...raw.settings,id:'preferences'};prefs.mmdDefaultSourceId=songMap.get(raw.settings?.mmdDefaultSourceId)||null;if(!Array.isArray(prefs.keys)||prefs.keys.length!==6||new Set(prefs.keys).size!==6||prefs.keys.some(k=>typeof k!=='string'||k.length>30))throw Error('Raccourcis de réglage invalides.');}
@@ -15709,7 +15729,9 @@ root.PulseReliability={install};
             const key = await token(file);
             job.signal.throwIfAborted();
             if (key !== current.token) {
-                draw('Archive intègre, différente du dernier export complet de cette bibliothèque. Rappel inchangé.');
+                const reason = current.token ? 'Le dernier export complet était différent.'
+                    : 'Aucun export complet à comparer sur ce navigateur.';
+                draw('Archive intègre. ' + reason + ' Rappel inchangé. Tu peux importer le fichier en copies.');
                 return false;
             }
             const checked = Date.now();
