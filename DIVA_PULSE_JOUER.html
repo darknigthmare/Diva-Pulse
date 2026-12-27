@@ -3075,7 +3075,7 @@ function readPmd(buffer,offset,info){
  if(!r.left)return out;
  const english=r.u();if(english>1)throw Error('En-tête anglais PMD invalide.');if(english)r.skip(20+256+info.bones.length*20+Math.max(0,info.rawMorphCount-1)*20+frames*50);
  if(!r.left)return out;
- r.skip(1000);if(!r.left)return out;
+ info.toonNames=Array.from({length:10},()=>r.fixed(100));if(!r.left)return out;
  const nb=r.count(MAX_BODIES,83);for(let i=0;i<nb;i++)out.bodies.push(readBody(r,{pmd:true,bones:info.bones}));
  if(!r.left){if(nb)out.warnings.push('Table d’articulations absente.');return out;}
  const nj=r.count(MAX_JOINTS,124);for(let i=0;i<nj;i++)out.joints.push(readJoint(r,{pmd:true,bodies:out.bodies}));out.trailingBytes=r.left;return out;
@@ -3231,7 +3231,7 @@ function keyAt(track,frame,blend=false){
  const mix=k=>a[k].map((x,i)=>x+(b[k][i]-x)*t);
  return {color:mix('color'),direction:mix('direction')};
 }
-function parsePmx(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<17||String.fromCharCode(...v.slice(0,4))!=='PMX ')throw Error('PMX invalide.');const dv=new DataView(buf),version=dv.getFloat32(4,true),headerSize=v[8];if(!Number.isFinite(version)||version<2||version>2.1||headerSize<8||9+headerSize>v.length)throw Error('Version PMX non prise en charge.');const globals=Array.from(v.slice(9,9+headerSize)),enc=globals[0]===0?'utf-16le':'utf-8',dec=textDecoder(enc),addUV=globals[1],vertexIndexSize=globals[2],textureIndexSize=globals[3],materialIndexSize=globals[4],boneIndexSize=globals[5],morphIndexSize=globals[6],rigidIndexSize=globals[7];if(globals[0]>1||addUV>4||![vertexIndexSize,textureIndexSize,materialIndexSize,boneIndexSize,morphIndexSize,rigidIndexSize].every(s=>[1,2,4].includes(s)))throw Error('Paramètres d’en-tête PMX invalides.');let o=9+headerSize;function need(n){if(!Number.isSafeInteger(n)||n<0||o+n>v.length)throw Error('PMX tronqué.')}function str(){need(4);let n=dv.getInt32(o,true);o+=4;if(n<0||o+n>v.length)throw Error('Chaîne PMX invalide.');let s=dec.decode(v.slice(o,o+n));o+=n;return s}function f(){need(4);let x=dv.getFloat32(o,true);o+=4;if(!Number.isFinite(x))throw Error('Valeur PMX non finie.');return x}function idx(size,signed=true){need(size);let x=readIndex(dv,o,size,signed);o+=size;return x}const name=str(),nameEn=str(),comment=str(),commentEn=str();if(!full)return {kind:'pmx',version,name,nameEn,comment,commentEn};need(4);const vertexCount=dv.getInt32(o,true);o+=4;if(vertexCount<0||vertexCount>350000||vertexCount>Math.floor((v.length-o)/37))throw Error('PMX trop complexe ou tronqué.');const positions=new Float32Array(vertexCount*3),normals=new Float32Array(vertexCount*3),uv=new Float32Array(vertexCount*2),joints=new Float32Array(vertexCount*4),weights=new Float32Array(vertexCount*4),weightTypes=new Uint8Array(vertexCount),edgeScales=new Float32Array(vertexCount),sdefC=new Float32Array(vertexCount*3),sdefR0=new Float32Array(vertexCount*3),sdefR1=new Float32Array(vertexCount*3);for(let i=0;i<vertexCount;i++){positions.set([f(),f(),-f()],i*3);normals.set([f(),f(),-f()],i*3);uv.set([f(),1-f()],i*2);for(let k=0;k<addUV*4;k++)f();need(1);const type=v[o++];weightTypes[i]=type;let js=[0,0,0,0],ws=[0,0,0,0];if(type===0){js[0]=idx(boneIndexSize);ws[0]=1}else if(type===1||type===3){js[0]=idx(boneIndexSize);js[1]=idx(boneIndexSize);ws[0]=f();ws[1]=1-ws[0];if(type===3){sdefC.set([f(),f(),-f()],i*3);sdefR0.set([f(),f(),-f()],i*3);sdefR1.set([f(),f(),-f()],i*3)}}else if(type===2||type===4){for(let k=0;k<4;k++)js[k]=idx(boneIndexSize);for(let k=0;k<4;k++)ws[k]=f()}else throw Error('Type de poids PMX inconnu : '+type);for(let k=0;k<4;k++){joints[i*4+k]=Math.max(0,js[k]);weights[i*4+k]=Math.max(0,ws[k])}edgeScales[i]=f()}need(4);const indexCount=dv.getInt32(o,true);o+=4;if(indexCount<0||indexCount>1500000||indexCount%3||indexCount>(v.length-o)/vertexIndexSize)throw Error('Indices PMX invalides.');const indices=new Uint32Array(indexCount);for(let i=0;i<indexCount;i++)indices[i]=idx(vertexIndexSize,false);need(4);const textureCount=dv.getInt32(o,true);o+=4;if(textureCount<0||textureCount>10000)throw Error('Textures PMX invalides.');const textures=[];for(let i=0;i<textureCount;i++)textures.push(str().replace(/\\/g,'/'));need(4);const materialCount=dv.getInt32(o,true);o+=4;if(materialCount<0||materialCount>4096||materialCount>(v.length-o)/70)throw Error('Nombre de matériaux PMX invalide.');const materials=[];let indexStart=0;for(let i=0;i<materialCount;i++){const mn=str(),mnEn=str(),diffuse=[f(),f(),f(),f()],specular=[f(),f(),f()],specPower=f(),ambient=[f(),f(),f()];need(1);const flags=v[o++],edgeColor=[f(),f(),f(),f()],edgeSize=f(),texture=idx(textureIndexSize),sphere=idx(textureIndexSize);need(1);const sphereMode=v[o++];need(1);const toonFlag=v[o++];const toon=toonFlag===0?idx(textureIndexSize):(need(1),v[o++]);const memo=str();need(4);const count=dv.getInt32(o,true);o+=4;materials.push({name:mn,nameEn:mnEn,diffuse,specular,specPower,ambient,flags,edgeColor,edgeSize,texture,sphere,sphereMode,toonFlag,toon,memo,indexStart,indexCount:count});indexStart+=count}need(4);const boneCount=dv.getInt32(o,true);o+=4;if(boneCount<0||boneCount>4096)throw Error('Trop d’os PMX.');const bones=[];for(let i=0;i<boneCount;i++){const bn=str(),bnEn=str(),pos=[f(),f(),-f()],parent=idx(boneIndexSize);need(4);const layer=dv.getInt32(o,true);o+=4;need(2);const flags=dv.getUint16(o,true);o+=2;let connection;if(flags&1)connection=idx(boneIndexSize);else connection=[f(),f(),-f()];let grant=null;if(flags&(0x100|0x200))grant={parent:idx(boneIndexSize),ratio:f(),rotation:!!(flags&0x100),translation:!!(flags&0x200)};
+function parsePmx(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<17||String.fromCharCode(...v.slice(0,4))!=='PMX ')throw Error('PMX invalide.');const dv=new DataView(buf),version=dv.getFloat32(4,true),headerSize=v[8];if(!Number.isFinite(version)||version<2||version>2.1||headerSize<8||9+headerSize>v.length)throw Error('Version PMX non prise en charge.');const globals=Array.from(v.slice(9,9+headerSize)),enc=globals[0]===0?'utf-16le':'utf-8',dec=textDecoder(enc),addUV=globals[1],vertexIndexSize=globals[2],textureIndexSize=globals[3],materialIndexSize=globals[4],boneIndexSize=globals[5],morphIndexSize=globals[6],rigidIndexSize=globals[7];if(globals[0]>1||addUV>4||![vertexIndexSize,textureIndexSize,materialIndexSize,boneIndexSize,morphIndexSize,rigidIndexSize].every(s=>[1,2,4].includes(s)))throw Error('Paramètres d’en-tête PMX invalides.');let o=9+headerSize;function need(n){if(!Number.isSafeInteger(n)||n<0||o+n>v.length)throw Error('PMX tronqué.')}function str(){need(4);let n=dv.getInt32(o,true);o+=4;if(n<0||o+n>v.length)throw Error('Chaîne PMX invalide.');let s=dec.decode(v.slice(o,o+n));o+=n;return s}function f(){need(4);let x=dv.getFloat32(o,true);o+=4;if(!Number.isFinite(x))throw Error('Valeur PMX non finie.');return x}function idx(size,signed=true){need(size);let x=readIndex(dv,o,size,signed);o+=size;return x}const name=str(),nameEn=str(),comment=str(),commentEn=str();if(!full)return {kind:'pmx',version,name,nameEn,comment,commentEn};need(4);const vertexCount=dv.getInt32(o,true);o+=4;if(vertexCount<0||vertexCount>350000||vertexCount>Math.floor((v.length-o)/37))throw Error('PMX trop complexe ou tronqué.');const positions=new Float32Array(vertexCount*3),normals=new Float32Array(vertexCount*3),uv=new Float32Array(vertexCount*2),joints=new Float32Array(vertexCount*4),weights=new Float32Array(vertexCount*4),weightTypes=new Uint8Array(vertexCount),edgeScales=new Float32Array(vertexCount),subUV=addUV?new Float32Array(vertexCount*2):null,sdefC=new Float32Array(vertexCount*3),sdefR0=new Float32Array(vertexCount*3),sdefR1=new Float32Array(vertexCount*3);for(let i=0;i<vertexCount;i++){positions.set([f(),f(),-f()],i*3);normals.set([f(),f(),-f()],i*3);uv.set([f(),1-f()],i*2);if(subUV){subUV[i*2]=f();subUV[i*2+1]=1-f();for(let k=2;k<addUV*4;k++)f();}need(1);const type=v[o++];weightTypes[i]=type;let js=[0,0,0,0],ws=[0,0,0,0];if(type===0){js[0]=idx(boneIndexSize);ws[0]=1}else if(type===1||type===3){js[0]=idx(boneIndexSize);js[1]=idx(boneIndexSize);ws[0]=f();ws[1]=1-ws[0];if(type===3){sdefC.set([f(),f(),-f()],i*3);sdefR0.set([f(),f(),-f()],i*3);sdefR1.set([f(),f(),-f()],i*3)}}else if(type===2||type===4){for(let k=0;k<4;k++)js[k]=idx(boneIndexSize);for(let k=0;k<4;k++)ws[k]=f()}else throw Error('Type de poids PMX inconnu : '+type);for(let k=0;k<4;k++){joints[i*4+k]=Math.max(0,js[k]);weights[i*4+k]=Math.max(0,ws[k])}edgeScales[i]=f()}need(4);const indexCount=dv.getInt32(o,true);o+=4;if(indexCount<0||indexCount>1500000||indexCount%3||indexCount>(v.length-o)/vertexIndexSize)throw Error('Indices PMX invalides.');const indices=new Uint32Array(indexCount);for(let i=0;i<indexCount;i++)indices[i]=idx(vertexIndexSize,false);need(4);const textureCount=dv.getInt32(o,true);o+=4;if(textureCount<0||textureCount>10000)throw Error('Textures PMX invalides.');const textures=[];for(let i=0;i<textureCount;i++)textures.push(str().replace(/\\/g,'/'));need(4);const materialCount=dv.getInt32(o,true);o+=4;if(materialCount<0||materialCount>4096||materialCount>(v.length-o)/70)throw Error('Nombre de matériaux PMX invalide.');const materials=[];let indexStart=0;for(let i=0;i<materialCount;i++){const mn=str(),mnEn=str(),diffuse=[f(),f(),f(),f()],specular=[f(),f(),f()],specPower=f(),ambient=[f(),f(),f()];need(1);const flags=v[o++],edgeColor=[f(),f(),f(),f()],edgeSize=f(),texture=idx(textureIndexSize),sphere=idx(textureIndexSize);need(1);const sphereMode=v[o++];need(1);const toonFlag=v[o++];const toon=toonFlag===0?idx(textureIndexSize):(need(1),v[o++]);const memo=str();need(4);const count=dv.getInt32(o,true);o+=4;materials.push({name:mn,nameEn:mnEn,diffuse,specular,specPower,ambient,flags,edgeColor,edgeSize,texture,sphere,sphereMode,toonFlag,toon,memo,indexStart,indexCount:count});indexStart+=count}need(4);const boneCount=dv.getInt32(o,true);o+=4;if(boneCount<0||boneCount>4096)throw Error('Trop d’os PMX.');const bones=[];for(let i=0;i<boneCount;i++){const bn=str(),bnEn=str(),pos=[f(),f(),-f()],parent=idx(boneIndexSize);need(4);const layer=dv.getInt32(o,true);o+=4;need(2);const flags=dv.getUint16(o,true);o+=2;let connection;if(flags&1)connection=idx(boneIndexSize);else connection=[f(),f(),-f()];let grant=null;if(flags&(0x100|0x200))grant={parent:idx(boneIndexSize),ratio:f(),rotation:!!(flags&0x100),translation:!!(flags&0x200)};
  // Reflect Z in model and local space. The third column of an orientation
  // changes sign a second time, so cross(Z,X) still yields the local Y axis.
  const fixedAxis=flags&0x400?[f(),f(),-f()]:null;
@@ -3239,11 +3239,20 @@ function parsePmx(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<1
  const externalParentKey=flags&0x2000?idx(4):null;
  let ik=null;if(flags&0x20){const target=idx(boneIndexSize);need(8);const loops=dv.getInt32(o,true);o+=4;const limit=f();need(4);const links=dv.getInt32(o,true);o+=4;if(links<0||links>4096||links>(v.length-o)/(boneIndexSize+1))throw Error('Chaîne IK PMX invalide.');ik={target,loops,limit,links:[]};for(let k=0;k<links;k++){const bone=idx(boneIndexSize);need(1);const limited=!!v[o++];let min=null,max=null;if(limited){const lo=[f(),f(),f()],hi=[f(),f(),f()];if([...lo,...hi].some(v=>!Number.isFinite(v))||lo.some((v,k)=>v>hi[k]))throw Error("Limites IK PMX invalides.");min=[-hi[0],-hi[1],lo[2]];max=[-lo[0],-lo[1],hi[2]]}ik.links.push({bone,limited,min,max})}}bones.push({name:bn,nameEn:bnEn,pos,parent,layer,flags,connection,grant,ik,
   ...(fixedAxis?{fixedAxis}:{}),...(localAxes?{localAxes}:{}),...(externalParentKey!==null?{externalParentKey}:{})})}let morphCount=0,morphs=[];if(o+4<=v.length){morphCount=dv.getInt32(o,true);o+=4;if(morphCount<0||morphCount>10000)throw Error('Morphs PMX invalides.');for(let i=0;i<morphCount;i++){const mn=str(),mnEn=str();need(2);const panel=v[o++],type=v[o++];need(4);const count=dv.getInt32(o,true);o+=4;if(count<0||count>1000000||count>(v.length-o)/4)throw Error('Nombre d’éléments de morph PMX invalide.');const items=[];for(let k=0;k<count;k++){if(type===0){const mi=idx(morphIndexSize),weight=f();if(full)items.push({index:mi,weight})}else if(type===1){const vi=idx(vertexIndexSize,false),offset=[f(),f(),-f()];if(full)items.push({index:vi,offset})}else if(type===2){const bi=idx(boneIndexSize),translation=[f(),f(),-f()],rotation=[-f(),-f(),f(),f()];if(full)items.push({index:bi,translation,rotation})}else if(type>=3&&type<=7){const vi=idx(vertexIndexSize,false),offset=[f(),f(),f(),f()];items.push({index:vi,offset});}else if(type===8){const mi=idx(materialIndexSize);need(1);const operation=v[o++],diffuse=[f(),f(),f(),f()],specular=[f(),f(),f()],specPower=f(),ambient=[f(),f(),f()],edgeColor=[f(),f(),f(),f()],edgeSize=f(),textureTint=[f(),f(),f(),f()],sphereTint=[f(),f(),f(),f()],toonTint=[f(),f(),f(),f()];items.push({index:mi,operation,diffuse,specular,specPower,ambient,edgeColor,edgeSize,textureTint,sphereTint,toonTint});}else if(type===9){idx(morphIndexSize);f()}else if(type===10){idx(rigidIndexSize);need(1);o++;for(let q=0;q<6;q++)f()}else throw Error('Morph PMX non reconnu : '+type)}morphs.push({name:mn,nameEn:mnEn,panel,type,items})}}
-const physics=PhysicsData?.readPmx(buf,o,{enc,boneSize:boneIndexSize,morphSize:morphIndexSize,rigidSize:rigidIndexSize,bones,version,materialIndexSize,vertexIndexSize,positions,joints,weights,weightTypes,materials,indices})||null;return {kind:'pmx',version,name,nameEn,comment,commentEn,physics,trailingBytes:v.length-o,globals:{enc,addUV,vertexIndexSize,textureIndexSize,materialIndexSize,boneIndexSize,morphIndexSize,rigidIndexSize},vertexCount,positions,normals,uv,joints,weights,weightTypes,edgeScales,sdefC,sdefR0,sdefR1,indices,textures,materials,bones,morphs,morphCount};}
+const physics=PhysicsData?.readPmx(buf,o,{enc,boneSize:boneIndexSize,morphSize:morphIndexSize,rigidSize:rigidIndexSize,bones,version,materialIndexSize,vertexIndexSize,positions,joints,weights,weightTypes,materials,indices})||null;return {kind:'pmx',version,name,nameEn,comment,commentEn,physics,trailingBytes:v.length-o,globals:{enc,addUV,vertexIndexSize,textureIndexSize,materialIndexSize,boneIndexSize,morphIndexSize,rigidIndexSize},vertexCount,positions,normals,uv,joints,weights,weightTypes,edgeScales,subUV,sdefC,sdefR0,sdefR1,indices,textures,materials,bones,morphs,morphCount};}
 function parsePmd(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<283||readAscii(v,0,3)!=='Pmd')throw Error('PMD invalide.');const dv=new DataView(buf),version=dv.getFloat32(3,true),dec=decSJIS(),name=fixed(v,7,20,dec),comment=fixed(v,27,256,dec);if(!full)return {kind:'pmd',version,name,comment};let o=283;const need=n=>{if(!Number.isSafeInteger(n)||n<0||o+n>v.length)throw Error('PMD tronqué.')};need(4);const vertexCount=dv.getUint32(o,true);o+=4;if(vertexCount>350000||vertexCount>Math.floor((v.length-o)/38))throw Error('PMD trop complexe ou tronqué.');const positions=new Float32Array(vertexCount*3),normals=new Float32Array(vertexCount*3),uv=new Float32Array(vertexCount*2),joints=new Float32Array(vertexCount*4),weights=new Float32Array(vertexCount*4),weightTypes=new Uint8Array(vertexCount),edgeScales=new Float32Array(vertexCount);for(let i=0;i<vertexCount;i++){need(38);positions.set([dv.getFloat32(o,true),dv.getFloat32(o+4,true),-dv.getFloat32(o+8,true)],i*3);normals.set([dv.getFloat32(o+12,true),dv.getFloat32(o+16,true),-dv.getFloat32(o+20,true)],i*3);uv.set([dv.getFloat32(o+24,true),1-dv.getFloat32(o+28,true)],i*2);const b0=dv.getUint16(o+32,true),b1=dv.getUint16(o+34,true),w=dv.getUint8(o+36)/100;joints.set([b0,b1,0,0],i*4);weights.set([w,1-w,0,0],i*4);weightTypes[i]=1;edgeScales[i]=v[o+37]?0:1;o+=38}need(4);const indexCount=dv.getUint32(o,true);o+=4;if(indexCount>1500000||indexCount%3||indexCount>(v.length-o)/2)throw Error('Indices PMD invalides.');const indices=new Uint32Array(indexCount);for(let i=0;i<indexCount;i++){need(2);indices[i]=dv.getUint16(o,true);o+=2}need(4);const materialCount=dv.getUint32(o,true);o+=4;if(materialCount>4096||materialCount>(v.length-o)/70)throw Error('Matériaux PMD invalides.');const materials=[],textures=[];let indexStart=0;for(let i=0;i<materialCount;i++){need(70);const diffuse=[dv.getFloat32(o,true),dv.getFloat32(o+4,true),dv.getFloat32(o+8,true),dv.getFloat32(o+12,true)],specPower=dv.getFloat32(o+16,true),specular=[dv.getFloat32(o+20,true),dv.getFloat32(o+24,true),dv.getFloat32(o+28,true)],ambient=[dv.getFloat32(o+32,true),dv.getFloat32(o+36,true),dv.getFloat32(o+40,true)],toon=v[o+44],edge=v[o+45],count=dv.getUint32(o+46,true),raw=fixed(v,o+50,20,dec);o+=70;let texture=-1,sphere=-1,sphereMode=0;for(const part of raw.split('*').filter(Boolean)){let idx=textures.indexOf(part);if(idx<0){idx=textures.length;textures.push(part)}if(/\.sph$/i.test(part)){sphere=idx;sphereMode=1}else if(/\.spa$/i.test(part)){sphere=idx;sphereMode=2}else texture=idx}materials.push({name:'material-'+i,diffuse,specular,specPower,ambient,flags:edge?0x10:0,edgeColor:[0,0,0,1],edgeSize:edge?1:0,texture,sphere,sphereMode,toonFlag:1,toon,indexStart,indexCount:count});indexStart+=count}need(2);const boneCount=dv.getUint16(o,true);o+=2;const bones=[];for(let i=0;i<boneCount;i++){need(39);const bn=fixed(v,o,20,dec),parent=dv.getUint16(o+20,true),tail=dv.getUint16(o+22,true),type=v[o+24],ikParent=dv.getUint16(o+25,true),pos=[dv.getFloat32(o+27,true),dv.getFloat32(o+31,true),-dv.getFloat32(o+35,true)];bones.push({name:bn,nameEn:'',pos,parent:parent===0xffff?-1:parent,layer:0,flags:0,connection:tail===0xffff?-1:tail,grant:null,ik:null,pmdType:type,ikParent});o+=39}need(2);const ikCount=dv.getUint16(o,true);o+=2;for(let i=0;i<ikCount;i++){need(11);const bone=dv.getUint16(o,true),target=dv.getUint16(o+2,true),links=v[o+4],loops=dv.getUint16(o+5,true),limit=dv.getFloat32(o+7,true);o+=11;const arr=[];for(let k=0;k<links;k++){need(2);arr.push({bone:dv.getUint16(o,true),limited:false,min:null,max:null});o+=2}if(bones[bone])bones[bone].ik={target,loops,limit,links:arr}}const morphs=[],pmmMorphNames=[];let rawMorphCount=0;
 // PMD facial morph indices reference the base morph, not the vertex array.
 if(o<v.length){need(2);const mc=dv.getUint16(o,true);rawMorphCount=mc;o+=2;if(mc>10000)throw Error('Trop de morphs PMD.');const raw=[];for(let i=0;i<mc;i++){need(25);const mn=fixed(v,o,20,dec),n=dv.getUint32(o+20,true),type=v[o+24];o+=25;if(n>1000000)throw Error('Morph PMD trop complexe.');const items=[];for(let k=0;k<n;k++){need(16);const index=dv.getUint32(o,true),offset=[dv.getFloat32(o+4,true),dv.getFloat32(o+8,true),-dv.getFloat32(o+12,true)];o+=16;items.push({index,offset});}raw.push({name:mn,type,items});pmmMorphNames.push(mn);}const base=raw.find(m=>m.type===0);for(const m of raw){if(m.type===0)continue;const items=m.items.map(it=>{const index=base?.items[it.index]?.index;if(index===undefined||index>=vertexCount)throw Error('Index de morph PMD invalide.');return {...it,index};});morphs.push({name:m.name,nameEn:'',type:1,panel:m.type,items});}}
-const physics=PhysicsData?.readPmd(buf,o,{bones,rawMorphCount})||null;return {kind:'pmd',version,name,nameEn:'',comment,commentEn:'',pmmMorphNames,physics,trailingBytes:v.length-o,vertexCount,positions,normals,uv,joints,weights,weightTypes,edgeScales,indices,textures,materials,bones,morphs,morphCount:morphs.length};}
+const tail={bones,rawMorphCount},physics=PhysicsData?.readPmd(buf,o,tail)||null;
+for(const mat of materials){
+ const path=tail.toonNames?.[mat.toon];
+ if(!path)continue;
+ const builtIn=/^toon(0[1-9]|10)\.bmp$/i.exec(path);
+ if(builtIn){mat.toon=Number(builtIn[1])-1;continue;}
+ if(!textures.includes(path))textures.push(path);
+ mat.toonFlag=0;mat.toon=textures.indexOf(path);
+}
+return {kind:'pmd',version,name,nameEn:'',comment,commentEn:'',pmmMorphNames,physics,trailingBytes:v.length-o,vertexCount,positions,normals,uv,joints,weights,weightTypes,edgeScales,indices,textures,materials,bones,morphs,morphCount:morphs.length};}
 function decodeVpdBytes(input){const b=new Uint8Array(input);if(b[0]===255&&b[1]===254)return new TextDecoder('utf-16le').decode(b);if(b[0]===254&&b[1]===255)return new TextDecoder('utf-16be').decode(b);try{return new TextDecoder('utf-8',{fatal:true}).decode(b);}catch{return decSJIS().decode(b);}}
 function parseVpd(text,{full=false}={}){
  if(!/Vocaloid Pose Data file/i.test(text))throw Error('VPD invalide.');
@@ -4955,14 +4964,17 @@ function normalizeClip(c){
 }
 root.PulseMotionSync={normalize,sourceTime,normalizeClip,phaseAt};if(typeof module!=='undefined')module.exports=root.PulseMotionSync;
 })(typeof window!=='undefined'?window:globalThis);
-</script><script>/* V22: bounded PMX surface morphs; UV0, diffuse RGBA and texture/sphere tints.
- * Edge colour and width follow material morphs. No specular/ambient/toon or extra UV rendering. */
+</script><script>/* PMX material and UV animation, edge masks and depth order for transparent layers. */
 (function(root){'use strict';
 const finite=(a,n,label)=>{if(!Array.isArray(a)||a.length!==n||a.some(v=>!Number.isFinite(v)))throw Error(label+' non fini ou incomplet.');};
 function validate(model){
  const morphs=model.morphs||[];let items=0;
  if(model.edgeScales && model.edgeScales.length!==model.vertexCount)throw Error('Masque de contour incomplet.');
- for(const m of model.materials||[])if(m.flags&0x10){
+ for(const m of model.materials||[]){
+  if(m.specular)finite(m.specular,3,'Reflet');
+  if(m.ambient)finite(m.ambient,3,'Ambiance');
+  if(m.specPower!==undefined&&!Number.isFinite(m.specPower))throw Error('Exposant spéculaire non fini.');
+  if(!(m.flags&0x10))continue;
   finite(m.edgeColor,4,'Couleur de contour');
   if(!Number.isFinite(m.edgeSize))throw Error('Épaisseur de contour non finie.');
  }
@@ -4990,36 +5002,96 @@ function validate(model){
  }
  return true;
 }
-function edge(m,a){
- // PMX 0x10 enables edges. Point and line materials have no triangle silhouette.
- if(!(m.flags&0x10)||(m.flags&0xc0))return null;
- const bound=(v,limit)=>Number.isFinite(v)?Math.min(limit,Math.max(0,v)):0;
- const size=bound(a?m.edgeSize*a.widthMul+a.widthAdd:m.edgeSize,8);
- const color=m.edgeColor.map((v,k)=>bound(a?v*a.em[k]+a.ea[k]:v,1));
- return size&&color[3]?{size,color}:null;
+// Coefficients in PMX material-record order. Combine global (-1) and local
+// morphs once per material, never once per (global item, material) pair.
+const groups=[
+ ['diffuse',0],['specular',4],['specPower',7],['ambient',8],['edgeColor',11],
+ ['edgeSize',15],['textureTint',16],['sphereTint',20],['toonTint',24]
+];
+const bound=(v,limit)=>Number.isFinite(v)?Math.min(limit,Math.max(0,v)):0;
+function coefficients(){
+ return {mul:new Float64Array(28).fill(1),add:new Float64Array(28)};
 }
-function baseMaterial(m){return {edge:edge(m),diffuse:[...m.diffuse],textureMul:[1,1,1,1],textureAdd:[0,0,0,0],sphereMul:[1,1,1,1],sphereAdd:[0,0,0,0]};}
+function contribute(target,item,w){
+ const mul=item.operation===0,values=mul?target.mul:target.add;
+ for(const [name,first] of groups){
+  const vector=item[name];
+  const n=typeof vector==='number'?1:vector.length;
+  for(let k=0;k<n;k++){
+   const i=first+k,x=n===1?vector:vector[k];
+   const v=mul?values[i]*(1+(x-1)*w):values[i]+x*w;
+   values[i]=Math.max(-65536,Math.min(65536,v));
+  }
+ }
+}
+function baseMaterial(m,all=null,local=null){
+ const factor=i=>(all?.mul[i]??1)*(local?.mul[i]??1);
+ const delta=i=>(all?.add[i]??0)+(local?.add[i]??0);
+ const value=(n,i,max)=>bound(n*factor(i)+delta(i),max);
+ const rgb=(vec,i,max=16)=>vec.map((n,k)=>value(n,i+k,max));
+ const tint=(i,f)=>[f(i),f(i+1),f(i+2),f(i+3)];
+ let edge=null;
+ if((m.flags&0x10)&&!(m.flags&0xc0)){
+  const size=value(m.edgeSize,15,8),color=rgb(m.edgeColor,11,1);
+  if(size&&color[3])edge={size,color};
+ }
+ const diffuse=rgb(m.diffuse,0);
+ diffuse[3]=Math.min(1,diffuse[3]);
+ return {edge,diffuse,specular:rgb(m.specular||[0,0,0],4),specPower:value(m.specPower||0,7,256),
+  ambient:rgb(m.ambient||[0,0,0],8),textureMul:tint(16,factor),textureAdd:tint(16,delta),
+  sphereMul:tint(20,factor),sphereAdd:tint(20,delta),toonMul:tint(24,factor),toonAdd:tint(24,delta)};
+}
 function evaluate(model,weights){
- let uv=null,materials=null,accum=null;
+ let uv=null,subUV=null,materials=null,batches=null;
  for(const [m,w] of weights){
   if(!Number.isFinite(w)||Math.abs(w)<1e-7)continue;
-  if(m.type===3){uv||=new Float32Array(model.uv);for(const it of m.items){uv[it.index*2]+=it.offset[0]*w;uv[it.index*2+1]-=it.offset[1]*w;}}
+  if(m.type===3||(m.type===4&&model.subUV)){
+   const data=m.type===3?(uv??=new Float32Array(model.uv)):(subUV??=new Float32Array(model.subUV));
+   for(const it of m.items){
+    data[it.index*2]+=it.offset[0]*w;
+    data[it.index*2+1]-=it.offset[1]*w;
+   }
+  }
   if(m.type===8){
-   accum||=model.materials.map(()=>({dm:[1,1,1,1],da:[0,0,0,0],tm:[1,1,1,1],ta:[0,0,0,0],sm:[1,1,1,1],sa:[0,0,0,0],em:[1,1,1,1],ea:[0,0,0,0],widthMul:1,widthAdd:0}));
-   for(const it of m.items){const targets=it.index===-1?accum:[accum[it.index]];
-    for(const a of targets){
-     for(const [field,prefix] of [['diffuse','d'],['textureTint','t'],['sphereTint','s'],['edgeColor','e']])for(let k=0;k<4;k++){
-      if(it.operation===0)a[prefix+'m'][k]*=1+(it[field][k]-1)*w;
-      else a[prefix+'a'][k]+=it[field][k]*w;
-     }
-     if(it.operation===0)a.widthMul*=1+(it.edgeSize-1)*w;
-     else a.widthAdd+=it.edgeSize*w;
-    }
+   batches??=new Map();
+   for(const item of m.items){
+    if(!batches.has(item.index))batches.set(item.index,coefficients());
+    contribute(batches.get(item.index),item,w);
    }
   }
  }
- if(accum)materials=accum.map((a,i)=>({edge:edge(model.materials[i],a),diffuse:model.materials[i].diffuse.map((v,k)=>v*a.dm[k]+a.da[k]),textureMul:a.tm,textureAdd:a.ta,sphereMul:a.sm,sphereAdd:a.sa}));
- return {uv,materials};
+ if(batches)materials=model.materials.map((m,i)=>baseMaterial(m,batches.get(-1),batches.get(i)));
+ return subUV?{uv,subUV,materials}:{uv,materials};
+}
+function options(model){
+ const modes=model.materials;
+ const flags=model.kind==='pmx'&&modes.some(m=>m.flags&12);
+ const warnings=[];
+ if(model.kind==='pmx'&&!flags)warnings.push('Aucun drapeau d’ombre PMX actif. Ombres de scène appliquées par défaut.');
+ if(modes.some(m=>m.flags&0xc0))warnings.push('Modes point et ligne ignorés, triangles conservés sans contour.');
+ if(modes.some(m=>m.flags&32))warnings.push('Couleur par sommet PMX ignorée.');
+ if(modes.some(m=>m.sphereMode===3)&&!model.subUV)warnings.push('Sous-texture sphérique désactivée car UV1 est absent.');
+ if(modes.some(m=>m.sphereMode>3))warnings.push('Mode de sphère inconnu, réflexion ignorée.');
+ if(modes.some(m=>m.toonFlag===1&&m.toon>=0&&m.toon<10))
+  warnings.push('Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.');
+ if(modes.some(m=>m.toonFlag>1||(m.toonFlag===1&&m.toon>9&&m.toon!==255)))
+  warnings.push('Numéro de dégradé toon inconnu, éclairage standard retenu.');
+ if(modes.some(m=>m.texture>=0||m.diffuse[3]<.98))
+  warnings.push('Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.');
+ if(modes.some(m=>m.flags&16))
+  warnings.push('Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.');
+ if(modes.some(m=>m.toonFlag===0&&m.toon>=0||m.specular?.some(x=>x>0)||m.ambient?.some(x=>x>0)))
+  warnings.push('Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.');
+ if(modes.some(m=>m.sphereMode&&m.sphere<0))
+  warnings.push('Sphère sans texture associée, réflexion ignorée.');
+ const invalid=new Set();
+ for(const m of modes){
+  if(m.texture>=model.textures.length||m.texture< -1)invalid.add('diffuse');
+  if(m.sphereMode&&(m.sphere>=model.textures.length||m.sphere< -1))invalid.add('sphère');
+  if(m.toonFlag===0&&(m.toon>=model.textures.length||m.toon< -1))invalid.add('toon');
+ }
+ for(const channel of invalid)warnings.push('Indice de texture '+channel+' hors table. Canal ignoré.');
+ return {flags,warnings};
 }
 // Approximate the material centre with at most eight sampled triangles.
 // Accumulate once in bone space so animated layers sort without CPU skinning.
@@ -5050,7 +5122,7 @@ function viewDepth(part,view){
  }
  return z;
 }
-root.PulseMMDSurface={validate,evaluate,baseMaterial,depthSamples,viewDepth};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
+root.PulseMMDSurface={validate,evaluate,baseMaterial,options,depthSamples,viewDepth};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
 })(typeof window!=='undefined'?window:globalThis);
 </script><script>/* Local image/asset validation. No network fetch is performed by this module. */
 (function(root){
@@ -5092,7 +5164,7 @@ function resolveTexture(files,modelPath,requested){
 function validateModel(m){
  if(!m.vertexCount||m.vertexCount>350000||!m.indices?.length||m.indices.length%3||m.indices.length>1500000)throw Error('Géométrie MMD hors limite ou vide.');
  if(!m.bones?.length||m.bones.length>1024)throw Error('Le runtime attend de 1 à 1024 os.');
- for(const array of [m.positions,m.normals,m.uv,m.weights,m.joints,...[m.sdefC,m.sdefR0,m.sdefR1,m.edgeScales].filter(Boolean)])for(const v of array)if(!Number.isFinite(v))throw Error('Géométrie MMD non finie.');
+ for(const array of [m.positions,m.normals,m.uv,m.weights,m.joints,...[m.sdefC,m.sdefR0,m.sdefR1,m.edgeScales,m.subUV].filter(Boolean)])for(const v of array)if(!Number.isFinite(v))throw Error('Géométrie MMD non finie.');
  if(m.weightTypes?.some(t=>t===3)&&![m.sdefC,m.sdefR0,m.sdefR1].every(a=>a?.length===m.vertexCount*3))throw Error('Données SDEF manquantes.');
  for(const index of m.indices)if(index<0||index>=m.vertexCount)throw Error('Index de sommet MMD invalide.');
  for(let i=0;i<m.joints.length;i++)if(m.weights[i]>0&&(m.joints[i]<0||m.joints[i]>=m.bones.length))throw Error('Poids lié à un os absent.');
@@ -5103,9 +5175,10 @@ function validateModel(m){
  let total=0;for(const mat of m.materials){if(!Number.isInteger(mat.indexCount)||mat.indexCount<0||mat.indexCount%3)throw Error('Plage de matériau invalide.');total+=mat.indexCount;}
  if(total!==m.indices.length)throw Error('Les matériaux ne couvrent pas les indices.');
  (root.PulseMMDSurface||(typeof require==='function'?require('./mmd-surface.js'):null))?.validate(m);const warnings=[...(plan?.warnings||[])];if(m.weightTypes?.some(t=>t===3||t===4))warnings.push('SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.');
- if(m.morphs?.some(x=>![0,1,2,3,8].includes(x.type)))warnings.push('Morphs UV supplémentaires/flip/impulsion non appliqués.');if(m.morphs?.some(x=>x.type===8))warnings.push('Morphs matériau partiels : diffuse RGBA et teintes texture/sphère actives ; specular, ambient et toon non appliqués.');
- if(m.materials.some(mat=>mat.flags&0x10))warnings.push('Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.');
- warnings.push('Dynamique secondaire expérimentale, sans Bullet. Toon simplifié.');
+ if(m.morphs?.some(x=>![0,1,2,3,8].includes(x.type)&&!(x.type===4&&m.subUV)))warnings.push('Morphs UV non exploités, flip ou impulsion non appliqués.');
+ const surface=root.PulseMMDSurface||(typeof require==='function'?require('./mmd-surface.js'):null);
+ if(surface)warnings.push(...surface.options(m).warnings);
+ warnings.push('Dynamique secondaire expérimentale, sans Bullet.');
  if(m.physics?.softBodies)warnings.push(...m.physics.warnings);
  return warnings;
 }
@@ -7059,7 +7132,7 @@ root.PulseStagePost=StagePost;
             if(!s)continue;
             vertices+=number(s.vertices);triangles+=number(s.triangles);
             // Position, normal, UV, 4 indices, weights, type, SDEF and possible edge width.
-            geometryBytes+=number(s.vertices)*108+number(s.triangles)*(s.triangles>=45000?36:12);
+            geometryBytes+=number(s.vertices)*(s.subUV?116:108)+number(s.triangles)*(s.triangles>=45000?36:12);
             dynamics+=number(m.physics?.bodies);
         }
         const metrics={vertices,triangles,geometryBytes,dynamics};
@@ -8259,11 +8332,12 @@ layout(location=5) in float skinType; layout(location=6) in vec3 sdefC; layout(l
 layout(location=9) in mat4 instanceWorld;
 layout(location=13) in vec4 instanceTint;
 layout(location=14) in float edgeScale;
+layout(location=15) in vec2 subUV;
 uniform vec3 uOutline;
 uniform bool uInstanced;
 uniform vec4 uColor;
 uniform float uGlow;
-out vec3 vNormal; out vec3 vWorld; out vec2 vUV; flat out vec4 vTint;
+out vec3 vNormal; out vec3 vWorld; out vec2 vUV, vSubUV; flat out vec4 vTint;
 mat4 bone(int j){return mat4(texelFetch(uBones,ivec2(0,j),0),texelFetch(uBones,ivec2(1,j),0),texelFetch(uBones,ivec2(2,j),0),texelFetch(uBones,ivec2(3,j),0));}
 ${root.PulseSkinning.glsl}
 void main(){
@@ -8273,7 +8347,7 @@ void main(){
     vec4 world=model*vec4(p,1.0);
     // uMVP is view-projection only for instanced geometry.
     gl_Position=uMVP*(uInstanced?world:vec4(p,1.0));
-    vWorld=world.xyz; vNormal=normalize(mat3(transpose(inverse(model)))*n); vUV=uv;
+    vWorld=world.xyz; vNormal=normalize(mat3(transpose(inverse(model)))*n); vUV=uv; vSubUV=subUV;
     vTint=uInstanced?instanceTint:vec4(uColor.rgb,uGlow);
     if(uOutline.z>0. && gl_Position.w>0.) {
         // Expand in CSS pixels after skinning, with bounded perspective falloff.
@@ -8286,8 +8360,13 @@ void main(){
     const FRAG = `#version 300 es
 precision highp float;
 in vec3 vNormal, vWorld;
-in vec2 vUV;
+in vec2 vUV, vSubUV;
 flat in vec4 vTint;
+uniform bool uMMD, uNoReceive, uTwoSides;
+uniform vec3 uAmbient;
+uniform vec4 uSpecular, uToonMul, uToonAdd;
+uniform int uRamp;
+uniform sampler2D uToonMap;
 uniform vec4 uColor, uTexMul, uTexAdd, uSphereMul, uSphereAdd;
 uniform vec3 uEye, uAccent, uLightColor;
 uniform float uLightIntensity;
@@ -8306,6 +8385,24 @@ uniform vec3 key;
 vec3 tint(vec3 c,vec4 m,vec4 a){vec3 q=mix(vec3(1.0),c*m.rgb,m.a);return clamp(q+(q-vec3(1.0))*a.a,0.0,1.0)+a.rgb;}
 vec3 linearRGB(vec3 c) {
     return mix(c/12.92, pow(max((c+.055)/1.055,vec3(0.)),vec3(2.4)), step(.04045,c));
+}
+// A supplied ramp is sampled from the lit top to the dark bottom, without
+// wrapping the end texels. Shared ramps use ten locally generated responses.
+vec3 toonRamp(float incidence) {
+    vec3 band;
+    if(uRamp<0) {
+        float pad=.5/float(textureSize(uToonMap,0).y);
+        band=texture(uToonMap,vec2(.5,clamp(.5-.5*incidence,pad,1.-pad))).rgb;
+    } else {
+        float id=float(uRamp-1), setId=floor(id/5.);
+        float m=mod(id,5.);
+        float center=m*.0625-.15;
+        float width=.02+.12*setId;
+        float ramp=smoothstep(center-width,center+width,incidence);
+        vec3 hue=mix(vec3(.71,.75,.86),vec3(.86,.74,.72),m*.25);
+        band=mix(hue*(.88+.09*setId),vec3(1.),ramp);
+    }
+    return linearRGB(tint(band,uToonMul,uToonAdd));
 }
 // Single directional Cook-Torrance lobe. glTF stores roughness in G and metalness in B.
 vec3 gltfLight(vec3 albedo,vec3 n,vec3 view,float lit) {
@@ -8383,7 +8480,9 @@ vec3 air(vec3 radiance, vec3 view, vec3 q, float distanceToEye) {
     return mix(radiance,scatter,opacity);
 }
 void main() {
-    vec4 tex = uTexture ? texture(uMap,vUV) : vec4(1.);
+    // PMX vertices are stored bottom-up internally. Decoders upload row zero first.
+    vec2 sampleUV=uMMD?vec2(vUV.x,1.-vUV.y):vUV;
+    vec4 tex = uTexture ? texture(uMap,sampleUV) : vec4(1.);
     float alpha = uColor.a*tex.a;
     if (alpha < (uDepthPass ? .5 : .02)) discard;
     if (uDepthPass) { frag=vec4(0.); return; }
@@ -8396,6 +8495,7 @@ void main() {
     }
     vec3 pigment = uTexture ? tint(tex.rgb,uTexMul,uTexAdd) : vec3(1.);
     vec3 n=normalize(vNormal), view=normalize(uEye-vWorld);
+    if(uMMD&&uTwoSides&&dot(n,view)<0.)n=-n;
     float ndl=dot(n,key), facing=clamp(abs(dot(n,view)),0.,1.);
     float rim=pow(1.-facing,3.), distanceToEye=length(uEye-vWorld);
     vec3 color;
@@ -8416,6 +8516,7 @@ void main() {
         vec3 q=(uLightVP*vec4(vWorld,1.)).xyz*.5+.5;
         float thickness;
         float lit=visibility(q,ndl,thickness);
+        if(uMMD&&uNoReceive)lit=1.;
         float diffuse=mix(.22,.96,max(0.,ndl)*lit);
         if(uNativeToon)diffuse=.25+floor(clamp(ndl*lit,0.,1.)*3.999)*.24;
         vec3 lighting=vec3(diffuse);
@@ -8427,6 +8528,16 @@ void main() {
         }
         color=albedo*(lighting*uLightColor*uLightIntensity+vTint.a)
               +linearRGB(uAccent)*rim*.065*uLightIntensity;
+        if(uMMD){
+            // PMX stores an exponent for its direct highlight and a separate
+            // ambient colour. Keep both in the same linear pass as the light.
+            vec3 irradiance=uLightColor*uLightIntensity;
+            float facingLight=max(0.,dot(n,normalize(key+view+vec3(1e-6))));
+            float spot=pow(facingLight,max(1.,uSpecular.w))*max(0.,ndl)*lit;
+            vec3 band=uRamp==0?vec3(1.):toonRamp(mix(-1.,ndl,lit));
+            color=band*color+linearRGB(pigment)*linearRGB(uAmbient)
+                  +linearRGB(uSpecular.rgb)*spot*irradiance;
+        }
         if(uMaterial==3 && vTint.a==0.)color=gltfLight(albedo,n,view,lit);
         if(uWash.w>0.){
             // Two moving lights on opposite sides of the apron, in linear RGB.
@@ -8439,9 +8550,11 @@ void main() {
     }
     if(uSphere) {
         vec3 viewNormal=normalize(mat3(uView)*n);
-        vec3 sp=tint(texture(uSphereMap,viewNormal.xy*.5+.5).rgb,uSphereMul,uSphereAdd);
+        vec2 suv=uSphereMode==3?vSubUV:viewNormal.xy*.5+.5;
+        if(uMMD)suv.y=1.-suv.y;
+        vec3 sp=tint(texture(uSphereMap,suv).rgb,uSphereMul,uSphereAdd);
         if(uCinema)sp=linearRGB(sp);
-        if(uSphereMode==1)color*=sp;else if(uSphereMode==2)color+=sp;
+        if(uSphereMode==1||uSphereMode==3)color*=sp;else if(uSphereMode==2)color+=sp;
     }
     if(uCinema)color=uLinearOutput?clamp(color,vec3(0.),vec3(256.)):filmic(color);
     else color=mix(color,vec3(.025,.03,.065),1.-exp(-distanceToEye*.007));
@@ -8532,7 +8645,7 @@ void main() {
         }
         initGL() { const gl = this.gl; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
             throw Error(gl.getShaderInfoLog(s)); return s; } const vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'RigidPalette', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'NativeToon', 'Material', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'ShadowSpan', 'Shafts'])
+            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'RigidPalette', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'NativeToon', 'Material', 'MMD', 'NoReceive', 'TwoSides', 'Ambient', 'Specular', 'Ramp', 'ToonMap', 'ToonMul', 'ToonAdd', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'ShadowSpan', 'Shafts'])
             this.u[k] = gl.getUniformLocation(p, 'u' + k); gl.useProgram(p); gl.uniform1i(this.u.Map, 0); gl.uniform1i(this.u.Bones, 1); gl.uniform1i(this.u.SphereMap, 2); this.boneCapacity=Math.min(1024,gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.boneTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, this.boneCapacity, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
             this.shadow = null;
             this.shadowUnavailable = false;
@@ -8551,6 +8664,7 @@ void main() {
             this.lightVP = mul(ortho, lookAt([-5,11,10],[0,1,0]));
             gl.uniformMatrix4fv(this.u.LightVP,false,this.lightVP);
             gl.uniform1i(this.u.Depth,3);
+            gl.uniform1i(this.u.ToonMap,4);
             gl.uniform1i(this.u.MetalMap,7);
             this.u.Instanced = gl.getUniformLocation(p, 'uInstanced');
             this.u.Outline = gl.getUniformLocation(p, 'uOutline');
@@ -8560,7 +8674,7 @@ void main() {
             this.instancing = typeof gl.drawElementsInstanced === 'function' && typeof gl.vertexAttribDivisor === 'function';
         }
         upload(data) { const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao); let bufferBytes=data.indices.byteLength;
-        const buffers = [],attributes=[]; for (const [loc, array, size] of [[0, data.positions, 3], [1, data.normals, 3], [2, data.uv, 2], [3, data.joints, 4], [4, data.weights, 4], [5,data.skinTypes,1], [6,data.sdefC,3], [7,data.sdefR0,3], [8,data.sdefR1,3], [14,data.edgeScales,1]]) {
+        const buffers = [],attributes=[]; for (const [loc, array, size] of [[0, data.positions, 3], [1, data.normals, 3], [2, data.uv, 2], [3, data.joints, 4], [4, data.weights, 4], [5,data.skinTypes,1], [6,data.sdefC,3], [7,data.sdefR0,3], [8,data.sdefR1,3], [14,data.edgeScales,1],[15,data.subUV,2]]) {
             if (!array) {
                 gl.disableVertexAttribArray(loc);
                 gl.vertexAttrib4f(loc, 0, 0, 0, loc === 4 ? 1 : 0);
@@ -8575,7 +8689,7 @@ void main() {
         } const ib = gl.createBuffer(); buffers.push(ib); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW); gl.bindVertexArray(null); return { ...data, vao, buffers, attributes, bufferBytes, indexBuffer:ib, positionBuffer:buffers[0]||null, uvBuffer:data.uv?buffers[2]:null, count: data.indices.length }; }
         uploadMMDPart(shared, indices) {
             const gl=this.gl,vao=gl.createVertexArray();gl.bindVertexArray(vao);
-            for(const loc of [0,1,2,3,4,5,6,7,8,14]){const a=shared.attributes[loc];if(a){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,a.size,gl.FLOAT,false,0,0);}else{gl.disableVertexAttribArray(loc);gl.vertexAttrib4f(loc,0,0,0,loc===4?1:0);}}
+            for(const loc of [0,1,2,3,4,5,6,7,8,14,15]){const a=shared.attributes[loc];if(a){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,a.size,gl.FLOAT,false,0,0);}else{gl.disableVertexAttribArray(loc);gl.vertexAttrib4f(loc,0,0,0,loc===4?1:0);}}
             const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);gl.bindVertexArray(null);
             return {...shared,vao,buffers:[ib],bufferBytes:indices.byteLength,indexBuffer:ib,indices,count:indices.length,sharedVertexBuffers:true};
         }
@@ -8806,6 +8920,7 @@ void main() {
             const gl = this.gl, u = this.u;
             gl.depthMask(true);
             gl.uniform1i(u.Instanced, 1);
+            gl.uniform1i(u.MMD, 0);
             gl.uniform1i(u.Skinned, 0);
             gl.uniform1i(u.Texture, 0);
             gl.uniform1i(u.Sphere, 0);
@@ -9368,7 +9483,8 @@ void main() {
             this.edgeDraws = 0;
             this.nonRigidPalettes=0;this.paletteUploads=0;const palettes=new Map();let lastPalette=null;
             const draw = (n, matrix, depth, layer=0) => {
-                if(depth&&n.skipShadow)return;
+                const material=cinema&&n.surface;
+                gl.uniform1i(this.u.MMD,!!material);
                 const geo=n.renderGeo;
                 this.trianglesSubmitted+=geo.count/3;
                 this.trianglesSaved+=(n.geo.count-geo.count)/3;
@@ -9388,6 +9504,19 @@ void main() {
                     gl.uniform4fv(this.u.TexAdd,n.surface?.textureAdd||[0,0,0,0]);
                     gl.uniform4fv(this.u.SphereMul,n.surface?.sphereMul||[1,1,1,1]);
                     gl.uniform4fv(this.u.SphereAdd,n.surface?.sphereAdd||[0,0,0,0]);
+                    if(material){
+                        gl.uniform1i(this.u.NoReceive,!!n.noReceive);
+                        gl.uniform1i(this.u.TwoSides,!n.cull);
+                        gl.uniform3fv(this.u.Ambient,material.ambient);
+                        gl.uniform4f(this.u.Specular,...material.specular,material.specPower);
+                        gl.uniform1i(this.u.Ramp,n.toonTexture?-1:n.ramp);
+                        gl.uniform4fv(this.u.ToonMul,material.toonMul);
+                        gl.uniform4fv(this.u.ToonAdd,material.toonAdd);
+                        if(n.toonTexture){
+                            gl.activeTexture(gl.TEXTURE4);
+                            gl.bindTexture(gl.TEXTURE_2D,n.toonTexture);
+                        }
+                    }
                     const emission=n.surface&&nativeEffects?.has('autoluminous')&&Math.max(...n.color.slice(0,3))>.88 ? .26 : 0;
                     gl.uniform1i(this.u.NativeToon,!!(n.surface&&nativeEffects?.has('toon')));
                     gl.uniform1f(this.u.Glow, (n.glow || 0)+emission);
@@ -9416,7 +9545,13 @@ void main() {
                     gl.bindTexture(gl.TEXTURE_2D, this.boneTex);
                     if(lastPalette!==n.skin){gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 4, n.skin.joints.length, gl.RGBA, gl.FLOAT, matrices);lastPalette=n.skin;this.paletteUploads++;}
                 }
-                gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);
+                if(material&&n.cull){
+                    // Right-handed projection reverses PMX's front-facing winding.
+                    gl.enable(gl.CULL_FACE);
+                    gl.cullFace(gl.FRONT);
+                    try{gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);}
+                    finally{gl.cullFace(gl.BACK);gl.disable(gl.CULL_FACE);}
+                }else gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);
                 const edge = n.surface?.edge;
                 if (!depth && layer !== 6 && cinema && edge && n.color[3] >= .98 && geo.count) {
                     this.trianglesSubmitted+=geo.count/3;
@@ -9453,7 +9588,7 @@ void main() {
                 try {
                     for (let i=firstActor; i<list.length; i++) {
                         const n = list[i];
-                        if ((n.color?.[3] ?? 1) < .98) continue;
+                        if (n.skipShadow||n.noCast||(n.color?.[3] ?? 1) < .98) continue;
                         draw(n, this.lightVP, true);
                         this.shadowDraws++;
                     }
@@ -9555,7 +9690,15 @@ void main() {
             let textureReductions=0;
             let textureBytes=0;
             const current=()=>this.available&&generation===(this.contextGeneration||0);
-            for(const path of pmx.textures){
+            const paths=[...pmx.textures],ramps=new Map();
+            for(const mat of pmx.materials){
+                if(mat.toonFlag!==1||mat.toon<0||mat.toon>9||ramps.has(mat.toon))continue;
+                const path='toon'+String(mat.toon+1).padStart(2,'0')+'.bmp';
+                const local=root.PulseMMDCompat.resolveTexture(textureFiles,name,path);
+                if(local.file&&!paths.includes(path))paths.push(path);
+                ramps.set(mat.toon,local.file?paths.indexOf(path):-1);
+            }
+            for(const path of paths){
                 if(!current())break;
                 this.onTextureProgress?.(textures.length+1,pmx.textures.length);
                 const resolved=root.PulseMMDCompat.resolveTexture(textureFiles,name,path);
@@ -9621,7 +9764,37 @@ void main() {
                 throw Error('Chargement MMD annulé, contexte graphique renouvelé.');
             }
             const lodEnd=performance.now();
-            const shared=this.upload({positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)});const geos=[shared],parts=[],skin={joints:bones,inverse,advanced:pmx.weightTypes?.some(t=>t===3||t===4)};for(const mat of pmx.materials){const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount),data=this.uploadMMDPart(shared,sub);data.basePositions=pmx.positions;geos.push(data);const part=add(modelRoot,node('mmd-material'));part.geo=data;part.color=[...mat.diffuse];part.surface=root.PulseMMDSurface.baseMaterial(mat);part.texture=textures[mat.texture]||null;part.sphereTexture=(mat.sphereMode===1||mat.sphereMode===2)?(textures[mat.sphere]||null):null;part.sphereMode=part.sphereTexture?mat.sphereMode:0;part.glow=0;part.skin=skin;parts.push(part)}
+            const surface=root.PulseMMDSurface,options=surface.options(pmx);
+            const shared=this.upload({
+                positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,subUV:pmx.subUV,
+                joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),
+                sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,
+                edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)
+            });
+            const geos=[shared],parts=[],skin={joints:bones,inverse,advanced:pmx.weightTypes?.some(t=>t===3||t===4)};
+            for(const mat of pmx.materials){
+                const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount);
+                const data=this.uploadMMDPart(shared,sub);
+                data.basePositions=pmx.positions;
+                geos.push(data);
+                const part=add(modelRoot,node('mmd-material'));
+                part.geo=data;
+                part.surface=surface.baseMaterial(mat);
+                part.color=[...part.surface.diffuse];
+                const texture=i=>i>=0&&i<pmx.textures.length?textures[i]||null:null;
+                part.texture=texture(mat.texture);
+                part.sphereTexture=mat.sphereMode===1||mat.sphereMode===2||(mat.sphereMode===3&&pmx.subUV)
+                    ?texture(mat.sphere):null;
+                part.sphereMode=part.sphereTexture?mat.sphereMode:0;
+                part.cull=pmx.kind==='pmx'&&!(mat.flags&1);
+                part.noCast=options.flags&&!(mat.flags&4);
+                part.noReceive=options.flags&&!(mat.flags&8);
+                part.ramp=mat.toonFlag===1&&mat.toon>=0&&mat.toon<10?mat.toon+1:0;
+                part.toonTexture=part.ramp?textures[ramps.get(mat.toon)]||null:mat.toonFlag===0?texture(mat.toon):null;
+                part.glow=0;
+                part.skin=skin;
+                parts.push(part);
+            }
             const counts=[0,0,0];
             for(let i=0;i<parts.length;i++){
                 const p=parts[i],g=p.geo;
@@ -9693,6 +9866,12 @@ void main() {
             const surface=root.PulseMMDSurface.evaluate(m.pmx,weights);
             if(surface.uv||m.uvMorphed)for(const buffer of new Set(m.geos.map(g=>g.uvBuffer).filter(Boolean))){this.gl.bindBuffer(this.gl.ARRAY_BUFFER,buffer);this.gl.bufferSubData(this.gl.ARRAY_BUFFER,0,surface.uv||m.pmx.uv);}
             m.uvMorphed=!!surface.uv;
+            if(surface.subUV||m.subUVMorphed){
+                const buffer=m.geos[0].attributes[15].buffer;
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER,buffer);
+                this.gl.bufferSubData(this.gl.ARRAY_BUFFER,0,surface.subUV||m.pmx.subUV);
+            }
+            m.subUVMorphed=!!surface.subUV;
             if(surface.materials||m.materialMorphed)m.parts.forEach((p,i)=>{p.surface=surface.materials?.[i]||root.PulseMMDSurface.baseMaterial(m.pmx.materials[i]);p.color=[...p.surface.diffuse];});
             m.materialMorphed=!!surface.materials;
             const skeleton=root.PulseSkeleton;
@@ -15581,14 +15760,13 @@ function auditModel(m,name,files=[]){
  const plan=blockers.length?null:root.PulseSkeleton?.compile(m.bones);
  if(plan?.warnings.length)warnings.push(...plan.warnings);
  if(limited)warnings.push(limited+' chaînes IK à limites actives. Maximum 64 passes par chaîne et 4 096 corrections par pose.');
- const unsupported=[...new Set(m.morphs.filter(x=>![0,1,2,3,8].includes(x.type)).map(x=>x.type))];if(unsupported.length)warnings.push('Morphs UV supplémentaires/flip/impulsions non appliqués (types '+unsupported.join(', ')+').');
+ const unsupported=[...new Set(m.morphs.filter(x=>![0,1,2,3,8].includes(x.type)&&!(x.type===4&&m.subUV)).map(x=>x.type))];if(unsupported.length)warnings.push('Morphs UV supplémentaires/flip/impulsions non appliqués (types '+unsupported.join(', ')+').');
  const physics=root.PulseSecondaryPhysics?.inspect(m.physics);if(physics?.bodies||physics?.softBodies)warnings.push(physics.bodies+' corps rigides, '+physics.clothLayers+'/'+physics.softBodies+' nappes, '+physics.clothVertices+' sommets de tissu et '+physics.clothAnchors+' ancres, dynamique secondaire optionnelle. '+physics.warnings.join(' '));if(m.physics?.trailingBytes)warnings.push('Données finales non interprétées : '+m.physics.trailingBytes+' octets.');
  const tex=m.textures.map(path=>{const r=K.resolveTexture(files,name,path);return {path,resolved:r.file?.name||null,warning:r.warning||null,decodeError:r.file?.decodeError||null};});
  for(const t of tex)if(t.warning)warnings.push(t.warning);else if(t.decodeError)warnings.push('Texture illisible : '+t.path+' — '+t.decodeError);
- if(m.morphs.some(x=>x.type===8))warnings.push('Morphs matériau partiels. Diffuse RGBA, texture, sphère et contours actifs. Reflets spéculaires, ambiance et toon ignorés.');
- if(m.materials.some(x=>x.texture>=0||x.diffuse[3]<.98))warnings.push('Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.');
- if(m.materials.some(x=>x.sphereMode===3))warnings.push('Sous-texture sphérique UV additionnelle ignorée.');
- const boneNames=m.bones.map(b=>b.name),morphNames=m.morphs.filter(x=>[0,1,2,3,8].includes(x.type)).map(b=>b.name);
+ const surface=root.PulseMMDSurface||(typeof require==='function'?require('./mmd-surface.js'):null);
+ if(surface)warnings.push(...surface.options(m).warnings);
+ const boneNames=m.bones.map(b=>b.name),morphNames=m.morphs.filter(x=>[0,1,2,3,8].includes(x.type)||(x.type===4&&m.subUV)).map(b=>b.name);
  const procedural=root.PulseAutoShow?.proceduralMotion(m.bones,'wave',.5).matchedBones||0;
  if(!procedural)warnings.push('Squelette non reconnu pour la danse automatique : pose statique sans VMD adapté.');
  const rig=root.PulseRigMap&&!blockers.length?root.PulseRigMap.describe(root.PulseRigMap.profile(m)):null;
@@ -15606,7 +15784,7 @@ function auditModel(m,name,files=[]){
  if(compatibleMotions.length&&!compatibleMotions.some(x=>x.matched||x.aliases||x.matchedMorphs))
   warnings.push('Aucun os ou morph compatible reconnu dans les VMD. Ouvre l’atelier pour associer les os manuellement.');
  const missingTextures=tex.filter(t=>!t.resolved||t.decodeError).length;
- return {name,physics,format:m.kind.toUpperCase(),status:blockers.length?'blocked':warnings.length?'partial':'importable',blockers,warnings,textures:tex,missingTextures,compatibleMotions,stats:{grants,local,fixed,axes,late,limited,vertices:m.vertexCount,triangles:m.indices.length/3,bones:m.bones.length,materials:m.materials.length,morphs:m.morphs.length,skinTypes:types,proceduralBones:procedural,estimatedGeometryBytes:m.vertexCount*64+m.indices.length*4},boneNames,morphNames};
+ return {name,physics,format:m.kind.toUpperCase(),status:blockers.length?'blocked':warnings.length?'partial':'importable',blockers,warnings,textures:tex,missingTextures,compatibleMotions,stats:{grants,local,fixed,axes,late,limited,subUV:!!m.subUV,vertices:m.vertexCount,triangles:m.indices.length/3,bones:m.bones.length,materials:m.materials.length,morphs:m.morphs.length,skinTypes:types,proceduralBones:procedural,estimatedGeometryBytes:m.vertexCount*64+m.indices.length*4},boneNames,morphNames};
 }
 function selectedReport(report,chosen){const names=new Set(chosen),models=report.models.filter(m=>names.has(m.name));if(!models.length)throw Error('Choisir au moins un modèle importable.');if(models.length>4)throw Error('Choisir quatre modèles maximum pour la troupe.');for(const m of models)if(m.blockers.length)throw Error(m.name+' : '+m.blockers.join(' '));return models;}
 function attachDefault(song,source){

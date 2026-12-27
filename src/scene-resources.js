@@ -80,7 +80,7 @@
             if(!s)continue;
             vertices+=number(s.vertices);triangles+=number(s.triangles);
             // Position, normal, UV, 4 indices, weights, type, SDEF and possible edge width.
-            geometryBytes+=number(s.vertices)*108+number(s.triangles)*(s.triangles>=45000?36:12);
+            geometryBytes+=number(s.vertices)*(s.subUV?116:108)+number(s.triangles)*(s.triangles>=45000?36:12);
             dynamics+=number(m.physics?.bodies);
         }
         const metrics={vertices,triangles,geometryBytes,dynamics};

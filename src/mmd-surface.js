@@ -1,11 +1,14 @@
-/* V22: bounded PMX surface morphs; UV0, diffuse RGBA and texture/sphere tints.
- * Edge colour and width follow material morphs. No specular/ambient/toon or extra UV rendering. */
+/* PMX material and UV animation, edge masks and depth order for transparent layers. */
 (function(root){'use strict';
 const finite=(a,n,label)=>{if(!Array.isArray(a)||a.length!==n||a.some(v=>!Number.isFinite(v)))throw Error(label+' non fini ou incomplet.');};
 function validate(model){
  const morphs=model.morphs||[];let items=0;
  if(model.edgeScales && model.edgeScales.length!==model.vertexCount)throw Error('Masque de contour incomplet.');
- for(const m of model.materials||[])if(m.flags&0x10){
+ for(const m of model.materials||[]){
+  if(m.specular)finite(m.specular,3,'Reflet');
+  if(m.ambient)finite(m.ambient,3,'Ambiance');
+  if(m.specPower!==undefined&&!Number.isFinite(m.specPower))throw Error('Exposant spéculaire non fini.');
+  if(!(m.flags&0x10))continue;
   finite(m.edgeColor,4,'Couleur de contour');
   if(!Number.isFinite(m.edgeSize))throw Error('Épaisseur de contour non finie.');
  }
@@ -33,36 +36,96 @@ function validate(model){
  }
  return true;
 }
-function edge(m,a){
- // PMX 0x10 enables edges. Point and line materials have no triangle silhouette.
- if(!(m.flags&0x10)||(m.flags&0xc0))return null;
- const bound=(v,limit)=>Number.isFinite(v)?Math.min(limit,Math.max(0,v)):0;
- const size=bound(a?m.edgeSize*a.widthMul+a.widthAdd:m.edgeSize,8);
- const color=m.edgeColor.map((v,k)=>bound(a?v*a.em[k]+a.ea[k]:v,1));
- return size&&color[3]?{size,color}:null;
+// Coefficients in PMX material-record order. Combine global (-1) and local
+// morphs once per material, never once per (global item, material) pair.
+const groups=[
+ ['diffuse',0],['specular',4],['specPower',7],['ambient',8],['edgeColor',11],
+ ['edgeSize',15],['textureTint',16],['sphereTint',20],['toonTint',24]
+];
+const bound=(v,limit)=>Number.isFinite(v)?Math.min(limit,Math.max(0,v)):0;
+function coefficients(){
+ return {mul:new Float64Array(28).fill(1),add:new Float64Array(28)};
 }
-function baseMaterial(m){return {edge:edge(m),diffuse:[...m.diffuse],textureMul:[1,1,1,1],textureAdd:[0,0,0,0],sphereMul:[1,1,1,1],sphereAdd:[0,0,0,0]};}
+function contribute(target,item,w){
+ const mul=item.operation===0,values=mul?target.mul:target.add;
+ for(const [name,first] of groups){
+  const vector=item[name];
+  const n=typeof vector==='number'?1:vector.length;
+  for(let k=0;k<n;k++){
+   const i=first+k,x=n===1?vector:vector[k];
+   const v=mul?values[i]*(1+(x-1)*w):values[i]+x*w;
+   values[i]=Math.max(-65536,Math.min(65536,v));
+  }
+ }
+}
+function baseMaterial(m,all=null,local=null){
+ const factor=i=>(all?.mul[i]??1)*(local?.mul[i]??1);
+ const delta=i=>(all?.add[i]??0)+(local?.add[i]??0);
+ const value=(n,i,max)=>bound(n*factor(i)+delta(i),max);
+ const rgb=(vec,i,max=16)=>vec.map((n,k)=>value(n,i+k,max));
+ const tint=(i,f)=>[f(i),f(i+1),f(i+2),f(i+3)];
+ let edge=null;
+ if((m.flags&0x10)&&!(m.flags&0xc0)){
+  const size=value(m.edgeSize,15,8),color=rgb(m.edgeColor,11,1);
+  if(size&&color[3])edge={size,color};
+ }
+ const diffuse=rgb(m.diffuse,0);
+ diffuse[3]=Math.min(1,diffuse[3]);
+ return {edge,diffuse,specular:rgb(m.specular||[0,0,0],4),specPower:value(m.specPower||0,7,256),
+  ambient:rgb(m.ambient||[0,0,0],8),textureMul:tint(16,factor),textureAdd:tint(16,delta),
+  sphereMul:tint(20,factor),sphereAdd:tint(20,delta),toonMul:tint(24,factor),toonAdd:tint(24,delta)};
+}
 function evaluate(model,weights){
- let uv=null,materials=null,accum=null;
+ let uv=null,subUV=null,materials=null,batches=null;
  for(const [m,w] of weights){
   if(!Number.isFinite(w)||Math.abs(w)<1e-7)continue;
-  if(m.type===3){uv||=new Float32Array(model.uv);for(const it of m.items){uv[it.index*2]+=it.offset[0]*w;uv[it.index*2+1]-=it.offset[1]*w;}}
+  if(m.type===3||(m.type===4&&model.subUV)){
+   const data=m.type===3?(uv??=new Float32Array(model.uv)):(subUV??=new Float32Array(model.subUV));
+   for(const it of m.items){
+    data[it.index*2]+=it.offset[0]*w;
+    data[it.index*2+1]-=it.offset[1]*w;
+   }
+  }
   if(m.type===8){
-   accum||=model.materials.map(()=>({dm:[1,1,1,1],da:[0,0,0,0],tm:[1,1,1,1],ta:[0,0,0,0],sm:[1,1,1,1],sa:[0,0,0,0],em:[1,1,1,1],ea:[0,0,0,0],widthMul:1,widthAdd:0}));
-   for(const it of m.items){const targets=it.index===-1?accum:[accum[it.index]];
-    for(const a of targets){
-     for(const [field,prefix] of [['diffuse','d'],['textureTint','t'],['sphereTint','s'],['edgeColor','e']])for(let k=0;k<4;k++){
-      if(it.operation===0)a[prefix+'m'][k]*=1+(it[field][k]-1)*w;
-      else a[prefix+'a'][k]+=it[field][k]*w;
-     }
-     if(it.operation===0)a.widthMul*=1+(it.edgeSize-1)*w;
-     else a.widthAdd+=it.edgeSize*w;
-    }
+   batches??=new Map();
+   for(const item of m.items){
+    if(!batches.has(item.index))batches.set(item.index,coefficients());
+    contribute(batches.get(item.index),item,w);
    }
   }
  }
- if(accum)materials=accum.map((a,i)=>({edge:edge(model.materials[i],a),diffuse:model.materials[i].diffuse.map((v,k)=>v*a.dm[k]+a.da[k]),textureMul:a.tm,textureAdd:a.ta,sphereMul:a.sm,sphereAdd:a.sa}));
- return {uv,materials};
+ if(batches)materials=model.materials.map((m,i)=>baseMaterial(m,batches.get(-1),batches.get(i)));
+ return subUV?{uv,subUV,materials}:{uv,materials};
+}
+function options(model){
+ const modes=model.materials;
+ const flags=model.kind==='pmx'&&modes.some(m=>m.flags&12);
+ const warnings=[];
+ if(model.kind==='pmx'&&!flags)warnings.push('Aucun drapeau d’ombre PMX actif. Ombres de scène appliquées par défaut.');
+ if(modes.some(m=>m.flags&0xc0))warnings.push('Modes point et ligne ignorés, triangles conservés sans contour.');
+ if(modes.some(m=>m.flags&32))warnings.push('Couleur par sommet PMX ignorée.');
+ if(modes.some(m=>m.sphereMode===3)&&!model.subUV)warnings.push('Sous-texture sphérique désactivée car UV1 est absent.');
+ if(modes.some(m=>m.sphereMode>3))warnings.push('Mode de sphère inconnu, réflexion ignorée.');
+ if(modes.some(m=>m.toonFlag===1&&m.toon>=0&&m.toon<10))
+  warnings.push('Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.');
+ if(modes.some(m=>m.toonFlag>1||(m.toonFlag===1&&m.toon>9&&m.toon!==255)))
+  warnings.push('Numéro de dégradé toon inconnu, éclairage standard retenu.');
+ if(modes.some(m=>m.texture>=0||m.diffuse[3]<.98))
+  warnings.push('Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.');
+ if(modes.some(m=>m.flags&16))
+  warnings.push('Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.');
+ if(modes.some(m=>m.toonFlag===0&&m.toon>=0||m.specular?.some(x=>x>0)||m.ambient?.some(x=>x>0)))
+  warnings.push('Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.');
+ if(modes.some(m=>m.sphereMode&&m.sphere<0))
+  warnings.push('Sphère sans texture associée, réflexion ignorée.');
+ const invalid=new Set();
+ for(const m of modes){
+  if(m.texture>=model.textures.length||m.texture< -1)invalid.add('diffuse');
+  if(m.sphereMode&&(m.sphere>=model.textures.length||m.sphere< -1))invalid.add('sphère');
+  if(m.toonFlag===0&&(m.toon>=model.textures.length||m.toon< -1))invalid.add('toon');
+ }
+ for(const channel of invalid)warnings.push('Indice de texture '+channel+' hors table. Canal ignoré.');
+ return {flags,warnings};
 }
 // Approximate the material centre with at most eight sampled triangles.
 // Accumulate once in bone space so animated layers sort without CPU skinning.
@@ -93,5 +156,5 @@ function viewDepth(part,view){
  }
  return z;
 }
-root.PulseMMDSurface={validate,evaluate,baseMaterial,depthSamples,viewDepth};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
+root.PulseMMDSurface={validate,evaluate,baseMaterial,options,depthSamples,viewDepth};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
 })(typeof window!=='undefined'?window:globalThis);

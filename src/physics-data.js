@@ -141,7 +141,7 @@ function readPmd(buffer,offset,info){
  if(!r.left)return out;
  const english=r.u();if(english>1)throw Error('En-tête anglais PMD invalide.');if(english)r.skip(20+256+info.bones.length*20+Math.max(0,info.rawMorphCount-1)*20+frames*50);
  if(!r.left)return out;
- r.skip(1000);if(!r.left)return out;
+ info.toonNames=Array.from({length:10},()=>r.fixed(100));if(!r.left)return out;
  const nb=r.count(MAX_BODIES,83);for(let i=0;i<nb;i++)out.bodies.push(readBody(r,{pmd:true,bones:info.bones}));
  if(!r.left){if(nb)out.warnings.push('Table d’articulations absente.');return out;}
  const nj=r.count(MAX_JOINTS,124);for(let i=0;i<nj;i++)out.joints.push(readJoint(r,{pmd:true,bodies:out.bodies}));out.trailingBytes=r.left;return out;

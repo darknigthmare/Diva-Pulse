@@ -11,14 +11,13 @@ function auditModel(m,name,files=[]){
  const plan=blockers.length?null:root.PulseSkeleton?.compile(m.bones);
  if(plan?.warnings.length)warnings.push(...plan.warnings);
  if(limited)warnings.push(limited+' chaînes IK à limites actives. Maximum 64 passes par chaîne et 4 096 corrections par pose.');
- const unsupported=[...new Set(m.morphs.filter(x=>![0,1,2,3,8].includes(x.type)).map(x=>x.type))];if(unsupported.length)warnings.push('Morphs UV supplémentaires/flip/impulsions non appliqués (types '+unsupported.join(', ')+').');
+ const unsupported=[...new Set(m.morphs.filter(x=>![0,1,2,3,8].includes(x.type)&&!(x.type===4&&m.subUV)).map(x=>x.type))];if(unsupported.length)warnings.push('Morphs UV supplémentaires/flip/impulsions non appliqués (types '+unsupported.join(', ')+').');
  const physics=root.PulseSecondaryPhysics?.inspect(m.physics);if(physics?.bodies||physics?.softBodies)warnings.push(physics.bodies+' corps rigides, '+physics.clothLayers+'/'+physics.softBodies+' nappes, '+physics.clothVertices+' sommets de tissu et '+physics.clothAnchors+' ancres, dynamique secondaire optionnelle. '+physics.warnings.join(' '));if(m.physics?.trailingBytes)warnings.push('Données finales non interprétées : '+m.physics.trailingBytes+' octets.');
  const tex=m.textures.map(path=>{const r=K.resolveTexture(files,name,path);return {path,resolved:r.file?.name||null,warning:r.warning||null,decodeError:r.file?.decodeError||null};});
  for(const t of tex)if(t.warning)warnings.push(t.warning);else if(t.decodeError)warnings.push('Texture illisible : '+t.path+' — '+t.decodeError);
- if(m.morphs.some(x=>x.type===8))warnings.push('Morphs matériau partiels. Diffuse RGBA, texture, sphère et contours actifs. Reflets spéculaires, ambiance et toon ignorés.');
- if(m.materials.some(x=>x.texture>=0||x.diffuse[3]<.98))warnings.push('Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.');
- if(m.materials.some(x=>x.sphereMode===3))warnings.push('Sous-texture sphérique UV additionnelle ignorée.');
- const boneNames=m.bones.map(b=>b.name),morphNames=m.morphs.filter(x=>[0,1,2,3,8].includes(x.type)).map(b=>b.name);
+ const surface=root.PulseMMDSurface||(typeof require==='function'?require('./mmd-surface.js'):null);
+ if(surface)warnings.push(...surface.options(m).warnings);
+ const boneNames=m.bones.map(b=>b.name),morphNames=m.morphs.filter(x=>[0,1,2,3,8].includes(x.type)||(x.type===4&&m.subUV)).map(b=>b.name);
  const procedural=root.PulseAutoShow?.proceduralMotion(m.bones,'wave',.5).matchedBones||0;
  if(!procedural)warnings.push('Squelette non reconnu pour la danse automatique : pose statique sans VMD adapté.');
  const rig=root.PulseRigMap&&!blockers.length?root.PulseRigMap.describe(root.PulseRigMap.profile(m)):null;
@@ -36,7 +35,7 @@ function auditModel(m,name,files=[]){
  if(compatibleMotions.length&&!compatibleMotions.some(x=>x.matched||x.aliases||x.matchedMorphs))
   warnings.push('Aucun os ou morph compatible reconnu dans les VMD. Ouvre l’atelier pour associer les os manuellement.');
  const missingTextures=tex.filter(t=>!t.resolved||t.decodeError).length;
- return {name,physics,format:m.kind.toUpperCase(),status:blockers.length?'blocked':warnings.length?'partial':'importable',blockers,warnings,textures:tex,missingTextures,compatibleMotions,stats:{grants,local,fixed,axes,late,limited,vertices:m.vertexCount,triangles:m.indices.length/3,bones:m.bones.length,materials:m.materials.length,morphs:m.morphs.length,skinTypes:types,proceduralBones:procedural,estimatedGeometryBytes:m.vertexCount*64+m.indices.length*4},boneNames,morphNames};
+ return {name,physics,format:m.kind.toUpperCase(),status:blockers.length?'blocked':warnings.length?'partial':'importable',blockers,warnings,textures:tex,missingTextures,compatibleMotions,stats:{grants,local,fixed,axes,late,limited,subUV:!!m.subUV,vertices:m.vertexCount,triangles:m.indices.length/3,bones:m.bones.length,materials:m.materials.length,morphs:m.morphs.length,skinTypes:types,proceduralBones:procedural,estimatedGeometryBytes:m.vertexCount*64+m.indices.length*4},boneNames,morphNames};
 }
 function selectedReport(report,chosen){const names=new Set(chosen),models=report.models.filter(m=>names.has(m.name));if(!models.length)throw Error('Choisir au moins un modèle importable.');if(models.length>4)throw Error('Choisir quatre modèles maximum pour la troupe.');for(const m of models)if(m.blockers.length)throw Error(m.name+' : '+m.blockers.join(' '));return models;}
 function attachDefault(song,source){

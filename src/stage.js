@@ -149,11 +149,12 @@ layout(location=5) in float skinType; layout(location=6) in vec3 sdefC; layout(l
 layout(location=9) in mat4 instanceWorld;
 layout(location=13) in vec4 instanceTint;
 layout(location=14) in float edgeScale;
+layout(location=15) in vec2 subUV;
 uniform vec3 uOutline;
 uniform bool uInstanced;
 uniform vec4 uColor;
 uniform float uGlow;
-out vec3 vNormal; out vec3 vWorld; out vec2 vUV; flat out vec4 vTint;
+out vec3 vNormal; out vec3 vWorld; out vec2 vUV, vSubUV; flat out vec4 vTint;
 mat4 bone(int j){return mat4(texelFetch(uBones,ivec2(0,j),0),texelFetch(uBones,ivec2(1,j),0),texelFetch(uBones,ivec2(2,j),0),texelFetch(uBones,ivec2(3,j),0));}
 ${root.PulseSkinning.glsl}
 void main(){
@@ -163,7 +164,7 @@ void main(){
     vec4 world=model*vec4(p,1.0);
     // uMVP is view-projection only for instanced geometry.
     gl_Position=uMVP*(uInstanced?world:vec4(p,1.0));
-    vWorld=world.xyz; vNormal=normalize(mat3(transpose(inverse(model)))*n); vUV=uv;
+    vWorld=world.xyz; vNormal=normalize(mat3(transpose(inverse(model)))*n); vUV=uv; vSubUV=subUV;
     vTint=uInstanced?instanceTint:vec4(uColor.rgb,uGlow);
     if(uOutline.z>0. && gl_Position.w>0.) {
         // Expand in CSS pixels after skinning, with bounded perspective falloff.
@@ -176,8 +177,13 @@ void main(){
     const FRAG = `#version 300 es
 precision highp float;
 in vec3 vNormal, vWorld;
-in vec2 vUV;
+in vec2 vUV, vSubUV;
 flat in vec4 vTint;
+uniform bool uMMD, uNoReceive, uTwoSides;
+uniform vec3 uAmbient;
+uniform vec4 uSpecular, uToonMul, uToonAdd;
+uniform int uRamp;
+uniform sampler2D uToonMap;
 uniform vec4 uColor, uTexMul, uTexAdd, uSphereMul, uSphereAdd;
 uniform vec3 uEye, uAccent, uLightColor;
 uniform float uLightIntensity;
@@ -196,6 +202,24 @@ uniform vec3 key;
 vec3 tint(vec3 c,vec4 m,vec4 a){vec3 q=mix(vec3(1.0),c*m.rgb,m.a);return clamp(q+(q-vec3(1.0))*a.a,0.0,1.0)+a.rgb;}
 vec3 linearRGB(vec3 c) {
     return mix(c/12.92, pow(max((c+.055)/1.055,vec3(0.)),vec3(2.4)), step(.04045,c));
+}
+// A supplied ramp is sampled from the lit top to the dark bottom, without
+// wrapping the end texels. Shared ramps use ten locally generated responses.
+vec3 toonRamp(float incidence) {
+    vec3 band;
+    if(uRamp<0) {
+        float pad=.5/float(textureSize(uToonMap,0).y);
+        band=texture(uToonMap,vec2(.5,clamp(.5-.5*incidence,pad,1.-pad))).rgb;
+    } else {
+        float id=float(uRamp-1), setId=floor(id/5.);
+        float m=mod(id,5.);
+        float center=m*.0625-.15;
+        float width=.02+.12*setId;
+        float ramp=smoothstep(center-width,center+width,incidence);
+        vec3 hue=mix(vec3(.71,.75,.86),vec3(.86,.74,.72),m*.25);
+        band=mix(hue*(.88+.09*setId),vec3(1.),ramp);
+    }
+    return linearRGB(tint(band,uToonMul,uToonAdd));
 }
 // Single directional Cook-Torrance lobe. glTF stores roughness in G and metalness in B.
 vec3 gltfLight(vec3 albedo,vec3 n,vec3 view,float lit) {
@@ -273,7 +297,9 @@ vec3 air(vec3 radiance, vec3 view, vec3 q, float distanceToEye) {
     return mix(radiance,scatter,opacity);
 }
 void main() {
-    vec4 tex = uTexture ? texture(uMap,vUV) : vec4(1.);
+    // PMX vertices are stored bottom-up internally. Decoders upload row zero first.
+    vec2 sampleUV=uMMD?vec2(vUV.x,1.-vUV.y):vUV;
+    vec4 tex = uTexture ? texture(uMap,sampleUV) : vec4(1.);
     float alpha = uColor.a*tex.a;
     if (alpha < (uDepthPass ? .5 : .02)) discard;
     if (uDepthPass) { frag=vec4(0.); return; }
@@ -286,6 +312,7 @@ void main() {
     }
     vec3 pigment = uTexture ? tint(tex.rgb,uTexMul,uTexAdd) : vec3(1.);
     vec3 n=normalize(vNormal), view=normalize(uEye-vWorld);
+    if(uMMD&&uTwoSides&&dot(n,view)<0.)n=-n;
     float ndl=dot(n,key), facing=clamp(abs(dot(n,view)),0.,1.);
     float rim=pow(1.-facing,3.), distanceToEye=length(uEye-vWorld);
     vec3 color;
@@ -306,6 +333,7 @@ void main() {
         vec3 q=(uLightVP*vec4(vWorld,1.)).xyz*.5+.5;
         float thickness;
         float lit=visibility(q,ndl,thickness);
+        if(uMMD&&uNoReceive)lit=1.;
         float diffuse=mix(.22,.96,max(0.,ndl)*lit);
         if(uNativeToon)diffuse=.25+floor(clamp(ndl*lit,0.,1.)*3.999)*.24;
         vec3 lighting=vec3(diffuse);
@@ -317,6 +345,16 @@ void main() {
         }
         color=albedo*(lighting*uLightColor*uLightIntensity+vTint.a)
               +linearRGB(uAccent)*rim*.065*uLightIntensity;
+        if(uMMD){
+            // PMX stores an exponent for its direct highlight and a separate
+            // ambient colour. Keep both in the same linear pass as the light.
+            vec3 irradiance=uLightColor*uLightIntensity;
+            float facingLight=max(0.,dot(n,normalize(key+view+vec3(1e-6))));
+            float spot=pow(facingLight,max(1.,uSpecular.w))*max(0.,ndl)*lit;
+            vec3 band=uRamp==0?vec3(1.):toonRamp(mix(-1.,ndl,lit));
+            color=band*color+linearRGB(pigment)*linearRGB(uAmbient)
+                  +linearRGB(uSpecular.rgb)*spot*irradiance;
+        }
         if(uMaterial==3 && vTint.a==0.)color=gltfLight(albedo,n,view,lit);
         if(uWash.w>0.){
             // Two moving lights on opposite sides of the apron, in linear RGB.
@@ -329,9 +367,11 @@ void main() {
     }
     if(uSphere) {
         vec3 viewNormal=normalize(mat3(uView)*n);
-        vec3 sp=tint(texture(uSphereMap,viewNormal.xy*.5+.5).rgb,uSphereMul,uSphereAdd);
+        vec2 suv=uSphereMode==3?vSubUV:viewNormal.xy*.5+.5;
+        if(uMMD)suv.y=1.-suv.y;
+        vec3 sp=tint(texture(uSphereMap,suv).rgb,uSphereMul,uSphereAdd);
         if(uCinema)sp=linearRGB(sp);
-        if(uSphereMode==1)color*=sp;else if(uSphereMode==2)color+=sp;
+        if(uSphereMode==1||uSphereMode==3)color*=sp;else if(uSphereMode==2)color+=sp;
     }
     if(uCinema)color=uLinearOutput?clamp(color,vec3(0.),vec3(256.)):filmic(color);
     else color=mix(color,vec3(.025,.03,.065),1.-exp(-distanceToEye*.007));
@@ -422,7 +462,7 @@ void main() {
         }
         initGL() { const gl = this.gl; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
             throw Error(gl.getShaderInfoLog(s)); return s; } const vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS))
-            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'RigidPalette', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'NativeToon', 'Material', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'ShadowSpan', 'Shafts'])
+            throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'RigidPalette', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'NativeToon', 'Material', 'MMD', 'NoReceive', 'TwoSides', 'Ambient', 'Specular', 'Ramp', 'ToonMap', 'ToonMul', 'ToonAdd', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'ShadowSpan', 'Shafts'])
             this.u[k] = gl.getUniformLocation(p, 'u' + k); gl.useProgram(p); gl.uniform1i(this.u.Map, 0); gl.uniform1i(this.u.Bones, 1); gl.uniform1i(this.u.SphereMap, 2); this.boneCapacity=Math.min(1024,gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.boneTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, this.boneCapacity, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
             this.shadow = null;
             this.shadowUnavailable = false;
@@ -441,6 +481,7 @@ void main() {
             this.lightVP = mul(ortho, lookAt([-5,11,10],[0,1,0]));
             gl.uniformMatrix4fv(this.u.LightVP,false,this.lightVP);
             gl.uniform1i(this.u.Depth,3);
+            gl.uniform1i(this.u.ToonMap,4);
             gl.uniform1i(this.u.MetalMap,7);
             this.u.Instanced = gl.getUniformLocation(p, 'uInstanced');
             this.u.Outline = gl.getUniformLocation(p, 'uOutline');
@@ -450,7 +491,7 @@ void main() {
             this.instancing = typeof gl.drawElementsInstanced === 'function' && typeof gl.vertexAttribDivisor === 'function';
         }
         upload(data) { const gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao); let bufferBytes=data.indices.byteLength;
-        const buffers = [],attributes=[]; for (const [loc, array, size] of [[0, data.positions, 3], [1, data.normals, 3], [2, data.uv, 2], [3, data.joints, 4], [4, data.weights, 4], [5,data.skinTypes,1], [6,data.sdefC,3], [7,data.sdefR0,3], [8,data.sdefR1,3], [14,data.edgeScales,1]]) {
+        const buffers = [],attributes=[]; for (const [loc, array, size] of [[0, data.positions, 3], [1, data.normals, 3], [2, data.uv, 2], [3, data.joints, 4], [4, data.weights, 4], [5,data.skinTypes,1], [6,data.sdefC,3], [7,data.sdefR0,3], [8,data.sdefR1,3], [14,data.edgeScales,1],[15,data.subUV,2]]) {
             if (!array) {
                 gl.disableVertexAttribArray(loc);
                 gl.vertexAttrib4f(loc, 0, 0, 0, loc === 4 ? 1 : 0);
@@ -465,7 +506,7 @@ void main() {
         } const ib = gl.createBuffer(); buffers.push(ib); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, data.indices, gl.STATIC_DRAW); gl.bindVertexArray(null); return { ...data, vao, buffers, attributes, bufferBytes, indexBuffer:ib, positionBuffer:buffers[0]||null, uvBuffer:data.uv?buffers[2]:null, count: data.indices.length }; }
         uploadMMDPart(shared, indices) {
             const gl=this.gl,vao=gl.createVertexArray();gl.bindVertexArray(vao);
-            for(const loc of [0,1,2,3,4,5,6,7,8,14]){const a=shared.attributes[loc];if(a){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,a.size,gl.FLOAT,false,0,0);}else{gl.disableVertexAttribArray(loc);gl.vertexAttrib4f(loc,0,0,0,loc===4?1:0);}}
+            for(const loc of [0,1,2,3,4,5,6,7,8,14,15]){const a=shared.attributes[loc];if(a){gl.bindBuffer(gl.ARRAY_BUFFER,a.buffer);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,a.size,gl.FLOAT,false,0,0);}else{gl.disableVertexAttribArray(loc);gl.vertexAttrib4f(loc,0,0,0,loc===4?1:0);}}
             const ib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);gl.bindVertexArray(null);
             return {...shared,vao,buffers:[ib],bufferBytes:indices.byteLength,indexBuffer:ib,indices,count:indices.length,sharedVertexBuffers:true};
         }
@@ -696,6 +737,7 @@ void main() {
             const gl = this.gl, u = this.u;
             gl.depthMask(true);
             gl.uniform1i(u.Instanced, 1);
+            gl.uniform1i(u.MMD, 0);
             gl.uniform1i(u.Skinned, 0);
             gl.uniform1i(u.Texture, 0);
             gl.uniform1i(u.Sphere, 0);
@@ -1258,7 +1300,8 @@ void main() {
             this.edgeDraws = 0;
             this.nonRigidPalettes=0;this.paletteUploads=0;const palettes=new Map();let lastPalette=null;
             const draw = (n, matrix, depth, layer=0) => {
-                if(depth&&n.skipShadow)return;
+                const material=cinema&&n.surface;
+                gl.uniform1i(this.u.MMD,!!material);
                 const geo=n.renderGeo;
                 this.trianglesSubmitted+=geo.count/3;
                 this.trianglesSaved+=(n.geo.count-geo.count)/3;
@@ -1278,6 +1321,19 @@ void main() {
                     gl.uniform4fv(this.u.TexAdd,n.surface?.textureAdd||[0,0,0,0]);
                     gl.uniform4fv(this.u.SphereMul,n.surface?.sphereMul||[1,1,1,1]);
                     gl.uniform4fv(this.u.SphereAdd,n.surface?.sphereAdd||[0,0,0,0]);
+                    if(material){
+                        gl.uniform1i(this.u.NoReceive,!!n.noReceive);
+                        gl.uniform1i(this.u.TwoSides,!n.cull);
+                        gl.uniform3fv(this.u.Ambient,material.ambient);
+                        gl.uniform4f(this.u.Specular,...material.specular,material.specPower);
+                        gl.uniform1i(this.u.Ramp,n.toonTexture?-1:n.ramp);
+                        gl.uniform4fv(this.u.ToonMul,material.toonMul);
+                        gl.uniform4fv(this.u.ToonAdd,material.toonAdd);
+                        if(n.toonTexture){
+                            gl.activeTexture(gl.TEXTURE4);
+                            gl.bindTexture(gl.TEXTURE_2D,n.toonTexture);
+                        }
+                    }
                     const emission=n.surface&&nativeEffects?.has('autoluminous')&&Math.max(...n.color.slice(0,3))>.88 ? .26 : 0;
                     gl.uniform1i(this.u.NativeToon,!!(n.surface&&nativeEffects?.has('toon')));
                     gl.uniform1f(this.u.Glow, (n.glow || 0)+emission);
@@ -1306,7 +1362,13 @@ void main() {
                     gl.bindTexture(gl.TEXTURE_2D, this.boneTex);
                     if(lastPalette!==n.skin){gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 4, n.skin.joints.length, gl.RGBA, gl.FLOAT, matrices);lastPalette=n.skin;this.paletteUploads++;}
                 }
-                gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);
+                if(material&&n.cull){
+                    // Right-handed projection reverses PMX's front-facing winding.
+                    gl.enable(gl.CULL_FACE);
+                    gl.cullFace(gl.FRONT);
+                    try{gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);}
+                    finally{gl.cullFace(gl.BACK);gl.disable(gl.CULL_FACE);}
+                }else gl.drawElements(gl.TRIANGLES, geo.count, gl.UNSIGNED_INT, 0);
                 const edge = n.surface?.edge;
                 if (!depth && layer !== 6 && cinema && edge && n.color[3] >= .98 && geo.count) {
                     this.trianglesSubmitted+=geo.count/3;
@@ -1343,7 +1405,7 @@ void main() {
                 try {
                     for (let i=firstActor; i<list.length; i++) {
                         const n = list[i];
-                        if ((n.color?.[3] ?? 1) < .98) continue;
+                        if (n.skipShadow||n.noCast||(n.color?.[3] ?? 1) < .98) continue;
                         draw(n, this.lightVP, true);
                         this.shadowDraws++;
                     }
@@ -1445,7 +1507,15 @@ void main() {
             let textureReductions=0;
             let textureBytes=0;
             const current=()=>this.available&&generation===(this.contextGeneration||0);
-            for(const path of pmx.textures){
+            const paths=[...pmx.textures],ramps=new Map();
+            for(const mat of pmx.materials){
+                if(mat.toonFlag!==1||mat.toon<0||mat.toon>9||ramps.has(mat.toon))continue;
+                const path='toon'+String(mat.toon+1).padStart(2,'0')+'.bmp';
+                const local=root.PulseMMDCompat.resolveTexture(textureFiles,name,path);
+                if(local.file&&!paths.includes(path))paths.push(path);
+                ramps.set(mat.toon,local.file?paths.indexOf(path):-1);
+            }
+            for(const path of paths){
                 if(!current())break;
                 this.onTextureProgress?.(textures.length+1,pmx.textures.length);
                 const resolved=root.PulseMMDCompat.resolveTexture(textureFiles,name,path);
@@ -1511,7 +1581,37 @@ void main() {
                 throw Error('Chargement MMD annulé, contexte graphique renouvelé.');
             }
             const lodEnd=performance.now();
-            const shared=this.upload({positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)});const geos=[shared],parts=[],skin={joints:bones,inverse,advanced:pmx.weightTypes?.some(t=>t===3||t===4)};for(const mat of pmx.materials){const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount),data=this.uploadMMDPart(shared,sub);data.basePositions=pmx.positions;geos.push(data);const part=add(modelRoot,node('mmd-material'));part.geo=data;part.color=[...mat.diffuse];part.surface=root.PulseMMDSurface.baseMaterial(mat);part.texture=textures[mat.texture]||null;part.sphereTexture=(mat.sphereMode===1||mat.sphereMode===2)?(textures[mat.sphere]||null):null;part.sphereMode=part.sphereTexture?mat.sphereMode:0;part.glow=0;part.skin=skin;parts.push(part)}
+            const surface=root.PulseMMDSurface,options=surface.options(pmx);
+            const shared=this.upload({
+                positions:pmx.positions,normals:pmx.normals,uv:pmx.uv,subUV:pmx.subUV,
+                joints:pmx.joints,weights:pmx.weights,skinTypes:Float32Array.from(pmx.weightTypes||Array(pmx.vertexCount).fill(0)),
+                sdefC:pmx.sdefC,sdefR0:pmx.sdefR0,sdefR1:pmx.sdefR1,
+                edgeScales:pmx.materials.some(m=>m.flags&0x10)?pmx.edgeScales:null,indices:new Uint32Array(0)
+            });
+            const geos=[shared],parts=[],skin={joints:bones,inverse,advanced:pmx.weightTypes?.some(t=>t===3||t===4)};
+            for(const mat of pmx.materials){
+                const sub=pmx.indices.slice(mat.indexStart,mat.indexStart+mat.indexCount);
+                const data=this.uploadMMDPart(shared,sub);
+                data.basePositions=pmx.positions;
+                geos.push(data);
+                const part=add(modelRoot,node('mmd-material'));
+                part.geo=data;
+                part.surface=surface.baseMaterial(mat);
+                part.color=[...part.surface.diffuse];
+                const texture=i=>i>=0&&i<pmx.textures.length?textures[i]||null:null;
+                part.texture=texture(mat.texture);
+                part.sphereTexture=mat.sphereMode===1||mat.sphereMode===2||(mat.sphereMode===3&&pmx.subUV)
+                    ?texture(mat.sphere):null;
+                part.sphereMode=part.sphereTexture?mat.sphereMode:0;
+                part.cull=pmx.kind==='pmx'&&!(mat.flags&1);
+                part.noCast=options.flags&&!(mat.flags&4);
+                part.noReceive=options.flags&&!(mat.flags&8);
+                part.ramp=mat.toonFlag===1&&mat.toon>=0&&mat.toon<10?mat.toon+1:0;
+                part.toonTexture=part.ramp?textures[ramps.get(mat.toon)]||null:mat.toonFlag===0?texture(mat.toon):null;
+                part.glow=0;
+                part.skin=skin;
+                parts.push(part);
+            }
             const counts=[0,0,0];
             for(let i=0;i<parts.length;i++){
                 const p=parts[i],g=p.geo;
@@ -1583,6 +1683,12 @@ void main() {
             const surface=root.PulseMMDSurface.evaluate(m.pmx,weights);
             if(surface.uv||m.uvMorphed)for(const buffer of new Set(m.geos.map(g=>g.uvBuffer).filter(Boolean))){this.gl.bindBuffer(this.gl.ARRAY_BUFFER,buffer);this.gl.bufferSubData(this.gl.ARRAY_BUFFER,0,surface.uv||m.pmx.uv);}
             m.uvMorphed=!!surface.uv;
+            if(surface.subUV||m.subUVMorphed){
+                const buffer=m.geos[0].attributes[15].buffer;
+                this.gl.bindBuffer(this.gl.ARRAY_BUFFER,buffer);
+                this.gl.bufferSubData(this.gl.ARRAY_BUFFER,0,surface.subUV||m.pmx.subUV);
+            }
+            m.subUVMorphed=!!surface.subUV;
             if(surface.materials||m.materialMorphed)m.parts.forEach((p,i)=>{p.surface=surface.materials?.[i]||root.PulseMMDSurface.baseMaterial(m.pmx.materials[i]);p.color=[...p.surface.diffuse];});
             m.materialMorphed=!!surface.materials;
             const skeleton=root.PulseSkeleton;

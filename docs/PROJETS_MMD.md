@@ -167,4 +167,26 @@ Pour une même piste et une même image, la dernière ligne lue l’emporte en l
 
 - `python3 tests/vmd_sampling.py` produit deux fichiers binaires sans utiliser l’encodeur du jeu. Les 640 positions de lecture, dont les retours arrière, couvrent douze jeux de tangentes, les dix canaux Bézier, les rotations de signes opposés, les expressions, les angles de caméra, la lumière, les ombres et 3 200 valeurs discrètes. Le calcul Python utilise des subdivisions de de Casteljau en décimal, des puissances de quaternions et des rotations planes. [Erreurs maximales mesurées](validation/vmd-trajectory.json) inférieures à 3 × 10⁻¹⁰ pour une tolérance de 10⁻⁶.
 - Avec `PULSE_VMD_SAMPLES` pointant sur un répertoire existant, le même test y écrit les VMD 1 et 2. Le lecteur nanoem de contrôle a lu 3 470 et 3 480 octets, jusqu’au dernier dans les deux cas.
-- `python3 tests/orbit_stage.py` rejoue la même scène dans Chromium. Sur la machine de contrôle, le changement de mode a modifié 5 571 pixels, celui de distance 6 220. Le retour à la même pose retrouve les pixels initiaux. La carte reste allouée entre les deux modes et est libérée à la désactivation.
+- `python3 tests/orbit_stage.py` rejoue la même scène dans Chromium. Dans la révision `221fb7e`, le changement de mode a modifié 5 571 pixels, celui de distance 6 220. Avec les matières actives sur cette même machine, ces valeurs sont passées à 6 956 et 7 768. Le retour à la même pose retrouve les pixels initiaux. La carte reste allouée entre les deux modes et est libérée à la désactivation.
+
+## Matières, textures et contours
+
+**Éclairage cinéma** utilise la couleur diffuse du matériau et sa texture, la lumière ambiante, la couleur et l’exposant du reflet, la rampe toon et les masques de contour. Pour adapter une rampe partagée, ajoute le fichier local correspondant, de `toon01.bmp` à `toon10.bmp`, dans le dossier du modèle. En son absence, le jeu emploie une des dix courbes de lumière originales. La lecture PMD tient compte de la table des noms de rampes. Les images de dégradé personnalisées sont lues du haut éclairé au bas sombre.
+
+| Fonction | Rendu et limites |
+|---|---|
+| Texture diffuse et découpe | La première rangée de la texture correspond au haut du modèle. Les pixels opaques écrivent la profondeur avant les surfaces translucides. |
+| Sphères | Multiplication, addition ou sous-texture en UV1. Les morphs de coordonnées UV0 et UV1 déplacent les textures séparément. UV2 à UV4 restent ignorés. |
+| Morphs de matériau | Les 28 coefficients PMX modulent la surface, les reflets, le contour et les trois teintes. Les modifications globales et locales s’additionnent après combinaison des facteurs multiplicatifs. |
+| Faces | En cinéma, la face arrière est éliminée pour les matériaux PMX simple face. Le PMD reste double face. |
+| Ombres | Les bits de projection et de réception sont indépendants. Si aucun matériau du PMX ne définit ces deux fonctions, le projecteur général prend le relais et le diagnostic le mentionne. |
+| Contour | Couleur, largeur et masque par sommet PMX ou masque PMD sur les parties opaques. La largeur décroît avec la distance et reste limitée à 5 pixels CSS. |
+| Transparence | Le tri suit la profondeur du centre animé de chaque matériau. Deux triangles translucides qui se traversent dans une même surface peuvent encore présenter un défaut de tri. |
+| Options ignorées | Les modes point et ligne restent triangulés. Les couleurs de sommet PMX et les modes de sphère inconnus sont signalés au contrôle. |
+
+### Contrôles sur fichiers générés localement
+
+- `python3 tests/surface_book.py` vérifie dans WebGL les couleurs obtenues sur quatorze panneaux PMX et PMD. Il couvre l’orientation des rangées, les changements UV, les trois modes de sphère, l’éclairage, les rampes et la remise à zéro après animation.
+- `python3 tests/mmd_materials.py` inverse les surfaces, la caméra et les transparences et vérifie aussi la restauration des normales après simulation.
+- `python3 tests/mmd_contours.py` contrôle les masques, la combinaison des morphs, le recul de caméra, le changement de définition, les ressources et la perte du contexte WebGL.
+- `node --test tests/project/surfaces.cjs` contrôle notamment que 4 000 modifications globales restent évaluées 4 000 fois pour 4 096 matériaux. Le jeu réutilise leur résultat pour chaque matériau.
