@@ -1,6 +1,23 @@
 /* V23: input contracts, failure-safe editing, capability report, GPU recovery. */
 (function(root){'use strict';
 const C=root.PulseCore,S=root.PulseServices;
+// The compact order string is a permutation of title, combo and statistics.
+function hudViews(raw){
+ const defaults=()=>({order:'TCS',verdict:'center',scoreFirst:false,scale:'normal'});
+ const views={landscape:defaults(),portrait:defaults()};
+ if(raw===undefined)return views;
+ const record=(o,keys)=>o&&typeof o==='object'&&!Array.isArray(o)&&
+  Object.keys(o).length===keys.length&&keys.every(k=>Object.hasOwn(o,k));
+ if(!record(raw,Object.keys(views)))return null;
+ for(const key of Object.keys(views)){
+  const v=raw[key];
+  if(!record(v,Object.keys(views[key]))||typeof v.order!=='string'||v.order.length!==3||
+     [...v.order].sort().join('')!=='CST'||!['left','center','right'].includes(v.verdict)||
+     typeof v.scoreFirst!=='boolean'||!['normal','large','compact'].includes(v.scale))return null;
+  views[key]={...v};
+ }
+ return views;
+}
 function preferences(raw={}, {strict=false}={}){
  if(!raw||typeof raw!=='object'||Array.isArray(raw)){if(strict)throw Error('Réglage invalide : preferences');return {value:{id:'preferences'},warnings:['preferences']};}
  const out={...raw,id:'preferences'},warnings=[];
@@ -14,8 +31,12 @@ function preferences(raw={}, {strict=false}={}){
  if('soundSpace'in raw&&!['flat','speakers','headphones'].includes(raw.soundSpace))bad('soundSpace','flat');
  if('hallPreset'in raw&&!['stage','arena','rooftop','sakura','orbital'].includes(raw.hallPreset))bad('hallPreset','stage');
  if('judgmentProfile'in raw&&!['standard','accessible','precision'].includes(raw.judgmentProfile))bad('judgmentProfile','standard');
- if('hudSkin'in raw&&!['classic','v37','dusk','contrast'].includes(raw.hudSkin))bad('hudSkin','classic');
+ if('hudSkin'in raw&&!['classic','v37','dusk','contrast','copper','lagoon'].includes(raw.hudSkin))bad('hudSkin','classic');
  if('touchLayout'in raw&&!['classic','large','split'].includes(raw.touchLayout))bad('touchLayout','classic');
+ if('hudViews'in raw){
+  const valid=hudViews(raw.hudViews);
+  if(!valid)bad('hudViews',hudViews());else out.hudViews=valid;
+ }
  if('hudDetails'in raw&&typeof raw.hudDetails!=='boolean')bad('hudDetails',false);
  if(raw.chords){try{out.chords=C.validateChordBindings(raw.chords);if(out.chords.some(b=>(out.keys||keys).includes(b.code)))throw Error('Accord et touche unitaire en conflit.');}catch(e){bad('chords',[]);}}
  return {value:out,warnings};
@@ -76,5 +97,5 @@ function install(app){
  $('runQuality').onclick=()=>app.run(async()=>draw(await app.auditLibraryQuality()),'Audit non destructif…');
  $('exportQuality').onclick=()=>app.run(async()=>S.download(JSON.stringify(await app.auditLibraryQuality(),null,2),'DIVA_PULSE_DIAGNOSTIC.json'),'Export du diagnostic…');
 }
-root.PulseQuality={preferences,songAudit,install,replace};if(typeof module!=='undefined')module.exports=root.PulseQuality;
+root.PulseQuality={preferences,hudViews,songAudit,install,replace};if(typeof module!=='undefined')module.exports=root.PulseQuality;
 })(globalThis);

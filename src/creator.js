@@ -138,6 +138,16 @@ function timingStats(errors=[]) {
   a.forEach(x=>bins[C.clamp(Math.round(x/10)+14,0,28)].count++);
   return {n,mean,median,deviation,early:a.filter(x=>x< -5).length,late:a.filter(x=>x>5).length,center:a.filter(x=>Math.abs(x)<=5).length,bins,suggestion:n>=12&&deviation<45?Math.round(median):null};
 }
+// Signed errors in the saved judgment log are in milliseconds. Chain links
+// can be awarded while a direction is held, with a synthetic error of zero.
+function measuredTiming(chart,log=[],mode='play') {
+  if(mode==='autoplay')return {...timingStats([]),values:[]};
+  const eligible=new Set(chart.notes.filter(n=>n.type!=='chain').map(n=>n.id));
+  const values=[];
+  for(const entry of log)if(eligible.has(entry.noteId)&&entry.rating!=='MISS'&&entry.rating!=='WRONG'
+       &&Number.isFinite(entry.error))values.push(entry.error);
+  return {...timingStats(values),values};
+}
 function practiceSegments(chart,log=[],duration=0) {
   const times=new Map();for(const e of log)if(e.noteId)times.set(e.noteId,e);
   const parts=[];
@@ -250,6 +260,6 @@ function exportMIDI(chart){
   out.push(...chunk('MThd',[...u16(1),...u16(2),...u16(ppqn)]));for(const t of [track(conductor),track(noteEvents)])for(const b of t)out.push(b);
   return new Uint8Array(out);
 }
-Object.assign(C,{tempoMap,timeToBeat,beatToTime,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,practiceSegments,preserveLockedNotes,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
+Object.assign(C,{tempoMap,timeToBeat,beatToTime,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,measuredTiming,practiceSegments,preserveLockedNotes,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
 if(typeof module!=='undefined')module.exports=C;
 })(globalThis);

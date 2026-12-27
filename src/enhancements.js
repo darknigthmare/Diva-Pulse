@@ -65,7 +65,7 @@ function install(app){
   wrap('finish',async prev=>{
     if(app.finishing)return;
     const completion=await prev();if(!completion?.result)return completion;
-    const {mode,result,chart,song,profile,noFail,practice}=completion,stats=C.timingStats(result.errors),log=result.log||[];
+    const {mode,result,chart,song,profile,noFail,practice}=completion,log=result.log||[],stats=completion.timing||C.measuredTiming(chart,log,mode);
     if(mode==='play'){
       let last=-Infinity;
       const inputs=completion.inputs.map(e=>({...e,time:(last=Math.max(e.time,last))}));
@@ -82,9 +82,10 @@ function install(app){
     }
     if(!completion.current())return completion;
     $('performanceStats').innerHTML=`<div><strong>${stats.median.toFixed(1)} ms</strong><small>MÉDIANE</small></div><div><strong>${stats.deviation.toFixed(1)} ms</strong><small>DISPERSION</small></div><div><strong>${stats.early} / ${stats.late}</strong><small>AVANCE / RETARD</small></div><div><strong>${stats.center}</strong><small>DANS ±5 MS</small></div>`;
+    if(!stats.n)for(const text of $('performanceStats').querySelectorAll?.('strong')||[])text.textContent='—';
     $('exportReplay').hidden=$('watchReplay').hidden=mode!=='play';$('applyTiming').hidden=mode!=='play'||stats.suggestion===null;app.timingSuggestion=stats.suggestion;
     const suggestions=$('practiceSuggestions');suggestions.replaceChildren();
-    if(!['autoplay','replay'].includes(mode)){const bad=C.practiceSegments(mode==='practice'?{...chart,notes:chart.notes.filter(n=>n.time+chart.offset>=practice.from&&n.time+chart.offset<practice.to)}:chart,log,song.duration).filter(x=>x.bad>0).slice(0,3);if(bad.length){let h=document.createElement('p');h.textContent='Reprendre les passages difficiles :';suggestions.append(h);for(const s of bad){let b=document.createElement('button');b.textContent=`${app.formatTime(s.from)} – ${app.formatTime(s.to)} · ${s.bad} notes à retravailler`;b.onclick=()=>app.run(()=>app.startGame('practice',{from:s.from,to:s.to,rate:.75,loop:true}),'Préparation du passage…');suggestions.append(b);}}}
+    if(!['autoplay','replay'].includes(mode)){const bad=C.practiceSegments(mode==='practice'?{...chart,notes:chart.notes.filter(n=>n.time+chart.offset>=practice.from&&n.time+chart.offset<practice.to)}:chart,log,song.duration).filter(x=>x.bad>0).slice(0,3);if(bad.length){let h=document.createElement('p');h.textContent='Reprendre les passages difficiles :';suggestions.append(h);for(const s of bad){let b=document.createElement('button');b.textContent=`${app.formatTime(s.from)} – ${app.formatTime(s.to)} · ${s.bad} note${s.bad>1?'s':''} à retravailler`;b.onclick=()=>app.run(()=>app.startGame('practice',{from:s.from,to:s.to,rate:.75,loop:true}),'Préparation du passage…');suggestions.append(b);}}}
     if(mode==='replay')$('resultMode').textContent='REPLAY · AUCUN RECORD';
     $('setlistNext').hidden=!app.activeSetlist||app.activeSetlist.index>=app.activeSetlist.entries.length-1;
     return completion;

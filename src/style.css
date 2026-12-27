@@ -87,16 +87,18 @@
 #hudSample b,#hudSample strong{display:block;color:var(--accent);font:800 19px/1.35 system-ui}
 #hudSample strong{font-style:italic;border-bottom:2px solid currentColor}
 #hudSample i{height:5px;flex:1;background:linear-gradient(to right,var(--accent) 78%,#46586a 78%)}
-:is(#game,#hudSample)[data-hud-skin=dusk]{--accent:#ffbdde;--hud-bg:#1a1135;--hud-line:#bfa5ff;--hud-hold:#d3c4ff}
-:is(#game,#hudSample)[data-hud-skin=contrast]{--accent:#ffe477;--hud-bg:#020308;--hud-line:#fff;--hud-hold:#ffe477}
-#game:is([data-hud-skin=dusk],[data-hud-skin=contrast]) #gameHUD{background:linear-gradient(var(--hud-bg) 0 62%,transparent)}
-#game:is([data-hud-skin=dusk],[data-hud-skin=contrast]) :is(#pauseButton,.tag,#hitReadout,.hold-cell34,#lyrics){
+:is(#game,#hudSample,#hudBoard)[data-hud-skin=copper]{--accent:#ffd39e;--hud-bg:#29131b;--hud-line:#ff975b;--hud-hold:#ffe0a6}
+:is(#game,#hudSample,#hudBoard)[data-hud-skin=lagoon]{--accent:#9dfde0;--hud-bg:#062129;--hud-line:#72d7ff;--hud-hold:#7aeedb}
+:is(#game,#hudSample,#hudBoard)[data-hud-skin=dusk]{--accent:#ffbdde;--hud-bg:#1a1135;--hud-line:#bfa5ff;--hud-hold:#d3c4ff}
+:is(#game,#hudSample,#hudBoard)[data-hud-skin=contrast]{--accent:#ffe477;--hud-bg:#020308;--hud-line:#fff;--hud-hold:#ffe477}
+#game:is([data-hud-skin=dusk],[data-hud-skin=contrast],[data-hud-skin=copper],[data-hud-skin=lagoon]) #gameHUD{background:linear-gradient(var(--hud-bg) 0 62%,transparent)}
+#game:is([data-hud-skin=dusk],[data-hud-skin=contrast],[data-hud-skin=copper],[data-hud-skin=lagoon]) :is(#pauseButton,.tag,#hitReadout,.hold-cell34,#lyrics){
  background:var(--hud-bg);border-color:var(--hud-line)
 }
-#game:is([data-hud-skin=dusk],[data-hud-skin=contrast]) :is(#hitReadout[data-rating=COOL],#hitReadout[data-rating=FINE],#pauseButton){color:var(--accent)}
-#game:is([data-hud-skin=dusk],[data-hud-skin=contrast]) .hold-bar34 i{background:var(--hud-hold)}
-#game:is([data-hud-skin=dusk],[data-hud-skin=contrast]) #gameProgress{background:linear-gradient(to right,var(--hud-line),var(--accent))}
-#game:is([data-hud-skin=dusk],[data-hud-skin=contrast]) #touchControls button:not(.pressed){background:var(--hud-bg)}
+#game:is([data-hud-skin=dusk],[data-hud-skin=contrast],[data-hud-skin=copper],[data-hud-skin=lagoon]) :is(#hitReadout[data-rating=COOL],#hitReadout[data-rating=FINE],#pauseButton){color:var(--accent)}
+#game:is([data-hud-skin=dusk],[data-hud-skin=contrast],[data-hud-skin=copper],[data-hud-skin=lagoon]) .hold-bar34 i{background:var(--hud-hold)}
+#game:is([data-hud-skin=dusk],[data-hud-skin=contrast],[data-hud-skin=copper],[data-hud-skin=lagoon]) #gameProgress{background:linear-gradient(to right,var(--hud-line),var(--accent))}
+#game:is([data-hud-skin=dusk],[data-hud-skin=contrast],[data-hud-skin=copper],[data-hud-skin=lagoon]) #touchControls button:not(.pressed){background:var(--hud-bg)}
 #game[data-hud-skin=contrast] :is(#gameScore,.hud-center small,.hud-song small,#timingValue){color:white}
 #game[data-hud-skin=contrast] .life-track{height:8px}
 #game[data-hud-skin=contrast] .timing-axis::before{background:#ffcf24}

@@ -26,3 +26,24 @@ Le test refuse un autre HTML de référence. Deux profils Chromium isolés exéc
 | 864 sons | 4 types × 6 touches × 6 jugements × 3 signatures × 2 fréquences. Comparaison bit à bit des échantillons avant la sortie audio |
 
 Les cinq premiers états de chaque format isolent le HUD et les effets sur fond fixe. Le dernier combine avec la scène WebGL, chorégraphie posée et caméra de face, sans piste de spectacle automatique. Le test arrête les transitions CSS pour comparer les états stabilisés. L’égalité intégrale sur ces cas ne garantit pas l’identité de toutes les images d’une partie, des polices sur un autre système ou de la sortie d’un casque.
+
+## Éditeur de disposition
+
+Dans **Réglages → HUD → Placer mes repères**, choisir paysage ou portrait. Les deux formats se règlent indépendamment de l’orientation actuelle. Pour réorganiser titre, série et statistiques, déplacer un bloc du haut au doigt ou à la souris. Au clavier, le sélectionner avec Tab puis presser les flèches gauche et droite. Les deux boutons fléchés donnent accès aux mêmes opérations sans glisser.
+
+Le sélecteur de jugement place le verdict à gauche, au centre ou à droite. Les maintiens occupent le côté libre. Les très petits écrans utilisent un empilement ou des emplacements réservés, y compris pour le rappel d’entraînement. Les trois tailles de texte s’appliquent aux valeurs. **Score puis précision** inverse ces indicateurs. Pause et touches restent fixes. Les palettes Cuivre et Lagon modifient la forme et les couleurs des panneaux, en conservant les symboles et couleurs des six voies.
+
+**Copier** reprend le format visible pour l’autre orientation. **Appliquer** écrit les deux dispositions dans une même transaction. En cas d’échec, le jeu conserve les dernières valeurs enregistrées. L’aperçu reste modifiable dans la page. **Annuler** recharge les réglages enregistrés et **Rétablir les repères par défaut** réinitialise également l’habillage, la disposition des pouces et les bilans détaillés.
+
+## Lire une prise
+
+Activer le compteur et les bilans dans **Réglages → HUD**. Une fois la partie terminée, ouvrir **Passages et gestes**. Chaque barre donne la proportion de COOL et FINE dans le passage. Les hachures signalent une zone sans note jugée. Sélectionner une barre pour examiner les types de gestes et la répartition des frappes. Le bouton **Tout** revient à l’ensemble de la prise.
+
+- Les limites de quatre secondes environ pour une prise courte aboutissent à huit passages au maximum. Chaque passage est de même durée, avec début inclus et fin exclue. La position retenue est celle de la cible après application du décalage de partition. Les WRONG sans cible sont comptés à l’instant de l’entrée.
+- Les proportions de COOL et FINE et le score répondent à deux questions différentes. Le score crédite également les points de SAFE, SAD et de maintien. Le bonus affiché correspond à toute la prise.
+- La médiane, l’écart type et la suggestion de calibration reposent sur les frappes de cibles, sans erreur sans cible, note ratée, maillon ni lecture automatique. Les maillons peuvent être validés automatiquement à décalage nul. Une frappe à ±5 ms exactement appartient à la zone centrale. Le 90ᵉ percentile absolu est la plus petite valeur couvrant au moins neuf frappes sur dix.
+- Le graphique s’adapte à la largeur et au profil de jugement. Il montre les 500 dernières frappes mesurées au maximum. Les calculs utilisent toute la prise. La zone colorée indique la fenêtre COOL. L’échelle couvre ±100 ms en précision, ±140 ms en standard et ±180 ms en accessible.
+- **Répéter ce passage à 75 %** démarre une boucle sans record lorsque la prise et la partition sélectionnée correspondent encore. La lecture automatique, un replay ou un passage vide ne propose pas cette action.
+- **Exporter le bilan CSV** conserve les totaux de la prise et de chaque passage, avec leurs lignes par geste. Les temps de début et fin sont en secondes et les erreurs en millisecondes. Les champs non mesurés sont vides. Les erreurs WRONG figurent seulement dans les lignes d’ensemble. Le titre libre, les noms de fichiers et les médias restent hors du CSV.
+
+Les contrôles automatisés sont dans `tests/project/hud.cjs`, `tests/hud_layout.py` et `tests/take_report.py`. Le test de disposition parcourt 6 permutations × 3 placements du jugement × 3 tailles × 2 ordres des valeurs × 6 tailles d’écran. Il vérifie simultanément la pause, les libellés, deux maintiens en cours, les six boutons tactiles et l’indicateur de répétition. Les dimensions viennent d’un navigateur de bureau redimensionné.

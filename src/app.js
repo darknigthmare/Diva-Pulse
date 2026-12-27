@@ -963,13 +963,54 @@
                 const share = totalJudged ? 100*v/totalJudged : 0;
                 return `<div data-judgment="${k}" style="--share:${share}%" title="${share.toFixed(1)} %"><span>${k}</span><strong>${v}</strong></div>`;
             }).join('');
-            $('timingSummary').textContent = `Décalage moyen : ${r.meanError > 0 ? '+' : ''}${r.meanError.toFixed(1)} ms. Négatif = en avance ; positif = en retard. Barème DIVA PULSE, non identique à SEGA.`;
-            this.drawTiming(r.errors);
+            const timing=completion.timing=C.measuredTiming(chart,r.log,mode);
+            const average=(timing.mean>0?'+':'')+timing.mean.toLocaleString('fr-FR',{
+                minimumFractionDigits:1,maximumFractionDigits:1
+            });
+            $('timingSummary').textContent = timing.n
+                ? 'Décalage moyen de '+average+' ms sur '+timing.n+' frappe'+(timing.n>1?'s':'')+
+                  '. Négatif en avance, positif en retard. Hors chaînes et notes manquées.'
+                : mode==='autoplay'?'Lecture automatique. Le décalage des frappes ne peut pas être mesuré.'
+                : 'Aucune frappe mesurable sur cette prise.';
+            this.drawTiming(timing.values,profile);
             $('resultTitle').focus?.({preventScroll:true});
             window.scrollTo(0, 0);
             return completion;
         }
-        drawTiming(errors) { const cv = $('timingGraph'), ctx = cv.getContext('2d'); cv.width = 640; cv.height = 90; ctx.fillStyle = '#0b1627'; ctx.fillRect(0, 0, 640, 90); ctx.fillStyle = '#284b50'; ctx.fillRect(244, 0, 152, 90); ctx.strokeStyle = '#77ffe2'; ctx.beginPath(); ctx.moveTo(320, 0); ctx.lineTo(320, 90); ctx.stroke(); ctx.fillStyle = '#85eedd'; errors.slice(-500).forEach((e, i) => ctx.fillRect(320 + e / 140 * 290 - 1, 12 + (i % 8) * 7, 3, 3)); ctx.fillStyle = '#a6b8d1'; ctx.font = '10px monospace'; ctx.fillText('-140 ms', 8, 82); ctx.fillText('0', 317, 82); ctx.fillText('+140 ms', 581, 82); }
+        drawTiming(errors,profile='standard') {
+            const cv=$('timingGraph');
+            cv.hidden=!errors.length;
+            this.timingPlot={values:errors.slice(-500),windows:C.JUDGMENT_PROFILES[profile]};
+            if(!this.paintTiming){
+                this.paintTiming=()=>{
+                    if(cv.hidden||!cv.clientWidth||this.view!=='results')return;
+                    const {values,windows}=this.timingPlot;
+                    const w=cv.clientWidth,h=cv.clientHeight,ratio=Math.min(devicePixelRatio||1,2);
+                    const bound=Math.round(windows[3]*1000),half=w/2,unit=(half-12)/bound;
+                    const cool=1000*windows[0]*unit;
+                    const ctx=cv.getContext('2d');
+                    cv.width=Math.round(w*ratio);cv.height=Math.round(h*ratio);
+                    ctx.setTransform(ratio,0,0,ratio,0,0);
+                    ctx.fillStyle='#0b1627';ctx.fillRect(0,0,w,h);
+                    ctx.fillStyle='#284b50';ctx.fillRect(half-cool,0,2*cool,h-24);
+                    ctx.strokeStyle='#77ffe2';ctx.beginPath();
+                    ctx.moveTo(half,0);ctx.lineTo(half,h-24);ctx.stroke();
+                    ctx.fillStyle='#85eedd';
+                    values.forEach((v,i)=>ctx.fillRect(half+v*unit-1,6+(i%8)*7,3,3));
+                    ctx.fillStyle='#c9daec';ctx.font='12px monospace';
+                    ctx.fillText('−'+bound+' ms',6,h-6);
+                    ctx.textAlign='center';ctx.fillText('0',half,h-6);
+                    ctx.textAlign='right';ctx.fillText('+'+bound+' ms',w-6,h-6);
+                    cv.setAttribute('aria-label','Écarts des '+values.length+' dernières frappes mesurées. '+
+                        'Limites à plus ou moins '+bound+' ms. Zone COOL à plus ou moins '+Math.round(windows[0]*1000)+' ms.');
+                };
+                if(root.ResizeObserver){
+                    this.timingResize=new ResizeObserver(this.paintTiming);
+                    this.timingResize.observe(cv);
+                }
+            }
+            this.paintTiming();
+        }
         capture() { if (!this.stage.available)
             return this.toast('Scène 3D indisponible.', true); const data = this.stage.screenshot(), a = document.createElement('a'); a.href = data; a.download = `DIVA_PULSE_${this.song.id}_${Date.now()}.png`; a.click(); this.toast('Capture de la scène 3D créée (sans la vidéo externe).'); }
         async startCalibration() { await this.audio.init(); this.openModal(`<div class="eyebrow">LATENCY CALIBRATION</div><h2>TAPE SUR LE CLIC.</h2><p>Écoute quelques clics, puis appuie sur Espace ou le bouton en rythme. Utilise la même sortie audio que pour jouer.</p><div id="calibrationPulse"></div><p id="calibrationInfo">Écoute les deux premiers battements.</p><div class="buttons"><button id="calTap" class="secondary">TAPER</button><button id="calSave" class="primary" disabled>APPLIQUER</button></div>`); const ctx = this.audio.ctx, start = ctx.currentTime + .6, oscillators = []; for (let i = 0; i < 40; i++) {

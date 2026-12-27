@@ -493,7 +493,7 @@ function install(app){
   if(result.counts.MISS)return lesson.id==='chords'?'Joue chaque paire reliée avec deux doigts au même instant.':'Cible manquée. Attends que les deux symboles se rejoignent.';
   // The drill contains two 1.5 s holds at 200 points per chart second.
   if(lesson.holdGoal&&result.holdBonus<(drill?600:lesson.holdGoal))return `Bonus HOLD de ${result.holdBonus} points. Tiens △ pendant trois temps sans interrompre les autres frappes.`;
-  const timing=C.timingStats(result.errors);
+  const timing=C.measuredTiming(chart,result.log);
   if(timing.n>=3&&Math.abs(timing.median)>15)return `Frappes en ${timing.median<0?'avance':'retard'} de ${Math.abs(Math.round(timing.median))} ms en médiane. Si cela se répète, essaie la calibration.`;
   return result.accuracy>=90?'Garde ce rythme à vitesse normale.':'Vise davantage de COOL en suivant le rythme.';
  }

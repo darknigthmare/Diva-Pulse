@@ -8,6 +8,8 @@ Lancer `LANCER_WINDOWS.bat` sous Windows ou `LANCER_MAC_LINUX.command` sous macO
 
 ## Scène et retours en jeu
 
+Dans **Réglages → HUD**, déplacer les repères au doigt, à la souris ou au clavier, puis enregistrer les dispositions portrait et paysage. Le [guide du HUD](docs/HUD_ET_MESURES.md) détaille les comparaisons avec V37, les passages à répéter et l’export CSV. Le [guide du son 3D](docs/ACOUSTIQUE.md) explique comment essayer les quatre salles au casque ou sur enceintes.
+
 [Essayer Orbite](examples/orbite/Orbite.zip) · Deux robots originaux, un micro attaché au poignet et une scène PMM. Importer le ZIP depuis les outils MMD sur un morceau de son choix. [Formats pris en charge et limites du lecteur](docs/PROJETS_MMD.md).
 
 [Guide du Studio et des fichiers MMD](docs/STUDIO_MMD_V37.md) · Ajouter un VMD ou VPD au pack actuel, vérifier les voyelles, personnaliser le HUD et les célébrations ou suivre ses XP.

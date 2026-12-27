@@ -88,7 +88,7 @@ jobs:
         env:
           PULSE_QA_DIR: qa/v37/scene
         run: npm run test:studio | tee qa/v37/studio-run.log
-      - name: Compare all 20 classic scene frames to the pinned V37 build
+      - name: Compare 20 scenes and 30 gameplay captures to the pinned V37 build
         env:
           PULSE_V37_REFERENCE: .v37-reference/index.html
           PULSE_QA_DIR: qa/v37/scene

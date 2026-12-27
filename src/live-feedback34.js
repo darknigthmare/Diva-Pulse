@@ -27,6 +27,7 @@ function installHudOptions(app,$,wrap){
   <div class="hud-preferences">
    <label>Habillage du HUD<select id="hudSkin">
     <option value="classic">Classique · repères latéraux</option><option value="v37">V37 · HUD, éclats et frappes d’origine</option><option value="dusk">Crépuscule · rose et indigo</option><option value="contrast">Contraste · or sur noir</option>
+    <option value="copper">Cuivre · ambre et grenat</option><option value="lagoon">Lagon · écume et pétrole</option>
    </select></label>
    <label>Commandes tactiles<select id="touchLayout">
     <option value="classic">Classiques · V37</option><option value="large">Grandes touches</option><option value="split">Deux pouces · 3 + 3</option>
@@ -35,10 +36,11 @@ function installHudOptions(app,$,wrap){
   <div id="hudSample" aria-hidden="true"><div>APERÇU <b>98.50%</b></div><i></i><strong>COOL</strong></div>
   <p id="hudReferenceHelp" hidden>V37 reprend les boutons et les effets de frappe d’origine. Sur un petit écran, les paroles peuvent croiser le jugement. Choisis « Classique » pour les séparer et personnaliser les positions. Le bilan reste disponible après la partie.</p>
   <p>Les couleurs des six touches restent celles des notes. Active « Afficher les commandes tactiles » pour les utiliser en jeu.</p>
-  <label class="check"><input type="checkbox" id="hudDetails"> Afficher les notes jugées en direct et le bilan par touche après la partie</label>
-  <button id="hudReset" class="secondary">Rétablir les repères V37</button>`;
+  <label class="check"><input type="checkbox" id="hudDetails"> Afficher le compteur en direct et les bilans par touche, geste et passage après la partie</label>
+  <button id="hudReset" class="secondary">Rétablir les repères par défaut</button>`;
  $('settings').append(panel);
  const reference=app.referenceHud=root.PulseHudV37?.reference(app,$);
+ const desk=root.PulseHudDesk?.install(app,$,save);
  const link=document.createElement('button');
  link.textContent='HUD';
  link.onclick=()=>{$('hudSkin').focus({preventScroll:true});panel.scrollIntoView({block:'start'});};
@@ -54,13 +56,14 @@ function installHudOptions(app,$,wrap){
   $('game').dataset.touchLayout=reference?.active?'classic':touchLayout;
   $('touchLayout').disabled=!!reference?.active;
   $('hudCount').hidden=!!reference?.active||!hudDetails||!app.engine;
+  desk?.sync();
  }
  async function save(changes){
   const controls=panel.querySelectorAll('input,select,button');
   const focused=document.activeElement;
   for(const el of controls)el.disabled=true;
-  try{await app.savePreferences(changes);}
-  catch(error){app.toast(error.message,true);}
+  try{await app.savePreferences(changes);return true;}
+  catch(error){app.toast(error.message,true);return false;}
   finally{
    for(const el of controls)el.disabled=false;
    sync();
@@ -71,13 +74,20 @@ function installHudOptions(app,$,wrap){
   const el=$(id);
   el.onchange=()=>save({[id]:el.type==='checkbox'?el.checked:el.value});
  }
- $('hudReset').onclick=()=>save({hudSkin:'classic',touchLayout:'classic',hudDetails:false});
+ $('hudReset').onclick=async()=>{
+  const values={hudSkin:'classic',touchLayout:'classic',hudDetails:false};
+  if(desk)values.hudViews=root.PulseQuality.hudViews();
+  if(await save(values))desk?.reset();
+ };
  wrap('applySettings',old=>{old();sync();});
  wrap('renderSettings',old=>{old();sync();});
  wrap('finish',async(old,...args)=>{
   const completion=await old(...args);
-  if(completion?.result&&completion.current()&&app.view==='results'&&app.settings.hudDetails)
-   $('performanceStats').append(laneReport(completion));
+  if(completion?.result&&completion.current()&&app.view==='results'&&app.settings.hudDetails){
+   const output=$('performanceStats');
+   output.append(laneReport(completion));
+   if(root.PulseTakeReport)output.append(root.PulseTakeReport.panel(app,completion));
+  }
   return completion;
  });
  sync();
