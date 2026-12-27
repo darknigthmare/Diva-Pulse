@@ -121,6 +121,7 @@
     }
     function lower(kind,tier){
         if(!tier)return kind;
+        if(kind==='ceramic')return tier>1?'ceramic-low':'ceramic-mid';
         if(kind==='sphere')return tier>1?'pebble':'orb';
         if(kind==='cylinder')return tier>1?'rod':'tube';
         if(kind==='ring')return tier>1?'halo-low':'halo-mid';

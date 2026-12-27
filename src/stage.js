@@ -67,6 +67,7 @@
     function world(n, parent = I()) { if(n.skipWhenHidden&&n.hidden)return; n.world = mul(parent, n.matrix || trs(n.p, n.q, n.s)); for (const ch of n.children)
         world(ch, n.world); }
     function geometry(kind) {
+        if(kind.startsWith('ceramic'))return root.PulseEnsemble.shell(kind);
         let p = [], n = [], uv = [], idx = [];
         function vert(x, y, z, nx, ny, nz, u = 0, v = 0) { p.push(x, y, z); n.push(nx, ny, nz); uv.push(u, v); }
         if (kind === 'box') {
@@ -134,6 +135,7 @@
         return { positions: new Float32Array(p), normals: new Float32Array(n), uv: new Float32Array(uv), indices: new Uint32Array(idx) };
     }
     const AVATARS = [{ id: 'miku', name: 'MIKU', full: 'Hatsune Miku', hair: '#42dbcd', accent: '#29e5d1', style: 'twintails', outfit: 'skirt', skin: '#ffe5d4' }, { id: 'rin', name: 'RIN', full: 'Kagamine Rin', hair: '#ffd76b', accent: '#ffbc40', style: 'bow', outfit: 'shorts', skin: '#ffe7d7' }, { id: 'len', name: 'LEN', full: 'Kagamine Len', hair: '#ffe079', accent: '#ffce50', style: 'spikes', outfit: 'shorts', skin: '#ffe4ce' }, { id: 'luka', name: 'LUKA', full: 'Megurine Luka', hair: '#f2a6cf', accent: '#ed92ca', style: 'long', outfit: 'dress', skin: '#ffe5db' }, { id: 'kaito', name: 'KAITO', full: 'KAITO', hair: '#508ee5', accent: '#51a5ff', style: 'short', outfit: 'coat', skin: '#ffe6d2' }, { id: 'meiko', name: 'MEIKO', full: 'MEIKO', hair: '#874d46', accent: '#f36f80', style: 'bob', outfit: 'skirt', skin: '#ffe1c9' }];
+    if(root.PulseEnsemble)AVATARS.push(...root.PulseEnsemble.cast);
     // Scene colours only fill in when neither Director nor Auto Show specifies a light.
     const FILL = {
         arena: [1,1,1], rooftop: [.78,.86,1], sakura: [1,.82,.77], orbital: [.84,.79,1]
@@ -487,6 +489,8 @@ void main() {
         }
         mesh(parent, kind, color, p = [0, 0, 0], s = [1, 1, 1], glow = 0, alpha = 1) { let n = add(parent, node(kind, p, s)); n.geo = typeof kind === 'string' ? this.geo(kind) : kind; n.color = [...rgb(color), alpha]; n.glow = glow; return n; }
         rig(id, costume) {
+            const automaton=root.PulseEnsemble?.cast.find(a=>a.id===id);
+            if(automaton)return root.PulseEnsemble.build(this,automaton,costume,{node,add,quatEuler});
             let a = AVATARS.find(a => a.id === id) || AVATARS[0], r = node(id), skin = a.skin, hair = a.hair, accent = a.accent, dark = costume === 'snow' ? '#f4f4ff' : costume === 'noir' ? '#17151f' : '#252839', cloth = costume === 'neon' ? '#253247' : costume === 'snow' ? '#f0f3ff' : costume === 'noir' ? '#30263c' : a.id === 'meiko' ? '#bb4259' : a.id === 'kaito' ? '#eff2ff' : '#c8d2e2';
             let body = add(r, node('hip', [0, 1.33, 0])), torso = add(body, node('torso', [0, .39, 0]));
             const m = (par, k, c, p, s, g = 0) => {
@@ -847,6 +851,7 @@ void main() {
             // Rebuild every transform from the neutral pose, including when
             // returning to a manual scene after scrubbing through a blink.
             r.faceActive=!!(show||this.faceTrack);
+            if(r.parts.meters)return root.PulseEnsemble.expression(r,{open,blink,smile,gaze,vertical,soften,lift});
             const {eyes,mouth}=r.parts, lid=(1-.98*blink)*(1-soften), shift=.015*gaze;
             mouth.s[0]=.081+.035*smile+(width??(-.016*open));
             mouth.s[1]=.014+.072*open;

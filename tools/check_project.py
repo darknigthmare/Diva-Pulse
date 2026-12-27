@@ -9,20 +9,30 @@ import time
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SCENARIOS = (
-    "library_integrity", "bible_journey", "mapping_worker", "score_studio",
-    "orbit_stage", "director_paths", "motion_desk", "tempo_motion", "rehearsal",
-    "director_gestures", "twist_gpu", "dynamics_reference", "parade", "acting_desk",
-    "lumi", "hdr_stage", "house", "session_report", "room_audio", "hud_layout",
-    "take_report", "offline_install", "desktop_pwa", "desktop_package", "controls_live",
-    "records_delivery", "calibration", "academy_workshop", "mobile_views",
-    "keyboard_director", "notes_contrast", "still_stage", "recovery_actions", "file_stream",
-    "archive_matrix", "restore_interruption", "storage_recovery",
-)
-
+PROJECT = {
+    "creation": (
+        "mapping_worker", "score_studio", "orbit_stage", "director_paths", "motion_desk",
+        "tempo_motion", "rehearsal", "director_gestures", "twist_gpu", "dynamics_reference",
+        "parade", "acting_desk", "lumi", "ensemble", "album",
+    ),
+    "play": (
+        "hdr_stage", "house", "session_report", "room_audio", "hud_layout", "take_report",
+        "controls_live", "records_delivery", "calibration", "academy_workshop",
+        "notes_contrast", "still_stage", "mobile_views",
+    ),
+    "storage": (
+        "library_integrity", "bible_journey", "offline_install", "desktop_pwa",
+        "desktop_package", "keyboard_director", "recovery_actions", "file_stream",
+        "archive_matrix", "restore_interruption", "storage_recovery",
+    ),
+}
+SCENARIOS = tuple(script for group in PROJECT.values() for script in group)
+if len(SCENARIOS) != len(set(SCENARIOS)):
+    raise ValueError("A browser scenario belongs to two groups")
 
 SUITES = {
     "project": SCENARIOS,
+    **PROJECT,
     "scene": ("stage_instancing", "stage_lighting", "mmd_contours", "hud-live", "sfx_preview", "academy_feedback"),
     "live": ("keyboard_studio", "progression", "mmd_materials", "show_expression"),
     "concert": ("cloth_layers", "visemes", "career", "concert_feedback", "concert_post", "concert_mobile"),
