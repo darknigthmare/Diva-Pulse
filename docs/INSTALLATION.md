@@ -4,8 +4,8 @@ Extraire le ZIP dans un **nouveau dossier**. Il contient le jeu autonome, un lan
 
 ## Deux éditions
 
-- **Studio** réunit les silhouettes historiques de V37 et les six créations de Diva Pulse.
-- **Créations** utilise exclusivement Soléa, Onde, Corail, Ambra, Prisme et Silex pour les personnages intégrés. Un ancien emplacement reçoit une interprétation locale signalée dans **Modules**. Les identifiants de la troupe sont conservés dans la bibliothèque jusqu’à la sélection explicite d’un autre personnage. Les modèles personnels restent disponibles.
+- **Studio** réunit les silhouettes historiques de V37 et les six créations de Diva Pulse. Son icône comporte deux barres obliques.
+- **Créations** se reconnaît au D turquoise avec un disque rose. Cette édition utilise exclusivement Soléa, Onde, Corail, Ambra, Prisme et Silex pour les personnages intégrés. Un ancien emplacement reçoit une interprétation locale signalée dans **Modules**. Les identifiants de la troupe sont conservés dans la bibliothèque jusqu’à la sélection explicite d’un autre personnage. Les modèles personnels restent disponibles.
 
 Les deux éditions utilisent les mêmes formats et les mêmes règles de jeu. Pour conserver la bibliothèque lors d’un changement, utiliser la même adresse locale dans le même profil. Vérifier la version du cache hors ligne avant de couper le réseau.
 
@@ -42,10 +42,12 @@ Le manifeste `DISTRIBUTION.json` fournit les empreintes SHA-256 de chaque fichie
 
 Le parcours d’installation, de retour à la version précédente et de retrait est testé avec Python sur Linux. L’installation PWA est testée dans un profil Chromium temporaire sur Linux. Les tests de fenêtre et d’orientation ne valident pas une installation physique Android, iOS ou une latence de périphérique.
 
+Le paquet utilise la version 3 du manifeste. L’installateur accepte aussi les versions 1 et 2, chacune avec sa propre liste de fichiers. Ce numéro décrit le ZIP. Il ne modifie ni la version du jeu, ni les formats de sauvegarde. Les [mesures de cadence](RELEVES_APPAREILS.md), les [fiches des interprètes](validation/medias.json), les guides et leurs relevés sont consultables après extraction sans connexion. Les renvois vers le code, les outils de développement et les exemples historiques ouvrent le dépôt en ligne.
+
 ## Exemples et guides
 
-Le [duo Relais](examples/relais/Relais.zip) fonctionne aussi depuis **Essayer le duo**. Les guides [Distribution artistique](docs/DISTRIBUTION_ARTISTIQUE.md), [Cartes de nuit](docs/CARTES_DE_NUIT.md), [Accessibilité](docs/ACCESSIBILITE.md) et [Provenance](docs/PROVENANCE_SCENE_V37.md) détaillent le contenu livré. Le [registre des médias](docs/validation/medias.json) identifie le fichier HTML et les exemples propres à cette édition.
+Le [duo Relais](../examples/relais/Relais.zip) fonctionne aussi depuis **Essayer le duo**. Les guides [Distribution artistique](DISTRIBUTION_ARTISTIQUE.md), [Cartes de nuit](CARTES_DE_NUIT.md), [Accessibilité](ACCESSIBILITE.md) et [Provenance](PROVENANCE_SCENE_V37.md) détaillent le contenu livré. Le [registre des médias](validation/medias.json) identifie le fichier HTML et les exemples propres à cette édition.
 
-Importer [Orbite](examples/orbite/Orbite.zip) dans l’atelier MMD pour essayer deux robots et un micro attaché au poignet. Les packs [Défilé](examples/couture/Defile.zip) et [Lumi](examples/lumi/Lumi.zip) servent à essayer la simulation de tissus et le visage. Les deux modèles de torsion emploient la même motion dans `examples/torsion/`.
+Importer [Orbite](../examples/orbite/Orbite.zip) dans l’atelier MMD pour essayer deux robots et un micro attaché au poignet. Les packs [Défilé](../examples/couture/Defile.zip) et [Lumi](../examples/lumi/Lumi.zip) servent à essayer la simulation de tissus et le visage. Les deux modèles de torsion emploient la même motion dans `examples/torsion/`.
 
-[Formats MMD](docs/PROJETS_MMD.md) · [Visages et voix](docs/VISAGE_ET_VOIX.md) · [HUD et bilan](docs/HUD_ET_MESURES.md) · [Acoustique](docs/ACOUSTIQUE.md) · [Concert](docs/CONCERT_V37.md) · [Provenance](docs/PROVENANCE_SCENE_V37.md)
+[Formats MMD](PROJETS_MMD.md) · [Visages et voix](VISAGE_ET_VOIX.md) · [HUD et bilan](HUD_ET_MESURES.md) · [Acoustique](ACOUSTIQUE.md) · [Concert](CONCERT_V37.md) · [Provenance](PROVENANCE_SCENE_V37.md)

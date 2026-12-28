@@ -10,6 +10,12 @@ ROOT = Path(__file__).resolve().parent
 SHELL = ('index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png')
 
 
+def shell_source(name, creations):
+    if creations and name.startswith('icons/'):
+        return 'icons/creations/' + name[len('icons/'):]
+    return name
+
+
 def digest(data):
     return sha256(data).hexdigest()
 
@@ -161,17 +167,22 @@ def assemble(root=ROOT, *, creations=False):
             if file.endswith('.js'):
                 value = value.replace('</script', r'<\/script')
         html = html.replace(marker, value)
+    data = {name: (root / shell_source(name, creations)).read_bytes() for name in SHELL[1:]}
+    if html.count('/*__APP_ICON__*/') != 1:
+        raise ValueError('Emplacement de l’icône invalide.')
+    html = html.replace('/*__APP_ICON__*/', b64encode(data['icons/icon-192.png']).decode('ascii'))
     # The independent choreography is decoded only on explicit request.
     relay = root / 'examples/relais/Relais.zip'
     html = html.replace('/*__RELAY_PACK__*/', b64encode(relay.read_bytes()).decode('ascii'))
     if '/*__' in html:
         raise ValueError('Un module du jeu est resté vide.')
-    data = {name: (root / name).read_bytes() for name in SHELL[1:]}
     if creations:
         html = html.replace('<title>DIVA PULSE — ', '<title>DIVA PULSE — Créations · ', 1)
         manifest = json.loads(data['manifest.webmanifest'])
         manifest.update(name=f'DIVA PULSE — Créations V{version.split(".")[0]}',
                         short_name='Pulse Créations')
+        for icon in manifest['icons']:
+            icon['purpose'] = 'any maskable'
         data['manifest.webmanifest'] = (json.dumps(manifest, indent=2, ensure_ascii=False)+'\n').encode()
     data['index.html'] = data['DIVA_PULSE_JOUER.html'] = html.encode('utf-8')
     # The scope, all delivered bytes and the worker itself identify a cache.

@@ -4,19 +4,35 @@ from http.server import ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 import tempfile
+import zipfile
 import threading
 from playwright.sync_api import sync_playwright
 from project_http import OUT, READY, ROOT, ARGS, check
 from scene_http import Quiet
 
 
-with tempfile.TemporaryDirectory(prefix='diva-pwa-') as tmp,sync_playwright() as pw:
+sys.path.insert(0,str(ROOT))
+from build import SHELL
+from tools.pack_desktop import pack
+from installer import release
+
+
+def install_and_launch(tmp, pw, creations):
+    archive = Path(tmp)/'Diva.zip'
+    info = pack(archive, creations=creations)
+    edition = info['edition']
+    print('Package',edition,info['build'])
+    with zipfile.ZipFile(archive) as stream:
+        stream.extractall(tmp)
+    folder = Path(tmp)/'Diva-Pulse'
+    _, files = release(folder)
     home=Path(tmp)/'home'
     home.mkdir()
     env={**os.environ,'HOME':str(home),'XDG_CONFIG_HOME':str(home/'config'),
          'XDG_CACHE_HOME':str(home/'cache'),'XDG_DATA_HOME':str(home/'data')}
-    with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT))) as server:
+    with ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(folder))) as server:
         thread=threading.Thread(target=server.serve_forever,daemon=True)
         thread.start()
         url=f'http://127.0.0.1:{server.server_port}/'
@@ -68,6 +84,18 @@ with tempfile.TemporaryDirectory(prefix='diva-pwa-') as tmp,sync_playwright() as
                     return a.settings.hudSkin==='copper'&&a.settings.touchLayout==='split'&&
                         a.store.writerGuard==='locked'&&!a.store.readOnly;
                 }"""))
+            digest = app.evaluate("""async paths=>{
+                const result={};
+                for(const path of paths){
+                    const res=await fetch('./'+path,{cache:'no-store'});
+                    const hash=await crypto.subtle.digest('SHA-256',await res.arrayBuffer());
+                    result[path]=Array.from(new Uint8Array(hash),n=>n.toString(16).padStart(2,'0')).join('');
+                }
+                return result;
+            }""",list(SHELL))
+            check('Offline HTML, manifest and both icons match the verified '+edition+' package',
+                  app.evaluate('document.documentElement.dataset.edition')==edition and
+                  digest=={name:files[name] for name in SHELL})
             check('Practice starts in the installed app with no server',
                 app.evaluate("""async()=>{
                     const a=PulseApp;a.settings.graphicsQuality=0;a.settings.hitSound=false;
@@ -75,7 +103,7 @@ with tempfile.TemporaryDirectory(prefix='diva-pwa-') as tmp,sync_playwright() as
                     const ok=a.view==='game'&&a.mode==='practice'&&a.audio.playing&&a.engine.total>0;
                     a.pause();return ok;
                 }"""))
-            meta={'engine':shell.send('Browser.getVersion')['product'],'origin':'loopback',
+            meta={'edition':edition,'shell':digest,'engine':shell.send('Browser.getVersion')['product'],'origin':'loopback',
                 'standalone':True,'serverStopped':True,'profile':'temporary','os':state}
             app.close()
             assert not errors,errors
@@ -90,4 +118,11 @@ with tempfile.TemporaryDirectory(prefix='diva-pwa-') as tmp,sync_playwright() as
                     server.shutdown()
                     thread.join()
     OUT.mkdir(exist_ok=True,parents=True)
-    (OUT/'desktop-pwa.json').write_text(json.dumps({**meta,'removed':True},indent=2))
+    name='desktop-pwa-creations.json' if creations else 'desktop-pwa.json'
+    (OUT/name).write_text(json.dumps({**meta,'removed':True},indent=2))
+
+
+with sync_playwright() as pw:
+    for creations in (False, True):
+        with tempfile.TemporaryDirectory(prefix='diva-pwa-') as tmp:
+            install_and_launch(tmp,pw,creations)

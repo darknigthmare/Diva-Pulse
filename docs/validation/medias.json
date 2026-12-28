@@ -1,4 +1,258 @@
 {
+  "characters": {
+    "ambra": {
+      "author": "Diva Pulse",
+      "checks": [
+        "tests/ensemble.py",
+        "tests/flat_cast.py",
+        "tests/edition.py"
+      ],
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "name": "AMBRA",
+      "role": "Cheffe de gare",
+      "source": {
+        "albedo": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        },
+        "animation": {
+          "path": "src/stage.js",
+          "sha256": "ba2f9bd23abd95f28d000746d957d6f9d16bf6adb66ab76bfed45b2f691220e4"
+        },
+        "choreography": {
+          "path": "src/dance-routine.js",
+          "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+        },
+        "fallback": {
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        },
+        "model": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        },
+        "rig": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        }
+      },
+      "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
+    },
+    "corail": {
+      "author": "Diva Pulse",
+      "checks": [
+        "tests/performers.py",
+        "tests/flat_cast.py",
+        "tests/edition.py"
+      ],
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "name": "CORAIL",
+      "role": "Jardin suspendu",
+      "source": {
+        "albedo": {
+          "path": "src/performer-art.js",
+          "sha256": "0fbee0a72a8f9bfefbfc71d868be7af0dec046c49d69079bdac979568da98f74"
+        },
+        "animation": {
+          "path": "src/stage.js",
+          "sha256": "ba2f9bd23abd95f28d000746d957d6f9d16bf6adb66ab76bfed45b2f691220e4"
+        },
+        "choreography": {
+          "path": "src/dance-routine.js",
+          "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+        },
+        "fallback": {
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        },
+        "model": {
+          "path": "src/performer-geometry.js",
+          "sha256": "a650cfaaa0f4236f136f97e1321a6143e229f0f8d4247c276e9eb12235c06df6"
+        },
+        "rig": {
+          "path": "src/performers.js",
+          "sha256": "e0106a6d51190d2037fb9bd4ef4e1faa03bd6dceb96c513fb9300c7e0923c562"
+        }
+      },
+      "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
+    },
+    "onde": {
+      "author": "Diva Pulse",
+      "checks": [
+        "tests/performers.py",
+        "tests/flat_cast.py",
+        "tests/edition.py"
+      ],
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "name": "ONDE",
+      "role": "Courant nocturne",
+      "source": {
+        "albedo": {
+          "path": "src/performer-art.js",
+          "sha256": "0fbee0a72a8f9bfefbfc71d868be7af0dec046c49d69079bdac979568da98f74"
+        },
+        "animation": {
+          "path": "src/stage.js",
+          "sha256": "ba2f9bd23abd95f28d000746d957d6f9d16bf6adb66ab76bfed45b2f691220e4"
+        },
+        "choreography": {
+          "path": "src/dance-routine.js",
+          "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+        },
+        "fallback": {
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        },
+        "model": {
+          "path": "src/performer-geometry.js",
+          "sha256": "a650cfaaa0f4236f136f97e1321a6143e229f0f8d4247c276e9eb12235c06df6"
+        },
+        "rig": {
+          "path": "src/performers.js",
+          "sha256": "e0106a6d51190d2037fb9bd4ef4e1faa03bd6dceb96c513fb9300c7e0923c562"
+        }
+      },
+      "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
+    },
+    "prisme": {
+      "author": "Diva Pulse",
+      "checks": [
+        "tests/ensemble.py",
+        "tests/flat_cast.py",
+        "tests/edition.py"
+      ],
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "name": "PRISME",
+      "role": "Pilote solaire",
+      "source": {
+        "albedo": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        },
+        "animation": {
+          "path": "src/stage.js",
+          "sha256": "ba2f9bd23abd95f28d000746d957d6f9d16bf6adb66ab76bfed45b2f691220e4"
+        },
+        "choreography": {
+          "path": "src/dance-routine.js",
+          "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+        },
+        "fallback": {
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        },
+        "model": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        },
+        "rig": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        }
+      },
+      "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
+    },
+    "silex": {
+      "author": "Diva Pulse",
+      "checks": [
+        "tests/ensemble.py",
+        "tests/flat_cast.py",
+        "tests/edition.py"
+      ],
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "name": "SILEX",
+      "role": "Souffleur de verre",
+      "source": {
+        "albedo": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        },
+        "animation": {
+          "path": "src/stage.js",
+          "sha256": "ba2f9bd23abd95f28d000746d957d6f9d16bf6adb66ab76bfed45b2f691220e4"
+        },
+        "choreography": {
+          "path": "src/dance-routine.js",
+          "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+        },
+        "fallback": {
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        },
+        "model": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        },
+        "rig": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        }
+      },
+      "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
+    },
+    "solea": {
+      "author": "Diva Pulse",
+      "checks": [
+        "tests/performers.py",
+        "tests/flat_cast.py",
+        "tests/edition.py"
+      ],
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "name": "SOLÉA",
+      "role": "Soleil levant",
+      "source": {
+        "albedo": {
+          "path": "src/performer-art.js",
+          "sha256": "0fbee0a72a8f9bfefbfc71d868be7af0dec046c49d69079bdac979568da98f74"
+        },
+        "animation": {
+          "path": "src/stage.js",
+          "sha256": "ba2f9bd23abd95f28d000746d957d6f9d16bf6adb66ab76bfed45b2f691220e4"
+        },
+        "choreography": {
+          "path": "src/dance-routine.js",
+          "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+        },
+        "fallback": {
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        },
+        "model": {
+          "path": "src/performer-geometry.js",
+          "sha256": "a650cfaaa0f4236f136f97e1321a6143e229f0f8d4247c276e9eb12235c06df6"
+        },
+        "rig": {
+          "path": "src/performers.js",
+          "sha256": "e0106a6d51190d2037fb9bd4ef4e1faa03bd6dceb96c513fb9300c7e0923c562"
+        }
+      },
+      "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
+    }
+  },
   "files": {
     "examples/CATALOGUE_ORIGINAL_V4.pulsecharts": {
       "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
@@ -188,7 +442,10 @@
     "examples/orbite/ORIGINE.json": {
       "author": "Diva Pulse",
       "bytes": 1079,
-      "editions": [],
+      "editions": [
+        "studio",
+        "creations"
+      ],
       "kind": "exemple original MMD",
       "license": "CC0-1.0",
       "sha256": "c967b246412f2acce7cc6f65110aff32afd352bde29e657026906fc6391a00a3",
@@ -246,7 +503,10 @@
     "examples/orbite/Tissu.tga": {
       "author": "Diva Pulse",
       "bytes": 3090,
-      "editions": [],
+      "editions": [
+        "studio",
+        "creations"
+      ],
       "kind": "exemple original MMD",
       "license": "CC0-1.0",
       "sha256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
@@ -257,7 +517,10 @@
     "examples/orbite/Vela.pmx": {
       "author": "Diva Pulse",
       "bytes": 740676,
-      "editions": [],
+      "editions": [
+        "studio",
+        "creations"
+      ],
       "kind": "exemple original MMD",
       "license": "CC0-1.0",
       "sha256": "f541a60c65985b99cd63ba0edb2d64d02e0dbc525acca4e4ba2ce067b636b0fc",
@@ -268,7 +531,10 @@
     "examples/relais/Aube.pmx": {
       "author": "Diva Pulse",
       "bytes": 721723,
-      "editions": [],
+      "editions": [
+        "studio",
+        "creations"
+      ],
       "kind": "exemple original MMD",
       "license": "CC0-1.0",
       "sha256": "f2cd906a64b79b3d1f75bff00bdd767cbe1b36d94b53e4750f6a9d2201a0d784",
@@ -279,7 +545,10 @@
     "examples/relais/ORIGINE.json": {
       "author": "Diva Pulse",
       "bytes": 945,
-      "editions": [],
+      "editions": [
+        "studio",
+        "creations"
+      ],
       "kind": "exemple original MMD",
       "license": "CC0-1.0",
       "sha256": "22825f9ac2dd8a64009f4905907c5d02455a4e032b435fca5bff86c0fbaa104e",
@@ -290,7 +559,10 @@
     "examples/relais/Relais.vmd": {
       "author": "Diva Pulse",
       "bytes": 65922,
-      "editions": [],
+      "editions": [
+        "studio",
+        "creations"
+      ],
       "kind": "exemple original MMD",
       "license": "CC0-1.0",
       "sha256": "80eb3a44d479fede3543dbf7a176f88edc171e31db395b974b3e5fde012fe644",
@@ -1168,12 +1440,37 @@
       "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/SOURCE_EXACTE_100_HARD.pulsecharts · examples/v6/LIRE_AVANT_IMPORT.md",
       "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
     },
+    "icons/creations/icon-192.png": {
+      "author": "Diva Pulse",
+      "bytes": 10853,
+      "destination": "icons/icon-192.png",
+      "editions": [
+        "creations"
+      ],
+      "kind": "Icône originale de Créations",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "0f70fc5ec9382e922848f7e89ab4cab5641424340e540e0289325298d31212e3",
+      "source": "tools/creation_icon.cjs",
+      "use": "Jeu, PWA et guides de l’édition Créations."
+    },
+    "icons/creations/icon-512.png": {
+      "author": "Diva Pulse",
+      "bytes": 31599,
+      "destination": "icons/icon-512.png",
+      "editions": [
+        "creations"
+      ],
+      "kind": "Icône originale de Créations",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "ca3f9008d83d5c4c09cdc0e483f503ad025fc177106b0a820b5beeae3d7eff0f",
+      "source": "tools/creation_icon.cjs",
+      "use": "Jeu, PWA et guides de l’édition Créations."
+    },
     "icons/icon-192.png": {
       "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
       "bytes": 1023,
       "editions": [
-        "studio",
-        "creations"
+        "studio"
       ],
       "kind": "icône PWA",
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
@@ -1185,8 +1482,7 @@
       "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
       "bytes": 3411,
       "editions": [
-        "studio",
-        "creations"
+        "studio"
       ],
       "kind": "icône PWA",
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",

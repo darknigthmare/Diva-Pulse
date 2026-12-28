@@ -22,11 +22,30 @@ FILES_V1 = (*STARTERS, 'VERSION.txt', 'index.html', 'DIVA_PULSE_JOUER.html', 'sw
          'examples/lumi/Mila.txt', 'examples/lumi/Mila.pulseface.json',
          'examples/torsion/Verriere-QDEF.pmx', 'examples/torsion/Verriere-SDEF.pmx',
          'examples/torsion/Torsion.vmd')
-FILES = (*FILES_V1,
+FILES_V2 = (*FILES_V1,
          'docs/CARTES_DE_NUIT.md', 'docs/DISTRIBUTION_ARTISTIQUE.md', 'docs/ACCESSIBILITE.md',
          'docs/PULSATION_ET_COPIES.md', 'docs/ARCHIVES_VOLUMINEUSES.md',
          'docs/validation/medias.json', 'docs/validation/distribution.json',
          'examples/relais/Relais.zip', 'examples/torsion/ORIGINE.json')
+# A previous release is verified against its original, closed set of files.
+REPORTS = (
+    'archive-capacity', 'cadence', 'camera-stage', 'control-matrix', 'dance-matrix',
+    'dynamics-cadence', 'firefox', 'gpu-recovery', 'history', 'limb-poses',
+    'long-session', 'model-corpus', 'music-corpus', 'orca', 'parole',
+    'quatuor', 'relay', 'reserve', 'skin-ensemble', 'spoken-mix',
+    'stance', 'standalone', 'travel', 'vmd-trajectory', 'voix',
+    'webkitgtk',
+)
+FILES = (*FILES_V2,
+         'docs/FORMAT_AUTOMAP_V6.md', 'docs/PERFORMANCES_ET_PARCOURS_V37.md',
+         'docs/PRISES_ET_CALIBRATION.md', 'docs/SCENE_ET_RETOURS_V37.md',
+         'docs/V35_RYTHME_FIABLE.md', 'docs/V36_ARCHIVES_SCENE_CALME.md',
+         'docs/V37_PRISES_RECUPERATION.md',
+         'examples/orbite/ORIGINE.json', 'examples/orbite/Vela.pmx', 'examples/orbite/Tissu.tga',
+         'examples/relais/ORIGINE.json', 'examples/relais/Aube.pmx', 'examples/relais/Relais.vmd',
+         *(f'docs/validation/{name}.json' for name in REPORTS))
+SCHEMA = 3
+FILE_SETS = {1: FILES_V1, 2: FILES_V2, SCHEMA: FILES}
 # Running servers stay in their own version. The launcher reads the active receipt.
 ENTRY = b"""from pathlib import Path
 from hashlib import sha256
@@ -81,21 +100,27 @@ def release(folder, expected=None):
         raise ValueError('Empreinte de distribution incorrecte.')
     files = info.get('files')
     schema = info.get('schema')
-    if type(schema) is not int or schema not in (1, 2):
+    if type(schema) is not int or schema not in FILE_SETS:
         raise ValueError('Version de distribution inconnue.')
-    expected_files = FILES_V1 if schema == 1 else FILES
+    expected_files = FILE_SETS[schema]
     if (info.get('format') != 'DIVA-PULSE-DESKTOP'
-            or (schema == 2 and info.get('edition') not in ('studio', 'creations'))
+            or (schema >= 2 and info.get('edition') not in ('studio', 'creations'))
             or not isinstance(files, dict) or set(files) != set(expected_files)
             or files.get('index.html') != files.get('DIVA_PULSE_JOUER.html')):
         raise ValueError('Distribution incomplète ou version inconnue.')
     verify_files(folder, files)
+    if schema >= 3:
+        version = safe_path(folder, 'VERSION.txt').read_text('ascii').strip()
+        head = safe_path(folder, 'index.html').read_bytes()[:512]
+        marker = f'data-edition="{info["edition"]}"'.encode()
+        if info.get('version') != version or marker not in head:
+            raise ValueError('Le jeu, sa version et son édition ne correspondent pas au manifeste.')
     return key, files
 
 
 def read_receipt(root):
     data = json.loads(safe_path(root, RECEIPT).read_bytes())
-    if not isinstance(data, dict) or data.get('schema') != 1:
+    if not isinstance(data, dict) or type(data.get('schema')) is not int or data.get('schema') != 1:
         raise ValueError('Dossier sans reçu Diva Pulse valide.')
     ids = data.get('versions')
     if (not isinstance(ids, list) or not ids or not all(isinstance(s, str) and

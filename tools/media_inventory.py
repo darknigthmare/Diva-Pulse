@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """PUB-05. Generate and check the provenance of the shipped media and test fixtures."""
 import argparse
-from base64 import b64decode
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -132,8 +131,38 @@ def validate_pack(source, data, generator):
                          'Réutilisation des créations du pack selon '+CC0_URL))
 
 
+def original_cast(root, generators):
+    """Match the selectable actors to the exact producers shipped in Créations."""
+    sources = {item['path']:item['sha256'] for generator in generators
+               if 'creations' in generator['editions'] for item in generator['source']}
+    roles = {}
+    for script, test, skin, model, ids in (
+        ('performers', 'performers', 'performer-art', 'performer-geometry', ['solea', 'onde', 'corail']),
+        ('ensemble', 'ensemble', 'ensemble', 'ensemble', ['ambra', 'prisme', 'silex']),
+    ):
+        rig = f'src/{script}.js'
+        roster = re.findall(r"\bid:\s*'(\w+)',\s*name:\s*'([^']+)',\s*full:\s*'([^']+)'",
+                            (root/rig).read_text('utf-8'))
+        require([slot for slot, _, _ in roster] == ids, 'Distribution à revoir '+rig)
+        proof = [f'tests/{test}.py', 'tests/flat_cast.py', 'tests/edition.py']
+        require(all((root/f).is_file() for f in proof), 'Protocole manquant '+rig)
+        for key, name, title in roster:
+            paths = dict(model=f'src/{model}.js', albedo=f'src/{skin}.js', rig=rig,
+                         choreography='src/dance-routine.js', animation='src/stage.js',
+                         fallback='src/stage-flat.js')
+            roles[key] = dict(name=name, role=title, checks=proof, editions=BOTH,
+                **origin({k:dict(path=n, sha256=sources[n]) for k,n in paths.items()},
+                         use='Interprète original construit dans le jeu. Aucun modèle importé requis.'))
+    return roles
+
+
 def catalog(root=ROOT):
+    from build import SHELL, shell_source
     records = historical(root)
+    icons = [name for name in SHELL if name.startswith('icons/')]
+    for name in icons:
+        records[shell_source(name, True)] = dict(kind='Icône originale de Créations', destination=name,
+            **origin('tools/creation_icon.cjs', use='Jeu, PWA et guides de l’édition Créations.'))
     members = {}
     for archive, generator in PACKS.items():
         with ZipFile(root/archive) as bundle:
@@ -183,14 +212,17 @@ def catalog(root=ROOT):
              for f in (root/parent).rglob('*') if f.is_file()}
     require(files == set(records), f'Fiches manquantes ou orphelines {sorted(files ^ set(records))}')
     content = (root/'src/template.html').read_text(encoding='utf-8')
-    data_urls = re.findall(r'data:(?:audio|image|video)/[^,]+,([a-zA-Z0-9+/=]+)', content)
-    require(len(data_urls)==1 and b64decode(data_urls[0], validate=True)==(root/'icons/icon-192.png').read_bytes(),
+    require(re.findall(r'data:(?:audio|image|video)/[^\s"]+', content) == ['data:image/png;base64,/*__APP_ICON__*/'],
             'Icône embarquée ou média intégré non documenté.')
     from installer import FILES
     delivered = {name for name in FILES if name.startswith(('icons/','examples/'))}
     require(delivered <= files, 'Média livré sans fiche')
-    external = {name:dict(editions=BOTH if name in delivered else [],
-                          **records[name], **fingerprint((root/name).read_bytes()))
+    editions = {name: BOTH for name in delivered}
+    for name in icons:
+        editions[name] = ['studio']
+        editions[shell_source(name, True)] = ['creations']
+    external = {name:dict(editions=editions.get(name, []), **records[name],
+                          **fingerprint((root/name).read_bytes()))
                 for name in sorted(files)}
     for key, entry in members.items():
         entry['editions'] = BOTH if key.split('!')[0] in delivered else []
@@ -220,7 +252,7 @@ def catalog(root=ROOT):
                  license='Droits sur les personnages, noms et signes distinctifs non établis ici.',
                  use='Étude de compatibilité dans le studio. Exclu de l’édition Créations.')))
     return dict(schema=1, reference=REFERENCE, files=external, members=dict(sorted(members.items())),
-                generators=generators)
+                characters=original_cast(root, generators), generators=generators)
 
 
 def encoded(data):

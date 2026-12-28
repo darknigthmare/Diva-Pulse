@@ -1,4 +1,5 @@
 """ART-01 / PUB-05. A separate original cast with nondestructive V37 aliases."""
+from base64 import b64encode
 from hashlib import sha256
 import json
 import os
@@ -30,6 +31,16 @@ with tempfile.TemporaryDirectory() as tmp:
           and creations['manifest.webmanifest']!=studio['manifest.webmanifest']
           and all(digest(creations[name]).encode() in creations['sw.js'] for name in SHELL)
           and digest(studio['index.html']).encode() not in creations['sw.js'])
+    manifest=json.loads(creations['manifest.webmanifest'])
+    check('Maskable icons, HTML and offline cache use only the selected emblem',
+          len(manifest['icons'])==2 and all(
+             icon['purpose']=='any maskable' and creations[icon['src']]!=studio[icon['src']] and
+             creations[icon['src']]==(ROOT/'icons/creations'/Path(icon['src']).name).read_bytes() and
+             digest(studio[icon['src']]).encode() not in creations['sw.js']
+             for icon in manifest['icons'])
+          and all(data['index.html'].count(b64encode(data['icons/icon-192.png']))==1
+                  for data in (creations,studio))
+          and b64encode(studio['icons/icon-192.png']) not in creations['index.html'])
     hold=target/'capture.png'
     hold.write_bytes(b'personal')
     retry=subprocess.run([sys.executable,'build.py','--creations',target],cwd=ROOT,capture_output=True)

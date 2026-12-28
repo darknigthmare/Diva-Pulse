@@ -6,7 +6,7 @@ Jeu de rythme autonome : cinq difficultés, partitions éditables, AutoMap, Auto
 
 Lancer `LANCER_WINDOWS.bat` sous Windows ou `LANCER_MAC_LINUX.command` sous macOS/Linux. Python 3 doit être disponible. Autre possibilité : `python3 lancer.py`. Les données de bibliothèque restent dans le navigateur ; exporter un `.pulsebundle` avant migration ou nettoyage du stockage.
 
-Le [guide d’installation](docs/INSTALLATION.md) décrit le lancement hors ligne, l’installation facultative et le retour à une version précédente. Pour construire une distribution locale depuis les sources, exécuter `python3 build.py`, puis `python3 tools/pack_desktop.py ../Diva-Pulse.zip` vers un fichier qui n’existe pas encore.
+Le [guide d’installation](docs/INSTALLATION.md) décrit le lancement hors ligne, l’installation facultative et le retour à une version précédente. Pour construire une distribution locale depuis les sources, exécuter `python3 build.py`, puis `python3 tools/pack_desktop.py ../Diva-Pulse.zip` vers un fichier qui n’existe pas encore. Pour l’édition [Créations](docs/DISTRIBUTION_ARTISTIQUE.md), utiliser `python3 tools/pack_desktop.py --creations ../Diva-Pulse-Creations.zip`. Les guides et leurs relevés sont inclus. L’option `--revision` accepte le SHA complet pour pointer les liens de développement vers cette révision.
 
 Deux parcours guidés complètent les six leçons de l’Académie. [Préparer une prise](docs/PRISES_ET_CALIBRATION.md) explique la calibration par périphérique et la vérification d’une copie locale. Le [guide d’accessibilité](docs/ACCESSIBILITE.md) décrit les commandes clavier et les essais avec Orca.
 

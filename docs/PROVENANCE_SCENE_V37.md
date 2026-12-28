@@ -1,6 +1,6 @@
 # Provenance des sons et de la scène V37
 
-Le [registre des médias](validation/medias.json) associe les contenus à une source, une attribution, un usage documenté et une empreinte SHA-256. Dans le dépôt, il couvre les 122 fichiers des dossiers `examples`, `icons`, `tests/assets` et `tests/fixtures`, les 30 entrées des ZIP de ces exemples et onze groupes de productions procédurales ou de coefficients. Le fichier inclus dans chaque distribution est limité à son édition et précise l’empreinte du HTML autonome.
+Le [registre des médias](validation/medias.json) associe les contenus à une source, une attribution, un usage documenté et une empreinte SHA-256. Dans le dépôt, il couvre les 124 fichiers des dossiers `examples`, `icons`, `tests/assets` et `tests/fixtures`, les 30 entrées des ZIP de ces exemples et onze groupes de productions procédurales ou de coefficients. Le fichier inclus dans chaque distribution est limité à son édition et précise l’empreinte du HTML autonome.
 
 ## Conditions d’utilisation
 
@@ -10,14 +10,17 @@ Le [registre des médias](validation/medias.json) associe les contenus à une so
 | Orbite, Relais, Lumi, Défilé, Verrière | Diva Pulse. Les fiches `ORIGINE.json` indiquent le générateur et les empreintes des fichiers produits. | Les créations identifiées dans ces fiches portent la déclaration [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Elle ne s’étend pas au reste du projet. |
 | Propositions sur voix parlée | Deux réseaux entraînés pour Diva Pulse sur [AN4 de Carnegie Mellon](https://github.com/cmusphinx/an4/tree/b567d132f43304e70a2b2eca6077f22255311812). | La [notice et la clause de non-garantie](../src/voice-weights.js) accompagnent les coefficients dans les deux éditions autonomes. Aucun WAV ni texte d’apprentissage n’est distribué. Voir le [protocole](../tools/voice_lab/README.md). |
 | Anciens noms et silhouettes | Module hérité de V37, extrait dans `src/studio-roster.js`. | Référence conservée dans Studio. Le module entier est absent du jeu Créations. Le chargement d’une ancienne distribution affiche une substitution locale. |
-| Icônes de l’application | Fichiers fournis avec le dépôt. Auteur individuel et licence générale non documentés. | Le PNG intégré au HTML correspond aux mêmes octets que l’icône de 192 pixels. |
+| Icônes Studio | Deux fichiers fournis avec le dépôt. Auteur individuel et licence générale non documentés. | Référence de travail réservée au projet. Aucune de ces images dans Créations. |
+| Icônes Créations | Le [dessin original](../tools/creation_icon.cjs) calcule la lettre, le disque et l’éclat en 192 et 512 pixels. | Utilisation dans le jeu. Le tracé respecte le cercle central des icônes adaptatives. Aucune police ni image importée. |
 | Tests, mires, enregistrements de validation | Sources indiquées pour chaque exemple. | Les entrées techniques sont exclues des paquets de jeu. Aucun enregistrement de parole externe utilisé pour les essais n’est fourni dans le jeu. |
 
 Une attribution « Diva Pulse » désigne le crédit ou la production du projet. Elle ne constitue pas une attestation juridique. Le champ `license` signale explicitement les droits non établis. Vérifier ces points avant une diffusion indépendante. La comparaison d’empreintes établit uniquement l’intégrité des fichiers. Les médias ajoutés dans le navigateur ne sont jamais lus par l’outil d’inventaire.
 
+La section `characters` du registre identifie les six interprètes de [Créations](DISTRIBUTION_ARTISTIQUE.md). Chaque fiche relie le modèle, l’albédo, l’armature, la danse, l’animation et le repli 2D à leurs fichiers et empreintes. Le champ `checks` désigne les scénarios fonctionnels. Les noms hérités restent dans une fiche distincte réservée au Studio.
+
 ### Vérifier ou ajouter un média
 
-Exécuter `python3 tools/media_inventory.py` à la racine du dépôt. Le vérificateur contrôle les empreintes des ZIP et de leurs membres, la correspondance avec les extraits, l’icône intégrée et les sources des générateurs. Il refuse un fichier sans fiche ou une fiche orpheline. Après une modification autorisée, documenter d’abord le contenu dans l’outil et mettre à jour sa fiche d’origine. Relire le diff de `python3 tools/media_inventory.py --write`, puis exécuter `python3 tests/distributions.py`.
+Exécuter `python3 tools/media_inventory.py` à la racine du dépôt. Le vérificateur contrôle les empreintes des ZIP et de leurs membres, la correspondance avec les extraits, le choix des icônes et les sources des générateurs. Il refuse un fichier sans fiche ou une fiche orpheline. Après une modification autorisée, documenter d’abord le contenu dans l’outil et mettre à jour sa fiche d’origine. Relire le diff de `python3 tools/media_inventory.py --write`, puis exécuter `python3 tests/distributions.py`. Sous Node 22, `node tools/creation_icon.cjs --check` recalcule les pixels à partir du dessin. Après un changement du dessin, `--write` régénère uniquement les deux PNG de Créations. `python3 tests/edition.py` compare les octets du raccourci HTML, du cache et des deux icônes livrées.
 
 Pour une création procédurale, l’empreinte porte sur les fichiers qui la génèrent. Les pixels produits dépendent de la caméra, du temps et du matériel. Pour un son rendu, la fréquence d’échantillonnage et les paramètres de génération font aussi partie de la mesure. L’empreinte du build relie la livraison à l’ensemble de son code.
 

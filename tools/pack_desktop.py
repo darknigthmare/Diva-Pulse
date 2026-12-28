@@ -3,14 +3,41 @@
 import argparse
 import json
 from pathlib import Path
+import posixpath
+import re
+from urllib.parse import quote, unquote
 import sys
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from installer import FILES, MANIFEST, checksum, encode, safe_path
+from installer import FILES, MANIFEST, SCHEMA, checksum, encode, safe_path
 from build import assemble
 from tools.media_inventory import REPORT, encoded, verify as verify_media
+
+
+SOURCE = 'https://github.com/darknigthmare/Diva-Pulse'
+BRANCH = 'feat/eclairage-scene-feedback'
+MARKDOWN_LINK = re.compile(r'\]\(([^\s()]+)\)')
+
+
+def guide(raw, name, revision):
+    """Keep local links portable. Only developer references leave the ZIP."""
+    def link(match):
+        url = match.group(1)
+        if url.startswith(('https://', 'http://', '#')):
+            return match.group()
+        path, sep, fragment = url.partition('#')
+        parent = 'docs' if name == 'LISEZ-MOI.md' else posixpath.dirname(name)
+        target = posixpath.normpath(posixpath.join(parent, unquote(path)))
+        if target in FILES or any(f.startswith(target.rstrip('/')+'/') for f in FILES):
+            relative = posixpath.relpath(target, posixpath.dirname(name) or '.')
+            return f']({quote(relative)}{sep}{fragment})'
+        if (target.startswith(('/', '..')) or '\\' in target or ':' in target
+                or not (ROOT/target).is_file()):
+            raise ValueError(f'Lien de guide invalide {name} → {url}.')
+        return f']({SOURCE}/blob/{revision}/{quote(target)}{sep}{fragment})'
+    return MARKDOWN_LINK.sub(link, raw.decode()).encode()
 
 
 def distribution_index(data, source, edition):
@@ -20,8 +47,15 @@ def distribution_index(data, source, edition):
     if Path(source).resolve() == ROOT:
         verify_media(source)
     for section in ('files', 'members'):
-        inventory[section] = {name:record for name,record in inventory[section].items()
-                              if edition in record['editions']}
+        entries = {}
+        for name, record in inventory[section].items():
+            if edition not in record['editions']:
+                continue
+            target = record.get('destination', name)
+            if target in entries:
+                raise ValueError('Média en double '+target)
+            entries[target] = record
+        inventory[section] = entries
     external = {name for name in data if name.startswith(('icons/','examples/'))}
     if set(inventory['files']) != external:
         raise ValueError('Inventaire des médias incomplet.')
@@ -33,18 +67,26 @@ def distribution_index(data, source, edition):
         for item in group['source']:
             if checksum(safe_path(source, item['path']).read_bytes()) != item['sha256']:
                 raise ValueError(f"Code des médias à vérifier ({item['path']}).")
+    artwork = {record['path']:record['sha256'] for group in inventory['generators']
+               for record in group['source']}
+    for role in inventory['characters'].values():
+        if any(artwork.get(record['path'])!=record['sha256'] for record in role['source'].values()):
+            raise ValueError(f"Distribution à vérifier ({role['name']}).")
     inventory['edition'] = edition
     inventory['standalone'] = checksum(data['index.html'])
     return encoded(inventory)
 
 
-def pack(output, source=ROOT, *, creations=False):
+def pack(output, source=ROOT, *, creations=False, revision=BRANCH):
+    if revision != BRANCH and not re.fullmatch('[a-f0-9]{40}', revision):
+        raise ValueError('Identifiant de révision invalide.')
     data = assemble(source, creations=True) if creations else {}
     for name in FILES:
         if name in data:
             continue
         path = 'docs/INSTALLATION.md' if name == 'LISEZ-MOI.md' else name
-        data[name] = safe_path(source, path).read_bytes()
+        payload = safe_path(source, path).read_bytes()
+        data[name] = guide(payload, name, revision) if name.endswith('.md') else payload
     if data['index.html'] != data['DIVA_PULSE_JOUER.html']:
         raise ValueError('Les deux fichiers autonomes diffèrent. Relancer build.py.')
     edition = 'creations' if creations else 'studio'
@@ -55,7 +97,7 @@ def pack(output, source=ROOT, *, creations=False):
             raise ValueError(f'Cache obsolète pour {name}. Relancer build.py.')
     if f'data-edition="{edition}"'.encode() not in data['index.html']:
         raise ValueError('Le jeu et l’édition de la distribution diffèrent.')
-    manifest = encode({'schema': 2, 'format': 'DIVA-PULSE-DESKTOP', 'edition': edition,
+    manifest = encode({'schema': SCHEMA, 'format': 'DIVA-PULSE-DESKTOP', 'edition': edition,
                        'version': data['VERSION.txt'].decode().strip(), 'files': hashes})
     data[MANIFEST] = manifest
     output = Path(output)
@@ -78,5 +120,6 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('destination', type=Path, help='Nouveau fichier ZIP de sortie')
     parser.add_argument('--creations', action='store_true', help='Inclure seulement les six interprètes originaux.')
+    parser.add_argument('--revision', default=BRANCH, help='SHA complet pour les liens vers le code source.')
     args = parser.parse_args()
-    print(encode(pack(args.destination, creations=args.creations)).decode(), end='')
+    print(encode(pack(args.destination, creations=args.creations, revision=args.revision)).decode(), end='')
