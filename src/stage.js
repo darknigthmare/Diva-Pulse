@@ -4,6 +4,7 @@
     const C = root.PulseCore;
     const MeshLOD=root.PulseMeshLOD||(typeof require==='function'?require('./mesh-lod.js'):null);
     const Resources=root.PulseResources||(typeof require==='function'?require('./scene-resources.js'):null);
+    const Layout=root.PulseStageLayout||(typeof require==='function'?require('./stage-layout.js'):null);
     root.PulseHouse ||= typeof require==='function'?require('./concert-house.js'):null;
     root.PulseCameraBounds ||= typeof require==='function'?require('./camera-bounds.js'):null;
     root.PulsePath ||= typeof require==='function'?require('./stage-path.js'):null;
@@ -765,91 +766,8 @@ void main() {
             this.stageId = STAGES.some(x => x.id === id) ? id : 'arena';
             if (!this.available)
                 return;
-            const preset = STAGES.find(x => x.id === this.stageId), r = node('environment'), m = (k, c, p, s, g = 0) => this.mesh(r, k, c, p, s, g);
-            this.environment = r;
-            this.bars = [];
-            this.particles = [];
-            this.house=null;this.classicAudience=[];this.houseReport=null;
-            this.concertFX=add(r,node('concert-fx'));this.beams=[];this.lightsticks=[];
-            if(id==='arena'||id==='rooftop'){
-              for(let i=0;i<6;i++){const pivot=add(this.concertFX,node('spotlight',[(i-2.5)*1.25,4.6,-3.3]));
-                this.mesh(pivot,'box','#283347',[0,0,0],[.3,.25,.35]);
-                const beam=this.mesh(pivot,'cone',i%2?preset.a:preset.b,[0,-2.5,0],[2.0,5,2.0],.8,.05);
-                beam.material = 2;
-                this.beams.push({pivot,beam,index:i});
-              }
-              for(let i=0;i<34;i++){const x=(i%17-8)*.5,z=3.8+Math.floor(i/17)*.7;
-                const head=this.mesh(this.concertFX,'sphere','#131c30',[x,.22,z],[.35,.4,.32]);
-                const stick=this.mesh(this.concertFX,'cylinder',i%3?preset.a:preset.b,[x+.15,.55,z],[.045,.45,.045],1.1);
-                this.lightsticks.push(stick);this.classicAudience.push(head,stick);
-              }
-            }
-
-            m('box', '#101425', [0, -.2, 0], [15, .25, 13]);
-            m('cylinder', '#151e31', [0, -.06, 0], [7, .2, 6]);
-            m('ring', preset.a, [0, .046, 0], [3.1, 1, 2.5], .45);
-            m('ring', preset.b, [0, .05, 0], [3.6, 1, 2.9], .25);
-            for (let i = -4; i <= 4; i++) {
-                m('box', '#223449', [i * 1.4, -.065, 0], [.018, .01, 12], .2);
-                m('box', '#223449', [0, -.063, i * 1.2], [13, .01, .015], .2);
-            }
-            if (id === 'arena') {
-                m('box', '#0a1022', [0, 3, -4], [10, 5, .3]);
-                m('ring', preset.a, [0, 3.1, -3.75], [2.4, 2.4, 2.4], .5).q = quatEuler(Math.PI / 2, 0, 0);
-                m('ring', preset.b, [0, 3.1, -3.70], [1.85, 1.85, 1.85], .4).q = quatEuler(Math.PI / 2, 0, 0);
-                for (let i = 0; i < 19; i++) {
-                    let b = m('box', i % 2 ? preset.a : preset.b, [(i - 9) * .45, 1.4, -3.5], [.19, 1, .12], .4);
-                    this.bars.push(b);
-                }
-                for (const side of [-1, 1]) {
-                    m('box', '#292f41', [side * 4.25, 1.2, -1], [.8, 2.5, .65]);
-                    for (let i = 0; i < 3; i++)
-                        m('sphere', '#0b101e', [side * 4.25, .45 + i * .75, -.65], [.60, .6, .10]);
-                    m('box', preset.a, [side * 4.1, 4, -3], [.12, 3, .1], .8);
-                }
-            }
-            if (id === 'rooftop' || id === 'orbital') {
-                const random = C.rng(514);
-                for (let i = 0; i < 40; i++) {
-                    let h = 1 + random() * 7, x = (i - 20) * .65, z = -8 - random() * 9;
-                    m('box', i % 2 ? '#172238' : '#202b49', [x, h / 2 - 1, z], [.6, h, .8]);
-                    if (i % 2 === 0)
-                        for (let j = 0; j < 3; j++)
-                            m('box', preset.a, [x, j + h / 3 - 1, z + .42], [.05, .10, .02], .7);
-                }
-                m('box', '#37465f', [0, .4, -4.7], [11, .10, .12]);
-                for (let i = -5; i <= 5; i++)
-                    m('box', '#29394d', [i, .15, -4.7], [.06, .5, .06]);
-            }
-            if (id === 'sakura') {
-                for (const side of [-1, 1]) {
-                    m('cylinder', '#805562', [side * 3.8, 1.4, -1.5], [.28, 3, .30]);
-                    for (let i = 0; i < 6; i++) {
-                        let a = i / 6 * Math.PI * 2;
-                        m('sphere', i % 2 ? '#d776af' : '#f4aecf', [side * 3.8 + Math.cos(a) * .8, 2.9 + Math.sin(a) * .4, -1.5 + Math.sin(i * 2) * .6], [1.7, 1, 1.4]);
-                    }
-                    m('cylinder', '#334951', [side * 2.65, .22, 1.3], [.32, .5, .32]);
-                    m('sphere', '#f1c3b1', [side * 2.65, .60, 1.3], [.30, .4, .3], .6);
-                }
-                for (let i = 0; i < 24; i++) {
-                    let p = m('sphere', i % 2 ? preset.a : '#e8d6ef', [0, 0, 0], [.055, .025, .025], .3);
-                    p.particle = i;
-                    this.particles.push(p);
-                }
-            }
-            if (id === 'orbital') {
-                m('sphere', '#6c83bc', [4, 6, -12], [6, 6, 6], .1);
-                let n = m('ring', preset.a, [4, 6, -12], [4.7, 4.7, 4.7], .4);
-                n.q = quatEuler(.35, 0, .5);
-                for (let i = 0; i < 30; i++)
-                    m('sphere', '#bacdfb', [Math.sin(i * 23) * 15, 2 + (i % 7), -9 - (i % 5)], [.05, .05, .05], .8);
-            }
-            for (const side of [-1, 1])
-                for (let i = 0; i < 3; i++) {
-                    let beam = m('cylinder', i % 2 ? preset.a : preset.b, [side * (3 + i * .7), 3, -3], [.025, 6, .025], .8);
-                    beam.q = quatEuler(0, 0, side * (.20 + i * .08));
-                }
-            this.prepareInstances(r);
+            const preset=STAGES.find(x=>x.id===this.stageId);
+            Layout.mount(this,this.stageId,preset,{node,add,quatEuler,rng:C.rng});
         }
         eventAt(time) { let event = null; for (const e of this.events || [])
             if (e.time <= time && (!event || e.time >= event.time))
