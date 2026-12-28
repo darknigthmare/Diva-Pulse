@@ -1612,9 +1612,9 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 39467,
+          "bytes": 39420,
           "path": "src/academy.js",
-          "sha256": "58b427f7f05edbc80e973c055f81646c2112ac40497f02eb092ba8fa1528a473"
+          "sha256": "ab37087e92c6af537ff5d7d041aac1a722869bd6dce494de366c64c2acd1c881"
         }
       ],
       "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
@@ -1831,19 +1831,19 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 24251,
+          "bytes": 24184,
           "path": "src/feedback33.js",
-          "sha256": "fe7aeb32799164cda4a25e52a77a22301f7da68dd7fc3e2726d3b470400ae707"
+          "sha256": "98bc27f0f111dc3fd0cc306baf3f7ede918fe784fa6b6b15ae583163280334bb"
         },
         {
-          "bytes": 10667,
+          "bytes": 11062,
           "path": "src/audio-transport.js",
-          "sha256": "d9fe7a8386839ee72121bb4559d87b584783bdc94272d3e766080c9e345593ec"
+          "sha256": "ca70d65e4512a58b1785831b839dec86f986f429da9309aa0a9708cd35797c55"
         },
         {
-          "bytes": 27967,
+          "bytes": 27023,
           "path": "src/precision-app.js",
-          "sha256": "a46065e0e5c08479e385d7c7a31ab21a0ef0c3a23131519a2eda322bf5812948"
+          "sha256": "b1e6f34ae7085213cef35c35fadf22c2af1ced2f80e3db7df90ff72dc4f327bd"
         },
         {
           "bytes": 14309,
@@ -1880,14 +1880,14 @@
           "sha256": "10a332e30f6d55ea41caf2d3937ed1d6fc919227427aa2ab39f9cbe189602855"
         },
         {
-          "bytes": 24251,
+          "bytes": 24184,
           "path": "src/feedback33.js",
-          "sha256": "fe7aeb32799164cda4a25e52a77a22301f7da68dd7fc3e2726d3b470400ae707"
+          "sha256": "98bc27f0f111dc3fd0cc306baf3f7ede918fe784fa6b6b15ae583163280334bb"
         },
         {
-          "bytes": 14248,
+          "bytes": 14218,
           "path": "src/live-feedback34.js",
-          "sha256": "50a48a11c1f5ecb7353376f1d125ae39ae57cd2652d2195865ea236343bdf05d"
+          "sha256": "5942216532d251f498cbc479ec937414053967f65231577be5d98e3778833287"
         },
         {
           "bytes": 1980,

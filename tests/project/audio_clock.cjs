@@ -146,3 +146,31 @@ test('A profile records the current audio mode, never the one waiting for reload
     assert.throws(() => quality.preferences({steadyAudio:1},{strict:true}),/steadyAudio/);
     assert.deepEqual(quality.preferences({steadyAudio:null}).warnings,['steadyAudio']);
 });
+
+test('The legacy mono analyzer selects a strong channel without cancelling opposite phases', async () => {
+    let terminated=0,released=0;
+    const world={
+        Blob, setTimeout, PulseCore:{analyzePCM:()=>{}},
+        URL:{createObjectURL:()=>'blob:analysis',revokeObjectURL:()=>released++},
+        Worker:class {
+            postMessage(data) { this.onmessage({data:{result:data}}); }
+            terminate() { terminated++; }
+        }
+    };
+    vm.runInNewContext(fs.readFileSync(require.resolve('../../src/audio-transport.js'),'utf8'), world);
+    const audio=new world.PulseAudioTransport();
+    const analyze=(...channels)=>audio.analyze({
+        sampleRate:22050, duration:channels[0].length/22050,
+        numberOfChannels:channels.length, getChannelData:i=>channels[i],
+    });
+    const data=Float32Array.from({length:441},(_,i)=>Math.cos(i*.05));
+    const inverted=Float32Array.from(data,x=>-x);
+    const silent=new Float32Array(data.length);
+    for(const result of [await analyze(data),await analyze(silent,data),await analyze(data,inverted)]){
+        assert.equal(result.sampleRate,22050);
+        assert.deepEqual([...result.samples],[...data]);
+    }
+    assert.equal(terminated,3);
+    assert.equal(released,3);
+    await assert.rejects(audio.analyze(null,{signal:AbortSignal.abort()}),/annulée/);
+});

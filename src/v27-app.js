@@ -3,7 +3,7 @@
 (function(root){'use strict';
 const P=root.PulseSecondaryPhysics,D=root.PulsePhysicsDrafts,C=root.PulseCore,$=id=>document.getElementById(id),esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function install(app){
- const wrap=(name,fn)=>{const old=app[name].bind(app);app[name]=(...args)=>fn(old,...args);};
+ const wrap=globalThis.PulseExtensions.forTarget(app);
  app.physicsRecoveries=new Map();app.physicsDraftWrite=Promise.resolve();let serial=Date.now();
  app.queuePhysicsRecovery=function(owner,value,cursor=0){
   const snapshot=D.validate({songId:owner.id,packId:owner.scene?.mmd?.id||null,updated:serial=Math.max(Date.now(),serial+1),cursor,baseSignature:D.signature(owner.scene?.secondaryPhysics27),settings:value});

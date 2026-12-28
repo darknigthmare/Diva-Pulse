@@ -177,7 +177,7 @@ function installHud(app,$){
  };
 }
 function install(app){
- const $=id=>document.getElementById(id),wrap=(key,fn)=>{const old=app[key].bind(app);app[key]=(...a)=>fn(old,...a);};
+ const $=id=>document.getElementById(id),wrap=globalThis.PulseExtensions.forTarget(app);
  installHudOptions(app,$,wrap);
  installHud(app,$);
  let boundContext=null,epoch=0,takeEpoch=0,lastPaint=0;

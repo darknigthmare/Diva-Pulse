@@ -5,7 +5,7 @@ const extraDefaults={outputClock:false,contrastNotes:true,earlyLate:true,hitSoun
 function install(app){
   app.v3State={id:'v3-state',setlists:[],sessions:[]};app.replayInputs=[];app.lastReplay=null;app.replayCursor=0;
   const bind=(id,fn)=>$(id)?.addEventListener('click',()=>{try{const p=fn();p?.catch?.(e=>app.toast(e.message,true));}catch(e){app.toast(e.message,true);}});
-  const wrap=(name,fn)=>{const prev=app[name].bind(app);app[name]=(...args)=>fn(prev,...args);};
+  const wrap=globalThis.PulseExtensions.forTarget(app);
   wrap('init',async(prev)=>{await prev();app.v3State={...app.v3State,...await app.store.get('settings','v3-state')};app.v3State.setlists=Array.isArray(app.v3State.setlists)?app.v3State.setlists:[];app.v3State.sessions=Array.isArray(app.v3State.sessions)?app.v3State.sessions:[];app.renderSettings();document.documentElement.dataset.v3Ready='true';});
   wrap('renderLibrary',prev=>{prev();if(app.chart?.source==='midi-native')$('songSource').textContent='MIDI / PARTITION NATIVE';else if(app.chart?.source==='midi')$('songSource').textContent='MIDI / MAPPING ADAPTÉ';});
   wrap('applySettings',prev=>{for(const [k,v]of Object.entries(extraDefaults))app.settings[k]??=v;prev();document.documentElement.classList.toggle('contrast-notes',app.settings.contrastNotes);});
@@ -44,7 +44,7 @@ function install(app){
   app.advanceReplay=function(time,drain=false){
     if(this.activeReplay)this.replayCursor=C.advanceRecorded(this.engine,this.activeReplay,this.replayCursor,time,drain);
   };
-  const oldPause=app.pause.bind(app);app.pause=function(){const snapshot=this.mode==='replay'&&this.engine?{held:new Set(this.engine.held),heldSince:new Map(this.engine.heldSince),chainArmed:new Set(this.engine.chainArmed),activeHolds:new Map([...this.engine.activeHolds].map(([k,v])=>[k,{...v}]))}:null;oldPause();if(snapshot)Object.assign(this.engine,snapshot);};
+  wrap('pause',function(oldPause){const snapshot=this.mode==='replay'&&this.engine?{held:new Set(this.engine.held),heldSince:new Map(this.engine.heldSince),chainArmed:new Set(this.engine.chainArmed),activeHolds:new Map([...this.engine.activeHolds].map(([k,v])=>[k,{...v}]))}:null;oldPause();if(snapshot)Object.assign(this.engine,snapshot);});
   wrap('startGame',async(prev,mode='play',practice=null)=>{
     if(mode==='replay'&&!app.pendingReplay)throw Error('Aucun replay chargé.');
     const replay=mode==='replay'?structuredClone(app.pendingReplay):null;

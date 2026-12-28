@@ -62,7 +62,7 @@ function songAudit(song,assets){
 }
 function replace(target,value){for(const k of Object.keys(target))delete target[k];Object.assign(target,structuredClone(value));}
 function install(app){
- const $=id=>document.getElementById(id),wrap=(key,fn)=>{const old=app[key].bind(app);app[key]=(...args)=>fn(old,...args);};
+ const $=id=>document.getElementById(id),wrap=globalThis.PulseExtensions.forTarget(app);
  const status=()=>{const e=$('saveStatus');if(!e)return;e.textContent=app.store.invalidated?'STOCKAGE FERMÉ':app.store.readOnly?'LECTURE SEULE':app.store.persistent?'STOCKAGE LOCAL':'TEMPORAIRE';e.title=app.store.reason||'Sauvegarde locale, pas une synchronisation Google Drive.';};
  app.store.watch(e=>{if(e.type==='unavailable'){status();app.toast(e.reason,true,15000);if(app.view==='game'&&!app.paused)app.pause();}
   if(e.type==='write-error'){for(const [kind,value] of e.rows||[])if(kind==='settings'){const before=app.store.committed(kind,value.id);if(!before)continue;const target=value.id==='preferences'?app.settings:value.id==='v3-state'?app.v3State:null;if(target){replace(target,before);if(value.id==='preferences')app.applySettings();}}}

@@ -379,17 +379,16 @@ function installLiveGoals(app,$){
  $('practiceButton').parentElement.after(entry);
  $('catalogButton').parentElement.insertAdjacentHTML('beforeend','<button id="careerButton" aria-haspopup="dialog">Carrière · Tournées</button>');
  $('careerButton').onclick=openCareer;
- const render=app.renderLibrary.bind(app);
- app.renderLibrary=function(){
+ const wrap=globalThis.PulseExtensions.forTarget(app);
+ wrap('renderLibrary',function(render){
   render();
   refresh(this.settings.judgmentProfile||'standard');
   const chart=this.chart;
   entry.hidden=!chart?.notes.length;
   if(!entry.hidden)show(entry,this.song,chart,this.settings.judgmentProfile||'standard');
- };
+ });
  // The result container is reset by the existing finish chain on each take.
- const finishLive=app.finish.bind(app);
- app.finish=async function(){
+ wrap('finish',async function(finishLive){
   const completion=await finishLive();
   if(completion?.result&&completion.current()){
    tourResult(completion);
@@ -405,14 +404,15 @@ function installLiveGoals(app,$){
    showResultBadge(refresh(completion.profile),bonus);
   }
   return completion;
- };
+ });
 }
 function install(app){
  const $=id=>document.getElementById(id),S=PulseServices;
  installLiveGoals(app,$);
  app.v5State={id:'v5-state',academy:{}};app.activeLesson=null;
  $('catalogButton').parentElement.insertAdjacentHTML('beforeend','<button id="academyButton" class="academy-entry">◇ Académie · 6 leçons</button>');
- const init=app.init.bind(app);app.init=async()=>{await init();const saved=await app.store.get('settings','v5-state');if(saved)try{app.v5State.academy=mergeAcademyProgress({},saved.academy||{});}catch(e){app.toast('Progression conservée sur disque mais non chargée : '+e.message,true);}document.documentElement.dataset.academyReady='true';};
+ const wrap=globalThis.PulseExtensions.forTarget(app);
+ wrap('init',async (init)=>{await init();const saved=await app.store.get('settings','v5-state');if(saved)try{app.v5State.academy=mergeAcademyProgress({},saved.academy||{});}catch(e){app.toast('Progression conservée sur disque mais non chargée : '+e.message,true);}document.documentElement.dataset.academyReady='true';});
  app.installAcademy=async function(){const existing=this.songs.find(s=>s.academyVersion===1);if(existing)return existing;
   const data=academyAudio(),blob=new Blob([data.bytes],{type:'audio/wav'}),hash=await S.fingerprint(blob),id=C.uid(),audioId=C.uid();const song={id,title:'L’ATELIER DU RYTHME',artist:'DIVA PULSE · instrumental original',duration:32,bpm:120,accent:'#ebbc82',audioAsset:audioId,audioHash:hash,charts:LESSONS.map(academyChart),scene:this.cleanSceneV3({stage:'arena',cast:[root.PulseStage.defaultAvatar],camera:'wide',dance:'step'}),lyrics:[],favorite:false,academyVersion:1};
   await this.store.atomic([['assets',{id:audioId,kind:'audio',name:'ATELIER_DU_RYTHME_120BPM.wav',blob,hash}],['songs',song]]);this.songs.push(song);this.renderLibrary();return song;
@@ -538,8 +538,7 @@ function install(app){
   $('academyCheck').onclick=()=>archiveLesson();
  };
  // Use the existing subtitle slot only in guided practice, never over authored lyrics.
- const draw=app.drawGame.bind(app);
- app.drawGame=function(time,ts){
+ wrap('drawGame',function(draw,time,ts){
   draw(time,ts);
   if(!this.practice?.academyDrill||!this.activeLesson||!this.engine||$('lyrics').textContent)return;
   const e=this.engine,hit=this.lastJudgment,n=e.notes[e.cursor],lane=n?.lane;
@@ -557,7 +556,7 @@ function install(app){
     n.type==='slide'?'Appuie sur '+C.LANES[lane]+' au contact.':'Frappe '+C.LANES[lane]+' au contact.';
   }
   $('lyrics').textContent=hint;
- };
+ });
  function advice(lesson,chart,result,drill){
   const misses=new Set(result.log.filter(x=>x.rating==='MISS').map(x=>x.noteId));
   if(chart.notes.some(n=>n.type==='chain'&&misses.has(n.id)))return 'Maillon manqué. Après un COOL ou FINE sur la tête, tiens la direction sans retaper.';
@@ -570,8 +569,8 @@ function install(app){
   return result.accuracy>=90?'Garde ce rythme à vitesse normale.':'Vise davantage de COOL en suivant le rythme.';
  }
  $('academyButton').onclick=()=>app.academyDialog();
- const start=app.startGame.bind(app);app.startGame=async function(mode,practice){if(!practice?.academy)this.activeLesson=null;return start(mode,practice);};
- const finish=app.finish.bind(app);app.finish=async function(){
+ wrap('startGame',async function(start,mode,practice){if(!practice?.academy)this.activeLesson=null;return start(mode,practice);});
+ wrap('finish',async function(finish){
   if(this.finishing)return;
   const lesson=this.activeLesson,completion=await finish();
   if(!completion?.result)return completion;
@@ -606,7 +605,7 @@ function install(app){
   $('academyContinue').onclick=()=>playLesson(next||lesson);
   $('backAcademy').onclick=async()=>{await this.showView('library');this.academyDialog();};
   return completion;
- };
+ });
 }
 root.PulseAcademy=install;
 if(typeof module!=='undefined'&&module.exports)module.exports=C;

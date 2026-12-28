@@ -61,7 +61,7 @@ function controlInfo(host,report,charts,listen){
  host.before(section);
 }
 function install(app){
- const wrap=(name,fn)=>{const old=app[name].bind(app);app[name]=(...args)=>fn(old,...args);};
+ const wrap=globalThis.PulseExtensions.forTarget(app);
  const bind=(id,fn,event='click')=>$(id)?.addEventListener(event,e=>{try{Promise.resolve(fn(e)).catch(err=>app.toast(err.message,true));}catch(err){app.toast(err.message,true);}});
  // Fallback preserves exact file identity even when SubtleCrypto is absent.
  S.fingerprint=async function(file){const bytes=await file.arrayBuffer();if(root.crypto?.subtle){const digest=await root.crypto.subtle.digest('SHA-256',bytes);return 'sha256:'+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('');}return new Promise((res,rej)=>{let worker,url,timer;const done=(err,value)=>{worker?.terminate();if(url)URL.revokeObjectURL(url);clearTimeout(timer);err?rej(err):res('sha256:'+value);};try{url=URL.createObjectURL(new Blob([`onmessage=e=>{try{postMessage({hash:(${C.sha256Hex.toString()})(e.data)});}catch(e){postMessage({error:e.message});}}`],{type:'application/javascript'}));worker=new Worker(url);worker.onmessage=e=>done(e.data.error?Error(e.data.error):null,e.data.hash);worker.onerror=e=>done(Error('Calcul SHA-256 impossible : '+e.message));timer=setTimeout(()=>done(Error('Calcul de l’empreinte trop long.')),30000);worker.postMessage(bytes,[bytes]);}catch(e){done(e);}});};

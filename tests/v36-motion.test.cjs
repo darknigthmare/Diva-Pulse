@@ -177,6 +177,7 @@ function feedback() {
   const app = { settings: { reduceMotion: false, graphicsQuality: 1.5, hitSound: false, vfxIntensity: .7, sfxStyle: 'pulse', missSound: false },
     stage: { reduceMotion: false }, audio: {}, view: 'library' };
   for (const name of ['applySettings', 'renderSettings', 'frame', 'startGame', 'showView', 'pause', 'finish', 'pressSource', 'releaseSource']) app[name] = () => {};
+  vm.runInContext(source('app-extensions.js'), d.context);
   vm.runInContext(source('feedback33.js'), d.context); d.context.PulseFeedback33.install(app); app.applySettings();
   return { ...d, app };
 }

@@ -121,15 +121,14 @@
                 catch (e) { draw('Contrôle interrompu. Rappel inchangé.'); throw e; }
             },'Vérification de la copie…');
         };
-        const init = app.init.bind(app);
-        app.init = async () => {
+        globalThis.PulseExtensions.forTarget(app)('init', async init => {
             await init();
             try { current = state((await app.store.get('settings',id)) || {}); }
             catch { sessionOnly = true; }
             draw();
             if (due(current,Date.now()) && app.view === 'library')
                 app.toast('Rappel local · Crée et vérifie ta copie dans Réglages → Sauvegardes locales.',false,12000);
-        };
+        });
     }
     const api = {install,state,due};
     root.PulseBackupReminder = api;

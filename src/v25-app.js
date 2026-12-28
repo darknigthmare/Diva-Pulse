@@ -2,7 +2,7 @@
 (function(root){'use strict';const F=root.PulseFace,B=root.PulseBundle,C=root.PulseCore,S=root.PulseServices,$=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function install(app){
- const wrap=(name,fn)=>{const old=app[name].bind(app);app[name]=(...args)=>fn(old,...args);};
+ const wrap=globalThis.PulseExtensions.forTarget(app);
  const panel=document.createElement('section');panel.className='settings-card';panel.id='v25Settings';
  panel.innerHTML='<div class="eyebrow">25 / VISAGES & ARCHIVES</div><h2>LE MOUVEMENT, SANS PERDRE LA SOURCE.</h2><label class="check"><input id="autoFaceImport25" type="checkbox"> Préparer une bouche automatique à l’import des nouvelles musiques</label><p>Option volontaire : le mix entier pilote une ouverture de bouche, pas des phonèmes. Sur un instrumental, laisse cette option désactivée. Les VMD faciaux restent prioritaires.</p><div class="buttons"><button id="faceOpenSettings25">Visage du morceau sélectionné</button><button id="bundleExport25">Exporter .pulsebundle binaire</button></div><p>Le .pulsebundle évite l’encodage base64 des médias et vérifie leurs empreintes par blocs avant restauration. Maximum 1 Gio de médias ; débit et mémoire dépendent du navigateur. Ce n’est ni un chiffrement, ni une synchronisation Google Drive. Le .pulsepack historique reste disponible.</p><p id="bundleStatus25" role="status"></p>';
  $('settings').append(panel);

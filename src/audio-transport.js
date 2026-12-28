@@ -191,16 +191,25 @@
             const length = Math.ceil(buffer.duration * targetRate);
             const mono = new Float32Array(length);
             const ratio = buffer.sampleRate / targetRate;
-            const channels = Array.from({length:buffer.numberOfChannels}, (_, i) => buffer.getChannelData(i));
+            // Legacy single-channel analysis. V6 installs its stereo worker separately.
+            // Opposite phases can cancel when averaged, so keep the strongest channel.
+            let channel, power = -1;
+            for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
+                const data = buffer.getChannelData(ch);
+                let energy = 0;
+                for (let i = 0; i < data.length; i += 64) energy += data[i] * data[i];
+                if (energy > power) {
+                    channel = data;
+                    power = energy;
+                }
+            }
             for (let i = 0; i < length; i++) {
                 if (i % 65536 === 0) {
                     await new Promise(resolve => setTimeout(resolve, 0));
                     if (signal?.aborted) throw Error('Analyse annulée.');
                 }
                 const p = i * ratio, j = Math.floor(p), f = p - j;
-                let sum = 0;
-                for (const ch of channels) sum += (ch[j] || 0) * (1 - f) + (ch[j + 1] || 0) * f;
-                mono[i] = sum / channels.length;
+                mono[i] = (channel[j] || 0) * (1 - f) + (channel[j + 1] || 0) * f;
             }
             const code = `onmessage=e=>{
                 try { postMessage({result:(${C.analyzePCM.toString()})(e.data.samples,e.data.sampleRate)}) }

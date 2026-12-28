@@ -41,3 +41,31 @@ python3 tests/restore_interruption.py
 ```
 
 Le [test IndexedDB](../tests/song_commit.py) interrompt un lot après le premier succès natif, compte les deux suppressions et les trois écritures à la nouvelle tentative, puis change une scène pendant la lecture de sa troupe. Les [tests du service](../tests/project/song_transactions.cjs) couvrent aussi les lots incomplets, la perte du droit d’écriture, le changement de sélection et l’ordre des sauvegardes. Les contrôles de retour dans l’historique et de restauration complètent ces essais.
+
+## Prolonger une commande de l’application
+
+Les modules de l’interface installent leurs commandes dans l’ordre du [gabarit](../src/template.html). La dernière extension installée reçoit l’appel en premier. Chaque instance conserve ses méthodes et chaque appel, ses propres arguments.
+
+```js
+const wrap = globalThis.PulseExtensions.forTarget(app);
+wrap('startGame', async function (next, mode = 'play', practice = null) {
+    if (mode === 'practice' && !practice) return false;
+    return next(mode, practice);
+});
+```
+
+- `next()` transmet les arguments originaux, y compris les options apparues dans une version ultérieure.
+- `next(mode, practice)` remplace les deux premières valeurs. Les autres restent intactes. Transmettre explicitement `undefined` remplace la valeur correspondante. Le troisième argument de `startGame` est réservé au replay.
+- Appeler `next` une seule fois quand la commande doit continuer. Un abandon explicite se termine avant cet appel. Le relais conserve le destinataire, la valeur renvoyée et les erreurs synchrones ou asynchrones. Après un `await`, vérifier que la prise ou la sélection est toujours active avant toute publication.
+- Pour une sauvegarde, utiliser le service transactionnel décrit plus haut. Une extension d’interface ne peut pas garantir l’atomicité d’un second lot de données.
+
+Les [tests du relais](../tests/project/extensions.cjs) couvrent les appels simultanés, les substitutions et les refus. Le [parcours navigateur](../tests/extension_order.py) compte les extensions du vrai document et vérifie qu’un dernier argument traverse la bibliothèque, les réglages, les fenêtres, le jeu et les résultats une seule fois. La relecture doit redonner les 1 000 points de la prise.
+
+```sh
+node --test tests/project/extensions.cjs
+python3 tests/extension_order.py
+```
+
+Le studio possède la clé du brouillon à effacer. Enregistrer une partition transmet les autres options et conserve la ligne qui correspondrait à une clé étrangère. Les commandes de l’éditeur, de la lecture Web Audio et du redémarrage de l’entraînement passent par le même relais.
+
+Un changement de version IndexedDB ferme la connexion par `Store.invalidate`. Le service signale `unavailable` une fois. L’interface l’écoute, affiche **STOCKAGE FERMÉ** et met en pause la partie. Il faut recharger le jeu pour reprendre. Le parcours provoque réellement cette situation dans une origine temporaire et vérifie le refus de `get`, `all`, `put`, `del` et `atomic`. L’adaptateur AutoMap stéréo est indépendant de l’analyse mono historique, qui retient le canal le plus énergique pour éviter l’annulation de deux signaux opposés.

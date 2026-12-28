@@ -2,7 +2,7 @@
 (function(root){'use strict';const A=root.PulseAudioMatch,D=root.PulseFaceDrafts,F=root.PulseFace,C=root.PulseCore,S=root.PulseServices,$=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function install(app){
- const wrap=(name,fn)=>{const old=app[name].bind(app);app[name]=(...args)=>fn(old,...args);};
+ const wrap=globalThis.PulseExtensions.forTarget(app);
  app.faceRecoveries=new Map();app.facePendingAssets=new Map();app.faceDraftWrite=Promise.resolve();
  app.queueFaceRecovery=function(owner,track,asset,cursor=0){
   const snapshot=D.validate({songId:owner.id,updated:Date.now(),cursor,baseSignature:String(C.hashText(JSON.stringify(owner.scene.faceTrack||null))),track});

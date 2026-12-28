@@ -24,11 +24,10 @@ function install(app){
  app.store.watch(event=>{
   if(event.type==='writer'){writerStatus(true);draw();}
  });
- const oldInit=app.init.bind(app);
- app.init=async()=>{
+ globalThis.PulseExtensions.forTarget(app)('init',async (oldInit)=>{
   await oldInit();await draw();writerStatus();
   document.documentElement.dataset.reliabilityReady='true';
- };
+ });
  const oldOpen=$('motionSyncOpen').onclick;
  $('motionSyncOpen').onclick=()=>{oldOpen();const rows=$('motionSyncRows');if(!rows)return;const owner=app.song.id,files=app.song.scene.mmd.files.filter(f=>f.role==='motion');
   for(const [i,f]of files.entries()){

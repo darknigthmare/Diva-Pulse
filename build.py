@@ -90,6 +90,7 @@ def assemble(root=ROOT, *, creations=False):
         'STAGEHORIZON': 'stage-horizon.js',
         'STAGE': 'stage.js',
         'AUDIOTRANSPORT': 'audio-transport.js',
+        'APPEXTENSIONS': 'app-extensions.js',
         'SERVICES': 'services.js',
         'EDITOR': 'editor.js',
         'EDITORV3': 'editor-v3.js',

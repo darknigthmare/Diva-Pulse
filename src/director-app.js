@@ -96,7 +96,7 @@ async function applyDirector(app,scene){
 }
 root.PulseV10.applyDirector=applyDirector;
 function install(app){
- const wrap=(name,fn)=>{const old=app[name].bind(app);app[name]=(...args)=>fn(old,...args);};
+ const wrap=globalThis.PulseExtensions.forTarget(app);
  // The default Standard windows keep legacy rules4 records compatible.
  $('settings').insertAdjacentHTML('beforeend',`<section class="settings-card"><div class="eyebrow">19 / RESSENTI</div><h2>LE BON INSTANT.</h2><label>Profil de jugement<select id="judgmentProfile"><option value="standard">Standard</option><option value="accessible">Accessible</option><option value="precision">Précision</option></select></label><p id="judgmentWindows"></p><p>Les notes ne changent pas. Les records Accessible et Précision sont séparés. Un replay conserve le profil de la partie enregistrée.</p></section>`);
  wrap('applySettings',old=>{if(!Object.hasOwn(C.JUDGMENT_PROFILES,app.settings.judgmentProfile))app.settings.judgmentProfile='standard';old();});
@@ -552,7 +552,7 @@ function install(app){
   }else{const button=$(command);if(button&&!button.disabled)button.click();}
   if(session&&$('modal').open&&!$('modal').contains(document.activeElement))$('directorContent')?.focus({preventScroll:true});
  },true);
- const close=app.closeModal.bind(app);app.closeModal=function(){const r=close();$('modal').classList.remove('director-modal');return r;};
+ wrap('closeModal',(close)=>{const r=close();$('modal').classList.remove('director-modal');return r;});
 }
 root.PulseV19=install;
 })(globalThis);

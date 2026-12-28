@@ -28,6 +28,7 @@ function liveFeedback(){
  const el={insertAdjacentHTML(){},addEventListener(){}};
  const sandbox={document:{documentElement:{dataset:{}},getElementById:()=>el},matchMedia:()=>({matches:false})};
  const source=require('node:fs').readFileSync(require.resolve('../src/feedback33.js'),'utf8');
+ sandbox.PulseExtensions=require('../src/app-extensions.js');
  require('node:vm').runInNewContext(source,sandbox);
  const app={settings:{graphicsQuality:1.5},audio:audio()};
  for(const name of ['applySettings','renderSettings','frame','startGame','showView','pause','finish','pressSource'])app[name]=()=>{};

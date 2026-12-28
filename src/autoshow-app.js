@@ -5,7 +5,7 @@ const A=root.PulseAutoShow,C=root.PulseCore,D=root.PulseDirector,$=id=>document.
 const labels={stage:'Scène & décor',choreography:'Chorégraphie',formations:'Formations & présence',camera:'Caméra & déplacements',lighting:'Lumière'};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function install(app){
- const wrap=(name,fn)=>{const old=app[name].bind(app);app[name]=(...args)=>fn(old,...args);};
+ const wrap=globalThis.PulseExtensions.forTarget(app);
  wrap('openModal',(old,...args)=>{$('modal').classList.remove('auto-show-modal');return old(...args);});
  wrap('closeModal',old=>{$('modal').classList.remove('auto-show-modal');return old();});
  // The plan owns only extra data; source fields and charts stay unchanged.

@@ -228,7 +228,7 @@ class SoundBank{
 }
 function install(app){
  const $=id=>document.getElementById(id),C=root.PulseCore;
- const wrap=(name,fn)=>{const old=app[name].bind(app);app[name]=(...args)=>fn(old,...args);};
+ const wrap=globalThis.PulseExtensions.forTarget(app);
  const motion=matchMedia('(prefers-reduced-motion: reduce)'),effects=new Effects(),sounds=new SoundBank(app.audio,()=>root.PulseRoomAudio.scene(app.stage));
  app.feedback33={effects,sounds};
  const reduced=()=>motion.matches||app.settings.reduceMotion===true;
@@ -394,10 +394,10 @@ function install(app){
  if(app.restartPracticeLoop)wrap('restartPracticeLoop',(...args)=>{reset();const [prev,...rest]=args;return prev(...rest);});
  // A released pointer capture is a release of that source, never of a second device.
  $('touchControls').addEventListener('lostpointercapture',e=>{if(e.target.closest?.('[data-lane]'))app.releaseSource('touch-'+e.pointerId,e.timeStamp);});
- const press=app.pressSource.bind(app);app.pressSource=(source,lane,stamp)=>{
+ wrap('pressSource',(press,source,lane,stamp)=>{
   if(app.view==='game'&&(app.paused||app.finishing||!['play','practice'].includes(app.mode)))return;
   return press(source,lane,stamp);
- };
+ });
  document.documentElement.dataset.feedback33Ready='true';
 }
 const api={MAX_EFFECTS,MAX_SPARKS,MAX_VOICES,MAX_CACHE,STYLES,options,cue,referenceCue,resultCue,Effects,soundSpec,pcm,audiencePCM,SoundBank,install};
