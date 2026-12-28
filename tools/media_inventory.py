@@ -46,7 +46,7 @@ SOURCES = [
      ['dance-routine.js', 'autoshow-core.js', 'face-core.js', 'face-motion.js']),
     ('Effets sonores de jeu et acoustique',
      ['Impacts', 'Foule', 'Résultats', 'Réverbérations de salles', 'Calibration', 'Métronome'],
-     ['feedback33.js', 'services.js', 'enhancements.js', 'precision-app.js',
+     ['feedback33.js', 'audio-transport.js', 'precision-app.js',
       'calibration.js', 'room-audio.js']),
     ('Repères visuels en jeu et effets de jugement',
      ['Symboles et trajectoires', 'HOLD', 'Étincelles', 'HUD V37', 'Mise en page et palettes'],

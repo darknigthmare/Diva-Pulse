@@ -1,7 +1,7 @@
 (function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
-    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, plainBackdrop: false, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
+    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, steadyAudio: false, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, plainBackdrop: false, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
     const sceneDefault = stage => ({ cast: [P.defaultAvatar], costumes: ['classic', 'classic', 'classic'], stage: stage || 'arena', camera: 'auto', dance: 'idol', events: [], modelAsset: null, blend:.5,lights:true,spacing:1,modelRotation:0,modelScale:1 });
     function cleanScene(raw, fallback = 'arena') { if(raw?.secondaryPhysics27)raw={...raw,secondaryPhysics27:root.PulseSecondaryPhysics.normalize(raw.secondaryPhysics27)}; if(raw?.faceTrack)raw={...raw,faceTrack:root.PulseFace.validate(raw.faceTrack)}; const s = { ...sceneDefault(fallback), ...(raw || {}) }, stages = P.STAGES.map(x => x.id), cameras = ['auto', 'front', 'close', 'wide', 'orbit', 'high'], dances = ['idol', 'step', 'wave', 'clap', 'reach', 'spin', 'pose']; s.cast = Array.isArray(s.cast) ? s.cast.filter(x => !!P.avatar(x)).slice(0, 3) : [P.defaultAvatar]; if (!s.cast.length)
         s.cast = [P.defaultAvatar]; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
@@ -11,7 +11,7 @@
         if(s.venue&&root.PulseHouse)s.venue=root.PulseHouse.normalize(s.venue);
         return s; }
     class App {
-        constructor() { this.store = new S.Store(); this.audio = new S.AudioTransport(); this.stage = new P.Stage($('stage')); this.stage.onError = m => this.toast(m, true);
+        constructor() { this.store = new S.Store(); this.audio = new S.AudioTransport(() => this.settings); this.stage = new P.Stage($('stage')); this.stage.onError = m => this.toast(m, true);
             this.stage.onTextureProgress = (index,total) => {
                 if(this.busy)$('busyText').textContent = 'Chargement local des textures · '+index+' / '+total;
             };
@@ -153,7 +153,7 @@
             on('importLyrics', 'click', () => $('lyricsInput').click());
             on('lyricsInput', 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 await this.importLyrics(f); });
-            for (const id of ['musicVolume', 'sfxVolume', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'plainBackdrop', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
+            for (const id of ['musicVolume', 'sfxVolume', 'steadyAudio', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'plainBackdrop', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
                     if (!id.includes('Volume')) {
                         const value = el.type==='checkbox'?el.checked:Number(el.value), disabled = el.disabled;
@@ -176,6 +176,7 @@
                             el.disabled = disabled;
                         }
                         this.applySettings();
+                        if (id === 'steadyAudio') root.PulseCalibration.renderProfiles(this);
                         return;
                     }
                     this.settings[id] = el.type === 'checkbox' ? el.checked : Number(el.value);

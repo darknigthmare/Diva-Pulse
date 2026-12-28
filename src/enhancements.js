@@ -6,17 +6,6 @@ function install(app){
   app.v3State={id:'v3-state',setlists:[],sessions:[]};app.replayInputs=[];app.lastReplay=null;app.replayCursor=0;
   const bind=(id,fn)=>$(id)?.addEventListener('click',()=>{try{const p=fn();p?.catch?.(e=>app.toast(e.message,true));}catch(e){app.toast(e.message,true);}});
   const wrap=(name,fn)=>{const prev=app[name].bind(app);app[name]=(...args)=>fn(prev,...args);};
-  // getOutputTimestamp correlates presentation audio time with the event clock.
-  // Legacy raw clock stays the default so existing user calibration is not changed.
-  const audio=app.audio;
-  audio.contextAt=function(stamp=performance.now()){
-    if(!this.ctx)return 0;const now=performance.now();let event=Number(stamp);if(event>1e12)event-=performance.timeOrigin;if(!Number.isFinite(event)||Math.abs(event-now)>1000)event=now;
-    if(app.settings.outputClock&&this.ctx.getOutputTimestamp){const ts=this.ctx.getOutputTimestamp();if(ts.contextTime>0&&ts.performanceTime>0&&Math.abs(now-ts.performanceTime)<1000)return ts.contextTime+(event-ts.performanceTime)/1000;}
-    return this.ctx.currentTime+(event-now)/1000;
-  };
-  audio.timeAt=function(stamp=performance.now()){return this.playing?this.offset+(this.contextAt(stamp)-this.anchor)*this.rate:this.pausedAt;};
-  Object.defineProperty(audio,'time',{get(){return this.timeAt();}});
-  audio.clickAt=function(songTime,strong=false){if(!this.ctx||!this.playing)return;const at=Math.max(this.ctx.currentTime,this.anchor+(songTime-this.offset)/this.rate),o=this.ctx.createOscillator(),g=this.ctx.createGain();o.frequency.value=strong?1250:850;g.gain.setValueAtTime(.1,at);g.gain.exponentialRampToValueAtTime(.001,at+.045);o.connect(g);g.connect(this.ctx.destination);o.start(at);o.stop(at+.055);o.onended=()=>{o.disconnect();g.disconnect();};};
   wrap('init',async(prev)=>{await prev();app.v3State={...app.v3State,...await app.store.get('settings','v3-state')};app.v3State.setlists=Array.isArray(app.v3State.setlists)?app.v3State.setlists:[];app.v3State.sessions=Array.isArray(app.v3State.sessions)?app.v3State.sessions:[];app.renderSettings();document.documentElement.dataset.v3Ready='true';});
   wrap('renderLibrary',prev=>{prev();if(app.chart?.source==='midi-native')$('songSource').textContent='MIDI / PARTITION NATIVE';else if(app.chart?.source==='midi')$('songSource').textContent='MIDI / MAPPING ADAPTÉ';});
   wrap('applySettings',prev=>{for(const [k,v]of Object.entries(extraDefaults))app.settings[k]??=v;prev();document.documentElement.classList.toggle('contrast-notes',app.settings.contrastNotes);});

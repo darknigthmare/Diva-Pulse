@@ -26,7 +26,7 @@ Le [lot V37](V37_PRISES_RECUPERATION.md) applique les notions de données faisan
 | Domaine | Sources à lire avant modification | Contrat |
 | --- | --- | --- |
 | Build et lancement | `build.py`, `src/template.html`, `package.json`, `lancer.py` | Sources JavaScript/CSS intégrées dans deux HTML identiques ; jeu autonome sans CDN ; Node >=22 pour les tests, Python 3 pour le build/lanceur. |
-| Rythme et entrées | `src/core.js`, `src/app.js`, `src/live-core.js`, `src/services.js`, `src/enhancements.js`, `src/precision-core.js` | Le transport audio et les timestamps pilotent le temps musical ; les extensions actives doivent être lues avec le module de base. |
+| Rythme et entrées | `src/core.js`, `src/app.js`, `src/live-core.js`, `src/audio-transport.js`, `src/services.js`, `src/enhancements.js`, `src/precision-core.js` | Le transport audio et les timestamps pilotent le temps musical ; les extensions actives doivent être lues avec le module de base. |
 | Présentation | `src/stage.js`, `src/feedback33.js`, `src/live-feedback34.js` | WebGL 2 direct pour la scène, Canvas 2D pour le jeu, Web Audio pour les sons ; effets séparés des jugements. |
 | Édition et génération | `src/director-core.js`, `src/director-workflow.js`, `src/autoshow-core.js`, `src/automap-core.js` | Données éditables, génération reproductible, respect des verrous manuels et des schémas persistés. |
 | Persistance | `src/services.js`, `src/reliability.js`, `src/media-vault.js`, `src/bundle-core.js` | Droit d'écriture contrôlé, sauvegarde transactionnelle, intégrité des références et récupération explicite. |

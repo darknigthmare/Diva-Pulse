@@ -1,0 +1,2127 @@
+{
+  "schema": 1,
+  "build": "8e313f69e972750e15249e072c0ac0d783b8d947229ee6fecdd1f72d97420b0e",
+  "seconds": 21.0,
+  "profiles": {
+    "mobile": {
+      "engine": "156.0.0.0",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "notes": 193,
+      "chart": "HARD",
+      "mode": "autoplay",
+      "channels": 2,
+      "classification": "emulated",
+      "viewport": [
+        800,
+        520
+      ],
+      "dpr": 1.5,
+      "sampleRate": 44100,
+      "flat": false,
+      "phone": true,
+      "expected": 62
+    },
+    "desktop": {
+      "engine": "156.0.0.0",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "notes": 193,
+      "chart": "HARD",
+      "mode": "autoplay",
+      "channels": 2,
+      "classification": "emulated",
+      "viewport": [
+        1140,
+        720
+      ],
+      "dpr": 1,
+      "sampleRate": 44100,
+      "flat": false,
+      "phone": false,
+      "expected": 62
+    },
+    "portrait": {
+      "engine": "156.0.0.0",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "notes": 193,
+      "chart": "HARD",
+      "mode": "autoplay",
+      "channels": 2,
+      "classification": "emulated",
+      "viewport": [
+        390,
+        844
+      ],
+      "dpr": 3,
+      "sampleRate": 44100,
+      "flat": false,
+      "phone": true,
+      "expected": 62
+    },
+    "plain": {
+      "engine": "156.0.0.0",
+      "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+      "notes": 193,
+      "chart": "HARD",
+      "mode": "autoplay",
+      "channels": 2,
+      "classification": "emulated",
+      "viewport": [
+        800,
+        520
+      ],
+      "dpr": 1.5,
+      "sampleRate": 44100,
+      "flat": true,
+      "phone": true,
+      "expected": 62
+    }
+  },
+  "series": [
+    {
+      "audio": "original",
+      "sha256": "1b00e1e40d5e7979f0486fa6f5ec365ffe60c0115d94297905b6b9479e1c4ec6",
+      "order": [
+        "mobile",
+        "desktop",
+        "portrait",
+        "plain"
+      ]
+    },
+    {
+      "audio": "original",
+      "sha256": "261889af2bc13fafb4197b7c08dee06a920ad3e1b0a7789da27b43854acdf4bd",
+      "order": [
+        "plain",
+        "portrait",
+        "desktop",
+        "mobile"
+      ]
+    },
+    {
+      "audio": "original",
+      "sha256": "171935f092d8a1edbba72654b3f58cf88af2d2ada092bf99f6d3242d0eeb4520",
+      "order": [
+        "portrait",
+        "mobile",
+        "plain",
+        "desktop"
+      ]
+    },
+    {
+      "audio": "original",
+      "sha256": "b0be4bf338aa84cbd40d2a805d39da24b7ca4bdc7f402bac3da522dfa8007957",
+      "order": [
+        "desktop",
+        "plain",
+        "mobile",
+        "portrait"
+      ]
+    },
+    {
+      "audio": "output",
+      "sha256": "b6fa606745e391ffd77e09ea4b1abf6f253555eb9f4bd8c7a571695d119b4113",
+      "order": [
+        "mobile",
+        "desktop",
+        "portrait",
+        "plain"
+      ]
+    },
+    {
+      "audio": "output",
+      "sha256": "1ecf4fa74132ceb523884b5c8f044dd1013852498743e546689435b8eb770edb",
+      "order": [
+        "plain",
+        "portrait",
+        "desktop",
+        "mobile"
+      ]
+    },
+    {
+      "audio": "output",
+      "sha256": "6bfc299c20f54a975a136b7d636f5beaeb4e0f27db2ea2814b1bd7468777b1e0",
+      "order": [
+        "portrait",
+        "mobile",
+        "plain",
+        "desktop"
+      ]
+    },
+    {
+      "audio": "output",
+      "sha256": "87f636671085559bdbedc257c53abea557a01327b236e7a2f1ba3dfc133c8e86",
+      "order": [
+        "desktop",
+        "plain",
+        "mobile",
+        "portrait"
+      ]
+    },
+    {
+      "audio": "reserve",
+      "sha256": "dc7d18711169df35e53fb0b4153ce74f2f3999f4b412f2b1038f1417624dd9f9",
+      "order": [
+        "mobile",
+        "desktop",
+        "portrait",
+        "plain"
+      ]
+    },
+    {
+      "audio": "reserve",
+      "sha256": "602e83799f19c7b9deeaf95334d7e3e867df65cc665b25607078f844c704edf5",
+      "order": [
+        "plain",
+        "portrait",
+        "desktop",
+        "mobile"
+      ]
+    },
+    {
+      "audio": "reserve",
+      "sha256": "ac24d1462dc31b1207fd9119b6589a8c248e54d0292247a64ee6bd9e7b6d03a2",
+      "order": [
+        "portrait",
+        "mobile",
+        "plain",
+        "desktop"
+      ]
+    },
+    {
+      "audio": "reserve",
+      "sha256": "754aeb12125738901354831b618806fb96551c7692e23c2cb9adf3dfd80b8dcf",
+      "order": [
+        "desktop",
+        "plain",
+        "mobile",
+        "portrait"
+      ]
+    },
+    {
+      "audio": "reserve-output",
+      "sha256": "9cb331fd1c35babc358194a3d2739f4219b1e44845edba1fdd9d0005ae0efd07",
+      "order": [
+        "mobile",
+        "desktop",
+        "portrait",
+        "plain"
+      ]
+    },
+    {
+      "audio": "reserve-output",
+      "sha256": "04c372badcd98cac2f9513396de19404dea48b408385e15d8c3cd8b5464fc6c6",
+      "order": [
+        "plain",
+        "portrait",
+        "desktop",
+        "mobile"
+      ]
+    },
+    {
+      "audio": "reserve-output",
+      "sha256": "0017ad07d98bdc2a9fc02d6a01876ee4a3e4c70539c55b4612163c47a6554cfe",
+      "order": [
+        "portrait",
+        "mobile",
+        "plain",
+        "desktop"
+      ]
+    },
+    {
+      "audio": "reserve-output",
+      "sha256": "6fba44f8ab1ddf02370490beed636dc93d2fa635eb35fbb356843a5132dde23b",
+      "order": [
+        "desktop",
+        "plain",
+        "mobile",
+        "portrait"
+      ]
+    }
+  ],
+  "percentileColumns": [
+    "p50",
+    "p95",
+    "p99",
+    "max"
+  ],
+  "summary": {
+    "original": {
+      "total": {
+        "attempts": 16,
+        "valid": 16,
+        "expected": 992,
+        "matched": 992,
+        "clear": 12,
+        "missing": 0,
+        "interrupted": 4,
+        "events": 12,
+        "held3D": 12,
+        "medianOfFeedbackP50Ms": 10.28,
+        "maxFeedbackP95Ms": 46.66,
+        "maxDisplayP99Ms": 83.3
+      },
+      "profiles": {
+        "mobile": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 2,
+          "missing": 0,
+          "interrupted": 2,
+          "events": 9,
+          "held3D": 4,
+          "medianOfFeedbackP50Ms": 8.61,
+          "maxFeedbackP95Ms": 36.95,
+          "maxDisplayP99Ms": 66.6
+        },
+        "desktop": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 4,
+          "missing": 0,
+          "interrupted": 0,
+          "events": 0,
+          "held3D": 4,
+          "medianOfFeedbackP50Ms": 10.3,
+          "maxFeedbackP95Ms": 31.92,
+          "maxDisplayP99Ms": 50.1
+        },
+        "portrait": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 2,
+          "missing": 0,
+          "interrupted": 2,
+          "events": 3,
+          "held3D": 4,
+          "medianOfFeedbackP50Ms": 10.2,
+          "maxFeedbackP95Ms": 46.66,
+          "maxDisplayP99Ms": 83.3
+        },
+        "plain": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 4,
+          "missing": 0,
+          "interrupted": 0,
+          "events": 0,
+          "held3D": 0,
+          "medianOfFeedbackP50Ms": 10.4,
+          "maxFeedbackP95Ms": 23.83,
+          "maxDisplayP99Ms": 50
+        }
+      }
+    },
+    "output": {
+      "total": {
+        "attempts": 16,
+        "valid": 16,
+        "expected": 992,
+        "matched": 992,
+        "clear": 12,
+        "missing": 0,
+        "interrupted": 4,
+        "events": 7,
+        "held3D": 12,
+        "medianOfFeedbackP50Ms": 9.765,
+        "maxFeedbackP95Ms": 42.69,
+        "maxDisplayP99Ms": 83.3
+      },
+      "profiles": {
+        "mobile": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 3,
+          "missing": 0,
+          "interrupted": 1,
+          "events": 2,
+          "held3D": 4,
+          "medianOfFeedbackP50Ms": 8.74,
+          "maxFeedbackP95Ms": 27.31,
+          "maxDisplayP99Ms": 50
+        },
+        "desktop": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 3,
+          "missing": 0,
+          "interrupted": 1,
+          "events": 2,
+          "held3D": 4,
+          "medianOfFeedbackP50Ms": 10.66,
+          "maxFeedbackP95Ms": 31.9,
+          "maxDisplayP99Ms": 50
+        },
+        "portrait": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 3,
+          "missing": 0,
+          "interrupted": 1,
+          "events": 1,
+          "held3D": 4,
+          "medianOfFeedbackP50Ms": 9.295,
+          "maxFeedbackP95Ms": 29.42,
+          "maxDisplayP99Ms": 50.1
+        },
+        "plain": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 3,
+          "missing": 0,
+          "interrupted": 1,
+          "events": 2,
+          "held3D": 0,
+          "medianOfFeedbackP50Ms": 10.18,
+          "maxFeedbackP95Ms": 42.69,
+          "maxDisplayP99Ms": 83.3
+        }
+      }
+    },
+    "reserve": {
+      "total": {
+        "attempts": 16,
+        "valid": 16,
+        "expected": 992,
+        "matched": 992,
+        "clear": 16,
+        "missing": 0,
+        "interrupted": 0,
+        "events": 0,
+        "held3D": 12,
+        "medianOfFeedbackP50Ms": 20.97,
+        "maxFeedbackP95Ms": 40.31,
+        "maxDisplayP99Ms": 66.7
+      },
+      "profiles": {
+        "mobile": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 4,
+          "missing": 0,
+          "interrupted": 0,
+          "events": 0,
+          "held3D": 4,
+          "medianOfFeedbackP50Ms": 21.27,
+          "maxFeedbackP95Ms": 40.31,
+          "maxDisplayP99Ms": 50
+        },
+        "desktop": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 4,
+          "missing": 0,
+          "interrupted": 0,
+          "events": 0,
+          "held3D": 4,
+          "medianOfFeedbackP50Ms": 20.97,
+          "maxFeedbackP95Ms": 40.31,
+          "maxDisplayP99Ms": 66.7
+        },
+        "portrait": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 4,
+          "missing": 0,
+          "interrupted": 0,
+          "events": 0,
+          "held3D": 4,
+          "medianOfFeedbackP50Ms": 21.27,
+          "maxFeedbackP95Ms": 38.53,
+          "maxDisplayP99Ms": 50
+        },
+        "plain": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 4,
+          "missing": 0,
+          "interrupted": 0,
+          "events": 0,
+          "held3D": 0,
+          "medianOfFeedbackP50Ms": 20.97,
+          "maxFeedbackP95Ms": 38.53,
+          "maxDisplayP99Ms": 50
+        }
+      }
+    },
+    "reserve-output": {
+      "total": {
+        "attempts": 16,
+        "valid": 16,
+        "expected": 992,
+        "matched": 992,
+        "clear": 16,
+        "missing": 0,
+        "interrupted": 0,
+        "events": 0,
+        "held3D": 12,
+        "medianOfFeedbackP50Ms": 9.525,
+        "maxFeedbackP95Ms": 39.77,
+        "maxDisplayP99Ms": 66.8
+      },
+      "profiles": {
+        "mobile": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 4,
+          "missing": 0,
+          "interrupted": 0,
+          "events": 0,
+          "held3D": 4,
+          "medianOfFeedbackP50Ms": 9.3,
+          "maxFeedbackP95Ms": 35.89,
+          "maxDisplayP99Ms": 66.8
+        },
+        "desktop": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 4,
+          "missing": 0,
+          "interrupted": 0,
+          "events": 0,
+          "held3D": 4,
+          "medianOfFeedbackP50Ms": 10.865,
+          "maxFeedbackP95Ms": 39.77,
+          "maxDisplayP99Ms": 66.7
+        },
+        "portrait": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 4,
+          "missing": 0,
+          "interrupted": 0,
+          "events": 0,
+          "held3D": 4,
+          "medianOfFeedbackP50Ms": 8.55,
+          "maxFeedbackP95Ms": 27.93,
+          "maxDisplayP99Ms": 50.1
+        },
+        "plain": {
+          "attempts": 4,
+          "valid": 4,
+          "expected": 248,
+          "matched": 248,
+          "clear": 4,
+          "missing": 0,
+          "interrupted": 0,
+          "events": 0,
+          "held3D": 0,
+          "medianOfFeedbackP50Ms": 10.025,
+          "maxFeedbackP95Ms": 21.46,
+          "maxDisplayP99Ms": 50
+        }
+      }
+    }
+  },
+  "measurements": {
+    "original": {
+      "mobile": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 7,
+          "interruptionMs": 70.0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            66.6,
+            600
+          ],
+          "feedbackMs": [
+            8.38,
+            36.95,
+            143.2,
+            143.2
+          ],
+          "held3D": true,
+          "drops": [
+            {
+              "clock": 4.151,
+              "events": 3,
+              "previousFrameMs": 50
+            },
+            {
+              "clock": 14.11,
+              "events": 1,
+              "previousFrameMs": 16.7
+            },
+            {
+              "clock": 16.13,
+              "events": 1,
+              "previousFrameMs": 50
+            },
+            {
+              "clock": 19.099,
+              "events": 2,
+              "previousFrameMs": 16.5
+            }
+          ]
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 2,
+          "interruptionMs": 20.0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.3,
+            50,
+            183.3
+          ],
+          "feedbackMs": [
+            8.84,
+            29.57,
+            37.29,
+            37.29
+          ],
+          "held3D": true,
+          "drops": [
+            {
+              "clock": 13.001,
+              "events": 2,
+              "previousFrameMs": 16.6
+            }
+          ]
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            216.7
+          ],
+          "feedbackMs": [
+            10.89,
+            19.94,
+            28.29,
+            28.29
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            166.8
+          ],
+          "feedbackMs": [
+            7.97,
+            19.65,
+            47.99,
+            47.99
+          ],
+          "held3D": true,
+          "drops": []
+        }
+      ],
+      "desktop": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50,
+            150.1
+          ],
+          "feedbackMs": [
+            10.32,
+            20.31,
+            27.37,
+            27.37
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50,
+            166.7
+          ],
+          "feedbackMs": [
+            8.38,
+            20.31,
+            27.28,
+            27.28
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50,
+            216.7
+          ],
+          "feedbackMs": [
+            10.28,
+            21.96,
+            28.03,
+            28.03
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50.1,
+            133.3
+          ],
+          "feedbackMs": [
+            11.28,
+            31.92,
+            47.57,
+            47.57
+          ],
+          "held3D": true,
+          "drops": []
+        }
+      ],
+      "portrait": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 1,
+          "interruptionMs": 10.0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            49.9,
+            83.3,
+            166.7
+          ],
+          "feedbackMs": [
+            13.04,
+            46.66,
+            63.96,
+            63.96
+          ],
+          "held3D": true,
+          "drops": [
+            {
+              "clock": 8.198,
+              "events": 1,
+              "previousFrameMs": 33.2
+            }
+          ]
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.3,
+            33.4,
+            183.3
+          ],
+          "feedbackMs": [
+            10.99,
+            27.28,
+            33.36,
+            33.36
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.3,
+            33.5,
+            200
+          ],
+          "feedbackMs": [
+            9.41,
+            26.66,
+            37.61,
+            37.61
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 2,
+          "interruptionMs": 20.0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            200
+          ],
+          "feedbackMs": [
+            9.25,
+            19.69,
+            39.3,
+            39.3
+          ],
+          "held3D": true,
+          "drops": [
+            {
+              "clock": 1.58,
+              "events": 2,
+              "previousFrameMs": 16.6
+            }
+          ]
+        }
+      ],
+      "plain": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            150
+          ],
+          "feedbackMs": [
+            8.08,
+            19.65,
+            40.38,
+            40.38
+          ],
+          "held3D": false,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            50,
+            166.6
+          ],
+          "feedbackMs": [
+            10.28,
+            18.96,
+            32.17,
+            32.17
+          ],
+          "held3D": false,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.3,
+            50,
+            150
+          ],
+          "feedbackMs": [
+            10.52,
+            23.83,
+            27.67,
+            27.67
+          ],
+          "held3D": false,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            199.9
+          ],
+          "feedbackMs": [
+            11.72,
+            19.69,
+            27.37,
+            27.37
+          ],
+          "held3D": false,
+          "drops": []
+        }
+      ]
+    },
+    "output": {
+      "mobile": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            49.9,
+            166.6
+          ],
+          "feedbackMs": [
+            8.18,
+            17.86,
+            46.61,
+            46.61
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            50,
+            150
+          ],
+          "feedbackMs": [
+            8.95,
+            17.05,
+            30.52,
+            30.52
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            49.9,
+            216.8
+          ],
+          "feedbackMs": [
+            10.95,
+            27.31,
+            35.08,
+            35.08
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 2,
+          "interruptionMs": 20.0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            166.7
+          ],
+          "feedbackMs": [
+            8.53,
+            16.96,
+            21.59,
+            21.59
+          ],
+          "held3D": true,
+          "drops": [
+            {
+              "clock": 17.644,
+              "events": 2,
+              "previousFrameMs": 16.7
+            }
+          ]
+        }
+      ],
+      "desktop": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50,
+            133.4
+          ],
+          "feedbackMs": [
+            9.9,
+            21.55,
+            37.91,
+            37.91
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            49.9,
+            166.6
+          ],
+          "feedbackMs": [
+            9.65,
+            18.95,
+            31.2,
+            31.2
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50,
+            150
+          ],
+          "feedbackMs": [
+            12.52,
+            31.9,
+            40.2,
+            40.2
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 2,
+          "interruptionMs": 20.0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50,
+            200
+          ],
+          "feedbackMs": [
+            11.42,
+            21.86,
+            26.81,
+            26.81
+          ],
+          "held3D": true,
+          "drops": [
+            {
+              "clock": 1.651,
+              "events": 1,
+              "previousFrameMs": 16.6
+            },
+            {
+              "clock": 9.37,
+              "events": 1,
+              "previousFrameMs": 50.1
+            }
+          ]
+        }
+      ],
+      "portrait": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50.1,
+            250
+          ],
+          "feedbackMs": [
+            11.6,
+            29.42,
+            35.08,
+            35.08
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            166.7
+          ],
+          "feedbackMs": [
+            8.07,
+            19.3,
+            26.76,
+            26.76
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            149.9
+          ],
+          "feedbackMs": [
+            8.83,
+            28.16,
+            52.96,
+            52.96
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 1,
+          "interruptionMs": 10.0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.3,
+            50,
+            150
+          ],
+          "feedbackMs": [
+            9.76,
+            23.53,
+            27.03,
+            27.03
+          ],
+          "held3D": true,
+          "drops": [
+            {
+              "clock": 10.949,
+              "events": 1,
+              "previousFrameMs": 16.6
+            }
+          ]
+        }
+      ],
+      "plain": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 2,
+          "interruptionMs": 20.0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            50,
+            83.3,
+            266.7
+          ],
+          "feedbackMs": [
+            12.47,
+            42.69,
+            77.35,
+            77.35
+          ],
+          "held3D": false,
+          "drops": [
+            {
+              "clock": 19.279,
+              "events": 2,
+              "previousFrameMs": 50
+            }
+          ]
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            150
+          ],
+          "feedbackMs": [
+            9.77,
+            20.73,
+            31.41,
+            31.41
+          ],
+          "held3D": false,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            66.7,
+            183.4
+          ],
+          "feedbackMs": [
+            10.59,
+            39.62,
+            90.8,
+            90.8
+          ],
+          "held3D": false,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 10,
+          "outputMs": 32.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            183.4
+          ],
+          "feedbackMs": [
+            9.46,
+            18.31,
+            20.94,
+            20.94
+          ],
+          "held3D": false,
+          "drops": []
+        }
+      ]
+    },
+    "reserve": {
+      "mobile": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            233.3
+          ],
+          "feedbackMs": [
+            22.25,
+            40.31,
+            173.55,
+            173.55
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            150
+          ],
+          "feedbackMs": [
+            20.97,
+            38.43,
+            40.4,
+            40.4
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            50,
+            200.1
+          ],
+          "feedbackMs": [
+            20.97,
+            38.53,
+            158.46,
+            158.46
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.3,
+            50,
+            216.7
+          ],
+          "feedbackMs": [
+            21.57,
+            38.53,
+            57.27,
+            57.27
+          ],
+          "held3D": true,
+          "drops": []
+        }
+      ],
+      "desktop": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50,
+            133.3
+          ],
+          "feedbackMs": [
+            20.97,
+            38.43,
+            40.4,
+            40.4
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50,
+            150
+          ],
+          "feedbackMs": [
+            20.97,
+            38.43,
+            40.4,
+            40.4
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50,
+            150
+          ],
+          "feedbackMs": [
+            20.97,
+            38.43,
+            40.4,
+            40.4
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            50,
+            66.7,
+            133.3
+          ],
+          "feedbackMs": [
+            21.57,
+            40.31,
+            77.88,
+            77.88
+          ],
+          "held3D": true,
+          "drops": []
+        }
+      ],
+      "portrait": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.3,
+            50,
+            199.9
+          ],
+          "feedbackMs": [
+            20.97,
+            38.43,
+            40.4,
+            40.4
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            200
+          ],
+          "feedbackMs": [
+            20.97,
+            38.43,
+            40.4,
+            40.4
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.3,
+            50,
+            266.7
+          ],
+          "feedbackMs": [
+            21.57,
+            38.53,
+            42.27,
+            42.27
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            183.3
+          ],
+          "feedbackMs": [
+            21.57,
+            38.53,
+            48.49,
+            48.49
+          ],
+          "held3D": true,
+          "drops": []
+        }
+      ],
+      "plain": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.3,
+            133.4
+          ],
+          "feedbackMs": [
+            20.97,
+            38.43,
+            40.4,
+            40.4
+          ],
+          "held3D": false,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.2,
+            50,
+            166.6
+          ],
+          "feedbackMs": [
+            21.47,
+            38.53,
+            89.72,
+            89.72
+          ],
+          "held3D": false,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            166.6
+          ],
+          "feedbackMs": [
+            20.97,
+            38.43,
+            40.4,
+            40.4
+          ],
+          "held3D": false,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            133.3
+          ],
+          "feedbackMs": [
+            20.97,
+            38.43,
+            40.4,
+            40.4
+          ],
+          "held3D": false,
+          "drops": []
+        }
+      ]
+    },
+    "reserve-output": {
+      "mobile": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            66.8,
+            366.6
+          ],
+          "feedbackMs": [
+            9.33,
+            24.88,
+            159.54,
+            159.54
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            200
+          ],
+          "feedbackMs": [
+            9.27,
+            19.57,
+            25.19,
+            25.19
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            50,
+            216.7
+          ],
+          "feedbackMs": [
+            9.44,
+            35.89,
+            39.82,
+            39.82
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            183.4
+          ],
+          "feedbackMs": [
+            8.15,
+            16.43,
+            17.57,
+            17.57
+          ],
+          "held3D": true,
+          "drops": []
+        }
+      ],
+      "desktop": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            66.7,
+            166.6
+          ],
+          "feedbackMs": [
+            11.22,
+            39.77,
+            115.56,
+            115.56
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50,
+            233.3
+          ],
+          "feedbackMs": [
+            11.99,
+            24.69,
+            38.53,
+            38.53
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50,
+            133.4
+          ],
+          "feedbackMs": [
+            9.84,
+            26.26,
+            49.72,
+            49.72
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50,
+            116.7
+          ],
+          "feedbackMs": [
+            10.51,
+            23.76,
+            33.6,
+            33.6
+          ],
+          "held3D": true,
+          "drops": []
+        }
+      ],
+      "portrait": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.4,
+            50.1,
+            166.6
+          ],
+          "feedbackMs": [
+            8.84,
+            27.93,
+            41.47,
+            41.47
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            233.3
+          ],
+          "feedbackMs": [
+            8.26,
+            18.64,
+            44.48,
+            44.48
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            50,
+            133.4
+          ],
+          "feedbackMs": [
+            9.61,
+            23.6,
+            29.42,
+            29.42
+          ],
+          "held3D": true,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.3,
+            33.5,
+            233.3
+          ],
+          "feedbackMs": [
+            7.38,
+            18.4,
+            40.45,
+            40.45
+          ],
+          "held3D": true,
+          "drops": []
+        }
+      ],
+      "plain": [
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.3,
+            50,
+            250
+          ],
+          "feedbackMs": [
+            10.82,
+            21.46,
+            46.89,
+            46.89
+          ],
+          "held3D": false,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            183.3
+          ],
+          "feedbackMs": [
+            9.17,
+            17.01,
+            17.95,
+            17.95
+          ],
+          "held3D": false,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            33.3,
+            50,
+            200.1
+          ],
+          "feedbackMs": [
+            10.05,
+            19.58,
+            40.29,
+            40.29
+          ],
+          "held3D": false,
+          "drops": []
+        },
+        {
+          "valid": true,
+          "matched": 62,
+          "expected": 62,
+          "events": 0,
+          "interruptionMs": 0,
+          "baseMs": 40.6,
+          "outputMs": 120.0,
+          "displayMs": [
+            16.7,
+            16.8,
+            33.4,
+            200
+          ],
+          "feedbackMs": [
+            10,
+            18.3,
+            43.44,
+            43.44
+          ],
+          "held3D": false,
+          "drops": []
+        }
+      ]
+    }
+  }
+}

@@ -1525,14 +1525,9 @@
           "sha256": "fe7aeb32799164cda4a25e52a77a22301f7da68dd7fc3e2726d3b470400ae707"
         },
         {
-          "bytes": 21788,
-          "path": "src/services.js",
-          "sha256": "be219ee1a09b445660476d59f9c76910d1cb5016f7d5d5869ca8f76b68fbb982"
-        },
-        {
-          "bytes": 40457,
-          "path": "src/enhancements.js",
-          "sha256": "e4569c931cc83d2a1dc160156968bcbf55b5767102373099562cb8d12644cd64"
+          "bytes": 10667,
+          "path": "src/audio-transport.js",
+          "sha256": "d9fe7a8386839ee72121bb4559d87b584783bdc94272d3e766080c9e345593ec"
         },
         {
           "bytes": 27967,
@@ -1540,9 +1535,9 @@
           "sha256": "a46065e0e5c08479e385d7c7a31ab21a0ef0c3a23131519a2eda322bf5812948"
         },
         {
-          "bytes": 12393,
+          "bytes": 14309,
           "path": "src/calibration.js",
-          "sha256": "b6719262ef278a51477a939452bbb922d618597076cc257e9c70917e123e1105"
+          "sha256": "7702d6d677f7e0effed198b6ee5e484c07f0d37b9fe37b128c3dc22f4962ea23"
         },
         {
           "bytes": 13692,
@@ -1569,9 +1564,9 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 98786,
+          "bytes": 98934,
           "path": "src/app.js",
-          "sha256": "a989c5c1a4c93dce4d2176dbe2489df57410f23129ae60da34ff49916a0a10b6"
+          "sha256": "9e52d13dfc8130210f3d6a80f65bd74f762cfc4a60be7e1feeb3df416ba1f6ac"
         },
         {
           "bytes": 24251,

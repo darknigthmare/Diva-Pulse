@@ -39,6 +39,7 @@ jobs:
           node tests/choreography_matrix.cjs
           python3 tests/launcher_test.py | tee qa/v37/launcher.txt
           python3 tests/distributions.py | tee qa/v37/distributions.txt
+          python3 tests/cadence_summary.py | tee qa/v37/cadence-summary.txt
       - name: Install pinned driver and identify the runner browser
         timeout-minutes: 4
         run: |

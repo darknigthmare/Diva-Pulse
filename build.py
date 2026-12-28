@@ -78,6 +78,7 @@ def assemble(root=ROOT, *, creations=False):
         'STAGEFLAT': 'stage-flat.js',
         'STUDIOROSTER': 'studio-roster.js',
         'STAGE': 'stage.js',
+        'AUDIOTRANSPORT': 'audio-transport.js',
         'SERVICES': 'services.js',
         'EDITOR': 'editor.js',
         'EDITORV3': 'editor-v3.js',

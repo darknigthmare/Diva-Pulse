@@ -14,16 +14,24 @@ PROFILES = {
 }
 
 
-def run(profile, duration):
+AUDIO = {
+    'original': {'steadyAudio': False, 'outputClock': False},
+    'output': {'steadyAudio': False, 'outputClock': True},
+    'reserve': {'steadyAudio': True, 'outputClock': False},
+    'reserve-output': {'steadyAudio': True, 'outputClock': True},
+}
+
+
+def run(profile, duration, sound):
     width, height, phone, dpr, flat = PROFILES[profile]
     with project(width, height, is_mobile=phone, has_touch=phone, device_scale_factor=dpr) as p:
         p.set_default_timeout(120_000)
-        p.evaluate("""()=>{
+        p.evaluate("""sound=>{
             const a=window.a=PulseApp;
-            a.settings.graphicsQuality=0;
+            Object.assign(a.settings,sound,{graphicsQuality:0});
             a.applySettings();
             document.querySelector('#openAlbum').click();
-        }""")
+        }""", sound)
         p.click('[data-keep="parhelie"]')
         p.wait_for_function('!a.busy&&a.song.release?.track==="parhelie"')
         setup = p.evaluate("""async flat=>{
@@ -57,6 +65,8 @@ def run(profile, duration):
             return {engine:navigator.userAgent.split('Chrome/')[1]?.split(' ')[0],
                 gpu:e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'undisclosed',
                 baseLatency:a.audio.ctx.baseLatency,outputLatency:a.audio.ctx.outputLatency,
+                buffering:a.audio.buffering(),outputClock:a.settings.outputClock,
+                supportsOutput:typeof a.audio.ctx.getOutputTimestamp==='function',
                 samplesZero:a.audio.time,mode:a.mode,channels:a.buffer.numberOfChannels,
                 notes:a.gameChart.notes.length,chart:a.gameChart.difficulty,
                 beforePlaybackMs:Math.round(performance.now()-start),initialFrame:a.stage.frame};
@@ -102,11 +112,20 @@ def main():
     duration = float(os.getenv('PULSE_FRAME_SECONDS', '21'))
     assert 10 <= duration <= 45
     profiles = os.getenv('PULSE_FRAME_PROFILES', 'mobile desktop portrait plain').split()
-    runs = [run(name, duration) for name in profiles]
+    choice = os.getenv('PULSE_FRAME_AUDIO', 'original')
+    if choice not in AUDIO:
+        raise ValueError('PULSE_FRAME_AUDIO must be one of '+', '.join(AUDIO))
+    runs = [run(name, duration, AUDIO[choice]) for name in profiles]
     report = dict(sha256=hashlib.sha256((ROOT/'index.html').read_bytes()).hexdigest(),
-                  duration=duration, runs=runs)
+                  duration=duration, audio=choice, runs=runs)
     (OUT/'frame-recovery.json').write_text(json.dumps(report, indent=2)+'\n')
     for r in runs:
+        mode = AUDIO[choice]
+        check('Actual context uses the requested mode',
+              r['setup']['buffering']['active'] == mode['steadyAudio']
+              and not r['setup']['buffering']['pending']
+              and r['setup']['outputClock'] == mode['outputClock']
+              and (not mode['outputClock'] or r['setup']['supportsOutput']))
         check('Live clock and automatic judgements',
               r['valid'] and r['total'] == r['judged'] and r['total'] > 10
               and r['matched'] == r['expected'] == r['feedbackMs']['total'])

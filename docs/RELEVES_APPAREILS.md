@@ -97,3 +97,29 @@ Sur le fond fixe, la préparation adaptative attend désormais la fin des comman
 Le même [journal](validation/cadence.json), section `menuFollowup`, contient les douze passages du commit `4f6a778`. Les 744 notes attendues ont reçu COOL. Sur le fond fixe l’intervalle maximal entre rappels, décompte compris, passe de 1 166,7 à 1 233,3 ms à une plage de 200 à 266,7 ms. La médiane de retour y est comprise entre 10,32 et 12,38 ms.
 
 Le contrôle audio de cette série a réussi sur 9 passages sur 12. Le premier passage de bureau signale 12 interruptions de 10 ms détectées ensemble à 1,04 s. Le fond fixe en compte deux détectées à 0,93 s, puis une à 20,44 s sur deux passages différents. Aucun incident sur les six passages mobiles avec adaptation. La notification d’un compteur est postérieure à une interruption et ne permet pas à elle seule d’identifier la cause. Les résultats incluent les échecs du contrôle audio, qui reste obligatoire quand le navigateur fournit ces compteurs.
+
+## Réserve audio et horodatage de sortie
+
+Le [rapport complet des 64 passages](validation/reserve.json) porte sur le build `8e313f69e972750e15249e072c0ac0d783b8d947229ee6fecdd1f72d97420b0e`. Chromium 156 sous Linux utilise SwiftShader, une sortie stéréo à 44,1 kHz et quatre configurations émulées. Bureau, paysage et portrait utilisent la scène adaptative. Le quatrième passage utilise le fond fixe en paysage. Chaque configuration joue quatre fois les 21 premières secondes de **Parhélie** en HARD pour chacun des quatre réglages. L’ordre de passage change à chaque série.
+
+| Réglage | Base annoncée (ms) | Sans incident audio | Incidents | Retour médian (ms) | Plus haut p95 du retour (ms) | Plus haut p99 des rappels (ms) |
+|---|---:|---:|---:|---:|---:|---:|
+| Par défaut | 10,00 | 12/16 | 12 | 10,28 | 46,66 | 83,30 |
+| Horodatage de sortie | 10,00 | 12/16 | 7 | 9,77 | 42,69 | 83,30 |
+| Réserve de 40 ms | 40,60 | 16/16 | 0 | 20,97 | 40,31 | 66,70 |
+| Réserve et horodatage de sortie | 40,60 | 16/16 | 0 | 9,53 | 39,77 | 66,80 |
+
+Les 3 968 notes attendues ont reçu COOL en lecture automatique. Le retour est mesuré entre l’heure de jugement de la note et le premier rappel du jeu qui inclut son résultat. La colonne médiane donne la médiane des 16 médianes de chaque réglage. Les percentiles indiquent la valeur la plus élevée parmi les 16 passages. Les compteurs audio viennent de Web Audio. Un passage avec plusieurs incidents échoue une seule fois. La mesure exclut le temps de réaction du clavier, l’affichage physique et la diffusion acoustique.
+
+Le contrôle audio échoue sur 8 prises sans réserve, pour 19 incidents cumulés. Aucun incident n’a été signalé sur les 32 prises avec réserve. La base annoncée passe de 10 à 40,6 ms. En cas de coupures, voir [comment essayer la réserve et refaire le calibrage](PRISES_ET_CALIBRATION.md). L’horodatage de sortie réduit ici le délai observé avec réserve, sans réduire la durée du tampon de sortie.
+
+Sur les 48 prises qui utilisaient la scène adaptative, le moteur a conservé une image du décor pour préserver le jeu. Les 16 autres prises utilisaient le fond fixe demandé. Ces résultats mesurent la réactivité du jeu sur cette machine. La cadence d’une scène animée sur GPU physique et la qualité d’écoute sur haut-parleurs demandent des essais séparés.
+
+Pour reproduire la série sur un poste disponible, choisir un dossier neuf et lancer les commandes suivantes depuis le dépôt.
+
+```sh
+python3 build.py
+python3 tools/cadence_summary.py --measure ../mesure-audio > ../bilan-audio.json
+```
+
+Le banc écrit les relevés bruts et les journaux dans le dossier choisi. Un incident, un compteur indisponible ou un jugement manquant fait sortir le programme avec le code 1 après écriture du bilan. Pour comparer à nouveau les relevés, passer les fichiers `frame-recovery.json` à la commande à la place de `--measure` et du dossier. Les essais dupliqués et les changements de build, de durée, de navigateur ou de configuration sont rejetés.

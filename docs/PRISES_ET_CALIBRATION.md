@@ -15,6 +15,16 @@ Depuis **Académie → Timing, calibration et sauvegarde**, essaie le cas des 40
 
 La suspension du son ou la mise en arrière-plan interrompt la mesure. À la reprise, lance une nouvelle série. L’option de mouvement réduit laisse les repères fixes.
 
+## Éviter les coupures sans perdre son calibrage
+
+Dans **Réglages**, commence par le tampon par défaut. Si le son se coupe, essaie **Demander une réserve de 40 ms en cas de coupures**. Le jeu enregistre le choix. Si le son est déjà actif, le changement attend la prochaine ouverture du jeu. Termine les modifications en cours avant de recharger.
+
+La réserve laisse au navigateur plus de temps pour alimenter la sortie. Elle peut aussi retarder les sons de frappe. Le navigateur choisit la taille réelle. La latence de base affichée ne comprend pas tout le trajet jusqu’au casque.
+
+**Synchroniser sur la sortie audio estimée** reste un choix séparé. Ce réglage utilise la correspondance entre l’horodatage des événements et la présentation audio fournie par le navigateur. Si cette estimation manque ou devient trop ancienne, le jeu utilise le temps du contexte audio. Aucun décalage n’est ajouté aux jugements en fonction de la réserve.
+
+Après une réouverture, refais la mesure et garde un profil par configuration. Tant qu’un changement est en attente, le calibrage mesure et mémorise la réserve en cours. Un profil créé avant l’ajout de ce réglage reprend la réserve par défaut. Rappeler un profil ne coupe jamais le son pour remplacer le contexte.
+
 ## Jouer et sauvegarder
 
 L’Académie propose six leçons. Commence par les essais de huit secondes à 75 %. Les leçons complètes à vitesse normale donnent les médailles. Un résultat normal peut compter pour les objectifs et les tournées. Les modes assistés, la relecture et les essais ne remplacent aucun record. Le [contrat des règles](REGLES_DIVA_PULSE_V1.md) donne les seuils et explique les deux instants des entrées livrées en retard.

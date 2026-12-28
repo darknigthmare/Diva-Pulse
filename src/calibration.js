@@ -30,6 +30,7 @@
             raw.items.every(p=>p && typeof p.name==='string' && p.name.length<=36 && p.name.trim()===p.name &&
                 p.name.length>0 && !/[\u0000-\u001f\u007f]/.test(p.name) &&
                 Number.isInteger(p.offset) && Math.abs(p.offset)<=250 && typeof p.outputClock==='boolean' &&
+                (!('steadyAudio' in p)||typeof p.steadyAudio==='boolean') &&
                 Object.hasOwn(SOURCE,p.source) && Number.isInteger(p.dispersion) && p.dispersion>=0 && p.dispersion<=250 &&
                 Number.isInteger(p.count) && p.count>=MIN_SAMPLES && p.count<=COUNT-2) &&
             new Set(raw.items.map(p=>p.name.toLowerCase())).size===raw.items.length;
@@ -43,13 +44,29 @@
             const items=[...(settings.calibrations?.items||[])];
             if(items.some(p=>p.name.toLowerCase()===label.toLowerCase()))throw Error('Ce nom est déjà utilisé. Choisis un autre nom ou laisse le champ vide.');
             if(items.length>=LIMIT)throw Error('Huit profils existent déjà. Laisse le nom vide pour appliquer uniquement cette mesure.');
-            items.push({name:label,source:series.source,offset,dispersion,count:series.taps.length,outputClock:!!settings.outputClock});
+            items.push({name:label,source:series.source,offset,dispersion,count:series.taps.length,
+                outputClock:!!settings.outputClock,...(series.steadyAudio?{steadyAudio:true}:{})});
             changes.calibrations={version:1,items};
             if(!valid(changes.calibrations))throw Error('Nom de profil invalide.');
         }
         return changes;
     }
+    function bufferInfo(status,outputClock){
+        const {requested,active,baseMs,pending,fallback}=status;
+        const messages=[];
+        if(baseMs!==null)messages.push('Latence de base annoncée ≈ '+String(baseMs).replace('.',',')+' ms, hors délai du casque.');
+        else if(active!==null)messages.push('Latence de base non fournie par le navigateur.');
+        if(pending)messages.push('Changement à la prochaine ouverture du jeu. Recalibre ensuite tes frappes.');
+        else if(fallback&&requested)messages.push('Option refusée par le navigateur. Réserve par défaut active.');
+        if(requested&&!fallback){
+            messages.push('Le navigateur peut adapter la durée. Les sons de frappe peuvent arriver plus tard.');
+            if(!outputClock)messages.push('Essaie aussi la synchronisation sur la sortie audio estimée.');
+        }else if(active===null)messages.push('À essayer si le son se coupe. La réserve peut retarder les sons de frappe.');
+        return messages.join(' ');
+    }
     function renderProfiles(app){
+        const status=app.audio.buffering();
+        $('audioBufferInfo').textContent=bufferInfo(status,app.settings.outputClock);
         const items=app.settings.calibrations?.items||[];
         const container=$('latencyProfiles');
         if(!container)return;
@@ -62,14 +79,18 @@
             const p=selected();
             $('latencyDetail').textContent=!p?'':SOURCE[p.source]+' · '+p.count+' frappes · dispersion '+p.dispersion+
                 ' ms · '+(p.outputClock?'sortie estimée':'horloge audio')+
-                (p.outputClock===!!app.settings.outputClock&&p.offset===app.settings.inputOffset?' · appliqué':'');
+                (p.steadyAudio?' · réserve demandée de 40 ms':' · réserve par défaut')+
+                (status.active!==null&&status.active!==!!p.steadyAudio?' · autre réserve en cours':
+                 p.outputClock===!!app.settings.outputClock&&p.offset===app.settings.inputOffset&&
+                 !!p.steadyAudio===status.requested?' · appliqué':'');
         };
         el.onchange();
         $('recallLatency').onclick=()=>app.run(async()=>{
             const p=selected();if(!p)return;
-            await app.savePreferences({inputOffset:p.offset,outputClock:p.outputClock});
+            await app.savePreferences({inputOffset:p.offset,outputClock:p.outputClock,steadyAudio:!!p.steadyAudio});
             app.applySettings();app.renderSettings();
-            app.toast('Profil appliqué · '+p.name+' · '+ms(p.offset));
+            app.toast(app.audio.buffering().pending?'Profil enregistré. Rouvre le jeu pour changer la réserve.':
+                'Profil appliqué · '+p.name+' · '+ms(p.offset));
         },'Chargement du profil…');
         $('removeLatency').onclick=()=>app.run(async()=>{
             const p=selected();if(!p)return;
@@ -84,6 +105,7 @@
     function markup(app){
         return '<section class="cal-studio"><div class="eyebrow">RÉGLAGES AUDIO · 120 BPM</div>'+
             '<h2>Frappe sur le clic.</h2><p>Écoute deux clics, puis marque au moins huit temps. Utilise Espace, une touche de jeu, la manette, un clavier MIDI connecté ou la cible tactile.</p>'+
+            (app.audio.buffering().pending?'<p>La mesure utilise encore la réserve actuelle. Rouvre le jeu pour tester la nouvelle.</p>':'')+
             '<div class="cal-center"><button id="calTap" type="button" aria-label="Frapper sur le clic" autofocus>'+
             '<span id="calibrationPulse" aria-hidden="true"></span>FRAPPER</button>'+
             '<div><div class="eyebrow">COMPENSATION ACTUELLE</div><strong>'+ms(app.settings.inputOffset)+'</strong>'+
@@ -115,6 +137,7 @@
         if(request!==app.calibrationRequest||document.hidden)return;
         const ctx=app.audio.ctx;
         if(ctx?.state!=='running')throw Error('Sortie audio suspendue. Réactive le son et relance la mesure.');
+        renderProfiles(app);
         const name=app.calibration?$('calName')?.value:'';
         stop(app);
         app.midiLearn=null;
@@ -122,7 +145,8 @@
         app.openModal(markup(app));
         $('calName').value=name||'';
         const c=app.calibration={
-            start:ctx.currentTime+.6,oscillators:[],taps:[],indices:new Set(),source:null,
+            start:ctx.currentTime+.6,steadyAudio:app.audio.buffering().active,
+            oscillators:[],taps:[],indices:new Set(),source:null,
             lastCount:-1,ended:false,invalid:false
         };
         for(let i=0;i<COUNT;i++){
@@ -220,7 +244,7 @@
             dots.append(point);
         }
     }
-    const api={measure,sample,valid,prepare,renderProfiles,open,stop,interrupt,tap,draw};
+    const api={measure,sample,valid,prepare,bufferInfo,renderProfiles,open,stop,interrupt,tap,draw};
     root.PulseCalibration=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

@@ -17,7 +17,7 @@ PROJECT = {
     ),
     "play": (
         "surface_book", "hdr_stage", "house", "camera_stage", "session_report", "opening_frame", "note_tiles", "room_audio", "hud_layout", "take_report",
-        "controls_live", "records_delivery", "calibration", "academy_workshop",
+        "controls_live", "records_delivery", "calibration", "audio_buffer", "academy_workshop",
         "notes_contrast", "still_stage", "mobile_views",
     ),
     "storage": (
