@@ -87,6 +87,18 @@ Le test superpose ensuite les six véritables cibles du jeu à l’image de la s
 
 La CI avance par pas de 15°. Pour tester chaque degré, exécuter `PULSE_VENUE_DEGREES=1 PULSE_QA_DIR=/tmp/mesures python3 tests/venue_orbit.py` puis `python3 tools/venue_summary.py /tmp/mesures/venue-orbit.json`. Le [contrôle des lumières](../tests/venue_lighting.py) vérifie séparément le rechargement du GPU, les appuis du trio, le HDR, les changements de qualité et les pistes d’Orbite.
 
+La caméra PMM et les pistes d’éclairage créées dans le studio restent prioritaires dans les trois ambiances. Le décor ne doit ni recolorer la lumière choisie ni déplacer le cadre programmé.
+
+Le [relevé complet](validation/distribution.json) porte sur le build `b69de77`, dans Chromium 156 sous Linux avec SwiftShader. Soléa joue dans Arène, graine 49, sur une surface de 480 × 270 dans une fenêtre de 640 × 360. Chaque ambiance a été testée de 0 à 359°, par pas d’un degré, soit 1 080 vues et 12 960 mesures de cible.
+
+| Ambiance | Vue la plus touchée | Pixels différents / opaques | Part | Minimum avec fond renforcé | Minimum sans |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Lagune | 309° | 22 / 4 033 | 0,55 % | 9,41:1 | 1,46:1 |
+| Braise | 58° | 16 / 3 727 | 0,43 % | 9,41:1 | 1,50:1 |
+| Aurore | 309° | 20 / 4 033 | 0,50 % | 9,41:1 | 1,32:1 |
+
+Le fond renforcé est actif par défaut dans le HUD personnalisable. Le HUD de référence garde le rendu d’origine. Les minimums mesurés sans renfort peuvent rendre certains symboles difficiles à lire. Le test ne mesure ni la perception humaine ni les combinaisons de costumes, de cadrages et d’éclairages importés. Les maxima relevés sur les trois tours sont de 6 groupes d’instances, 271 appels et 118 353 triangles.
+
 ## 4. Débloquer les tournées · GAME-05, GAME-06
 
 Dans la bibliothèque, choisir **Carrière · Tournées** ou ouvrir **Parcours → Carrière · Missions et tournées**. Une mission incomplète propose une partition à travailler lorsqu’elle existe.

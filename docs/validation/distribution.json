@@ -422,5 +422,468 @@
       "mean": 0.00038580246913580245,
       "quality": 2
     }
-  ]
+  ],
+  "orbit": {
+    "build": "03e04c9fbdbdfb7451236de1a80a076c256bd1eed5177b977b5b8e35f059010e",
+    "engine": "156.0.8078.79",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+    "step": 1,
+    "stage": [
+      480,
+      270
+    ],
+    "viewport": [
+      640,
+      360
+    ],
+    "frames": 1080,
+    "measurements": 12960,
+    "scene": "arena",
+    "cast": [
+      "solea"
+    ],
+    "seed": 49,
+    "source": "tests/venue_orbit.py",
+    "rawSHA256": "f19d24042253c9c12c3ca1b54d96147dde4d23eaa18b18a97f93e7357e8aa9bc",
+    "metric": "opaque actor pixels with absolute delta above 24 in any colour channel",
+    "notes": "(p94 + 0.05) / (p25 + 0.05) of luminance inside each target",
+    "lagune": {
+      "worst": {
+        "angle": 309,
+        "different": 22,
+        "opaque": 4033,
+        "fraction": 0.005455,
+        "minContrast": 9.41
+      },
+      "minArea": 2840,
+      "peak": {
+        "batches": 6,
+        "draws": 271,
+        "triangles": 116701,
+        "blocked": 9,
+        "guests": 60,
+        "props": 8
+      },
+      "minByLane": {
+        "disabled": [
+          1.75,
+          3.01,
+          1.46,
+          3.07,
+          1.8,
+          1.93
+        ],
+        "enabled": [
+          13.85,
+          9.81,
+          10,
+          9.41,
+          14.31,
+          14.31
+        ]
+      },
+      "arcs": [
+        {
+          "start": 0,
+          "end": 29,
+          "angle": 0,
+          "different": 0,
+          "opaque": 4433,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        },
+        {
+          "start": 30,
+          "end": 59,
+          "angle": 58,
+          "different": 17,
+          "opaque": 3727,
+          "fraction": 0.00456131,
+          "minContrast": 9.41
+        },
+        {
+          "start": 60,
+          "end": 89,
+          "angle": 60,
+          "different": 5,
+          "opaque": 3622,
+          "fraction": 0.00138045,
+          "minContrast": 9.41
+        },
+        {
+          "start": 90,
+          "end": 119,
+          "angle": 90,
+          "different": 0,
+          "opaque": 2883,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        },
+        {
+          "start": 120,
+          "end": 149,
+          "angle": 120,
+          "different": 0,
+          "opaque": 3697,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        },
+        {
+          "start": 150,
+          "end": 179,
+          "angle": 163,
+          "different": 2,
+          "opaque": 4338,
+          "fraction": 0.00046104,
+          "minContrast": 9.41
+        },
+        {
+          "start": 180,
+          "end": 209,
+          "angle": 205,
+          "different": 1,
+          "opaque": 4190,
+          "fraction": 0.00023866,
+          "minContrast": 9.41
+        },
+        {
+          "start": 210,
+          "end": 239,
+          "angle": 217,
+          "different": 4,
+          "opaque": 4039,
+          "fraction": 0.00099034,
+          "minContrast": 9.41
+        },
+        {
+          "start": 240,
+          "end": 269,
+          "angle": 240,
+          "different": 0,
+          "opaque": 3553,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        },
+        {
+          "start": 270,
+          "end": 299,
+          "angle": 272,
+          "different": 2,
+          "opaque": 2849,
+          "fraction": 0.000702,
+          "minContrast": 9.41
+        },
+        {
+          "start": 300,
+          "end": 329,
+          "angle": 309,
+          "different": 22,
+          "opaque": 4033,
+          "fraction": 0.005455,
+          "minContrast": 9.41
+        },
+        {
+          "start": 330,
+          "end": 359,
+          "angle": 359,
+          "different": 1,
+          "opaque": 4393,
+          "fraction": 0.00022763,
+          "minContrast": 9.41
+        }
+      ]
+    },
+    "braise": {
+      "worst": {
+        "angle": 58,
+        "different": 16,
+        "opaque": 3727,
+        "fraction": 0.004293,
+        "minContrast": 9.41
+      },
+      "minArea": 2840,
+      "peak": {
+        "batches": 6,
+        "draws": 271,
+        "triangles": 118353,
+        "blocked": 9,
+        "guests": 60,
+        "props": 8
+      },
+      "minByLane": {
+        "disabled": [
+          1.88,
+          2.21,
+          1.5,
+          3.17,
+          1.95,
+          3.22
+        ],
+        "enabled": [
+          13.85,
+          9.81,
+          10,
+          9.41,
+          14.31,
+          14.31
+        ]
+      },
+      "arcs": [
+        {
+          "start": 0,
+          "end": 29,
+          "angle": 0,
+          "different": 0,
+          "opaque": 4433,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        },
+        {
+          "start": 30,
+          "end": 59,
+          "angle": 58,
+          "different": 16,
+          "opaque": 3727,
+          "fraction": 0.004293,
+          "minContrast": 9.41
+        },
+        {
+          "start": 60,
+          "end": 89,
+          "angle": 60,
+          "different": 4,
+          "opaque": 3622,
+          "fraction": 0.00110436,
+          "minContrast": 9.41
+        },
+        {
+          "start": 90,
+          "end": 119,
+          "angle": 95,
+          "different": 1,
+          "opaque": 2887,
+          "fraction": 0.00034638,
+          "minContrast": 9.41
+        },
+        {
+          "start": 120,
+          "end": 149,
+          "angle": 120,
+          "different": 0,
+          "opaque": 3697,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        },
+        {
+          "start": 150,
+          "end": 179,
+          "angle": 163,
+          "different": 2,
+          "opaque": 4338,
+          "fraction": 0.00046104,
+          "minContrast": 9.41
+        },
+        {
+          "start": 180,
+          "end": 209,
+          "angle": 180,
+          "different": 0,
+          "opaque": 4321,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        },
+        {
+          "start": 210,
+          "end": 239,
+          "angle": 224,
+          "different": 2,
+          "opaque": 3970,
+          "fraction": 0.00050378,
+          "minContrast": 9.41
+        },
+        {
+          "start": 240,
+          "end": 269,
+          "angle": 240,
+          "different": 0,
+          "opaque": 3553,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        },
+        {
+          "start": 270,
+          "end": 299,
+          "angle": 272,
+          "different": 2,
+          "opaque": 2849,
+          "fraction": 0.000702,
+          "minContrast": 9.41
+        },
+        {
+          "start": 300,
+          "end": 329,
+          "angle": 312,
+          "different": 17,
+          "opaque": 4080,
+          "fraction": 0.00416667,
+          "minContrast": 9.41
+        },
+        {
+          "start": 330,
+          "end": 359,
+          "angle": 330,
+          "different": 0,
+          "opaque": 4356,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        }
+      ]
+    },
+    "aurore": {
+      "worst": {
+        "angle": 309,
+        "different": 20,
+        "opaque": 4033,
+        "fraction": 0.00495909,
+        "minContrast": 9.41
+      },
+      "minArea": 2840,
+      "peak": {
+        "batches": 6,
+        "draws": 271,
+        "triangles": 116281,
+        "blocked": 9,
+        "guests": 60,
+        "props": 8
+      },
+      "minByLane": {
+        "disabled": [
+          1.66,
+          3.04,
+          1.38,
+          1.32,
+          1.95,
+          2.03
+        ],
+        "enabled": [
+          13.85,
+          9.81,
+          10,
+          9.41,
+          14.31,
+          14.31
+        ]
+      },
+      "arcs": [
+        {
+          "start": 0,
+          "end": 29,
+          "angle": 0,
+          "different": 0,
+          "opaque": 4433,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        },
+        {
+          "start": 30,
+          "end": 59,
+          "angle": 58,
+          "different": 17,
+          "opaque": 3727,
+          "fraction": 0.00456131,
+          "minContrast": 9.41
+        },
+        {
+          "start": 60,
+          "end": 89,
+          "angle": 60,
+          "different": 5,
+          "opaque": 3622,
+          "fraction": 0.00138045,
+          "minContrast": 9.41
+        },
+        {
+          "start": 90,
+          "end": 119,
+          "angle": 90,
+          "different": 0,
+          "opaque": 2883,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        },
+        {
+          "start": 120,
+          "end": 149,
+          "angle": 120,
+          "different": 0,
+          "opaque": 3697,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        },
+        {
+          "start": 150,
+          "end": 179,
+          "angle": 163,
+          "different": 2,
+          "opaque": 4338,
+          "fraction": 0.00046104,
+          "minContrast": 9.41
+        },
+        {
+          "start": 180,
+          "end": 209,
+          "angle": 205,
+          "different": 1,
+          "opaque": 4190,
+          "fraction": 0.00023866,
+          "minContrast": 9.41
+        },
+        {
+          "start": 210,
+          "end": 239,
+          "angle": 217,
+          "different": 4,
+          "opaque": 4039,
+          "fraction": 0.00099034,
+          "minContrast": 9.41
+        },
+        {
+          "start": 240,
+          "end": 269,
+          "angle": 240,
+          "different": 0,
+          "opaque": 3553,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        },
+        {
+          "start": 270,
+          "end": 299,
+          "angle": 272,
+          "different": 2,
+          "opaque": 2849,
+          "fraction": 0.000702,
+          "minContrast": 9.41
+        },
+        {
+          "start": 300,
+          "end": 329,
+          "angle": 309,
+          "different": 20,
+          "opaque": 4033,
+          "fraction": 0.00495909,
+          "minContrast": 9.41
+        },
+        {
+          "start": 330,
+          "end": 359,
+          "angle": 330,
+          "different": 0,
+          "opaque": 4356,
+          "fraction": 0.0,
+          "minContrast": 9.41
+        }
+      ]
+    }
+  }
 }
