@@ -29,8 +29,17 @@
         const dx=actor[0]-eye[0],dz=actor[2]-eye[2],d2=dx*dx+dz*dz;
         const t=Math.max(0,Math.min(1,((o.x-eye[0])*dx+(o.z-eye[2])*dz)/Math.max(d2,.00001)));
         if(t===1)return false;
-        const y=eye[1]+(actor[1]-eye[1])*t;
-        return y<o.h+.18&&y>-.5&&hypot(eye[0]+t*dx-o.x,eye[2]+t*dz-o.z)<o.r+.4*t;
+        // A ray to the chest alone lets a foreground lamp mask the feet.
+        // Project both ends of the vertical silhouette onto the obstacle.
+        // A point target (no half height) still has the old sightline.
+        const half=actor[3]||0;
+        const radius=o.r+.4*t;
+        const distance=hypot(eye[0]+t*dx-o.x,eye[2]+t*dz-o.z);
+        if(distance>=radius)return false;
+        const depth=half?Math.sqrt((radius*radius-distance*distance)/Math.max(d2,.00001)):0;
+        const bottom=actor[1]-half-eye[1],top=actor[1]+half-eye[1];
+        const from=Math.max(0,t-depth),to=Math.min(1,t+depth);
+        return eye[1]+bottom*(bottom<0?to:from)<o.h+.22&&eye[1]+top*(top<0?from:to)>-.5;
     }
     function visible(o,eye,actors){
         if(hypot(eye[0]-o.x,eye[2]-o.z)<o.r+.75&&eye[1]<o.h+.9)return false;
@@ -163,6 +172,12 @@
             const body=group(root,'spectateur',[o.x,-.14+.16*o.row,o.z]);
             body.q=quatEuler(0,Math.atan2(-o.x,-o.z),0);
             body.s=[o.size,o.size,o.size];
+            if(look.key){
+                // Connect the audience to the stepped deck even from behind the stage.
+                const rise=.16*o.row/o.size;
+                mesh(body,'box','#101526',[0,-rise*.5,0],[.5,.32+rise,.49]);
+                mesh(body,'box',o.alternate?b:a,[0,.111,.24],[.31,.021,.023],.28);
+            }
             const spine=group(body,'buste',[0,.12,0]);
             mesh(spine,'pebble',jacket,[0,.24,0],[.44,.72,.3]);
             mesh(spine,'pebble',hair,[0,.63,0],[.277,.335,.28]);

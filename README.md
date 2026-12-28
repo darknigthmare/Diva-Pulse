@@ -12,6 +12,8 @@ Deux parcours guidés complètent les six leçons de l’Académie. [Préparer u
 
 ## Scène et retours en jeu
 
+Dans **Modules → Public et décor de concert**, ouvrir **Comparer les ambiances**. Choisir Lagune, Braise ou Aurore, tourner la caméra et exporter une image sans modifier le morceau. Le [guide de concert](docs/CONCERT_V37.md) détaille les angles, les paliers de qualité et le contrôle de lisibilité.
+
 Dans **Réglages → HUD**, déplacer les repères au doigt, à la souris ou au clavier, puis enregistrer les dispositions portrait et paysage. Le [guide du HUD](docs/HUD_ET_MESURES.md) détaille les comparaisons avec V37, les passages à répéter et l’export CSV. Le [guide du son 3D](docs/ACOUSTIQUE.md) explique comment essayer les quatre salles au casque ou sur enceintes.
 
 [Faire parler Lumi](docs/VISAGE_ET_VOIX.md) · Importer [Lumi.zip](examples/lumi/Lumi.zip), puis charger une voix isolée. Choisir le mode chant ou parole, écouter chaque forme de bouche et corriger les repères avant de les enregistrer. L’analyse se fait sur l’appareil.

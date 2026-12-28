@@ -4,6 +4,7 @@
     const C = root.PulseCore;
     const MeshLOD=root.PulseMeshLOD||(typeof require==='function'?require('./mesh-lod.js'):null);
     const Resources=root.PulseResources||(typeof require==='function'?require('./scene-resources.js'):null);
+    const Direction=root.PulseStageDirection||(typeof require==='function'?require('./stage-direction.js'):null);
     const Layout=root.PulseStageLayout||(typeof require==='function'?require('./stage-layout.js'):null);
     root.PulseHouse ||= typeof require==='function'?require('./concert-house.js'):null;
     root.PulseCameraBounds ||= typeof require==='function'?require('./camera-bounds.js'):null;
@@ -195,6 +196,13 @@ void main(){
         gl_Position.xy+=dir/max(length(dir),.0001)*uOutline.xy*px*gl_Position.w;
     }
 }`;
+    const FILMIC = `vec3 filmic(vec3 c) {
+    // Fitted ACES curve, followed by display transfer. Preserve alpha separately.
+    vec3 x = max(c,vec3(0.)) * .82;
+    x = clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
+    return mix(12.92*x, 1.055*pow(x,vec3(1./2.4))-.055, step(.0031308,x));
+}
+`;
     const FRAG = `#version 300 es
 precision highp float;
 in vec3 vNormal, vWorld;
@@ -208,6 +216,7 @@ uniform sampler2D uToonMap;
 uniform vec4 uColor, uTexMul, uTexAdd, uSphereMul, uSphereAdd;
 uniform vec3 uEye, uAccent, uLightColor;
 uniform float uLightIntensity;
+uniform vec2 uDiffuseRange;
 uniform vec4 uWash;
 uniform mat4 uView, uLightVP;
 uniform bool uTexture, uSphere, uDepthPass, uCinema, uShafts, uNativeToon, uLinearOutput;
@@ -260,13 +269,7 @@ vec3 gltfLight(vec3 albedo,vec3 n,vec3 view,float lit) {
     vec3 ambient=.18*albedo*(1.-metal)+f0*(.13+.14*(1.-rough));
     return (ambient+3.*(diffuse+D*V*F)*nl*lit)*uLightColor*uLightIntensity;
 }
-vec3 filmic(vec3 c) {
-    // Fitted ACES curve, followed by display transfer. Preserve alpha separately.
-    vec3 x = max(c,vec3(0.)) * .82;
-    x = clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);
-    return mix(12.92*x, 1.055*pow(x,vec3(1./2.4))-.055, step(.0031308,x));
-}
-bool inMap(vec3 q) {
+${FILMIC}bool inMap(vec3 q) {
     return all(greaterThan(q,vec3(0.))) && all(lessThan(q,vec3(1.)));
 }
 float visibility(vec3 q, float incidence, out float thickness) {
@@ -362,7 +365,7 @@ void main() {
         float thickness;
         float lit=visibility(q,ndl,thickness);
         if(uMMD&&uNoReceive)lit=1.;
-        float diffuse=mix(.22,.96,max(0.,ndl)*lit);
+        float diffuse=mix(uDiffuseRange.x,uDiffuseRange.y,max(0.,ndl)*lit);
         if(uNativeToon)diffuse=.25+floor(clamp(ndl*lit,0.,1.)*3.999)*.24;
         vec3 lighting=vec3(diffuse);
         if (uMaterial==1) {
@@ -587,7 +590,10 @@ void main() {
             this.shadow = null;
             this.shadowUnavailable = false;
             this.post = this.postError = null;
+            this.horizon=null;
+            this.horizonError='';
             this.u.Wash = gl.getUniformLocation(p,'uWash');
+            this.u.DiffuseRange = gl.getUniformLocation(p,'uDiffuseRange');
             this.u.LinearOutput=gl.getUniformLocation(p,'uLinearOutput');
             this.u.Key=gl.getUniformLocation(p,'key');
             gl.uniform3f(this.u.Key,-1/3,2/3,2/3);
@@ -843,11 +849,15 @@ void main() {
             }
         }
         plantFeet(r,beat,clip,previous=null,mix=1) {
-            if(!this.cinematicLighting||this.reduceMotion||this.reducedEffects)return;
+            const original=!!(r.parts.face||r.parts.meters);
+            if(!original&&(!this.cinematicLighting||this.reduceMotion||this.reducedEffects))return;
+            // The deck top is at 4 cm in world space. A trio scales each
+            // performer about the origin. Express the contact target in rig space.
+            const floor=original?(.0401-r.p[1])/r.s[1]:.04;
             // Blend targets, not joint angles. Re-solving after the pose
             // blend keeps the sole level even halfway through a transition.
             const lift=(c,i)=>{
-                if(c.style==='pose'||c.style==='clap')return 0;
+                if(c.style==='pose'||c.style==='clap'||this.reduceMotion||this.reducedEffects)return 0;
                 const swing=Math.max(0,Math.sin((beat+c.phase+i)*Math.PI));
                 return swing*swing*(c.style==='step'?.17:.065)*(.4+.6*c.energy);
             };
@@ -860,7 +870,7 @@ void main() {
             legs.forEach((hip,i)=>{
                 const knee=hip.knee,shoe=knee.shoe;
                 const rise=Math.max(0,i?-step:step);
-                const down=body.p[1]+hip.p[1]-(.04+shoe.s[1]/2+rise);
+                const down=body.p[1]+hip.p[1]-(floor+shoe.s[1]/2+rise);
                 const forward=.65*rise,thigh=-knee.p[1],shin=.57;
                 const bend=Math.acos(C.clamp((down*down+forward*forward-thigh*thigh-shin*shin)/(2*thigh*shin),-1,1));
                 const angle=-Math.atan2(forward,down)-Math.atan2(shin*Math.sin(bend),thigh+shin*Math.cos(bend));
@@ -969,6 +979,8 @@ void main() {
                 effectBytes: (this.post?.bytes||0) + (this.shadow?.size||0)**2 * 4,
                 details: !!this.post?.bytes, detailsUnavailable: !!this.postError, touchDisplay: !!this.touchDisplay,
                 skippedSceneFrames:this.frameGate.skipped,expiredSceneFences:this.frameGate.forced,
+                direction:this.directionReport,screened:this.screenedSets,
+                horizon:!!this.horizonActive,horizonError:this.horizonError,
                 audience:this.houseReport,animationMs:this.animationMs||0,submissionMs:this.submissionMs||0,
                 hdr: !!this.post?.hdr, hdrFallback:this.post?.bytes?this.post.fallback:'',
                 postPasses:this.post?.calls||0,postBytes:this.post?.bytes||0,
@@ -1099,7 +1111,7 @@ void main() {
                 if(this.opening===token)this.opening=null;
             }
         }
-        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0, opening=null } = {}) {
+        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0, opening=null, orbitAngle=null } = {}) {
             if (!this.available)
                 return;
             // V31: sample the audition clock at render time, not from an older UI timer.
@@ -1153,8 +1165,17 @@ void main() {
             if(auditorium&&!this.house)
                 this.house=root.PulseHouse.create(this,preset,{node,add,quatEuler,rgb});
             this.house?.activate(auditorium);
-            const art=auditorium?this.house.look:null;
+            // A GPU tier drop may hide scenery. Keep the shot on the same musical beat.
+            const theme=cinema&&this.concertDetails&&this.lights?root.PulseHouse?.LOOKS[this.venue?.look]:null;
+            const cue=Direction.sample(this.venue?.look,theme,beat,this.reduceMotion);
+            const extent=()=>{
+                if(this.director)return (this.director.models.length-1)*(this.director.config?.spacing||1.7)*.5;
+                if(this.custom)return 0;
+                return Math.max(0,...this.rigs.map(r=>Math.abs(r.baseX*(this.spacing||1))));
+            };
             const pose=(shot,t)=>{
+              if(shot==='tour')return this.reduceMotion?pose('front',t):Direction.circle(beat,w/h,extent());
+              if(cue&&shot==='auto'&&!this.reduceMotion)return Direction.camera(cue.framing,w/h,extent());
               if(shot==='auto')shot=this.reduceMotion?'front':['front','orbit','wide','close'][Math.floor(Math.max(0,beat)/16)%4];
               if(this.reduceMotion&&shot==='orbit')shot='front';
               let eye=[0,2.55,7.6],target=[0,1.6,0];
@@ -1163,13 +1184,13 @@ void main() {
               if(shot==='wide')eye=[.6,3.7,10];
               if(shot==='high'){eye=[0,7,6];target=[0,1,0];}
               if(shot==='orbit'){const a=Math.sin(t*.15)*.46;eye=[Math.sin(a)*8,2.8,Math.cos(a)*8];}
-              if(art?.aim&&shot!=='close'&&!this.reduceMotion){
-                  eye[1]+=art.aim;
-                  eye[2]*=1+art.aim*.35;
+              if(theme?.aim&&shot!=='close'&&!this.reduceMotion){
+                  eye[1]+=theme.aim;
+                  eye[2]*=1+theme.aim*.35;
               }
               return {eye,target};
             };
-            if(menu)mode=this.cameraMode==='auto'?'front':this.cameraMode;
+            if(menu)mode=this.cameraMode==='auto'&&!cue?'front':this.cameraMode;
             let current=pose(mode,time);
             if(this.director?.activeCamera&&!menu){current={eye:this.director.activeCamera.eye,target:this.director.activeCamera.target};}
             else if(this.custom?.kind==='mmd'&&this.custom.activeCamera&&!menu){current={eye:this.custom.activeCamera.eye,target:this.custom.activeCamera.target};}
@@ -1185,7 +1206,9 @@ void main() {
                 }
                 current={eye:show.camera.eye,target:show.camera.target};
             }
-            const calmCamera=this.reduceMotion?this.reducedCamera(w/h):null;
+            const inspect=preview&&!this.director&&!this.custom&&Number.isFinite(orbitAngle);
+            if(inspect)current=Direction.circle(orbitAngle*64/360,w/h,extent());
+            const calmCamera=this.reduceMotion&&!inspect?this.reducedCamera(w/h):null;
             if(calmCamera)current=calmCamera;
             this.eye=current.eye;this.target=current.target;this.frame++;
             const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
@@ -1200,7 +1223,8 @@ void main() {
             const span=4+12/(1+scale);
             const light=(show&&!plan.overrides.lighting?show.light:null)||(this.reduceMotion&&this.director?root.PulseDirector.sampleTrack(this.director.config.lightTrack,0,'light'):this.director?.activeLight)||rig?.sceneLight;
             // MMD stores the incoming light vector. Keep the shadow camera aligned with it.
-            const d=light?.direction;
+            const lighting=light?null:cue;
+            const d=light?.direction||lighting?.source;
             if(d||this.vmdDirection||span!==(this.shadowSpan??10)){
                 this.shadowSpan=span;
                 this.lightProjection[0]=this.lightProjection[5]=2/span;
@@ -1213,8 +1237,11 @@ void main() {
                 gl.uniform3fv(this.u.Key,dir);
                 gl.uniformMatrix4fv(this.u.LightVP,false,this.lightVP);
             }
-            gl.uniform3fv(this.u.LightColor,light?.color || art?.key || (cinema ? FILL[preset.id] : FILL.arena));
-            gl.uniform1f(this.u.LightIntensity,light?.intensity??art?.gain??1);
+            const fill=lighting?.fill;
+            gl.uniform2f(this.u.DiffuseRange,fill?.[0]??.22,fill?.[1]??.96);
+            gl.uniform3fv(this.u.LightColor,light?.color || lighting?.key || (cinema ? FILL[preset.id] : FILL.arena));
+            gl.uniform1f(this.u.LightIntensity,light?.intensity??lighting?.gain??1);
+            this.directionReport=cue?{id:cue.id,cycle:cue.cycle,fill:fill?.slice()||null,lightTrack:!!light}:null;
             gl.uniform3fv(this.u.Eye, this.eye);
             this.concertTint=auditorium?this.house.tint:rgb(preset.a);
             gl.uniform3fv(this.u.Accent,this.concertTint);
@@ -1233,7 +1260,12 @@ void main() {
                   const form=show&&!plan.overrides.formations?show.form:null,pos=form?show.positions[i]:null;
                   r.hidden=form?.visible?.[i]===false;r.p[0]=pos?pos[0]:r.baseX*(this.spacing||1);r.p[2]=pos?pos[2]:r.baseZ;
                   if(autoDance)this.animatePhrase(r,i,show,plan.danceTracks[i]);
-                  else this.animateRig(r,beat*60/bpm,bpm,i,menu&&!preview?'pose':dance);
+                  else {
+                      const style=menu&&!preview?'pose':dance;
+                      this.animateRig(r,beat*60/bpm,bpm,i,style);
+                      if(r.parts.face||r.parts.meters)
+                          this.plantFeet(r,beat,{style,phase:0,energy});
+                  }
                   this.animateFace(r,time,i,form?.lead??0,autoDance&&form&&this.cinematicLighting&&!this.reducedEffects?show:null);
                 });
                 world(this.performers);
@@ -1250,21 +1282,31 @@ void main() {
                 }
             }
             this.houseReport=null;
-            if(auditorium){
+            // Keep the entire turn clear, even when the concert tier temporarily drops.
+            const guard=inspect||!!cue||mode==='tour'||(event&&this.blend>0&&time-event.time<this.blend&&
+                (this.events[this.events.indexOf(event)-1]?.camera||this.cameraMode)==='tour');
+            if(auditorium||guard){
                 const models=this.director?.models?.map(m=>m.root)||
                     (this.custom?[this.custom.root]:this.rigs);
                 const motions=this.director?.models||(this.custom?.kind==='mmd'?[this.custom]:null);
-                const actors=motions?motions.map(m=>root.PulseCameraBounds.worldBox(m)?.centre).filter(Boolean):
-                    models.filter(n=>!n.hidden).map(n=>[n.world[12],n.world[13]+1.24,n.world[14]]);
+                // The fourth component carries the vertical half extent for
+                // the audience. Static obstacles use the same xyz centres.
+                const actors=motions?motions.map(m=>root.PulseCameraBounds.worldBox(m)).filter(Boolean)
+                    .map(box=>[...box.centre,box.half[1]]):
+                    models.filter(n=>!n.hidden).map(n=>[n.world[12],n.world[13]+1.24,n.world[14],1.24]);
                 if(!actors.length)actors.push(this.target);
-                const cheer=root.PulseHouse.response(audienceLog,time,combo);
-                this.houseReport=this.house.animate(beat,decorEnergy,cheer,actors,level,adaptive&&this.touchDisplay,vp);
+                if(guard)Layout.protect(this,actors);
+                if(auditorium){
+                    const cheer=root.PulseHouse.response(audienceLog,time,combo);
+                    this.houseReport=this.house.animate(beat,decorEnergy,cheer,actors,level,adaptive&&this.touchDisplay,vp);
+                }
             }
+            if(!guard&&this.screenedSets)Layout.protect(this,null);
             world(this.environment);
             const submitStart=performance.now();
             this.animationMs=submitStart-animationStart;
             let list = [];
-            function collect(n) {if(n.hidden)return; if (n.geo)
+            function collect(n) {if(n.hidden||n.screened)return; if (n.geo)
                 list.push(n); n.children.forEach(collect); }
             collect(this.environment);
             const firstActor = list.length;
@@ -1437,7 +1479,8 @@ void main() {
             // Authored light tracks always take precedence over automatic washes.
             const wash = post && !light && !this.reduceMotion && this.lights;
             const phase = beat*Math.PI*.25;
-            gl.uniform4f(this.u.Wash,2.4*Math.cos(phase),2.6,1.3+Math.sin(phase),
+            if(lighting&&!level)gl.uniform4fv(this.u.Wash,lighting.wash);
+            else gl.uniform4f(this.u.Wash,2.4*Math.cos(phase),2.6,1.3+Math.sin(phase),
                 wash ? 1.8+.65*Math.cos(beat*Math.PI) : 0);
             gl.uniformMatrix4fv(this.u.View, false, viewMatrix);
             gl.uniform1i(this.u.Cinema, !!cinema);
@@ -1447,6 +1490,23 @@ void main() {
             this.drawInstances(vp, list);
             const layers=[];
             let extraDraws=0;
+            this.horizonActive=false;
+            if(!cue&&this.horizon){
+                this.horizon.release();
+                this.horizon=null;
+            }
+            if(cue&&!level&&root.PulseHorizon&&!this.horizonError){
+                try {
+                    this.horizon??=root.PulseHorizon.create(gl,FILMIC);
+                    this.horizon.draw(this,cue,viewMatrix,portrait ? .64 : (activeMmdCam?.fov??.64),w/h,post?.hdr);
+                    this.horizonActive=true;
+                    this.trianglesSubmitted++;
+                    extraDraws++;
+                } catch(e) {
+                    // A backdrop failure must leave the solid scene and the HUD playable.
+                    this.horizonError=e.message||'Panorama indisponible';
+                }
+            }
             for (const n of list) {
                 if (n.surface && (n.color[3]<.98 || n.alphaTexture)) {
                     n.viewDepth=root.PulseMMDSurface.viewDepth(n,viewMatrix);

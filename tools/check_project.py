@@ -16,13 +16,13 @@ PROJECT = {
         "parade", "dynamics_cadence", "acting_desk", "spoken_desk", "v25_browser_test", "lumi", "ensemble", "performers", "flat_cast", "album",
     ),
     "play": (
-        "surface_book", "hdr_stage", "house", "camera_stage", "session_report", "opening_frame", "note_tiles", "room_audio", "hud_layout", "take_report",
+        "surface_book", "hdr_stage", "house", "venue_lighting", "venue_orbit", "camera_stage", "session_report", "opening_frame", "note_tiles", "room_audio", "hud_layout", "take_report",
         "controls_live", "records_delivery", "calibration", "audio_buffer", "academy_workshop",
         "notes_contrast", "still_stage", "mobile_views",
     ),
     "storage": (
         "library_integrity", "bible_journey", "offline_install", "desktop_pwa",
-        "desktop_package", "edition", "stance_archive", "texture_paths", "keyboard_director", "recovery_actions", "file_stream",
+        "desktop_package", "edition", "venue_desk", "stance_archive", "texture_paths", "keyboard_director", "recovery_actions", "file_stream",
         "archive_matrix", "restore_interruption", "storage_recovery", "model_corpus",
         "gpu_recovery", "gpu_workshops", "preview_clock", "dynamics_preview", "history_lease",
     ),

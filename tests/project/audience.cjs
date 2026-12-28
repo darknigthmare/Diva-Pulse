@@ -44,6 +44,14 @@ test('Occlusion removes only objects between the lens and subjects and keeps the
     assert.equal(H.visible(o,[0,8,7],[actor]),true);
     assert.equal(H.visible(o,eye,[[0,1,3.8]]),false);
 });
+test('Aurore at 277 degrees keeps the feet visible, including the depth of the lantern',()=>{
+    const eye=[-8.83366,3.033877,1.08464];
+    const prop=H.placement('arena',{look:'aurore',crowd:'full',seed:49,props:true}).positions[0];
+    assert.equal(H.visible(prop,eye,[[0,1.24,0]]),true);
+    assert.equal(H.visible(prop,eye,[[0,1.24,0,1.24]]),false);
+    assert.equal(H.visible({...prop,h:.55},eye,[[0,1.24,0,1.24]]),true);
+    assert.equal(H.visible(prop,[8.83366,3.033877,-1.08464],[[0,1.24,0,1.24]]),true);
+});
 test('Performance cues neither score nor depend on the display refresh rate',()=>{
     const log=Object.freeze([{rating:'MISS',time:1},{rating:'COOL',time:3},{rating:'FINE',time:3.2}]);
     const v=H.response(log,3.15);

@@ -40,7 +40,7 @@ SOURCES = [
      ['ensemble.js', 'stage-flat.js']),
     ('Scènes, accessoires, public, projecteurs et traitements de lumière',
      ['Neon Arena', 'Midnight City', 'Sakura Garden', 'Glass Orbit', 'Lagune', 'Braise', 'Aurore'],
-     ['stage.js', 'stage-layout.js', 'stage-flat.js', 'concert-house.js', 'stage-post.js']),
+     ['stage.js', 'stage-layout.js', 'stage-direction.js', 'stage-horizon.js', 'stage-flat.js', 'concert-house.js', 'stage-post.js']),
     ('Mouvements, formations et expressions', ['Auto Show', 'Gestes de scène', 'Visèmes'],
      ['dance-routine.js', 'autoshow-core.js', 'face-core.js', 'face-motion.js']),
     ('Effets sonores de jeu et acoustique',

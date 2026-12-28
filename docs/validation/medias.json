@@ -21,7 +21,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "5c0dca3d0ec6d3264181ce1a65b3b25ded392dcda07467f714128d33088cb614"
+          "sha256": "1d0285279bbec475fa73ed629a7325defbb0e6f70a819e8e8b7936e0593ad10c"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -63,7 +63,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "5c0dca3d0ec6d3264181ce1a65b3b25ded392dcda07467f714128d33088cb614"
+          "sha256": "1d0285279bbec475fa73ed629a7325defbb0e6f70a819e8e8b7936e0593ad10c"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -105,7 +105,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "5c0dca3d0ec6d3264181ce1a65b3b25ded392dcda07467f714128d33088cb614"
+          "sha256": "1d0285279bbec475fa73ed629a7325defbb0e6f70a819e8e8b7936e0593ad10c"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -147,7 +147,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "5c0dca3d0ec6d3264181ce1a65b3b25ded392dcda07467f714128d33088cb614"
+          "sha256": "1d0285279bbec475fa73ed629a7325defbb0e6f70a819e8e8b7936e0593ad10c"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -189,7 +189,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "5c0dca3d0ec6d3264181ce1a65b3b25ded392dcda07467f714128d33088cb614"
+          "sha256": "1d0285279bbec475fa73ed629a7325defbb0e6f70a819e8e8b7936e0593ad10c"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -231,7 +231,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "5c0dca3d0ec6d3264181ce1a65b3b25ded392dcda07467f714128d33088cb614"
+          "sha256": "1d0285279bbec475fa73ed629a7325defbb0e6f70a819e8e8b7936e0593ad10c"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -1739,14 +1739,24 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 136178,
+          "bytes": 140045,
           "path": "src/stage.js",
-          "sha256": "5c0dca3d0ec6d3264181ce1a65b3b25ded392dcda07467f714128d33088cb614"
+          "sha256": "1d0285279bbec475fa73ed629a7325defbb0e6f70a819e8e8b7936e0593ad10c"
         },
         {
-          "bytes": 5136,
+          "bytes": 8086,
           "path": "src/stage-layout.js",
-          "sha256": "b8a06af34fc5e6176b779f314d7bd2acc00e44d6bfd0701e8e2fd551ca5f5ba0"
+          "sha256": "6aaf7bac788d4d92ce6a9b42c6d0701a71972cc5bcdf877cf4d9d9859d0bc62e"
+        },
+        {
+          "bytes": 3800,
+          "path": "src/stage-direction.js",
+          "sha256": "462bd88becf0ea6965753f0837a6068ae001573f25bede689ec9b8aec010a6e8"
+        },
+        {
+          "bytes": 7139,
+          "path": "src/stage-horizon.js",
+          "sha256": "c7f6879a967ff3641957d927066096bafb2cb85ef0b3c8ec8ed2b50e819b74ea"
         },
         {
           "bytes": 12544,
@@ -1754,9 +1764,9 @@
           "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
         },
         {
-          "bytes": 13034,
+          "bytes": 13943,
           "path": "src/concert-house.js",
-          "sha256": "fe331ab7fcd448a2ffb1038e39c14d85ea03e89f7929721ec454b563b7d8dd7c"
+          "sha256": "0bb12eca2a767e9d3fcd121ddac41e2641b359f68d22fecaf2529145a4491e5b"
         },
         {
           "bytes": 16522,
@@ -1865,9 +1875,9 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 98934,
+          "bytes": 99202,
           "path": "src/app.js",
-          "sha256": "9e52d13dfc8130210f3d6a80f65bd74f762cfc4a60be7e1feeb3df416ba1f6ac"
+          "sha256": "0f546bdd366af49e800d6b3b01320894b9e7547719f1941edd4cbad41e4b0f56"
         },
         {
           "bytes": 24251,

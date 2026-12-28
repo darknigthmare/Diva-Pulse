@@ -3,7 +3,7 @@
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
     const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, steadyAudio: false, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, plainBackdrop: false, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
     const sceneDefault = stage => ({ cast: [P.defaultAvatar], costumes: ['classic', 'classic', 'classic'], stage: stage || 'arena', camera: 'auto', dance: 'idol', events: [], modelAsset: null, blend:.5,lights:true,spacing:1,modelRotation:0,modelScale:1 });
-    function cleanScene(raw, fallback = 'arena') { if(raw?.secondaryPhysics27)raw={...raw,secondaryPhysics27:root.PulseSecondaryPhysics.normalize(raw.secondaryPhysics27)}; if(raw?.faceTrack)raw={...raw,faceTrack:root.PulseFace.validate(raw.faceTrack)}; const s = { ...sceneDefault(fallback), ...(raw || {}) }, stages = P.STAGES.map(x => x.id), cameras = ['auto', 'front', 'close', 'wide', 'orbit', 'high'], dances = ['idol', 'step', 'wave', 'clap', 'reach', 'spin', 'pose']; s.cast = Array.isArray(s.cast) ? s.cast.filter(x => !!P.avatar(x)).slice(0, 3) : [P.defaultAvatar]; if (!s.cast.length)
+    function cleanScene(raw, fallback = 'arena') { if(raw?.secondaryPhysics27)raw={...raw,secondaryPhysics27:root.PulseSecondaryPhysics.normalize(raw.secondaryPhysics27)}; if(raw?.faceTrack)raw={...raw,faceTrack:root.PulseFace.validate(raw.faceTrack)}; const s = { ...sceneDefault(fallback), ...(raw || {}) }, stages = P.STAGES.map(x => x.id), cameras = ['auto', 'front', 'close', 'wide', 'orbit', 'high', 'tour'], dances = ['idol', 'step', 'wave', 'clap', 'reach', 'spin', 'pose']; s.cast = Array.isArray(s.cast) ? s.cast.filter(x => !!P.avatar(x)).slice(0, 3) : [P.defaultAvatar]; if (!s.cast.length)
         s.cast = [P.defaultAvatar]; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
         s.stage = fallback; if (!cameras.includes(s.camera))
         s.camera = 'auto'; if (!dances.includes(s.dance))
@@ -121,6 +121,8 @@
                 return; this.song.scene.cast.splice(i, 1); this.song.scene.costumes.splice(i, 1); $('castSlot').value = '0'; await this.saveSong(); await this.applyScene(); this.renderWardrobe(); });
             for (const id of ['sceneCamera', 'sceneDance'])
                 on(id, 'change', async () => { this.song.scene[id === 'sceneCamera' ? 'camera' : 'dance'] = $(id).value; await this.saveSong(); await this.applyScene(); });
+            on('venueTry','click',()=>root.PulseVenueDesk.open(this));
+            on('venueLook','change',()=>root.PulseVenueDesk.describe(this));
             on('venueNext','click',()=>{
                 $('venueSeed').value=(Math.max(0,Number($('venueSeed').value)||0)+1)%1000000;
             });
@@ -438,6 +440,7 @@
         if (index >= 0) previous.children[index]?.focus({ preventScroll:true });
         const venue=root.PulseHouse.normalize(s.venue);
         $('venueLook').value=venue.look;$('venueCrowd').value=venue.crowd;
+        root.PulseVenueDesk.describe(this);
         $('venueSeed').value=venue.seed;$('venueProps').checked=venue.props;
         $('venueStatus').textContent=this.stage.cinematicLighting&&this.stage.lights&&!this.stage.reducedEffects&&
             this.stage.concertDetails&&this.stage.quality>1&&this.stage.instancing?
@@ -862,7 +865,8 @@
                 this.gamepads();
                 const isGame = this.view === 'game', time = isGame ? this.audio.time : this.view === 'editor' ? this.editor.cursor : (ts - this.boot) / 1000, activeChart=isGame?this.gameChart:this.chart,bpm=activeChart?C.tempoAt(activeChart,time-activeChart.offset):this.song?.bpm||120;
                 // A covered library needs no new stage frame during album synthesis.
-                const covered=this.view==='library'&&(this.busy||this.album?.open);
+                const covered=(this.view==='library'&&(this.busy||this.album?.open))||
+                    (this.view==='wardrobe'&&this.venuePreview);
                 const liveScene = !covered && !this.stage.opening && !this.actingDesk && !this.physicsPreview && !this.stage.directorClock && this.stage.available && ['library', 'wardrobe', 'game', 'results'].includes(this.view)
                     && (!isGame || !this.plainGame && (this.mode === 'pv' || this.settings.graphicsQuality > 0 || !this.frozenStageRendered));
                 // Measure display callbacks independently of the 3D refresh cap.

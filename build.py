@@ -86,6 +86,8 @@ def assemble(root=ROOT, *, creations=False):
         'STAGEFLAT': 'stage-flat.js',
         'STUDIOROSTER': 'studio-roster.js',
         'STAGELAYOUT': 'stage-layout.js',
+        'STAGEDIRECTION': 'stage-direction.js',
+        'STAGEHORIZON': 'stage-horizon.js',
         'STAGE': 'stage.js',
         'AUDIOTRANSPORT': 'audio-transport.js',
         'SERVICES': 'services.js',
@@ -156,6 +158,7 @@ def assemble(root=ROOT, *, creations=False):
         'ALBUMLIVE': 'album-live.js',
         'ALBUMAPP': 'album-app.js',
         'NOTETILES': 'note-tiles.js',
+        'VENUEDESK': 'venue-desk.js',
         'APP': 'app.js',
     }.items():
         marker = f'/*__{token}__*/'

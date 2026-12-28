@@ -47,7 +47,7 @@ Le [test HDR](../tests/hdr_stage.py) relit les pixels flottants dans le GPU, inv
 
 ### Public et placement · ART-02, ART-04, ART-05
 
-Dans **Scène → Public et décor de concert**, choisir une ambiance, le premier rang ou les gradins, les bornes et une graine de 0 à 999 999. **Suivante** avance la graine. **Appliquer au morceau** enregistre ce choix avec la scène. Sélectionner la caméra large pour voir les bras et les bracelets. Ces détails demandent les lumières, le cinéma, les détails de concert et au moins la qualité Équilibrée.
+Dans **Modules → Public et décor de concert**, choisir une ambiance, le premier rang ou les gradins, les bornes et une graine de 0 à 999 999. **Suivante** avance la graine. **Appliquer au morceau** enregistre ce choix avec la scène. Sélectionner la caméra large pour voir les bras et les bracelets. Ces détails demandent les lumières, le cinéma, les détails de concert et au moins la qualité Équilibrée.
 
 | Ambiance | Palette et décor | Mouvement des bras |
 | --- | --- | --- |
@@ -56,11 +56,36 @@ Dans **Scène → Public et décor de concert**, choisir une ambiance, le premie
 | Braise | Or, corail, colonnes d’ampoules | Cadence du morceau |
 | Aurore | Lilas, menthe, bornes en losange | Trois quarts de la cadence |
 
+### Choisir le point de vue
+
+1. **Comparer les ambiances** ouvre un repérage silencieux à 120 BPM. Le curseur **Angle de vue** commence à 180° pour montrer l’envers de la scène. Les flèches déplacent la caméra d’un degré. Le curseur **Temps du cycle** permet de comparer plusieurs instants d’un même éclairage.
+2. **Suivre le montage de cette ambiance** reprend le cadre associé au temps choisi. **Image PNG** télécharge une vue sans HUD. La fenêtre utilise la troupe intégrée et un contexte graphique indépendant. Elle ne modifie ni l’audio ni les modèles personnels. En mouvements réduits, le curseur d’angle reste utilisable, sans mouvement automatique.
+3. **Retour** ou Échap ferme l’essai. **Choisir cette ambiance** modifie le sélecteur. Seul **Appliquer au morceau** enregistre ce choix. Revenir aux couleurs d’origine avec **Palette du décor**.
+4. Le menu **Caméra** propose aussi **Tour à 360° · 64 temps**. Le tour suit la grille musicale. Le réglage **Montage automatique** reprend le mouvement de chaque ambiance lorsqu’aucune piste ne fixe le plan. Les pistes de caméra et de lumière écrites dans Director, les mouvements MMD et le montage Auto Show conservent leur priorité respective.
+
+| Ambiance | Horizon | Mouvement sur quatre temps par mesure | Éclairage diffus, minimum à maximum |
+| --- | --- | --- | --- |
+| Lagune | Lune, îles et reflets | Travelling latéral sur 8 mesures | 0,32 à 0,96 |
+| Braise | Soleil et façades découpées | Plans bas avec pauses sur 4 mesures | 0,15 à 0,98 |
+| Aurore | Crêtes et rideaux lumineux | Mouvement de grue sur 12 mesures | 0,25 à 0,94 |
+
+Le [panorama](../src/stage-horizon.js) utilise un triangle, sans image externe. Le rendu haute dynamique applique la courbe filmique à la composition finale. Le mode 8 bits applique la même courbe avant l’affichage. Le premier palier d’économie retire l’horizon sans déplacer le cadrage. La panne du programme graphique facultatif laisse les acteurs et le HUD actifs.
+
 Les bracelets se rallument sur les temps de la grille, même si le tempo change. Une vague parcourt les gradins en quatre temps. Les COOL et FINE renforcent la réaction pendant 1,3 seconde. Le calcul relit au plus 32 jugements sans les modifier. La réduction des mouvements fixe le décor, les bras et les lumières. Le premier palier de performance ne garde que le premier rang. Le deuxième rend la scène simplifiée. Le mode classique rétablit les couleurs et les silhouettes V37.
 
 Le [placement](../src/concert-house.js) réserve la piste centrale, les arbres, les enceintes, les bornes et chaque siège. Les portiques d’Arène sont derrière le mur du fond. Les obstacles ajoutés se masquent quand ils sont hors champ, très près de la caméra ou sur la ligne de vue du buste. Cette protection repose sur des volumes simples. Un mouvement externe qui sort largement du volume du rig peut traverser le décor. Le décor ne modifie ni la trajectoire du VMD ni la surface du HUD.
 
 Les [tests de géométrie](../tests/project/audience.cjs) couvrent 512 placements sur les quatre scènes. Le [test navigateur](../tests/house.py) compare cinq angles par ambiance, les bracelets, les paliers, le mode calme, le retour arrière, le rechargement et l’export.
+
+Les [volumes de scène](../src/stage-layout.js) protègent la ligne de vue entre la caméra et les interprètes. Une enceinte, ses haut-parleurs et ses détails se retirent ensemble. Le contrôle utilise une marge pour le buste et la tête. Une main tendue ou une longue mèche peut dépasser de cette zone. L’aperçu à 360° aide à vérifier les costumes volumineux.
+
+### Mesurer un tour complet
+
+Le [test du tour de scène](../tests/venue_orbit.py) capture la scène puis la même image sans décor, sur fond transparent. Les deux passes conservent caméra, lumière et ombres des interprètes. Le test relève la part de pixels opaques de Soléa où au moins un canal de couleur varie de plus de 24 niveaux sur 255. Le seuil de rejet est de 1 % sur une vue. Cette mesure inclut les écarts de lissage et de transparence.
+
+Le test superpose ensuite les six véritables cibles du jeu à l’image de la scène. Il mesure le rapport des luminances aux centiles 94 et 25 dans chaque symbole, avec puis sans fond renforcé. La partition et le résultat restent inchangés. Pour la scène d’Arène le budget testé est de 7 groupes d’instances au plus, moins de 360 appels de dessin et moins de 140 000 triangles par vue avec un interprète. Ces limites de soumission ne donnent pas la cadence d’un GPU mobile.
+
+La CI avance par pas de 15°. Pour tester chaque degré, exécuter `PULSE_VENUE_DEGREES=1 PULSE_QA_DIR=/tmp/mesures python3 tests/venue_orbit.py` puis `python3 tools/venue_summary.py /tmp/mesures/venue-orbit.json`. Le [contrôle des lumières](../tests/venue_lighting.py) vérifie séparément le rechargement du GPU, les appuis du trio, le HDR, les changements de qualité et les pistes d’Orbite.
 
 ## 4. Débloquer les tournées · GAME-05, GAME-06
 
