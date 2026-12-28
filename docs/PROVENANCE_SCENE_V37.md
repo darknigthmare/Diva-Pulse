@@ -1,6 +1,6 @@
 # Provenance des sons et de la scène V37
 
-Le [registre des médias](validation/medias.json) associe les contenus à une source, une attribution, un usage documenté et une empreinte SHA-256. Dans le dépôt, il couvre les 122 fichiers des dossiers `examples`, `icons`, `tests/assets` et `tests/fixtures`, les 30 entrées des ZIP de ces exemples et dix groupes de productions procédurales. Le fichier inclus dans chaque distribution est limité à son édition et précise l’empreinte du HTML autonome.
+Le [registre des médias](validation/medias.json) associe les contenus à une source, une attribution, un usage documenté et une empreinte SHA-256. Dans le dépôt, il couvre les 122 fichiers des dossiers `examples`, `icons`, `tests/assets` et `tests/fixtures`, les 30 entrées des ZIP de ces exemples et onze groupes de productions procédurales ou de coefficients. Le fichier inclus dans chaque distribution est limité à son édition et précise l’empreinte du HTML autonome.
 
 ## Conditions d’utilisation
 
@@ -8,6 +8,7 @@ Le [registre des médias](validation/medias.json) associe les contenus à une so
 | --- | --- | --- |
 | [Troupe originale](DISTRIBUTION_ARTISTIQUE.md) et [Cartes de nuit](CARTES_DE_NUIT.md) | Conçus pour Diva Pulse. Corps, expressions, imprimés, voix instrumentales, partitions et mouvements sont générés à partir des sources du projet. | Inclus dans Studio et Créations. Aucune licence générale de redistribution du dépôt n’a été identifiée. |
 | Orbite, Relais, Lumi, Défilé, Verrière | Diva Pulse. Les fiches `ORIGINE.json` indiquent le générateur et les empreintes des fichiers produits. | Les créations identifiées dans ces fiches portent la déclaration [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Elle ne s’étend pas au reste du projet. |
+| Propositions sur voix parlée | Deux réseaux entraînés pour Diva Pulse sur [AN4 de Carnegie Mellon](https://github.com/cmusphinx/an4/tree/b567d132f43304e70a2b2eca6077f22255311812). | La [notice et la clause de non-garantie](../src/voice-weights.js) accompagnent les coefficients dans les deux éditions autonomes. Aucun WAV ni texte d’apprentissage n’est distribué. Voir le [protocole](../tools/voice_lab/README.md). |
 | Anciens noms et silhouettes | Module hérité de V37, extrait dans `src/studio-roster.js`. | Référence conservée dans Studio. Le module entier est absent du jeu Créations. Le chargement d’une ancienne distribution affiche une substitution locale. |
 | Icônes de l’application | Fichiers fournis avec le dépôt. Auteur individuel et licence générale non documentés. | Le PNG intégré au HTML correspond aux mêmes octets que l’icône de 192 pixels. |
 | Tests, mires, enregistrements de validation | Sources indiquées pour chaque exemple. | Les entrées techniques sont exclues des paquets de jeu. Aucun enregistrement de parole externe utilisé pour les essais n’est fourni dans le jeu. |

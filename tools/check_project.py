@@ -13,7 +13,7 @@ PROJECT = {
     "creation": (
         "mapping_worker", "score_studio", "music_listen", "pulse_studio", "control_profiles", "vmd_sampling", "orbit_stage", "relay_stage", "pack_report", "director_paths", "motion_desk", "travel_desk",
         "tempo_motion", "rehearsal", "dance_show", "director_gestures", "twist_gpu", "skin_ensemble", "dynamics_reference",
-        "parade", "dynamics_cadence", "acting_desk", "lumi", "ensemble", "performers", "flat_cast", "album",
+        "parade", "dynamics_cadence", "acting_desk", "spoken_desk", "v25_browser_test", "lumi", "ensemble", "performers", "flat_cast", "album",
     ),
     "play": (
         "surface_book", "hdr_stage", "house", "camera_stage", "session_report", "opening_frame", "note_tiles", "room_audio", "hud_layout", "take_report",

@@ -7,8 +7,19 @@
 #visemeList,#visemePanel input{width:100%;min-width:0;box-sizing:border-box}
 #visemeStatus{color:#f4dc95}
 #voiceCues{padding:14px;border:1px solid #34706e;border-radius:12px;background:#0a1c29}
-#voiceStatus{color:#72efd4}
-#voiceList{width:100%;margin-bottom:12px}
+#voiceCues h3{margin:0 0 14px;font-size:1rem}
+#voiceCues #voiceStatus{color:#72efd4;font-weight:650;font-size:.81rem}
+#voiceMethod{margin:0 0 12px}
+#modal:has(.acting-split) #voiceCues .buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+#modal:has(.acting-split) #voiceCues .buttons>*{min-height:44px}
+#modal #voiceCues #voiceFilter[hidden],#modal #voiceCues #voiceLabel[hidden],#modal #voiceCues button[hidden]{display:none}
+#voiceFilter:not([hidden]){display:flex;align-items:center;gap:8px;color:#d4edea;min-height:36px}
+#voiceFilter input{accent-color:#72efd4}
+#voiceCues #voiceAccept{color:#09282d;background:#72efd4;font-weight:750;border-color:#72efd4}
+#voiceCues #voiceAccept:hover{background:#a4f9e6}
+#voiceCues p:last-child{margin-bottom:0}
+#voiceList,#voiceStyle{width:100%;max-width:100%;margin-bottom:12px}
+#voiceTry[aria-pressed=true]{color:#091729;background:#ffd27a;border-color:#ffd27a}
 #faceGraph25{display:block;width:100%;height:120px;border:1px solid #324951;border-radius:10px;margin-top:16px}
 #faceCursor25{width:100%}.face25-key{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
 #faceKeys25{max-height:220px;overflow:auto}#faceGuide25{max-width:100%}

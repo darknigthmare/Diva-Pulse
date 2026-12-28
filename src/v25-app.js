@@ -36,15 +36,22 @@ function install(app){
  app.openFaceTrack=function(){
   if(!this.song)return;const owner=this.song;let draft=F.validate(owner.scene.faceTrack||{mode:'off',duration:owner.duration}),pendingAsset=null,lastRecoveryJSON=JSON.stringify(draft),session=Symbol('face26');app.faceSession26=session;
   const models=this.stage.director?.models||[this.stage.custom].filter(m=>m?.kind==='mmd'),names=[...new Set(models.flatMap(m=>m.pmx.morphs.filter(x=>[0,1,2].includes(x.type)).map(x=>x.name)))];
-  this.openModal(`<div class="eyebrow">VISAGE / ${esc(owner.title)}</div><h2>LÈVRES &amp; EXPRESSIONS</h2><p>Le mix commande l’ouverture. Une voix isolée permet d’estimer les voyelles. Les repères phonétiques donnent les sons minutés.</p><div id="faceRecovery26" hidden><strong>Brouillon récupérable</strong><p id="faceRecoveryInfo26"></p><div class="buttons"><button id="faceRecover26">Reprendre le brouillon</button><button id="faceDiscard26">Écarter ce brouillon</button></div></div><p id="faceDraftStatus26" role="status">La scène reste inchangée jusqu’à Enregistrer.</p><div class="face25-options"><label>Mode<select id="faceMode25"><option value="off">Désactivé</option><option value="audio">Enveloppe audio</option><option value="manual">Clés manuelles</option><option value="viseme">Sons minutés</option></select></label><label>Danseur<select id="faceSlot25"><option value="-1">Suivre le personnage principal</option>${[0,1,2,3].map(i=>`<option value="${i}">Danseur ${i+1}</option>`).join('')}</select></label><label>Morph de bouche<select id="faceMouth25"><option value="auto">Détection auto</option>${names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label><label>Expression du visage<select id="faceEmotion"><option value="">Neutre</option><option value="joy">Joie</option><option value="focus">Détermination</option><option value="gentle">Douceur</option><option value="surprise">Surprise</option><option value="sorrow">Tristesse</option><option value="anger">Colère</option></select></label><label>Gain<input id="faceGain25" type="number" min="0" max="3" step=".05"></label><label>Ouverture maximale<input id="faceMax25" type="number" min="0" max="1" step=".05"></label><label>Seuil d’énergie<input id="faceFloor25" type="number" min="0" max=".8" step=".01"></label><label>Retard (+) / avance (−), s<input id="faceOffset25" type="number" min="-30" max="30" step=".01"></label></div><label class="check"><input id="faceProtect25" type="checkbox"> Préserver les morphs déjà animés par le VMD (même à zéro)</label><label class="check"><input id="faceBlink25" type="checkbox"> Clignement des personnages intégrés et des morphs reconnus</label><div class="buttons"><button id="faceAnalyze25">Analyser le mix du morceau</button><label class="button">Charger une voix isolée<input id="faceGuide25" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac"></label></div><p id="faceSource25"></p>
+  this.openModal(`<div class="eyebrow">VISAGE / ${esc(owner.title)}</div><h2>LÈVRES &amp; EXPRESSIONS</h2><p>Le mix commande l’ouverture. Une voix isolée permet de proposer des mouvements de bouche. Les repères phonétiques donnent les sons minutés.</p><div id="faceRecovery26" hidden><strong>Brouillon récupérable</strong><p id="faceRecoveryInfo26"></p><div class="buttons"><button id="faceRecover26">Reprendre le brouillon</button><button id="faceDiscard26">Écarter ce brouillon</button></div></div><p id="faceDraftStatus26" role="status">La scène reste inchangée jusqu’à Enregistrer.</p><div class="face25-options"><label>Mode<select id="faceMode25"><option value="off">Désactivé</option><option value="audio">Enveloppe audio</option><option value="manual">Clés manuelles</option><option value="viseme">Sons minutés</option></select></label><label>Danseur<select id="faceSlot25"><option value="-1">Suivre le personnage principal</option>${[0,1,2,3].map(i=>`<option value="${i}">Danseur ${i+1}</option>`).join('')}</select></label><label>Morph de bouche<select id="faceMouth25"><option value="auto">Détection auto</option>${names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('')}</select></label><label>Expression du visage<select id="faceEmotion"><option value="">Neutre</option><option value="joy">Joie</option><option value="focus">Détermination</option><option value="gentle">Douceur</option><option value="surprise">Surprise</option><option value="sorrow">Tristesse</option><option value="anger">Colère</option></select></label><label>Gain<input id="faceGain25" type="number" min="0" max="3" step=".05"></label><label>Ouverture maximale<input id="faceMax25" type="number" min="0" max="1" step=".05"></label><label>Seuil d’énergie<input id="faceFloor25" type="number" min="0" max=".8" step=".01"></label><label>Retard (+) / avance (−), s<input id="faceOffset25" type="number" min="-30" max="30" step=".01"></label></div><label class="check"><input id="faceProtect25" type="checkbox"> Préserver les morphs déjà animés par le VMD (même à zéro)</label><label class="check"><input id="faceBlink25" type="checkbox"> Clignement des personnages intégrés et des morphs reconnus</label><div class="buttons"><button id="faceAnalyze25">Analyser le mix du morceau</button><label class="button">Charger une voix isolée<input id="faceGuide25" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac"></label></div><p id="faceSource25"></p>
    <section id="voiceCues" hidden>
-    <h3>Voyelles estimées sur la voix guide</h3>
-    <p>Les résonances de la voix suggèrent cinq formes visuelles, dont U pour le son « ou ». Aucune transcription des paroles. Les voix aiguës, les consonnes, le bruit et les instruments peuvent fausser le résultat. Les sons de moins de 80 ms sont ignorés.</p>
+    <h3>Voix guide</h3>
+    <label for="voiceStyle">Type de voix et de sons</label>
+    <select id="voiceStyle" aria-describedby="voiceMethod">
+     <option value="sustained">Chant · voyelles</option>
+     <option value="vowels">Parole · voyelles</option>
+     <option value="speech">Parole · voyelles et consonnes</option>
+    </select>
+    <p id="voiceMethod"></p>
+    <label class="check" id="voiceFilter" hidden><input type="checkbox" id="voiceClear"> Garder les formes les plus nettes</label>
     <p id="voiceStatus" role="status"></p>
-    <label id="voiceLabel">Propositions sans conflit<select id="voiceList"></select></label>
-    <div class="buttons"><button id="voiceAccept">Ajouter la sélection</button><button id="voiceAcceptAll">Ajouter toutes les propositions</button><button id="voiceScan">Réanalyser la voix guide</button></div>
-    <p>Seules les propositions ajoutées au brouillon sont conservées. Corrige-les dans « Voyelles minutées et consonnes », puis enregistre le visage.</p>
-   </section><canvas id="faceStage25" width="640" height="280" aria-label="Aperçu du spectacle au curseur"></canvas><canvas id="faceGraph25" width="900" height="120" aria-label="Ouverture de bouche selon le temps"></canvas><label>Curseur d’aperçu <input id="faceCursor25" type="range" min="0" max="${owner.duration}" step=".000001" value="0"></label><p id="facePreview25" role="status">Aperçu silencieux : le corps et le visage suivent le curseur. Fermer annule l’aperçu.</p><details><summary>Clés manuelles d’ouverture</summary><div class="buttons"><label>Ouverture 0–1<input id="faceKeyValue25" type="number" value=".5" min="0" max="1" step=".05"></label><button id="faceAddKey25">Placer une clé au curseur</button><button id="faceClearKeys25">Vider les clés du brouillon</button></div><div id="faceKeys25"></div></details><details id="visemePanel">
+    <label id="voiceLabel">Son à essayer<select id="voiceList"></select></label>
+    <div class="buttons"><button id="voiceTry" aria-pressed="false">Essayer la sélection</button><button id="voiceAccept">Ajouter la sélection</button><button id="voiceAcceptAll">Ajouter la liste</button><button id="voiceScan">Réanalyser la voix guide</button></div>
+    <p>L’essai joue le son en contexte sans modifier le brouillon. Après ajout, corrige les repères dans « Voyelles minutées et consonnes » puis enregistre le visage.</p>
+   </section><canvas id="faceStage25" width="640" height="280" aria-label="Aperçu du spectacle au curseur"></canvas><canvas id="faceGraph25" width="900" height="120" aria-label="Niveau de la voix guide en bleu et ouverture de la bouche en vert, dans le temps"></canvas><label>Curseur d’aperçu <input id="faceCursor25" type="range" min="0" max="${owner.duration}" step=".000001" value="0"></label><p id="facePreview25" role="status">Aperçu silencieux : le corps et le visage suivent le curseur. Fermer annule l’aperçu.</p><details><summary>Clés manuelles d’ouverture</summary><div class="buttons"><label>Ouverture 0–1<input id="faceKeyValue25" type="number" value=".5" min="0" max="1" step=".05"></label><button id="faceAddKey25">Placer une clé au curseur</button><button id="faceClearKeys25">Vider les clés du brouillon</button></div><div id="faceKeys25"></div></details><details id="visemePanel">
    <summary>Voyelles minutées et consonnes</summary>
    <p>Saisir les sons à la main ou importer des phonèmes ci-dessus. Les intervalles suivent la piste avant décalage. Laisse un espace pour fermer la bouche ou enchaîne deux voyelles pour les fondre. Le mode automatique utilise les morphs disponibles. MBP ferme les lèvres pour M, B et P. FV, L, S et CH marquent les consonnes.</p>
    <div class="face25-options">
@@ -65,18 +72,37 @@ function install(app){
    if(signal.aborted||app.song!==owner||app.faceSession26!==session||!$('modal').open||!$('faceGraph25'))
     throw new DOMException('Analyse annulée.','AbortError');
   }
+  function proposalsFor(asset,result){
+   return {asset,cues:result.candidates,speech:result.speech||[]};
+  }
   function renderProposals(){
    const guide=draft.sourceKind==='voice-guide'&&draft.sourceAsset;
    $('voiceCues').hidden=!guide;
    if(!guide||proposals?.asset!==guide)proposals=null;
-   available=proposals?F.availableCues(draft,proposals.cues):[];
+   const style=$('voiceStyle').value;
+   $('voiceMethod').textContent=style==='sustained'?
+    'Les résonances suggèrent cinq voyelles, dont U pour le son « ou ». Les voix aiguës et les instruments peuvent les fausser.':
+    'Estimation locale sur parole isolée, réglée avec des voix anglophones. Le bruit, l’accent ou la langue peuvent changer le résultat. Aucun mot n’est transcrit.';
+   const cues=proposals?(style==='sustained'?proposals.cues:
+    style==='vowels'?proposals.speech.filter(c=>F.VOWELS.includes(c.vowel)):proposals.speech):[];
+   const speech=style!=='sustained';
+   $('voiceFilter').hidden=!speech||!proposals;
+   const free=F.availableCues(draft,cues);
+   available=speech&&$('voiceClear').checked?free.filter(c=>c.clear):free;
    const list=$('voiceList');
    list.replaceChildren();
-   for(const c of available)list.add(new Option(`${c.from.toFixed(2)} – ${c.to.toFixed(2)} s · ${c.vowel}`));
-   $('voiceLabel').hidden=$('voiceAccept').hidden=$('voiceAcceptAll').hidden=!available.length;
+   for(const c of available){
+    const tag=speech&&!c.clear?'À revoir · ':'';
+    list.add(new Option(`${tag}${c.from.toFixed(2)} – ${c.to.toFixed(2)} s · ${c.vowel}`));
+   }
+   $('voiceLabel').hidden=$('voiceTry').hidden=$('voiceAccept').hidden=$('voiceAcceptAll').hidden=!available.length;
+   const visible=available.length,filtered=free.length-visible,blocked=cues.length-free.length;
    $('voiceStatus').textContent=!proposals?'Relance l’analyse pour obtenir de nouvelles propositions.':
-    !proposals.cues.length?'Aucune proposition disponible. Tu peux saisir des voyelles à la main.':
-    `${available.length} proposition(s) disponible(s). ${proposals.cues.length-available.length} ignorée(s) pour chevauchement ou dépassement du morceau.`;
+    !cues.length?'Aucune proposition dans ce mode. Tu peux saisir les sons à la main.':
+    [(visible===1?'1 proposition':visible+' propositions'),
+     filtered?'Filtre actif ('+filtered+')':'',
+     blocked?'Conflit ou hors morceau ('+blocked+')':''].filter(Boolean).join(' · ');
+   if(visible)$('voiceAcceptAll').textContent='Ajouter la liste ('+visible+')';
   }
   function accept(all){
    try{
@@ -84,27 +110,34 @@ function install(app){
     if(!selected[0])return;
     draft=F.validate({...fields(),mode:'viseme',visemes:[...(draft.visemes||[]),...selected]});
     const used=new Set(selected);
-    proposals.cues=proposals.cues.filter(c=>!used.has(c));
+    const key=$('voiceStyle').value==='sustained'?'cues':'speech';
+    proposals[key]=proposals[key].filter(c=>!used.has(c));
     fill();
     selectViseme(draft.visemes.findIndex(c=>c.from===selected[0].from));
     $('visemeList').focus();
    }catch(e){$('voiceStatus').textContent=e.message;}
   }
+  $('voiceClear').onchange=$('voiceStyle').onchange=()=>{desk.stop();renderProposals();};
+  $('voiceList').onchange=()=>desk.stop();
+  $('voiceTry').onclick=()=>{
+   const candidate=available[$('voiceList').selectedIndex];
+   if(candidate)desk.audition(candidate);
+  };
   $('voiceAccept').onclick=()=>accept(false);
   $('voiceAcceptAll').onclick=()=>accept(true);
   $('voiceScan').onclick=()=>app.run(async()=>{
    app.analysisAbort=new AbortController();
    const signal=app.analysisAbort.signal,source=draft.sourceAsset;
    $('cancelAnalysis').hidden=false;
-   const asset=pendingAsset||await app.store.get('assets',source);
+   const asset=pendingAsset||app.facePendingAssets?.get(source)||await app.store.get('assets',source);
    if(!asset?.blob||asset.kind!=='face-guide'||asset.id!==source)throw Error('Recharge la voix isolée pour relancer l’analyse.');
    const buffer=await app.audio.decode(asset.blob);
    const result=await app.analyzeFaceBuffer(buffer,signal,true);
    checkSession(signal);
    if(source!==draft.sourceAsset)return;
-   proposals={asset:source,cues:result.candidates};
+   desk.stop();proposals=proposalsFor(source,result);
    renderProposals();
-  },'Estimation des voyelles…');
+  },'Analyse de la voix…');
   function renderVisemes(){
    renderProposals();
    const cues=draft.visemes||[];
@@ -158,8 +191,60 @@ function install(app){
   if(draft.mouth!=='auto'&&!names.includes(draft.mouth))$('faceMouth25').insertAdjacentHTML('beforeend',`<option value="${esc(draft.mouth)}">${esc(draft.mouth)} · absent du modèle chargé</option>`);
   function fill(){renderVisemes();$('faceEmotion').value=draft.emotion||'';if(!Array.from($('faceMouth25').options).some(o=>o.value===draft.mouth))$('faceMouth25').add(new Option(draft.mouth+' · absent du modèle chargé',draft.mouth));for(const [id,key]of [['faceMode25','mode'],['faceSlot25','slot'],['faceMouth25','mouth'],['faceGain25','gain'],['faceMax25','maxOpen'],['faceFloor25','floor'],['faceOffset25','offset']])$(id).value=draft[key];$('faceProtect25').checked=draft.respectVmd;$('faceBlink25').checked=draft.blink;desk?.refresh();}
   function fields(){return {...draft,mode:$('faceMode25').value,emotion:$('faceEmotion').value||undefined,slot:Number($('faceSlot25').value),mouth:$('faceMouth25').value,gain:Number($('faceGain25').value),maxOpen:Number($('faceMax25').value),floor:Number($('faceFloor25').value),offset:Number($('faceOffset25').value),respectVmd:$('faceProtect25').checked,blink:$('faceBlink25').checked};}
-  function draw(){desk?.paint();const canvas=$('faceGraph25');if(!canvas)return;const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle='#0c1828';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#72efd4';ctx.beginPath();for(let x=0;x<w;x++){const y=h-6-F.sample(draft,x/(w-1)*draft.duration)*(h-12);x?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.stroke();ctx.strokeStyle='#f4dc95';const x=+$('faceCursor25').value/owner.duration*w;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();$('faceSource25').textContent=(draft.sourceName||'Aucune source analysée')+(draft.envelope?` · ${draft.envelope.duration.toFixed(2)} s · ${draft.envelope.values.length} valeurs`:'')+' · '+(draft.mode==='viseme'?'Sons minutés':draft.mode==='manual'?'Clés manuelles':draft.sourceKind==='voice-guide'?'Voix guide isolée':'Mix complet : approximation');$('facePreview25').textContent=`${Number($('faceCursor25').value).toFixed(2)} s · ouverture ${F.sample(draft,+$('faceCursor25').value).toFixed(2)} avant priorité VMD. ${draft.mode==='viseme'?Object.keys(F.visemeAt(draft,+$('faceCursor25').value).weights).join(' + ')||'Repos':''} ${models.length?'':app.stage.custom?'Le modèle GLB ne prend pas en charge la piste visage.':'Les personnages intégrés utilisent la bouche automatique.'}`;}
-  function preview(){try{draft=F.validate(fields());const current=JSON.stringify(draft);if(current!==lastRecoveryJSON&&app.queueFaceRecovery){lastRecoveryJSON=current;app.queueFaceRecovery(owner,draft,pendingAsset,+$('faceCursor25').value);}app.facePreviewTime=+$('faceCursor25').value;app.stage.faceTrack=draft;$('faceMessage25').textContent=app.queueFaceRecovery?'Aperçu non appliqué à la scène. Le brouillon est conservé séparément ; Enregistrer pour l’appliquer.':'Brouillon NON enregistré. Les VMD faciaux sont prioritaires si la protection est cochée.';draw();}catch(e){$('faceMessage25').textContent=e.message;}}
+  // The guide is usually shorter than the song. Show the recorded phrase
+  // at full width while its cursor remains inside the recorded interval.
+  const graph=document.createElement('canvas');
+  let drawn=null,drawnSpan=0;
+  function draw(track=draft){
+   desk?.paint();
+   const canvas=$('faceGraph25');
+   if(!canvas)return;
+   const ctx=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+   const time=+$('faceCursor25').value;
+   const guide=track.sourceKind==='voice-guide'?track.envelope:null;
+   const guideEnd=guide?Math.max(1,guide.duration+track.offset):0;
+   const span=time<=guideEnd&&guide?Math.min(track.duration,guideEnd):track.duration;
+   if(drawn!==track||drawnSpan!==span){
+    graph.width=w;graph.height=h;
+    const base=graph.getContext('2d');
+    base.fillStyle='#0c1828';
+    base.fillRect(0,0,w,h);
+    if(guide){
+     base.fillStyle='#275974';
+     const dx=w/(guide.fps*span);
+     for(let i=0;i<guide.values.length;i++){
+      const left=w*track.offset/span+dx*(i-.5);
+      if(left>w)break;
+      if(left+dx<=0)continue;
+      const size=(h-14)*guide.values[i]/255;
+      base.fillRect(left,h-6-size,Math.max(1,dx-.8),size);
+     }
+    }
+    base.strokeStyle='#72efd4';
+    base.lineWidth=3;
+    base.beginPath();
+    for(let i=0;i<w;i++){
+     const y=h-6-F.sample(track,i/(w-1)*span)*(h-12);
+     if(i)base.lineTo(i,y);else base.moveTo(i,y);
+    }
+    base.stroke();
+    if(track.mode==='viseme'){
+     for(const cue of track.visemes){
+      const left=(cue.from+track.offset)/span*w;
+      if(left>w)break;
+      base.fillStyle=F.VOWELS.includes(cue.vowel)?'#72efd4':'#c3abff';
+      base.fillRect(left,0,Math.max(1,(cue.to-cue.from)/span*w-2),6);
+     }
+    }
+    drawn=track;drawnSpan=span;
+   }
+   ctx.drawImage(graph,0,0);
+   ctx.fillStyle='#ffd27a';
+   ctx.fillRect(Math.min(w-3,time/span*w),0,3,h);
+   $('faceSource25').textContent=(track.sourceName||'Aucune source analysée')+(track.envelope?` · ${track.envelope.duration.toFixed(2)} s · ${track.envelope.values.length} valeurs`:'')+' · '+(track.mode==='viseme'?'Sons minutés':track.mode==='manual'?'Clés manuelles':track.sourceKind==='voice-guide'?'Voix guide isolée':'Mix complet : approximation');
+   $('facePreview25').textContent=`${Number($('faceCursor25').value).toFixed(2)} s · ouverture ${F.sample(track,+$('faceCursor25').value).toFixed(2)} avant priorité VMD. ${track.mode==='viseme'?Object.keys(F.visemeAt(track,+$('faceCursor25').value).weights).join(' + ')||'Repos':''} ${models.length?'':app.stage.custom?'Le modèle GLB ne prend pas en charge la piste visage.':'Les personnages intégrés utilisent la bouche automatique.'}`;
+  }
+  function preview(){try{desk?.stop();draft=F.validate(fields());const current=JSON.stringify(draft);if(current!==lastRecoveryJSON&&app.queueFaceRecovery){lastRecoveryJSON=current;app.queueFaceRecovery(owner,draft,pendingAsset,+$('faceCursor25').value);}app.facePreviewTime=+$('faceCursor25').value;app.stage.faceTrack=draft;$('faceMessage25').textContent=app.queueFaceRecovery?'Aperçu non appliqué à la scène. Le brouillon est conservé séparément ; Enregistrer pour l’appliquer.':'Brouillon NON enregistré. Les VMD faciaux sont prioritaires si la protection est cochée.';draw();}catch(e){$('faceMessage25').textContent=e.message;}}
   function keys(){const host=$('faceKeys25');host.replaceChildren();for(const [i,key]of draft.keys.entries()){const row=document.createElement('div');row.className='face25-key';const text=document.createElement('span');text.textContent=key.time.toFixed(2)+' s → '+key.open.toFixed(2);const b=document.createElement('button');b.textContent='Retirer';b.setAttribute('aria-label','Retirer la clé '+key.time.toFixed(2));b.onclick=()=>{draft.keys.splice(i,1);keys();preview();};row.append(text,b);host.append(row);}}
   async function analyze(file=null){if(app.song!==owner)throw Error('Le morceau a changé.');app.analysisAbort=new AbortController();const signal=app.analysisAbort.signal;$('cancelAnalysis').hidden=false;let buffer,asset=null,hash=owner.audioHash||null;
    if(file){if(!file.size||file.size>80*1048576)throw Error('Voix guide limitée à 80 Mio.');buffer=await app.audio.decode(file);hash=await S.fingerprint(file);asset={id:C.uid(),name:file.name,kind:'face-guide',blob:file,hash};}else{await app.prepareAudio();buffer=app.buffer;}
@@ -168,7 +253,7 @@ function install(app){
    const state=fields(),mode=file&&['viseme','manual'].includes(state.mode)?state.mode:'audio';
    draft=F.validate({...state,mode,envelope:result.envelope,sourceKind:file?'voice-guide':'mix',sourceAsset:asset?.id||null,sourceHash:hash,sourceName:file?.name||owner.title});
    pendingAsset=asset;
-   proposals=file?{asset:asset.id,cues:result.candidates}:null;
+   proposals=file?proposalsFor(asset.id,result):null;
    fill();preview();
    $('faceMessage25').textContent=result.silent?'Signal faible. Vérifie le guide avant d’enregistrer.':'Analyse prête. Vérifie le décalage et les voyelles avant d’enregistrer.';
   }
@@ -188,7 +273,7 @@ function install(app){
    },
    seek:(time,playing)=>{
     $('faceCursor25').value=time;
-    if(playing){app.facePreviewTime=time;app.stage.faceTrack=draft;draw();}
+    if(playing){app.facePreviewTime=time;app.stage.faceTrack=desk.shown();draw(app.stage.faceTrack);}
     else preview();
    }
   });

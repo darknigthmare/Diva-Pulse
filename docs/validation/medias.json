@@ -1490,9 +1490,9 @@
           "sha256": "cb2c82b470f61f863e40dc72a9fc88f20963dfd8f7fad26157bf5b2a73af8f6e"
         },
         {
-          "bytes": 28176,
+          "bytes": 28394,
           "path": "src/face-core.js",
-          "sha256": "89e61f5974135e9dd2be7b1b686e0ceb8fc19ec5a9ac7af8040a0f1c414282cf"
+          "sha256": "00047aa0911dc0de37b22007473a60ef78f179f4efe4859eeff3b336eef2f87c"
         },
         {
           "bytes": 3357,
@@ -1605,6 +1605,33 @@
         }
       ],
       "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    {
+      "author": "Diva Pulse, apprentissage sur AN4 de Carnegie Mellon University",
+      "corpus": "https://github.com/cmusphinx/an4/tree/b567d132f43304e70a2b2eca6077f22255311812",
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "items": [
+        "Cinq voyelles",
+        "Cinq groupes de consonnes"
+      ],
+      "kind": "Propositions de bouche sur voix parlée isolée",
+      "license": "Conditions AN4 et clause de non-garantie reproduites avec les coefficients.",
+      "source": [
+        {
+          "bytes": 62796,
+          "path": "src/voice-weights.js",
+          "sha256": "c3df49aab1be14518e80ac5fb43e5947f71f314574a30ad8ac7a7226657f1aad"
+        },
+        {
+          "bytes": 12613,
+          "path": "src/spoken-shapes.js",
+          "sha256": "90c16cbd18d3a6604cd2bdf65ed14d6521aa5f0090da3c848f8eaf1427c4fb1b"
+        }
+      ],
+      "use": "Propositions locales. Aucun enregistrement ni texte du corpus dans le jeu."
     },
     {
       "author": "Code et références préexistants dans le projet fourni ea1c815af3d90c9640e043f7765bce2d3aecc1f5",

@@ -121,6 +121,9 @@
         let pending=null,playing=null,generation=0,fileRequest=0,frame=0,renderFrame=0,lastPaint=-1,view;
         const fps=()=>+$('faceFrameRate').value;
         const position=()=>Number(cursor.value);
+        const auditionButton=$('voiceTry');
+        // A temporary listening track never enters get(), read() or change().
+        const shown=()=>playing?.preview||get();
         const at=t=>Math.max(0,Math.min(t,owner.duration));
         for(const mood of ['neutral',...F.EMOTIONS])pick.add(new Option(names[mood],mood));
         for(const key of F.CHANNELS)channel.add(new Option(names[key]||key,key));
@@ -128,6 +131,7 @@
         const editorMode=()=>read().mode==='off'?'manual':read().mode;
         function stop(){
             generation++;
+            const testing=playing?.preview;
             cancelAnimationFrame(frame);
             if(playing){
                 playing.source.onended=null;
@@ -137,6 +141,9 @@
             }
             delete listen.dataset.loading;
             listen.textContent='Écouter le guide';
+            auditionButton.textContent='Essayer la sélection';
+            auditionButton.setAttribute('aria-pressed','false');
+            if(testing&&live())seek(position(),true);
         }
         function dispose(){
             stop();resize?.disconnect();cancelAnimationFrame(renderFrame);controller.abort();pending=null;
@@ -144,12 +151,12 @@
         function paint(){
             const pixels=Math.max(360,Math.round(strip.clientWidth*2));
             if(strip.width!==pixels)strip.width=pixels;
-            const track=get(),t=position(),w=strip.width,h=strip.height;
+            const track=shown(),t=position(),w=strip.width,h=strip.height;
             if(!renderFrame&&app.stage.available)renderFrame=requestAnimationFrame(()=>{
                 renderFrame=0;
                 if(!live()||!app.stage.available||app.stage.gl.isContextLost())return;
                 const time=position();
-                app.facePreviewTime=time;app.stage.faceTrack=get();
+                app.facePreviewTime=time;app.stage.faceTrack=shown();
                 app.stage.render(time,owner.bpm||120,{portrait:true});
             });
             const size=Math.min(track.duration,+$('faceZoom').value);
@@ -175,7 +182,7 @@
                 }
             }
             const list=track.visemes||[];
-            const selected=$('visemeList').selectedIndex;
+            const selected=playing?.preview?list.findIndex(c=>c.from===playing.from):$('visemeList').selectedIndex;
             for(let i=0;i<list.length;i++){
                 const v=list[i],a=x(v.from+track.offset),b=x(v.to+track.offset);
                 if(a>w)break;
@@ -330,10 +337,19 @@
         }
         keys.onchange=()=>showKey(true);
         $('faceSpeed').onchange=stop;
-        listen.onclick=async()=>{
-            if(playing||listen.dataset.loading==='yes'){stop();delete listen.dataset.loading;return;}
+        listen.onclick=()=>audition();
+        async function audition(cue=null){
+            if(playing||listen.dataset.loading==='yes'){
+                const same=!cue||auditionButton.getAttribute('aria-pressed')==='true';
+                stop();
+                if(same)return;
+            }
             const token=++generation;
             listen.dataset.loading='yes';listen.textContent='Annuler';
+            if(cue){
+                auditionButton.setAttribute('aria-pressed','true');
+                auditionButton.textContent='Annuler l’essai';
+            }
             const valid=()=>live()&&token===generation;
             try{
                 const ctx=await app.audio.init();
@@ -343,19 +359,24 @@
                 if(!guide?.blob)throw Error('Recharger le fichier de voix isolée.');
                 const buffer=await app.audio.decode(guide.blob);
                 if(!valid())return;
-                const start=Math.max(0,position()-track.offset);
-                const len=Math.min(8,buffer.duration-start,track.duration-start-track.offset);
+                const start=Math.max(0,-track.offset,cue?cue.from-.25:position()-track.offset);
+                const end=Math.min(start+8,buffer.duration,track.duration-track.offset,cue?cue.to+.25:Infinity);
+                const len=end-start;
+                if(cue&&(end<=cue.from||start>=cue.to))throw Error('Le décalage place ce son hors du morceau.');
+                const preview=cue?F.validate({...track,mode:'viseme',visemes:[...(track.visemes||[]),cue]}):null;
                 if(len<=0)throw Error('Le curseur dépasse le guide. Revenir avant sa fin.');
                 const source=ctx.createBufferSource(),gain=ctx.createGain(),speed=+$('faceSpeed').value;
                 const anchor=ctx.currentTime+.02;
                 source.buffer=buffer;source.playbackRate.value=speed;
                 gain.gain.value=.65;source.connect(gain);gain.connect(app.audio.gain);
-                playing={source,gain};
+                playing={source,gain,preview,from:cue?.from};
+                if(cue)auditionButton.textContent='Arrêter l’essai';
+                lastPaint=-1;
                 source.onended=()=>{if(valid())stop();};
                 source.start(anchor,start,len);
                 listen.textContent='Arrêter le guide';
                 const tick=()=>{
-                    if(!valid()){stop();return;}
+                    if(!valid())return;
                     const elapsed=Math.max(0,(ctx.currentTime-anchor)*speed);
                     const t=start+track.offset+Math.min(elapsed,len);
                     if(ctx.state!=='running'||document.hidden){stop();return;}
@@ -366,9 +387,12 @@
                 };
                 tick();
             }catch(e){
-                if(valid()){$('faceListenHint').textContent=e.message;stop();}
+                if(valid()){
+                    $(cue?'voiceStatus':'faceListenHint').textContent=e.message;
+                    stop();
+                }
             }finally{if(valid())delete listen.dataset.loading;}
-        };
+        }
         document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();},{signal});
         function refresh(){
             stop();delete listen.dataset.loading;
@@ -385,7 +409,7 @@
         }
         const resize=root.ResizeObserver?new ResizeObserver(()=>{if(live())paint();}):null;
         resize?.observe(strip);
-        return {refresh,paint,dispose,stop};
+        return {refresh,paint,dispose,stop,audition,shown};
     }
     root.PulseActingDesk={install,label:key=>names[key]||key};
 })(globalThis);

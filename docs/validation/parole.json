@@ -1,0 +1,1034 @@
+{
+  "corpus": "CMU AN4",
+  "digest": "15f18769600f37c59aa1eebb44f6f60d345fa20e79537a971bdfb97656822158",
+  "method": "Midpoint of each aligned phone including unlabelled predictions. W and Y counted as glides.",
+  "results": [
+    {
+      "aligner": "5.0.4",
+      "alignmentSHA256": "645b486a924c43008a04d928e3c64f62586441af886a80d24fc78108a71ee7b7",
+      "duration": 352.9,
+      "exclusions": 0,
+      "filtered": {
+        "closures": {
+          "exact": 29,
+          "expected": 76,
+          "proposed": 30
+        },
+        "consonants": {
+          "exact": 320,
+          "expected": 799,
+          "proposed": 345
+        },
+        "distribution": {
+          "A": {
+            "A": 141,
+            "E": 1,
+            "FV": 1,
+            "I": 3,
+            "none": 71
+          },
+          "CH": {
+            "CH": 24,
+            "S": 2,
+            "none": 16
+          },
+          "E": {
+            "A": 3,
+            "E": 185,
+            "I": 7,
+            "none": 47
+          },
+          "FV": {
+            "FV": 47,
+            "I": 1,
+            "S": 3,
+            "none": 95
+          },
+          "I": {
+            "E": 4,
+            "I": 202,
+            "L": 1,
+            "none": 43
+          },
+          "L": {
+            "A": 3,
+            "CH": 1,
+            "FV": 1,
+            "I": 6,
+            "L": 121,
+            "MBP": 1,
+            "O": 5,
+            "S": 1,
+            "none": 247
+          },
+          "MBP": {
+            "L": 1,
+            "MBP": 29,
+            "none": 46
+          },
+          "O": {
+            "E": 1,
+            "O": 46,
+            "none": 25
+          },
+          "S": {
+            "S": 99,
+            "none": 50
+          },
+          "U": {
+            "I": 2,
+            "U": 44,
+            "none": 15
+          },
+          "glide": {
+            "A": 1,
+            "I": 29,
+            "U": 41,
+            "none": 15
+          },
+          "other": {
+            "A": 3,
+            "E": 1,
+            "FV": 1,
+            "O": 2,
+            "none": 155
+          },
+          "silence": {
+            "none": 368
+          }
+        },
+        "phonemes": 2257,
+        "proposals": 1171,
+        "seconds": 148.55,
+        "silence": {
+          "exact": 0,
+          "expected": 368,
+          "proposed": 0
+        },
+        "vowels": {
+          "exact": 618,
+          "expected": 842,
+          "proposed": 641
+        },
+        "vowelsBySpeaker": [
+          {
+            "exact": 69,
+            "expected": 94,
+            "proposed": 70
+          },
+          {
+            "exact": 52,
+            "expected": 84,
+            "proposed": 60
+          },
+          {
+            "exact": 52,
+            "expected": 74,
+            "proposed": 53
+          },
+          {
+            "exact": 67,
+            "expected": 90,
+            "proposed": 67
+          },
+          {
+            "exact": 72,
+            "expected": 90,
+            "proposed": 73
+          },
+          {
+            "exact": 57,
+            "expected": 82,
+            "proposed": 59
+          },
+          {
+            "exact": 43,
+            "expected": 61,
+            "proposed": 46
+          },
+          {
+            "exact": 66,
+            "expected": 87,
+            "proposed": 69
+          },
+          {
+            "exact": 67,
+            "expected": 91,
+            "proposed": 70
+          },
+          {
+            "exact": 73,
+            "expected": 89,
+            "proposed": 74
+          }
+        ]
+      },
+      "recordings": 128,
+      "retried": 0,
+      "speakers": 10,
+      "speech": {
+        "closures": {
+          "exact": 40,
+          "expected": 76,
+          "proposed": 46
+        },
+        "consonants": {
+          "exact": 446,
+          "expected": 799,
+          "proposed": 535
+        },
+        "distribution": {
+          "A": {
+            "A": 192,
+            "E": 4,
+            "FV": 1,
+            "I": 3,
+            "L": 3,
+            "MBP": 1,
+            "none": 13
+          },
+          "CH": {
+            "CH": 31,
+            "L": 2,
+            "S": 6,
+            "none": 3
+          },
+          "E": {
+            "A": 10,
+            "E": 212,
+            "I": 10,
+            "O": 2,
+            "none": 8
+          },
+          "FV": {
+            "A": 1,
+            "FV": 59,
+            "I": 1,
+            "L": 2,
+            "MBP": 2,
+            "S": 8,
+            "none": 73
+          },
+          "I": {
+            "E": 13,
+            "I": 226,
+            "L": 1,
+            "none": 10
+          },
+          "L": {
+            "A": 8,
+            "CH": 4,
+            "FV": 4,
+            "I": 7,
+            "L": 195,
+            "MBP": 18,
+            "O": 8,
+            "S": 4,
+            "none": 138
+          },
+          "MBP": {
+            "FV": 2,
+            "L": 4,
+            "MBP": 40,
+            "none": 30
+          },
+          "O": {
+            "A": 2,
+            "E": 3,
+            "L": 3,
+            "O": 61,
+            "none": 3
+          },
+          "S": {
+            "FV": 7,
+            "L": 1,
+            "S": 121,
+            "none": 20
+          },
+          "U": {
+            "E": 3,
+            "I": 7,
+            "L": 1,
+            "U": 45,
+            "none": 5
+          },
+          "glide": {
+            "A": 1,
+            "I": 33,
+            "MBP": 1,
+            "U": 42,
+            "none": 9
+          },
+          "other": {
+            "A": 8,
+            "CH": 1,
+            "E": 2,
+            "FV": 2,
+            "L": 2,
+            "MBP": 1,
+            "O": 3,
+            "S": 2,
+            "none": 141
+          },
+          "silence": {
+            "A": 1,
+            "none": 367
+          }
+        },
+        "phonemes": 2257,
+        "proposals": 1803,
+        "seconds": 189.35,
+        "silence": {
+          "exact": 0,
+          "expected": 368,
+          "proposed": 1
+        },
+        "vowels": {
+          "exact": 736,
+          "expected": 842,
+          "proposed": 803
+        },
+        "vowelsBySpeaker": [
+          {
+            "exact": 78,
+            "expected": 94,
+            "proposed": 88
+          },
+          {
+            "exact": 65,
+            "expected": 84,
+            "proposed": 80
+          },
+          {
+            "exact": 66,
+            "expected": 74,
+            "proposed": 73
+          },
+          {
+            "exact": 78,
+            "expected": 90,
+            "proposed": 81
+          },
+          {
+            "exact": 83,
+            "expected": 90,
+            "proposed": 88
+          },
+          {
+            "exact": 71,
+            "expected": 82,
+            "proposed": 78
+          },
+          {
+            "exact": 52,
+            "expected": 61,
+            "proposed": 57
+          },
+          {
+            "exact": 82,
+            "expected": 87,
+            "proposed": 85
+          },
+          {
+            "exact": 79,
+            "expected": 91,
+            "proposed": 86
+          },
+          {
+            "exact": 82,
+            "expected": 89,
+            "proposed": 87
+          }
+        ]
+      },
+      "split": "development",
+      "sustained": {
+        "closures": {
+          "exact": 0,
+          "expected": 76,
+          "proposed": 13
+        },
+        "consonants": {
+          "exact": 0,
+          "expected": 799,
+          "proposed": 127
+        },
+        "distribution": {
+          "A": {
+            "A": 138,
+            "E": 24,
+            "I": 2,
+            "O": 27,
+            "U": 4,
+            "none": 22
+          },
+          "CH": {
+            "I": 1,
+            "none": 41
+          },
+          "E": {
+            "A": 72,
+            "E": 102,
+            "I": 38,
+            "O": 2,
+            "U": 7,
+            "none": 21
+          },
+          "FV": {
+            "A": 2,
+            "E": 3,
+            "I": 5,
+            "none": 136
+          },
+          "I": {
+            "A": 3,
+            "E": 24,
+            "I": 176,
+            "O": 1,
+            "U": 4,
+            "none": 42
+          },
+          "L": {
+            "A": 12,
+            "E": 5,
+            "I": 38,
+            "O": 21,
+            "U": 25,
+            "none": 285
+          },
+          "MBP": {
+            "A": 4,
+            "I": 2,
+            "U": 7,
+            "none": 63
+          },
+          "O": {
+            "A": 7,
+            "E": 4,
+            "O": 48,
+            "U": 7,
+            "none": 6
+          },
+          "S": {
+            "I": 2,
+            "none": 147
+          },
+          "U": {
+            "A": 4,
+            "E": 1,
+            "I": 22,
+            "O": 1,
+            "U": 20,
+            "none": 13
+          },
+          "glide": {
+            "A": 1,
+            "E": 2,
+            "I": 37,
+            "O": 7,
+            "U": 4,
+            "none": 35
+          },
+          "other": {
+            "A": 16,
+            "E": 15,
+            "I": 2,
+            "O": 24,
+            "U": 9,
+            "none": 96
+          },
+          "silence": {
+            "E": 1,
+            "I": 2,
+            "none": 365
+          }
+        },
+        "phonemes": 2257,
+        "proposals": 1324,
+        "seconds": 131.78,
+        "silence": {
+          "exact": 0,
+          "expected": 368,
+          "proposed": 3
+        },
+        "vowels": {
+          "exact": 484,
+          "expected": 842,
+          "proposed": 738
+        },
+        "vowelsBySpeaker": [
+          {
+            "exact": 66,
+            "expected": 94,
+            "proposed": 88
+          },
+          {
+            "exact": 40,
+            "expected": 84,
+            "proposed": 73
+          },
+          {
+            "exact": 40,
+            "expected": 74,
+            "proposed": 70
+          },
+          {
+            "exact": 62,
+            "expected": 90,
+            "proposed": 81
+          },
+          {
+            "exact": 49,
+            "expected": 90,
+            "proposed": 77
+          },
+          {
+            "exact": 43,
+            "expected": 82,
+            "proposed": 71
+          },
+          {
+            "exact": 33,
+            "expected": 61,
+            "proposed": 51
+          },
+          {
+            "exact": 52,
+            "expected": 87,
+            "proposed": 79
+          },
+          {
+            "exact": 57,
+            "expected": 91,
+            "proposed": 80
+          },
+          {
+            "exact": 42,
+            "expected": 89,
+            "proposed": 68
+          }
+        ]
+      }
+    },
+    {
+      "aligner": "5.0.4",
+      "alignmentSHA256": "fe2d96aeb73095e90bc402ac752de0e724613481ccd214083876fa850d67c42b",
+      "duration": 357.0,
+      "exclusions": 0,
+      "filtered": {
+        "closures": {
+          "exact": 17,
+          "expected": 65,
+          "proposed": 19
+        },
+        "consonants": {
+          "exact": 342,
+          "expected": 856,
+          "proposed": 363
+        },
+        "distribution": {
+          "A": {
+            "A": 148,
+            "E": 3,
+            "I": 1,
+            "none": 68
+          },
+          "CH": {
+            "CH": 29,
+            "none": 14
+          },
+          "E": {
+            "A": 3,
+            "E": 226,
+            "I": 1,
+            "O": 1,
+            "none": 61
+          },
+          "FV": {
+            "FV": 29,
+            "S": 4,
+            "none": 111
+          },
+          "I": {
+            "E": 2,
+            "I": 231,
+            "none": 51
+          },
+          "L": {
+            "CH": 1,
+            "E": 1,
+            "I": 4,
+            "L": 143,
+            "MBP": 2,
+            "O": 4,
+            "S": 1,
+            "none": 279
+          },
+          "MBP": {
+            "L": 2,
+            "MBP": 17,
+            "none": 46
+          },
+          "O": {
+            "E": 2,
+            "O": 43,
+            "none": 19
+          },
+          "S": {
+            "CH": 1,
+            "I": 1,
+            "S": 124,
+            "none": 43
+          },
+          "U": {
+            "I": 1,
+            "U": 43,
+            "none": 16
+          },
+          "glide": {
+            "A": 2,
+            "I": 23,
+            "L": 1,
+            "U": 37,
+            "none": 20
+          },
+          "other": {
+            "A": 1,
+            "FV": 2,
+            "I": 3,
+            "L": 1,
+            "U": 2,
+            "none": 163
+          },
+          "silence": {
+            "I": 3,
+            "none": 353
+          }
+        },
+        "phonemes": 2387,
+        "proposals": 1263,
+        "seconds": 159.75,
+        "silence": {
+          "exact": 0,
+          "expected": 356,
+          "proposed": 3
+        },
+        "vowels": {
+          "exact": 691,
+          "expected": 920,
+          "proposed": 705
+        },
+        "vowelsBySpeaker": [
+          {
+            "exact": 58,
+            "expected": 89,
+            "proposed": 60
+          },
+          {
+            "exact": 62,
+            "expected": 82,
+            "proposed": 64
+          },
+          {
+            "exact": 64,
+            "expected": 99,
+            "proposed": 67
+          },
+          {
+            "exact": 80,
+            "expected": 92,
+            "proposed": 81
+          },
+          {
+            "exact": 60,
+            "expected": 99,
+            "proposed": 60
+          },
+          {
+            "exact": 75,
+            "expected": 94,
+            "proposed": 75
+          },
+          {
+            "exact": 84,
+            "expected": 107,
+            "proposed": 86
+          },
+          {
+            "exact": 63,
+            "expected": 78,
+            "proposed": 65
+          },
+          {
+            "exact": 65,
+            "expected": 82,
+            "proposed": 66
+          },
+          {
+            "exact": 80,
+            "expected": 98,
+            "proposed": 81
+          }
+        ]
+      },
+      "recordings": 130,
+      "retried": 0,
+      "speakers": 10,
+      "speech": {
+        "closures": {
+          "exact": 32,
+          "expected": 65,
+          "proposed": 36
+        },
+        "consonants": {
+          "exact": 470,
+          "expected": 856,
+          "proposed": 553
+        },
+        "distribution": {
+          "A": {
+            "A": 186,
+            "E": 4,
+            "FV": 1,
+            "I": 1,
+            "L": 3,
+            "MBP": 3,
+            "O": 4,
+            "none": 18
+          },
+          "CH": {
+            "CH": 35,
+            "S": 5,
+            "none": 3
+          },
+          "E": {
+            "A": 13,
+            "E": 264,
+            "I": 6,
+            "L": 1,
+            "O": 1,
+            "none": 7
+          },
+          "FV": {
+            "E": 2,
+            "FV": 50,
+            "MBP": 5,
+            "S": 7,
+            "none": 80
+          },
+          "I": {
+            "E": 7,
+            "I": 261,
+            "L": 3,
+            "none": 13
+          },
+          "L": {
+            "A": 5,
+            "CH": 2,
+            "E": 1,
+            "FV": 2,
+            "I": 9,
+            "L": 212,
+            "MBP": 25,
+            "O": 8,
+            "S": 4,
+            "none": 167
+          },
+          "MBP": {
+            "L": 3,
+            "MBP": 32,
+            "O": 1,
+            "none": 29
+          },
+          "O": {
+            "A": 3,
+            "E": 5,
+            "L": 1,
+            "MBP": 1,
+            "O": 54
+          },
+          "S": {
+            "CH": 1,
+            "FV": 2,
+            "I": 1,
+            "S": 141,
+            "none": 24
+          },
+          "U": {
+            "A": 1,
+            "E": 2,
+            "I": 5,
+            "O": 1,
+            "U": 45,
+            "none": 6
+          },
+          "glide": {
+            "A": 2,
+            "FV": 1,
+            "I": 26,
+            "L": 2,
+            "O": 3,
+            "U": 39,
+            "none": 10
+          },
+          "other": {
+            "A": 5,
+            "E": 2,
+            "FV": 2,
+            "I": 3,
+            "L": 2,
+            "MBP": 2,
+            "U": 2,
+            "none": 154
+          },
+          "silence": {
+            "I": 3,
+            "none": 353
+          }
+        },
+        "phonemes": 2387,
+        "proposals": 1915,
+        "seconds": 199.61,
+        "silence": {
+          "exact": 0,
+          "expected": 356,
+          "proposed": 3
+        },
+        "vowels": {
+          "exact": 810,
+          "expected": 920,
+          "proposed": 876
+        },
+        "vowelsBySpeaker": [
+          {
+            "exact": 75,
+            "expected": 89,
+            "proposed": 84
+          },
+          {
+            "exact": 71,
+            "expected": 82,
+            "proposed": 79
+          },
+          {
+            "exact": 81,
+            "expected": 99,
+            "proposed": 93
+          },
+          {
+            "exact": 86,
+            "expected": 92,
+            "proposed": 90
+          },
+          {
+            "exact": 81,
+            "expected": 99,
+            "proposed": 88
+          },
+          {
+            "exact": 86,
+            "expected": 94,
+            "proposed": 91
+          },
+          {
+            "exact": 96,
+            "expected": 107,
+            "proposed": 100
+          },
+          {
+            "exact": 70,
+            "expected": 78,
+            "proposed": 77
+          },
+          {
+            "exact": 74,
+            "expected": 82,
+            "proposed": 80
+          },
+          {
+            "exact": 90,
+            "expected": 98,
+            "proposed": 94
+          }
+        ]
+      },
+      "split": "test",
+      "sustained": {
+        "closures": {
+          "exact": 0,
+          "expected": 65,
+          "proposed": 13
+        },
+        "consonants": {
+          "exact": 0,
+          "expected": 856,
+          "proposed": 155
+        },
+        "distribution": {
+          "A": {
+            "A": 112,
+            "E": 23,
+            "I": 3,
+            "O": 25,
+            "U": 25,
+            "none": 32
+          },
+          "CH": {
+            "none": 43
+          },
+          "E": {
+            "A": 53,
+            "E": 157,
+            "I": 45,
+            "O": 6,
+            "U": 7,
+            "none": 24
+          },
+          "FV": {
+            "A": 9,
+            "E": 4,
+            "I": 3,
+            "O": 1,
+            "U": 5,
+            "none": 122
+          },
+          "I": {
+            "A": 6,
+            "E": 27,
+            "I": 210,
+            "U": 2,
+            "none": 39
+          },
+          "L": {
+            "A": 16,
+            "E": 10,
+            "I": 37,
+            "O": 16,
+            "U": 37,
+            "none": 319
+          },
+          "MBP": {
+            "E": 1,
+            "O": 2,
+            "U": 10,
+            "none": 52
+          },
+          "O": {
+            "A": 8,
+            "E": 8,
+            "O": 42,
+            "U": 2,
+            "none": 4
+          },
+          "S": {
+            "A": 2,
+            "I": 2,
+            "none": 165
+          },
+          "U": {
+            "A": 6,
+            "E": 2,
+            "I": 14,
+            "O": 2,
+            "U": 27,
+            "none": 9
+          },
+          "glide": {
+            "A": 1,
+            "E": 3,
+            "I": 32,
+            "O": 15,
+            "U": 7,
+            "none": 25
+          },
+          "other": {
+            "A": 10,
+            "E": 22,
+            "I": 4,
+            "O": 16,
+            "U": 9,
+            "none": 111
+          },
+          "silence": {
+            "none": 356
+          }
+        },
+        "phonemes": 2387,
+        "proposals": 1348,
+        "seconds": 138.78,
+        "silence": {
+          "exact": 0,
+          "expected": 356,
+          "proposed": 0
+        },
+        "vowels": {
+          "exact": 548,
+          "expected": 920,
+          "proposed": 812
+        },
+        "vowelsBySpeaker": [
+          {
+            "exact": 28,
+            "expected": 89,
+            "proposed": 67
+          },
+          {
+            "exact": 54,
+            "expected": 82,
+            "proposed": 75
+          },
+          {
+            "exact": 55,
+            "expected": 99,
+            "proposed": 88
+          },
+          {
+            "exact": 63,
+            "expected": 92,
+            "proposed": 82
+          },
+          {
+            "exact": 55,
+            "expected": 99,
+            "proposed": 81
+          },
+          {
+            "exact": 53,
+            "expected": 94,
+            "proposed": 89
+          },
+          {
+            "exact": 69,
+            "expected": 107,
+            "proposed": 94
+          },
+          {
+            "exact": 51,
+            "expected": 78,
+            "proposed": 69
+          },
+          {
+            "exact": 57,
+            "expected": 82,
+            "proposed": 77
+          },
+          {
+            "exact": 63,
+            "expected": 98,
+            "proposed": 90
+          }
+        ]
+      }
+    }
+  ],
+  "revision": "b567d132f43304e70a2b2eca6077f22255311812",
+  "sources": {
+    "face-core.js": "00047aa0911dc0de37b22007473a60ef78f179f4efe4859eeff3b336eef2f87c",
+    "spoken-shapes.js": "90c16cbd18d3a6604cd2bdf65ed14d6521aa5f0090da3c848f8eaf1427c4fb1b",
+    "voice-weights.js": "c3df49aab1be14518e80ac5fb43e5947f71f314574a30ad8ac7a7226657f1aad"
+  },
+  "training": {
+    "recordings": 820,
+    "speakers": 64
+  }
+}

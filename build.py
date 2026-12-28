@@ -44,6 +44,8 @@ def assemble(root=ROOT, *, creations=False):
         'MATCH26': 'audio-match.js',
         'FACEDRAFT26': 'face-drafts.js',
         'PHONETICCUES': 'phonetic-cues.js',
+        'VOICEWEIGHTS': 'voice-weights.js',
+        'SPOKENSHAPES': 'spoken-shapes.js',
         'FACE25': 'face-core.js',
         'CORE': 'core.js',
         'PHYSICSDATA27': 'physics-data.js',

@@ -18,7 +18,20 @@
       "closures": 7,
       "rests": 4,
       "falseVoicing": 0,
-      "proposals": 34
+      "proposals": 34,
+      "speechVowels": 23,
+      "speechVowelMatches": 15,
+      "speechConsonants": 24,
+      "speechConsonantMatches": 17,
+      "speechClosureMatches": 1,
+      "speechFalseVoicing": 0,
+      "filteredVowels": 15,
+      "filteredVowelMatches": 10,
+      "filteredConsonants": 12,
+      "filteredConsonantMatches": 8,
+      "filteredClosureMatches": 0,
+      "filteredFalseVoicing": 0,
+      "consonants": 38
     },
     {
       "name": "sense_and_sensibility_01_austen_64kb-0880.wav",
@@ -35,7 +48,20 @@
       "closures": 2,
       "rests": 3,
       "falseVoicing": 0,
-      "proposals": 15
+      "proposals": 15,
+      "speechVowels": 7,
+      "speechVowelMatches": 5,
+      "speechConsonants": 10,
+      "speechConsonantMatches": 9,
+      "speechClosureMatches": 1,
+      "speechFalseVoicing": 0,
+      "filteredVowels": 6,
+      "filteredVowelMatches": 4,
+      "filteredConsonants": 7,
+      "filteredConsonantMatches": 6,
+      "filteredClosureMatches": 0,
+      "filteredFalseVoicing": 0,
+      "consonants": 12
     },
     {
       "name": "sense_and_sensibility_01_austen_64kb-0890.wav",
@@ -52,7 +78,20 @@
       "closures": 3,
       "rests": 3,
       "falseVoicing": 0,
-      "proposals": 28
+      "proposals": 28,
+      "speechVowels": 16,
+      "speechVowelMatches": 10,
+      "speechConsonants": 21,
+      "speechConsonantMatches": 17,
+      "speechClosureMatches": 1,
+      "speechFalseVoicing": 0,
+      "filteredVowels": 10,
+      "filteredVowelMatches": 8,
+      "filteredConsonants": 9,
+      "filteredConsonantMatches": 6,
+      "filteredClosureMatches": 0,
+      "filteredFalseVoicing": 0,
+      "consonants": 26
     },
     {
       "name": "sense_and_sensibility_01_austen_64kb-0920.wav",
@@ -69,7 +108,20 @@
       "closures": 11,
       "rests": 2,
       "falseVoicing": 0,
-      "proposals": 36
+      "proposals": 36,
+      "speechVowels": 23,
+      "speechVowelMatches": 13,
+      "speechConsonants": 21,
+      "speechConsonantMatches": 12,
+      "speechClosureMatches": 5,
+      "speechFalseVoicing": 0,
+      "filteredVowels": 13,
+      "filteredVowelMatches": 9,
+      "filteredConsonants": 7,
+      "filteredConsonantMatches": 3,
+      "filteredClosureMatches": 0,
+      "filteredFalseVoicing": 0,
+      "consonants": 28
     },
     {
       "name": "sense_and_sensibility_01_austen_64kb-0930.wav",
@@ -86,7 +138,20 @@
       "closures": 6,
       "rests": 2,
       "falseVoicing": 0,
-      "proposals": 14
+      "proposals": 14,
+      "speechVowels": 13,
+      "speechVowelMatches": 7,
+      "speechConsonants": 14,
+      "speechConsonantMatches": 8,
+      "speechClosureMatches": 4,
+      "speechFalseVoicing": 0,
+      "filteredVowels": 9,
+      "filteredVowelMatches": 6,
+      "filteredConsonants": 8,
+      "filteredConsonantMatches": 4,
+      "filteredClosureMatches": 0,
+      "filteredFalseVoicing": 0,
+      "consonants": 16
     }
   ],
   "total": {
@@ -100,6 +165,19 @@
     "closures": 29,
     "rests": 14,
     "falseVoicing": 0,
-    "proposals": 127
+    "proposals": 127,
+    "speechVowels": 82,
+    "speechVowelMatches": 50,
+    "speechConsonants": 90,
+    "speechConsonantMatches": 63,
+    "speechClosureMatches": 12,
+    "speechFalseVoicing": 0,
+    "filteredVowels": 53,
+    "filteredVowelMatches": 37,
+    "filteredConsonants": 43,
+    "filteredConsonantMatches": 27,
+    "filteredClosureMatches": 0,
+    "filteredFalseVoicing": 0,
+    "consonants": 120
   }
 }

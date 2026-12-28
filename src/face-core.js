@@ -1,6 +1,11 @@
 /* V25: deterministic audio envelope and optional isolated-guide vowel estimates.
    Original local implementation; the optional voice guide is never mixed into playback. */
-(function(root,factory){const api=factory();root.PulseFace=api;if(typeof module!=='undefined')module.exports=api;})(globalThis,function factory(){
+(function(root,factory){
+ const speech=root.PulseSpeech||(typeof require==='function'?require('./spoken-shapes.js'):null);
+ const api=factory(speech);
+ root.PulseFace=api;
+ if(typeof module!=='undefined')module.exports=api;
+})(globalThis,function factory(speech){
 'use strict';
 const FPS=25,MAX_SECONDS=7200,MAX_SAMPLES=FPS*MAX_SECONDS+1;
 const canonical=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s_\-]/g,'');
@@ -103,7 +108,7 @@ function analyze(channels,sampleRate,voiceGuide=false){
  const sorted=Array.from(energy).sort((a,b)=>a-b),reference=sorted[Math.floor((sorted.length-1)*.95)]||0,noise=Math.max(.001,Math.min(reference*.12,.015)),values=[];
  let value=0;for(const e of energy){const target=reference>.001?Math.max(0,Math.min(1,(e-noise)/(Math.max(reference,noise+.001)-noise))):0;const a=target>value?.7:.35;value+=(target-value)*a;values.push(Math.round(Math.min(1,value)*255));}values[0]=0;values[values.length-1]=0;
  const result={envelope:{fps:FPS,duration,values},reference,silent:reference<=.001,kind:'audio-envelope-not-phonemes'};
- if(voiceGuide===true)result.candidates=estimateVowels(channels,sampleRate,reference);
+ if(voiceGuide===true)result.candidates=estimateVowels(channels,sampleRate,reference,result);
  return result;
 }
 // Approximate F1/F2 locations in Hz. The five visemes are broad visual
@@ -232,7 +237,7 @@ function speechCues(pcm,reference,steady){
  const gaps=availableCues({visemes:merged,duration:pcm.length/8000},steady.filter(c=>c.weight>=.47));
  return [...merged,...gaps].sort((a,b)=>a.from-b.from).slice(0,10000);
 }
-function estimateVowels(channels,sampleRate,reference){
+function estimateVowels(channels,sampleRate,reference,result){
  // One 40 ms block per frame at 8 kHz. Average each input bin and keep
  // the strongest channel, so inverted stereo never cancels the voice.
  const size=320,hop=sampleRate/FPS,frames=Math.floor(channels[0].length/hop);
@@ -316,6 +321,7 @@ function estimateVowels(channels,sampleRate,reference){
   if(run)run.sum+=Math.min(1,.35+.65*energy/Math.max(.002,reference));
  }
  finish(frames);
+ if(speech)result.speech=speech.analyze(pcm);
  return frames<2?[]:speechCues(pcm,reference,cues);
 }
 // Both lists are sorted, non-overlapping intervals. A partial conflict
@@ -328,7 +334,7 @@ function availableCues(track,candidates){
   return c.to<=track.duration&&(!existing[i]||existing[i].from>=c.to);
  });
 }
-function workerSource(){return 'const F=('+factory.toString()+')();onmessage=e=>{try{postMessage({ok:true,result:F.analyze(e.data.channels,e.data.sampleRate,e.data.voiceGuide)});}catch(x){postMessage({ok:false,error:x.message});}};';}
+function workerSource(){return 'const F=('+factory.toString()+')('+(speech?speech.workerSource():'null')+');onmessage=e=>{try{postMessage({ok:true,result:F.analyze(e.data.channels,e.data.sampleRate,e.data.voiceGuide)});}catch(x){postMessage({ok:false,error:x.message});}};';}
 function visemeAt(p,time){
  const result={open:0,width:0,weights:{}};
  if(p?.mode!=='viseme'||!Number.isFinite(time)||time<0||time>=p.duration)return result;

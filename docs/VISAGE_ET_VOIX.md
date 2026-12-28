@@ -16,11 +16,20 @@ Lumi est un interprète original produit par `python3 tools/lumi.py`. Le ZIP con
 | Source | Résultat dans le jeu | Décision de l’auteur |
 |---|---|---|
 | Mix du morceau | L’enveloppe de niveau à 25 mesures/s pilote l’ouverture. Instruments et voix contribuent ensemble. | Régler seuil, gain et ouverture maximale. |
-| Voix isolée | L’analyse locale suggère cinq voyelles. Les annotations restent facultatives. | Écouter au curseur à vitesse normale, ¾ ou ½. Valider chaque suggestion ou le groupe. |
+| Voix isolée | Le mode chant suggère cinq voyelles. Le mode parole peut ajouter cinq groupes de consonnes. Les annotations restent facultatives. | Écouter au curseur à vitesse normale, ¾ ou ½. Valider chaque suggestion ou le groupe. |
 | Phonèmes alignés | Les intervalles fournis commandent dix formes avec fondu aux limites contiguës. | Ajouter les intervalles libres et vérifier les sons ignorés. |
 | Clés d’ouverture | Une courbe interpole des valeurs entre 0 et 1. | Saisir les ouvertures au temps voulu. |
 
 L’écoute isolée est limitée à huit secondes de source par action. Elle utilise l’horloge Web Audio sans modifier le transport du morceau. Elle s’arrête à la fermeture ou au passage en arrière-plan. Le guide peut être conservé localement et dans une sauvegarde avec médias. Il ne fait jamais partie de la bande-son du concert. Le JSON portable et le VMD facial ne contiennent ni voix ni identifiant local du guide.
+
+## Essayer un passage sur une voix isolée
+
+1. Dans **Lèvres & expressions**, choisis **Charger une voix isolée**. Par défaut, **Chant · voyelles** recherche les résonances de A, E, I, O et U. U représente le son « ou ».
+2. Pour une réplique parlée, essaie **Parole · voyelles** ou **Parole · voyelles et consonnes**. Le calcul reste dans un worker local. Les deux listes partagent la même analyse. Le changement de liste ne modifie aucune clé.
+3. Choisis un son, puis **Essayer la sélection**. La voix et le portrait jouent le passage avec un quart de seconde de contexte de chaque côté, dans la limite de huit secondes. Pour écouter au ralenti, règle la vitesse sous le portrait. La bande bleue suit le niveau du guide et la ligne verte l’ouverture de bouche. La tête de lecture est jaune.
+4. **Ajouter la sélection** inscrit un seul son. **Ajouter la liste** inscrit les sons actuellement proposés. Un intervalle qui recoupe un son déjà placé ou qui déborde du morceau est écarté en entier. Modifie ensuite les bornes ou la forme et enregistre le visage.
+
+La mention **À revoir** désigne les estimations les moins nettes. Le filtre les masque sans les supprimer. Il peut aussi masquer une vraie fermeture de lèvres. Pour une diction rapide, vérifier en particulier les M, B et P en écoutant à demi-vitesse. Les indications de netteté et les propositions non retenues restent hors du fichier enregistré. Après réouverture, **Réanalyser la voix guide** permet de les retrouver.
 
 ## Repères, corrections et limites
 
@@ -51,8 +60,26 @@ Le [relevé de parole](validation/voix.json) donne la révision PocketSphinx, le
 | Repères visuels exploitables appliqués à Lumi au centre de chaque son | 224/224 |
 | Voyelles et fermetures labiales aux centres annotés | 99/99 et 29/29 |
 | Voyelles où l’enveloppe dépasse 0,05 d’ouverture | 95/99 |
-| Voyelles avec proposition automatique au centre annoté | 75/99 |
-| Voyelles où la proposition correspond à la forme attendue | 48/99 |
+| Mode chant avec proposition au centre annoté | 75/99 |
+| Formes correctes en mode chant | 48/99 |
+| Voyelles et consonnes correctes en mode parole | 50/99 et 63/120 |
+| Dont fermetures M, B et P correctes en mode parole | 12/29 |
 | Silences avec une proposition au centre | 0/14 |
 
 Les deux premières mesures de pose contrôlent la lecture de repères **fournis**. Elles ne mesurent pas la reconnaissance de parole. Le détecteur combine des résonances stables à 25 Hz et des fenêtres de prédiction linéaire de 32 ms avancées de 10 ms pour les syllabes courtes. L’évaluation de ses suggestions utilise les mêmes extraits de parole qui ont servi à régler les seuils. Ce petit échantillon ne prédit pas la qualité pour d’autres locuteurs, langues ou voix chantées. Préférer les repères minutés pour un résultat précis.
+
+### Contrôle séparé sur des voix absentes de l’apprentissage
+
+Le [rapport AN4](validation/parole.json) distingue les 128 prises de réglage des 130 prises de contrôle. Les dix personnes du contrôle, différentes des 64 personnes de l’apprentissage et des dix du réglage, prononcent des mots courts, des noms épelés et des chiffres pendant 357 secondes au total. Les repères de comparaison proviennent de l’alignement forcé des textes connus avec PocketSphinx. Le jeu reçoit uniquement le son.
+
+| Sur les 130 prises de contrôle | Au moins une forme proposée | Forme correcte | Correctes parmi les propositions |
+|---|---:|---:|---:|
+| Voyelles, mode chant | 812/920 | 548/920 | 67,5 % |
+| Voyelles, mode parole | 876/920 | 810/920 | 92,5 % |
+| Voyelles, parole avec filtre | 705/920 | 691/920 | 98,0 % |
+| Consonnes, mode parole | 553/856 | 470/856 | 85,0 % |
+| Consonnes, parole avec filtre | 363/856 | 342/856 | 94,2 % |
+
+En parole, trois des 356 silences ont une proposition au centre avec ou sans filtre. La liste complète retrouve 32 fermetures M, B ou P sur 65. Le filtre en conserve 17. Dans la lecture suivie plus haut, il n’en reste aucune sur 29. Les deux séries correspondent à des manières de parler différentes. Ces taux ne prédisent pas le résultat pour des paroles chantées, une autre langue, un micro éloigné ou des voix qui se recouvrent.
+
+Le [protocole de reconstruction et de mesure](../tools/voice_lab/README.md) indique la révision du corpus, les empreintes, les dépendances hors jeu et les commandes de comparaison. Le parcours [spoken_desk.py](../tests/spoken_desk.py) vérifie séparément le filtrage, l’essai sur le portrait, une interruption pendant le décodage, la sauvegarde et la relecture. Le contrôle synthétique reste exécutable sans le corpus. [La reprise du parcours V25](../tests/v25_browser_test.py) couvre aussi les quarante vérifications du modèle d’origine, les clés manuelles et la restauration binaire dans une page Chromium injectée avec stockage opaque.

@@ -16,7 +16,7 @@ SCRIPT=r"""
 const F=require('./src/face-core'),P=require('./src/phonetic-cues');
 const input=JSON.parse(require('node:fs').readFileSync(0,'utf-8'));
 const guide=Float32Array.from(Int16Array.from(input.samples),x=>x/32768);
-const {envelope,candidates}=F.analyze([guide],input.rate,true);
+const {envelope,candidates,speech}=F.analyze([guide],input.rate,true);
 const {cues,unknown}=P.parse(input.labels);
 const track=F.validate({mode:'viseme',visemes:cues,duration:envelope.duration});
 const model={pmx:{morphs:['あ','え','い','お','う','ん','FV','L','S','CH'].map(name=>({name,type:1}))}};
@@ -29,13 +29,15 @@ const points=cues.map(c=>{
         throw Error('Mismatch at '+t);
     return [t,c.vowel,model.faceDiagnostic.mouth];
 });
-const auto=F.validate({mode:'viseme',visemes:candidates,duration:envelope.duration});
+const tracks=[candidates,speech,speech.filter(q=>q.clear)].map(visemes=>
+    F.validate({mode:'viseme',visemes,duration:envelope.duration}));
 const mix=F.validate({mode:'audio',envelope,duration:envelope.duration});
-const values=input.times.map(t=>[F.sample(mix,t),Object.keys(F.visemeAt(auto,t).weights)[0]||null]);
+const values=input.times.map(t=>[F.sample(mix,t),...tracks.map(track=>Object.keys(F.visemeAt(track,t).weights)[0]||null)]);
 console.log(JSON.stringify({points,values,unknown,candidates:candidates.length}));
 """
 # Explicit expectation independent of the importer's IPA/ARPABET dictionary.
 VOWELS={'A':'AA AE AH AY AW','E':'EH EY ER','I':'IH IY','O':'AO OW OY','U':'UH UW'}
+CONSONANTS={'MBP':'M B P','FV':'F V','L':'L D T N TH DH','S':'S Z','CH':'CH JH SH ZH'}
 MORPHS={'A':'あ','E':'え','I':'い','O':'お','U':'う','MBP':'ん'}
 
 
@@ -57,7 +59,23 @@ def measure(path):
     answer=json.loads(subprocess.check_output(['node','-e',SCRIPT],input=json.dumps(data).encode(),cwd=ROOT))
     m=dict(phones=len(signals),aligned=len(answer['points']),vowels=0,opens=0,estimated=0,
            matches=0,closures=0,rests=0,falseVoicing=0,proposals=answer['candidates'])
-    for (t,vowel,label),(open_value,guess) in zip(signals,answer['values']):
+    for name in ('speech','filtered'):
+        for field in ('Vowels','VowelMatches','Consonants','ConsonantMatches','ClosureMatches','FalseVoicing'):
+            m[name+field]=0
+    m['consonants']=0
+    for (t,vowel,label),(open_value,guess,spoken,selected) in zip(signals,answer['values'],strict=True):
+        group=next((v for v,labels in CONSONANTS.items() if label in labels.split()),None)
+        m['consonants']+=int(group is not None)
+        for key,prediction in (('speech',spoken),('filtered',selected)):
+            if vowel:
+                m[key+'Vowels']+=int(prediction is not None)
+                m[key+'VowelMatches']+=int(prediction==vowel)
+            elif group:
+                m[key+'Consonants']+=int(prediction is not None)
+                m[key+'ConsonantMatches']+=int(prediction==group)
+                m[key+'ClosureMatches']+=int(prediction==group=='MBP')
+            elif label=='SIL':
+                m[key+'FalseVoicing']+=int(prediction is not None)
         if label=='SIL':
             m['rests']+=1
             m['falseVoicing']+=int(guess is not None)

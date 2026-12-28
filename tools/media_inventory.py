@@ -199,6 +199,18 @@ def catalog(root=ROOT):
         names = ['src/'+f for f in names]
         generators.append(dict(kind=group, items=items, editions=BOTH,
             **origin([dict(path=n, **fingerprint((root/n).read_bytes())) for n in names])))
+    voice = ['src/voice-weights.js', 'src/spoken-shapes.js']
+    notice = (root/voice[0]).read_text(encoding='utf-8')
+    require(all(line in notice for line in ('Carnegie Mellon University', 'AN4 License Terms',
+            'THIS SOFTWARE IS PROVIDED', 'OF THIS SOFTWARE, EVEN IF ADVISED', 'b567d132f43304e70a2b2eca6077f22255311812')),
+            'Notice du corpus de parole manquante.')
+    generators.append(dict(kind='Propositions de bouche sur voix parlée isolée',
+        items=['Cinq voyelles', 'Cinq groupes de consonnes'], editions=BOTH,
+        corpus='https://github.com/cmusphinx/an4/tree/b567d132f43304e70a2b2eca6077f22255311812',
+        **origin([dict(path=n, **fingerprint((root/n).read_bytes())) for n in voice],
+                 author='Diva Pulse, apprentissage sur AN4 de Carnegie Mellon University',
+                 license='Conditions AN4 et clause de non-garantie reproduites avec les coefficients.',
+                 use='Propositions locales. Aucun enregistrement ni texte du corpus dans le jeu.')))
     series = 'src/studio-roster.js'
     generators.append(dict(kind='Silhouettes V37 conservées dans le studio',
         items=re.findall(r"\bid: '([a-z]+)'", (root/series).read_text(encoding='utf-8')),

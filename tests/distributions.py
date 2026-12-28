@@ -74,7 +74,8 @@ def test():
         proof=json.loads((source/REPORT).read_bytes())
         check('Only shipped items are credited in the edition-specific proof',
               proof['edition']==result['edition']=='creations' and proof['standalone']==result['build']
-              and len(proof['generators'])==9
+              and len(proof['generators'])==10
+              and sum('AN4' in generator['license'] for generator in proof['generators'])==1
               and set(proof['files'])=={n for n in files if n.startswith(('icons/','examples/'))}
               and all(info['sha256']==files[n] for n,info in proof['files'].items())
               and all(k.partition('!')[0] in files for k in proof['members']))
