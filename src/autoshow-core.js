@@ -186,7 +186,8 @@ function generate(song,{seed=0,mood='balanced'}={}){
  return validate(plan);
 }
 function validate(raw){
- if(!raw||raw.version!==20||!['auto','manual','off'].includes(raw.mode))throw Error('Spectacle automatique invalide.');
+ if(raw?.version!==20)throw Error('Spectacle automatique invalide. Version 20 requise.');
+ if(!['auto','manual','off'].includes(raw.mode))throw Error('Spectacle automatique invalide.');
  const p=clone(raw),dur=bounded(p.duration,.1,7200,'Durée');bounded(p.count,1,4,'Danseurs');if(!Number.isInteger(p.count))throw Error('Nombre de danseurs invalide.');
  if(!Number.isInteger(p.seed)||Math.abs(p.seed)>2147483647)throw Error('Graine invalide.');
  p.rhythm.tempoMap=C.tempoMap(p.rhythm);p.rhythm.originBeat=C.timeToBeat(p.rhythm,num(p.rhythm.gridOffset));list(p.sections,'Sections');list(p.stageTrack,'Décors');list(p.danceTracks,'Danseurs',4);if(p.danceTracks.length!==p.count)throw Error('Pistes de danse incomplètes.');

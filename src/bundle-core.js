@@ -20,6 +20,7 @@ function archiveUnique(rows,path){const out=new Map();rows.forEach((row,i)=>{arc
 // Directors are historical data; loop phase was first persisted in schema 20.
 function readDirector(value,path='Director'){
  archiveObject(value,path);
+ if(value.format!==undefined)archiveError(path+'.format','format interne Director inconnu.');
  if(value.version!==undefined&&![19,20].includes(value.version))archiveError(path+'.version','version Director non prise en charge ; versions acceptées : sans version (historique), 19, 20.');
  const D=root.PulseDirector||(typeof require==='function'?require('./director-core.js'):null);
  if(!D)archiveError(path,'module Director indisponible.');
@@ -54,7 +55,12 @@ function validateLibrary(raw){
    archiveList(slot.clips===undefined?[]:slot.clips,at+'.clips',512).forEach((clip,j)=>{archiveObject(clip,`${at}.clips[${j}]`);available(clip.motionAssetId,`${at}.clips[${j}].motionAssetId`,'motion');});});
   readDirector(value,path);
  };
- const face=(value,path)=>{archiveObject(value,path);ref(value.sourceAsset,path+'.sourceAsset');if(root.PulseFace)check(()=>root.PulseFace.validate(value),path);};
+ const face=(value,path)=>{
+  archiveObject(value,path);
+  ref(value.sourceAsset,path+'.sourceAsset');
+  const F=root.PulseFace||(typeof require==='function'&&require('./face-core.js'));
+  check(()=>F.readTrack(value),path);
+ };
  raw.songs.forEach((song,i)=>{
   const at=`songs[${i}]`,cc=archiveUnique(archiveList(song.charts,at+'.charts',50),at+'.charts');
   const normalized=new Map();for(const [id,chart]of cc)normalized.set(id,check(()=>C.validateChart(chart),at+'.charts['+song.charts.indexOf(chart)+']'));charts.set(song.id,normalized);
@@ -80,9 +86,18 @@ function validateLibrary(raw){
    let camera=false;for(const id of ids){const role=meta.get(id)?.role;if(role==='camera'){if(camera)continue;camera=true;}pack.roles.set(id,role);}
   }
   if(scene.mmdDirector!==undefined&&scene.mmdDirector!==null)director(scene.mmdDirector,at+'.scene.mmdDirector',pack);
-  if(scene.autoShow!==undefined&&scene.autoShow!==null){const p=archiveObject(scene.autoShow,at+'.scene.autoShow');if(p.director)director(p.director,at+'.scene.autoShow.director',pack);if(root.PulseAutoShow)check(()=>root.PulseAutoShow.validate(p),at+'.scene.autoShow');}
+  if(scene.autoShow!=null){
+   const path=at+'.scene.autoShow',p=archiveObject(scene.autoShow,path);
+   if(p.format!==undefined)archiveError(path+'.format','format de spectacle automatique inconnu.');
+   if(p.director!=null)director(p.director,path+'.director',pack);
+   const A=root.PulseAutoShow||(typeof require==='function'&&require('./autoshow-core.js'));
+   check(()=>A.validate(p),path);
+  }
   if(scene.faceTrack!==undefined&&scene.faceTrack!==null)face(scene.faceTrack,at+'.scene.faceTrack');
-  if(scene.secondaryPhysics27&&root.PulseSecondaryPhysics)check(()=>root.PulseSecondaryPhysics.normalize(scene.secondaryPhysics27),at+'.scene.secondaryPhysics27');
+  if(scene.secondaryPhysics27!=null){
+   const P=root.PulseSecondaryPhysics||(typeof require==='function'&&require('./secondary-physics.js'));
+   check(()=>P.normalize(scene.secondaryPhysics27),at+'.scene.secondaryPhysics27');
+  }
  });
  const owned=(key,max)=>{const rows=archiveList(raw[key]===undefined?[]:raw[key],key,max),seen=new Set();rows.forEach((row,i)=>{const at=`${key}[${i}]`;archiveObject(row,at);archiveId(row.songId,at+'.songId');if(!songs.has(row.songId))archiveError(at+'.songId','morceau propriétaire absent.');
    const destination=key==='drafts'?JSON.stringify([row.songId,archiveId(row.originalId,at+'.originalId')]):row.songId;
@@ -93,8 +108,20 @@ function validateLibrary(raw){
  // Recovery records may belong to a previous pack. Keep their media globally
  // reachable and the draft separate; publication/reassociation remains explicit.
  owned('directorDrafts',250).forEach((d,i)=>{if(!songs.get(d.songId).scene?.mmd)archiveError(`directorDrafts[${i}].songId`,'pack MMD du propriétaire absent.');director(d.director,`directorDrafts[${i}].director`);});
- owned('faceDrafts',250).forEach((d,i)=>{face(d.track,`faceDrafts[${i}].track`);if(root.PulseFaceDrafts)check(()=>root.PulseFaceDrafts.validate(d),`faceDrafts[${i}]`);});
- const physics=owned('physicsDrafts',250);if(root.PulsePhysicsDrafts)check(()=>root.PulsePhysicsDrafts.validateCollection(physics,raw.songs),'physicsDrafts');
+ owned('faceDrafts',250).forEach((d,i)=>{
+  const path='faceDrafts['+i+']',F=root.PulseFaceDrafts||(typeof require==='function'&&require('./face-drafts.js'));
+  ref(d.track?.sourceAsset,path+'.track.sourceAsset');
+  check(()=>F.validate(d),path);
+ });
+ const physics=owned('physicsDrafts',250);
+ if(physics.length){
+  const P=root.PulsePhysicsDrafts||(typeof require==='function'&&require('./physics-drafts.js'));
+  check(()=>P.validateCollection(physics,raw.songs),'physicsDrafts');
+ }
+ if(raw.catalog!==undefined){
+  if(!C.validateCatalog&&typeof require==='function')require('./live-core.js');
+  check(()=>C.validateCatalog({format:'DIVA-PULSE-CHART-CATALOG',version:1,entries:raw.catalog}),'catalog');
+ }
  const scoreKeys=new Set();archiveList(raw.scores??[],'scores',20000).forEach((old,i)=>{
   archiveObject(old,`scores[${i}]`);const chart=charts.get(old.songId)?.get(old.chartId);
   // Keep the historical filter for optional scores whose song/chart is gone.
@@ -138,7 +165,9 @@ async function unpack(file,opts={}){
  const head=new Uint8Array(await file.slice(0,HEADER).arrayBuffer());if(new TextDecoder().decode(head.slice(0,8))!==MAGIC)throw Error('Signature .pulsebundle inconnue.');const size=new DataView(head.buffer).getUint32(8,true);if(size>MAX_META||HEADER+size>file.size)throw Error('Longueur du manifeste invalide.');
  const bytes=await file.slice(HEADER,HEADER+size).arrayBuffer(),expected=Array.from(head.slice(12),v=>v.toString(16).padStart(2,'0')).join('');if(await digest(bytes)!==expected)throw Error('Manifeste altéré : empreinte différente.');
  let meta;try{meta=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{throw Error('Manifeste illisible.');}
- if(meta.format!=='DIVA-PULSE-BUNDLE'||meta.version!==1||meta.chunkSize!==CHUNK||meta.library?.format!=='DIVA-PULSE-LIBRARY')throw Error('Format binaire non pris en charge.');const raw=validateLibrary(meta.library),total=mediaCheck(raw.assets);if(file.size!==HEADER+size+total)throw Error('Médias tronqués ou données supplémentaires.');
+ if(meta?.format!=='DIVA-PULSE-BUNDLE'||meta.version!==1||meta.chunkSize!==CHUNK||meta.library?.format!=='DIVA-PULSE-LIBRARY')
+  throw Error('Format binaire non pris en charge. DIVA-PULSE-BUNDLE version 1 avec blocs de 1 Mio et bibliothèque attendus.');
+ const raw=validateLibrary(meta.library),total=mediaCheck(raw.assets);if(file.size!==HEADER+size+total)throw Error('Médias tronqués ou données supplémentaires.');
  const blobs=new Map();let at=HEADER+size,done=0;for(const a of raw.assets){const blob=file.slice(at,at+a.size,a.type),hs=await hashes(blob,{...opts,base:done,total});if(hs.some((h,i)=>h!==a.hashes[i]))throw Error('Média altéré : '+a.name);blobs.set(a.id,blob);at+=a.size;done+=a.size;}abort(opts.signal);
  return {raw,blobs,totalBytes:total};
 }

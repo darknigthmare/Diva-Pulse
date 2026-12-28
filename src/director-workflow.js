@@ -158,9 +158,11 @@
   function readProject(raw, duration, assetIds) {
     if (!raw || raw.format !== 'DIVA-PULSE-DIRECTOR' || ![19,20].includes(raw.version)) throw Error('Format ou version Director non pris en charge (versions 19 ou 20 attendues).');
     if (!raw.director || typeof raw.director !== 'object' || Array.isArray(raw.director)) throw Error('Document Director absent ou invalide.');
+    if(raw.director.format!==undefined)throw Error('Format interne Director inconnu. Indiquer le format sur le document.');
+    if(raw.director.version!==undefined&&![19,20].includes(raw.director.version))throw Error('Version interne Director non prise en charge. Utiliser la version 19 ou 20.');
     const director = D.normalizeDirector({ ...structuredClone(raw.director), duration });
-    if(raw.version===19&&director.version===20)throw Error('Une phase de boucle exige le schéma Director 20.');
-    if(raw.director.version!==undefined&&![19,20].includes(raw.director.version))throw Error('Version interne Director non prise en charge.');
+    if(director.version===20&&(raw.version!==20||raw.director.version!==20))
+      throw Error('Une phase de boucle exige le schéma Director 20 dans le document et sa piste.');
     const ids = new Set(assetIds || []);
     for (const id of D.assetReferences({ mmdDirector: director })) if (!ids.has(id)) throw Error('Ce Director référence un autre pack MMD. Restaurer son .pulsepack.');
     return director;

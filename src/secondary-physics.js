@@ -22,6 +22,9 @@ function rotationVector(q){q=S.normal(q);if(q[3]<0)q=q.map(x=>-x);const n=length
 function rotationFromVector(v){const n=length(v);return n<1e-10?[0,0,0,1]:[...mul(v,Math.sin(n/2)/n),Math.cos(n/2)];}
 function bounded(v,max){const n=length(v);return n>max?mul(v,max/n):v;}
 function normalize(raw={}){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Réglages de dynamique secondaire invalides.');
+ if(raw.format!==undefined)throw Error('Format de dynamique secondaire inconnu. Utiliser les réglages V27.');
+ if(raw.version!==undefined&&raw.version!==27)throw Error('Version de dynamique secondaire inconnue. Utiliser des réglages V27.');
  const n=(key,d,lo,hi)=>{const v=raw[key]===undefined?d:Number(raw[key]);if(!Number.isFinite(v)||v<lo||v>hi)throw Error('Dynamique secondaire : '+key+' hors plage.');return v;};
  return {version:27,enabled:raw.enabled===true,gravity:n('gravity',9.8,0,100),damping:n('damping',.08,0,.95),iterations:Math.round(n('iterations',6,2,12)),ground:raw.ground===true,collisions:raw.collisions!==false,strength:n('strength',1,0,1)};
 }

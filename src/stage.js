@@ -1974,18 +1974,29 @@ void main() {
             if (d.getUint32(8, true) !== buffer.byteLength)
                 throw Error('Longueur GLB invalide.');
             let json = null, bin = null;
-            for (let p = 12; p + 8 <= buffer.byteLength;) {
-                let size = d.getUint32(p, true), type = d.getUint32(p + 4, true);
+            for (let p = 12; p < buffer.byteLength;) {
+                if (p + 8 > buffer.byteLength) throw Error('En-tête de bloc GLB tronqué.');
+                const size = d.getUint32(p, true), type = d.getUint32(p + 4, true);
                 if (p + 8 + size > buffer.byteLength)
                     throw Error('Bloc GLB tronqué.');
-                if (type === 0x4e4f534a)
-                    json = JSON.parse(new TextDecoder().decode(buffer.slice(p + 8, p + 8 + size)).trim());
-                if (type === 0x004e4942)
+                if (size % 4) throw Error('Bloc GLB non aligné sur quatre octets.');
+                if (p === 12 && type !== 0x4e4f534a) throw Error('Premier bloc GLB au format JSON attendu.');
+                if (type === 0x4e4f534a) {
+                    if (p !== 12) throw Error('Bloc JSON dupliqué dans le GLB.');
+                    try {
+                        json = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(new Uint8Array(buffer,p+8,size)));
+                    } catch { throw Error('Description JSON du GLB illisible.'); }
+                }
+                if (type === 0x004e4942) {
+                    if (bin) throw Error('Bloc binaire dupliqué dans le GLB.');
                     bin = buffer.slice(p + 8, p + 8 + size);
+                }
                 p += 8 + size;
             }
             if (!json || !bin)
                 throw Error('GLB autonome avec géométrie embarquée requis.');
+            if (json.asset?.version !== '2.0' || (json.asset.minVersion !== undefined && json.asset.minVersion !== '2.0'))
+                throw Error('Version glTF non prise en charge. Ce lecteur GLB accepte les documents glTF 2.0.');
             if (json.extensionsRequired?.some(x => !['KHR_materials_unlit'].includes(x)))
                 throw Error('Extension GLB requise non prise en charge. Exporter sans Draco, Meshopt ou textures KTX2.');
             if ((json.buffers || []).some(b => b.uri))

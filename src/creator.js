@@ -194,7 +194,8 @@ function validReplayTime(t){return Number.isFinite(t)&&t>=-40&&t<=7500;}
 function validateReplay(raw) {
   if(raw?.format!=='DIVA-PULSE-REPLAY'||!Array.isArray(raw.inputs)||raw.inputs.length>200000)throw Error('Replay DIVA PULSE invalide.');
   if(raw.version!==undefined&&raw.version!==1)throw Error('Version de replay inconnue. Utiliser un replay V1 ou historique sans version.');
-  if(raw.delivery!==undefined&&(raw.delivery?.version!==1||!validReplayTime(raw.delivery.end)||!validReplayTime(raw.endTime)))throw Error('Horloge de replay invalide.');
+  if(raw.delivery!==undefined&&raw.delivery?.version!==1)throw Error('Horloge de replay invalide. La version 1 est requise.');
+  if(raw.delivery!==undefined&&(!validReplayTime(raw.delivery.end)||!validReplayTime(raw.endTime)))throw Error('Horloge de replay invalide.');
   const chart=C.validateChart(raw.chart,{allowEmpty:false});
   const inputs=raw.inputs.map(e=>{
     const item={time:Number(e?.time),lane:Number(e?.lane),down:!!e?.down};
@@ -269,7 +270,18 @@ function parseMIDI(buffer) {
         if(type===3)track.name=dec.decode(data).slice(0,180)||track.name;
         if(type===0x58&&n>=2)signatures.push({tick,numerator:data[0],denominator:2**data[1]});
         if(type===5)lyrics.push({tick,text:dec.decode(data).slice(0,400)});
-        if(type===1&&n<8*1024*1024){const t=dec.decode(data);if(t.startsWith('DIVA-PULSE-CHART:'))try{nativeChart=C.validateChart(JSON.parse(t.slice(17)));}catch{warnings.push('Métadonnées natives ignorées : invalides.');}}
+        if(type===1&&n<8*1024*1024){
+          const t=dec.decode(data);
+          if(t.startsWith('DIVA-PULSE-CHART:')){
+            let doc;
+            try{doc=JSON.parse(t.slice(17));}catch{/* Optional comment, not required by MIDI. */}
+            // Never silently replace a chart from a newer editor with an
+            // approximation reconstructed from its MIDI pitches.
+            C.chartVersion(doc);
+            try{nativeChart=C.validateChart(doc);}
+            catch{warnings.push('Métadonnées natives ignorées : invalides.');}
+          }
+        }
         continue;
       }
       if(b===0xf0||b===0xf7){const n=vlq(end);need(n,end);p+=n;status=0;continue;}

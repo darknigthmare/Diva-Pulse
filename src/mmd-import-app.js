@@ -56,7 +56,6 @@ function install(app){
  async function prepareSupplement(song,sceneVersion,entries,report){
   const pack=song.scene?.mmd;
   if(!pack?.files?.some(f=>f.role==='model'))throw Error('Aucun modèle PMX/PMD. Importe le modèle et ses textures avant d’ajouter une animation ou une pose.');
-  if(report.invalidFiles.length)throw Error('Ajout annulé. '+report.invalidFiles.map(f=>f.name+' — '+f.error).join(' · '));
   if(entries.some(f=>!['vmd','vpd'].includes(f.kind)))throw Error('Pour compléter le pack, choisir uniquement des fichiers VMD ou VPD.');
   if(entries.some(f=>f.kind==='vmd'&&![f.info.motionCount,f.info.morphCount,f.info.cameraCount,f.info.lightCount,f.info.shadowCount,f.info.displayCount].some(Boolean)))
    throw Error('VMD sans clé utilisable.');
@@ -207,6 +206,9 @@ function install(app){
    }catch(err){if(e.role==='texture')e.decodeError=err.message;else{e.invalid=err.message;invalidFiles.push({name,error:err.message});}}
    await new Promise(r=>setTimeout(r,0));
   }
+  // Motions and poses have no individual confirmation checkbox. Do not
+  // silently save the rest of a pack if a supplied timeline is unreadable.
+  if(invalidFiles.length)throw Error('Ajout annulé. '+invalidFiles.map(f=>f.name+' — '+f.error).join(' · '));
   const candidates=entries.filter(f=>f.role==='model'||f.role==='accessory');
   let done=0;
   for(const e of candidates){
@@ -240,7 +242,11 @@ function install(app){
  app.commitMMDImport=async function(plan,{models,allowMissing=false,confirmAppend=false,nativeEffects=true,ensemble=null}={}){
   if(plan.append||supplements.has(plan))return commitSupplement(plan,confirmAppend===true);
   if(this.song?.id!==plan.songId||JSON.stringify(this.song.scene)!==plan.sceneVersion)throw Error('Le morceau ou la scène a changé : relancer le contrôle avant import.');
-  models||=plan.report.models.filter(m=>!m.blockers.length).slice(0,4).map(m=>m.name);
+  if(!models){
+   const blocked=plan.report.models.find(m=>m.blockers.length);
+   if(blocked)throw Error(blocked.name+' — '+blocked.blockers.join(' '));
+   models=plan.report.models.slice(0,4).map(m=>m.name);
+  }
   const reports=A.selectedReport(plan.report,models);if(!allowMissing&&[...reports,...(plan.report.accessories||[])].some(m=>m.missingTextures))throw Error('Textures manquantes/illisibles. Complète le dossier ou accepte explicitement le rendu incomplet.');
   const names=new Set(models),entries=plan.entries.filter(e=>e.role==='model'?names.has(e.name):!e.invalid&&!e.decodeError),ids=new Set(entries.map(e=>e.id));
   const pixelBytes=entries.filter(e=>e.role==='texture').reduce((n,e)=>n+(e.info.dimensions?.width||0)*(e.info.dimensions?.height||0)*4,0)*(Math.max(reports.length,plan.report.project?.models.length||0)+(plan.report.accessories?.length||0));

@@ -283,7 +283,20 @@ function install(app){
   $('faceClearKeys25').onclick=()=>{draft.keys=[];keys();preview();};
   $('faceSave25').onclick=()=>app.run(async()=>{draft=F.validate(fields());await app.saveFaceTrack(owner,draft,pendingAsset);app.closeModal();app.renderLibrary();app.toast('Piste visage enregistrée. Notes et VMD source inchangés.');},'Sauvegarde du visage…');
   $('faceExport25').onclick=()=>{try{const p=F.validate(fields());S.download(JSON.stringify({format:'DIVA-PULSE-FACE',version:p.version,track:{...p,sourceAsset:null}},null,2),owner.title+'.pulseface.json');}catch(e){app.toast(e.message,true);}};
-  $('faceImport25').onchange=e=>{const file=e.target.files[0];if(file)app.run(async()=>{if(file.size>4*1048576)throw Error('Piste visage limitée à 4 Mio.');const raw=JSON.parse(await file.text());if(raw.format!=='DIVA-PULSE-FACE'||![25,26,27,28].includes(raw.version))throw Error('Format de piste visage inconnu.');const next=F.validate({...raw.track,duration:owner.duration,sourceAsset:null});if(app.song!==owner||app.faceSession26!==session||!$('faceGraph25'))throw Error('Éditeur fermé ou morceau changé.');draft=next;pendingAsset=null;fill();keys();preview();$('faceMessage25').textContent='Piste importée dans le brouillon. Enregistrer pour l’appliquer.';},'Lecture de la piste visage…');};
+  $('faceImport25').onchange=e=>{
+   const file=e.target.files[0];
+   e.target.value='';
+   if(file)app.run(async()=>{
+    if(file.size>4*1048576)throw Error('Piste visage limitée à 4 Mio.');
+    let raw;
+    try{raw=JSON.parse(await file.text());}
+    catch{throw Error('Piste visage illisible. Choisir un fichier .pulseface.json valide.');}
+    const next=F.readDocument(raw,owner.duration);
+    if(app.song!==owner||app.faceSession26!==session||!$('faceGraph25'))throw Error('Éditeur fermé ou morceau changé.');
+    draft=next;pendingAsset=null;fill();keys();preview();
+    $('faceMessage25').textContent='Piste importée dans le brouillon. Enregistrer pour l’appliquer.';
+   },'Lecture de la piste visage…');
+  };
   $('faceCancel25').onclick=()=>app.closeModal();
  };
  $('modal').addEventListener('close',()=>{$('modal').classList.remove('face25-modal');});

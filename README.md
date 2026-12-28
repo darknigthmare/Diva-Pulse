@@ -30,6 +30,8 @@ Dans **Réglages → Affichage & accessibilité**, le **Rendu cinéma** ajoute l
 
 [Fluidité, MMD, Auto Show, progression et clavier](docs/PERFORMANCES_ET_PARCOURS_V37.md) · [Rendu, HUD, sons et comparaisons V37](docs/SCENE_ET_RETOURS_V37.md) · [Provenance des contenus](docs/PROVENANCE_SCENE_V37.md)
 
+[Fichiers acceptés, versions et récupération](docs/FORMATS_ET_VERSIONS.md) · [Partitions, MIDI et décalages](docs/FORMAT_PARTITIONS.md)
+
 ## Version V37
 
 La [PR #2](https://github.com/darknigthmare/Diva-Pulse/pull/2) a intégré les améliorations du rythme, du cycle audio, des sauvegardes et de la fiabilité des prises à `main`.

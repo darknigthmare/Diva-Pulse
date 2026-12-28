@@ -297,8 +297,25 @@
         warnings.add('Timings, types pris en charge, positions et angles conservés. Ondulation de trajectoire et scoring SEGA non reproduits à l’identique.');
         return { chart: validateChart({ title, bpm: clamp(bpm, 20, 400), source: 'dsc', notes, provenance: { format: 'DSC FT/MM+', musicStart, header: d.getUint32(0, true), commands, warnings: [...warnings] } }), warnings: [...warnings] };
     }
-    function parseCSV(text) { let rows = text.trim().split(/\r?\n/); if (!/^time[,;]lane/.test(rows[0]))
-        throw Error('En-tête attendu : time,lane,type,x,y,duration'); return validateChart({ title: 'Import CSV', source: 'csv', notes: rows.slice(1).filter(Boolean).map((l, i) => { let a = l.split(/[,;]/); return { id: `csv-${i}`, time: Number(a[0]), lane: Number(a[1]), type: a[2] || 'tap', x: a[3] === undefined || a[3] === '' ? .5 : Number(a[3]), y: a[4] === undefined || a[4] === '' ? .5 : Number(a[4]), duration: Number(a[5] || 0) }; }) }); }
+    function parseCSV(text) {
+        const rows = text.trim().split(/\r?\n/);
+        const columns = ['time','lane','type','x','y','duration'];
+        const sep = rows[0].includes(';') ? ';' : ',';
+        const header = rows[0].split(sep).map(k => k.trim());
+        if (header.length < 2 || header.some((name,i) => name !== columns[i]))
+            throw Error('En-tête CSV attendu dans l’ordre time,lane,type,x,y,duration. Les deux premiers champs sont obligatoires.');
+        const notes = [];
+        for (let i=1;i<rows.length;i++) {
+            if (!rows[i].trim()) continue;
+            const cells = rows[i].split(sep).map(value => value.trim());
+            if (!cells[0] || !cells[1] || cells.length > header.length)
+                throw Error('CSV ligne '+(i+1)+' invalide. Vérifie le temps, la touche et le nombre de colonnes.');
+            const [time,lane,type,x,y,duration] = cells;
+            notes.push({id:'csv-'+notes.length,time:Number(time),lane:Number(lane),
+                type:type||'tap',x:x?Number(x):.5,y:y?Number(y):.5,duration:Number(duration||0)});
+        }
+        return validateChart({title:'Import CSV',source:'csv',notes},{allowEmpty:false});
+    }
     function toCSV(c) { return 'time,lane,type,x,y,duration\n' + c.notes.map(n => [n.time, n.lane, n.type, n.x, n.y, n.duration || 0].join(',')).join('\n'); }
     function snapTime(time, bpm, division = 8, offset = 0) { const step = 60 / bpm * 4 / division; return Math.max(0, Math.round((time - offset) / step) * step + offset); }
     function tempoAt(chart, time) { let bpm = chart.bpm; for (const m of chart.tempoMap || []) {

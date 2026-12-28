@@ -1893,8 +1893,9 @@ return {RATE,FPS,BANDS,analyze,compare,validate,copyCharts,workerSource};
 function validate(record){
  const F=globalThis.PulseFace||(typeof require==='function'?require('./face-core.js'):null);
  if(!record||typeof record.songId!=='string'||!record.songId||record.songId.length>180)throw Error('Brouillon visage sans propriétaire valide.');
+ if(record.version!==undefined&&record.version!==26)throw Error('Version du brouillon visage inconnue. Utiliser un brouillon V26.');
  if(!Number.isFinite(record.updated)||record.updated<0||!Number.isFinite(record.cursor)||record.cursor<0)throw Error('Métadonnées du brouillon visage invalides.');
- const track=F.validate(record.track);if(record.cursor>track.duration)throw Error('Curseur du brouillon hors durée.');
+ const track=F.readTrack(record.track);if(record.cursor>track.duration)throw Error('Curseur du brouillon hors durée.');
  return {id:'face-draft:'+record.songId,version:26,songId:record.songId,updated:record.updated,cursor:record.cursor,baseSignature:String(record.baseSignature||'').slice(0,120),track};
 }
 function merge(stored,memory,songs){const ids=new Set(songs.map(s=>s.id)),all=new Map();for(const r of [...stored,...memory]){if(!r||r.discarded||!ids.has(r.songId))continue;const d=validate(r),prev=all.get(d.songId);if(!prev||d.updated>=prev.updated)all.set(d.songId,d);}return [...all.values()];}
@@ -2417,8 +2418,28 @@ const LOOK={
 };
 const CHANNELS=Object.freeze([...ARTICULATIONS,...EMOTIONS,...Object.keys(LOOK),'blink']);
 function num(x,d,min,max,label){if(x===undefined)return d;if(typeof x!=='number'||!Number.isFinite(x)||x<min||x>max)throw Error(label+' hors plage.');return x;}
+// Editors may add a feature to an existing track. Only at file boundaries
+// must that feature fit the schema originally declared by the writer.
+const TRACK_VERSIONS=Object.freeze([25,26,27,28]);
+function readTrack(raw){
+ const track=validate(raw);
+ if(raw.version!==undefined&&track.version>raw.version)
+  throw Error('Piste visage V'+raw.version+' incompatible avec ces données. Version minimale V'+track.version+'.');
+ return track;
+}
+function readDocument(raw,duration){
+ if(raw?.format!=='DIVA-PULSE-FACE'||!TRACK_VERSIONS.includes(raw.version))
+  throw Error('Format de piste visage inconnu. Choisir un fichier DIVA-PULSE-FACE V25 à V28.');
+ if(!raw.track||typeof raw.track!=='object'||Array.isArray(raw.track))throw Error('Piste visage absente du document.');
+ const track=readTrack({...raw.track,duration,sourceAsset:null});
+ if((raw.track.version??track.version)>raw.version)
+  throw Error('Version de piste visage supérieure à celle du document V'+raw.version+'.');
+ return track;
+}
 function validate(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Piste visage invalide.');
+ if(raw.format!==undefined)throw Error('Format de piste visage inattendu. Le format se déclare sur le document.');
+ if(raw.version!==undefined&&!TRACK_VERSIONS.includes(raw.version))throw Error('Version de piste visage inconnue. Versions acceptées de 25 à 28.');
  if(!['off','audio','manual','viseme'].includes(raw.mode))throw Error('Mode visage inconnu.');
  const p={version:25,mode:raw.mode,duration:num(raw.duration,1,.01,MAX_SECONDS,'Durée visage'),offset:num(raw.offset,0,-30,30,'Décalage visage'),gain:num(raw.gain,1,0,3,'Gain visage'),maxOpen:num(raw.maxOpen,.8,0,1,'Ouverture maximale'),floor:num(raw.floor,.08,0,.8,'Seuil'),slot:num(raw.slot,-1,-1,3,'Danseur'),mouth:raw.mouth??'auto',blink:raw.blink??false,respectVmd:raw.respectVmd??true,sourceKind:raw.sourceKind??'mix',sourceAsset:raw.sourceAsset??null,sourceName:String(raw.sourceName||'').slice(0,180),sourceHash:raw.sourceHash??null,seed:num(raw.seed,25,0,2147483647,'Graine')};
  if(!Number.isInteger(p.slot)||!Number.isInteger(p.seed)||typeof p.mouth!=='string'||p.mouth.length>120||!p.mouth.trim())throw Error('Cible visage invalide.');
@@ -2928,7 +2949,7 @@ function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0,re
  const names=[...targets.keys()].map(m=>m.name),active=names.filter(name=>pose.morphs.get(name)>0);
  model.faceDiagnostic={actingBlocked,unmapped,mouth:active.join(' + ')||names[0]||null,missing:missing||!names.length,selected,blocked,fallback,open:active.reduce((a,name)=>a+pose.morphs.get(name),0),blink:blink?.name||null};
 }
-return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression,ownership,VOWELS,ARTICULATIONS,EMOTIONS,CHANNELS,visemeAt,availableCues,actingAt,blinkAt};
+return {FPS,validate,readTrack,readDocument,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression,ownership,VOWELS,ARTICULATIONS,EMOTIONS,CHANNELS,visemeAt,availableCues,actingAt,blinkAt};
 });
 </script><script id="music-core">/* DIVA PULSE 3 — independent rhythm engine. No official game code or assets. */
 (function (root) {
@@ -3229,8 +3250,25 @@ return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue,e
         warnings.add('Timings, types pris en charge, positions et angles conservés. Ondulation de trajectoire et scoring SEGA non reproduits à l’identique.');
         return { chart: validateChart({ title, bpm: clamp(bpm, 20, 400), source: 'dsc', notes, provenance: { format: 'DSC FT/MM+', musicStart, header: d.getUint32(0, true), commands, warnings: [...warnings] } }), warnings: [...warnings] };
     }
-    function parseCSV(text) { let rows = text.trim().split(/\r?\n/); if (!/^time[,;]lane/.test(rows[0]))
-        throw Error('En-tête attendu : time,lane,type,x,y,duration'); return validateChart({ title: 'Import CSV', source: 'csv', notes: rows.slice(1).filter(Boolean).map((l, i) => { let a = l.split(/[,;]/); return { id: `csv-${i}`, time: Number(a[0]), lane: Number(a[1]), type: a[2] || 'tap', x: a[3] === undefined || a[3] === '' ? .5 : Number(a[3]), y: a[4] === undefined || a[4] === '' ? .5 : Number(a[4]), duration: Number(a[5] || 0) }; }) }); }
+    function parseCSV(text) {
+        const rows = text.trim().split(/\r?\n/);
+        const columns = ['time','lane','type','x','y','duration'];
+        const sep = rows[0].includes(';') ? ';' : ',';
+        const header = rows[0].split(sep).map(k => k.trim());
+        if (header.length < 2 || header.some((name,i) => name !== columns[i]))
+            throw Error('En-tête CSV attendu dans l’ordre time,lane,type,x,y,duration. Les deux premiers champs sont obligatoires.');
+        const notes = [];
+        for (let i=1;i<rows.length;i++) {
+            if (!rows[i].trim()) continue;
+            const cells = rows[i].split(sep).map(value => value.trim());
+            if (!cells[0] || !cells[1] || cells.length > header.length)
+                throw Error('CSV ligne '+(i+1)+' invalide. Vérifie le temps, la touche et le nombre de colonnes.');
+            const [time,lane,type,x,y,duration] = cells;
+            notes.push({id:'csv-'+notes.length,time:Number(time),lane:Number(lane),
+                type:type||'tap',x:x?Number(x):.5,y:y?Number(y):.5,duration:Number(duration||0)});
+        }
+        return validateChart({title:'Import CSV',source:'csv',notes},{allowEmpty:false});
+    }
     function toCSV(c) { return 'time,lane,type,x,y,duration\n' + c.notes.map(n => [n.time, n.lane, n.type, n.x, n.y, n.duration || 0].join(',')).join('\n'); }
     function snapTime(time, bpm, division = 8, offset = 0) { const step = 60 / bpm * 4 / division; return Math.max(0, Math.round((time - offset) / step) * step + offset); }
     function tempoAt(chart, time) { let bpm = chart.bpm; for (const m of chart.tempoMap || []) {
@@ -3644,7 +3682,8 @@ function parseVmd(buf,{full=false}={}){
  const v=new Uint8Array(buf),header=readAscii(v,0,30);
  const version=header==='Vocaloid Motion Data file'||header==='Vocaloid Motion Data 0001'?1:header==='Vocaloid Motion Data 0002'?2:0;
  let o=version===1?40:50,maxFrame=0;
- if(!version||v.length<o+4)throw Error('VMD invalide.');
+ if(!version)throw Error('VMD invalide. En-tête ou version inconnue, utiliser un mouvement VMD 1 ou 2.');
+ if(v.length<o+4)throw Error('VMD invalide. En-tête tronqué.');
  const dv=new DataView(buf),dec=decSJIS(),model=fixed(v,30,o-30,dec);
  const u32=at=>dv.getUint32(at,true),f=at=>dv.getFloat32(at,true);
  const vector=at=>[f(at),f(at+4),-f(at+8)];
@@ -3780,7 +3819,8 @@ function keyAt(track,frame,blend=false){
  const mix=k=>a[k].map((x,i)=>x+(b[k][i]-x)*t);
  return {color:mix('color'),direction:mix('direction')};
 }
-function parsePmx(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<17||String.fromCharCode(...v.slice(0,4))!=='PMX ')throw Error('PMX invalide.');const dv=new DataView(buf),version=dv.getFloat32(4,true),headerSize=v[8];if(!Number.isFinite(version)||version<2||version>2.1||headerSize<8||9+headerSize>v.length)throw Error('Version PMX non prise en charge.');const globals=Array.from(v.slice(9,9+headerSize)),enc=globals[0]===0?'utf-16le':'utf-8',dec=textDecoder(enc),addUV=globals[1],vertexIndexSize=globals[2],textureIndexSize=globals[3],materialIndexSize=globals[4],boneIndexSize=globals[5],morphIndexSize=globals[6],rigidIndexSize=globals[7];if(globals[0]>1||addUV>4||![vertexIndexSize,textureIndexSize,materialIndexSize,boneIndexSize,morphIndexSize,rigidIndexSize].every(s=>[1,2,4].includes(s)))throw Error('Paramètres d’en-tête PMX invalides.');let o=9+headerSize;function need(n){if(!Number.isSafeInteger(n)||n<0||o+n>v.length)throw Error('PMX tronqué.')}function str(){need(4);let n=dv.getInt32(o,true);o+=4;if(n<0||o+n>v.length)throw Error('Chaîne PMX invalide.');let s=dec.decode(v.slice(o,o+n));o+=n;return s}function f(){need(4);let x=dv.getFloat32(o,true);o+=4;if(!Number.isFinite(x))throw Error('Valeur PMX non finie.');return x}function idx(size,signed=true){need(size);let x=readIndex(dv,o,size,signed);o+=size;return x}const name=str(),nameEn=str(),comment=str(),commentEn=str();if(!full)return {kind:'pmx',version,name,nameEn,comment,commentEn};need(4);const vertexCount=dv.getInt32(o,true);o+=4;if(vertexCount<0||vertexCount>350000||vertexCount>Math.floor((v.length-o)/37))throw Error('PMX trop complexe ou tronqué.');const positions=new Float32Array(vertexCount*3),normals=new Float32Array(vertexCount*3),uv=new Float32Array(vertexCount*2),joints=new Float32Array(vertexCount*4),weights=new Float32Array(vertexCount*4),weightTypes=new Uint8Array(vertexCount),edgeScales=new Float32Array(vertexCount),subUV=addUV?new Float32Array(vertexCount*2):null,sdefC=new Float32Array(vertexCount*3),sdefR0=new Float32Array(vertexCount*3),sdefR1=new Float32Array(vertexCount*3);for(let i=0;i<vertexCount;i++){positions.set([f(),f(),-f()],i*3);normals.set([f(),f(),-f()],i*3);uv.set([f(),1-f()],i*2);if(subUV){subUV[i*2]=f();subUV[i*2+1]=1-f();for(let k=2;k<addUV*4;k++)f();}need(1);const type=v[o++];weightTypes[i]=type;let js=[0,0,0,0],ws=[0,0,0,0];if(type===0){js[0]=idx(boneIndexSize);ws[0]=1}else if(type===1||type===3){js[0]=idx(boneIndexSize);js[1]=idx(boneIndexSize);ws[0]=f();ws[1]=1-ws[0];if(type===3){sdefC.set([f(),f(),-f()],i*3);sdefR0.set([f(),f(),-f()],i*3);sdefR1.set([f(),f(),-f()],i*3)}}else if(type===2||type===4){for(let k=0;k<4;k++)js[k]=idx(boneIndexSize);for(let k=0;k<4;k++)ws[k]=f()}else throw Error('Type de poids PMX inconnu : '+type);for(let k=0;k<4;k++){joints[i*4+k]=Math.max(0,js[k]);weights[i*4+k]=Math.max(0,ws[k])}edgeScales[i]=f()}need(4);const indexCount=dv.getInt32(o,true);o+=4;if(indexCount<0||indexCount>1500000||indexCount%3||indexCount>(v.length-o)/vertexIndexSize)throw Error('Indices PMX invalides.');const indices=new Uint32Array(indexCount);for(let i=0;i<indexCount;i++)indices[i]=idx(vertexIndexSize,false);need(4);const textureCount=dv.getInt32(o,true);o+=4;if(textureCount<0||textureCount>10000)throw Error('Textures PMX invalides.');const textures=[];for(let i=0;i<textureCount;i++)textures.push(str().replace(/\\/g,'/'));need(4);const materialCount=dv.getInt32(o,true);o+=4;if(materialCount<0||materialCount>4096||materialCount>(v.length-o)/70)throw Error('Nombre de matériaux PMX invalide.');const materials=[];let indexStart=0;for(let i=0;i<materialCount;i++){const mn=str(),mnEn=str(),diffuse=[f(),f(),f(),f()],specular=[f(),f(),f()],specPower=f(),ambient=[f(),f(),f()];need(1);const flags=v[o++],edgeColor=[f(),f(),f(),f()],edgeSize=f(),texture=idx(textureIndexSize),sphere=idx(textureIndexSize);need(1);const sphereMode=v[o++];need(1);const toonFlag=v[o++];const toon=toonFlag===0?idx(textureIndexSize):(need(1),v[o++]);const memo=str();need(4);const count=dv.getInt32(o,true);o+=4;materials.push({name:mn,nameEn:mnEn,diffuse,specular,specPower,ambient,flags,edgeColor,edgeSize,texture,sphere,sphereMode,toonFlag,toon,memo,indexStart,indexCount:count});indexStart+=count}need(4);const boneCount=dv.getInt32(o,true);o+=4;if(boneCount<0||boneCount>4096)throw Error('Trop d’os PMX.');const bones=[];for(let i=0;i<boneCount;i++){const bn=str(),bnEn=str(),pos=[f(),f(),-f()],parent=idx(boneIndexSize);need(4);const layer=dv.getInt32(o,true);o+=4;need(2);const flags=dv.getUint16(o,true);o+=2;let connection;if(flags&1)connection=idx(boneIndexSize);else connection=[f(),f(),-f()];let grant=null;if(flags&(0x100|0x200))grant={parent:idx(boneIndexSize),ratio:f(),rotation:!!(flags&0x100),translation:!!(flags&0x200)};
+function parsePmx(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<17||String.fromCharCode(...v.slice(0,4))!=='PMX ')throw Error('PMX invalide.');const dv=new DataView(buf),version=dv.getFloat32(4,true),headerSize=v[8];if(version!==2&&version!==Math.fround(2.1))throw Error('Version PMX non prise en charge. Versions acceptées 2.0 et 2.1.');
+if(headerSize<8||9+headerSize>v.length)throw Error('Taille de l’en-tête PMX invalide.');const globals=Array.from(v.slice(9,9+headerSize)),enc=globals[0]===0?'utf-16le':'utf-8',dec=textDecoder(enc),addUV=globals[1],vertexIndexSize=globals[2],textureIndexSize=globals[3],materialIndexSize=globals[4],boneIndexSize=globals[5],morphIndexSize=globals[6],rigidIndexSize=globals[7];if(globals[0]>1||addUV>4||![vertexIndexSize,textureIndexSize,materialIndexSize,boneIndexSize,morphIndexSize,rigidIndexSize].every(s=>[1,2,4].includes(s)))throw Error('Paramètres d’en-tête PMX invalides.');let o=9+headerSize;function need(n){if(!Number.isSafeInteger(n)||n<0||o+n>v.length)throw Error('PMX tronqué.')}function str(){need(4);let n=dv.getInt32(o,true);o+=4;if(n<0||o+n>v.length)throw Error('Chaîne PMX invalide.');let s=dec.decode(v.slice(o,o+n));o+=n;return s}function f(){need(4);let x=dv.getFloat32(o,true);o+=4;if(!Number.isFinite(x))throw Error('Valeur PMX non finie.');return x}function idx(size,signed=true){need(size);let x=readIndex(dv,o,size,signed);o+=size;return x}const name=str(),nameEn=str(),comment=str(),commentEn=str();if(!full)return {kind:'pmx',version,name,nameEn,comment,commentEn};need(4);const vertexCount=dv.getInt32(o,true);o+=4;if(vertexCount<0||vertexCount>350000||vertexCount>Math.floor((v.length-o)/37))throw Error('PMX trop complexe ou tronqué.');const positions=new Float32Array(vertexCount*3),normals=new Float32Array(vertexCount*3),uv=new Float32Array(vertexCount*2),joints=new Float32Array(vertexCount*4),weights=new Float32Array(vertexCount*4),weightTypes=new Uint8Array(vertexCount),edgeScales=new Float32Array(vertexCount),subUV=addUV?new Float32Array(vertexCount*2):null,sdefC=new Float32Array(vertexCount*3),sdefR0=new Float32Array(vertexCount*3),sdefR1=new Float32Array(vertexCount*3);for(let i=0;i<vertexCount;i++){positions.set([f(),f(),-f()],i*3);normals.set([f(),f(),-f()],i*3);uv.set([f(),1-f()],i*2);if(subUV){subUV[i*2]=f();subUV[i*2+1]=1-f();for(let k=2;k<addUV*4;k++)f();}need(1);const type=v[o++];weightTypes[i]=type;let js=[0,0,0,0],ws=[0,0,0,0];if(type===0){js[0]=idx(boneIndexSize);ws[0]=1}else if(type===1||type===3){js[0]=idx(boneIndexSize);js[1]=idx(boneIndexSize);ws[0]=f();ws[1]=1-ws[0];if(type===3){sdefC.set([f(),f(),-f()],i*3);sdefR0.set([f(),f(),-f()],i*3);sdefR1.set([f(),f(),-f()],i*3)}}else if(type===2||type===4){for(let k=0;k<4;k++)js[k]=idx(boneIndexSize);for(let k=0;k<4;k++)ws[k]=f()}else throw Error('Type de poids PMX inconnu : '+type);for(let k=0;k<4;k++){joints[i*4+k]=Math.max(0,js[k]);weights[i*4+k]=Math.max(0,ws[k])}edgeScales[i]=f()}need(4);const indexCount=dv.getInt32(o,true);o+=4;if(indexCount<0||indexCount>1500000||indexCount%3||indexCount>(v.length-o)/vertexIndexSize)throw Error('Indices PMX invalides.');const indices=new Uint32Array(indexCount);for(let i=0;i<indexCount;i++)indices[i]=idx(vertexIndexSize,false);need(4);const textureCount=dv.getInt32(o,true);o+=4;if(textureCount<0||textureCount>10000)throw Error('Textures PMX invalides.');const textures=[];for(let i=0;i<textureCount;i++)textures.push(str().replace(/\\/g,'/'));need(4);const materialCount=dv.getInt32(o,true);o+=4;if(materialCount<0||materialCount>4096||materialCount>(v.length-o)/70)throw Error('Nombre de matériaux PMX invalide.');const materials=[];let indexStart=0;for(let i=0;i<materialCount;i++){const mn=str(),mnEn=str(),diffuse=[f(),f(),f(),f()],specular=[f(),f(),f()],specPower=f(),ambient=[f(),f(),f()];need(1);const flags=v[o++],edgeColor=[f(),f(),f(),f()],edgeSize=f(),texture=idx(textureIndexSize),sphere=idx(textureIndexSize);need(1);const sphereMode=v[o++];need(1);const toonFlag=v[o++];const toon=toonFlag===0?idx(textureIndexSize):(need(1),v[o++]);const memo=str();need(4);const count=dv.getInt32(o,true);o+=4;materials.push({name:mn,nameEn:mnEn,diffuse,specular,specPower,ambient,flags,edgeColor,edgeSize,texture,sphere,sphereMode,toonFlag,toon,memo,indexStart,indexCount:count});indexStart+=count}need(4);const boneCount=dv.getInt32(o,true);o+=4;if(boneCount<0||boneCount>4096)throw Error('Trop d’os PMX.');const bones=[];for(let i=0;i<boneCount;i++){const bn=str(),bnEn=str(),pos=[f(),f(),-f()],parent=idx(boneIndexSize);need(4);const layer=dv.getInt32(o,true);o+=4;need(2);const flags=dv.getUint16(o,true);o+=2;let connection;if(flags&1)connection=idx(boneIndexSize);else connection=[f(),f(),-f()];let grant=null;if(flags&(0x100|0x200))grant={parent:idx(boneIndexSize),ratio:f(),rotation:!!(flags&0x100),translation:!!(flags&0x200)};
  // Reflect Z in model and local space. The third column of an orientation
  // changes sign a second time, so cross(Z,X) still yields the local Y axis.
  const fixedAxis=flags&0x400?[f(),f(),-f()]:null;
@@ -3789,7 +3829,9 @@ function parsePmx(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<1
  let ik=null;if(flags&0x20){const target=idx(boneIndexSize);need(8);const loops=dv.getInt32(o,true);o+=4;const limit=f();need(4);const links=dv.getInt32(o,true);o+=4;if(links<0||links>4096||links>(v.length-o)/(boneIndexSize+1))throw Error('Chaîne IK PMX invalide.');ik={target,loops,limit,links:[]};for(let k=0;k<links;k++){const bone=idx(boneIndexSize);need(1);const limited=!!v[o++];let min=null,max=null;if(limited){const lo=[f(),f(),f()],hi=[f(),f(),f()];if([...lo,...hi].some(v=>!Number.isFinite(v))||lo.some((v,k)=>v>hi[k]))throw Error("Limites IK PMX invalides.");min=[-hi[0],-hi[1],lo[2]];max=[-lo[0],-lo[1],hi[2]]}ik.links.push({bone,limited,min,max})}}bones.push({name:bn,nameEn:bnEn,pos,parent,layer,flags,connection,grant,ik,
   ...(fixedAxis?{fixedAxis}:{}),...(localAxes?{localAxes}:{}),...(externalParentKey!==null?{externalParentKey}:{})})}let morphCount=0,morphs=[],morphItems=0;if(o+4<=v.length){morphCount=dv.getInt32(o,true);o+=4;if(morphCount<0||morphCount>10000)throw Error('Morphs PMX invalides.');for(let i=0;i<morphCount;i++){const mn=str(),mnEn=str();need(2);const panel=v[o++],type=v[o++];need(4);const count=dv.getInt32(o,true);o+=4;if(count<0||count>1000000||count>(v.length-o)/4||(morphItems+=count)>2000000)throw Error('Nombre d’éléments de morph PMX invalide.');const items=[];for(let k=0;k<count;k++){if(type===0){const mi=idx(morphIndexSize),weight=f();if(full)items.push({index:mi,weight})}else if(type===1){const vi=idx(vertexIndexSize,false),offset=[f(),f(),-f()];if(full)items.push({index:vi,offset})}else if(type===2){const bi=idx(boneIndexSize),translation=[f(),f(),-f()],rotation=[-f(),-f(),f(),f()];if(full)items.push({index:bi,translation,rotation})}else if(type>=3&&type<=7){const vi=idx(vertexIndexSize,false),offset=[f(),f(),f(),f()];items.push({index:vi,offset});}else if(type===8){const mi=idx(materialIndexSize);need(1);const operation=v[o++],diffuse=[f(),f(),f(),f()],specular=[f(),f(),f()],specPower=f(),ambient=[f(),f(),f()],edgeColor=[f(),f(),f(),f()],edgeSize=f(),textureTint=[f(),f(),f(),f()],sphereTint=[f(),f(),f(),f()],toonTint=[f(),f(),f(),f()];items.push({index:mi,operation,diffuse,specular,specPower,ambient,edgeColor,edgeSize,textureTint,sphereTint,toonTint});}else if(type===9){idx(morphIndexSize);f()}else if(type===10){idx(rigidIndexSize);need(1);o++;for(let q=0;q<6;q++)f()}else throw Error('Morph PMX non reconnu : '+type)}morphs.push({name:mn,nameEn:mnEn,panel,type,items})}}
 const physics=PhysicsData?.readPmx(buf,o,{enc,boneSize:boneIndexSize,morphSize:morphIndexSize,rigidSize:rigidIndexSize,bones,version,materialIndexSize,vertexIndexSize,positions,joints,weights,weightTypes,materials,indices})||null;return {kind:'pmx',version,name,nameEn,comment,commentEn,physics,trailingBytes:v.length-o,globals:{enc,addUV,vertexIndexSize,textureIndexSize,materialIndexSize,boneIndexSize,morphIndexSize,rigidIndexSize},vertexCount,positions,normals,uv,joints,weights,weightTypes,edgeScales,subUV,sdefC,sdefR0,sdefR1,indices,textures,materials,bones,morphs,morphCount};}
-function parsePmd(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<283||readAscii(v,0,3)!=='Pmd')throw Error('PMD invalide.');const dv=new DataView(buf),version=dv.getFloat32(3,true),dec=decSJIS(),name=fixed(v,7,20,dec),comment=fixed(v,27,256,dec);if(!full)return {kind:'pmd',version,name,comment};let o=283;const need=n=>{if(!Number.isSafeInteger(n)||n<0||o+n>v.length)throw Error('PMD tronqué.')};need(4);const vertexCount=dv.getUint32(o,true);o+=4;if(vertexCount>350000||vertexCount>Math.floor((v.length-o)/38))throw Error('PMD trop complexe ou tronqué.');const positions=new Float32Array(vertexCount*3),normals=new Float32Array(vertexCount*3),uv=new Float32Array(vertexCount*2),joints=new Float32Array(vertexCount*4),weights=new Float32Array(vertexCount*4),weightTypes=new Uint8Array(vertexCount),edgeScales=new Float32Array(vertexCount);for(let i=0;i<vertexCount;i++){need(38);positions.set([dv.getFloat32(o,true),dv.getFloat32(o+4,true),-dv.getFloat32(o+8,true)],i*3);normals.set([dv.getFloat32(o+12,true),dv.getFloat32(o+16,true),-dv.getFloat32(o+20,true)],i*3);uv.set([dv.getFloat32(o+24,true),1-dv.getFloat32(o+28,true)],i*2);const b0=dv.getUint16(o+32,true),b1=dv.getUint16(o+34,true),w=dv.getUint8(o+36)/100;joints.set([b0,b1,0,0],i*4);weights.set([w,1-w,0,0],i*4);weightTypes[i]=1;edgeScales[i]=v[o+37]?0:1;o+=38}need(4);const indexCount=dv.getUint32(o,true);o+=4;if(indexCount>1500000||indexCount%3||indexCount>(v.length-o)/2)throw Error('Indices PMD invalides.');const indices=new Uint32Array(indexCount);for(let i=0;i<indexCount;i++){need(2);indices[i]=dv.getUint16(o,true);o+=2}need(4);const materialCount=dv.getUint32(o,true);o+=4;if(materialCount>4096||materialCount>(v.length-o)/70)throw Error('Matériaux PMD invalides.');const materials=[],textures=[];let indexStart=0;for(let i=0;i<materialCount;i++){need(70);const diffuse=[dv.getFloat32(o,true),dv.getFloat32(o+4,true),dv.getFloat32(o+8,true),dv.getFloat32(o+12,true)],specPower=dv.getFloat32(o+16,true),specular=[dv.getFloat32(o+20,true),dv.getFloat32(o+24,true),dv.getFloat32(o+28,true)],ambient=[dv.getFloat32(o+32,true),dv.getFloat32(o+36,true),dv.getFloat32(o+40,true)],toon=v[o+44],edge=v[o+45],count=dv.getUint32(o+46,true),raw=fixed(v,o+50,20,dec);o+=70;let texture=-1,sphere=-1,sphereMode=0;for(const part of raw.split('*').filter(Boolean)){let idx=textures.indexOf(part);if(idx<0){idx=textures.length;textures.push(part)}if(/\.sph$/i.test(part)){sphere=idx;sphereMode=1}else if(/\.spa$/i.test(part)){sphere=idx;sphereMode=2}else texture=idx}materials.push({name:'material-'+i,diffuse,specular,specPower,ambient,flags:edge?0x10:0,edgeColor:[0,0,0,1],edgeSize:edge?1:0,texture,sphere,sphereMode,toonFlag:1,toon,indexStart,indexCount:count});indexStart+=count}need(2);const boneCount=dv.getUint16(o,true);o+=2;const bones=[];for(let i=0;i<boneCount;i++){need(39);const bn=fixed(v,o,20,dec),parent=dv.getUint16(o+20,true),tail=dv.getUint16(o+22,true),type=v[o+24],ikParent=dv.getUint16(o+25,true),pos=[dv.getFloat32(o+27,true),dv.getFloat32(o+31,true),-dv.getFloat32(o+35,true)];bones.push({name:bn,nameEn:'',pos,parent:parent===0xffff?-1:parent,layer:0,flags:0,connection:tail===0xffff?-1:tail,grant:null,ik:null,pmdType:type,ikParent});o+=39}need(2);const ikCount=dv.getUint16(o,true);o+=2;for(let i=0;i<ikCount;i++){need(11);const bone=dv.getUint16(o,true),target=dv.getUint16(o+2,true),links=v[o+4],loops=dv.getUint16(o+5,true),limit=dv.getFloat32(o+7,true);o+=11;const arr=[];for(let k=0;k<links;k++){need(2);arr.push({bone:dv.getUint16(o,true),limited:false,min:null,max:null});o+=2}if(bones[bone])bones[bone].ik={target,loops,limit,links:arr}}const morphs=[],pmmMorphNames=[];let rawMorphCount=0,morphItems=0;
+function parsePmd(buf,{full=false}={}){const v=new Uint8Array(buf);if(v.length<283||readAscii(v,0,3)!=='Pmd')throw Error('PMD invalide.');const dv=new DataView(buf),version=dv.getFloat32(3,true);
+if(version!==1)throw Error('Version PMD non prise en charge. Utiliser un modèle PMD 1.0.');
+const dec=decSJIS(),name=fixed(v,7,20,dec),comment=fixed(v,27,256,dec);if(!full)return {kind:'pmd',version,name,comment};let o=283;const need=n=>{if(!Number.isSafeInteger(n)||n<0||o+n>v.length)throw Error('PMD tronqué.')};need(4);const vertexCount=dv.getUint32(o,true);o+=4;if(vertexCount>350000||vertexCount>Math.floor((v.length-o)/38))throw Error('PMD trop complexe ou tronqué.');const positions=new Float32Array(vertexCount*3),normals=new Float32Array(vertexCount*3),uv=new Float32Array(vertexCount*2),joints=new Float32Array(vertexCount*4),weights=new Float32Array(vertexCount*4),weightTypes=new Uint8Array(vertexCount),edgeScales=new Float32Array(vertexCount);for(let i=0;i<vertexCount;i++){need(38);positions.set([dv.getFloat32(o,true),dv.getFloat32(o+4,true),-dv.getFloat32(o+8,true)],i*3);normals.set([dv.getFloat32(o+12,true),dv.getFloat32(o+16,true),-dv.getFloat32(o+20,true)],i*3);uv.set([dv.getFloat32(o+24,true),1-dv.getFloat32(o+28,true)],i*2);const b0=dv.getUint16(o+32,true),b1=dv.getUint16(o+34,true),w=dv.getUint8(o+36)/100;joints.set([b0,b1,0,0],i*4);weights.set([w,1-w,0,0],i*4);weightTypes[i]=1;edgeScales[i]=v[o+37]?0:1;o+=38}need(4);const indexCount=dv.getUint32(o,true);o+=4;if(indexCount>1500000||indexCount%3||indexCount>(v.length-o)/2)throw Error('Indices PMD invalides.');const indices=new Uint32Array(indexCount);for(let i=0;i<indexCount;i++){need(2);indices[i]=dv.getUint16(o,true);o+=2}need(4);const materialCount=dv.getUint32(o,true);o+=4;if(materialCount>4096||materialCount>(v.length-o)/70)throw Error('Matériaux PMD invalides.');const materials=[],textures=[];let indexStart=0;for(let i=0;i<materialCount;i++){need(70);const diffuse=[dv.getFloat32(o,true),dv.getFloat32(o+4,true),dv.getFloat32(o+8,true),dv.getFloat32(o+12,true)],specPower=dv.getFloat32(o+16,true),specular=[dv.getFloat32(o+20,true),dv.getFloat32(o+24,true),dv.getFloat32(o+28,true)],ambient=[dv.getFloat32(o+32,true),dv.getFloat32(o+36,true),dv.getFloat32(o+40,true)],toon=v[o+44],edge=v[o+45],count=dv.getUint32(o+46,true),raw=fixed(v,o+50,20,dec);o+=70;let texture=-1,sphere=-1,sphereMode=0;for(const part of raw.split('*').filter(Boolean)){let idx=textures.indexOf(part);if(idx<0){idx=textures.length;textures.push(part)}if(/\.sph$/i.test(part)){sphere=idx;sphereMode=1}else if(/\.spa$/i.test(part)){sphere=idx;sphereMode=2}else texture=idx}materials.push({name:'material-'+i,diffuse,specular,specPower,ambient,flags:edge?0x10:0,edgeColor:[0,0,0,1],edgeSize:edge?1:0,texture,sphere,sphereMode,toonFlag:1,toon,indexStart,indexCount:count});indexStart+=count}need(2);const boneCount=dv.getUint16(o,true);o+=2;const bones=[];for(let i=0;i<boneCount;i++){need(39);const bn=fixed(v,o,20,dec),parent=dv.getUint16(o+20,true),tail=dv.getUint16(o+22,true),type=v[o+24],ikParent=dv.getUint16(o+25,true),pos=[dv.getFloat32(o+27,true),dv.getFloat32(o+31,true),-dv.getFloat32(o+35,true)];bones.push({name:bn,nameEn:'',pos,parent:parent===0xffff?-1:parent,layer:0,flags:0,connection:tail===0xffff?-1:tail,grant:null,ik:null,pmdType:type,ikParent});o+=39}need(2);const ikCount=dv.getUint16(o,true);o+=2;for(let i=0;i<ikCount;i++){need(11);const bone=dv.getUint16(o,true),target=dv.getUint16(o+2,true),links=v[o+4],loops=dv.getUint16(o+5,true),limit=dv.getFloat32(o+7,true);o+=11;const arr=[];for(let k=0;k<links;k++){need(2);arr.push({bone:dv.getUint16(o,true),limited:false,min:null,max:null});o+=2}if(bones[bone])bones[bone].ik={target,loops,limit,links:arr}}const morphs=[],pmmMorphNames=[];let rawMorphCount=0,morphItems=0;
 // PMD facial morph indices reference the base morph, not the vertex array.
 if(o<v.length){need(2);const mc=dv.getUint16(o,true);rawMorphCount=mc;o+=2;if(mc>10000)throw Error('Trop de morphs PMD.');const raw=[];for(let i=0;i<mc;i++){need(25);const mn=fixed(v,o,20,dec),n=dv.getUint32(o+20,true),type=v[o+24];o+=25;if(n>1000000||n>(v.length-o)/16||(morphItems+=n)>2000000)throw Error('Morph PMD trop complexe.');const items=[];for(let k=0;k<n;k++){need(16);const index=dv.getUint32(o,true),offset=[dv.getFloat32(o+4,true),dv.getFloat32(o+8,true),-dv.getFloat32(o+12,true)];o+=16;items.push({index,offset});}raw.push({name:mn,type,items});pmmMorphNames.push(mn);}const base=raw.find(m=>m.type===0);for(const m of raw){if(m.type===0)continue;const items=m.items.map(it=>{const index=base?.items[it.index]?.index;if(index===undefined||index>=vertexCount)throw Error('Index de morph PMD invalide.');return {...it,index};});morphs.push({name:m.name,nameEn:'',type:1,panel:m.type,items});}}
 const tail={bones,rawMorphCount},physics=PhysicsData?.readPmd(buf,o,tail)||null;
@@ -3804,7 +3846,8 @@ for(const mat of materials){
 return {kind:'pmd',version,name,nameEn:'',comment,commentEn:'',pmmMorphNames,physics,trailingBytes:v.length-o,vertexCount,positions,normals,uv,joints,weights,weightTypes,edgeScales,indices,textures,materials,bones,morphs,morphCount:morphs.length};}
 function decodeVpdBytes(input){const b=new Uint8Array(input);if(b[0]===255&&b[1]===254)return new TextDecoder('utf-16le').decode(b);if(b[0]===254&&b[1]===255)return new TextDecoder('utf-16be').decode(b);try{return new TextDecoder('utf-8',{fatal:true}).decode(b);}catch{return decSJIS().decode(b);}}
 function parseVpd(text,{full=false}={}){
- if(!/Vocaloid Pose Data file/i.test(text))throw Error('VPD invalide.');
+ if(!/^\s*Vocaloid Pose Data file[ \t]*(?:\/\/[^\r\n]*)?(?:[\r\n]|$)/i.test(text))
+  throw Error('VPD invalide. En-tête « Vocaloid Pose Data file » attendu.');
  const clean=text.replace(/\/\/[^\r\n]*/g,'').replace(/\r\n?/g,'\n');
  const bones=(clean.match(/Bone\d+\s*\{/gi)||[]).length,entries=[],morphs=[];
  const blocks=/(Bone|Morph)\d+\s*\{([^{}]*)\}/gi;
@@ -4346,7 +4389,8 @@ function validReplayTime(t){return Number.isFinite(t)&&t>=-40&&t<=7500;}
 function validateReplay(raw) {
   if(raw?.format!=='DIVA-PULSE-REPLAY'||!Array.isArray(raw.inputs)||raw.inputs.length>200000)throw Error('Replay DIVA PULSE invalide.');
   if(raw.version!==undefined&&raw.version!==1)throw Error('Version de replay inconnue. Utiliser un replay V1 ou historique sans version.');
-  if(raw.delivery!==undefined&&(raw.delivery?.version!==1||!validReplayTime(raw.delivery.end)||!validReplayTime(raw.endTime)))throw Error('Horloge de replay invalide.');
+  if(raw.delivery!==undefined&&raw.delivery?.version!==1)throw Error('Horloge de replay invalide. La version 1 est requise.');
+  if(raw.delivery!==undefined&&(!validReplayTime(raw.delivery.end)||!validReplayTime(raw.endTime)))throw Error('Horloge de replay invalide.');
   const chart=C.validateChart(raw.chart,{allowEmpty:false});
   const inputs=raw.inputs.map(e=>{
     const item={time:Number(e?.time),lane:Number(e?.lane),down:!!e?.down};
@@ -4421,7 +4465,18 @@ function parseMIDI(buffer) {
         if(type===3)track.name=dec.decode(data).slice(0,180)||track.name;
         if(type===0x58&&n>=2)signatures.push({tick,numerator:data[0],denominator:2**data[1]});
         if(type===5)lyrics.push({tick,text:dec.decode(data).slice(0,400)});
-        if(type===1&&n<8*1024*1024){const t=dec.decode(data);if(t.startsWith('DIVA-PULSE-CHART:'))try{nativeChart=C.validateChart(JSON.parse(t.slice(17)));}catch{warnings.push('Métadonnées natives ignorées : invalides.');}}
+        if(type===1&&n<8*1024*1024){
+          const t=dec.decode(data);
+          if(t.startsWith('DIVA-PULSE-CHART:')){
+            let doc;
+            try{doc=JSON.parse(t.slice(17));}catch{/* Optional comment, not required by MIDI. */}
+            // Never silently replace a chart from a newer editor with an
+            // approximation reconstructed from its MIDI pitches.
+            C.chartVersion(doc);
+            try{nativeChart=C.validateChart(doc);}
+            catch{warnings.push('Métadonnées natives ignorées : invalides.');}
+          }
+        }
         continue;
       }
       if(b===0xf0||b===0xf7){const n=vlq(end);need(n,end);p+=n;status=0;continue;}
@@ -4796,6 +4851,7 @@ function archiveUnique(rows,path){const out=new Map();rows.forEach((row,i)=>{arc
 // Directors are historical data; loop phase was first persisted in schema 20.
 function readDirector(value,path='Director'){
  archiveObject(value,path);
+ if(value.format!==undefined)archiveError(path+'.format','format interne Director inconnu.');
  if(value.version!==undefined&&![19,20].includes(value.version))archiveError(path+'.version','version Director non prise en charge ; versions acceptées : sans version (historique), 19, 20.');
  const D=root.PulseDirector||(typeof require==='function'?require('./director-core.js'):null);
  if(!D)archiveError(path,'module Director indisponible.');
@@ -4830,7 +4886,12 @@ function validateLibrary(raw){
    archiveList(slot.clips===undefined?[]:slot.clips,at+'.clips',512).forEach((clip,j)=>{archiveObject(clip,`${at}.clips[${j}]`);available(clip.motionAssetId,`${at}.clips[${j}].motionAssetId`,'motion');});});
   readDirector(value,path);
  };
- const face=(value,path)=>{archiveObject(value,path);ref(value.sourceAsset,path+'.sourceAsset');if(root.PulseFace)check(()=>root.PulseFace.validate(value),path);};
+ const face=(value,path)=>{
+  archiveObject(value,path);
+  ref(value.sourceAsset,path+'.sourceAsset');
+  const F=root.PulseFace||(typeof require==='function'&&require('./face-core.js'));
+  check(()=>F.readTrack(value),path);
+ };
  raw.songs.forEach((song,i)=>{
   const at=`songs[${i}]`,cc=archiveUnique(archiveList(song.charts,at+'.charts',50),at+'.charts');
   const normalized=new Map();for(const [id,chart]of cc)normalized.set(id,check(()=>C.validateChart(chart),at+'.charts['+song.charts.indexOf(chart)+']'));charts.set(song.id,normalized);
@@ -4856,9 +4917,18 @@ function validateLibrary(raw){
    let camera=false;for(const id of ids){const role=meta.get(id)?.role;if(role==='camera'){if(camera)continue;camera=true;}pack.roles.set(id,role);}
   }
   if(scene.mmdDirector!==undefined&&scene.mmdDirector!==null)director(scene.mmdDirector,at+'.scene.mmdDirector',pack);
-  if(scene.autoShow!==undefined&&scene.autoShow!==null){const p=archiveObject(scene.autoShow,at+'.scene.autoShow');if(p.director)director(p.director,at+'.scene.autoShow.director',pack);if(root.PulseAutoShow)check(()=>root.PulseAutoShow.validate(p),at+'.scene.autoShow');}
+  if(scene.autoShow!=null){
+   const path=at+'.scene.autoShow',p=archiveObject(scene.autoShow,path);
+   if(p.format!==undefined)archiveError(path+'.format','format de spectacle automatique inconnu.');
+   if(p.director!=null)director(p.director,path+'.director',pack);
+   const A=root.PulseAutoShow||(typeof require==='function'&&require('./autoshow-core.js'));
+   check(()=>A.validate(p),path);
+  }
   if(scene.faceTrack!==undefined&&scene.faceTrack!==null)face(scene.faceTrack,at+'.scene.faceTrack');
-  if(scene.secondaryPhysics27&&root.PulseSecondaryPhysics)check(()=>root.PulseSecondaryPhysics.normalize(scene.secondaryPhysics27),at+'.scene.secondaryPhysics27');
+  if(scene.secondaryPhysics27!=null){
+   const P=root.PulseSecondaryPhysics||(typeof require==='function'&&require('./secondary-physics.js'));
+   check(()=>P.normalize(scene.secondaryPhysics27),at+'.scene.secondaryPhysics27');
+  }
  });
  const owned=(key,max)=>{const rows=archiveList(raw[key]===undefined?[]:raw[key],key,max),seen=new Set();rows.forEach((row,i)=>{const at=`${key}[${i}]`;archiveObject(row,at);archiveId(row.songId,at+'.songId');if(!songs.has(row.songId))archiveError(at+'.songId','morceau propriétaire absent.');
    const destination=key==='drafts'?JSON.stringify([row.songId,archiveId(row.originalId,at+'.originalId')]):row.songId;
@@ -4869,8 +4939,20 @@ function validateLibrary(raw){
  // Recovery records may belong to a previous pack. Keep their media globally
  // reachable and the draft separate; publication/reassociation remains explicit.
  owned('directorDrafts',250).forEach((d,i)=>{if(!songs.get(d.songId).scene?.mmd)archiveError(`directorDrafts[${i}].songId`,'pack MMD du propriétaire absent.');director(d.director,`directorDrafts[${i}].director`);});
- owned('faceDrafts',250).forEach((d,i)=>{face(d.track,`faceDrafts[${i}].track`);if(root.PulseFaceDrafts)check(()=>root.PulseFaceDrafts.validate(d),`faceDrafts[${i}]`);});
- const physics=owned('physicsDrafts',250);if(root.PulsePhysicsDrafts)check(()=>root.PulsePhysicsDrafts.validateCollection(physics,raw.songs),'physicsDrafts');
+ owned('faceDrafts',250).forEach((d,i)=>{
+  const path='faceDrafts['+i+']',F=root.PulseFaceDrafts||(typeof require==='function'&&require('./face-drafts.js'));
+  ref(d.track?.sourceAsset,path+'.track.sourceAsset');
+  check(()=>F.validate(d),path);
+ });
+ const physics=owned('physicsDrafts',250);
+ if(physics.length){
+  const P=root.PulsePhysicsDrafts||(typeof require==='function'&&require('./physics-drafts.js'));
+  check(()=>P.validateCollection(physics,raw.songs),'physicsDrafts');
+ }
+ if(raw.catalog!==undefined){
+  if(!C.validateCatalog&&typeof require==='function')require('./live-core.js');
+  check(()=>C.validateCatalog({format:'DIVA-PULSE-CHART-CATALOG',version:1,entries:raw.catalog}),'catalog');
+ }
  const scoreKeys=new Set();archiveList(raw.scores??[],'scores',20000).forEach((old,i)=>{
   archiveObject(old,`scores[${i}]`);const chart=charts.get(old.songId)?.get(old.chartId);
   // Keep the historical filter for optional scores whose song/chart is gone.
@@ -4914,7 +4996,9 @@ async function unpack(file,opts={}){
  const head=new Uint8Array(await file.slice(0,HEADER).arrayBuffer());if(new TextDecoder().decode(head.slice(0,8))!==MAGIC)throw Error('Signature .pulsebundle inconnue.');const size=new DataView(head.buffer).getUint32(8,true);if(size>MAX_META||HEADER+size>file.size)throw Error('Longueur du manifeste invalide.');
  const bytes=await file.slice(HEADER,HEADER+size).arrayBuffer(),expected=Array.from(head.slice(12),v=>v.toString(16).padStart(2,'0')).join('');if(await digest(bytes)!==expected)throw Error('Manifeste altéré : empreinte différente.');
  let meta;try{meta=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{throw Error('Manifeste illisible.');}
- if(meta.format!=='DIVA-PULSE-BUNDLE'||meta.version!==1||meta.chunkSize!==CHUNK||meta.library?.format!=='DIVA-PULSE-LIBRARY')throw Error('Format binaire non pris en charge.');const raw=validateLibrary(meta.library),total=mediaCheck(raw.assets);if(file.size!==HEADER+size+total)throw Error('Médias tronqués ou données supplémentaires.');
+ if(meta?.format!=='DIVA-PULSE-BUNDLE'||meta.version!==1||meta.chunkSize!==CHUNK||meta.library?.format!=='DIVA-PULSE-LIBRARY')
+  throw Error('Format binaire non pris en charge. DIVA-PULSE-BUNDLE version 1 avec blocs de 1 Mio et bibliothèque attendus.');
+ const raw=validateLibrary(meta.library),total=mediaCheck(raw.assets);if(file.size!==HEADER+size+total)throw Error('Médias tronqués ou données supplémentaires.');
  const blobs=new Map();let at=HEADER+size,done=0;for(const a of raw.assets){const blob=file.slice(at,at+a.size,a.type),hs=await hashes(blob,{...opts,base:done,total});if(hs.some((h,i)=>h!==a.hashes[i]))throw Error('Média altéré : '+a.name);blobs.set(a.id,blob);at+=a.size;done+=a.size;}abort(opts.signal);
  return {raw,blobs,totalBytes:total};
 }
@@ -6423,6 +6507,9 @@ function rotationVector(q){q=S.normal(q);if(q[3]<0)q=q.map(x=>-x);const n=length
 function rotationFromVector(v){const n=length(v);return n<1e-10?[0,0,0,1]:[...mul(v,Math.sin(n/2)/n),Math.cos(n/2)];}
 function bounded(v,max){const n=length(v);return n>max?mul(v,max/n):v;}
 function normalize(raw={}){
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Réglages de dynamique secondaire invalides.');
+ if(raw.format!==undefined)throw Error('Format de dynamique secondaire inconnu. Utiliser les réglages V27.');
+ if(raw.version!==undefined&&raw.version!==27)throw Error('Version de dynamique secondaire inconnue. Utiliser des réglages V27.');
  const n=(key,d,lo,hi)=>{const v=raw[key]===undefined?d:Number(raw[key]);if(!Number.isFinite(v)||v<lo||v>hi)throw Error('Dynamique secondaire : '+key+' hors plage.');return v;};
  return {version:27,enabled:raw.enabled===true,gravity:n('gravity',9.8,0,100),damping:n('damping',.08,0,.95),iterations:Math.round(n('iterations',6,2,12)),ground:raw.ground===true,collisions:raw.collisions!==false,strength:n('strength',1,0,1)};
 }
@@ -7190,6 +7277,7 @@ const C=globalThis.PulseCore||(typeof require==='function'?require('./core.js'):
 function signature(value){return String(C.hashText(JSON.stringify(P.normalize(value||{}))));}
 function validate(raw){
  if(!raw||typeof raw.songId!=='string'||!raw.songId||raw.songId.length>180)throw Error('Brouillon dynamique : propriétaire invalide.');
+ if(raw.version!==undefined&&raw.version!==28)throw Error('Version du brouillon dynamique inconnue. Utiliser un brouillon V28.');
  if(!Number.isFinite(raw.updated)||raw.updated<0)throw Error('Brouillon dynamique : date invalide.');
  const base={id:'physics-draft:'+raw.songId,version:28,songId:raw.songId,updated:raw.updated};
  if(raw.discarded===true)return {...base,discarded:true};
@@ -12569,18 +12657,29 @@ void main() {
             if (d.getUint32(8, true) !== buffer.byteLength)
                 throw Error('Longueur GLB invalide.');
             let json = null, bin = null;
-            for (let p = 12; p + 8 <= buffer.byteLength;) {
-                let size = d.getUint32(p, true), type = d.getUint32(p + 4, true);
+            for (let p = 12; p < buffer.byteLength;) {
+                if (p + 8 > buffer.byteLength) throw Error('En-tête de bloc GLB tronqué.');
+                const size = d.getUint32(p, true), type = d.getUint32(p + 4, true);
                 if (p + 8 + size > buffer.byteLength)
                     throw Error('Bloc GLB tronqué.');
-                if (type === 0x4e4f534a)
-                    json = JSON.parse(new TextDecoder().decode(buffer.slice(p + 8, p + 8 + size)).trim());
-                if (type === 0x004e4942)
+                if (size % 4) throw Error('Bloc GLB non aligné sur quatre octets.');
+                if (p === 12 && type !== 0x4e4f534a) throw Error('Premier bloc GLB au format JSON attendu.');
+                if (type === 0x4e4f534a) {
+                    if (p !== 12) throw Error('Bloc JSON dupliqué dans le GLB.');
+                    try {
+                        json = JSON.parse(new TextDecoder('utf-8', {fatal:true}).decode(new Uint8Array(buffer,p+8,size)));
+                    } catch { throw Error('Description JSON du GLB illisible.'); }
+                }
+                if (type === 0x004e4942) {
+                    if (bin) throw Error('Bloc binaire dupliqué dans le GLB.');
                     bin = buffer.slice(p + 8, p + 8 + size);
+                }
                 p += 8 + size;
             }
             if (!json || !bin)
                 throw Error('GLB autonome avec géométrie embarquée requis.');
+            if (json.asset?.version !== '2.0' || (json.asset.minVersion !== undefined && json.asset.minVersion !== '2.0'))
+                throw Error('Version glTF non prise en charge. Ce lecteur GLB accepte les documents glTF 2.0.');
             if (json.extensionsRequired?.some(x => !['KHR_materials_unlit'].includes(x)))
                 throw Error('Extension GLB requise non prise en charge. Exporter sans Draco, Meshopt ou textures KTX2.');
             if ((json.buffers || []).some(b => b.uri))
@@ -16179,9 +16278,11 @@ if(typeof module!=='undefined')module.exports=root.PulseDirectorEdit;
   function readProject(raw, duration, assetIds) {
     if (!raw || raw.format !== 'DIVA-PULSE-DIRECTOR' || ![19,20].includes(raw.version)) throw Error('Format ou version Director non pris en charge (versions 19 ou 20 attendues).');
     if (!raw.director || typeof raw.director !== 'object' || Array.isArray(raw.director)) throw Error('Document Director absent ou invalide.');
+    if(raw.director.format!==undefined)throw Error('Format interne Director inconnu. Indiquer le format sur le document.');
+    if(raw.director.version!==undefined&&![19,20].includes(raw.director.version))throw Error('Version interne Director non prise en charge. Utiliser la version 19 ou 20.');
     const director = D.normalizeDirector({ ...structuredClone(raw.director), duration });
-    if(raw.version===19&&director.version===20)throw Error('Une phase de boucle exige le schéma Director 20.');
-    if(raw.director.version!==undefined&&![19,20].includes(raw.director.version))throw Error('Version interne Director non prise en charge.');
+    if(director.version===20&&(raw.version!==20||raw.director.version!==20))
+      throw Error('Une phase de boucle exige le schéma Director 20 dans le document et sa piste.');
     const ids = new Set(assetIds || []);
     for (const id of D.assetReferences({ mmdDirector: director })) if (!ids.has(id)) throw Error('Ce Director référence un autre pack MMD. Restaurer son .pulsepack.');
     return director;
@@ -16996,7 +17097,8 @@ function generate(song,{seed=0,mood='balanced'}={}){
  return validate(plan);
 }
 function validate(raw){
- if(!raw||raw.version!==20||!['auto','manual','off'].includes(raw.mode))throw Error('Spectacle automatique invalide.');
+ if(raw?.version!==20)throw Error('Spectacle automatique invalide. Version 20 requise.');
+ if(!['auto','manual','off'].includes(raw.mode))throw Error('Spectacle automatique invalide.');
  const p=clone(raw),dur=bounded(p.duration,.1,7200,'Durée');bounded(p.count,1,4,'Danseurs');if(!Number.isInteger(p.count))throw Error('Nombre de danseurs invalide.');
  if(!Number.isInteger(p.seed)||Math.abs(p.seed)>2147483647)throw Error('Graine invalide.');
  p.rhythm.tempoMap=C.tempoMap(p.rhythm);p.rhythm.originBeat=C.timeToBeat(p.rhythm,num(p.rhythm.gridOffset));list(p.sections,'Sections');list(p.stageTrack,'Décors');list(p.danceTracks,'Danseurs',4);if(p.danceTracks.length!==p.count)throw Error('Pistes de danse incomplètes.');
@@ -21740,7 +21842,6 @@ function install(app){
  async function prepareSupplement(song,sceneVersion,entries,report){
   const pack=song.scene?.mmd;
   if(!pack?.files?.some(f=>f.role==='model'))throw Error('Aucun modèle PMX/PMD. Importe le modèle et ses textures avant d’ajouter une animation ou une pose.');
-  if(report.invalidFiles.length)throw Error('Ajout annulé. '+report.invalidFiles.map(f=>f.name+' — '+f.error).join(' · '));
   if(entries.some(f=>!['vmd','vpd'].includes(f.kind)))throw Error('Pour compléter le pack, choisir uniquement des fichiers VMD ou VPD.');
   if(entries.some(f=>f.kind==='vmd'&&![f.info.motionCount,f.info.morphCount,f.info.cameraCount,f.info.lightCount,f.info.shadowCount,f.info.displayCount].some(Boolean)))
    throw Error('VMD sans clé utilisable.');
@@ -21891,6 +21992,9 @@ function install(app){
    }catch(err){if(e.role==='texture')e.decodeError=err.message;else{e.invalid=err.message;invalidFiles.push({name,error:err.message});}}
    await new Promise(r=>setTimeout(r,0));
   }
+  // Motions and poses have no individual confirmation checkbox. Do not
+  // silently save the rest of a pack if a supplied timeline is unreadable.
+  if(invalidFiles.length)throw Error('Ajout annulé. '+invalidFiles.map(f=>f.name+' — '+f.error).join(' · '));
   const candidates=entries.filter(f=>f.role==='model'||f.role==='accessory');
   let done=0;
   for(const e of candidates){
@@ -21924,7 +22028,11 @@ function install(app){
  app.commitMMDImport=async function(plan,{models,allowMissing=false,confirmAppend=false,nativeEffects=true,ensemble=null}={}){
   if(plan.append||supplements.has(plan))return commitSupplement(plan,confirmAppend===true);
   if(this.song?.id!==plan.songId||JSON.stringify(this.song.scene)!==plan.sceneVersion)throw Error('Le morceau ou la scène a changé : relancer le contrôle avant import.');
-  models||=plan.report.models.filter(m=>!m.blockers.length).slice(0,4).map(m=>m.name);
+  if(!models){
+   const blocked=plan.report.models.find(m=>m.blockers.length);
+   if(blocked)throw Error(blocked.name+' — '+blocked.blockers.join(' '));
+   models=plan.report.models.slice(0,4).map(m=>m.name);
+  }
   const reports=A.selectedReport(plan.report,models);if(!allowMissing&&[...reports,...(plan.report.accessories||[])].some(m=>m.missingTextures))throw Error('Textures manquantes/illisibles. Complète le dossier ou accepte explicitement le rendu incomplet.');
   const names=new Set(models),entries=plan.entries.filter(e=>e.role==='model'?names.has(e.name):!e.invalid&&!e.decodeError),ids=new Set(entries.map(e=>e.id));
   const pixelBytes=entries.filter(e=>e.role==='texture').reduce((n,e)=>n+(e.info.dimensions?.width||0)*(e.info.dimensions?.height||0)*4,0)*(Math.max(reports.length,plan.report.project?.models.length||0)+(plan.report.accessories?.length||0));
@@ -23247,7 +23355,20 @@ function install(app){
   $('faceClearKeys25').onclick=()=>{draft.keys=[];keys();preview();};
   $('faceSave25').onclick=()=>app.run(async()=>{draft=F.validate(fields());await app.saveFaceTrack(owner,draft,pendingAsset);app.closeModal();app.renderLibrary();app.toast('Piste visage enregistrée. Notes et VMD source inchangés.');},'Sauvegarde du visage…');
   $('faceExport25').onclick=()=>{try{const p=F.validate(fields());S.download(JSON.stringify({format:'DIVA-PULSE-FACE',version:p.version,track:{...p,sourceAsset:null}},null,2),owner.title+'.pulseface.json');}catch(e){app.toast(e.message,true);}};
-  $('faceImport25').onchange=e=>{const file=e.target.files[0];if(file)app.run(async()=>{if(file.size>4*1048576)throw Error('Piste visage limitée à 4 Mio.');const raw=JSON.parse(await file.text());if(raw.format!=='DIVA-PULSE-FACE'||![25,26,27,28].includes(raw.version))throw Error('Format de piste visage inconnu.');const next=F.validate({...raw.track,duration:owner.duration,sourceAsset:null});if(app.song!==owner||app.faceSession26!==session||!$('faceGraph25'))throw Error('Éditeur fermé ou morceau changé.');draft=next;pendingAsset=null;fill();keys();preview();$('faceMessage25').textContent='Piste importée dans le brouillon. Enregistrer pour l’appliquer.';},'Lecture de la piste visage…');};
+  $('faceImport25').onchange=e=>{
+   const file=e.target.files[0];
+   e.target.value='';
+   if(file)app.run(async()=>{
+    if(file.size>4*1048576)throw Error('Piste visage limitée à 4 Mio.');
+    let raw;
+    try{raw=JSON.parse(await file.text());}
+    catch{throw Error('Piste visage illisible. Choisir un fichier .pulseface.json valide.');}
+    const next=F.readDocument(raw,owner.duration);
+    if(app.song!==owner||app.faceSession26!==session||!$('faceGraph25'))throw Error('Éditeur fermé ou morceau changé.');
+    draft=next;pendingAsset=null;fill();keys();preview();
+    $('faceMessage25').textContent='Piste importée dans le brouillon. Enregistrer pour l’appliquer.';
+   },'Lecture de la piste visage…');
+  };
   $('faceCancel25').onclick=()=>app.closeModal();
  };
  $('modal').addEventListener('close',()=>{$('modal').classList.remove('face25-modal');});

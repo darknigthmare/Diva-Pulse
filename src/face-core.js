@@ -40,8 +40,28 @@ const LOOK={
 };
 const CHANNELS=Object.freeze([...ARTICULATIONS,...EMOTIONS,...Object.keys(LOOK),'blink']);
 function num(x,d,min,max,label){if(x===undefined)return d;if(typeof x!=='number'||!Number.isFinite(x)||x<min||x>max)throw Error(label+' hors plage.');return x;}
+// Editors may add a feature to an existing track. Only at file boundaries
+// must that feature fit the schema originally declared by the writer.
+const TRACK_VERSIONS=Object.freeze([25,26,27,28]);
+function readTrack(raw){
+ const track=validate(raw);
+ if(raw.version!==undefined&&track.version>raw.version)
+  throw Error('Piste visage V'+raw.version+' incompatible avec ces données. Version minimale V'+track.version+'.');
+ return track;
+}
+function readDocument(raw,duration){
+ if(raw?.format!=='DIVA-PULSE-FACE'||!TRACK_VERSIONS.includes(raw.version))
+  throw Error('Format de piste visage inconnu. Choisir un fichier DIVA-PULSE-FACE V25 à V28.');
+ if(!raw.track||typeof raw.track!=='object'||Array.isArray(raw.track))throw Error('Piste visage absente du document.');
+ const track=readTrack({...raw.track,duration,sourceAsset:null});
+ if((raw.track.version??track.version)>raw.version)
+  throw Error('Version de piste visage supérieure à celle du document V'+raw.version+'.');
+ return track;
+}
 function validate(raw){
  if(!raw||typeof raw!=='object'||Array.isArray(raw))throw Error('Piste visage invalide.');
+ if(raw.format!==undefined)throw Error('Format de piste visage inattendu. Le format se déclare sur le document.');
+ if(raw.version!==undefined&&!TRACK_VERSIONS.includes(raw.version))throw Error('Version de piste visage inconnue. Versions acceptées de 25 à 28.');
  if(!['off','audio','manual','viseme'].includes(raw.mode))throw Error('Mode visage inconnu.');
  const p={version:25,mode:raw.mode,duration:num(raw.duration,1,.01,MAX_SECONDS,'Durée visage'),offset:num(raw.offset,0,-30,30,'Décalage visage'),gain:num(raw.gain,1,0,3,'Gain visage'),maxOpen:num(raw.maxOpen,.8,0,1,'Ouverture maximale'),floor:num(raw.floor,.08,0,.8,'Seuil'),slot:num(raw.slot,-1,-1,3,'Danseur'),mouth:raw.mouth??'auto',blink:raw.blink??false,respectVmd:raw.respectVmd??true,sourceKind:raw.sourceKind??'mix',sourceAsset:raw.sourceAsset??null,sourceName:String(raw.sourceName||'').slice(0,180),sourceHash:raw.sourceHash??null,seed:num(raw.seed,25,0,2147483647,'Graine')};
  if(!Number.isInteger(p.slot)||!Number.isInteger(p.seed)||typeof p.mouth!=='string'||p.mouth.length>120||!p.mouth.trim())throw Error('Cible visage invalide.');
@@ -551,5 +571,5 @@ function apply(model,pose,plan,time,{current=null,previous=null,slot=0,lead=0,re
  const names=[...targets.keys()].map(m=>m.name),active=names.filter(name=>pose.morphs.get(name)>0);
  model.faceDiagnostic={actingBlocked,unmapped,mouth:active.join(' + ')||names[0]||null,missing:missing||!names.length,selected,blocked,fallback,open:active.reduce((a,name)=>a+pose.morphs.get(name),0),blink:blink?.name||null};
 }
-return {FPS,validate,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression,ownership,VOWELS,ARTICULATIONS,EMOTIONS,CHANNELS,visemeAt,availableCues,actingAt,blinkAt};
+return {FPS,validate,readTrack,readDocument,analyze,workerSource,sample,apply,pick,touches,blinkValue,expression,ownership,VOWELS,ARTICULATIONS,EMOTIONS,CHANNELS,visemeAt,availableCues,actingAt,blinkAt};
 });
