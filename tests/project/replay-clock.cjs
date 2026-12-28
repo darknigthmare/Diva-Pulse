@@ -93,3 +93,27 @@ for(const profile of ['standard','precision','accessible']){
         }
     });
 }
+
+test('A stale display pass cannot erase the timestamp of an already awarded HOLD',()=>{
+    const manual=C.validateChart({id:'stale',notes:[
+        {time:1,lane:0,type:'hold',duration:1},{time:1,lane:1},{time:2,lane:3}
+    ]});
+    for(const frames of [[],[1.05],[1.08,1.05],[.88,.8,1,1.01,1.025,1.05]]){
+        const e=new C.JudgeEngine(manual),inputs=[];
+        act(e,inputs,1,0,true);act(e,inputs,1,1,true);act(e,inputs,1,1,false);
+        e.update(1.1);
+        for(const t of frames)e.update(t);
+        assert.equal(e.lastTime,1.1);
+        act(e,inputs,1.05,0,false);
+        assert.deepEqual(inputs[3],{time:1.1,lane:0,down:false,judgedAt:1.05,settledAt:1.1});
+        act(e,inputs,2,3,true);act(e,inputs,2,3,false);e.update(3);
+        const live=e.finish(),r=take(e,inputs);
+        assert.equal(live.holdBonus,20);
+        assert.equal(live.score,3020);
+        for(const hz of [0,24,60,144,240])assert.deepEqual(playback(r,hz),live);
+        e.reset(0,3);
+        e.update(.9);
+        assert.equal(e.lastTime,.9);
+        assert.equal(e.holdBonus,0);
+    }
+});

@@ -165,7 +165,10 @@
         }
         clearInputs() { this.held.clear();this.heldSince.clear();this.chainArmed.clear(); this.activeHolds.clear(); }
         update(time, autoplay = false) {
-            if (!Number.isFinite(time) || this._updating)
+            // A stale display sample must not rewind the time already used
+            // to award a HOLD. An explicit seek calls reset(). Press/release
+            // still judge a late hardware event at its own timestamp.
+            if (!Number.isFinite(time) || this._updating || time < this.lastTime)
                 return;
             this._updating = true;
             try {

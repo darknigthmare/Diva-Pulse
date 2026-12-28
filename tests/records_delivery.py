@@ -31,11 +31,16 @@ with project(880,620) as p:
     p.keyboard.down('f')
     p.keyboard.up('f')
     p.evaluate("a.engine.update(1.1);a.audio.pausedAt=1.05")
+    # Force the stale presentation sample which used to erase the settled
+    # delivery time when the browser painted between these two operations.
+    p.evaluate("new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>r())))")
+    check('Le rafraîchissement tardif conserve les vingt points déjà attribués',
+          p.evaluate('a.engine.lastTime===1.1&&a.engine.holdBonus===20'))
     p.keyboard.up('d')
     p.evaluate("a.audio.pausedAt=2")
     p.keyboard.press('k')
     result=p.evaluate('end()')
-    check('Accord manuel classé avec les aides disponibles mais inutilisées',
+    check(f'Accord manuel classé avec les aides disponibles mais inutilisées {result}',
           result==[True,True,3020,False,3020,[3020],'play',True])
     check('Le relâchement après le calcul du bonus garde ses deux instants',
           p.evaluate("""()=>a.lastReplay.inputs.some(e=>!e.down&&e.time===1.1&&e.judgedAt===1.05)"""))

@@ -1587,9 +1587,9 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 36528,
+          "bytes": 36777,
           "path": "src/core.js",
-          "sha256": "d57107fdb2a6f3dd12da50f7de7a76e6ae2f04fddc59af4ad0456b9e0d45a8e0"
+          "sha256": "41dec9acd5f6aa8990f7ccd69d4d34dde7cbc248ac896ef61a5e3d5d530dc50e"
         }
       ],
       "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
