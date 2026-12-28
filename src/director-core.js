@@ -5,6 +5,7 @@
 'use strict';
 const legacy=root.PulseV10Core||(typeof require==='function'?require('./v10-core.js'):{});
 const C=root.PulseCore;
+const Path=root.PulsePath||(typeof require==='function'?require('./stage-path.js'):null);
 const finite=(x,d=0)=>x===undefined||x===null?d:Number(x);
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const lerp=(a,b,t)=>a+(b-a)*t;
@@ -13,12 +14,21 @@ function vector(x,d,label,min=-100,max=100){const a=x??d;if(!Array.isArray(a)||a
 function normalizeClip(c={},duration=7200){
  const start=number(c.start,0,0,duration,'Début du clip'),end=number(c.end,duration,0,duration,'Fin du clip');
  if(end<=start)throw Error('La fin du clip doit suivre son début.');
+ if(c.danceCycle!==undefined){
+  const cycle=c.danceCycle;
+  if(cycle?.version!==1||![6,8].includes(cycle.beats)||typeof cycle.swing!=='boolean'||
+    typeof cycle.crowd!=='boolean'||!Number.isFinite(cycle.phase)||Math.abs(cycle.phase)>16||
+    !Number.isFinite(c.proceduralEnergy)||c.proceduralEnergy<0||c.proceduralEnergy>1||
+    !['pose','step','wave','clap','reach','idol','spin'].includes(c.proceduralStyle))
+   throw Error('Cycle de danse MMD invalide.');
+ }
  return {...c,...(root.PulseMotionSync?.normalizeClip(c)||{}),id:String(c.id||''),start,end,motionAssetId:c.motionAssetId||null,rate:number(c.rate,1,.25,4,'Vitesse'),motionStart:number(c.motionStart,0,0,7200,'Départ VMD'),transition:Math.min(number(c.transition,0,0,5,'Transition'),end-start),loop:c.loop!==false,camera:!!c.camera};
 }
 function normalizeTrack(raw=[],kind='camera',duration=7200){
  if(!Array.isArray(raw)||raw.length>512)throw Error('Piste limitée à 512 clés.');
  const out=raw.map(k=>{
-  const a={...k,time:number(k.time,0,0,duration,'Instant de clé'),easing:['linear','smooth','step'].includes(k.easing)?k.easing:'smooth'};
+  const a={...k,time:number(k.time,0,0,duration,'Instant de clé'),easing:['linear','smooth','step','bezier'].includes(k.easing)?k.easing:'smooth'};
+  if(a.easing==='bezier'||k.curve!==undefined)a.curve=Path.curve(k.curve);
   if(kind==='camera')Object.assign(a,{yaw:number(k.yaw,0,-7200,7200,'Azimut'),pitch:number(k.pitch,10,-80,80,'Inclinaison'),distance:number(k.distance,7,.5,40,'Distance'),fov:number(k.fov,40,15,100,'Champ de vision'),target:vector(k.target,[0,1.6,0],'Cible caméra')});
   else Object.assign(a,{intensity:number(k.intensity,1,0,3,'Intensité'),color:vector(k.color,[1,1,1],'Couleur',0,1)});
   return a;
@@ -39,7 +49,7 @@ function normalizeDirector(raw={}){
  const formations=(raw.formations||[]).map(f=>{
   const lead=Math.round(number(f.lead,0,0,3,'Danseur principal'))%count;
   const positions=Array.from({length:count},(_,i)=>vector(f.positions?.[i],legacy.positions(count,spacing)[i],'Position'));
-  return {...f,time:number(f.time,0,0,duration,'Instant de formation'),lead,visible:Array.from({length:count},(_,i)=>f.visible?.[i]!==false),positions};
+  return {...f,...(f.path!==undefined?{path:Path.paths(f.path,count)}:{}),time:number(f.time,0,0,duration,'Instant de formation'),lead,visible:Array.from({length:count},(_,i)=>f.visible?.[i]!==false),positions};
  }).sort((a,b)=>a.time-b.time);
  for(let i=1;i<formations.length;i++)if(Math.abs(formations[i].time-formations[i-1].time)<1e-7)throw Error('Deux formations occupent le même instant.');
  if(raw.cuts!==undefined&&(!Array.isArray(raw.cuts)||raw.cuts.length>2000))throw Error('Coupes caméra invalides.');for(const c of raw.cuts||[]){number(c.time,0,0,duration,'Instant de coupe');if(!['auto','front','close','wide','orbit','high'].includes(c.camera))throw Error('Caméra de coupe inconnue.');}
@@ -58,16 +68,23 @@ function clipState(clips,time){
 }
 function motionFrame(motion,local,loop){
  // Compile and cache once, never flatten every bone track per render frame.
- if(motion._maxFrame===undefined){let max=0;for(const list of [...motion.boneTracks.values(),...motion.morphTracks.values(),motion.cameraTracks||[]])for(const k of list)max=Math.max(max,k.frame);motion._maxFrame=max;}
- const duration=motion._maxFrame/30;
+ if(motion._maxFrame===undefined){let max=0;for(const list of [...motion.boneTracks.values(),...motion.morphTracks.values(),motion.cameraTracks||[],motion.lightTracks||[],motion.shadowTracks||[],motion.displayTracks||[]])for(const k of list)max=Math.max(max,k.frame);motion._maxFrame=max;}
+ const duration=(motion.actorFrames??motion._maxFrame)/30;
  return (loop&&duration>0?(Math.max(0,local)%duration):Math.max(0,local))*30;
+}
+function sceneFrame(motion,seconds,loop,fallback){
+ if(motion.sceneFrames===undefined)return fallback;
+ const f=Math.max(0,seconds)*30;
+ return loop&&motion.sceneFrames?f%motion.sceneFrames:f;
 }
 function sampleTrack(track,time,kind='camera'){
  if(!track?.length)return null;
  if(time<=track[0].time)return {...track[0]};if(time>=track.at(-1).time)return {...track.at(-1)};
  let lo=0,hi=track.length-1;while(lo+1<hi){const m=(lo+hi)>>1;if(track[m].time<=time)lo=m;else hi=m;}
  const a=track[lo],b=track[hi];let t=(time-a.time)/(b.time-a.time);
- if(a.easing==='step')t=0;else if(a.easing!=='linear')t=t*t*(3-2*t);
+ if(a.easing==='step')t=0;
+ else if(a.easing==='bezier')t=Path.cubic(...a.curve.points,t);
+ else if(a.easing!=='linear')t=t*t*(3-2*t);
  if(kind==='light')return {intensity:lerp(a.intensity,b.intensity,t),color:a.color.map((v,i)=>lerp(v,b.color[i],t))};
  const delta=((b.yaw-a.yaw+540)%360+360)%360-180;
  return {yaw:a.yaw+delta*t,pitch:lerp(a.pitch,b.pitch,t),distance:lerp(a.distance,b.distance,t),fov:lerp(a.fov,b.fov,t),target:a.target.map((v,i)=>lerp(v,b.target[i],t))};
@@ -86,8 +103,13 @@ function autoShow(song,chart,director,motions=[]){
  d.cuts=autoCuts(song,chart);
  d.cameraTrack=sections.slice(0,512).map((s,i)=>({time:s.from,yaw:(i%2?1:-1)*(s.role==='chorus'?24:10),pitch:s.role==='solo'?4:12,distance:s.role==='solo'?5.4:8,fov:s.role==='chorus'?46:40,target:[0,1.6,0],easing:'smooth'}));
  d.lightTrack=sections.slice(0,512).map(s=>({time:s.from,intensity:s.role==='chorus'?1.25:s.role==='break'?.65:1,color:s.role==='chorus'?[1,.85,.93]:[.82,.94,1],easing:'smooth'}));
- // A rotating lead must actually receive the central slot of a solo formation.
- d.formations=(d.formations||[]).map(f=>{if(f.kind==='solo'&&f.lead>0){const p=f.positions;[p[0],p[f.lead]]=[p[f.lead],p[0]];}return f;});
+ const framing=root.PulseFraming||(typeof require==='function'&&require('./stage-framing.js'));
+ const forms=[];
+ for(const f of d.formations||[]){
+  const layout=framing.formation(forms.at(-1),{...f,count:d.count});
+  forms.push({...f,...layout});
+ }
+ d.formations=forms;
  return normalizeDirector(d);
 }
 function assetReferences(scene){
@@ -103,7 +125,7 @@ function remapScene(scene,idMap){
  if(s.mmdDirector){s.mmdDirector=normalizeDirector(s.mmdDirector);for(const slot of s.mmdDirector.slots){slot.modelAssetId=lookup(slot.modelAssetId);slot.motionAssetId=lookup(slot.motionAssetId);for(const c of slot.clips)c.motionAssetId=lookup(c.motionAssetId);}}
  return s;
 }
-root.PulseDirector={normalizeClip,normalizeTrack,normalizeDirector,clipState,motionFrame,sampleTrack,cameraPose,autoShow,autoCuts,assetReferences,remapScene};
+root.PulseDirector={normalizeClip,normalizeTrack,normalizeDirector,clipState,motionFrame,sceneFrame,sampleTrack,cameraPose,autoShow,autoCuts,assetReferences,remapScene};
 Object.assign(legacy,{normalizeClip,normalizeDirector,autoShow,autoCuts});
 if(typeof module!=='undefined')module.exports=root.PulseDirector;
 })(typeof window!=='undefined'?window:globalThis);

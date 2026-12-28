@@ -1,6 +1,25 @@
 .face25-modal{max-width:1050px;width:calc(100vw - 24px)}
 .face25-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
 .face25-options label{min-width:0}.face25-options select{width:100%}
+#visemePanel{margin:14px 0;padding:12px;border:1px solid #324951;border-radius:10px}
+#visemePanel summary{cursor:pointer;color:#72efd4;font-weight:700}
+#visemePanel .buttons{margin:12px 0}
+#visemeList,#visemePanel input{width:100%;min-width:0;box-sizing:border-box}
+#visemeStatus{color:#f4dc95}
+#voiceCues{padding:14px;border:1px solid #34706e;border-radius:12px;background:#0a1c29}
+#voiceCues h3{margin:0 0 14px;font-size:1rem}
+#voiceCues #voiceStatus{color:#72efd4;font-weight:650;font-size:.81rem}
+#voiceMethod{margin:0 0 12px}
+#modal:has(.acting-split) #voiceCues .buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:8px}
+#modal:has(.acting-split) #voiceCues .buttons>*{min-height:44px}
+#modal #voiceCues #voiceFilter[hidden],#modal #voiceCues #voiceLabel[hidden],#modal #voiceCues button[hidden]{display:none}
+#voiceFilter:not([hidden]){display:flex;align-items:center;gap:8px;color:#d4edea;min-height:36px}
+#voiceFilter input{accent-color:#72efd4}
+#voiceCues #voiceAccept{color:#09282d;background:#72efd4;font-weight:750;border-color:#72efd4}
+#voiceCues #voiceAccept:hover{background:#a4f9e6}
+#voiceCues p:last-child{margin-bottom:0}
+#voiceList,#voiceStyle{width:100%;max-width:100%;margin-bottom:12px}
+#voiceTry[aria-pressed=true]{color:#091729;background:#ffd27a;border-color:#ffd27a}
 #faceGraph25{display:block;width:100%;height:120px;border:1px solid #324951;border-radius:10px;margin-top:16px}
 #faceCursor25{width:100%}.face25-key{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0}
 #faceKeys25{max-height:220px;overflow:auto}#faceGuide25{max-width:100%}
@@ -23,3 +42,136 @@ dialog#modal:has(#faceGraph25){width:min(1050px,calc(100vw - 24px));max-width:ca
 #modal:has(#faceGraph25) .buttons{display:flex;flex-wrap:wrap;align-items:stretch;gap:10px}
 #modal:has(#faceGraph25) .buttons>*{flex:1 1 210px}
 @media(max-width:600px){#modal:has(#faceGraph25) .buttons{display:grid;grid-template-columns:1fr}#modal:has(#faceGraph25) .buttons>*{width:100%;box-sizing:border-box}}
+
+/* Phone editing uses the same teal, amber and lavender as the stage.
+   Slot-independent controls remain usable at 320 CSS pixels. */
+#actingStudio {
+  border-block: 1px solid #345160;
+  margin: 20px 0;
+  padding: 18px 0 8px;
+  color: #edf5fd;
+  font-variant-numeric: tabular-nums;
+}
+#actingStudio h3 { margin: 0 0 4px; font-size: 1.15rem }
+#actingPosition { font-weight: 700; font-size: .9rem; color: #ffd27a }
+#actingStrip {
+  display:block;
+  width: 100%;
+  height: clamp(66px, 9vw, 104px);
+  margin: 12px 0;
+  border-radius: 8px;
+  cursor: crosshair;
+}
+.acting-head,.acting-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+.acting-head { justify-content: space-between }
+.acting-row label:not(.check) { display: flex; align-items: center; gap: 7px; margin: 0 }
+.acting-row :is(button,select) { width: auto; min-height: 42px; padding: 9px 13px }
+#actingStudio p,.acting-nudge { margin: 12px 0; font-size: .9rem; line-height: 1.5 }
+#actingStudio p:empty { display: none }
+.acting-hint { color: #b6cadd }
+#actingStudio details { border-top: 1px solid #273c51; padding: 0 2px }
+#actingStudio details[open] { padding-bottom: 12px }
+#actingStudio summary { color: #82eeda; font-weight: 750; padding: 14px 0; cursor: pointer }
+.acting-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(204px,100%),1fr));
+  align-items: end;
+  gap: 12px;
+  margin: 14px 0;
+}
+#actingStudio :is(input:not([type=checkbox]),select),.acting-grid label { min-width: 0; box-sizing: border-box }
+.acting-grid :is(input,select),#actingKeys { width: 100% }
+.acting-grid input[type=range] { height: 38px; accent-color: #69ebd2 }
+#actingStudio [role=status] { color: #f9d692 }
+#actingStudio :is(button,select,input):focus-visible,.acting-nudge :focus-visible { outline: 2px solid #ffe18f; outline-offset: 3px }
+@media(max-width:520px) {
+  #actingStudio .acting-head { gap:12px }
+  .acting-row { justify-content:flex-start }
+  #actingStudio .acting-row label { flex: 1 1 130px; flex-wrap:wrap }
+  #actingStudio .acting-row button { min-height:44px }
+  .acting-nudge > label { flex-basis:100% }
+  #actingStudio #faceListen { flex-basis:100% }
+}
+
+/* Keep the portrait and its transport in sight during edits on a wide screen. */
+#modal:has(.acting-split) { width:min(1220px,calc(100vw - 24px)) }
+#modal:has(.acting-split) #modalContent>.dialog { padding:clamp(16px,2.4vw,30px) }
+#modal:has(.acting-split) .dialog h2 { margin:6px 0; font-size:clamp(21px,2.5vw,30px) }
+#modal:has(.acting-split) #faceDraftStatus26 { color:#80e6d2; margin:-6px 0 12px }
+.acting-split {
+  display:grid;
+  grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);
+  align-items:start;
+  gap:clamp(16px,2.5vw,32px);
+  margin-bottom:16px;
+  padding-top:16px;
+  border-top:1px solid #345160;
+}
+.acting-tools,.acting-preview { min-width:0 }
+.acting-preview #faceStage25 { margin:0 }
+.acting-preview #faceGraph25 { height:54px; margin:9px 0 }
+.acting-preview :is(#faceCursor25,#faceGraph25) { accent-color:#72efd4; box-sizing:border-box }
+#modal .acting-preview label { margin:8px 0 }
+.acting-preview #actingStudio { border-bottom:none; margin:9px 0 0; padding:12px 0 0 }
+.acting-preview #actingStrip { height:76px; margin:10px 0 }
+.acting-preview #actingStudio h3 { font-size:1rem }
+.acting-preview #actingStudio .acting-hint { font-size:.79rem; line-height:1.35 }
+.acting-tools .face25-options { grid-template-columns:repeat(2,minmax(0,1fr)); margin:0 0 14px; gap:12px }
+#modal .acting-tools :is(label,.buttons) { margin:0 }
+#modal .acting-tools label:not(.check,.acting-file) { display:grid; gap:5px }
+#modal:has(.acting-split) .acting-tools .buttons { margin-block:12px; align-items:stretch }
+#modal:has(.acting-split) .acting-tools .buttons>* {
+  padding:10px 12px;
+  flex-basis:160px;
+  white-space:normal;
+}
+.acting-tools :is(select,input:not([type=checkbox])) { width:100%; min-width:0; box-sizing:border-box }
+#modal .acting-tools details { padding:0; border:0; border-top:1px solid #324951; border-radius:0; margin:0 }
+#modal .acting-tools details[open] { padding-bottom:12px }
+.acting-tools summary { font-size:.93rem; color:#82eeda; font-weight:750; padding:14px 0; cursor:pointer }
+#modal .acting-tools details[open] :is(label,.buttons) { margin-block:10px }
+#modal .acting-tools .acting-grid label { margin:0 }
+#modal .acting-tools .acting-file {
+  position:relative;
+  display:flex;
+  min-height:44px;
+  align-items:center;
+  justify-content:center;
+  padding:10px 12px;
+  border:1px dashed #568080;
+  border-radius:9px;
+  background:#102f3a;
+  color:#b0f4e3;
+  font-size:.76rem;
+  text-align:center;
+  cursor:pointer;
+}
+.acting-file:focus-visible { outline:2px solid #ffd27a; outline-offset:3px }
+.acting-tools .acting-file input[type=file] {
+  position:absolute;
+  opacity:0;
+  pointer-events:none;
+  width:1px;
+  height:1px;
+  padding:0;
+  clip-path:inset(100%);
+}
+.acting-tools [role=status]:empty { display:none }
+.acting-tools [role=status] { color:#ffe192 }
+@media(min-width:901px) and (min-height:690px) {
+  .acting-preview { position:sticky; top:12px }
+  .acting-preview #faceStage25 { max-height:clamp(140px,25vh,260px) }
+}
+@media(max-width:900px) {
+  .acting-split { grid-template-columns:minmax(0,1fr); gap:8px }
+  .acting-preview #faceStage25 { max-height:240px }
+}
+@media(max-width:410px) {
+  .acting-tools .face25-options { grid-template-columns:minmax(0,1fr) }
+}

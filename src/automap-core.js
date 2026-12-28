@@ -75,18 +75,261 @@ function analyzeMusicPCM(input,sr=22050,progress=()=>{}) {
   }
   const total=onsets.reduce((s,o)=>s+o.strength,0),alignment=total?best/total:0;
   const tempoWindows=[];for(let t=0;t<duration;t+=12){const a=Math.floor(t*sr/hop),b=Math.min(frames,Math.floor((t+16)*sr/hop));if(b-a<4*sr/hop)continue;const s=tempoScores(a,b)[0];if(s?.score>.08)tempoWindows.push({from:t,to:Math.min(duration,t+16),bpm:s.bpm,correlation:+s.score.toFixed(3)});}
-  const reliable=tempoWindows.filter(w=>w.correlation>.32),variableTempo=reliable.some(w=>{const d=Math.min(...[.5,1,2].map(m=>Math.abs(Math.log(w.bpm/(bpm*m)))));return d>.09;});
-  const confidence=onsets.length<4?0:clamp(.6*alignment+.4*(scores[0]?.score||0),0,.97)*(variableTempo?.7:1);
+  // A 16 s correlation window can hide an entire short verse. Also examine
+  // sustained runs of consecutive beats. Alternating swing intervals and
+  // sparse breaks cannot establish a second tempo on their own.
+  const runs=[];
+  let first=0;
+  for(let i=1;i<=onsets.length;i++){
+    const count=i-1-first;
+    const step=count>0?(onsets[i-1].time-onsets[first].time)/count:0;
+    const gap=i<onsets.length?onsets[i].time-onsets[i-1].time:Infinity;
+    if(gap>=.28 && gap<=1 && (!count || Math.abs(gap-step)<Math.max(.018,step*.045)))continue;
+    if(count>=6 && count*step>=3)runs.push({from:onsets[first].time,to:onsets[i-1].time,
+        bpm:+(60/step).toFixed(3),correlation:+Math.min(.94,.65+count*.02).toFixed(3)});
+    first=(gap>=.28&&gap<=1)?i-1:i;
+  }
+  const shortChange=runs.length>=2 && runs.length<=48 &&
+    runs.reduce((n,r)=>n+r.to-r.from,0)>duration*.65 &&
+    runs.slice(1).some((r,i)=>Math.abs(r.from-runs[i].to)<.5 &&
+        Math.abs(Math.log(r.bpm/runs[i].bpm))>.075 && Math.abs(Math.log(r.bpm/runs[i].bpm))<.42);
+  if(shortChange){
+    tempoWindows.splice(0,tempoWindows.length,...runs);
+    bpm=runs[0].bpm;
+    beat=60/bpm;
+    phase=runs[0].from%beat;
+    if(beat-phase<.01)phase=0;
+    tempoWindows[0].from=0;
+  }
+  // Track observed accents with a slowly moving period. A missing beat can
+  // advance the clock but has no weight in the fit and never becomes a note.
+  function follow(period){
+    const firstStrong=onsets.find(o=>o.strength>=.68)||onsets[0];
+    const trace=[{t:firstStrong.time,w:firstStrong.strength}];
+    let last=firstStrong.time,local=period,from=0;
+    const recent=[];
+    while(last+local<onsets.at(-1).time+local*.17&&trace.length<3000){
+      const predicted=last+local,r=local*.225;
+      let best=null,value=0;
+      while(onsets[from]?.time<predicted-r)from++;
+      for(let i=from;onsets[i]?.time<predicted+r;i++){
+        const item=onsets[i],error=(item.time-predicted)/r;
+        const weight=item.strength-.56*error*error;
+        if(weight>value){best=item;value=weight;}
+      }
+      const t=best?.time??predicted;
+      if(best&&trace.at(-1).w>0){
+        recent.push(t-last);
+        if(recent.length>4)recent.shift();
+        local=Math.min(period*1.45,Math.max(period*.67,recent.reduce((s,v)=>s+v,0)/recent.length));
+      }
+      trace.push({t,w:best?.strength||0});
+      last=t;
+    }
+    while(trace.length>1&&trace.at(-1).w<.52)trace.pop();
+    const support=trace.reduce((s,r)=>s+r.w,0)/trace.length;
+    return {trace,support,period};
+  }
+
+  // A single greedy pass can jump to an offbeat during a spoken passage.
+  // Keep a small number of alternative phases for uncertain passages. The
+  // linked history avoids copying the rest of the track at every onset.
+  function pathFollow(period){
+    const firstStrong=onsets.find(o=>o.strength>=.68)||onsets[0];
+    let paths=[{t:firstStrong.time,w:firstStrong.strength,period,score:0}];
+    const end=onsets.at(-1).time,complete=[];
+    for(let n=1;n<3000&&paths.length;n++){
+      const candidates=[];
+      for(const path of paths){
+        const dt=path.period,predicted=path.t+dt;
+        if(predicted>end+dt*.22){
+          complete.push(path);
+          continue;
+        }
+        // Keep a weak beat hypothesis when speech or a sustained note has
+        // obscured the attack. The missing observation cannot create a note.
+        candidates.push({prev:path,t:predicted,w:0,period:dt,score:path.score-.44});
+        const r=dt*.3;
+        let lo=0,hi=onsets.length;
+        while(lo<hi){
+          const mid=(lo+hi)>>1;
+          if(onsets[mid].time<predicted-r)lo=mid+1;else hi=mid;
+        }
+        for(let i=lo;onsets[i]?.time<predicted+r;i++){
+          const event=onsets[i],error=(event.time-predicted)/dt;
+          const local=dt*(1+.56*error);
+          if(local<period*.66||local>period*1.48)continue;
+          const score=path.score+event.strength-.43-6*error*error-.1*Math.abs(Math.log(local/period));
+          candidates.push({prev:path,t:event.time,w:event.strength,period:local,score});
+        }
+      }
+      const used=new Set();
+      paths=[];
+      candidates.sort((a,b)=>b.score-a.score);
+      for(const p of candidates){
+        const key=Math.round(p.t*70)*256+Math.round(p.period*60);
+        if(used.has(key))continue;
+        paths.push(p);used.add(key);
+        if(paths.length===16)break;
+      }
+    }
+    const last=complete.sort((a,b)=>b.score-a.score)[0];
+    const trace=[];
+    for(let n=last;n;n=n.prev)trace.push({t:n.t,w:n.w});
+    trace.reverse();
+    while(trace.length>1&&trace.at(-1).w<.52)trace.pop();
+    const support=trace.reduce((s,r)=>s+r.w,0)/trace.length;
+    return {trace,support,period};
+  }
+
+  // Piecewise linear time against beat number, with shared endpoints.
+  // Penalize a new tempo segment, cap outlier cost, and require three beats
+  // per segment. The finite window also bounds work on a ten-minute track.
+  function fit(trace){
+    const n=trace.length,loss=new Float64Array(n).fill(Infinity),prev=new Int32Array(n).fill(-1);
+    loss[0]=0;
+    for(let i=3;i<n;i++){
+      if(trace[i].w<.45&&i!==n-1)continue;
+      for(let j=Math.max(0,i-96);j<=i-3;j++){
+        if(!Number.isFinite(loss[j]))continue;
+        const step=(trace[i].t-trace[j].t)/(i-j);
+        if(step<.24||step>1.5)continue;
+        let score=loss[j]+5;
+        for(let k=j+1;k<i&&score<loss[i];k++){
+          const err=trace[k].t-trace[j].t-(k-j)*step;
+          score+=trace[k].w*Math.min(9,err*err/.000225);
+        }
+        if(score<loss[i]){loss[i]=score;prev[i]=j;}
+      }
+    }
+    const fitted=[];
+    for(let i=n-1;i>0;i=prev[i]){
+      const j=prev[i];
+      if(j<0)return [];
+      const bpm=60*(i-j)/(trace[i].t-trace[j].t);
+      const support=trace.slice(j,i+1).reduce((s,r)=>s+r.w,0)/(i-j+1);
+      fitted.unshift({from:j?+trace[j].t.toFixed(6):0,to:i===n-1?duration:+trace[i].t.toFixed(6),
+        bpm:+bpm.toFixed(4),correlation:+Math.min(.97,support).toFixed(3)});
+    }
+    return fitted;
+  }
+
+  // Look at the phase of offbeats, not just consecutive pairs of attacks.
+  // A ternary subdivision has a strong first third too. It is not swing.
+  function swingEvidence(trace){
+    let straight=0,early=0,late=0,cycles=0,index=0;
+    for(let i=1;i<trace.length;i++){
+      const lo=trace[i-1],hi=trace[i];
+      if(lo.w<.35||hi.w<.35)continue;
+      cycles++;
+      while(onsets[index]?.time<lo.t)index++;
+      for(let j=index;onsets[j]?.time<hi.t;j++){
+        const o=onsets[j],phase=(o.time-lo.t)/(hi.t-lo.t);
+        if(o.strength<.17)continue;
+        if(Math.abs(phase-.5)<.065)straight+=o.strength;
+        if(Math.abs(phase-1/3)<.067)early+=o.strength;
+        if(Math.abs(phase-2/3)<.067)late+=o.strength;
+      }
+    }
+    return cycles>=8&&late>=cycles*.31&&late>2.3*straight&&late>2.5*early;
+  }
+
+  let traced=null,tempoMethod='correlation',pulseSupport=0,octaveAmbiguous=false,expressive=false;
+  if(!shortChange&&onsets.length>=16){
+    let pick=follow(beat);
+    // A broad kick recurring at half speed can win the correlation even
+    // when the intervening beats are stronger. Require sustained accents,
+    // a close rival, and keep the ambiguity visible to the chart author.
+    if(bpm<=105&&candidates.some(v=>Math.abs(v.bpm/(2*bpm)-1)<.025&&v.score>.78*scores[0].score)){
+      const twice=follow(beat/2);
+      // In an accented click track every alternate pulse may be just as
+      // strong. Prefer the grid accounting for all attacks, with a warning.
+      const strong=onsets.filter(o=>o.strength>.6).length;
+      const allAttacks=strong>=twice.trace.length*.85&&strong<=twice.trace.length*1.1&&twice.support>.92;
+      // Dense mixes may have a very strong backbeat. Do not ignore the
+      // intervening pulses when both clocks have consistent strong support.
+      const close=twice.support>.86*pick.support&&twice.support>.79;
+      if(twice.trace.length>=24&&twice.support>.76&&(twice.support>pick.support+.045||allAttacks||close)){
+        pick=twice;
+        octaveAmbiguous=true;
+      }
+    }else if(bpm>=155&&candidates.some(v=>Math.abs(v.bpm*2/bpm-1)<.07)){
+      const half=follow(beat*2);
+      if(half.trace.length>=16&&half.support>.74&&half.support>pick.support+.16){
+        pick=half;
+        octaveAmbiguous=true;
+      }
+    }
+    if(pick.trace.length>=16&&pick.support>.45&&pick.support<.93){
+      const alternate=pathFollow(pick.period);
+      const ratio=alternate.trace.length/pick.trace.length;
+      if(alternate.support>pick.support+.03&&ratio>.9&&ratio<1.10)pick=alternate;
+    }
+    const {trace,support}=pick;
+    const span=trace.at(-1).t-trace[0].t;
+    if(trace.length>=16&&support>=.70&&span>=.68*duration){
+      const slopes=[];
+      for(let i=6;i<trace.length;i+=3)slopes.push((trace[i].t-trace[i-6].t)/6);
+      slopes.sort((a,b)=>a-b);
+      const range=slopes[Math.floor(.9*slopes.length)]/slopes[Math.floor(.1*slopes.length)];
+      const variable=range>1.072;
+      const fitted=variable?fit(trace):[];
+      if(!variable||fitted.length>1&&fitted.length<=512&&fitted.every(w=>w.correlation>.4)){
+        traced=trace;
+        pulseSupport=+support.toFixed(3);
+        if(variable){
+          tempoMethod='accents';
+          tempoWindows.splice(0,tempoWindows.length,...fitted);
+          bpm=fitted[0].bpm;
+          expressive=fitted.length>=4&&fitted.some((e,i)=>i&&e.bpm>fitted[i-1].bpm*1.035)&&
+            fitted.some((e,i)=>i&&e.bpm<fitted[i-1].bpm*.965);
+        }else if(octaveAmbiguous){
+          // Regress the chosen pulse positions again after an octave switch.
+          // Doubling an integer autocorrelation lag accumulates timing error.
+          let sw=0,sx=0,sy=0,sxx=0,sxy=0;
+          for(let i=0;i<trace.length;i++){
+            const {t,w}=trace[i];
+            sw+=w;sx+=w*i;sy+=w*t;sxx+=w*i*i;sxy+=w*i*t;
+          }
+          const slope=(sw*sxy-sx*sy)/(sw*sxx-sx*sx);
+          bpm=60/(slope>.24&&slope<1.5?slope:pick.period);
+        }
+        if(variable||octaveAmbiguous){
+          beat=60/bpm;
+          phase=trace[0].t%beat;
+          if(beat-phase<.01)phase=0;
+        }
+      }
+    }
+  }
+
+  const reliable=tempoWindows.filter(w=>w.correlation>.32&&w.to-w.from>=5);
+  const variableTempo=shortChange||tempoMethod==='accents'||!traced&&reliable.some(w=>{
+    const d=Math.min(...[.5,1,2].map(m=>Math.abs(Math.log(w.bpm/(bpm*m)))));
+    return d>.09;
+  });
+  const globalConfidence=clamp(.6*alignment+.4*(scores[0]?.score||0),0,.97);
+  const confidence=onsets.length<4?0:Math.min(octaveAmbiguous?.47:.97,
+    Math.max(globalConfidence,pulseSupport*.86)*(variableTempo?.7:1));
   const energy=[],regions=[];let from=null;
   for(let j=0;j<env.length;j+=10){const time=j*small/sr;let v=0;for(let k=j;k<Math.min(env.length,j+10);k++)v=Math.max(v,env[k]);energy.push({time:+time.toFixed(6),value:clamp(v/maxEnv)});if(v>gate&&from===null)from=time;if((v<=gate||j+10>=env.length)&&from!==null){const to=v>gate?duration:time;if(to-from>.03)regions.push({from,to});from=null;}}
   const merged=[];for(const r of regions){if(merged.length&&r.from-merged.at(-1).to<.12)merged.at(-1).to=r.to;else merged.push({...r});}
   const warnings=[];
   if(confidence<.5)warnings.push('Pulsation incertaine : timings des attaques conservés, grille à vérifier.');
-  if(variableTempo)warnings.push('Variations de tempo probables : quantification automatique désactivée. La grille reste indicative.');
+  if(variableTempo)warnings.push('Variations de tempo probables. Écoute les changements de grille dans le Studio.');
+  if(octaveAmbiguous)warnings.push('Pulsation double possible. La grille proposée suit les accents les plus marqués.');
+  if(expressive)warnings.push('Rubato probable. Vérifie les accélérations et ralentissements dans le Studio.');
+  const alternatives=candidates.filter(x=>x.rank>=scores[0].rank*.9 && Math.abs(Math.log(x.bpm/bpm))>.15);
+  if(alternatives.length)warnings.push('Plusieurs pulsations possibles. Vérifie aussi '+alternatives.map(x=>x.bpm).join(', ')+' BPM.');
+  const gaps=onsets.slice(1).map((o,i)=>o.time-onsets[i].time);
+  const pairs=gaps.slice(1).filter((g,i)=>Math.abs(g+gaps[i]-beat)<.025 &&
+    Math.abs(Math.max(g,gaps[i])/Math.min(g,gaps[i])-2)<.3);
+  const swing=pairs.length>=6&&pairs.length>gaps.length*.45||!!traced&&swingEvidence(traced);
+  if(swing)warnings.push('Swing probable. Conserve les temps des attaques ou vérifie la grille ternaire.');
   if(clip/(length*ch.length)>.005)warnings.push('Audio probablement écrêté : certaines attaques peuvent être moins précises.');
   if(onsets.length<8)warnings.push('Très peu d’attaques : les cinq difficultés peuvent rester proches.');
   progress(1,'Analyse terminée');
-  return {version:6,algorithm:'multiband-family-v6',duration,bpm:+bpm.toFixed(3),phase:+phase.toFixed(6),confidence:+confidence.toFixed(3),onsets,energy,regions:merged,tempoWindows,variableTempo,silent:false,candidates:candidates.map(x=>x.bpm),tempoCandidates:candidates.map(x=>({bpm:x.bpm,correlation:+x.score.toFixed(3)})),warnings,channels:ch.length,clippingRatio:clip/(length*ch.length)};
+  return {version:6,algorithm:'multiband-family-v6',duration,bpm:+bpm.toFixed(3),phase:+phase.toFixed(6),confidence:+confidence.toFixed(3),onsets,energy,regions:merged,tempoWindows,tempoMethod,pulseSupport,octaveAmbiguous,expressive,variableTempo,swing,silent:false,candidates:candidates.map(x=>x.bpm),tempoCandidates:candidates.map(x=>({bpm:x.bpm,correlation:+x.score.toFixed(3)})),warnings,channels:ch.length,clippingRatio:clip/(length*ch.length)};
 }
 
 const PROFILES=Object.freeze([
@@ -97,19 +340,27 @@ const PROFILES=Object.freeze([
  {difficulty:'EX EXTREME',gap:.0875,sameGap:.0875,peak:13,sustained:8,target:6.5,fraction:1,approach:1.3,maxChord:4}
 ]);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const controls=root.PulsePatterns||(typeof require==='function'?require('./pattern-controls.js'):null);
 function mappingOptions(opts={}){
  const density=Number(opts.density??1),bpm=opts.bpm==null||opts.bpm===''?undefined:Number(opts.bpm),seed=Number(opts.seed??1),style=opts.style||'ribbon',focus=opts.focus||'balanced';
  if(!Number.isFinite(density)||density<.5||density>1.5)throw Error('Densité attendue entre 0,5 et 1,5.');
  if(bpm!==undefined&&(!Number.isFinite(bpm)||bpm<40||bpm>300))throw Error('BPM imposé attendu entre 40 et 300.');
  if(!Number.isSafeInteger(seed)||Math.abs(seed)>2147483647)throw Error('Graine entière attendue (±2 147 483 647).');
  if(!['ribbon','arc','orbit'].includes(style)||!['balanced','percussive','bright'].includes(focus))throw Error('Profil musical ou disposition inconnu.');
- return {...opts,density,bpm,seed,style,focus,quantize:opts.quantize!==false,holds:opts.holds!==false,slides:opts.slides!==false,chords:opts.chords!==false};
+ return {...opts,density,bpm,seed,style,focus,device:controls.profile(opts.device),quantize:opts.quantize!==false,holds:opts.holds!==false,slides:opts.slides!==false,chords:opts.chords!==false};
 }
 function atEnergy(a,time){if(!a.energy?.length)return 1;let i=C.lowerBound(a.energy,time);return Math.max(a.energy[Math.min(i,a.energy.length-1)]?.value||0,a.energy[Math.max(0,i-1)]?.value||0);}
 function inRegion(a,time){if(!a.regions?.length)return true;return a.regions.some(r=>time>=r.from-.018&&time<=r.to+.018);}
 function estimateTempoMap(analysis){
- const base=Math.max(40,Math.min(300,+analysis?.bpm||120)),duration=Math.max(.1,+analysis?.duration||0),wins=(analysis?.tempoWindows||[]).filter(w=>Number.isFinite(+w.bpm)&&Number.isFinite(+w.from)&&(+w.correlation||0)>=.24).sort((a,b)=>a.from-b.from);
+ const base=Math.max(40,Math.min(300,+analysis?.bpm||120)),duration=Math.max(.1,+analysis?.duration||0),wins=(analysis?.tempoWindows||[]).filter(w=>Number.isFinite(+w.bpm)&&+w.bpm>=20&&+w.bpm<=400&&Number.isFinite(+w.from)&&(+w.correlation||0)>=.24).sort((a,b)=>a.from-b.from);
  if(!wins.length||!analysis?.variableTempo)return [{time:0,bpm:+base.toFixed(3),confidence:+(analysis?.confidence||0).toFixed(3)}];
+ // A tracked grid already has common endpoints. Moving them to the
+ // centres of correlation windows would reintroduce drift after each phrase.
+ if(analysis.tempoMethod==='accents'&&wins.length===analysis.tempoWindows.length&&
+    wins.length<=512&&wins[0].from===0&&wins.every((w,i)=>w.bpm>=40&&w.bpm<=250&&
+      w.from>=0&&w.from<duration&&w.correlation<=1&&(!i||w.from>wins[i-1].from+.01))){
+   return wins.map(w=>({time:+w.from,bpm:+w.bpm,confidence:+w.correlation}));
+ }
  const normalize=b=>{let x=+b;while(x<base*.66)x*=2;while(x>base*1.55)x/=2;return Math.max(40,Math.min(300,x));};
  const raw=[{time:0,bpm:base,confidence:+(analysis?.confidence||0)}];
  for(const w of wins){const bpm=normalize(w.bpm),prev=raw.at(-1);if(Math.abs(Math.log(bpm/prev.bpm))<.025)continue;raw.push({time:Math.max(0,Math.min(duration,+w.from)),bpm,confidence:+w.correlation||0});}
@@ -160,7 +411,7 @@ function generateChartFamily(analysis,raw={}) {
  const opts=mappingOptions(raw);
  if(!analysis||analysis.silent||!Number.isFinite(analysis.duration)||analysis.duration<=0||analysis.duration>600.01||!Array.isArray(analysis.onsets)||analysis.onsets.length>60000)throw Error('Analyse musicale absente ou invalide.');
  const bpm=opts.bpm||analysis.bpm||120;if(!Number.isFinite(bpm)||bpm<40||bpm>300)throw Error('Tempo invalide dans l’analyse.');
- const beat=60/bpm,phase=opts.bpm?C.generationPhase(analysis.onsets,bpm):(analysis.phase||0),conf=analysis.confidence||0,tempoMap=opts.bpm?[{time:0,bpm:opts.bpm,confidence:1}]:estimateTempoMap(analysis),gridMap=gridTempoMap(tempoMap),quantize=opts.quantize&&(conf>=.42||opts.bpm!==undefined||tempoMap.some(x=>(x.confidence||0)>=.45));
+ const beat=60/bpm,phase=opts.bpm?C.generationPhase(analysis.onsets,bpm):(analysis.phase||0),conf=analysis.confidence||0,tempoMap=opts.bpm?[{time:0,bpm:opts.bpm,confidence:1}]:estimateTempoMap(analysis),gridMap=gridTempoMap(tempoMap),quantize=opts.quantize&&(!analysis.octaveAmbiguous||!!opts.bpm)&&(conf>=.42||opts.bpm!==undefined||tempoMap.some(x=>(x.confidence||0)>=.45));
  const rawEvents=analysis.onsets.filter(o=>Number.isFinite(o.time)&&Number.isFinite(o.strength)&&o.time>=0&&o.time<analysis.duration-.06&&o.strength>0&&inRegion(analysis,o.time)&&atEnergy(analysis,o.time)>=.018).sort((a,b)=>a.time-b.time);
  const rhythm=rhythmWindows(rawEvents,gridMap,phase),rhythmMap=new Map(rhythm.map(w=>[w.index,w]));
  const events=[];
@@ -200,10 +451,11 @@ function generateChartFamily(analysis,raw={}) {
  for(const [phrase,group] of phrases){const rhythm=Array(32).fill(0);for(const e of group){const slot=((Math.round(e.beat*4)%32)+32)%32;rhythm[slot]=Math.max(rhythm[slot],Math.round(e.strength*2)+1);}const key=rhythm.join('');if(!motifs.has(key))motifs.set(key,C.hashText(key+':'+opts.seed));for(const e of group)e.motif=motifs.get(key);}
  let lastLane=-1,run=0;
  for(let i=0;i<base.length;i++){
-  const e=base[i],slot=((Math.round(e.beat*4)%32)+32)%32,hash=C.hashText(`${e.motif}:${slot}`),pool=e.birth===0?[0,2]:[0,1,2,3];
+  const e=base[i],slot=((Math.round(e.beat*4)%32)+32)%32,hash=C.hashText(`${e.motif}:${slot}`),pool=e.birth===0?(opts.device==='thumbs'?[0,3]:[0,2]):[0,1,2,3];
   let lane=pool[hash%pool.length];if(lane===lastLane&&run>=2)lane=pool[(pool.indexOf(lane)+1)%pool.length];
   const gap=i?e.time-base[i-1].time:1;
   if(opts.slides&&e.birth>=2&&e.bands[2]>.38&&hash%5===0&&gap>=.15)lane=hash%2?4:5;
+  lane=controls.chooseLane(opts.device,lane,lastLane,gap,hash);
   run=lane===lastLane?run+1:1;lastLane=lane;
   const motion=e.beat*Math.PI/8,x=opts.style==='orbit'?.5+Math.cos(motion)*.23:.5+Math.sin(motion)*.25,y=opts.style==='ribbon'?.46+Math.sin(e.beat*Math.PI/4)*.11:opts.style==='arc'?.53-Math.abs(Math.sin(motion))*.18:.48+Math.sin(motion)*.18;
   e.note={id:e.eventId,eventId:e.eventId,audioTime:e.audioTime,time:e.time,lane,type:lane>3?'slide':'tap',x:+x.toFixed(5),y:+y.toFixed(5),duration:0,angle:Math.sin(motion)*70-90,distance:.56};
@@ -218,10 +470,15 @@ function generateChartFamily(analysis,raw={}) {
  // Add accents without consuming unbounded note budgets. A chord uses another
  // face button; no opposite-direction double-slide is synthesized.
  for(let level=2;level<5;level++)if(opts.chords){const p=PROFILES[level];
-  for(const e of base){if(e.birth>level||e.note.lane>3||e.note.type==='hold'||e.strength<.38||C.hashText(e.eventId+opts.seed)%(level===2?11:level===3?7:5)!==0)continue;
+  for(const [index,e] of base.entries()){if(e.birth>level||e.note.lane>3||e.note.type==='hold'||e.strength<.38||C.hashText(e.eventId+opts.seed)%(level===2?11:level===3?7:5)!==0)continue;
    const g=[e.note,...(chordGroups.get(e.eventId)||[])];if(g.length>=p.maxChord)continue;
-   const lane=[0,1,2,3].find(l=>!g.some(n=>n.lane===l)&&!base.some(x=>x!==e&&x.note.lane===l&&(Math.abs(x.time-e.time)<p.sameGap||x.note.type==='hold'&&x.time<e.time&&x.time+x.note.duration+.08>e.time)));
-   if(lane===undefined||extras.some(n=>n.lane===lane&&n.eventId!==e.eventId&&Math.abs(n.time-e.time)<p.sameGap))continue;const n={...e.note,id:e.eventId+'-'+lane,lane,type:'tap',duration:0,birth:level};
+   const previous=e.time-(base[index-1]?.time??-Infinity),next=(base[index+1]?.time??Infinity)-e.time;
+   const safe=opts.device==='original'?p.sameGap:Math.max(p.sameGap,.11);
+   const from=C.lowerBound(base,e.time-5),to=C.lowerBound(base,e.time+safe);
+   const lane=[0,1,2,3].find(l=>controls.allowChord(opts.device,g,l,previous,next)&&
+     !g.some(n=>n.lane===l)&&!base.slice(from,to).some(x=>x!==e&&x.note.lane===l&&
+        (Math.abs(x.time-e.time)<safe||x.note.type==='hold'&&x.time<e.time&&x.time+x.note.duration+.08>e.time)));
+   if(lane===undefined||extras.some(n=>n.lane===lane&&n.eventId!==e.eventId&&Math.abs(n.time-e.time)<safe))continue;const n={...e.note,id:e.eventId+'-'+lane,lane,type:'tap',duration:0,birth:level};
    let ok=true;for(let tier=level;tier<5&&ok;tier++){const limitProfile=PROFILES[tier],list=tierNotes[tier],lo=C.lowerBound(list,n.time-4.00001),hi=C.lowerBound(list,n.time+4.00001),test=list.slice(lo,hi);test.splice(C.lowerBound(test,n.time),0,n);for(const [win,limit] of [[1,limitProfile.peak],[4,Math.ceil(limitProfile.sustained*4)]])for(let i=0,j=0;i<test.length;i++){while(test[i].time-test[j].time>win+1e-8)j++;if(i-j+1>limit){ok=false;break;}}}
    if(ok){extras.push(n);if(!chordGroups.has(n.eventId))chordGroups.set(n.eventId,[]);chordGroups.get(n.eventId).push(n);for(let tier=level;tier<5;tier++){const list=tierNotes[tier];list.splice(C.lowerBound(list,n.time),0,n);}}
   }
@@ -232,17 +489,35 @@ function generateChartFamily(analysis,raw={}) {
  const sectionDraft=[];for(const [idx,group] of phrases){if(sectionDraft.length>=200)break;const from=Math.max(0,timeAtBeat(gridMap,idx*8,phase)),to=Math.min(analysis.duration,timeAtBeat(gridMap,(idx+1)*8,phase));if(to-from<=.1)continue;const density=group.length/Math.max(1,to-from),energy=group.reduce((a,e)=>a+e.strength,0)/Math.max(1,group.length),spectral=group.reduce((a,e)=>a+(e.bands?.[2]||0),0)/Math.max(1,group.length);sectionDraft.push({idx,from,to,density,energy,spectral});}
  const meanEnergy=sectionDraft.reduce((a,s)=>a+s.energy,0)/Math.max(1,sectionDraft.length),meanDensity=sectionDraft.reduce((a,s)=>a+s.density,0)/Math.max(1,sectionDraft.length);
  const sections=sectionDraft.map((s,i)=>{const prev=sectionDraft[i-1],next=sectionDraft[i+1];let role='verse';if(i===0)role='intro';else if(i===sectionDraft.length-1)role='outro';else if(s.energy>meanEnergy*1.18&&s.density>meanDensity*.95)role='chorus';else if(prev&&s.energy>prev.energy*1.22)role='build';else if(prev&&next&&s.energy<meanEnergy*.72&&s.energy<prev.energy*.82)role='break';else if(s.spectral>.48&&s.density>meanDensity*1.08)role='solo';const names={intro:'Intro',verse:'Couplet',chorus:'Refrain',build:'Montée',break:'Pont / calme',solo:'Solo',outro:'Final'};return {id:'auto-section-'+s.idx,label:`${names[role]} · ${i+1}`,from:s.from,to:s.to,role,energy:+s.energy.toFixed(4),density:+s.density.toFixed(4),confidence:+Math.min(.95,.45+Math.abs(s.energy-meanEnergy)*.7+Math.abs(s.density-meanDensity)*.08).toFixed(3)};});
- const familyId='family6-'+C.hashText(JSON.stringify([analysis.duration,bpm,phase,tempoMap,opts.seed,opts.density,opts.style,opts.focus,opts.quantize,opts.holds,opts.slides,opts.chords,base.map(e=>[e.time,e.birth,e.note.lane,e.note.type])])).toString(16);
+ const familyId='family6-'+C.hashText(JSON.stringify([analysis.duration,bpm,phase,tempoMap,opts.seed,opts.density,opts.style,opts.focus,opts.quantize,opts.holds,opts.slides,opts.chords,...(opts.device!=='original'?[opts.device]:[]),base.map(e=>[e.time,e.birth,e.note.lane,e.note.type])])).toString(16);
  const charts=PROFILES.map((p,level)=>C.validateChart({title:opts.title||'Musique importée',id:C.uid(),bpm,tempoMap:gridTempoMap(tempoMap),gridOffset:phase,offset:0,difficulty:p.difficulty,source:'generated',notes:[...base.filter(e=>e.birth<=level).map(e=>({...e.note,approach:p.approach})),...extras.filter(n=>n.birth<=level).map(n=>({...n,approach:p.approach}))],sections:structuredClone(sections),generator:{version:6,algorithm:'coherent-family',familyId,seed:opts.seed,density:opts.density,style:opts.style,focus:opts.focus,quantize,requestedQuantize:opts.quantize,detectedBpm:analysis.bpm,usedBpm:bpm,confidence:conf,motifs:motifs.size,attacks:events.length,options:opts,warning:'Mapping heuristique local : vérifier à l’écoute. Pas une partition officielle.'}}));
- const report=measureFamily(charts,analysis,opts);report.rhythmWindows=rhythm;report.ternaryWindows=rhythm.filter(w=>w.division===6).length;report.algorithmRevision=19;
+ if(opts.device!=='original')controls.place(charts,PROFILES,true);
+ const report=measureFamily(charts,analysis,opts);report.rhythmWindows=rhythm;report.ternaryWindows=rhythm.filter(w=>w.division===6).length;report.algorithmRevision=20;
  if(report.ternaryWindows)report.warnings.push(`${report.ternaryWindows} phrase(s) à subdivision ternaire probable. Vérifier à l’écoute.`);
- for(const c of charts){c.generator.algorithmRevision=19;c.generator.rhythmWindows=structuredClone(rhythm);}
+ if(opts.device!=='original'){
+   report.device=opts.device;
+   report.playability=charts.map(c=>{
+    const {hints,...reach}=controls.audit(c.notes);
+    return {difficulty:c.difficulty,...reach};
+   });
+ }
+ const timing={
+   version:1,method:opts.bpm?'manual':analysis.tempoMethod==='accents'?'accents':'correlation',
+   swing:!!analysis.swing,expressive:!!analysis.expressive,ambiguous:!!analysis.octaveAmbiguous,
+   alternatives:(analysis.candidates||[]).filter(n=>Number.isFinite(n)&&n>=20&&n<=400).slice(0,5),
+   segments:tempoMap.map(m=>({time:m.time,bpm:m.bpm,confidence:m.confidence||0}))
+ };
+ for(const c of charts){
+   c.generator.algorithmRevision=report.algorithmRevision;
+   c.generator.rhythmWindows=structuredClone(rhythm);
+   c.generator.timing=structuredClone(timing);
+ }
  for(const c of charts)c.generator.quality={...report.rows.find(r=>r.difficulty===c.difficulty),ok:report.ok,warnings:report.warnings};
  if(!report.ok)throw Error('Mapping refusé par le contrôle de jouabilité : '+report.errors.slice(0,3).join(' '));
  return {familyId,charts,report,analysis,options:opts};
 }
 function missingDifficulties(song){const available=new Set((song.charts||[]).filter(c=>Array.isArray(c.notes)&&c.notes.length).map(c=>c.difficulty));return C.DIFFICULTIES.filter(d=>!available.has(d));}
-function exactCatalogCharts(song,entries){let next={...song,charts:[...(song.charts||[])]},added=0,duplicates=0;for(const entry of entries||[]){if(!['exact','demo'].includes(C.matchCatalog(entry,song).level))continue;const missing=missingDifficulties(next),charts=entry.charts.filter(c=>missing.includes(c.difficulty)&&c.notes?.length);if(!charts.length)continue;const result=C.attachCatalog(next,{...entry,charts});next=result.song;added+=result.added;duplicates+=result.duplicates;}return {song:next,added,duplicates};}
+function exactCatalogCharts(song,entries){let next={...song,charts:[...(song.charts||[])]},added=0,duplicates=0;for(const entry of entries||[]){if(entry.remote||!['exact','demo'].includes(C.matchCatalog(entry,song).level))continue;const missing=missingDifficulties(next),charts=entry.charts.filter(c=>missing.includes(c.difficulty)&&c.notes?.length);if(!charts.length)continue;const result=C.attachCatalog(next,{...entry,charts});next=result.song;added+=result.added;duplicates+=result.duplicates;}return {song:next,added,duplicates};}
 Object.assign(C,{analyzeMusicPCM,AUTOMAP_PROFILES:PROFILES,mappingOptions,generateChartFamily,measureFamily,missingDifficulties,exactCatalogCharts,rhythmWindows,estimateStars,estimateTempoMap,bpmAt,beatAtTime,timeAtBeat,nearestTempoGrid});
 if(typeof module!=='undefined')module.exports=C;
 })(globalThis);

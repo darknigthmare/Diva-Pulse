@@ -65,14 +65,18 @@ class Vault{
  constructor(store,getRoots=()=>[]){this.store=store;this.getRoots=getRoots;this.revision=0;this.reviews=new WeakMap();this.unwatch=store.watch(e=>{if(e.type==='commit'||e.type==='unavailable')this.revision++;});}
  dispose(){this.unwatch();}
  transact(mode,callback){
-  const s=this.store;s.guard();if(mode==='readwrite')s.assertWritable();
+  const s=this.store;s.guard();
+  if(s.mediaBarrier)return s.mediaBarrier.then(()=>this.transact(mode,callback));
+  if(mode==='readwrite')s.assertWritable();
   if(!s.db){const data=Object.fromEntries(STORES.map(n=>[n,[...s.memory[n].values()]]));return Promise.resolve(callback(data,id=>s.memory.assets.delete(id)));}
   return new Promise((resolve,reject)=>{
    const tx=s.db.transaction(STORES,mode);let pending=STORES.length,result,cause;const data={};
    tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(cause||tx.error||Error('Lecture du stockage impossible.'));
    tx.onabort=()=>reject(cause||tx.error||Error('Nettoyage annulé : aucune suppression validée.'));
    for(const name of STORES){const req=tx.objectStore(name).getAll();req.onsuccess=()=>{
-    data[name]=req.result;if(--pending)return;
+    try{data[name]=name==='assets'&&s.decodeAsset?req.result.map(v=>s.decodeAsset(v)):req.result}
+    catch(e){cause=e;tx.abort();return}
+    if(--pending)return;
     // No await here: deletion requests must be queued in the active IDB task.
     try{result=callback(data,id=>tx.objectStore('assets').delete(id));}catch(e){cause=e;tx.abort();}
    };}

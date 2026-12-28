@@ -6,6 +6,7 @@ const C=globalThis.PulseCore||(typeof require==='function'?require('./core.js'):
 function signature(value){return String(C.hashText(JSON.stringify(P.normalize(value||{}))));}
 function validate(raw){
  if(!raw||typeof raw.songId!=='string'||!raw.songId||raw.songId.length>180)throw Error('Brouillon dynamique : propriétaire invalide.');
+ if(raw.version!==undefined&&raw.version!==28)throw Error('Version du brouillon dynamique inconnue. Utiliser un brouillon V28.');
  if(!Number.isFinite(raw.updated)||raw.updated<0)throw Error('Brouillon dynamique : date invalide.');
  const base={id:'physics-draft:'+raw.songId,version:28,songId:raw.songId,updated:raw.updated};
  if(raw.discarded===true)return {...base,discarded:true};

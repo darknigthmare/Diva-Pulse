@@ -24,6 +24,65 @@ function beatToTime(chart,beat) {
   for(const p of map){if(p.beat>beat+EPS)break;m=p;}
   return m.time+(beat-m.beat)*60/m.bpm;
 }
+// Displace one quarter-note grid line without moving a note or introducing
+// a timing discontinuity outside its two anchors. Transform each original
+// tempo point, including changes inside the correction, by the local slope.
+function shiftPulse(chart,near,delta,radius=2,duration=7200){
+  if(![near,delta,radius,duration].every(Number.isFinite)||!Number.isInteger(radius)||
+     radius<1||radius>16||Math.abs(delta)>.25||duration<=0)throw Error('Correction locale hors plage.');
+  const c=C.validateChart(chart),map=tempoMap(c),origin=timeToBeat(c,c.gridOffset);
+  const number=Math.round(timeToBeat(c,near)-origin);
+  const beat=origin+number;
+  const previous=beatToTime(c,beat);
+  const last=Math.min(7200,duration-c.offset);
+  const from=Math.max(0,c.gridOffset,beatToTime(c,beat-radius));
+  const to=Math.min(last,beatToTime(c,beat+radius));
+  const next=previous+delta;
+  if(number<1||previous<=from+EPS||previous>=to-EPS)throw Error('Choisis une pulsation après le repère de grille, avant la fin du morceau.');
+  if(next<=from+EPS||next>=to-EPS)throw Error('Cette pulsation dépasserait une des deux bornes.');
+  if(!delta)return {chart:c,number,from,to,previous,next};
+  const factorA=(next-from)/(previous-from),factorB=(to-next)/(to-previous);
+  const points=[...map.map(m=>m.time),from,previous,to].sort((a,b)=>a-b);
+  const tempo=[];
+  let j=0;
+  for(let i=0;i<points.length;i++){
+    const t=points[i];
+    if(i>0&&t-points[i-1]<EPS)continue;
+    while(j+1<map.length&&map[j+1].time<=t+EPS)j++;
+    let time=t,bpm=map[j].bpm;
+    if(t>=from-EPS&&t<previous-EPS){
+      time=from+(Math.max(t,from)-from)*factorA;
+      bpm/=factorA;
+    }else if(t>=previous-EPS&&t<to-EPS){
+      time=next+(Math.max(t,previous)-previous)*factorB;
+      bpm/=factorB;
+    }
+    if(bpm<20||bpm>400)throw Error('Cette correction sort de la plage de 20 à 400 BPM.');
+    tempo.push({time,bpm});
+  }
+  const result=C.validateChart({...c,bpm:tempo[0].bpm,tempoMap:tempo});
+  // Guard both phase and absolute clocks even on a tightly spaced map.
+  for(const [oldTime,newTime] of [[from,from],[previous,next],[to,to],[c.gridOffset,c.gridOffset]]){
+    if(Math.abs(timeToBeat(result,newTime)-timeToBeat(c,oldTime))>1e-5)
+      throw Error('Les points de tempo sont trop proches pour cette correction.');
+  }
+  return {chart:result,number,from,to,previous,next};
+}
+
+// Use the median of recent taps. One doubled or missing input cannot change
+// the estimate by a factor of two. Unstable tapping only yields guidance.
+function tapPeriod(stamps){
+  if(!Array.isArray(stamps)||!stamps.every(Number.isFinite)||stamps.length>12)
+    throw Error('Mesure de pulsation invalide.');
+  const gaps=stamps.slice(1).map((t,i)=>t-stamps[i]).sort((a,b)=>a-b);
+  if(gaps.some(ms=>ms<=0))throw Error('Frappes hors ordre.');
+  if(gaps.length<3)return {count:stamps.length};
+  const n=gaps.length,median=(gaps[Math.floor((n-1)/2)]+gaps[Math.floor(n/2)])/2;
+  const stable=gaps.filter(ms=>Math.abs(ms-median)<=Math.max(20,.12*median));
+  const bpm=60000/median;
+  if(stable.length<n*.65||bpm<20||bpm>400)return {count:stamps.length,unstable:true};
+  return {count:stamps.length,bpm:+bpm.toFixed(2),agree:stable.length,total:n};
+}
 function snapChartTime(chart,time,division=8) {
   if(!division)return Math.max(0,time);
   const step=4/division, phase=C.finite(chart.gridOffset,0);
@@ -36,9 +95,16 @@ function beatGrid(chart,from,to,division=4) {
   if(last-first>20000)throw Error('La grille demandée est trop dense.');
   const out=[];for(let k=first;k<=last;k++){const beat=k*step;out.push({time:beatToTime(chart,beat+origin),beat,bar:Math.abs(beat/4-Math.round(beat/4))<EPS,quarter:Math.abs(beat-Math.round(beat))<EPS});}return out;
 }
+function preserveLockedNotes(before,next) {
+  if(!before?.notes.some(n=>n.locked===true))return;
+  const byId=new Map(next.notes.map(n=>[n.id,n]));
+  for(const n of before.notes)if(n.locked===true && JSON.stringify(n)!==JSON.stringify(byId.get(n.id)))
+    throw Error('Sélection protégée. Déverrouille les notes avant de les modifier.');
+}
 function editSelection(chart,ids,op,opts={}) {
   const next=structuredClone(chart), set=new Set(ids), selected=next.notes.filter(n=>set.has(n.id));
   if(!selected.length)throw Error('Sélectionne au moins une note.');
+  if(selected.some(n=>n.locked===true))throw Error('Sélection protégée. Déverrouille les notes avant de les modifier.');
   if(op==='delete')next.notes=next.notes.filter(n=>!set.has(n.id));
   else for(const n of selected){
     if(op==='quantize')n.time=snapChartTime(chart,n.time,opts.grid||8);
@@ -62,6 +128,7 @@ function pasteNotes(chart,notes,at) {
   for(const n of notes){const id=C.uid();ids.push(id);next.notes.push({...structuredClone(n),id,time:n.time-first+at});}
   return {chart:C.validateChart(next),ids};
 }
+const patterns=root.PulsePatterns||(typeof require==='function'?require('./pattern-controls.js'):null);
 function auditChart(chart,duration=Infinity) {
   const c=C.validateChart(chart), notes=c.notes, issues=[],counts={error:0,warning:0,info:0};
   const add=(severity,code,n,message)=>{counts[severity]++;if(issues.length<500)issues.push({severity,code,noteId:n?.id||null,time:n?.time||0,message});};
@@ -88,7 +155,7 @@ function auditChart(chart,duration=Infinity) {
   if(stats.peakNps>limit)add('warning','DENSITY',notes[0],`Pic de ${stats.peakNps} notes/s, élevé pour ${c.difficulty}.`);
   const segments=[];
   for(let t=0;t<Math.min(Number.isFinite(duration)?duration:stats.duration+1,7200);t+=8){const ns=notes.filter(n=>n.time+c.offset>=t&&n.time+c.offset<t+8);segments.push({from:t,to:Math.min(t+8,duration),notes:ns.length,nps:ns.length/8});}
-  return {counts,issues,truncated:Object.values(counts).reduce((a,b)=>a+b,0)>issues.length,stats,segments,ok:counts.error===0};
+  return {reach:patterns.audit(notes),counts,issues,truncated:Object.values(counts).reduce((a,b)=>a+b,0)>issues.length,stats,segments,ok:counts.error===0};
 }
 function timingStats(errors=[]) {
   const a=errors.filter(Number.isFinite).sort((a,b)=>a-b),n=a.length,mean=n?a.reduce((s,x)=>s+x,0)/n:0;
@@ -98,6 +165,16 @@ function timingStats(errors=[]) {
   a.forEach(x=>bins[C.clamp(Math.round(x/10)+14,0,28)].count++);
   return {n,mean,median,deviation,early:a.filter(x=>x< -5).length,late:a.filter(x=>x>5).length,center:a.filter(x=>Math.abs(x)<=5).length,bins,suggestion:n>=12&&deviation<45?Math.round(median):null};
 }
+// Signed errors in the saved judgment log are in milliseconds. Chain links
+// can be awarded while a direction is held, with a synthetic error of zero.
+function measuredTiming(chart,log=[],mode='play') {
+  if(mode==='autoplay')return {...timingStats([]),values:[]};
+  const eligible=new Set(chart.notes.filter(n=>n.type!=='chain').map(n=>n.id));
+  const values=[];
+  for(const entry of log)if(eligible.has(entry.noteId)&&entry.rating!=='MISS'&&entry.rating!=='WRONG'
+       &&Number.isFinite(entry.error))values.push(entry.error);
+  return {...timingStats(values),values};
+}
 function practiceSegments(chart,log=[],duration=0) {
   const times=new Map();for(const e of log)if(e.noteId)times.set(e.noteId,e);
   const parts=[];
@@ -106,15 +183,60 @@ function practiceSegments(chart,log=[],duration=0) {
     parts.push({from:Math.max(0,from-1),to:Math.min(duration,from+9),bad,notes:notes.length,weight:bad*100+errors/Math.max(1,notes.length)});
   }return parts.sort((a,b)=>b.weight-a.weight).slice(0,5);
 }
+// Record a second clock only when delivery is late. Older readers still get
+// sorted V1 inputs. The official judgment uses the original event timestamp.
+function replayEntry(inputs,engine,time,lane,down){
+  const settledAt=engine?.lastTime??time;
+  const delivery=Math.max(time,inputs.at(-1)?.time??time,settledAt);
+  return delivery===time ? {time,lane,down} : {time:delivery,lane,down,judgedAt:time,settledAt};
+}
+function validReplayTime(t){return Number.isFinite(t)&&t>=-40&&t<=7500;}
 function validateReplay(raw) {
   if(raw?.format!=='DIVA-PULSE-REPLAY'||!Array.isArray(raw.inputs)||raw.inputs.length>200000)throw Error('Replay DIVA PULSE invalide.');
+  if(raw.version!==undefined&&raw.version!==1)throw Error('Version de replay inconnue. Utiliser un replay V1 ou historique sans version.');
+  if(raw.delivery!==undefined&&raw.delivery?.version!==1)throw Error('Horloge de replay invalide. La version 1 est requise.');
+  if(raw.delivery!==undefined&&(!validReplayTime(raw.delivery.end)||!validReplayTime(raw.endTime)))throw Error('Horloge de replay invalide.');
   const chart=C.validateChart(raw.chart,{allowEmpty:false});
-  const inputs=raw.inputs.map(e=>({time:Number(e.time),lane:Number(e.lane),down:!!e.down}));
-  if(inputs.some(e=>!Number.isFinite(e.time)||e.time< -40||e.time>7500||!Number.isInteger(e.lane)||e.lane<0||e.lane>5))throw Error('Entrée de replay invalide.');
+  const inputs=raw.inputs.map(e=>{
+    const item={time:Number(e?.time),lane:Number(e?.lane),down:!!e?.down};
+    if(raw.delivery&&(e?.judgedAt!==undefined||e?.settledAt!==undefined)){
+      if(!validReplayTime(e.judgedAt)||!validReplayTime(e.settledAt)||e.judgedAt>item.time||e.settledAt>item.time)
+        throw Error('Horodatage différé invalide.');
+      item.judgedAt=e.judgedAt;item.settledAt=e.settledAt;
+    }
+    return item;
+  });
+  if(inputs.some(e=>!validReplayTime(e.time)||!Number.isInteger(e.lane)||e.lane<0||e.lane>5))throw Error('Entrée de replay invalide.');
   for(let i=1;i<inputs.length;i++)if(inputs[i].time<inputs[i-1].time-EPS)throw Error('Les entrées du replay ne sont pas ordonnées.');
   return {...raw,chart,inputs,judgmentProfile:C.judgmentProfile(raw.judgmentProfile),version:1};
 }
-function simulateReplay(raw){const r=validateReplay(raw),e=new C.JudgeEngine(r.chart,{noFail:!!r.noFail,judgmentProfile:r.judgmentProfile,legacyChains:String(r.engine||'').startsWith('3.')});for(const x of r.inputs){e.update(x.time);if(x.down)e.press(x.lane,x.time);else e.release(x.lane,x.time);}e.update(r.endTime||Math.max(...r.chart.notes.map(n=>n.time+n.duration))+r.chart.offset+1);return e.finish();}
+function advanceRecorded(engine,replay,cursor,time,drain=false){
+  const delivery=replay.delivery;
+  const ended=delivery&&(drain||time>=replay.endTime);
+  // A compensated finish may precede the end of the audio or fall just after
+  // it. Do not accrue more points after the last live update.
+  const target=delivery?(ended?delivery.end:Math.min(time,delivery.end)):time;
+  while(cursor<replay.inputs.length&&(ended||replay.inputs[cursor].time<=target)){
+    const x=replay.inputs[cursor++];
+    const at=delivery?x.judgedAt??x.time:x.time;
+    const settled=delivery?x.settledAt??x.time:x.time;
+    if(engine.lastTime!==settled||!delivery)engine.update(settled);
+    if(x.down)engine.press(x.lane,at);
+    else engine.release(x.lane,at);
+  }
+  if(!delivery||target!==engine.lastTime)engine.update(target);
+  return cursor;
+}
+function simulateReplay(raw){
+  const r=validateReplay(raw),e=new C.JudgeEngine(r.chart,{noFail:!!r.noFail,judgmentProfile:r.judgmentProfile,legacyChains:String(r.engine||'').startsWith('3.')});
+  if(r.delivery)advanceRecorded(e,r,0,r.endTime,true);
+  else{
+    // V1 historically consumed every input even when endTime was missing.
+    for(const x of r.inputs){e.update(x.time);if(x.down)e.press(x.lane,x.time);else e.release(x.lane,x.time);}
+    e.update(r.endTime||Math.max(...r.chart.notes.map(n=>n.time+n.duration))+r.chart.offset+1);
+  }
+  return e.finish();
+}
 
 // Standard MIDI File reader: format 0/1, PPQN or SMPTE; channel messages,
 // running status, tempo/name/lyrics/signature metadata, bounded SysEx skipping.
@@ -148,7 +270,18 @@ function parseMIDI(buffer) {
         if(type===3)track.name=dec.decode(data).slice(0,180)||track.name;
         if(type===0x58&&n>=2)signatures.push({tick,numerator:data[0],denominator:2**data[1]});
         if(type===5)lyrics.push({tick,text:dec.decode(data).slice(0,400)});
-        if(type===1&&n<8*1024*1024){const t=dec.decode(data);if(t.startsWith('DIVA-PULSE-CHART:'))try{nativeChart=C.validateChart(JSON.parse(t.slice(17)));}catch{warnings.push('Métadonnées natives ignorées : invalides.');}}
+        if(type===1&&n<8*1024*1024){
+          const t=dec.decode(data);
+          if(t.startsWith('DIVA-PULSE-CHART:')){
+            let doc;
+            try{doc=JSON.parse(t.slice(17));}catch{/* Optional comment, not required by MIDI. */}
+            // Never silently replace a chart from a newer editor with an
+            // approximation reconstructed from its MIDI pitches.
+            C.chartVersion(doc);
+            try{nativeChart=C.validateChart(doc);}
+            catch{warnings.push('Métadonnées natives ignorées : invalides.');}
+          }
+        }
         continue;
       }
       if(b===0xf0||b===0xf7){const n=vlq(end);need(n,end);p+=n;status=0;continue;}
@@ -209,6 +342,6 @@ function exportMIDI(chart){
   out.push(...chunk('MThd',[...u16(1),...u16(2),...u16(ppqn)]));for(const t of [track(conductor),track(noteEvents)])for(const b of t)out.push(b);
   return new Uint8Array(out);
 }
-Object.assign(C,{tempoMap,timeToBeat,beatToTime,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,practiceSegments,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
+Object.assign(C,{tempoMap,timeToBeat,beatToTime,shiftPulse,tapPeriod,snapChartTime,beatGrid,editSelection,pasteNotes,auditChart,timingStats,measuredTiming,practiceSegments,preserveLockedNotes,replayEntry,advanceRecorded,validateReplay,simulateReplay,parseMIDI,midiToChart,exportMIDI});
 if(typeof module!=='undefined')module.exports=C;
 })(globalThis);

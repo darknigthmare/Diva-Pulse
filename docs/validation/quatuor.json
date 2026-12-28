@@ -1,0 +1,368 @@
+{
+  "browser": "156.0.8078.79",
+  "renderer": "Chromium / ANGLE SwiftShader",
+  "modelSource": "tools/couture.py + tools/orbit_pack.py, 48 segments",
+  "framesPerProfile": 16,
+  "preflight": "682 384 triangles · jusqu’à 62.3 Mio de géométrie GPU hors textures. Profil bureau. Budget bureau proche ou dépassé pour triangles. Palier adaptatif minimal 1/2.",
+  "heapMiB": {
+    "start": {
+      "usedSize": 4.36,
+      "totalSize": 4.79,
+      "embedderHeapUsedSize": 3.12,
+      "backingStorageSize": 1.42
+    },
+    "loaded": {
+      "usedSize": 10.57,
+      "totalSize": 11.05,
+      "embedderHeapUsedSize": 3.4,
+      "backingStorageSize": 66.37
+    },
+    "end": {
+      "usedSize": 13.66,
+      "totalSize": 15.05,
+      "embedderHeapUsedSize": 3.26,
+      "backingStorageSize": 70.86
+    }
+  },
+  "profiles": {
+    "full": {
+      "p50_p95_p99_ms": {
+        "frame": [
+          1844.2,
+          1979.4,
+          1979.4
+        ],
+        "animate": [
+          115.8,
+          177.6,
+          177.6
+        ],
+        "submit": [
+          1.8,
+          6.7,
+          6.7
+        ]
+      },
+      "sampleFrame": {
+        "frame": 1736.0999999977648,
+        "animate": 82.19999999925494,
+        "submit": 1.7000000029802322,
+        "level": 0,
+        "width": 448,
+        "height": 252,
+        "draws": 123,
+        "physics": [
+          9,
+          9,
+          9,
+          9
+        ],
+        "active": [
+          170596,
+          170596,
+          170596,
+          170596
+        ],
+        "report": {
+          "models": 4,
+          "loads": [
+            {
+              "decodeMs": 150.79999999701977,
+              "lodMs": 253.5,
+              "loadMs": 476.5,
+              "lodTriangles": [
+                170596,
+                134060,
+                85870
+              ]
+            },
+            {
+              "decodeMs": 146.89999999850988,
+              "lodMs": 225.39999999850988,
+              "loadMs": 490.30000000074506,
+              "lodTriangles": [
+                170596,
+                134060,
+                85870
+              ]
+            },
+            {
+              "decodeMs": 232.10000000149012,
+              "lodMs": 166.69999999925494,
+              "loadMs": 598,
+              "lodTriangles": [
+                170596,
+                134060,
+                85870
+              ]
+            },
+            {
+              "decodeMs": 159.89999999850988,
+              "lodMs": 145.79999999701977,
+              "loadMs": 576.8000000007451,
+              "lodTriangles": [
+                170596,
+                134060,
+                85870
+              ]
+            }
+          ],
+          "textureBytes": 21840,
+          "textureReductions": 0,
+          "geometryBytes": 59516640,
+          "instanceBytes": 0,
+          "vertices": 377712,
+          "triangles": 682384,
+          "dynamics": 36,
+          "bones": 116,
+          "cpuArrays": 68082960,
+          "limits": {
+            "name": "bureau",
+            "textureLimit": 402653184,
+            "geometryLimit": 167772160,
+            "triangles": 620000,
+            "dynamics": 96,
+            "size": 8192
+          },
+          "builtins": {
+            "geometryBytes": 89056,
+            "instanceBytes": 68560
+          },
+          "warning": "Budget bureau proche ou dépassé pour triangles. Palier adaptatif minimal 1/2.",
+          "forcedTier": 0,
+          "lod": 0,
+          "trianglesSubmitted": 1975920,
+          "trianglesSaved": 0
+        },
+        "effects": 5690624,
+        "shadows": 1024
+      }
+    },
+    "desktop": {
+      "p50_p95_p99_ms": {
+        "frame": [
+          2391.2,
+          2627.1,
+          2627.1
+        ],
+        "animate": [
+          93.3,
+          148.1,
+          148.1
+        ],
+        "submit": [
+          1.1,
+          5.1,
+          5.1
+        ]
+      },
+      "sampleFrame": {
+        "frame": 2396.5,
+        "animate": 148.10000000149012,
+        "submit": 2.5,
+        "level": 1,
+        "width": 358,
+        "height": 202,
+        "draws": 116,
+        "physics": [
+          9,
+          9,
+          9,
+          9
+        ],
+        "active": [
+          134060,
+          134060,
+          134060,
+          134060
+        ],
+        "report": {
+          "models": 4,
+          "loads": [
+            {
+              "decodeMs": 150.79999999701977,
+              "lodMs": 253.5,
+              "loadMs": 476.5,
+              "lodTriangles": [
+                170596,
+                134060,
+                85870
+              ]
+            },
+            {
+              "decodeMs": 146.89999999850988,
+              "lodMs": 225.39999999850988,
+              "loadMs": 490.30000000074506,
+              "lodTriangles": [
+                170596,
+                134060,
+                85870
+              ]
+            },
+            {
+              "decodeMs": 232.10000000149012,
+              "lodMs": 166.69999999925494,
+              "loadMs": 598,
+              "lodTriangles": [
+                170596,
+                134060,
+                85870
+              ]
+            },
+            {
+              "decodeMs": 159.89999999850988,
+              "lodMs": 145.79999999701977,
+              "loadMs": 576.8000000007451,
+              "lodTriangles": [
+                170596,
+                134060,
+                85870
+              ]
+            }
+          ],
+          "textureBytes": 21840,
+          "textureReductions": 0,
+          "geometryBytes": 59516640,
+          "instanceBytes": 0,
+          "vertices": 377712,
+          "triangles": 682384,
+          "dynamics": 36,
+          "bones": 116,
+          "cpuArrays": 68082960,
+          "limits": {
+            "name": "bureau",
+            "textureLimit": 402653184,
+            "geometryLimit": 167772160,
+            "triangles": 620000,
+            "dynamics": 96,
+            "size": 8192
+          },
+          "builtins": {
+            "geometryBytes": 109888,
+            "instanceBytes": 75360
+          },
+          "warning": "Budget bureau proche ou dépassé pour triangles. Palier adaptatif minimal 1/2.",
+          "forcedTier": 1,
+          "lod": 1,
+          "trianglesSubmitted": 1535848,
+          "trianglesSaved": 298560
+        },
+        "effects": 1048576,
+        "shadows": 512
+      }
+    },
+    "compact": {
+      "p50_p95_p99_ms": {
+        "frame": [
+          1249.1,
+          1367,
+          1367
+        ],
+        "animate": [
+          110,
+          154,
+          154
+        ],
+        "submit": [
+          1.6,
+          6.8,
+          6.8
+        ]
+      },
+      "sampleFrame": {
+        "frame": 1234.6000000014901,
+        "animate": 102.59999999776483,
+        "submit": 1.6000000014901161,
+        "level": 2,
+        "width": 269,
+        "height": 151,
+        "draws": 78,
+        "physics": [
+          9,
+          9,
+          9,
+          9
+        ],
+        "active": [
+          85870,
+          85870,
+          85870,
+          85870
+        ],
+        "report": {
+          "models": 4,
+          "loads": [
+            {
+              "decodeMs": 150.79999999701977,
+              "lodMs": 253.5,
+              "loadMs": 476.5,
+              "lodTriangles": [
+                170596,
+                134060,
+                85870
+              ]
+            },
+            {
+              "decodeMs": 146.89999999850988,
+              "lodMs": 225.39999999850988,
+              "loadMs": 490.30000000074506,
+              "lodTriangles": [
+                170596,
+                134060,
+                85870
+              ]
+            },
+            {
+              "decodeMs": 232.10000000149012,
+              "lodMs": 166.69999999925494,
+              "loadMs": 598,
+              "lodTriangles": [
+                170596,
+                134060,
+                85870
+              ]
+            },
+            {
+              "decodeMs": 159.89999999850988,
+              "lodMs": 145.79999999701977,
+              "loadMs": 576.8000000007451,
+              "lodTriangles": [
+                170596,
+                134060,
+                85870
+              ]
+            }
+          ],
+          "textureBytes": 21840,
+          "textureReductions": 0,
+          "geometryBytes": 59516640,
+          "instanceBytes": 0,
+          "vertices": 377712,
+          "triangles": 682384,
+          "dynamics": 36,
+          "bones": 116,
+          "cpuArrays": 68082960,
+          "limits": {
+            "name": "compact",
+            "textureLimit": 134217728,
+            "geometryLimit": 67108864,
+            "triangles": 220000,
+            "dynamics": 42,
+            "size": 2048
+          },
+          "builtins": {
+            "geometryBytes": 119264,
+            "instanceBytes": 82160
+          },
+          "warning": "Budget compact proche ou dépassé pour géométrie, triangles, corps physiques. Palier adaptatif minimal 2/2.",
+          "forcedTier": 2,
+          "lod": 2,
+          "trianglesSubmitted": 631328,
+          "trianglesSaved": 377020
+        },
+        "effects": 0,
+        "shadows": 0
+      }
+    }
+  }
+}

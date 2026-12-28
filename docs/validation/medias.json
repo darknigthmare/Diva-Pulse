@@ -1,0 +1,2356 @@
+{
+  "characters": {
+    "ambra": {
+      "author": "Diva Pulse",
+      "checks": [
+        "tests/ensemble.py",
+        "tests/flat_cast.py",
+        "tests/edition.py"
+      ],
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "name": "AMBRA",
+      "role": "Cheffe de gare",
+      "source": {
+        "albedo": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        },
+        "animation": {
+          "path": "src/stage.js",
+          "sha256": "869ef96b29c4fd394f84fbcd5f40fcdcb3bcc22c36af7d5ea13563f0caf91bed"
+        },
+        "choreography": {
+          "path": "src/dance-routine.js",
+          "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+        },
+        "fallback": {
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        },
+        "model": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        },
+        "rig": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        }
+      },
+      "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
+    },
+    "corail": {
+      "author": "Diva Pulse",
+      "checks": [
+        "tests/performers.py",
+        "tests/flat_cast.py",
+        "tests/edition.py"
+      ],
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "name": "CORAIL",
+      "role": "Jardin suspendu",
+      "source": {
+        "albedo": {
+          "path": "src/performer-art.js",
+          "sha256": "0fbee0a72a8f9bfefbfc71d868be7af0dec046c49d69079bdac979568da98f74"
+        },
+        "animation": {
+          "path": "src/stage.js",
+          "sha256": "869ef96b29c4fd394f84fbcd5f40fcdcb3bcc22c36af7d5ea13563f0caf91bed"
+        },
+        "choreography": {
+          "path": "src/dance-routine.js",
+          "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+        },
+        "fallback": {
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        },
+        "model": {
+          "path": "src/performer-geometry.js",
+          "sha256": "a650cfaaa0f4236f136f97e1321a6143e229f0f8d4247c276e9eb12235c06df6"
+        },
+        "rig": {
+          "path": "src/performers.js",
+          "sha256": "e0106a6d51190d2037fb9bd4ef4e1faa03bd6dceb96c513fb9300c7e0923c562"
+        }
+      },
+      "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
+    },
+    "onde": {
+      "author": "Diva Pulse",
+      "checks": [
+        "tests/performers.py",
+        "tests/flat_cast.py",
+        "tests/edition.py"
+      ],
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "name": "ONDE",
+      "role": "Courant nocturne",
+      "source": {
+        "albedo": {
+          "path": "src/performer-art.js",
+          "sha256": "0fbee0a72a8f9bfefbfc71d868be7af0dec046c49d69079bdac979568da98f74"
+        },
+        "animation": {
+          "path": "src/stage.js",
+          "sha256": "869ef96b29c4fd394f84fbcd5f40fcdcb3bcc22c36af7d5ea13563f0caf91bed"
+        },
+        "choreography": {
+          "path": "src/dance-routine.js",
+          "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+        },
+        "fallback": {
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        },
+        "model": {
+          "path": "src/performer-geometry.js",
+          "sha256": "a650cfaaa0f4236f136f97e1321a6143e229f0f8d4247c276e9eb12235c06df6"
+        },
+        "rig": {
+          "path": "src/performers.js",
+          "sha256": "e0106a6d51190d2037fb9bd4ef4e1faa03bd6dceb96c513fb9300c7e0923c562"
+        }
+      },
+      "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
+    },
+    "prisme": {
+      "author": "Diva Pulse",
+      "checks": [
+        "tests/ensemble.py",
+        "tests/flat_cast.py",
+        "tests/edition.py"
+      ],
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "name": "PRISME",
+      "role": "Pilote solaire",
+      "source": {
+        "albedo": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        },
+        "animation": {
+          "path": "src/stage.js",
+          "sha256": "869ef96b29c4fd394f84fbcd5f40fcdcb3bcc22c36af7d5ea13563f0caf91bed"
+        },
+        "choreography": {
+          "path": "src/dance-routine.js",
+          "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+        },
+        "fallback": {
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        },
+        "model": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        },
+        "rig": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        }
+      },
+      "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
+    },
+    "silex": {
+      "author": "Diva Pulse",
+      "checks": [
+        "tests/ensemble.py",
+        "tests/flat_cast.py",
+        "tests/edition.py"
+      ],
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "name": "SILEX",
+      "role": "Souffleur de verre",
+      "source": {
+        "albedo": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        },
+        "animation": {
+          "path": "src/stage.js",
+          "sha256": "869ef96b29c4fd394f84fbcd5f40fcdcb3bcc22c36af7d5ea13563f0caf91bed"
+        },
+        "choreography": {
+          "path": "src/dance-routine.js",
+          "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+        },
+        "fallback": {
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        },
+        "model": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        },
+        "rig": {
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        }
+      },
+      "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
+    },
+    "solea": {
+      "author": "Diva Pulse",
+      "checks": [
+        "tests/performers.py",
+        "tests/flat_cast.py",
+        "tests/edition.py"
+      ],
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "name": "SOLÉA",
+      "role": "Soleil levant",
+      "source": {
+        "albedo": {
+          "path": "src/performer-art.js",
+          "sha256": "0fbee0a72a8f9bfefbfc71d868be7af0dec046c49d69079bdac979568da98f74"
+        },
+        "animation": {
+          "path": "src/stage.js",
+          "sha256": "869ef96b29c4fd394f84fbcd5f40fcdcb3bcc22c36af7d5ea13563f0caf91bed"
+        },
+        "choreography": {
+          "path": "src/dance-routine.js",
+          "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+        },
+        "fallback": {
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        },
+        "model": {
+          "path": "src/performer-geometry.js",
+          "sha256": "a650cfaaa0f4236f136f97e1321a6143e229f0f8d4247c276e9eb12235c06df6"
+        },
+        "rig": {
+          "path": "src/performers.js",
+          "sha256": "e0106a6d51190d2037fb9bd4ef4e1faa03bd6dceb96c513fb9300c7e0923c562"
+        }
+      },
+      "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
+    }
+  },
+  "files": {
+    "examples/CATALOGUE_ORIGINAL_V4.pulsecharts": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 12342,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "094455cb75b4e04ecf23c45307a2f0a647168328ca9174e19e4cb3233888ed66",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/CATALOGUE_ORIGINAL_V4.pulsecharts · examples/LIRE_LES_EXEMPLES.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/CLIP_CONTROLE.mp4": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 87684,
+      "editions": [],
+      "kind": "mire testsrc2 de FFmpeg",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "bac90dcb854231e76cfebcc53fdee36da3060929409c6979e447c2e57c6dff59",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/CLIP_CONTROLE.mp4 · examples/LIRE_LES_EXEMPLES.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/CONTROLE_120_BPM.json": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 2834,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "121a988c751155ee75506d056a795a0372182128e97088552f3278e8e95acdc2",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/CONTROLE_120_BPM.json · examples/LIRE_LES_EXEMPLES.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/CONTROLE_120_BPM.lrc": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 175,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "de138733a31ad268474cd7abd1a9b7446505201874c4abbc10c8b5605007861b",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/CONTROLE_120_BPM.lrc · examples/LIRE_LES_EXEMPLES.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/CONTROLE_120_BPM.wav": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 352844,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "417f27b524d3b519866d02136eaf19e2080c75975f3c47059a83bf9a1642329c",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/CONTROLE_120_BPM.wav · examples/LIRE_LES_EXEMPLES.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/CONTROLE_REPLAY_V3.pulsereplay": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 3010,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "fb275ed9137cc010e2196bfab14ee8bf43aca412f11021469214c93b51650789",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/CONTROLE_REPLAY_V3.pulsereplay · examples/LIRE_LES_EXEMPLES.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/CONTROLE_SECTIONS_V4.pulse.json": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 3169,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "15a92e2218913e2b352b1257a8bf4391a9b920658e65a93a0b0ae9ebc2ae7fc0",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/CONTROLE_SECTIONS_V4.pulse.json · examples/LIRE_LES_EXEMPLES.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/CONTROLE_SYNTHETIQUE_FT.dsc": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 308,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "89d5609b8fe7f83f7d12879527f96b39253a8b1b3e0c77a0c545794c6e5cc2c1",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/CONTROLE_SYNTHETIQUE_FT.dsc · examples/LIRE_LES_EXEMPLES.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/CONTROLE_TEMPO_VARIABLE_V3.json": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 1641,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "03849c4ba8d0c67b91af090e19a94a08de4145d2f57b7a3f9642707db4d9155c",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/CONTROLE_TEMPO_VARIABLE_V3.json · examples/LIRE_LES_EXEMPLES.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/CONTROLE_TEMPO_VARIABLE_V3.mid": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 1183,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "a4bbe1ee2a4678a3743e887bdf597a1f5194d444d8d634d9ad1548c7bef0f062",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/CONTROLE_TEMPO_VARIABLE_V3.mid · examples/LIRE_LES_EXEMPLES.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/LIRE_LES_EXEMPLES.md": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 2257,
+      "editions": [],
+      "kind": "guide de diagnostic enrichi",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "99f2272789bcc9037bb3f996b009f0b6fc9e31e8222bead842cb13721f97490f",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/LIRE_LES_EXEMPLES.md · examples/LIRE_LES_EXEMPLES.md · section Relais ajoutée dans cette branche",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/MANNEQUIN_QA_ANIME.glb": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 2116,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "bcc7e0dcbf9b7c5d401066b5e74ba41d4d09002111cf498c5c74779f860f6048",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/MANNEQUIN_QA_ANIME.glb · examples/LIRE_LES_EXEMPLES.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/couture/Defile.zip": {
+      "author": "Diva Pulse",
+      "bytes": 231762,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "1c12584e92f2a7beb35c40451750bf110f9d156923718e1e6adeb2ae325c191f",
+      "source": "tools/couture.py · examples/couture/Defile.zip",
+      "title": "Vela · Défilé",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/lumi/Lumi.zip": {
+      "author": "Diva Pulse",
+      "bytes": 239462,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "2685b5750119a12b4da41d9ef4652a23ad036a0ce523352f76f92bb34c742345",
+      "source": "tools/lumi.py · examples/lumi/Lumi.zip",
+      "title": "Lumi",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/lumi/Mila.pulseface.json": {
+      "author": "Diva Pulse",
+      "bytes": 3359,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "réplique et visèmes alignés",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "cdad6f3dc571e0ca1b119e279ed24ffbdd3c791bc4b3300b42432cafcc6ab0bc",
+      "source": "tools/lumi.py · alignement de la réplique de Lumi",
+      "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    "examples/lumi/Mila.txt": {
+      "author": "Diva Pulse",
+      "bytes": 244,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "réplique et visèmes alignés",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "dd19b8759baedc1dd049b0c28d5b0272d87d1fd28035ceb3a7c070d745ff5c21",
+      "source": "tools/lumi.py · alignement de la réplique de Lumi",
+      "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    "examples/orbite/Kilo.pmd": {
+      "author": "Diva Pulse",
+      "bytes": 210694,
+      "editions": [],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "f107f39877676c83d5fa3ee304cd2204dead40796b1693825a3d21456d6d8a3e",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/ORIGINE.json": {
+      "author": "Diva Pulse",
+      "bytes": 1079,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "c967b246412f2acce7cc6f65110aff32afd352bde29e657026906fc6391a00a3",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/Orbite.emm": {
+      "author": "Diva Pulse",
+      "bytes": 37,
+      "editions": [],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "f6d488c9f8ba64cc397a1a05a5b7e080fb957b5beb929f328e9e497015ed82fa",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/Orbite.pmm": {
+      "author": "Diva Pulse",
+      "bytes": 26311,
+      "editions": [],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "dd017b637246cad265dbd34381f2cdb1b083eeb663981c3b8cdd3d95ca42ab0f",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/Orbite.zip": {
+      "author": "Diva Pulse",
+      "bytes": 259101,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "9f6eef5bbbe7f5c8bddce57a3e0e94187f5e7c8a9192492a9a571ee9f753e68e",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/Signal.x": {
+      "author": "Diva Pulse",
+      "bytes": 11646,
+      "editions": [],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "b0a66e23aa08855aff4225284772ad14f22ef4f469d7726c9c64b33870a59937",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/Tissu.tga": {
+      "author": "Diva Pulse",
+      "bytes": 3090,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/Vela.pmx": {
+      "author": "Diva Pulse",
+      "bytes": 740676,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "f541a60c65985b99cd63ba0edb2d64d02e0dbc525acca4e4ba2ce067b636b0fc",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/relais/Aube.pmx": {
+      "author": "Diva Pulse",
+      "bytes": 721723,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "f2cd906a64b79b3d1f75bff00bdd767cbe1b36d94b53e4750f6a9d2201a0d784",
+      "source": "tools/relay.py · examples/relais/Relais.zip",
+      "title": "Relais",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/relais/ORIGINE.json": {
+      "author": "Diva Pulse",
+      "bytes": 945,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "22825f9ac2dd8a64009f4905907c5d02455a4e032b435fca5bff86c0fbaa104e",
+      "source": "tools/relay.py · examples/relais/Relais.zip",
+      "title": "Relais",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/relais/Relais.vmd": {
+      "author": "Diva Pulse",
+      "bytes": 65922,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "80eb3a44d479fede3543dbf7a176f88edc171e31db395b974b3e5fde012fe644",
+      "source": "tools/relay.py · examples/relais/Relais.zip",
+      "title": "Relais",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/relais/Relais.zip": {
+      "author": "Diva Pulse",
+      "bytes": 436744,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "d266370c4c2e2f517f05c77324d1bac6784aee25b5f079a61aa4d51617e2a54c",
+      "source": "tools/relay.py · examples/relais/Relais.zip",
+      "title": "Relais",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/torsion/ORIGINE.json": {
+      "author": "Diva Pulse",
+      "bytes": 692,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "02ac98f37d9b65b682c3d3d244012a1578ba2356261f9d8dd5dea38754a1b611",
+      "source": "tools/torsion.py · examples/torsion/ORIGINE.json",
+      "title": "Verrière",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/torsion/Torsion.vmd": {
+      "author": "Diva Pulse",
+      "bytes": 851,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "35fe0fe375fe2cacf467f78555fe7836fb14e617fb291693b28c93cf0ad241aa",
+      "source": "tools/torsion.py · examples/torsion/ORIGINE.json",
+      "title": "Verrière",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/torsion/Verriere-QDEF.pmx": {
+      "author": "Diva Pulse",
+      "bytes": 61721,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "6b2b072f1b3617e2c68f0e8575e52350fdcb301684c4ca738b65731393454fba",
+      "source": "tools/torsion.py · examples/torsion/ORIGINE.json",
+      "title": "Verrière",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/torsion/Verriere-SDEF.pmx": {
+      "author": "Diva Pulse",
+      "bytes": 81257,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "0f11c95b22bc3845e05b5d5e8c8abc4fe69e47373f26c8ee89558bf0b4ccaee5",
+      "source": "tools/torsion.py · examples/torsion/ORIGINE.json",
+      "title": "Verrière",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/v19/DIAG.tga": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 22,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Utilisation, modification et redistribution de ces diagnostics avec le projet, selon LIRE.md.",
+      "sha256": "e22c7603fe8b21f3ae509002912d6c9a6629d671648ae233a385874bb4280fff",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v19/DIAG.tga · examples/v19/LIRE.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v19/LIRE.md": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 1326,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Utilisation, modification et redistribution de ces diagnostics avec le projet, selon LIRE.md.",
+      "sha256": "cd7aa13069b9182bcc899711aac2b6aec9a7edfab52e1d3865f061d2e7e99b10",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v19/LIRE.md · examples/v19/LIRE.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v19/MOTION_A.vmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 1452,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Utilisation, modification et redistribution de ces diagnostics avec le projet, selon LIRE.md.",
+      "sha256": "3dee8566062286a473190b1f3d17d8ee971ad597fb1964a843bcc0cb321945da",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v19/MOTION_A.vmd · examples/v19/LIRE.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v19/MOTION_B.vmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 1452,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Utilisation, modification et redistribution de ces diagnostics avec le projet, selon LIRE.md.",
+      "sha256": "4f623b77fbcdb2870c4bd9616a2e2e3b07f3e8c71dd203708a66337f6f456fe8",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v19/MOTION_B.vmd · examples/v19/LIRE.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v19/PULSE_BOT_A.pmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 8932,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Utilisation, modification et redistribution de ces diagnostics avec le projet, selon LIRE.md.",
+      "sha256": "98958e9fb2578925eacb301f09ba3671ba78721aa5371a8cfbc8f8a2f5299b46",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v19/PULSE_BOT_A.pmd · examples/v19/LIRE.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v19/PULSE_BOT_B.pmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 8932,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Utilisation, modification et redistribution de ces diagnostics avec le projet, selon LIRE.md.",
+      "sha256": "e60111006e25b1e0e8b35ce70e296d88d52bc920dcd211df2e1f09e55b47fa7e",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v19/PULSE_BOT_B.pmd · examples/v19/LIRE.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v19/TRIPLE_PULSE.wav": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 352844,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Utilisation, modification et redistribution de ces diagnostics avec le projet, selon LIRE.md.",
+      "sha256": "24a10f090d96a487abcc3c5235d8c84ad7e361412b4416cfd13fd6af7534a8b4",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v19/TRIPLE_PULSE.wav · examples/v19/LIRE.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/MODEL_INVALIDE_V21.zip": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 133,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "c9b04a49c6b9a2f8f5cfe11a27d61b80fc19a9ab66b97677f0df686d59428083",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/MODEL_INVALIDE_V21.zip · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/MOTION_300_OS.vmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 1452,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "a3f843e88e8a3477d1fb8d0ea8a7e616dc78513506ef0c0727c2704ca637c065",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/MOTION_300_OS.vmd · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/README.md": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 1210,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "ef293045ff33772078be61bd5a56264b80664467839e84c4411804460bee2c96",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/README.md · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/SQUELETTE_300_OS.pmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 13288,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "dca4b4e22caa4ec524f531226e8dbe47e2952539ec8e75aee22567e25f059546",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/SQUELETTE_300_OS.pmd · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/TEXTURE_MANQUANTE_V21.zip": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 3785,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "bc9cd9af3bd86e8b2a30e3bc85065521f371898376f38d82599b3cad13ce933c",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/TEXTURE_MANQUANTE_V21.zip · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/TROUPE_ORIGINALE_V21.zip": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 3925,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "70b771d68fc35176b93cfec915abc1c3a4991107894f698f81365fb29664b2b8",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/TROUPE_ORIGINALE_V21.zip · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v22/COLOR.tga": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 42,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "4b8be8cba0dacca30f57d9a35853af9b1ff5dc4e54d1ed07363c5ecc0a4be9b3",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v22/COLOR.tga · examples/v22/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v22/FADE.vmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 143,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "d4a6f0957eab8312f40966eed7b3ed3a13da9cfaa3860021a4eb8191ad44fe56",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v22/FADE.vmd · examples/v22/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v22/GROUP.vmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 143,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "4ae790bc286d1c66e8baf1db29dbc04975a0edc98337d4b7137031d31c38421a",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v22/GROUP.vmd · examples/v22/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v22/README.md": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 516,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "526348d14d393c896c143cf8e865efaebe265c4d2bbda0102379aa84d06d41a7",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v22/README.md · examples/v22/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v22/SURFACE_TEST.pmx": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 891,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "1bbab187127c9e7d7116807f263d313478871f8ca14227cae87613ce913c3a36",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v22/SURFACE_TEST.pmx · examples/v22/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v22/UV_SHIFT.vmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 143,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "aa40287aea03aa85541b127b87c4cd3e412a2a9ce7d945f5bf078f158cb8bd10",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v22/UV_SHIFT.vmd · examples/v22/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v23/BEND.vmd": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 740,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "2450692f7b6ef288be51328ad7e70b0ad0b9498cafbea167d247829bd6e936a1",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v23/BEND.vmd",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v23/QDEF_STRIP.pmx": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 777,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "fc5225d3b14014e9fa9091eae6d85adc23ed47e76b54f464d50c796f58e4d8ef",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v23/QDEF_STRIP.pmx",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v23/SDEF_STRIP.pmx": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 905,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "34ba07ee4941186f89493fe5f613794ca3f5079ee77cec639ce9be046ce5838f",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v23/SDEF_STRIP.pmx",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/APPEND_STANDARD.pmx": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 542,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "6fb32e2f64c03b8648ab966f775ce194002ca5c155a515c94ee65f3a5d58b2cc",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/APPEND_STANDARD.pmx",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/CYCLE_1_SECONDE.vmd": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 40145,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "c9a7da8077482d7238b735559dbab80bcc55e8eaa8a16cf46b7d89c910877e47",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/CYCLE_1_SECONDE.vmd",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/IK_LIMITS.pmx": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 581,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "549a58b68162c43c817af44e15928b9d3a87bdeca9e25f907394b07ff724d38e",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/IK_LIMITS.pmx",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/POSE_FIXE.vmd": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 40145,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "df89f405dde50560c46819265ede1df9c9b572b425817b46c5418b86881f7977",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/POSE_FIXE.vmd",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/audio-corpus/binary.json": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 382,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "e491f3edb52b42ee4f86c3290fe60ec871741e64945332ed583c649a03427d0d",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/audio-corpus/binary.json",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/audio-corpus/binary.wav": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 705644,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "ad91024a32bec06c3dade1b5fc9930cf2d6a5b075b57277bc212934d6e148afd",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/audio-corpus/binary.wav",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/audio-corpus/silence-break.json": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 334,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "a0b4c00901b75a5a3e5f930738659818c3ea586be82d20b1a20cc816ac17af94",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/audio-corpus/silence-break.json",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/audio-corpus/silence-break.wav": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 705644,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "e1e3fb62867799f3076ae018c9800ea7f53ac758ded8077b2a4a30ac58d8cf5f",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/audio-corpus/silence-break.wav",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/audio-corpus/swing.json": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 1041,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "cc5ad4453c2ee8fb5c34c440dfcaa3e389b08af35163ec97217d6c6c921a08ab",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/audio-corpus/swing.json",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/audio-corpus/swing.wav": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 705644,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "ec0bfaba4fa5aabc3ce5dd85105a64f9267c75756ec8d805934f1205167f68c5",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/audio-corpus/swing.wav",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/audio-corpus/tempo-change.json": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 649,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "fc3194843fdd1980c1bb837b39f6efd631d0c47ad30dd77d2a28434c003f624a",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/audio-corpus/tempo-change.json",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/audio-corpus/tempo-change.wav": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 705644,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "f5eaa6f7ac90637b845bcfaf8accd09c08b00c12f7146be9f165a398c7254976",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/audio-corpus/tempo-change.wav",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/audio-corpus/ternary.json": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 2080,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "605442f820b7c3224bdc11a4abde03f9787ec41691520a83f39b62f32aacaed7",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/audio-corpus/ternary.json",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v24/audio-corpus/ternary.wav": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 705644,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "7be1cd8dd3723efe05fd350f8ea9ef36611a5f42556959771a8d8566459f09e7",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v24/audio-corpus/ternary.wav",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v25/BOUCHE_VMD_ZERO.vmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 120,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "c0b31fe4cd5a70e41af9428eb8f463bfe65cc4b05ff61309b5e6de9c060922ae",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v25/BOUCHE_VMD_ZERO.vmd · examples/v25/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v25/EXEMPLE_FACE_MANUELLE.pulseface.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 1026,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "04b3c0520b5c5c241f16192effb36ffb58d6c4d3054c11d081b91b8ac87d3a59",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v25/EXEMPLE_FACE_MANUELLE.pulseface.json · examples/v25/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v25/FACE_ROBOT.pmx": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 2592,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "909f6f5b2d387573a2399a4f04e7da2c2b800aaa163ad810f070ac47fe72ae6c",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v25/FACE_ROBOT.pmx · examples/v25/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v25/GROUPE_VMD_ZERO.vmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 120,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "12fecca93e8b2593ea38447d0eb2206995b4c3c43e4b4749953da1f34b392be2",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v25/GROUPE_VMD_ZERO.vmd · examples/v25/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v25/README.md": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 1105,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "88fba0761a92afa8a2aacc2a634c988938c95c3b612c22b67ba08bcb0e9cfc90",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v25/README.md · examples/v25/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v25/VOIX_SYNTHETIQUE_TEST.wav": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 256044,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "1428a9e3daf6852029e3ddf86abebd036fa37901dde82d3bc6c4cf0594333fe9",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v25/VOIX_SYNTHETIQUE_TEST.wav · examples/v25/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v26/AUTRE_MUSIQUE.wav": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 418994,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "5e0c1658b898aa50efd8585555c2a4d8eba0f910c494b84dd8f93d0ca7065b4f",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v26/AUTRE_MUSIQUE.wav · examples/v26/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v26/ECHOS_DECALE_500MS.wav": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 430020,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "83071689114375a6f3c37770bc63438671f7d3d380618cb5cfce5ea85b849c46",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v26/ECHOS_DECALE_500MS.wav · examples/v26/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v26/ECHOS_GAIN90.wav": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 418994,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "72dad398cd7f4b664d4390c23b5fcf3bdec097188bdef66bdb28a2d65bddd2df",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v26/ECHOS_GAIN90.wav · examples/v26/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v26/ECHOS_ORIGINAL.wav": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 418994,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "cf833a67c358eed39bdea6ea87d84f7599791085223a71bd11b8dc4897286298",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v26/ECHOS_ORIGINAL.wav · examples/v26/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v26/ECHOS_REENCODE.mp3": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 115087,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "6bf9d00b7ed2f47ff9cf9a339e480bc138fd4a93e8fbdc2b8234f773c645d0c0",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v26/ECHOS_REENCODE.mp3 · examples/v26/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v26/README.md": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 1560,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "1772115706a9c33c94a62269aa2c13922befc9dd666e15e9a06ebc8574f816dc",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v26/README.md · examples/v26/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v26/REENCODE_DECODE.f32": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 837900,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "187eb0d013ac887d2d7d4cf0280b836e3f4afc615786942a990bffaedf2d435f",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v26/REENCODE_DECODE.f32 · examples/v26/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v27/ANCRAGE.vmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 629,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "57ac0bdf8a0d51465f297f64264530f8690c791678ebca8feb71132f8915f7ef",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v27/ANCRAGE.vmd · examples/v27/LIRE.txt",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v27/LIRE.txt": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 287,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "38504b1ab941fa08544ea555551ca375a339e6dcd3566a5423e704e07959d0b3",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v27/LIRE.txt · examples/v27/LIRE.txt",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v27/PENDULE.pmx": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 1154,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "4c7b77ea02e5ad79ae5e6e266cfe8fa4c7bf4f65b1ecb20ec7e9a4a3dc528521",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v27/PENDULE.pmx · examples/v27/LIRE.txt",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v27/PHYSIQUE_PMD.pmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 9222,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "87bb2da9b725b45219c78b6834e1610c0eebc330ddf5b538157d666de753139f",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v27/PHYSIQUE_PMD.pmd · examples/v27/LIRE.txt",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v5/ATELIER_DES_MESURES.wav": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 1234844,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "65d3074a183de9b59fceae7431bf0d53a372a0e0dc2577073f3293d8c3bb5dc2",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v5/ATELIER_DES_MESURES.wav · examples/v5/LIRE_EN_PREMIER.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v5/ATELIER_DU_RYTHME_120BPM.wav": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 1411244,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "533e03db3c5a644cc15ab9d83d5120a70f60e98bcc753c29d6d70b42e13a95e8",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v5/ATELIER_DU_RYTHME_120BPM.wav · examples/v5/LIRE_EN_PREMIER.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v5/CATALOGUE_ATELIERS_V5.pulsecharts": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 112709,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "1550eb19f06e3ec0021de79ce43b1cdd68fa6f84b4bea63a49e42dc8f9f55eb8",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v5/CATALOGUE_ATELIERS_V5.pulsecharts · examples/v5/LIRE_EN_PREMIER.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v5/LIRE_EN_PREMIER.md": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 2029,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "ce96059920f7377ade324fe1c517aa312a97a3adaa4f26f9caea46816d505721",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v5/LIRE_EN_PREMIER.md · examples/v5/LIRE_EN_PREMIER.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v5/MESURES_MIXTES_V5.mid": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 5951,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "517187e407c1f97a92b65830a885d2c4236f15a91eb58483e4e4f2bcfe7615a3",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v5/MESURES_MIXTES_V5.mid · examples/v5/LIRE_EN_PREMIER.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v5/MESURES_MIXTES_V5.pulse.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 9372,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "8a04ddb02635c696371c8ab3762de526ea87204e86f1f356e985d4ca4f5156cc",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v5/MESURES_MIXTES_V5.pulse.json · examples/v5/LIRE_EN_PREMIER.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v5/academy-v5-alternation.pulse.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 13520,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "4ddbc4043faa578948ef916c32b4a1f7170f4266832150ea5d4ef5dc2b244a06",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v5/academy-v5-alternation.pulse.json · examples/v5/LIRE_EN_PREMIER.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v5/academy-v5-chords.pulse.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 13156,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "856258aab7c2e1229dcdb172f6751e6ed9d22979c5340bf30c14ddcd7b164335",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v5/academy-v5-chords.pulse.json · examples/v5/LIRE_EN_PREMIER.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v5/academy-v5-finale.pulse.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 14780,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "7889399ec45c6db1e704c1802c1ee82b70dbf94e5a6d4acb73288252a4e3e8db",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v5/academy-v5-finale.pulse.json · examples/v5/LIRE_EN_PREMIER.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v5/academy-v5-holds.pulse.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 6869,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "27337fac83b3962dfe5d2cf788476c4c44049b9a4b12e61033595ba112cb6ab9",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v5/academy-v5-holds.pulse.json · examples/v5/LIRE_EN_PREMIER.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v5/academy-v5-pulse.pulse.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 6862,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "feada8f4046dc42ad29b9bd280272ef89263aa7df33bd6f623e12343934f902c",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v5/academy-v5-pulse.pulse.json · examples/v5/LIRE_EN_PREMIER.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v5/academy-v5-slides.pulse.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 13520,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "71a03443ecb85e8661592dfd45895d872cdf1017c756d8ad3bdf8fea9611e906",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v5/academy-v5-slides.pulse.json · examples/v5/LIRE_EN_PREMIER.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/AUDIO_INVALIDE.wav": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 35,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "008f31dad3cedcf480e92ee1df31617a04d5827caf29efb0dc44bcf9f12c1981",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/AUDIO_INVALIDE.wav · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/LIRE_AVANT_IMPORT.md": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 2046,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "332984ef46e6daec902d8e9165515239b1b05af8ff1c0f790b12fcde19587517",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/LIRE_AVANT_IMPORT.md · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/MODE_MANUEL_156.wav": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 352844,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "53ac3c0dd5de305b0c4b1b8eae4e05f775b083923522150e58642eda89eee6af",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/MODE_MANUEL_156.wav · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/NEON_STEPS_128_AUTOMAP.pulsecharts": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 236094,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "4678b422328bc59282cea09e79a9e4db8ee6954d757a17cca87dc0daa76555e9",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/NEON_STEPS_128_AUTOMAP.pulsecharts · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/NEON_STEPS_128_ORIGINAL.wav": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 3175244,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "3e102eceff1fa94d3f4b08dbb610a073299d4d74d6ce0b7df456dc4c7d64c7d9",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/NEON_STEPS_128_ORIGINAL.wav · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/NEON_STEPS_EASY.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 15138,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "88a6b6153973496e0685635b09f3ed5184ea7fe4f4702a85dae61442630e4533",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/NEON_STEPS_EASY.json · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/NEON_STEPS_EXTREME.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 45456,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "3ac81e56ce74368e8a1352dbcba1fe05a5337807761b95076e2c3fa1cc03ed15",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/NEON_STEPS_EXTREME.json · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/NEON_STEPS_EX_EXTREME.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 58181,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "8aef19b7a6d79729f57782a1756eb665a3a64b7aa3445380b73da5f5d350fe09",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/NEON_STEPS_EX_EXTREME.json · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/NEON_STEPS_HARD.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 32355,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "244ef1880753751454f0de0fd984f05dc070fadc9555cc696442f1fdacc05e56",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/NEON_STEPS_HARD.json · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/NEON_STEPS_NORMAL.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 21049,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "237ed2a2983650c0fc78c688ac2427d6263d3c3dc243f3fe45b2e5e6d868e668",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/NEON_STEPS_NORMAL.json · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/NEON_STEPS_RAPPORT_MAPPING.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 2366,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "047dbbf53b22846ee218c69c91861e48a6c796763186f678ca304a3f9dbb9308",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/NEON_STEPS_RAPPORT_MAPPING.json · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/SHA256_AUDIO.json": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 514,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "6d60b38fd2b976774a6a1ac801d74e3e4b27a3fcc09a27319b61e7609a93e592",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/SHA256_AUDIO.json · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/SILENCE_3_SECONDES.wav": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 132344,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "f638dd437d6716f92426930858bef90586b9e048bdc885db6c0cfbd3ee7fdfdb",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/SILENCE_3_SECONDES.wav · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/SOURCE_EXACTE_100.wav": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 352844,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "c9502b30a2bff7554769e8ef757df9950843c556e17a9f90834a4b7910c8321a",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/SOURCE_EXACTE_100.wav · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v6/SOURCE_EXACTE_100_HARD.pulsecharts": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 4964,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "7473a960ca6743981ec695168331b9639885a9c142b0410e625224f44349de92",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v6/SOURCE_EXACTE_100_HARD.pulsecharts · examples/v6/LIRE_AVANT_IMPORT.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "icons/creations/icon-192.png": {
+      "author": "Diva Pulse",
+      "bytes": 10853,
+      "destination": "icons/icon-192.png",
+      "editions": [
+        "creations"
+      ],
+      "kind": "Icône originale de Créations",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "0f70fc5ec9382e922848f7e89ab4cab5641424340e540e0289325298d31212e3",
+      "source": "tools/creation_icon.cjs",
+      "use": "Jeu, PWA et guides de l’édition Créations."
+    },
+    "icons/creations/icon-512.png": {
+      "author": "Diva Pulse",
+      "bytes": 31599,
+      "destination": "icons/icon-512.png",
+      "editions": [
+        "creations"
+      ],
+      "kind": "Icône originale de Créations",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "ca3f9008d83d5c4c09cdc0e483f503ad025fc177106b0a820b5beeae3d7eff0f",
+      "source": "tools/creation_icon.cjs",
+      "use": "Jeu, PWA et guides de l’édition Créations."
+    },
+    "icons/icon-192.png": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 1023,
+      "editions": [
+        "studio"
+      ],
+      "kind": "icône PWA",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "5691aee545505ff7282d0b1721023b696e495e1780f9eca6b246644ec577c96d",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / icons/icon-192.png",
+      "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    "icons/icon-512.png": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 3411,
+      "editions": [
+        "studio"
+      ],
+      "kind": "icône PWA",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "0947ea337f9431a9ef9c202422f717b2fffafea517634f246b64c361ad58b62c",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / icons/icon-512.png",
+      "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    "tests/assets/minimal.pmx": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 358,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "2a8e27d78823cf275d74ca755c7cab72ffe0d9351a9b7c0870b36f05ef9269fa",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / tests/assets/minimal.pmx",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "tests/assets/minimal.vmd": {
+      "author": "Dépôt Diva-Pulse fourni. Auteur individuel non documenté.",
+      "bytes": 284,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "754c2e7ab6103aa71e613cb76ec4cdf44b026b901edac9a0e3b8205fefa3e52e",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / tests/assets/minimal.vmd",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "tests/fixtures/rules-contract-v1.json": {
+      "author": "Diva Pulse",
+      "bytes": 13018,
+      "editions": [],
+      "kind": "contrat de règles",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "62b7d1015cea9ee726e3f48696ae61bbfa3f3c0cb74f3603573472c7c8cca2c8",
+      "source": "tests/rules-contract.test.cjs",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "tests/fixtures/versions/mire-22.pulsepack": {
+      "author": "Diva Pulse",
+      "bytes": 21638,
+      "editions": [],
+      "kind": "mire de migration V22",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "170ce7da450afafdf1b591507ef4150e1dde4d3c7bc70ce6a72b5b1192595762",
+      "source": "tests/fixtures/versions/origin.json · export V24",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "tests/fixtures/versions/mire-23.pulsepack": {
+      "author": "Diva Pulse",
+      "bytes": 27804,
+      "editions": [],
+      "kind": "mire de migration V23",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "1c9b25e81efb04c927e8d38d5d6e10f04a2e65b16298573b8c6a0509fb8297fb",
+      "source": "tests/fixtures/versions/origin.json · export V24",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "tests/fixtures/versions/mire-24.pulsepack": {
+      "author": "Diva Pulse",
+      "bytes": 74005,
+      "editions": [],
+      "kind": "mire de migration V24",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "fc4906040128ed100c3f5ccfe1710322e9b001fbd0234e17a4945231b931b52c",
+      "source": "tests/fixtures/versions/origin.json · export V24",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "tests/fixtures/versions/mire-29.pulsepack": {
+      "author": "Diva Pulse",
+      "bytes": 21812,
+      "editions": [],
+      "kind": "mire de migration V29",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "22b13525644e4c8b9027ed37c24e670218c810666ef8aa13c33e674bf807e5b0",
+      "source": "tests/fixtures/versions/origin.json · export V29",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "tests/fixtures/versions/origin.json": {
+      "author": "Diva Pulse",
+      "bytes": 1325,
+      "editions": [],
+      "kind": "relevé technique",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "cc613f8598c898d8cdf1618a5eb85988703f595e5c6a4370dadecb80d8686090",
+      "source": "tests/archive_matrix.py",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    }
+  },
+  "generators": [
+    {
+      "author": "Diva Pulse",
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "items": [
+        "NEON PROMISE",
+        "GLASS ORBIT",
+        "SAKURA VOLTAGE"
+      ],
+      "kind": "Instruments des démos et cinq partitions par titre",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "source": [
+        {
+          "bytes": 36777,
+          "path": "src/core.js",
+          "sha256": "41dec9acd5f6aa8990f7ccd69d4d34dde7cbc248ac896ef61a5e3d5d530dc50e"
+        }
+      ],
+      "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    {
+      "author": "Diva Pulse",
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "items": [
+        "Trouver la pulsation",
+        "Les quatre symboles",
+        "Les accords",
+        "Tenir le HOLD",
+        "Slides et chaînes",
+        "Premier concert"
+      ],
+      "kind": "Exercices rythmiques et instrumental de l’Académie",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "source": [
+        {
+          "bytes": 39420,
+          "path": "src/academy.js",
+          "sha256": "ab37087e92c6af537ff5d7d041aac1a722869bd6dce494de366c64c2acd1c881"
+        }
+      ],
+      "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    {
+      "author": "Diva Pulse",
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "items": [
+        "Dernier quai",
+        "Parhélie",
+        "Verre filé"
+      ],
+      "kind": "Cartes de nuit · partitions, voix instrumentale, clip et synthèse",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "source": [
+        {
+          "bytes": 11428,
+          "path": "src/original-score.js",
+          "sha256": "d1d12ac4ff3dc52af703c4570287292fd1d4d94aa96d8c6dbf629d6c26c51f4b"
+        },
+        {
+          "bytes": 10580,
+          "path": "src/album-synth.js",
+          "sha256": "5c08120d69a3f7daf426ac83949c6ca2c7ce67dfc617c7d0ec01642cf34a0b1c"
+        },
+        {
+          "bytes": 7267,
+          "path": "src/album-charts.js",
+          "sha256": "ad917e5f854d699584b1bb2164b23661e097fb45e75db8511910d43671422c1e"
+        },
+        {
+          "bytes": 4816,
+          "path": "src/album-live.js",
+          "sha256": "a6e280819c768543ad4ae717eb0a98725526322183657be5940c4da82b5d603b"
+        }
+      ],
+      "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    {
+      "author": "Diva Pulse",
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "items": [
+        "Soléa",
+        "Onde",
+        "Corail"
+      ],
+      "kind": "Interprètes · corps, imprimés et expressions",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "source": [
+        {
+          "bytes": 6546,
+          "path": "src/performer-geometry.js",
+          "sha256": "a650cfaaa0f4236f136f97e1321a6143e229f0f8d4247c276e9eb12235c06df6"
+        },
+        {
+          "bytes": 8585,
+          "path": "src/performer-art.js",
+          "sha256": "0fbee0a72a8f9bfefbfc71d868be7af0dec046c49d69079bdac979568da98f74"
+        },
+        {
+          "bytes": 14678,
+          "path": "src/performers.js",
+          "sha256": "e0106a6d51190d2037fb9bd4ef4e1faa03bd6dceb96c513fb9300c7e0923c562"
+        },
+        {
+          "bytes": 12544,
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        }
+      ],
+      "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    {
+      "author": "Diva Pulse",
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "items": [
+        "Ambra",
+        "Prisme",
+        "Silex"
+      ],
+      "kind": "Automates · armature, textures et affichage",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "source": [
+        {
+          "bytes": 11299,
+          "path": "src/ensemble.js",
+          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+        },
+        {
+          "bytes": 12544,
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        }
+      ],
+      "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    {
+      "author": "Diva Pulse",
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "items": [
+        "Neon Arena",
+        "Midnight City",
+        "Sakura Garden",
+        "Glass Orbit",
+        "Lagune",
+        "Braise",
+        "Aurore"
+      ],
+      "kind": "Scènes, accessoires, public, projecteurs et traitements de lumière",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "source": [
+        {
+          "bytes": 140897,
+          "path": "src/stage.js",
+          "sha256": "869ef96b29c4fd394f84fbcd5f40fcdcb3bcc22c36af7d5ea13563f0caf91bed"
+        },
+        {
+          "bytes": 8086,
+          "path": "src/stage-layout.js",
+          "sha256": "6aaf7bac788d4d92ce6a9b42c6d0701a71972cc5bcdf877cf4d9d9859d0bc62e"
+        },
+        {
+          "bytes": 3800,
+          "path": "src/stage-direction.js",
+          "sha256": "462bd88becf0ea6965753f0837a6068ae001573f25bede689ec9b8aec010a6e8"
+        },
+        {
+          "bytes": 7139,
+          "path": "src/stage-horizon.js",
+          "sha256": "c7f6879a967ff3641957d927066096bafb2cb85ef0b3c8ec8ed2b50e819b74ea"
+        },
+        {
+          "bytes": 12544,
+          "path": "src/stage-flat.js",
+          "sha256": "c65e92a2d88217f811d6db5b9b55d62243d886d5a0ce99ba5a32d8d50bbd1874"
+        },
+        {
+          "bytes": 13943,
+          "path": "src/concert-house.js",
+          "sha256": "0bb12eca2a767e9d3fcd121ddac41e2641b359f68d22fecaf2529145a4491e5b"
+        },
+        {
+          "bytes": 16522,
+          "path": "src/stage-post.js",
+          "sha256": "c0778dff3ec57faf7852eac9c7281babfa751bb062266e447efb3cbf2b7dfda8"
+        }
+      ],
+      "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    {
+      "author": "Diva Pulse",
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "items": [
+        "Auto Show",
+        "Gestes de scène",
+        "Visèmes"
+      ],
+      "kind": "Mouvements, formations et expressions",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "source": [
+        {
+          "bytes": 13914,
+          "path": "src/dance-routine.js",
+          "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+        },
+        {
+          "bytes": 27428,
+          "path": "src/autoshow-core.js",
+          "sha256": "17a9f4803e41b9a625526d55f4af9c0bb5d7478679f2d37738aab10fd5f20eae"
+        },
+        {
+          "bytes": 29681,
+          "path": "src/face-core.js",
+          "sha256": "bc6cfa969f5f22182f1cdf0941c57b4e6d576bc91b181e44ab5ef21a9ac4cf7c"
+        },
+        {
+          "bytes": 3357,
+          "path": "src/face-motion.js",
+          "sha256": "5462f95e8fc7e7c2ada7e08dfb10610ee9a6fe52f8117fe3f54df75afd1f47ed"
+        }
+      ],
+      "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    {
+      "author": "Diva Pulse",
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "items": [
+        "Impacts",
+        "Foule",
+        "Résultats",
+        "Réverbérations de salles",
+        "Calibration",
+        "Métronome"
+      ],
+      "kind": "Effets sonores de jeu et acoustique",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "source": [
+        {
+          "bytes": 24184,
+          "path": "src/feedback33.js",
+          "sha256": "98bc27f0f111dc3fd0cc306baf3f7ede918fe784fa6b6b15ae583163280334bb"
+        },
+        {
+          "bytes": 11062,
+          "path": "src/audio-transport.js",
+          "sha256": "ca70d65e4512a58b1785831b839dec86f986f429da9309aa0a9708cd35797c55"
+        },
+        {
+          "bytes": 27023,
+          "path": "src/precision-app.js",
+          "sha256": "b1e6f34ae7085213cef35c35fadf22c2af1ced2f80e3db7df90ff72dc4f327bd"
+        },
+        {
+          "bytes": 14309,
+          "path": "src/calibration.js",
+          "sha256": "7702d6d677f7e0effed198b6ee5e484c07f0d37b9fe37b128c3dc22f4962ea23"
+        },
+        {
+          "bytes": 13692,
+          "path": "src/room-audio.js",
+          "sha256": "18243df1028df2921773f5a25a946548ce23bca34da7e5fbe17d35d4fe575e7d"
+        }
+      ],
+      "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    {
+      "author": "Diva Pulse",
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "items": [
+        "Symboles et trajectoires",
+        "HOLD",
+        "Étincelles",
+        "HUD V37",
+        "Mise en page et palettes"
+      ],
+      "kind": "Repères visuels en jeu et effets de jugement",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "source": [
+        {
+          "bytes": 99247,
+          "path": "src/app.js",
+          "sha256": "10a332e30f6d55ea41caf2d3937ed1d6fc919227427aa2ab39f9cbe189602855"
+        },
+        {
+          "bytes": 24184,
+          "path": "src/feedback33.js",
+          "sha256": "98bc27f0f111dc3fd0cc306baf3f7ede918fe784fa6b6b15ae583163280334bb"
+        },
+        {
+          "bytes": 14218,
+          "path": "src/live-feedback34.js",
+          "sha256": "5942216532d251f498cbc479ec937414053967f65231577be5d98e3778833287"
+        },
+        {
+          "bytes": 1980,
+          "path": "src/note-tiles.js",
+          "sha256": "816cdc46ae9a8404031e9093986ba99f27566e81e72da1d28b2ef3d53407daa6"
+        },
+        {
+          "bytes": 10283,
+          "path": "src/hud-layout.js",
+          "sha256": "cee1b07eeb342e9471b50f134f6271150cb4f82df45d127e6cb55aa7eae61f23"
+        },
+        {
+          "bytes": 11243,
+          "path": "src/hud-layout.css",
+          "sha256": "f5be6aa57313932bb2179d79e8992ac60770737576b1ddfaf5bff9d817bc9798"
+        },
+        {
+          "bytes": 3562,
+          "path": "src/hud-v37.js",
+          "sha256": "94eddf53b6bb08cb4f4d147d603e8b228a66ae5ccbd372581ba73e9f3b2ea5e6"
+        },
+        {
+          "bytes": 3131,
+          "path": "src/hud-v37.css",
+          "sha256": "2cfc5b96cb1786ae714cac2a4b473b7d374ea45d57637be5073f80344fc3fdb6"
+        }
+      ],
+      "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
+    },
+    {
+      "author": "Diva Pulse, apprentissage sur AN4 de Carnegie Mellon University",
+      "corpus": "https://github.com/cmusphinx/an4/tree/b567d132f43304e70a2b2eca6077f22255311812",
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "items": [
+        "Cinq voyelles",
+        "Cinq groupes de consonnes"
+      ],
+      "kind": "Propositions de bouche sur voix parlée isolée",
+      "license": "Conditions AN4 et clause de non-garantie reproduites avec les coefficients.",
+      "source": [
+        {
+          "bytes": 62796,
+          "path": "src/voice-weights.js",
+          "sha256": "c3df49aab1be14518e80ac5fb43e5947f71f314574a30ad8ac7a7226657f1aad"
+        },
+        {
+          "bytes": 12613,
+          "path": "src/spoken-shapes.js",
+          "sha256": "90c16cbd18d3a6604cd2bdf65ed14d6521aa5f0090da3c848f8eaf1427c4fb1b"
+        }
+      ],
+      "use": "Propositions locales. Aucun enregistrement ni texte du corpus dans le jeu."
+    },
+    {
+      "author": "Code et références préexistants dans le projet fourni ea1c815af3d90c9640e043f7765bce2d3aecc1f5",
+      "editions": [
+        "studio"
+      ],
+      "items": [
+        "miku",
+        "rin",
+        "len",
+        "luka",
+        "kaito",
+        "meiko"
+      ],
+      "kind": "Silhouettes V37 conservées dans le studio",
+      "license": "Droits sur les personnages, noms et signes distinctifs non établis ici.",
+      "source": [
+        {
+          "bytes": 10202,
+          "path": "src/studio-roster.js",
+          "sha256": "fdc2a60c85211801226e988cf820abb864073402fc61eeb99e0578f1b41138dc"
+        }
+      ],
+      "use": "Étude de compatibilité dans le studio. Exclu de l’édition Créations."
+    }
+  ],
+  "members": {
+    "examples/couture/Defile.zip!Defile/ORIGINE.json": {
+      "author": "Diva Pulse",
+      "bytes": 696,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "ff794a0448bb617e9d986edec635adfa21305e83f5eaace7c3f67f82f12079a9",
+      "source": "tools/couture.py · examples/couture/Defile.zip",
+      "title": "Vela · Défilé",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/couture/Defile.zip!Defile/Parade.pmx": {
+      "author": "Diva Pulse",
+      "bytes": 902876,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "41134ed8920ec9b05df2014ba75bd23b71e55297e11d29b15a5b38903e9e7fa0",
+      "source": "tools/couture.py · examples/couture/Defile.zip",
+      "title": "Vela · Défilé",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/couture/Defile.zip!Defile/Parade.vmd": {
+      "author": "Diva Pulse",
+      "bytes": 41976,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "8e07af478c56621ce28be2774cd49014016be81cc277b5f53e04b2451f463d53",
+      "source": "tools/couture.py · examples/couture/Defile.zip",
+      "title": "Vela · Défilé",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/couture/Defile.zip!Defile/TISSU.tga": {
+      "author": "Diva Pulse",
+      "bytes": 3090,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+      "source": "tools/couture.py · examples/couture/Defile.zip",
+      "title": "Vela · Défilé",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/lumi/Lumi.zip!Lumi/Lumi.pmx": {
+      "author": "Diva Pulse",
+      "bytes": 944764,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "a2fbde91a503faf350cf85c00c07d58e3a743b56554feedc3537113a079f30e2",
+      "source": "tools/lumi.py · examples/lumi/Lumi.zip",
+      "title": "Lumi",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/lumi/Lumi.zip!Lumi/Lumi.vmd": {
+      "author": "Diva Pulse",
+      "bytes": 24161,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "01caf841420daf401a6c7cc6f929e774ce78f1cc96b3e1bbfe4487fc6ca21384",
+      "source": "tools/lumi.py · examples/lumi/Lumi.zip",
+      "title": "Lumi",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/lumi/Lumi.zip!Lumi/ORIGINE.json": {
+      "author": "Diva Pulse",
+      "bytes": 729,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "3b477588c78296a28b924231c4e62c86cde769ff8f4b22d74188adfeeb044e77",
+      "source": "tools/lumi.py · examples/lumi/Lumi.zip",
+      "title": "Lumi",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/lumi/Lumi.zip!Lumi/TISSU.tga": {
+      "author": "Diva Pulse",
+      "bytes": 3090,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+      "source": "tools/lumi.py · examples/lumi/Lumi.zip",
+      "title": "Lumi",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/Orbite.zip!Orbite/Kilo.pmd": {
+      "author": "Diva Pulse",
+      "bytes": 210694,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "f107f39877676c83d5fa3ee304cd2204dead40796b1693825a3d21456d6d8a3e",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/Orbite.zip!Orbite/ORIGINE.json": {
+      "author": "Diva Pulse",
+      "bytes": 1079,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "c967b246412f2acce7cc6f65110aff32afd352bde29e657026906fc6391a00a3",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/Orbite.zip!Orbite/Orbite.emm": {
+      "author": "Diva Pulse",
+      "bytes": 37,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "f6d488c9f8ba64cc397a1a05a5b7e080fb957b5beb929f328e9e497015ed82fa",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/Orbite.zip!Orbite/Orbite.pmm": {
+      "author": "Diva Pulse",
+      "bytes": 26311,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "dd017b637246cad265dbd34381f2cdb1b083eeb663981c3b8cdd3d95ca42ab0f",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/Orbite.zip!Orbite/Signal.x": {
+      "author": "Diva Pulse",
+      "bytes": 11646,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "b0a66e23aa08855aff4225284772ad14f22ef4f469d7726c9c64b33870a59937",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/Orbite.zip!Orbite/Tissu.tga": {
+      "author": "Diva Pulse",
+      "bytes": 3090,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/orbite/Orbite.zip!Orbite/Vela.pmx": {
+      "author": "Diva Pulse",
+      "bytes": 740676,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "f541a60c65985b99cd63ba0edb2d64d02e0dbc525acca4e4ba2ce067b636b0fc",
+      "source": "tools/orbit_pack.py · examples/orbite/Orbite.zip",
+      "title": "Orbite",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/relais/Relais.zip!Relais/Aube.pmx": {
+      "author": "Diva Pulse",
+      "bytes": 721723,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "f2cd906a64b79b3d1f75bff00bdd767cbe1b36d94b53e4750f6a9d2201a0d784",
+      "source": "tools/relay.py · examples/relais/Relais.zip",
+      "title": "Relais",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/relais/Relais.zip!Relais/ORIGINE.json": {
+      "author": "Diva Pulse",
+      "bytes": 945,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "22825f9ac2dd8a64009f4905907c5d02455a4e032b435fca5bff86c0fbaa104e",
+      "source": "tools/relay.py · examples/relais/Relais.zip",
+      "title": "Relais",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/relais/Relais.zip!Relais/Relais.vmd": {
+      "author": "Diva Pulse",
+      "bytes": 65922,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "80eb3a44d479fede3543dbf7a176f88edc171e31db395b974b3e5fde012fe644",
+      "source": "tools/relay.py · examples/relais/Relais.zip",
+      "title": "Relais",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/relais/Relais.zip!Relais/Tissu.tga": {
+      "author": "Diva Pulse",
+      "bytes": 3090,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+      "source": "tools/relay.py · examples/relais/Relais.zip",
+      "title": "Relais",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/relais/Relais.zip!Relais/Vela.pmx": {
+      "author": "Diva Pulse",
+      "bytes": 740676,
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "kind": "exemple original MMD",
+      "license": "CC0-1.0",
+      "sha256": "f541a60c65985b99cd63ba0edb2d64d02e0dbc525acca4e4ba2ce067b636b0fc",
+      "source": "tools/relay.py · examples/relais/Relais.zip",
+      "title": "Relais",
+      "use": "Réutilisation des créations du pack selon https://creativecommons.org/publicdomain/zero/1.0/"
+    },
+    "examples/v21/MODEL_INVALIDE_V21.zip!invalid.pmx": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 11,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "b27ef515b9330908a332edbce8ed0c26bd455921ab39ac65ea14ea77b0188b09",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/MODEL_INVALIDE_V21.zip · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/TEXTURE_MANQUANTE_V21.zip!PULSE_PACK/README.txt": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 98,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "83736d740483f8b6b95a395973e40b4ee398f4799457324840b0d84f85d6a0dc",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/TEXTURE_MANQUANTE_V21.zip · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/TEXTURE_MANQUANTE_V21.zip!PULSE_PACK/models/BOT_A.pmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 8932,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "0396b87104267b345419eccd0655b4b39eb8c84303190652afdfdb1cd5708610",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/TEXTURE_MANQUANTE_V21.zip · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/TEXTURE_MANQUANTE_V21.zip!PULSE_PACK/models/BOT_B.pmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 8932,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "6323957610f5d25a04fe75efd3f4e60e9270190865f2a4fe3e2f87f247c170a6",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/TEXTURE_MANQUANTE_V21.zip · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/TEXTURE_MANQUANTE_V21.zip!PULSE_PACK/motions/DANSE.vmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 1452,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "3dee8566062286a473190b1f3d17d8ee971ad597fb1964a843bcc0cb321945da",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/TEXTURE_MANQUANTE_V21.zip · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/TROUPE_ORIGINALE_V21.zip!PULSE_PACK/README.txt": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 98,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "83736d740483f8b6b95a395973e40b4ee398f4799457324840b0d84f85d6a0dc",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/TROUPE_ORIGINALE_V21.zip · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/TROUPE_ORIGINALE_V21.zip!PULSE_PACK/models/BOT_A.pmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 8932,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "0396b87104267b345419eccd0655b4b39eb8c84303190652afdfdb1cd5708610",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/TROUPE_ORIGINALE_V21.zip · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/TROUPE_ORIGINALE_V21.zip!PULSE_PACK/models/BOT_B.pmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 8932,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "6323957610f5d25a04fe75efd3f4e60e9270190865f2a4fe3e2f87f247c170a6",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/TROUPE_ORIGINALE_V21.zip · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/TROUPE_ORIGINALE_V21.zip!PULSE_PACK/motions/DANSE.vmd": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 1452,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "3dee8566062286a473190b1f3d17d8ee971ad597fb1964a843bcc0cb321945da",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/TROUPE_ORIGINALE_V21.zip · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    },
+    "examples/v21/TROUPE_ORIGINALE_V21.zip!PULSE_PACK/tex/DIAG.tga": {
+      "author": "Diva Pulse, selon le dossier de diagnostic",
+      "bytes": 22,
+      "editions": [],
+      "kind": "diagnostic V37",
+      "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
+      "sha256": "e22c7603fe8b21f3ae509002912d6c9a6629d671648ae233a385874bb4280fff",
+      "source": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5 / examples/v21/TROUPE_ORIGINALE_V21.zip · examples/v21/README.md",
+      "use": "Diagnostic dans le projet. Hors des deux distributions de jeu."
+    }
+  },
+  "reference": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5",
+  "schema": 1
+}

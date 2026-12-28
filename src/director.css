@@ -47,3 +47,136 @@
 .director-block.drag-invalid{outline:3px dashed #ffb7bd}
 #dPlaybackStatus{min-height:2.5em}
 @media(prefers-reduced-motion:reduce){.director-block{transition:none!important}}
+
+/* Editable transition paths. Touch targets stay in CSS pixels. */
+.path-formation,.path-curve{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(192px,1fr);align-items:center;gap:14px;width:100%;margin:12px 0}
+.path-curve{flex:1 0 100%;grid-template-columns:minmax(0,360px) minmax(220px,1fr);justify-content:start}
+.path-plot{position:relative;background:#081822;border:1px solid #355561;border-radius:12px;min-width:0}
+.path-plot canvas{display:block;width:100%;height:auto;min-height:90px;max-width:100%;border-radius:inherit}
+#modal .path-plot .path-handle{
+ position:absolute;display:grid;place-items:center;transform:translate(-50%,-50%);padding:0;
+ width:40px;height:40px;min-width:40px;min-height:40px;background:var(--line);border:3px solid #0b2530;
+ font-size:12px;letter-spacing:0;border-radius:50%;font-weight:850;color:#081822;touch-action:none;cursor:grab;
+ box-shadow:0 0 0 1px var(--line);user-select:none
+}
+#modal .path-plot .path-handle:focus-visible{outline:3px solid white;outline-offset:3px}
+#modal .path-plot .path-handle:active{cursor:grabbing}
+.path-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-width:0}
+#modal .path-fields label,#modal .path-tools label{min-width:0;white-space:normal}
+.path-fields :is(.buttons,output){grid-column:1/-1}
+.path-fields .buttons{margin:0;gap:6px}
+.path-tools{display:grid;gap:10px;min-width:0}
+#modal :is(.path-tools,.path-fields) output{font-size:13px;font-weight:650;line-height:1.55;color:#88e8db}
+#modal .path-tools output.path-alert{color:#ffb5a4}
+@media(max-width:780px){
+ .path-formation,.path-curve{grid-template-columns:minmax(0,1fr)}
+ #modal .path-handle{letter-spacing:0}
+}
+
+/* VMD workspace */
+#modal.motion-modal{width:min(1200px,97vw);max-width:97vw;max-height:94dvh;overflow:auto;background:#0d1826}
+#modal.motion-modal .dialog{width:100%;max-width:none;padding:clamp(14px,2.4vw,30px)}
+#modal.motion-modal h2{margin:.35em 0 .55em;font-size:clamp(27px,4vw,43px);line-height:1.04}
+.motion-modal :is(.md-sources,.md-row,.md-cursor,.md-fields,.md-grid){display:grid;align-items:end;gap:12px;min-width:0}
+.motion-modal :is(.md-grid,.md-row,.md-fields,.md-cursor,.md-sources)>*{min-width:0}
+.motion-modal :is(.md-sources,.md-row){grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+.motion-modal .md-grid{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start;gap:22px}
+.motion-modal .md-cursor{grid-template-columns:90px minmax(0,1fr) 65px;align-items:center;margin-bottom:12px}
+.motion-modal .md-cursor output{font-size:13px;font-weight:650;font-variant-numeric:tabular-nums;color:#8cead8}
+.motion-modal .md-fields{grid-template-columns:repeat(auto-fit,minmax(108px,1fr))}
+.motion-modal :is(label,input,select){min-width:0;max-width:100%;font-size:13px}
+.motion-modal :is(select,input:not([type=checkbox])){width:100%}
+.motion-modal :is(details,.md-inspector){border:1px solid #335064;border-radius:13px;padding:14px;background:#102131}
+.motion-modal details{margin:14px 0}
+.motion-modal details summary{color:#86e9db;cursor:pointer;font-weight:700}
+.motion-modal details[open] summary{margin-bottom:12px}
+.motion-modal :is(p,label){line-height:1.5;overflow-wrap:anywhere}
+#modal.motion-modal .buttons{margin:12px 0;gap:7px;display:flex;flex-wrap:wrap}
+#modal.motion-modal button:not(.path-handle){min-width:0;min-height:40px;height:auto;padding:10px 13px;font-size:12px;line-height:1.23;white-space:normal;overflow-wrap:anywhere}
+#modal.motion-modal #mdStatus{position:sticky;z-index:2;top:0;background:#133443;color:#a6f5e1;border-left:3px solid currentColor;padding:10px 13px;font-size:14px;margin:12px 0 16px}
+#modal.motion-modal #mdStatus.path-alert{color:#ffb198;background:#392729}
+.motion-modal .md-preview{position:relative;background:#070e17;border-radius:12px;overflow:hidden}
+.motion-modal .md-preview span{position:absolute;inset:auto 12px 12px;color:#ffe0b6}
+.motion-modal .md-preview span:not(:empty){padding:8px 12px;background:#0b1528f7;border-radius:8px}
+.motion-modal .md-preview:has(span:not(:empty)) #mdStage{visibility:hidden}
+#mdStage,#mdTracks{display:block;width:100%;height:auto;max-width:100%;aspect-ratio:16/9}
+#mdTracks{aspect-ratio:20/7;border:1px solid #3b5868;border-radius:10px;cursor:crosshair;touch-action:pan-y}
+#mdTracks:focus-visible{outline:2px solid #86e9db}
+#mdCurve .path-curve{grid-template-columns:minmax(0,1fr)}
+#mdCurve .path-plot{max-width:360px;width:100%;justify-self:center}
+@media(max-width:850px){
+ .motion-modal .md-grid{grid-template-columns:minmax(0,1fr)}
+ .motion-modal .md-sources{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #modal.motion-modal #mdStatus{position:static}
+}
+
+#modal.motion-modal .dialog label{margin:0;gap:6px}
+#modal.motion-modal .dialog :is(.md-row,.md-fields){margin-block:10px}
+#modal.motion-modal .dialog .check{display:flex;align-items:center;flex-direction:row;gap:8px;min-height:40px}
+#modal.motion-modal .buttons button{flex:1 0 auto;max-width:100%}
+#modal.motion-modal .buttons button.primary{flex-basis:100%}
+#modal.motion-modal #mdPreviewStatus:empty{display:none}
+#modal.motion-modal #mdTracks{min-height:110px}
+@media(min-width:851px) and (max-height:900px){
+ #modal.motion-modal .dialog{padding:18px 24px}
+ #modal.motion-modal h2{font-size:32px}
+ #modal.motion-modal #mdStatus{margin-block:10px;padding-block:6px}
+ #modal.motion-modal .md-grid{grid-template-columns:1fr 1fr}
+ #modal.motion-modal #mdStage{max-height:32vh}
+ #modal.motion-modal .md-cursor{margin-bottom:6px}
+}
+
+.motion-modal .md-stance{display:flex;flex-wrap:wrap;column-gap:22px;row-gap:6px;margin:12px 0}
+.motion-modal .md-stance label{display:flex;align-items:center;gap:8px;min-height:40px;cursor:pointer}
+.motion-modal .md-stance input{width:18px;height:18px;flex-shrink:0;accent-color:#6bf1ce}
+#modal.motion-modal #mdReading{font-size:14px;font-variant-numeric:tabular-nums;color:#abfade;background:#14383b;border-radius:10px;padding:12px}
+#modal.motion-modal #mdReading.path-alert{color:#ffd2af;background:#402a2b}
+#modal.motion-modal #mdPlantReset[hidden]{display:none}
+
+#mdMeasure{padding:14px;border:1px solid #335064;border-radius:12px;background:#0b1725;font-size:13px;font-variant-numeric:tabular-nums}
+#mdMeasure :is(.md-legend,.md-sample){display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap}
+#mdMeasure .md-sample{justify-content:space-between}
+#mdMeasure .md-before{color:#ffb47c}
+#mdMeasure .md-after{color:#5bf0cc}
+#mdMeasure .md-legend :is(.md-before,.md-after)::before{content:"";display:inline-block;width:17px;border-top:2px solid currentColor;vertical-align:middle;margin-right:6px}
+#mdMeasure .md-legend .md-before::before{border-top-style:dashed}
+#mdScale{margin-left:auto;color:#a6bad1}
+#mdDrift{width:100%;height:100px;margin:9px 0 0;overflow:visible}
+#mdDrift path{vector-effect:non-scaling-stroke;stroke:currentColor;fill:none;stroke-width:2}
+#mdDrift .md-guide{color:#24394d;stroke-width:1}
+#mdBeforeLine{stroke-dasharray:6 3}
+#mdMark{color:#f3f6ff}
+#mdMeasure.is-outside #mdMark{opacity:.35}
+#mdMeasureFrame{display:block;width:100%;min-height:32px;margin:0 0 5px;padding:0;accent-color:#6bf1ce}
+#mdAtFrame{overflow-wrap:anywhere;line-height:1.55}
+
+/* Overhead VMD path, in the same model coordinates as the foot inspector. */
+#mdTravel .md-route-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px 28px}
+#mdTravel .md-route-grid>section{min-width:0}
+#mdTravel [hidden]{display:none}
+#mdRouteMeasure{margin-top:10px;padding:12px;border:1px solid #335064;border-radius:12px;background:#0a1826;font-size:13px;font-variant-numeric:tabular-nums;line-height:1.6}
+#mdRouteMap{display:block;width:100%;margin:8px 0;background:#0c1e30;border-radius:8px;cursor:crosshair}
+#mdRouteMap :is(path,circle,rect){fill:none;stroke-width:2;vector-effect:non-scaling-stroke}
+#mdRouteMap #mdRouteGrid{stroke:#22364d;stroke-width:1}
+#mdRouteMap #mdRouteAxes{stroke:#4a6680;stroke-width:1}
+#mdRouteOther{stroke:#ffb47c;stroke-dasharray:6 4}
+#mdRoutePath{stroke:#5befcf}
+#mdRouteStart,#mdRouteEnd{stroke:#fff}
+#mdRouteMap #mdRouteDot{stroke:#f3f8ff;fill:#1679ac}
+.md-route-legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;color:#b1c6dc}
+#mdRouteMeasure .md-route-legend:first-child{justify-content:start;column-gap:18px;color:#5befcf}
+#mdRouteMeasure .md-route-legend:first-child span::before{content:"";display:inline-block;width:19px;border-top:2px solid currentColor;vertical-align:middle;margin-right:6px}
+#mdRouteMeasure .md-route-legend #mdRouteRef::before{border-top-style:dashed}
+#mdRouteRef{color:#ffb47c}
+#mdRouteSeek{display:block;min-height:36px;margin:6px 0;padding:0;accent-color:#5befcf}
+#mdRouteAt,#mdRouteTotal{overflow-wrap:anywhere}
+#mdRouteTotal{color:#98f1dc}
+#mdRouteShow{margin-top:10px}
+#modal :is(#mdRouteMessage,#mdRouteWarning):not(:empty),#mdRouteMatch{padding:10px 12px;border-radius:10px;background:#0c303e;color:#b9faea;font-size:14px;margin:12px 0;overflow-wrap:anywhere}
+#modal :is(#mdRouteMessage,#mdRouteWarning).path-alert:not(:empty){background:#402a2b;color:#ffd2af}
+#modal.motion-modal #mdRouteMatch .buttons{margin:0}
+#modal.motion-modal #mdRouteInfo{color:#ffd2af;margin:0 0 8px}
+@media(max-width:770px){
+ #mdTravel .md-route-grid{grid-template-columns:minmax(0,1fr)}
+ #mdRouteMeasure{padding:9px}
+}

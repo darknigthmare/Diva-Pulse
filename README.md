@@ -6,9 +6,35 @@ Jeu de rythme autonome : cinq difficultés, partitions éditables, AutoMap, Auto
 
 Lancer `LANCER_WINDOWS.bat` sous Windows ou `LANCER_MAC_LINUX.command` sous macOS/Linux. Python 3 doit être disponible. Autre possibilité : `python3 lancer.py`. Les données de bibliothèque restent dans le navigateur ; exporter un `.pulsebundle` avant migration ou nettoyage du stockage.
 
-## Version proposée — V37
+Le [guide d’installation](docs/INSTALLATION.md) décrit le lancement hors ligne, l’installation facultative et le retour à une version précédente. Pour construire une distribution locale depuis les sources, exécuter `python3 build.py`, puis `python3 tools/pack_desktop.py ../Diva-Pulse.zip` vers un fichier qui n’existe pas encore. Pour l’édition [Créations](docs/DISTRIBUTION_ARTISTIQUE.md), utiliser `python3 tools/pack_desktop.py --creations ../Diva-Pulse-Creations.zip`. Les guides et leurs relevés sont inclus. L’option `--revision` accepte le SHA complet pour pointer les liens de développement vers cette révision.
 
-La [PR #2](https://github.com/darknigthmare/Diva-Pulse/pull/2) poursuit l’application des guides gamedev au rythme, au cycle audio, aux sauvegardes et à la fiabilité des prises. `main` reste sur V34, intégrée par la [PR #1](https://github.com/darknigthmare/Diva-Pulse/pull/1).
+Deux parcours guidés complètent les six leçons de l’Académie. [Préparer une prise](docs/PRISES_ET_CALIBRATION.md) explique la calibration par périphérique et la vérification d’une copie locale. Le [guide d’accessibilité](docs/ACCESSIBILITE.md) décrit les commandes clavier et les essais avec Orca.
+
+## Scène et retours en jeu
+
+Dans **Modules → Public et décor de concert**, ouvrir **Comparer les ambiances**. Choisir Lagune, Braise ou Aurore, tourner la caméra et exporter une image sans modifier le morceau. Le [guide de concert](docs/CONCERT_V37.md) détaille les angles, les paliers de qualité et le contrôle de lisibilité.
+
+Dans **Réglages → HUD**, déplacer les repères au doigt, à la souris ou au clavier, puis enregistrer les dispositions portrait et paysage. Le [guide du HUD](docs/HUD_ET_MESURES.md) détaille les comparaisons avec V37, les passages à répéter et l’export CSV. Le [guide du son 3D](docs/ACOUSTIQUE.md) explique comment essayer les quatre salles au casque ou sur enceintes.
+
+[Faire parler Lumi](docs/VISAGE_ET_VOIX.md) · Importer [Lumi.zip](examples/lumi/Lumi.zip), puis charger une voix isolée. Choisir le mode chant ou parole, écouter chaque forme de bouche et corriger les repères avant de les enregistrer. L’analyse se fait sur l’appareil.
+
+[Essayer Orbite](examples/orbite/Orbite.zip) · Deux robots originaux, un micro attaché au poignet et une scène PMM. Importer le ZIP depuis les outils MMD sur un morceau de son choix. [Formats pris en charge et limites du lecteur](docs/PROJETS_MMD.md).
+
+[Guide du Studio et des fichiers MMD](docs/STUDIO_MMD_V37.md) · Ajouter un VMD ou VPD au pack actuel, vérifier les voyelles, personnaliser le HUD et les célébrations ou suivre ses XP.
+
+[Guide des concerts V37](docs/CONCERT_V37.md) · Débloquer quatre tournées, éditer les voyelles, essayer les tissus multicouches et régler les reflets en qualité Haute.
+
+Dans **Réglages → Affichage & accessibilité**, le **Rendu cinéma** ajoute les ombres et la brume dès la qualité Équilibrée. Choisir Haute pour les rayons volumétriques ou décocher l’option pour retrouver l’éclairage classique. Les sons de frappe se testent séparément dans les réglages. L’Académie propose un essai guidé à 75 % avant chaque leçon.
+
+**Parcours** affiche les objectifs et médailles par partition et profil. Dans le Studio, **Édition au clavier** permet d’ajouter et de modifier des notes sans souris.
+
+[Fluidité, MMD, Auto Show, progression et clavier](docs/PERFORMANCES_ET_PARCOURS_V37.md) · [Rendu, HUD, sons et comparaisons V37](docs/SCENE_ET_RETOURS_V37.md) · [Provenance des contenus](docs/PROVENANCE_SCENE_V37.md)
+
+[Fichiers acceptés, versions et récupération](docs/FORMATS_ET_VERSIONS.md) · [Partitions, MIDI et décalages](docs/FORMAT_PARTITIONS.md)
+
+## Version V37
+
+La [PR #2](https://github.com/darknigthmare/Diva-Pulse/pull/2) a intégré les améliorations du rythme, du cycle audio, des sauvegardes et de la fiabilité des prises à `main`.
 
 - La finalisation d’une prise conserve ses options moteur, sa partition, ses entrées et son résultat avant toute attente du stockage. Les modes assistés restent séparés des records normaux.
 - Une écriture tardive ne rouvre pas un ancien résultat et ne modifie pas une nouvelle partie. Les records et l’historique sont enregistrés dans un ordre cohérent.
@@ -29,6 +55,8 @@ Les [consignes du dépôt](AGENTS.md) et le [guide gamedev adapté à Diva Pulse
 Les critères propres au jeu musical préservent le timing, les pistes manuelles et les données sauvegardées. Les manquants et validations matérielles conservent leurs statuts dans l'Excel courant.
 
 ## Développement
+
+[Contrat de sauvegarde, préparation des morceaux et tests de reprise](docs/CONTRATS_DES_SERVICES.md)
 
 ```sh
 python3 build.py

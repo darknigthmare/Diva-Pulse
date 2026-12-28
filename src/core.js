@@ -2,6 +2,7 @@
 (function (root) {
     'use strict';
     const VERSION = '37.0.0';
+    const LANE_NAMES = ['Triangle', 'Carré', 'Croix', 'Cercle', 'Glissé gauche', 'Glissé droit'];
     const LANES = ['△', '□', '×', '○', '‹', '›'];
     const DIFFICULTIES = ['EASY', 'NORMAL', 'HARD', 'EXTREME', 'EX EXTREME'];
     const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -10,9 +11,16 @@
     function rng(seed = 1) { let s = (seed >>> 0) || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return (s >>> 0) / 4294967296; }; }
     function hashText(text) { let h = 2166136261; for (let i = 0; i < text.length; i++)
         h = Math.imul(h ^ text.charCodeAt(i), 16777619); return h >>> 0; }
+    function chartVersion(input) {
+        if (input?.format !== undefined && input.format !== 'DIVA-PULSE')
+            throw Error('Format de partition inconnu. Choisir un fichier DIVA-PULSE.');
+        if (input?.version !== undefined && ![1, 2, 3, 4].includes(input.version))
+            throw Error('Version de partition inconnue. Versions acceptées de 1 à 4 ou partition historique sans version.');
+    }
     function validateChart(input, { allowEmpty = true } = {}) {
         if (!input || typeof input !== 'object' || Array.isArray(input))
             throw Error('La partition doit être un objet JSON.');
+        chartVersion(input);
         if (!Array.isArray(input.notes))
             throw Error('Le champ notes est absent.');
         if (input.notes.length > 50000)
@@ -157,7 +165,10 @@
         }
         clearInputs() { this.held.clear();this.heldSince.clear();this.chainArmed.clear(); this.activeHolds.clear(); }
         update(time, autoplay = false) {
-            if (!Number.isFinite(time) || this._updating)
+            // A stale display sample must not rewind the time already used
+            // to award a HOLD. An explicit seek calls reset(). Press/release
+            // still judge a late hardware event at its own timestamp.
+            if (!Number.isFinite(time) || this._updating || time < this.lastTime)
                 return;
             this._updating = true;
             try {
@@ -289,8 +300,25 @@
         warnings.add('Timings, types pris en charge, positions et angles conservés. Ondulation de trajectoire et scoring SEGA non reproduits à l’identique.');
         return { chart: validateChart({ title, bpm: clamp(bpm, 20, 400), source: 'dsc', notes, provenance: { format: 'DSC FT/MM+', musicStart, header: d.getUint32(0, true), commands, warnings: [...warnings] } }), warnings: [...warnings] };
     }
-    function parseCSV(text) { let rows = text.trim().split(/\r?\n/); if (!/^time[,;]lane/.test(rows[0]))
-        throw Error('En-tête attendu : time,lane,type,x,y,duration'); return validateChart({ title: 'Import CSV', source: 'csv', notes: rows.slice(1).filter(Boolean).map((l, i) => { let a = l.split(/[,;]/); return { id: `csv-${i}`, time: Number(a[0]), lane: Number(a[1]), type: a[2] || 'tap', x: a[3] === undefined || a[3] === '' ? .5 : Number(a[3]), y: a[4] === undefined || a[4] === '' ? .5 : Number(a[4]), duration: Number(a[5] || 0) }; }) }); }
+    function parseCSV(text) {
+        const rows = text.trim().split(/\r?\n/);
+        const columns = ['time','lane','type','x','y','duration'];
+        const sep = rows[0].includes(';') ? ';' : ',';
+        const header = rows[0].split(sep).map(k => k.trim());
+        if (header.length < 2 || header.some((name,i) => name !== columns[i]))
+            throw Error('En-tête CSV attendu dans l’ordre time,lane,type,x,y,duration. Les deux premiers champs sont obligatoires.');
+        const notes = [];
+        for (let i=1;i<rows.length;i++) {
+            if (!rows[i].trim()) continue;
+            const cells = rows[i].split(sep).map(value => value.trim());
+            if (!cells[0] || !cells[1] || cells.length > header.length)
+                throw Error('CSV ligne '+(i+1)+' invalide. Vérifie le temps, la touche et le nombre de colonnes.');
+            const [time,lane,type,x,y,duration] = cells;
+            notes.push({id:'csv-'+notes.length,time:Number(time),lane:Number(lane),
+                type:type||'tap',x:x?Number(x):.5,y:y?Number(y):.5,duration:Number(duration||0)});
+        }
+        return validateChart({title:'Import CSV',source:'csv',notes},{allowEmpty:false});
+    }
     function toCSV(c) { return 'time,lane,type,x,y,duration\n' + c.notes.map(n => [n.time, n.lane, n.type, n.x, n.y, n.duration || 0].join(',')).join('\n'); }
     function snapTime(time, bpm, division = 8, offset = 0) { const step = 60 / bpm * 4 / division; return Math.max(0, Math.round((time - offset) / step) * step + offset); }
     function tempoAt(chart, time) { let bpm = chart.bpm; for (const m of chart.tempoMap || []) {
@@ -536,7 +564,7 @@
             out[i] = out[i] / peak * .85;
         return { samples: out, sampleRate, duration };
     }
-    const api = { VERSION, JUDGMENT_PROFILES, judgmentProfile, LANES, DIFFICULTIES, clamp, finite, uid, rng, hashText, validateChart, chartSignature, chartStats, judge, JudgeEngine, DSC_ARITIES, parseDSC, parseCSV, toCSV, snapTime, tempoAt, History, analyzePCM, generateChart, DEMOS, demoChart, synthDemo };
+    const api = { VERSION, JUDGMENT_PROFILES, judgmentProfile, LANES, LANE_NAMES, DIFFICULTIES, clamp, finite, uid, rng, hashText, chartVersion, validateChart, chartSignature, chartStats, judge, JudgeEngine, DSC_ARITIES, parseDSC, parseCSV, toCSV, snapTime, tempoAt, History, analyzePCM, generateChart, DEMOS, demoChart, synthDemo };
     root.PulseCore = api;
     if (typeof module !== 'undefined')
         module.exports = api;

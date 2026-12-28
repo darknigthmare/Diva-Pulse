@@ -30,6 +30,7 @@
             on('timeline', 'pointermove', e => this.pointerMove(e));
             on('timeline', 'pointerup', e => this.pointerUp(e));
             on('timeline', 'pointercancel', e => this.pointerUp(e));
+            on('timeline', 'lostpointercapture', e => this.pointerUp(e));
             on('placement', 'pointerdown', e => { const n = this.note; if (!n)
                 return; let rect = e.target.getBoundingClientRect(), before = structuredClone(this.chart); n.x = C.clamp((e.clientX - rect.left) / rect.width, .04, .96); n.y = C.clamp((e.clientY - rect.top) / rect.height, .08, .88); this.commit(before); });
             for (const id of ['noteLane', 'noteType', 'noteTime', 'noteDuration', 'noteX', 'noteY', 'noteApproach'])

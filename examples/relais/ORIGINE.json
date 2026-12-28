@@ -1,0 +1,33 @@
+{
+  "title": "Relais",
+  "producer": "Diva Pulse",
+  "generator": "tools/relay.py",
+  "origin": "Géométries, textures et chorégraphie originales. Aucun fichier externe.",
+  "license": "CC0-1.0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "model": "Vela",
+  "target": "Aube",
+  "bodyScale": 0.72,
+  "armScale": 1.03,
+  "yaw": 28,
+  "fileFrames": 240,
+  "cycleFrames": 60,
+  "files": {
+    "Vela.pmx": {
+      "bytes": 740676,
+      "sha256": "f541a60c65985b99cd63ba0edb2d64d02e0dbc525acca4e4ba2ce067b636b0fc"
+    },
+    "Aube.pmx": {
+      "bytes": 721723,
+      "sha256": "f2cd906a64b79b3d1f75bff00bdd767cbe1b36d94b53e4750f6a9d2201a0d784"
+    },
+    "Relais.vmd": {
+      "bytes": 65922,
+      "sha256": "80eb3a44d479fede3543dbf7a176f88edc171e31db395b974b3e5fde012fe644"
+    },
+    "Tissu.tga": {
+      "bytes": 3090,
+      "sha256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57"
+    }
+  }
+}

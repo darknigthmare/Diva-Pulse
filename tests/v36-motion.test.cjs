@@ -177,6 +177,7 @@ function feedback() {
   const app = { settings: { reduceMotion: false, graphicsQuality: 1.5, hitSound: false, vfxIntensity: .7, sfxStyle: 'pulse', missSound: false },
     stage: { reduceMotion: false }, audio: {}, view: 'library' };
   for (const name of ['applySettings', 'renderSettings', 'frame', 'startGame', 'showView', 'pause', 'finish', 'pressSource', 'releaseSource']) app[name] = () => {};
+  vm.runInContext(source('app-extensions.js'), d.context);
   vm.runInContext(source('feedback33.js'), d.context); d.context.PulseFeedback33.install(app); app.applySettings();
   return { ...d, app };
 }
@@ -197,11 +198,14 @@ test('V36 Canvas fallback uses the same effective system preference', () => {
   const d = feedback(), text = source('live-app.js');
   d.app.song = { scene: { stage: 'arena', cast: ['miku'], costumes: [], lights: true, spacing: 1 } };
   d.context.app = d.app; d.context.root = d.context;
+  for (const file of ['concert-house.js', 'stage-flat.js']) vm.runInContext(source(file), d.context);
   vm.runInContext(text.slice(text.indexOf(' app.drawFallback=function'), text.indexOf(" wrap('help',", text.indexOf(' app.drawFallback=function'))), d.context);
   const calls = [], context = new Proxy({ createLinearGradient() { return { addColorStop() {} }; } }, { get(t, key) { return t[key] || ((...args) => calls.push([key, ...args])); } });
   const canvas = { clientWidth: 960, clientHeight: 540, width: 960, height: 540, getContext: () => context };
   d.setSystem(true);
-  d.app.drawFallback(canvas, 1000); const first = JSON.stringify(calls); calls.length = 0;
+  d.app.drawFallback(canvas, 1000); const first = JSON.stringify(calls);
+  assert.ok(calls.length > 100 && calls.some(([op]) => op === 'drawImage' || op === 'ellipse'));
+  calls.length = 0;
   d.app.drawFallback(canvas, 4000); assert.equal(JSON.stringify(calls), first);
 });
 

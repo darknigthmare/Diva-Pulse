@@ -5,23 +5,12 @@ const extraDefaults={outputClock:false,contrastNotes:true,earlyLate:true,hitSoun
 function install(app){
   app.v3State={id:'v3-state',setlists:[],sessions:[]};app.replayInputs=[];app.lastReplay=null;app.replayCursor=0;
   const bind=(id,fn)=>$(id)?.addEventListener('click',()=>{try{const p=fn();p?.catch?.(e=>app.toast(e.message,true));}catch(e){app.toast(e.message,true);}});
-  const wrap=(name,fn)=>{const prev=app[name].bind(app);app[name]=(...args)=>fn(prev,...args);};
-  // getOutputTimestamp correlates presentation audio time with the event clock.
-  // Legacy raw clock stays the default so existing user calibration is not changed.
-  const audio=app.audio;
-  audio.contextAt=function(stamp=performance.now()){
-    if(!this.ctx)return 0;const now=performance.now();let event=Number(stamp);if(event>1e12)event-=performance.timeOrigin;if(!Number.isFinite(event)||Math.abs(event-now)>1000)event=now;
-    if(app.settings.outputClock&&this.ctx.getOutputTimestamp){const ts=this.ctx.getOutputTimestamp();if(ts.contextTime>0&&ts.performanceTime>0&&Math.abs(now-ts.performanceTime)<1000)return ts.contextTime+(event-ts.performanceTime)/1000;}
-    return this.ctx.currentTime+(event-now)/1000;
-  };
-  audio.timeAt=function(stamp=performance.now()){return this.playing?this.offset+(this.contextAt(stamp)-this.anchor)*this.rate:this.pausedAt;};
-  Object.defineProperty(audio,'time',{get(){return this.timeAt();}});
-  audio.clickAt=function(songTime,strong=false){if(!this.ctx||!this.playing)return;const at=Math.max(this.ctx.currentTime,this.anchor+(songTime-this.offset)/this.rate),o=this.ctx.createOscillator(),g=this.ctx.createGain();o.frequency.value=strong?1250:850;g.gain.setValueAtTime(.1,at);g.gain.exponentialRampToValueAtTime(.001,at+.045);o.connect(g);g.connect(this.ctx.destination);o.start(at);o.stop(at+.055);o.onended=()=>{o.disconnect();g.disconnect();};};
+  const wrap=globalThis.PulseExtensions.forTarget(app);
   wrap('init',async(prev)=>{await prev();app.v3State={...app.v3State,...await app.store.get('settings','v3-state')};app.v3State.setlists=Array.isArray(app.v3State.setlists)?app.v3State.setlists:[];app.v3State.sessions=Array.isArray(app.v3State.sessions)?app.v3State.sessions:[];app.renderSettings();document.documentElement.dataset.v3Ready='true';});
   wrap('renderLibrary',prev=>{prev();if(app.chart?.source==='midi-native')$('songSource').textContent='MIDI / PARTITION NATIVE';else if(app.chart?.source==='midi')$('songSource').textContent='MIDI / MAPPING ADAPTÉ';});
   wrap('applySettings',prev=>{for(const [k,v]of Object.entries(extraDefaults))app.settings[k]??=v;prev();document.documentElement.classList.toggle('contrast-notes',app.settings.contrastNotes);});
   wrap('renderSettings',prev=>{prev();for(const k of Object.keys(extraDefaults))$(k).checked=!!app.settings[k];$('clockInfo').textContent=app.settings.outputClock?'Horloge de sortie estimée active. Recalibre après un changement de mode ou de périphérique.':'Horloge V2 conservée. La compensation manuelle reste active.';});
-  for(const k of Object.keys(extraDefaults))$(k).addEventListener('change',()=>app.run(async()=>{app.settings[k]=$(k).checked;app.applySettings();try{await app.store.put('settings',app.settings);}finally{app.renderSettings();}},'Enregistrement du réglage…'));
+  for(const k of Object.keys(extraDefaults))$(k).addEventListener('change',()=>app.run(async()=>{try{await app.savePreferences({[k]:$(k).checked});app.applySettings();}finally{app.renderSettings();}},'Enregistrement du réglage…'));
   wrap('applyScene',async prev=>{await prev();app.stage.blend=app.song.scene.blend??.5;app.stage.lights=app.song.scene.lights!==false;app.stage.spacing=app.song.scene.spacing||1;app.stage.modelRotation=app.song.scene.modelRotation||0;app.stage.modelScale=app.song.scene.modelScale||1;});
   wrap('renderWardrobe',prev=>{prev();$('stageLights').checked=app.song.scene.lights!==false;$('castSpacing').value=app.song.scene.spacing||1;$('modelRotation').value=app.song.scene.modelRotation||0;$('modelScale').value=app.song.scene.modelScale||1;});
   for(const [id,key] of [['stageLights','lights'],['castSpacing','spacing'],['modelRotation','modelRotation'],['modelScale','modelScale']])$(id).addEventListener('change',async()=>{app.song.scene[key]=$(id).type==='checkbox'?$(id).checked:Number($(id).value);try{await app.saveSong();await app.applyScene();}catch(e){app.toast(e.message,true);}});
@@ -38,18 +27,24 @@ function install(app){
     const t=this.audio.timeAt(stamp)-this.settings.inputOffset/1000*this.audio.rate;
     if(this.view==='editor'&&this.editor.recording){this.editor.recordPress(lane,this.audio.timeAt(stamp));return;}
     if(this.view==='game'&&!this.paused&&!['autoplay','pv','replay'].includes(this.mode)){
-      if(this.mode==='play')this.replayInputs.push({time:t,lane,down:true});
+      this.runMeter?.input(source);
+      if(this.mode==='play'){
+        if(source?.startsWith?.('chord-'))this.chordAssist=true;
+        this.replayInputs.push(C.replayEntry(this.replayInputs,this.engine,t,lane,true));
+      }
       this.engine?.press(lane,t);if(this.settings.hitSound&&!this.consumeFeedback33)this.audio.sfx(lane);
     }
   };
   app.releaseSource=function(source,stamp){
     const lane=this.heldSources.get(source);if(lane===undefined)return;this.heldSources.delete(source);this.laneSources[lane].delete(source);if(this.laneSources[lane].size)return;
     $('touchControls').querySelector(`[data-lane="${lane}"]`)?.classList.remove('pressed');const t=this.audio.timeAt(stamp)-this.settings.inputOffset/1000*this.audio.rate;
-    if(this.view==='game'&&this.mode==='play')this.replayInputs.push({time:Math.max(this.replayInputs.at(-1)?.time??t,t),lane,down:false});
+    if(this.view==='game'&&this.mode==='play')this.replayInputs.push(C.replayEntry(this.replayInputs,this.engine,t,lane,false));
     if(this.mode!=='replay')this.engine?.release(lane,t);if(this.editor.recording)this.editor.recordRelease(lane,this.audio.timeAt(stamp));
   };
-  app.advanceReplay=function(time){const r=this.activeReplay;if(!r)return;while(this.replayCursor<r.inputs.length&&r.inputs[this.replayCursor].time<=time){const x=r.inputs[this.replayCursor++];this.engine.update(x.time);if(x.down)this.engine.press(x.lane,x.time);else this.engine.release(x.lane,x.time);}this.engine.update(time);};
-  const oldPause=app.pause.bind(app);app.pause=function(){const snapshot=this.mode==='replay'&&this.engine?{held:new Set(this.engine.held),heldSince:new Map(this.engine.heldSince),chainArmed:new Set(this.engine.chainArmed),activeHolds:new Map([...this.engine.activeHolds].map(([k,v])=>[k,{...v}]))}:null;oldPause();if(snapshot)Object.assign(this.engine,snapshot);};
+  app.advanceReplay=function(time,drain=false){
+    if(this.activeReplay)this.replayCursor=C.advanceRecorded(this.engine,this.activeReplay,this.replayCursor,time,drain);
+  };
+  wrap('pause',function(oldPause){const snapshot=this.mode==='replay'&&this.engine?{held:new Set(this.engine.held),heldSince:new Map(this.engine.heldSince),chainArmed:new Set(this.engine.chainArmed),activeHolds:new Map([...this.engine.activeHolds].map(([k,v])=>[k,{...v}]))}:null;oldPause();if(snapshot)Object.assign(this.engine,snapshot);});
   wrap('startGame',async(prev,mode='play',practice=null)=>{
     if(mode==='replay'&&!app.pendingReplay)throw Error('Aucun replay chargé.');
     const replay=mode==='replay'?structuredClone(app.pendingReplay):null;
@@ -64,13 +59,12 @@ function install(app){
   wrap('finish',async prev=>{
     if(app.finishing)return;
     const completion=await prev();if(!completion?.result)return completion;
-    const {mode,result,chart,song,profile,noFail,practice}=completion,stats=C.timingStats(result.errors),log=result.log||[];
+    const {mode,result,chart,song,profile,noFail,practice}=completion,log=result.log||[],stats=completion.timing||C.measuredTiming(chart,log,mode);
     if(mode==='play'){
-      let last=-Infinity;
-      const inputs=completion.inputs.map(e=>({...e,time:(last=Math.max(e.time,last))}));
-      completion.replay={format:'DIVA-PULSE-REPLAY',version:1,engine:C.VERSION,judgmentProfile:profile,chart:structuredClone(chart),songId:song.id,audioHash:song.audioHash,demoId:song.demoId,title:song.title,inputs,endTime:completion.endTime,noFail,result,created:completion.started};
+      const inputs=completion.inputs;
+      completion.replay={format:'DIVA-PULSE-REPLAY',version:1,engine:C.VERSION,judgmentProfile:profile,chart:structuredClone(chart),songId:song.id,audioHash:song.audioHash,demoId:song.demoId,title:song.title,inputs,endTime:completion.endTime,delivery:{version:1,end:completion.judgedEnd},chordAssist:completion.chordAssist,noFail,result,created:completion.started};
       if(completion.current())app.lastReplay=completion.replay;
-      const session={songId:song.id,chartId:chart.id,signature:C.chartSignature(chart),judgmentProfile:profile,title:song.title,difficulty:chart.difficulty,accuracy:result.accuracy,score:result.score,fullCombo:result.fullCombo,mode:noFail?'no-fail':'play',date:completion.started};
+      const session={songId:song.id,chartId:chart.id,signature:C.chartSignature(chart),judgmentProfile:profile,title:song.title,difficulty:chart.difficulty,accuracy:result.accuracy,score:result.score,fullCombo:result.fullCombo,mode:noFail?'no-fail':completion.chordAssist?'chords':'play',date:completion.started};
       const write=async()=>{
         const next={...app.v3State,sessions:[...app.v3State.sessions,session].slice(-200)};
         await app.store.put('settings',next);
@@ -81,9 +75,10 @@ function install(app){
     }
     if(!completion.current())return completion;
     $('performanceStats').innerHTML=`<div><strong>${stats.median.toFixed(1)} ms</strong><small>MÉDIANE</small></div><div><strong>${stats.deviation.toFixed(1)} ms</strong><small>DISPERSION</small></div><div><strong>${stats.early} / ${stats.late}</strong><small>AVANCE / RETARD</small></div><div><strong>${stats.center}</strong><small>DANS ±5 MS</small></div>`;
+    if(!stats.n)for(const text of $('performanceStats').querySelectorAll?.('strong')||[])text.textContent='—';
     $('exportReplay').hidden=$('watchReplay').hidden=mode!=='play';$('applyTiming').hidden=mode!=='play'||stats.suggestion===null;app.timingSuggestion=stats.suggestion;
     const suggestions=$('practiceSuggestions');suggestions.replaceChildren();
-    if(!['autoplay','replay'].includes(mode)){const bad=C.practiceSegments(mode==='practice'?{...chart,notes:chart.notes.filter(n=>n.time+chart.offset>=practice.from&&n.time+chart.offset<practice.to)}:chart,log,song.duration).filter(x=>x.bad>0).slice(0,3);if(bad.length){let h=document.createElement('p');h.textContent='Reprendre les passages difficiles :';suggestions.append(h);for(const s of bad){let b=document.createElement('button');b.textContent=`${app.formatTime(s.from)} – ${app.formatTime(s.to)} · ${s.bad} notes à retravailler`;b.onclick=()=>app.run(()=>app.startGame('practice',{from:s.from,to:s.to,rate:.75,loop:true}),'Préparation du passage…');suggestions.append(b);}}}
+    if(!['autoplay','replay'].includes(mode)){const bad=C.practiceSegments(mode==='practice'?{...chart,notes:chart.notes.filter(n=>n.time+chart.offset>=practice.from&&n.time+chart.offset<practice.to)}:chart,log,song.duration).filter(x=>x.bad>0).slice(0,3);if(bad.length){let h=document.createElement('p');h.textContent='Reprendre les passages difficiles :';suggestions.append(h);for(const s of bad){let b=document.createElement('button');b.textContent=`${app.formatTime(s.from)} – ${app.formatTime(s.to)} · ${s.bad} note${s.bad>1?'s':''} à retravailler`;b.onclick=()=>app.run(()=>app.startGame('practice',{from:s.from,to:s.to,rate:.75,loop:true}),'Préparation du passage…');suggestions.append(b);}}}
     if(mode==='replay')$('resultMode').textContent='REPLAY · AUCUN RECORD';
     $('setlistNext').hidden=!app.activeSetlist||app.activeSetlist.index>=app.activeSetlist.entries.length-1;
     return completion;
@@ -95,8 +90,8 @@ function install(app){
   bind('persistentStorage',async()=>{if(!navigator.storage?.persist)return app.toast('La demande de stockage durable n’est pas disponible ici.',true);const ok=await navigator.storage.persist();app.toast(ok?'Stockage durable accordé par le navigateur. Conserve une sauvegarde externe.':'Stockage durable non accordé. Exporte régulièrement la bibliothèque.',!ok);});
   // Audit is informative. It never silently repairs or re-quantizes an imported chart.
   app.auditDialog=function(chart){if(!chart)return this.toast('Aucune partition sélectionnée.',true);const audit=C.auditChart(chart,this.song.duration);this.lastAudit=audit;
-    this.openModal(`<div class="eyebrow">CHART CHECK / NON DESTRUCTIF</div><h2>${audit.ok?'PARTITION CONTRÔLÉE':'POINTS À CORRIGER'}</h2><div class="audit-summary"><b>${audit.counts.error} erreurs</b><b>${audit.counts.warning} avertissements</b><b>${audit.counts.info} indications</b></div><p>${audit.stats.notes} notes · pic ${audit.stats.peakNps}/s. Ces règles détectent des risques, pas la qualité artistique d’un mapping.</p><div id="auditList" class="audit-list"></div><button id="downloadAudit" class="secondary">Exporter le contrôle JSON</button>`);
-    const list=$('auditList');for(const issue of audit.issues){const row=document.createElement('button');row.className='audit-item '+issue.severity;row.textContent=`${this.formatTime(issue.time+chart.offset,true)} · ${issue.message}`;row.onclick=async()=>{this.closeModal();await this.showView('editor');if(this.editor.chart.id!==chart.id)this.editor.load(chart);this.editor.selected=issue.noteId;this.editor.selection=new Set(issue.noteId?[issue.noteId]:[]);this.editor.cursor=issue.time+chart.offset;this.editor.start=Math.max(0,this.editor.cursor-1);this.editor.renderFields();this.editor.draw();};list.append(row);}if(!audit.issues.length)list.textContent='Aucune anomalie détectée par les règles actuelles.';$('downloadAudit').onclick=()=>S.download(JSON.stringify({chartId:chart.id,signature:C.chartSignature(chart),...audit},null,2),'DIVA_PULSE_CONTROLE_PARTITION.json');
+    this.openModal(`<div class="eyebrow">CHART CHECK / NON DESTRUCTIF</div><h2>${audit.ok?'PARTITION CONTRÔLÉE':'POINTS À CORRIGER'}</h2><div class="audit-summary"><b>${audit.counts.error} erreurs</b><b>${audit.counts.warning} avertissements</b><b>${audit.counts.info} indications</b></div><p>${audit.stats.notes} notes · pic ${audit.stats.peakNps}/s. Ces règles détectent des risques, pas la qualité artistique d’un mapping.</p><details id="auditHands"><summary>Ergonomie · jusqu’à ${audit.reach.peak} touches simultanées</summary><p>Passages à essayer avec les commandes par défaut, maintiens compris. Deux pouces · ${audit.reach.thumb}. Manette · ${audit.reach.pad}. Clavier · ${audit.reach.keyboard}.</p><p>Directions tenues · ${audit.reach.arrows} slides et ${audit.reach.links} maillons. ${audit.reach.overlaps} commandes déjà occupées. ${audit.reach.travel} retours rapides du même pouce.</p><p>Lecture à vitesse normale · ${audit.reach.crossings} trajectoires proches, ${audit.reach.obscured} cibles masquées et ${audit.reach.shortRead} approches de moins de 350 ms.</p><p>Choisis un conseil pour retrouver la note dans le Studio. Un rythme rapide, une disposition personnelle ou la taille de l’écran peuvent changer le confort de lecture.</p>${audit.reach.limited?'<p>La liste est limitée à 80 conseils. Les trajectoires comparent jusqu’aux 48 symboles précédents.</p>':''}<div id="handHints" class="audit-list"></div></details><div id="auditList" class="audit-list"></div><button id="downloadAudit" class="secondary">Exporter le contrôle JSON</button>`);
+    const list=$('auditList');for(const issue of [...audit.issues,...audit.reach.hints]){const row=document.createElement('button');row.className='audit-item '+issue.severity;row.textContent=`${this.formatTime(issue.time+chart.offset,true)} · ${issue.message}`;row.onclick=async()=>{this.closeModal();if(this.view!=='editor')await this.showView('editor');if(this.editor.chart.id!==chart.id)this.editor.load(chart);this.editor.selected=issue.noteId;this.editor.selection=new Set(issue.noteId?[issue.noteId]:[]);this.editor.cursor=issue.time+chart.offset;this.editor.start=Math.max(0,this.editor.cursor-1);this.editor.renderFields();this.editor.resetClick();this.editor.status();this.editor.draw();};(audit.reach.hints.includes(issue)?$('handHints'):list).append(row);}if(!audit.issues.length)list.textContent='Aucune anomalie détectée par les règles actuelles.';$('downloadAudit').onclick=()=>S.download(JSON.stringify({chartId:chart.id,signature:C.chartSignature(chart),...audit},null,2),'DIVA_PULSE_CONTROLE_PARTITION.json');
   };
   bind('libraryAudit',()=>app.auditDialog(app.chart));
   wrap('importChart',async(prev,file)=>{
@@ -109,13 +104,29 @@ function install(app){
     $('confirmMIDI').onclick=()=>app.run(async()=>{if(!converted)return;if(app.view==='editor')await app.editor.autosave();const c=converted.chart;if(app.song.charts.length>=50)throw Error('Maximum 50 partitions par morceau.');const candidate={...app.song,charts:[...app.song.charts,c]};await app.store.put('songs',candidate);Object.assign(app.song,candidate);app.difficulty=c.difficulty;app.selectedChartId=c.id;if(app.view==='editor')app.editor.load(c);app.renderLibrary();app.closeModal();app.toast('Partition MIDI importée. Les fichiers précédents sont conservés.');},'Import de la partition MIDI…');
   });
   // A chart or song backup remains portable; restoration is a single DB transaction.
-  app.buildBackupData=async function(onlySong=null){await this.directorDraftWrite;await this.faceDraftWrite;await this.physicsDraftWrite;const songs=structuredClone(onlySong?[onlySong]:this.songs),allAssets=await this.store.all('assets'),storedSettings=await this.store.all('settings'),directorDrafts=storedSettings.filter(x=>x.id.startsWith('director-draft:')&&x.director&&x.status!=='applied'&&songs.some(s=>s.id===x.songId)),refs=new Set();for(const s of songs){for(const id of [s.audioAsset,s.videoAsset,...root.PulseDirector.assetReferences(s.scene)])if(id)refs.add(id);}
+  app.buildBackupData=async function(onlySong=null,{signal}={}){
+    await this.directorDraftWrite;
+    await this.faceDraftWrite;
+    await this.physicsDraftWrite;
+    signal?.throwIfAborted();
+    const songs=structuredClone(onlySong?[onlySong]:this.songs);
+    const storedSettings=await this.store.all('settings');
+    const directorDrafts=storedSettings.filter(x=>x.id.startsWith('director-draft:')&&x.director&&x.status!=='applied'&&songs.some(s=>s.id===x.songId)),refs=new Set();for(const s of songs){for(const id of [s.audioAsset,s.videoAsset,...root.PulseDirector.assetReferences(s.scene)])if(id)refs.add(id);}
     for(const d of this.directorRecoveries?.values()||[]){if(songs.some(s=>s.id===d.songId)){const i=directorDrafts.findIndex(x=>x.songId===d.songId);if(i<0)directorDrafts.push(d);else directorDrafts[i]=d;}}
     for(const d of directorDrafts)for(const id of root.PulseDirector.assetReferences({mmdDirector:d.director}))refs.add(id);
     const faceDrafts=root.PulseFaceDrafts.merge(storedSettings.filter(x=>x.id.startsWith('face-draft:')),Array.from(this.faceRecoveries?.values()||[]),songs);
     const physicsDrafts=root.PulsePhysicsDrafts.merge(storedSettings.filter(x=>x.id.startsWith('physics-draft:')),Array.from(this.physicsRecoveries?.values()||[]),songs);
-    for(const d of faceDrafts){if(d.track.sourceAsset){refs.add(d.track.sourceAsset);const pending=this.facePendingAssets?.get(d.track.sourceAsset);if(pending&&!allAssets.some(a=>a.id===pending.id))allAssets.push(pending);}}
-    for(const id of refs)if(!allAssets.some(a=>a.id===id&&a.blob))throw Error('Export annulé : média référencé absent ('+id+').');const assets=allAssets.filter(a=>refs.has(a.id));
+    for(const d of faceDrafts)if(d.track.sourceAsset)refs.add(d.track.sourceAsset);
+    // Read only reachable IDs, including draft-only media. Do not materialize
+    // unrelated buffers when exporting a song or inspecting an incomplete pack.
+    const assets=[];
+    for(const id of refs){
+      signal?.throwIfAborted();
+      const asset=await this.store.get('assets',id)||this.facePendingAssets?.get(id);
+      if(!asset?.blob)throw Error('Export annulé : média référencé absent ('+id+').');
+      assets.push(asset);
+    }
+    signal?.throwIfAborted();
     const chartDrafts=storedSettings.filter(x=>x.id.startsWith('draft:')&&songs.some(s=>s.id===x.songId));const ed=this.editor;if(ed.chart&&ed.dirty&&songs.some(s=>s.id===ed.ownerId)){const d={id:`draft:${ed.ownerId}:${ed.originalId}`,songId:ed.ownerId,originalId:ed.originalId,chart:C.validateChart(ed.chart),cursor:ed.cursor,updated:new Date().toISOString()},i=chartDrafts.findIndex(x=>x.id===d.id);if(i<0)chartDrafts.push(d);else chartDrafts[i]=d;}
     const data={format:'DIVA-PULSE-LIBRARY',version:5,created:new Date().toISOString(),songs,settings:this.settings,scores:this.scores.filter(r=>songs.some(s=>s.id===r.songId)),v3State:this.v3State,catalog:onlySong?[]:(this.catalogState?.entries||[]),drafts:chartDrafts,directorDrafts,faceDrafts,physicsDrafts,v4State:this.v4State||null,v5State:this.v5State||null,assets:[]};return {data,assets};
   };
@@ -139,7 +150,27 @@ function install(app){
       root.PulseBundle.validateLibrary(raw);
       if(binary!==null&&(!(binary instanceof Map)||raw.assets.some(a=>!(binary.get(a.id) instanceof Blob)||binary.get(a.id).size!==a.size)))throw Error('Média binaire absent ou taille différente du manifeste.');
       const idMap=new Map(),songMap=new Map();for(const a of raw.assets){if(!a.id||idMap.has(a.id))throw Error('Identifiants de médias invalides.');idMap.set(a.id,C.uid());}
-      const songs=raw.songs.map(s=>{if(songMap.has(s.id))throw Error('Identifiants de morceaux dupliqués.');const id=C.uid();songMap.set(s.id,id);for(const ref of [s.audioAsset,s.videoAsset,s.scene?.modelAsset])if(ref&&!idMap.has(ref))throw Error('Le pack fait référence à un média absent.');if(s.builtin&&!C.DEMOS.some(d=>d.id===s.demoId))throw Error('Démo inconnue dans le pack.');return {...structuredClone(s),id,title:String(s.title||'Sans titre').slice(0,180),audioAsset:idMap.get(s.audioAsset)||null,videoAsset:idMap.get(s.videoAsset)||null,scene:app.cleanSceneV3(root.PulseDirector.remapScene(s.scene,idMap)),charts:s.charts.map(c=>C.validateChart(c)),duration:C.clamp(C.finite(s.duration,60),1,7200)};});
+      const songs=raw.songs.map(s=>{
+        if(songMap.has(s.id))throw Error('Identifiants de morceaux dupliqués.');
+        const id=C.uid();
+        songMap.set(s.id,id);
+        for(const ref of [s.audioAsset,s.videoAsset,s.scene?.modelAsset])
+          if(ref&&!idMap.has(ref))throw Error('Le pack fait référence à un média absent.');
+        if(s.builtin&&!C.DEMOS.some(d=>d.id===s.demoId))throw Error('Démo inconnue dans le pack.');
+        const copy={...structuredClone(s),id,title:String(s.title||'Sans titre').slice(0,180),
+          audioAsset:idMap.get(s.audioAsset)||null,videoAsset:idMap.get(s.videoAsset)||null,
+          scene:app.cleanSceneV3(root.PulseDirector.remapScene(s.scene,idMap)),
+          charts:s.charts.map(c=>C.validateChart(c)),duration:C.clamp(C.finite(s.duration,60),1,7200)};
+        // New owner and asset IDs change the generation key. Rebase the copies
+        // before the store sees them, otherwise import rewrites archived dance tracks.
+        const plan=copy.scene?.autoShow;
+        if(plan){
+          plan.packId=copy.scene.mmd?.id||null;
+          plan.snapshots=root.PulseAutoShow.snapshots(copy.scene);
+          plan.basis=root.PulseAutoShow.sourceKey(copy);
+        }
+        return copy;
+      });
       const scores=[];if($('restoreScores').checked)for(const old of (raw.scores||[]).slice(0,20000)){const song=songs.find(s=>s.id===songMap.get(old.songId)),chart=song?.charts.find(c=>c.id===old.chartId);if(chart&&Number.isFinite(old.score)&&Number.isFinite(old.accuracy)&&old.accuracy>=0&&old.accuracy<=100)scores.push({...old,songId:song.id,id:`${song.id}/${chart.id}/${root.PulseBundle.scoreSuffix(old,chart)}`});}
       const state=structuredClone(this.v3State);for(const list of (raw.v3State?.setlists||[]).slice(0,100)){const entries=(list.entries||[]).map(e=>({...e,songId:songMap.get(e.songId)})).filter(e=>songs.some(s=>s.id===e.songId&&s.charts.some(c=>c.id===e.chartId)));if(entries.length)state.setlists.push({id:C.uid(),title:String(list.title||'Setlist importée').slice(0,80),entries});}
       let prefs=null;if($('restorePreferences').checked&&raw.settings){prefs={...this.settings,...raw.settings,id:'preferences'};prefs.mmdDefaultSourceId=songMap.get(raw.settings?.mmdDefaultSourceId)||null;if(!Array.isArray(prefs.keys)||prefs.keys.length!==6||new Set(prefs.keys).size!==6||prefs.keys.some(k=>typeof k!=='string'||k.length>30))throw Error('Raccourcis de réglage invalides.');}
@@ -161,16 +192,148 @@ function install(app){
     for(const c of song.charts){let row=document.createElement('div');row.className='event-row';let text=document.createElement('span');text.textContent=`${c.difficulty} · ${c.source} · ${c.notes.length} notes`;let choose=document.createElement('button');choose.textContent='Choisir';choose.onclick=()=>{this.selectedChartId=c.id;this.difficulty=c.difficulty;this.renderLibrary();this.closeModal();};row.append(text,choose);$('manageCharts').append(row);}
   };bind('songManage',()=>app.songManager());
   // Setlists are queues of actual chart identities, never randomly substituted levels.
-  app.setlistDialog=function(){this.queueDraft=this.queueDraft||[];const redraw=()=>{this.openModal(`<div class="eyebrow">SETLISTS / TON CONCERT</div><h2>ENCHAÎNE TES MORCEAUX.</h2><label>Nom<input id="setlistTitle" maxlength="80" value="${esc(this.queueTitle||'Mon concert')}"></label><p>Ajoute la partition actuellement sélectionnée, ou change de morceau dans la bibliothèque puis reviens ici.</p><div class="buttons"><button id="queueAdd">＋ ${esc(this.song.title)} · ${esc(this.difficulty)}</button><button id="queueClear">Vider</button></div><div id="queueList" class="audit-list"></div><div class="buttons"><button id="queueSave">Enregistrer la setlist</button><button id="queueLaunch" class="primary">LANCER LE CONCERT</button></div><h3>SETLISTS SAUVEGARDÉES</h3><div id="savedLists"></div><p class="muted">Chaque morceau garde son résultat normal. Le suivant démarre quand tu le demandes, sans lancement automatique.</p>`);
-      const sync=()=>this.queueTitle=$('setlistTitle').value.trim()||'Mon concert';$('setlistTitle').oninput=sync;
-      $('queueAdd').onclick=()=>{sync();if(!this.chart)return this.toast('Aucune partition dans cette difficulté.',true);if(this.queueDraft.length>=30)return this.toast('Maximum 30 morceaux par setlist.',true);this.queueDraft.push({songId:this.song.id,chartId:this.chart.id,difficulty:this.chart.difficulty});redraw();};$('queueClear').onclick=()=>{sync();this.queueDraft=[];redraw();};
-      this.queueDraft.forEach((e,i)=>{const s=this.songs.find(s=>s.id===e.songId),c=s?.charts.find(c=>c.id===e.chartId),row=document.createElement('div');row.className='event-row';const label=document.createElement('span');label.textContent=`${i+1}. ${s?.title||'Morceau absent'} · ${c?.difficulty||'Partition absente'}`;row.append(label);for(const [txt,delta] of [['↑',-1],['↓',1],['×',0]]){let b=document.createElement('button');b.textContent=txt;b.onclick=()=>{sync();if(!delta)this.queueDraft.splice(i,1);else if(i+delta>=0&&i+delta<this.queueDraft.length)[this.queueDraft[i],this.queueDraft[i+delta]]=[this.queueDraft[i+delta],this.queueDraft[i]];redraw();};row.append(b);}$('queueList').append(row);});
-      $('queueSave').onclick=()=>this.run(async()=>{sync();if(!this.queueDraft.length)throw Error('Ajoute au moins un morceau.');const next=structuredClone(this.v3State);next.setlists.push({id:C.uid(),title:this.queueTitle,entries:structuredClone(this.queueDraft)});await this.store.put('settings',next);this.v3State=next;redraw();},'Enregistrement de la setlist…');$('queueLaunch').disabled=!this.queueDraft.length;$('queueLaunch').onclick=()=>{sync();this.activeSetlist={title:this.queueTitle,entries:structuredClone(this.queueDraft),index:0};this.closeModal();this.run(()=>this.launchQueueEntry(),'Préparation du concert…');};
-      for(const list of this.v3State.setlists){const row=document.createElement('div');row.className='event-row';const b=document.createElement('button');b.textContent=`${list.title} · ${list.entries.length} morceaux`;b.onclick=()=>{this.queueDraft=structuredClone(list.entries);this.queueTitle=list.title;redraw();};const del=document.createElement('button');del.textContent='×';del.onclick=()=>this.run(async()=>{const next={...this.v3State,setlists:this.v3State.setlists.filter(l=>l.id!==list.id)};await this.store.put('settings',next);this.v3State=next;redraw();},'Suppression de la setlist…');row.append(b,del);$('savedLists').append(row);}
-    };redraw();
+  app.setlistDialog=function(){
+    this.queueDraft ||= [];
+    this.openModal('<section id="setlistEditor"><div class="eyebrow">SETLISTS / TON CONCERT</div>'+
+      '<h2>Enchaîne tes morceaux.</h2><label>Nom<input id="setlistTitle" maxlength="80"></label>'+
+      '<p>Ajoute la partition sélectionnée. Pour changer de morceau, reviens dans la bibliothèque. Ta liste reste ici.</p>'+
+      '<div class="buttons"><button id="queueAdd"></button><button id="queueClear">Vider</button></div>'+
+      '<p id="queueStatus" role="status" aria-atomic="true"></p>'+
+      '<div id="queueList" class="audit-list" role="list" aria-label="Ordre de passage"></div>'+
+      '<div class="buttons"><button id="queueSave">Enregistrer la setlist</button>'+
+      '<button id="queueLaunch" class="primary">Lancer le concert</button></div>'+
+      '<h3>Setlists sauvegardées</h3><div id="savedLists"></div>'+
+      '<p class="muted">Chaque morceau garde son résultat. À la fin, choisis quand passer au suivant.</p></section>');
+    const editor=$('setlistEditor'),status=$('queueStatus'),saved=$('savedLists'),list=$('queueList');
+    const title=$('setlistTitle'),add=$('queueAdd'),clear=$('queueClear'),save=$('queueSave'),launch=$('queueLaunch');
+    const sync=()=>this.queueTitle=title.value.trim()||'Mon concert';
+    title.value=this.queueTitle||'Mon concert';
+    title.oninput=sync;
+    const message=(text,problem=false)=>{
+      status.classList.toggle('queue-error',problem);
+      status.textContent=text;
+    };
+    const button=(row,text,label,action)=>{
+      const b=document.createElement('button');
+      b.textContent=text;b.setAttribute('aria-label',label);
+      b.onclick=action;row.append(b);
+      return b;
+    };
+    const draw=()=>{
+      list.replaceChildren();
+      launch.disabled=save.disabled=clear.disabled=!this.queueDraft.length;
+      add.disabled=!this.chart||this.queueDraft.length>=30;
+      add.textContent='Ajouter · '+this.song.title+' · '+this.difficulty;
+      message(!this.chart?'Aucune partition à cette difficulté. Choisis un autre niveau.':
+        this.queueDraft.length===30?'Limite de 30 morceaux atteinte.':
+        this.queueDraft.length?this.queueDraft.length+' / 30 morceaux':'Ajoute un premier morceau pour lancer le concert.');
+      this.queueDraft.forEach((entry,i)=>{
+        const song=this.songs.find(s=>s.id===entry.songId),chart=song?.charts.find(c=>c.id===entry.chartId);
+        const row=document.createElement('div'),label=document.createElement('span');
+        row.className='event-row';row.setAttribute('role','listitem');
+        label.textContent=(i+1)+'. '+(song?.title||'Morceau absent')+' · '+(chart?.difficulty||'Partition absente');
+        row.append(label);
+        for(const [text,delta,action] of [['↑',-1,'Monter'],['↓',1,'Descendre'],['×',0,'Retirer']]){
+          const next=i+delta;
+          const control=button(row,text,action+' · '+label.textContent,()=>{
+            if(this.busy)return;
+            sync();
+            if(delta)[this.queueDraft[i],this.queueDraft[next]]=[this.queueDraft[next],this.queueDraft[i]];
+            else this.queueDraft.splice(i,1);
+            draw();
+            const placed=list.children[Math.min(next,list.children.length-1)];
+            const same=placed?.querySelector('[data-move="'+delta+'"]');
+            (same&&!same.disabled?same:placed?.querySelector('button:not(:disabled)')||add).focus();
+            message(delta?'Passage déplacé en position '+(next+1)+'.':'Passage retiré. '+this.queueDraft.length+' restant(s).');
+          });
+          control.dataset.move=String(delta);
+          control.disabled=next<0||next>=this.queueDraft.length;
+        }
+        list.append(row);
+      });
+    };
+    const drawSaved=()=>{
+      saved.replaceChildren();
+      if(!this.v3State.setlists.length)saved.textContent='Aucune setlist enregistrée.';
+      for(const entry of this.v3State.setlists){
+        const row=document.createElement('div');row.className='event-row';
+        const label=entry.title+' · '+entry.entries.length+' morceaux';
+        button(row,label,'Charger · '+label,()=>{
+          if(this.busy)return;
+          this.queueDraft=structuredClone(entry.entries);
+          this.queueTitle=title.value=entry.title;draw();
+          message('Setlist chargée · '+label);title.focus();
+        });
+        button(row,'×','Supprimer la setlist · '+entry.title,()=>{
+          if(this.busy || !root.confirm('Supprimer la setlist « '+entry.title+' » ? Les morceaux restent dans la bibliothèque.'))return;
+          write(rows=>rows.filter(r=>r.id!==entry.id),'Setlist supprimée.');
+        });
+        saved.append(row);
+      }
+    };
+    const write=(transform,notice)=>this.run(async()=>{
+      sync();
+      try{
+        const next={...this.v3State,setlists:transform(this.v3State.setlists)};
+        await this.store.put('settings',next);
+        this.v3State=next;
+        if(!editor.isConnected||!$('modal').open)return;
+        drawSaved();message(notice);(save.disabled?title:save).focus();
+      }catch(err){
+        if(!editor.isConnected||!$('modal').open)throw err;
+        message('Modification non enregistrée. '+err.message+' Reprends avec le même bouton.',true);
+        status.scrollIntoView({block:'nearest'});
+      }
+    },'Mise à jour des setlists…');
+    add.onclick=()=>{
+      if(this.busy||!this.chart||this.queueDraft.length>=30)return;
+      sync();
+      this.queueDraft.push({songId:this.song.id,chartId:this.chart.id,difficulty:this.chart.difficulty});
+      draw();
+      if(add.disabled)clear.focus();
+    };
+    clear.onclick=()=>{if(!this.busy){sync();this.queueDraft=[];draw();add.focus();}};
+    save.onclick=()=>write(rows=>[...rows,{id:C.uid(),title:this.queueTitle,entries:structuredClone(this.queueDraft)}],
+      this.store.persistent?'Setlist enregistrée sur cet appareil.':'Setlist temporaire. Exporte la bibliothèque avant de fermer.');
+    launch.onclick=()=>{
+      if(this.busy||!this.queueDraft.length)return;
+      sync();
+      this.activeSetlist={title:this.queueTitle,entries:structuredClone(this.queueDraft),index:0};
+      this.closeModal();this.run(()=>this.launchQueueEntry(),'Préparation du concert…');
+    };
+    draw();drawSaved();
   };
-  app.launchQueueEntry=async function(){const e=this.activeSetlist.entries[this.activeSetlist.index],s=this.songs.find(s=>s.id===e.songId);if(!s||!s.charts.some(c=>c.id===e.chartId))throw Error('Un morceau de la setlist est absent. Modifie la liste avant de continuer.');await this.selectSong(s.id);this.difficulty=e.difficulty;this.selectedChartId=e.chartId;this.queueLaunching=true;try{await this.startGame('play');}finally{this.queueLaunching=false;}$('gameModeLabel').textContent=`CONCERT ${this.activeSetlist.index+1}/${this.activeSetlist.entries.length} · LIVE`;};
-  bind('setlistsButton',()=>app.setlistDialog());bind('setlistNext',()=>{app.activeSetlist.index++;return app.run(()=>app.launchQueueEntry(),'Morceau suivant…');});
+  app.launchQueueEntry=async function(index=this.activeSetlist?.index){
+    const list=this.activeSetlist,e=list?.entries[index];
+    if(!Number.isInteger(index)||!e)return false;
+    const s=this.songs.find(s=>s.id===e.songId);
+    if(!s||!s.charts.some(c=>c.id===e.chartId))throw Error('Un morceau de la setlist est absent. Modifie la liste avant de continuer.');
+    const {song,difficulty,selectedChartId,view}=this;
+    let started=false;
+    try{
+      await this.selectSong(s.id);
+      if(this.activeSetlist!==list||this.view!==view)return false;
+      this.difficulty=e.difficulty;this.selectedChartId=e.chartId;this.queueLaunching=true;
+      if(await this.startGame('play')===false)return false;
+      // Only a successful launch advances the concert, never a pending request.
+      started=true;
+      list.index=index;
+      $('gameModeLabel').textContent=`CONCERT ${index+1}/${list.entries.length} · LIVE`;
+      return true;
+    }finally{
+      this.queueLaunching=false;
+      if(!started&&this.activeSetlist===list&&this.view===view&&this.song===s){
+        if(song!==s)await this.selectSong(song.id);
+        this.difficulty=difficulty;this.selectedChartId=selectedChartId;this.renderLibrary();
+      }
+    }
+  };
+  bind('setlistsButton',()=>app.setlistDialog());
+  bind('setlistNext',()=>app.run(()=>{
+    const list=app.activeSetlist;
+    if(app.view!=='results'||!list||list.index+1>=list.entries.length)return false;
+    return app.launchQueueEntry(list.index+1);
+  },'Morceau suivant…'));
   wrap('help',prev=>{prev();const p=document.createElement('p');p.textContent='V3 : MIDI multitrack, carte de tempo variable, Maj+clic / Alt+glisser pour sélectionner, Ctrl+A/C/V, contrôle non destructif, setlists et replays. Les noms de rangs et le barème restent propres à DIVA PULSE.';document.querySelector('#modalContent .dialog').insertBefore(p,$('helpClose')?.parentElement||null);});
 }
 root.PulseV3=install;

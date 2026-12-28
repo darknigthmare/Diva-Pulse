@@ -1,0 +1,120 @@
+{
+  "buildSha256": "286c4a7e24c3f89d326d05c7e262b837f3c23df9d5ef5d8d79ef99b2430c2f90",
+  "test": "tests/gpu_recovery.py",
+  "rotations": 8,
+  "states": {
+    "duo": {
+      "names": [
+        "Orbite/Vela.pmx",
+        "Orbite/Kilo.pmd"
+      ],
+      "pack": true,
+      "props": 1,
+      "objects": {
+        "Buffer": 85,
+        "Texture": 3,
+        "VertexArray": 32,
+        "Shader": 0,
+        "Program": 1,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "Sampler": 0,
+        "TransformFeedback": 0,
+        "Sync": 0,
+        "Query": 0
+      },
+      "valid": true,
+      "errors": 0,
+      "stale": 0,
+      "ready": true,
+      "loaded": true
+    },
+    "dress": {
+      "names": [
+        "Defile/Parade.pmx"
+      ],
+      "pack": true,
+      "props": 0,
+      "objects": {
+        "Buffer": 62,
+        "Texture": 2,
+        "VertexArray": 25,
+        "Shader": 0,
+        "Program": 1,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "Sampler": 0,
+        "TransformFeedback": 0,
+        "Sync": 0,
+        "Query": 0
+      },
+      "valid": true,
+      "errors": 0,
+      "stale": 0,
+      "ready": true,
+      "loaded": true
+    },
+    "face": {
+      "names": [
+        "Lumi/Lumi.pmx"
+      ],
+      "pack": true,
+      "props": 0,
+      "objects": {
+        "Buffer": 60,
+        "Texture": 2,
+        "VertexArray": 23,
+        "Shader": 0,
+        "Program": 1,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "Sampler": 0,
+        "TransformFeedback": 0,
+        "Sync": 0,
+        "Query": 0
+      },
+      "valid": true,
+      "errors": 0,
+      "stale": 0,
+      "ready": true,
+      "loaded": true
+    },
+    "base": {
+      "names": [],
+      "pack": true,
+      "props": 0,
+      "objects": {
+        "Buffer": 42,
+        "Texture": 1,
+        "VertexArray": 15,
+        "Shader": 0,
+        "Program": 1,
+        "Framebuffer": 0,
+        "Renderbuffer": 0,
+        "Sampler": 0,
+        "TransformFeedback": 0,
+        "Sync": 0,
+        "Query": 0
+      },
+      "valid": true,
+      "errors": 0,
+      "stale": 0,
+      "ready": true,
+      "loaded": false
+    }
+  },
+  "cycles": {
+    "created": 1263,
+    "deleted": 1204,
+    "lost": 0,
+    "errors": 0,
+    "events": 0
+  },
+  "losses": {
+    "created": 2276,
+    "deleted": 1842,
+    "lost": 393,
+    "errors": 0,
+    "events": 4
+  }
+}

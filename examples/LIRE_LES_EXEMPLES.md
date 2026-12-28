@@ -13,3 +13,7 @@ CLIP_CONTROLE.mp4 est une mire technique animée originale de quatre secondes, p
 `CONTROLE_TEMPO_VARIABLE_V3.mid` : MIDI type 1 exporté par V3, avec une partition native de sept notes, trois tempos 120/180/90 et des trajectoires. `CONTROLE_TEMPO_VARIABLE_V3.json` est la même partition lisible. Le réimport natif conserve les valeurs exactes ; décocher le natif dans l’aperçu permet d’observer le mapping des événements MIDI ordinaires.
 
 `CONTROLE_REPLAY_V3.pulsereplay` : sept notes et leurs transitions de touches déterministes. Associer explicitement ce replay au WAV de contrôle ; aucun audio n’y est embarqué et aucune empreinte n’a été inventée. Le signal audio garde sa pulsation fixe : ce fixture vérifie la chronologie et le tempo de grille séparément, pas une chanson arrangée à tempo variable.
+
+## Relais
+
+[Relais.zip](relais/Relais.zip) est aussi disponible avec **Essayer le duo** dans le panneau MMD. Une seule danse écrite pour Vela est transférée à Aube, qui utilise des noms d’os anglais, des bras plus longs et un repère de repos tourné de 28°. Le [guide des projets MMD](../docs/PROJETS_MMD.md) explique l’essai sur scène et dans l’atelier. Les créations de ce pack sont sous CC0 1.0, avec les empreintes des fichiers dans [ORIGINE.json](relais/ORIGINE.json).

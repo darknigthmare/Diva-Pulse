@@ -119,7 +119,7 @@
     copy.sourceModels=d.slots.map((slot,i)=>slot.modelAssetId||models[i%models.length]?.id||null);
     return copy;
   }
-  function pasteTo(raw,clipboard,time,target,models=[]){
+  function pasteTo(raw,clipboard,time,target,models=[],motions=[]){
     const d=D.normalizeDirector(raw);
     if(target===null||target===undefined)return E.paste(d,clipboard,time);
     if(!Number.isInteger(target)||!d.slots[target])throw Error('Danseur cible inexistant.');
@@ -132,7 +132,13 @@
     for(const clip of clips){
       const dest=target+clip.slot-origin;
       if(!Number.isInteger(clip.slot)||!d.slots[clip.slot]||!d.slots[dest])throw Error('Le groupe dépasse les danseurs disponibles.');
-      if(dest!==clip.slot&&(!clipboard.sourceModels?.[clip.slot]||clipboard.sourceModels[clip.slot]!==model(dest)))throw Error('Modèles différents ou inconnus : transfert refusé sans retargeting validé.');
+      if(dest!==clip.slot&&(!clipboard.sourceModels?.[clip.slot]||clipboard.sourceModels[clip.slot]!==model(dest))){
+        const source=models.find(m=>m.id===clipboard.sourceModels?.[clip.slot]);
+        const target=models.find(m=>m.id===model(dest));
+        const motion=motions.find(m=>m.id===clip.value?.motionAssetId);
+        if(!root.PulseRigMap?.canTransfer(source,target,motion))throw Error('Modèles différents ou inconnus : transfert refusé sans retargeting validé.');
+        clip.value.rigSource=source.name;
+      }
       clip.slot=dest;
     }
     return E.paste(d,copy,time);
@@ -152,9 +158,11 @@
   function readProject(raw, duration, assetIds) {
     if (!raw || raw.format !== 'DIVA-PULSE-DIRECTOR' || ![19,20].includes(raw.version)) throw Error('Format ou version Director non pris en charge (versions 19 ou 20 attendues).');
     if (!raw.director || typeof raw.director !== 'object' || Array.isArray(raw.director)) throw Error('Document Director absent ou invalide.');
+    if(raw.director.format!==undefined)throw Error('Format interne Director inconnu. Indiquer le format sur le document.');
+    if(raw.director.version!==undefined&&![19,20].includes(raw.director.version))throw Error('Version interne Director non prise en charge. Utiliser la version 19 ou 20.');
     const director = D.normalizeDirector({ ...structuredClone(raw.director), duration });
-    if(raw.version===19&&director.version===20)throw Error('Une phase de boucle exige le schéma Director 20.');
-    if(raw.director.version!==undefined&&![19,20].includes(raw.director.version))throw Error('Version interne Director non prise en charge.');
+    if(director.version===20&&(raw.version!==20||raw.director.version!==20))
+      throw Error('Une phase de boucle exige le schéma Director 20 dans le document et sa piste.');
     const ids = new Set(assetIds || []);
     for (const id of D.assetReferences({ mmdDirector: director })) if (!ids.has(id)) throw Error('Ce Director référence un autre pack MMD. Restaurer son .pulsepack.');
     return director;

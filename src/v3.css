@@ -2,3 +2,75 @@
 .library-tools,.selection-tools,.result-tools{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:12px 0}.library-tools button{font-size:10px;padding:7px 9px;background:#162137c9}.selection-tools{padding:9px;border:1px solid #294154;border-radius:6px;background:#101e31}.selection-tools button,.result-tools button{font-size:10px;padding:8px 10px}.selection-tools label{display:flex;align-items:center;gap:7px;font-size:10px}.selection-tools input[type=number]{width:82px;min-height:32px;padding:6px}.selection-tools select{width:105px;min-height:32px;font-size:11px}.selection-tools input[type=checkbox]{width:auto;min-height:0}#selectionCount{font:11px monospace;color:#9ff7eb;margin-right:auto}.tempo-panel{margin:0 0 16px}.tempo-toolbar{display:flex;flex-wrap:wrap;align-items:end;gap:10px;margin-top:12px}.tempo-toolbar label{font-size:11px;max-width:150px}.tempo-toolbar input{min-height:34px}.tempo-toolbar button{font-size:11px;height:35px}#tempoList{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;max-height:180px;overflow:auto}.tempo-row{display:flex;border:1px solid #496056;border-radius:5px}.tempo-row button{border:0;background:#152b31;font:11px monospace;color:#f5d9a9;padding:7px 9px}.performance-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.performance-stats>div{background:#112338;border:1px solid #294554;padding:11px;border-radius:6px}.performance-stats strong{display:block;font-size:16px;color:#a1f7e6}.performance-stats small{display:block;margin-top:4px;font-size:8px;letter-spacing:.08em;color:#a6bfd0}.practice-suggestions p{font-size:12px;margin:12px 0 8px}.practice-suggestions button{font-size:11px;margin:0 5px 6px 0}.audit-summary{display:flex;gap:8px;margin:12px 0}.audit-summary b{padding:8px 10px;border:1px solid #3b5261;border-radius:4px;font-size:11px}.audit-list{max-height:300px;overflow:auto;margin:12px 0;padding:1px}.audit-item{display:block;width:100%;text-align:left;margin:5px 0;font-size:12px;line-height:1.6;padding:10px}.audit-item.error{border-left:3px solid #ff8aac}.audit-item.warning{border-left:3px solid #ffcb82}.audit-item.info{border-left:3px solid #79dddb}.import-preview{font-size:12px;line-height:1.7;padding:12px;background:#0c1e2a;border:1px solid #2c4d61;border-radius:6px;margin:16px 0}.contrast-notes .mode-game .stage-vignette{background:rgba(0,4,15,.50)}#clockInfo{font-size:11px}#performanceStats:empty,#practiceSuggestions:empty{display:none}.mode-results .result-card{max-width:880px}.result-card{margin-bottom:40px}.editor-view .toolbar{justify-content:flex-end}.group-tools{margin-bottom:0}#editorAudit{border-color:#678274;color:#b7ffdf}#gameModeLabel{max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mode-game .stage-vignette{pointer-events:none}
 @media(max-width:900px){.performance-stats{grid-template-columns:repeat(2,1fr)}.library-tools{margin:8px 0}.library-tools button{font-size:9px}.editor-view{padding:18px 12px 35px}.tempo-toolbar label{max-width:120px}.selection-tools{gap:5px}.selection-tools button{font-size:9px;padding:7px}.result-tools{justify-content:center}.editor-head{align-items:flex-start}.audit-summary{flex-wrap:wrap}.stage-label{max-width:45%}.song-detail{top:44vh}.result-card{padding-bottom:25px}}
 @media(max-width:600px){.library-left{padding-bottom:18px}.song-detail{top:auto}.selection-tools label{font-size:9px}.tempo-toolbar{display:grid;grid-template-columns:1fr 1fr}.tempo-toolbar label{max-width:none}.tempo-toolbar button{height:auto;min-height:35px}.performance-stats small{font-size:8px}.editor-work{display:flex;flex-direction:column}.note-inspector{display:block}.result-tools button{flex:1;min-width:120px}.library-tools button{flex:1}.audit-item{font-size:11px}.result-main{gap:18px}}
+
+#setlistEditor{min-width:0;max-width:100%}
+#setlistEditor .buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+#setlistEditor .buttons:has(#queueAdd){grid-template-columns:minmax(0,1fr) auto}
+#setlistEditor :is(button,.event-row span){height:auto;min-width:0;white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+#setlistEditor button{min-height:42px}
+#setlistEditor .event-row{align-items:center;font-size:13px;gap:6px;min-width:0}
+#setlistEditor .event-row span{flex:1}
+#setlistEditor button[data-move],#setlistEditor .event-row>button:last-child{flex:0 0 38px;padding:4px;font-size:17px}
+#savedLists .event-row button:first-child{flex:1;text-align:left;justify-content:flex-start;font-size:13px;padding:9px}
+#queueStatus{font-size:13px;color:#90ede1}
+#queueStatus.queue-error{color:#ffbdbe;overflow-wrap:anywhere}
+@media(max-width:450px){
+ #setlistEditor .buttons,#setlistEditor .buttons:has(#queueAdd){grid-template-columns:minmax(0,1fr)}
+ #queueList .event-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding-block:10px}
+ #queueList .event-row span{grid-column:1/-1}
+}
+
+/* Keep every musical cue, including subtitles and HOLD, above a motionless field. */
+.stage-window:has(#no3d:not([hidden])) #stage{visibility:hidden}
+.mode-game #no3d{display:none}
+.mode-game .stage-window:has(#no3d:not([hidden])){background:radial-gradient(ellipse at 50% 40%,#13243a,#050b16 82%)}
+.mode-game.plain-game .stage-window,.mode-game.plain-game #pvVideo{display:none}
+.mode-game.plain-game #game{background:radial-gradient(ellipse at 50% 40%,#13243a,#050b16 82%)}
+
+#toastBar{
+ position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+ width:max-content;max-width:min(800px,92vw);padding:12px 18px;background:#20374a;
+ color:#e6fffc;border:1px solid #62888f;border-radius:10px;display:flex;align-items:center;
+ z-index:50;gap:12px;pointer-events:none;box-shadow:0 7px 30px #0008
+}
+#toastBar:has(#toast[hidden]){display:none}
+#toastBar:has(.error){background:#442132;border-color:#ae647b;color:#ffe3ea}
+#toast{font-size:13px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere;max-height:24dvh;overflow:hidden}
+#toastBar #issueOpen{font-size:12px;min-height:40px;padding:8px 12px;pointer-events:auto;flex:none;color:#fff4f7;border-color:#cc98a9;background:#562339}
+#lastIssue{margin-bottom:14px;text-align:left;white-space:normal}
+#issueDialog{
+ margin:auto;max-height:91dvh;width:min(92vw,520px);border:1px solid #466883;background:#0d192b;
+ color:#ecf4ff;padding:clamp(16px,4vw,27px);border-radius:16px;box-shadow:0 22px 65px #02040bbe;
+ font-size:14px;line-height:1.52;overflow:auto;overflow-wrap:anywhere
+}
+#issueDialog h2{margin:8px 0;letter-spacing:-.02em;line-height:1.12;font-size:clamp(21px,4vw,28px)}
+#issueMessage{white-space:pre-line;color:#ffe1e7}
+#issueAdvice,#issueNote{margin:10px 0 16px;color:#c6d6ec}
+#issueNote,#issueDialog label{font-size:13px}
+#issueDetail{display:block;width:100%;margin:5px 0 12px;font:12px/1.5 monospace;padding:10px;resize:vertical;min-height:74px;color:#d2e7fb;background:#061121;border:1px solid #537894;border-radius:7px}
+#issueResult:not(:empty){margin:12px 0;color:#7ce6ce}
+.issue-actions{display:flex;gap:8px;flex-wrap:wrap}
+.issue-actions button,.empty-list button{font-size:12px;min-height:42px;padding:9px 13px;flex:auto;white-space:normal}
+.empty-list button{margin-top:12px}
+@media(max-width:520px){#toastBar{flex-direction:column;align-items:stretch;gap:8px}#toast{max-height:16dvh}}
+#startupHelp{width:min(92vw,550px);padding:clamp(18px,4vw,36px);background:#101e32;border:1px solid #416072;line-height:1.55;border-radius:12px;margin:8dvh auto;overflow-wrap:anywhere}
+#startupHelp .issue-actions{margin-top:22px}
+#startupHelp h1{font-size:clamp(24px,5vw,36px);line-height:1.13}
+#startupMessage{margin:20px auto;color:#ffd2df}
+
+/* Local tempo correction. Retain the timeline's horizontal room on phones. */
+.pulse-editor{margin-top:12px;padding:12px;border:1px solid #375563;border-radius:10px;background:#0d202c}
+.pulse-editor summary{cursor:pointer;color:#a8ffed;font-size:13px;font-weight:700}
+.pulse-editor p{margin:10px 0;color:#c1d5e0;font-size:13px;line-height:1.55}
+.pulse-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.pulse-controls label{font-size:12px}
+.pulse-controls button,.pulse-controls select{height:auto;min-height:42px;font-size:12px;touch-action:manipulation}
+#tempoTap{background:#a8ffed;color:#0c202a}
+#pulseFeedback{display:block;color:#ffdd9b;font-size:13px;line-height:1.5}
+.tempo-row{max-width:100%}
+.tempo-row button{min-height:36px}
+@media(max-width:600px){
+  .tempo-toolbar{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tempo-toolbar label,.tempo-toolbar input,.tempo-toolbar button{min-width:0;max-width:100%;overflow-wrap:anywhere}
+  .pulse-controls button,.pulse-controls label{flex:1 1 43%;padding:7px;min-width:0;white-space:normal}
+}

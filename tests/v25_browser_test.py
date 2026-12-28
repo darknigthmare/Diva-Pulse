@@ -1,8 +1,13 @@
-"""V25 actual browser controls + binary backup + real software WebGL; opaque storage."""
+"""V25 facial import and binary archive on the original release or the V37 standalone build."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import base64,json,hashlib,traceback,os
-R=Path(__file__).resolve().parents[1];Q=R/'qa/v25/features';Q.mkdir(parents=True,exist_ok=True)
+R=Path(__file__).resolve().parents[1]
+version=(R/'VERSION.txt').read_text(encoding='ascii').strip()
+if version not in ('25.0.0','37.0.0'):
+ raise ValueError('This compatibility suite targets V25 or V37.')
+Q=R/'qa/v25/features' if version=='25.0.0' else Path(os.environ.get('PULSE_QA_DIR',R/'qa/v37/project'))/'voice-compat'
+Q.mkdir(parents=True,exist_ok=True)
 html=(R/'index.html').read_text();checks=[];errors=[];warnings=[];failure=None;p=None
 
 def ok(name,value=True):
@@ -15,10 +20,14 @@ def face():
  close();p.evaluate('PulseApp.showView("wardrobe");document.getElementById("mmdPanel").open=true');p.locator('#faceOpen25').click();p.wait_for_selector('#faceSave25')
 try:
  with sync_playwright() as w:
-  b=w.chromium.launch(executable_path='/usr/bin/chromium',headless=not bool(os.environ.get('DISPLAY')),args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required'])
+  b=w.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=not bool(os.environ.get('DISPLAY')),args=['--no-sandbox','--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--autoplay-policy=no-user-gesture-required'])
   p=b.new_page(viewport={'width':1440,'height':1000});p.set_default_timeout(20000);p.on('pageerror',lambda e:errors.append(str(e)));p.on('console',lambda e:warnings.append(e.text) if e.type in ['warning','error'] else None)
   p.set_content(html);p.wait_for_function('document.documentElement.dataset.v25Ready==="true"');idle()
-  ok('Delivered V25 initializes',p.evaluate('PulseCore.VERSION==="25.0.0"&&document.title.includes("V25")'))
+  if version=='25.0.0':
+   ok('Delivered V25 initializes',p.evaluate('PulseCore.VERSION==="25.0.0"&&document.title.includes("V25")'))
+  else:
+   p.wait_for_function('document.documentElement.dataset.gameReady==="true"')
+   ok('Delivered V37 initializes the V25 face tools',p.evaluate('PulseCore.VERSION==="37.0.0"&&document.title.includes("V37")'))
   ok('Actual WebGL2 context',p.evaluate('PulseApp.stage.available&&PulseApp.stage.gl instanceof WebGL2RenderingContext'))
   ok('All original demos and difficulties retained',p.evaluate('PulseApp.songs.length===3&&PulseApp.songs.every(s=>s.charts.length===5)'))
   ok('Face automation remains opt-in',p.evaluate('!PulseApp.settings.autoFaceImport'))
@@ -92,5 +101,5 @@ except Exception as e:
  if p:
   try:p.screenshot(animations='disabled',timeout=12000,path=str(Q/'FAILURE.png'))
   except:pass
-(Q/'browser-final.json').write_text(json.dumps({'version':'25.0.0','buildSha256':hashlib.sha256(html.encode()).hexdigest(),'passed':sum(c['passed'] for c in checks),'failed':sum(not c['passed'] for c in checks),'checks':checks,'failure':failure,'errors':errors,'warnings':warnings,'scope':'Real Chromium + software WebGL in opaque document. Temporary storage; no durability claim.'},indent=2,ensure_ascii=False))
-if failure:raise SystemExit(1)
+(Q/'browser-final.json').write_text(json.dumps({'version':version,'buildSha256':hashlib.sha256(html.encode()).hexdigest(),'passed':sum(c['passed'] for c in checks),'failed':sum(not c['passed'] for c in checks),'checks':checks,'failure':failure,'errors':errors,'warnings':warnings,'scope':'Real Chromium + software WebGL in opaque document. Temporary storage; no durability claim.'},indent=2,ensure_ascii=False))
+if failure or len(checks)!=40 or not all(c['passed'] for c in checks):raise SystemExit(1)

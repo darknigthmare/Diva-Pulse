@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "bodyRatio": 0.72,
+  "armRatio": 1.03,
+  "yawDegrees": 28,
+  "source": "f541a60c65985b99cd63ba0edb2d64d02e0dbc525acca4e4ba2ce067b636b0fc",
+  "target": "f2cd906a64b79b3d1f75bff00bdd767cbe1b36d94b53e4750f6a9d2201a0d784",
+  "motion": "80eb3a44d479fede3543dbf7a176f88edc171e31db395b974b3e5fde012fe644",
+  "copy": "91e5e72103dba4feb70112298ec826c188fdd8bb0430715328788c0110cfcb8d",
+  "live": {
+    "poses": 961,
+    "landmarks": 19,
+    "errors": {
+      "body": 0.0000017931357546359307,
+      "wrist": 0.000001920125697376673,
+      "foot": 9.888835296250354e-7,
+      "direction": 2.4637048604695714e-7
+    }
+  },
+  "baked": {
+    "poses": 961,
+    "landmarks": 19,
+    "errors": {
+      "body": 0.0000017930465128197123,
+      "wrist": 0.000001920125697376673,
+      "foot": 9.87886885694309e-7,
+      "direction": 2.2141833553575702e-7
+    }
+  }
+}

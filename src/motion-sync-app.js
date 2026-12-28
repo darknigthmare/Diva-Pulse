@@ -20,7 +20,11 @@ function install(app){
    try{await app.saveMotionSync(profiles);app.closeModal();app.toast('Calage enregistré. Les notes et les pistes manuelles sont conservées.');}catch(e){$('motionSyncError').textContent=e.message;throw e;}
   },'Calage du spectacle…');
  };
- for(const name of ['closeModal','openModal']){const old=app[name].bind(app);app[name]=(...a)=>{$('modal').classList.remove('motion-sync-modal');return old(...a);};}
+ const wrap=globalThis.PulseExtensions.forTarget(app);
+ for(const name of ['closeModal','openModal'])wrap(name,next=>{
+  $('modal').classList.remove('motion-sync-modal');
+  return next();
+ });
  document.documentElement.dataset.motionSyncReady='true';
 }
 root.PulseMotionSyncApp=install;

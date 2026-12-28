@@ -1,5 +1,7 @@
 # Format des partitions — V5, extensions compatibles
 
+Consulter le [tableau des versions et des unités](FORMATS_ET_VERSIONS.md) pour les fichiers compatibles, les repères de temps et la récupération d’un brouillon.
+
 ## JSON natif
 
 ```json
@@ -35,7 +37,7 @@ Référence de travail consultée : notes techniques de l’auteur de Project-DS
 https://github.com/Hydr8gon/Project-DS/blob/master/notes.txt
 Révision du fichier consulté : `f9ad9d94d02601b277c052e9a1e3c46c6abeb950`.
 
-La table des tailles des commandes couvre les opcodes 0x00 à 0x6A décrits par cette référence. Les mots sont de 32 bits little-endian. Le premier mot est gardé comme en-tête. La table permet d’avancer correctement dans les commandes non rythmiques, qui sont conservées comme provenance mais ne reproduisent pas les PV officiels.
+La table des tailles des commandes couvre les opcodes 0x00 à 0x6A décrits par cette référence. Les mots sont de 32 bits little-endian. Le premier mot est conservé comme en-tête. La table permet d’avancer correctement dans les commandes non rythmiques, qui sont conservées comme provenance mais ne reproduisent pas les PV officiels.
 
 - TIME : unités de 10⁻⁵ seconde.
 - MUSIC_PLAY : point de départ de l’audio dans le script.
@@ -59,7 +61,7 @@ time,lane,type,x,y,duration
 2.00,3,hold,0.50,0.35,3
 ```
 
-Les séparateurs virgule et point-virgule sont admis ; le séparateur décimal reste le point. Des positions omises sont remplacées par le centre. Le CSV n’emporte pas BPM, offset, scène, paroles, angles et provenance exhaustive. Utiliser JSON ou `.pulsepack` pour un archivage complet du format natif.
+Les premières colonnes sont `time,lane`. On peut omettre les dernières colonnes en gardant l’ordre indiqué. Choisir le même séparateur dans toutes les lignes. Les séparateurs virgule et point-virgule sont admis ; le séparateur décimal reste le point. Des positions omises sont remplacées par le centre. Le CSV n’emporte pas BPM, offset, scène, paroles, angles et provenance exhaustive. Utiliser JSON ou `.pulsepack` pour un archivage complet du format natif.
 
 ## Plans PV
 
@@ -67,7 +69,7 @@ Les séparateurs virgule et point-virgule sont admis ; le séparateur décimal r
 {"time":12,"camera":"wide","dance":"wave","stage":"sakura"}
 ```
 
-Plans triés par temps, regroupés dans `scene.events`. Caméras : `auto`, `front`, `close`, `wide`, `orbit`, `high`. Mouvements : `idol`, `step`, `wave`, `clap`, `reach`, `spin`, `pose`. Scènes : `arena`, `rooftop`, `sakura`, `orbital`. Le dernier plan atteint s’applique. Le montage ne reconstruit pas des mouvements de caméra ou une animation propriétaire à partir d’un DSC.
+Plans triés par temps, regroupés dans `scene.events`. Caméras : `auto`, `front`, `close`, `wide`, `orbit`, `high`, `tour`. Mouvements : `idol`, `step`, `wave`, `clap`, `reach`, `spin`, `pose`. Scènes : `arena`, `rooftop`, `sakura`, `orbital`. Le dernier plan atteint s’applique. Le montage ne reconstruit pas des mouvements de caméra ou une animation propriétaire à partir d’un DSC.
 
 ## Validation V3 sans correction silencieuse
 

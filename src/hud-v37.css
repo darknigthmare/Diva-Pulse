@@ -1,0 +1,44 @@
+/* Layout of the V37 take from main (ea1c815), reusing the active game elements. */
+#gameHUD{position:absolute;left:4%;right:4%;top:max(20px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:20px;z-index:5}
+.hud-song h3{font-size:17px;margin:9px 0 4px;letter-spacing:.03em}
+.hud-song small{font-size:9px;color:#c2cede}
+.hud-center{text-align:right;margin-left:auto;min-width:160px}
+.hud-center #gameScore{font-size:26px;font-weight:600;letter-spacing:.09em;font-variant-numeric:tabular-nums}
+.hud-center #gameAccuracy{font:11px monospace;color:var(--accent)}
+.life-track{height:5px;background:#283045;border-radius:5px;margin:8px 0;overflow:hidden}
+.life-track>div{background:var(--accent);height:100%;width:50%;transition:width .1s}
+.game-bottom{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:4%;right:4%;display:flex;align-items:center;gap:15px;font:10px monospace;color:#a9c3d5;z-index:5}
+.progress-track{height:2px;background:#385368;flex:1}
+.progress-track>div{height:100%;background:var(--accent);width:0}
+#judgment{position:absolute;left:50%;top:67%;transform:translateX(-50%);font-size:25px;font-weight:850;letter-spacing:.16em;z-index:4;text-shadow:0 2px 10px #000;pointer-events:none}
+#combo{position:absolute;right:6%;top:28%;font-size:42px;line-height:1;text-align:right;color:#effbff;font-weight:800;z-index:4;text-shadow:0 3px 9px #000}
+#combo small{display:block;font-size:9px;letter-spacing:.22em;font-weight:500;margin-top:8px}
+#lyrics{position:absolute;bottom:16%;left:15%;right:15%;text-align:center;color:white;font-size:16px;text-shadow:0 2px 9px #000;z-index:4;pointer-events:none}
+#touchControls{position:absolute;bottom:8%;left:8%;right:8%;display:flex;justify-content:center;gap:clamp(9px,3vw,40px);z-index:6;touch-action:none}
+@media(max-width:800px){
+ #gameHUD{left:4%;right:4%;gap:9px;top:max(18px,env(safe-area-inset-top))}
+ .hud-song h3{font-size:12px;letter-spacing:0;max-width:170px}
+ .hud-song .tag{font-size:7px;padding:4px}
+ .hud-song small{font-size:8px}
+ .hud-center{min-width:100px}
+ .hud-center #gameScore{font-size:18px}
+ .hud-center #gameAccuracy{font-size:9px}
+ #pauseButton{padding:7px 10px}
+ .game-view #touchControls{left:3%;right:3%;gap:8px;bottom:8%}
+ #touchControls button{width:45px;height:49px;font-size:21px;border-radius:12px}
+ #combo{font-size:31px;right:5%;top:22%}
+ #judgment{font-size:21px;top:72%}
+ #lyrics{font-size:12px;bottom:18%;left:5%;right:5%}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #touchControls{bottom:9%;gap:22px}
+ #touchControls button{width:41px;height:41px;font-size:20px}
+ #gameHUD{top:12px}
+ .hud-song h3{font-size:12px}
+ .hud-center #gameScore{font-size:19px}
+ #judgment{top:63%;font-size:20px}
+ #combo{font-size:30px}
+ .game-bottom{bottom:10px}
+}
+#holdMeter34{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:130px;z-index:16;display:grid;grid-template-columns:repeat(2,minmax(85px,1fr));gap:6px;max-width:230px;pointer-events:none}
+@media(max-width:600px){#holdMeter34{bottom:155px;max-width:190px;right:8px}.hold-cell34{font-size:10px;padding:5px 8px}}

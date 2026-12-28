@@ -1,0 +1,115 @@
+/* Live readouts stay at the edges of the note field, even with touch controls. */
+#game{
+ --hud-left:max(3.2vw,env(safe-area-inset-left));--hud-right:max(3.2vw,env(safe-area-inset-right));
+ --hud-top:max(18px,env(safe-area-inset-top));--hud-bottom:max(14px,env(safe-area-inset-bottom));
+ --control-size:56px;--control-space:0px;font-variant-numeric:tabular-nums
+}
+#game:has(#touchControls:not([hidden])){--control-space:calc(var(--control-size) + 10px)}
+#gameHUD{
+ position:absolute;inset:0 0 auto;z-index:5;display:flex;align-items:center;gap:clamp(12px,2vw,28px);
+ padding:var(--hud-top) var(--hud-right) 28px var(--hud-left);pointer-events:none;
+ background:linear-gradient(#050c1af5,#050c1abf 68%,transparent)
+}
+#pauseButton{width:44px;height:44px;padding:0;pointer-events:auto;flex:none;display:grid;place-items:center}
+#pauseButton::before{content:"";width:5px;height:16px;border-inline:4px solid currentColor}
+.hud-song{min-width:0;margin-right:auto}
+#gameHUD .tag,.hud-song h3{display:block;width:fit-content;max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
+.hud-song h3{font-size:clamp(15px,1.4vw,24px);margin:5px 0 0;letter-spacing:.025em}
+.hud-song small{font-size:11px;color:#c9d7ed;letter-spacing:.1em}
+.hud-center{display:grid;grid-template-columns:auto auto;gap:6px clamp(14px,1.8vw,32px);text-align:right;line-height:1;flex:none}
+.hud-center small,.hud-combo small{display:block;font-size:clamp(10px,.8vw,14px);font-weight:700;letter-spacing:.15em;color:#bed0e6}
+.hud-center strong{display:block;margin-top:3px;font-size:clamp(21px,2.1vw,38px);font-weight:750;letter-spacing:.025em}
+#gameAccuracy{color:var(--accent)}
+.hud-life{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:clamp(11px,.9vw,15px);font-weight:700;color:var(--accent)}
+.hud-center.low-life .hud-life{color:#ffa0b2}
+.life-track{position:relative;flex:1;background:#47546b;height:6px;overflow:hidden;border-radius:2px}
+.life-track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),#0b1325 calc(10% - 2px) 10%)}
+#lifeFill{height:100%;background:currentColor}
+.hud-combo{line-height:1;text-align:right;font-size:clamp(35px,3.8vw,64px);font-style:italic;font-weight:850;letter-spacing:-.045em;text-shadow:0 2px 6px #030816}
+.hud-combo small{margin-top:4px;color:#ffcb90;letter-spacing:.2em}
+.game-bottom,#gameReadouts,#game #touchControls{position:absolute;left:var(--hud-left);right:var(--hud-right);z-index:5;align-items:center}
+.game-bottom{display:flex;gap:12px;bottom:var(--hud-bottom);color:#e1ebff;font:600 clamp(12px,1vw,16px)/1 monospace}
+.game-bottom::before{content:"";position:absolute;inset:-36px calc(-1 * var(--hud-right)) calc(-1 * var(--hud-bottom)) calc(-1 * var(--hud-left));background:linear-gradient(transparent,#050c1ae6);z-index:-1;pointer-events:none}
+.progress-track{height:4px;border-radius:2px;background:#46586a;flex:1}
+#gameProgress{height:100%;border-radius:2px;background:linear-gradient(90deg,#67cedc,var(--accent));width:0}
+#game #touchControls{display:flex;justify-content:center;bottom:calc(var(--hud-bottom) + 28px);gap:clamp(6px,2vw,32px);touch-action:none}
+#game #touchControls button{width:var(--control-size);height:var(--control-size);aspect-ratio:1;min-width:0}
+#gameReadouts{
+ bottom:calc(var(--hud-bottom) + var(--control-space) + 28px);display:grid;
+ grid-template-columns:1fr auto 1fr;gap:8px;align-items:end;pointer-events:none
+}
+#lyrics{grid-column:1/-1;justify-self:center;max-width:min(100%,65ch);background:#050c1ae6;padding:4px 10px;text-align:center;color:#fff;font-size:clamp(13px,1.35vw,22px);line-height:1.35;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#lyrics:empty{display:none}
+#holdMeter34{grid-column:3;justify-self:end;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;max-width:240px}
+.hold-cell34{min-width:106px;white-space:nowrap}
+#hitReadout{
+ grid-column:2;visibility:hidden;min-height:clamp(52px,4vw,70px);display:flex;align-items:center;gap:14px;padding:9px 16px;
+ color:#91ffed;background:#050d1ef2;border-bottom:2px solid currentColor;border-radius:9px;
+ box-shadow:0 4px 12px #0005
+}
+#hitReadout[data-rating=SAFE]{color:#ffe1a0}
+#hitReadout:is([data-rating=MISS],[data-rating=WRONG],[data-rating=SAD]){color:#ffa1b8}
+#judgment{font-size:clamp(22px,2vw,36px);line-height:1;font-weight:900;font-style:italic;letter-spacing:.045em}
+#timingFeedback{min-width:116px;font-size:clamp(11px,.95vw,16px);font-weight:750;letter-spacing:.06em;text-align:center;color:#f1f6ff}
+.timing-axis{position:relative;height:5px;margin:3px 4px 6px;border-radius:3px;background:#546078}
+.timing-axis::before,.timing-axis::after,.timing-axis i{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.timing-axis::before{width:var(--target);height:100%;background:#20b2a1}
+.timing-axis::after{width:1px;height:10px;background:#baf9f4}
+.timing-axis i{z-index:1;left:var(--marker);width:5px;height:11px;background:white;box-shadow:0 0 0 1px #031225;border-radius:2px}
+#game #practiceProgress{top:calc(var(--hud-top) + 66px);max-width:94vw}
+@media(max-width:800px),(max-height:520px){
+ #game{--hud-top:max(10px,env(safe-area-inset-top));--hud-bottom:max(9px,env(safe-area-inset-bottom));--control-size:44px}
+ #gameHUD{gap:10px;padding-bottom:18px}
+ .hud-song h3{font-size:14px;margin-top:3px}
+ #gameHUD .tag,.hud-song small{font-size:9px;letter-spacing:.045em}
+ #gameHUD .tag{padding:3px 5px}
+ .hud-center{gap:5px 10px}
+ .hud-center strong{font-size:18px}
+ .hud-center small,.hud-combo small{font-size:9px;letter-spacing:.09em}
+ .hud-life{font-size:10px}
+ #game #practiceProgress{top:calc(var(--hud-top) + 67px);font-size:10px;padding:5px 8px}
+ #gameReadouts{gap:5px}
+ #holdMeter34{gap:4px;max-width:192px}
+ .hold-cell34{min-width:94px;font-size:10px;padding:4px 6px}
+ #hitReadout{min-height:46px;padding:7px 12px;gap:10px}
+ #judgment{font-size:20px}
+}
+@media(max-width:680px){
+ #gameHUD{gap:7px}
+ #gameHUD .tag{font-size:8px;white-space:normal;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .hud-center{column-gap:8px}
+ .hud-center strong{font-size:clamp(14px,4.2vw,18px)}
+ .hud-combo{position:absolute;right:var(--hud-right);top:calc(var(--hud-top) + 62px);font-size:30px}
+ #game #practiceProgress{top:calc(var(--hud-top) + 76px);left:var(--hud-left);transform:none;max-width:68vw;text-align:left}
+ #gameReadouts{display:flex;flex-direction:column;align-items:center}
+ #hitReadout{order:1}
+ #holdMeter34{max-width:100%;justify-content:center}
+ #game #touchControls button{font-size:21px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ #game #touchControls{bottom:calc(var(--hud-bottom) + 22px)}
+ #gameReadouts{bottom:calc(var(--hud-bottom) + var(--control-space) + 22px)}
+ #hitReadout{min-height:42px;padding:5px 10px}
+ #lyrics{font-size:12px}
+}
+/* Keep notes clear of feedback when the landscape screen is short. */
+@media(max-height:420px) and (min-aspect-ratio:5/3){
+ .hud-combo{position:static;font-size:26px}
+ #gameReadouts{display:grid;grid-template-columns:110px 1fr 110px;align-items:end}
+ #lyrics{grid-area:1/2}
+ #hitReadout{grid-area:1/1;flex-direction:column;gap:4px;padding:5px}
+ #timingFeedback{min-width:94px;font-size:10px}
+ #holdMeter34{grid-area:1/3;gap:2px}
+ .hold-cell34{padding:2px 6px;line-height:1.1}
+ .hold-bar34{height:2px;margin-top:1px}
+}
+
+/* The thin combo track occupies no layout space in the HUD. */
+.hud-combo{--streak-color:#7df3db}
+.hud-combo small{position:relative}
+.hud-combo[data-band="25"]{--streak-color:#ffde87}
+.hud-combo[data-band="50"]{--streak-color:#ffbde7}
+.hud-combo[data-band="100"]{--streak-color:#adccff}
+.hud-combo:not([data-band="0"]) #combo{color:var(--streak-color)}
+.hud-combo small::after{content:"";position:absolute;inset:auto 0 -6px auto;height:3px;width:100%;border-radius:3px;background:linear-gradient(to right,var(--streak-color) var(--combo-progress,0%),#314353 var(--combo-progress,0%))}
+@media(max-width:800px){.hud-combo small::after{bottom:-4px;height:2px}}

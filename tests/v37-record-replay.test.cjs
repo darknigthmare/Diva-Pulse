@@ -56,7 +56,8 @@ function harness({ profile = 'standard', noFail = false, mode = 'play', currentC
       rows.set(store + '/' + copy.id, copy);
     } } });
   context.app = app; context.C = C; context.$ = get;
-  context.wrap = (name, fn) => { const old = app[name].bind(app); app[name] = (...args) => fn(old, ...args); };
+  vm.runInContext(source('app-extensions.js'), context);
+  context.wrap = context.PulseExtensions.forTarget(app);
   const integration = source('enhancements.js');
   const from = integration.indexOf('  app.pressSource=function'), to = integration.indexOf("  bind('exportReplay'");
   A.ok(from >= 0 && to > from);
@@ -289,7 +290,8 @@ function installOuterFinishes(h) {
   vm.runInContext(live.slice(remember, rememberEnd), context);
   const lf = live.indexOf(" wrap('finish',async prev=>{"), le = live.indexOf('\n', lf);
   vm.runInContext(live.slice(lf, le), context);
-  const academy = source('academy.js'), af = academy.indexOf(' const finish=app.finish.bind(app);'), ae = academy.indexOf('\n };', af) + 4;
+  const academy = source('academy.js'), af = academy.indexOf(" wrap('finish',async function(finish){"), ae = academy.indexOf('\n });', af) + 5;
+  A.ok(af >= 0 && ae > af);
   vm.runInContext(academy.slice(af, ae), context);
   const director = source('director-app.js'), df = director.indexOf(" wrap('finish',async old=>{"), de = director.indexOf('\n', df);
   vm.runInContext(director.slice(df, de), context);

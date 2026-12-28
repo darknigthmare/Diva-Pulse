@@ -4,7 +4,7 @@
 const C=PulseCore,S=PulseServices,$=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function install(app){
- const wrap=(name,fn)=>{const previous=app[name].bind(app);app[name]=(...args)=>fn(previous,...args);};
+ const wrap=globalThis.PulseExtensions.forTarget(app);
  const bind=(id,fn,event='click')=>$(id)?.addEventListener(event,e=>{try{Promise.resolve(fn(e)).catch(err=>app.toast(err.message,true));}catch(err){app.toast(err.message,true);}});
  const ed=app.editor,audio=app.audio;
  app.pitchGeneration=0;app.pitchPreparing=false;app.midiAccess=null;app.midiPorts=new Map();app.midiEnabled=false;app.midiLearn=null;
@@ -48,15 +48,15 @@ function install(app){
    const buffer=audio.ctx.createBuffer(values.length,values[0].length,sr);values.forEach((v,i)=>buffer.copyToChannel(v,i));
    audio.stretched={original,buffer,rate:practice.rate,from:lo/sr,to};
  };
- const oldPlay=audio.play.bind(audio);
- audio.play=function(buffer=this.buffer,position=0,rate=1){
+ const audioCommand=globalThis.PulseExtensions.forTarget(audio);
+ audioCommand('play',function(oldPlay,buffer=this.buffer,position=0,rate=1){
    const s=this.stretched;
    if(s?.original!==buffer||Math.abs(s.rate-rate)>1e-8||Math.max(0,position)<s.from-1e-5||position>s.to)return oldPlay(buffer,position,rate);
    this.stop();this.buffer=buffer;this.rate=rate;this.offset=Math.max(0,position);this.anchor=this.ctx.currentTime+Math.max(0,-position/rate);this.source=this.ctx.createBufferSource();this.source.buffer=s.buffer;this.source.playbackRate.value=1;this.source.connect(this.gain);
    this.source.start(this.anchor,C.clamp((this.offset-s.from)/rate,0,Math.max(0,s.buffer.duration-.001)));this.playing=true;this.pausedAt=position;
- };
+ });
  audio.stopClicks=function(){for(const o of this.countClicks||[]){try{o.stop();o.disconnect();}catch{}}this.countClicks=[];};
- const previousStop=audio.stop.bind(audio);audio.stop=function(){this.stopClicks();return previousStop();};
+ audioCommand('stop',function(previousStop){this.stopClicks();return previousStop();});
  app.schedulePracticeCount=function(){
    if(!this.practice?.countClicks||!this.audio.playing)return;const time=this.practice.from,chart=this.gameChart,local=time-chart.offset;
    let clicks=C.metricClicks(chart,local-1.65,local-.025).filter(x=>x.time+chart.offset>=this.audio.time-.005);
@@ -115,19 +115,23 @@ function install(app){
      if(m.beat)row.querySelectorAll('button')[1].onclick=()=>{const before=structuredClone(ed.chart);ed.chart.meterMap=C.meterMap(ed.chart).filter(x=>x.beat!==m.beat).map(({bar,span,...x})=>x);ed.commit(before);app.renderMeters();};rows.append(row);
    }
  };
- for(const name of ['load','fill','commit','undo','redo']){const prev=ed[name].bind(ed);ed[name]=(...args)=>{const r=prev(...args);if($('meterList'))app.renderMeters();return r;};}
+ const edit=globalThis.PulseExtensions.forTarget(ed);
+ for(const name of ['load','fill','commit','undo','redo'])edit(name,prev=>{
+   const result=prev();
+   if($('meterList'))app.renderMeters();
+   return result;
+ });
  bind('meterAtCursor',()=>{if(!ed.chart)return;const beat=C.timeToBeat(ed.chart,ed.cursor-ed.chart.offset)-C.timeToBeat(ed.chart,ed.chart.gridOffset||0),m=C.metricAt(ed.chart,beat);$('meterBeat').value=Math.max(0,m.start).toFixed(3);});
  bind('meterApply',()=>{if(!ed.chart)return;const before=structuredClone(ed.chart),text=$('meterGroups').value.trim(),m={beat:Number($('meterBeat').value),numerator:Number($('meterNumerator').value),denominator:Number($('meterDenominator').value)};if(text)m.groups=text.split(/[+,\s]+/).map(Number);
    ed.chart.meterMap=[...C.meterMap(ed.chart).filter(x=>Math.abs(x.beat-m.beat)>1e-7).map(({bar,span,...x})=>x),m];ed.commit(before);app.renderMeters();ed.resetClick();
  });
  ed.resetClick=function(){if(this.chart)this.clickUntil=this.cursor-this.chart.offset-.02;};
- const oldUpdate=ed.update.bind(ed);
- ed.update=function(){const on=this.metronome;if(this.listening&&on){const now=audio.time-this.chart.offset;if(this.clickUntil===undefined||now<this.clickUntil-.4)this.clickUntil=now-.02;const end=now+.12;if(end>this.clickUntil){for(const click of C.metricClicks(this.chart,this.clickUntil+1e-6,end)){const t=click.time+this.chart.offset;if(t>=audio.time-.01)audio.clickAt(t,click.strong||click.accent);}this.clickUntil=end;}}
+ edit('update',function(oldUpdate){const on=this.metronome;if(this.listening&&on){const now=audio.time-this.chart.offset;if(this.clickUntil===undefined||now<this.clickUntil-.4)this.clickUntil=now-.02;const end=now+.12;if(end>this.clickUntil){for(const click of C.metricClicks(this.chart,this.clickUntil+1e-6,end)){const t=click.time+this.chart.offset;if(t>=audio.time-.01)audio.clickAt(t,click.strong||click.accent);}this.clickUntil=end;}}
    this.metronome=false;try{return oldUpdate();}finally{this.metronome=on;}
- };
+ });
  ed.autoPV=function(){if(!this.chart)return;app.openModal('<div class="eyebrow">PV / MESURES MUSICALES</div><h2>UN MONTAGE À LA MESURE.</h2><p>Un nouveau plan toutes les quatre mesures, avec les signatures et changements de tempo du studio. Les anciens plans ne sont remplacés qu’après validation.</p><button id="confirmAutoPV" class="primary">CRÉER LE MONTAGE</button>');$('confirmAutoPV').onclick=()=>app.run(async()=>{const events=C.autoMetricPV(this.chart,app.song.duration,app.song.scene.stage),next={...app.song,scene:{...app.song.scene,events}};await app.store.put('songs',next);Object.assign(app.song,next);app.stage.events=events;this.renderEvents();app.closeModal();app.toast(`${events.length} plans créés selon la carte de mesures.`);},'Enregistrement du montage…');};
  // MIDI: explicit permission, no sysex, note-on/off and all-notes-off only.
- app.midiRouter=new C.MidiInputRouter({onPress:(key,lane,stamp)=>app.pressSource(key,lane,stamp),onRelease:(key,stamp)=>app.releaseSource(key,stamp)});
+ app.midiRouter=new C.MidiInputRouter({onPress:(key,lane,stamp)=>app.calibration?app.calibrationTap(stamp,'midi'):app.pressSource(key,lane,stamp),onRelease:(key,stamp)=>app.releaseSource(key,stamp)});
  app.renderMIDI=function(){if(!$('midiMapRows'))return;const available=!!navigator.requestMIDIAccess&&isSecureContext;$('connectMIDI').disabled=this.midiEnabled;$('disconnectMIDI').disabled=!this.midiEnabled;$('midiConfig').hidden=!this.midiEnabled;
    if(!this.midiEnabled){$('midiLiveStatus').textContent=available?'MIDI déconnecté. La connexion demandera ton autorisation.':'Web MIDI indisponible dans ce contexte. L’import de fichiers MIDI reste utilisable.';return;}
    const entries=[...this.midiAccess.inputs.values()].filter(p=>p.state==='connected');$('midiLiveStatus').textContent=entries.length?`${entries.length} entrée(s) connectée(s) · aucun envoi MIDI.`:'Autorisation accordée, mais aucune entrée MIDI connectée.';
@@ -139,13 +143,28 @@ function install(app){
    for(const port of this.midiAccess.inputs.values())if(port.state==='connected'){
      this.midiPorts.set(port.id,port);port.onmidimessage=e=>{if(!this.midiEnabled)return;const data=e.data;
        if(this.midiLearn!==null&&(data[0]&240)===144&&data[2]>0&&(this.settings.midiPort==='all'||this.settings.midiPort===port.id)&&(!this.settings.midiChannel||this.settings.midiChannel===(data[0]&15)+1)){const lane=this.midiLearn;this.midiLearn=null;this.setMIDINote(lane,data[1]).catch(err=>this.toast(err.message,true));return;}
-       const accepts=!this.busy&&!$('modal').open&&((this.view==='game'&&!this.paused&&['play','practice'].includes(this.mode))||(this.view==='editor'&&ed.recording))&&(this.settings.midiPort==='all'||this.settings.midiPort===port.id);
+       const playing=!$('modal').open&&((this.view==='game'&&!this.paused&&['play','practice'].includes(this.mode))||(this.view==='editor'&&ed.recording));
+       const accepts=!this.busy&&(!!this.calibration||playing)&&(this.settings.midiPort==='all'||this.settings.midiPort===port.id);
        const result=this.midiRouter.receive(port.id,data,e.timeStamp,accepts);if(result?.kind==='on'&&$('midiLiveStatus'))$('midiLiveStatus').textContent=`${port.name||'MIDI'} · canal ${result.channel} · note ${result.note} → ${C.LANES[result.lane]}`;
      };
    }
    this.renderMIDI();
  };
- app.handleMIDIStateChange=function(e){if(e.port?.state==='disconnected')this.midiRouter.clear(e.port.id);this.wireMIDIPorts();};
+ app.handleMIDIStateChange=function(e){
+   const port=e.port;
+   if(port?.state==='disconnected'&&port.type!=='output'){
+     const used=[...this.midiRouter.active.values()].some(note=>note.port===port.id);
+     if(used&&this.view==='game'&&!this.paused&&!this.finishing){
+       this.pauseForDevice('Entrée MIDI déconnectée. Rebranche ton instrument ou continue avec les autres commandes.');
+     }else if(used&&this.view==='editor'&&ed.recording){
+       this.midiRouter.clear(port.id);
+       ed.stop();
+       this.toast('Entrée MIDI déconnectée. Enregistrement arrêté.',true);
+     }
+     this.midiRouter.clear(port.id);
+   }
+   this.wireMIDIPorts();
+ };
  app.connectMIDI=async function(){if(!navigator.requestMIDIAccess||!isSecureContext)throw Error('Web MIDI indisponible. Utiliser un navigateur compatible sur HTTPS ou le serveur local ; les fichiers MIDI restent importables.');
    const access=await navigator.requestMIDIAccess({sysex:false});this.midiAccess=access;this.midiEnabled=true;this.midiRouter.configure(this.settings.midiMapping,this.settings.midiChannel);
    access.onstatechange=e=>this.handleMIDIStateChange(e);this.wireMIDIPorts();
@@ -154,7 +173,7 @@ function install(app){
  bind('connectMIDI',()=>app.connectMIDI());bind('disconnectMIDI',()=>app.disconnectMIDI());bind('cancelMIDILearn',()=>{app.midiLearn=null;$('cancelMIDILearn').hidden=true;app.renderMIDI();});
  for(const id of ['midiChannel','midiPort'])bind(id,async()=>{app.midiRouter.clear();const next={...app.settings,[id]:id==='midiChannel'?Number($(id).value):$(id).value};await app.store.put('settings',next);app.settings=next;app.midiRouter.configure(next.midiMapping,next.midiChannel);},'change');
  window.addEventListener('blur',()=>app.midiRouter.clear());document.addEventListener('visibilitychange',()=>{if(document.hidden)app.midiRouter.clear();});
- const previousEdStop=ed.stop.bind(ed);ed.stop=function(){app.midiRouter.clear();return previousEdStop();};
+ edit('stop',previousEdStop=>{app.midiRouter.clear();return previousEdStop();});
  // Library diagnostics never delete or silently rewrite personal data.
  app.libraryHealth=async function(){const songs=await this.store.all('songs'),assets=await this.store.all('assets'),scores=await this.store.all('scores');const report=C.storageAudit(songs,assets,scores);report.persistent=this.store.persistent;report.storageReason=this.store.reason||null;report.quarantined=(this.quarantinedSongs||[]).map(s=>({id:s.raw?.id,error:s.error}));report.created=new Date().toISOString();this.lastStorageAudit=report;
    this.openModal(`<div class="eyebrow">BIBLIOTHÈQUE / LECTURE SEULE</div><h2>${report.issues.length||report.quarantined.length?'POINTS À VÉRIFIER.':'BIBLIOTHÈQUE CONTRÔLÉE.'}</h2><div class="health-counts"><b>${report.songs} morceaux enregistrés</b><b>${report.assets} médias</b><b>${(report.bytes/1048576).toFixed(2)} Mo</b></div><p>${report.persistent?'IndexedDB actif sur cette origine.':'TEMPORAIRE : ces données peuvent disparaître à la fermeture.'} ${esc(report.storageReason||'')}</p><p>${report.unused.length} média(s) non référencé(s), conservé(s) par précaution. ${report.issues.length} anomalie(s), ${report.quarantined.length} morceau(x) écarté(s) au démarrage sans suppression.</p><div id="healthIssues" class="audit-list"></div><div class="buttons"><button id="exportHealth">Exporter le diagnostic</button><button id="healthBackup" class="primary">Sauvegarder la bibliothèque</button></div>${report.quarantined.length?'<button id="exportQuarantine">Exporter les données brutes non chargées</button>':''}<p class="muted">Les démos non modifiées peuvent être créées en mémoire : elles ne figurent pas forcément dans le nombre de morceaux enregistrés.</p>`);
@@ -162,9 +181,6 @@ function install(app){
    $('exportHealth').onclick=()=>S.download(JSON.stringify(report,null,2),'DIVA_PULSE_DIAGNOSTIC_V5.json');$('healthBackup').onclick=()=>this.run(()=>this.exportBackup(),'Sauvegarde…');if($('exportQuarantine'))$('exportQuarantine').onclick=()=>S.download(JSON.stringify(this.quarantinedSongs,null,2),'DIVA_PULSE_DONNEES_NON_CHARGEES.json');
  };
  bind('libraryHealth',()=>app.run(()=>app.libraryHealth(),'Contrôle de la bibliothèque…'));
- // User-visible storage errors must never leave a green "saved" badge.
- const oldOpen=app.store.open.bind(app.store);app.store.open=async function(){await oldOpen();if(this.db){const previous=this.db.onversionchange;this.db.onversionchange=e=>{previous?.(e);this.invalidated=true;this.persistent=false;$('saveStatus').textContent='RECHARGER';app.toast('La connexion au stockage a changé. Recharger le jeu avant de modifier la bibliothèque.',true,15000);};this.db.onclose=()=>{this.invalidated=true;this.persistent=false;this.reason='Connexion au stockage fermée. Recharger le jeu.';$('saveStatus').textContent='RECHARGER';};}return this;};
- for(const name of ['get','all','put','del','atomic']){const prev=app.store[name].bind(app.store);app.store[name]=(...args)=>{if(app.store.invalidated)return Promise.reject(Error(app.store.reason||'Stockage fermé : recharger le jeu.'));return prev(...args);};}
  wrap('help',prev=>{prev();const p=document.createElement('p');p.textContent='V5 : ralentis à hauteur conservée, signatures 3/4, 6/8, 7/8 et personnalisées, accents et contrôleurs MIDI en direct. La hauteur conservée traite seulement le passage d’entraînement, sans modifier le fichier audio ou les notes.';document.querySelector('#modalContent .dialog').append(p);});
 }
 root.PulseV5=install;
