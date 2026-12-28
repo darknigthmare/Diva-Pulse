@@ -154,56 +154,183 @@
             // reference still belongs to the same commit, after complete conversion.
             return commit(encoded);
         }
-        async get(store,id){this.guard(store);if(this.mediaBarrier)await this.mediaBarrier;this.guard(store);let value;if(!this.db)value=structuredClone(this.memory[store].get(id));else value=await new Promise((resolve,reject)=>{const tx=this.db.transaction(store),req=tx.objectStore(store).get(id);let result;req.onsuccess=()=>result=req.result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||Error('Lecture impossible.'));tx.onabort=()=>reject(tx.error||Error('Lecture interrompue.'));});if(store==='assets')value=this.decodeAsset(value);
-            if(value)this.remember(store,value);return value;}
-        async all(store){this.guard(store);if(this.mediaBarrier)await this.mediaBarrier;this.guard(store);let values;if(!this.db)values=structuredClone([...this.memory[store].values()]);else values=await new Promise((resolve,reject)=>{const tx=this.db.transaction(store),req=tx.objectStore(store).getAll();let result;req.onsuccess=()=>result=req.result;tx.oncomplete=()=>resolve(result);tx.onerror=()=>reject(tx.error||Error('Lecture impossible.'));tx.onabort=()=>reject(tx.error||Error('Lecture interrompue.'));});if(store==='assets')values=values.map(v=>this.decodeAsset(v));
-            for(const value of values)this.remember(store,value);return values;}
+        // Internal reads are used by the head of the queue only. Public
+        // readers always wait for older writes, including media conversion.
+        async #read(store, id, all = false, remember = false) {
+            this.guard(store);
+            let result;
+            if (!this.db) {
+                const data = this.memory[store];
+                result = structuredClone(all ? [...data.values()] : data.get(id));
+            } else {
+                result = await new Promise((resolve, reject) => {
+                    const tx = this.db.transaction(store);
+                    const source = tx.objectStore(store);
+                    const req = all ? source.getAll() : source.get(id);
+                    let value;
+                    req.onsuccess = () => { value = req.result; };
+                    tx.oncomplete = () => resolve(value);
+                    tx.onerror = () => reject(tx.error || Error('Lecture impossible.'));
+                    tx.onabort = () => reject(tx.error || Error('Lecture interrompue.'));
+                });
+            }
+            if (store === 'assets')
+                return all ? result.map(row => this.decodeAsset(row)) : this.decodeAsset(result);
+            // Do this in the read's own task. Awaiting a memory read before
+            // remembering it can replace the snapshot of a newer write.
+            if (remember) {
+                if (all) for (const row of result) this.remember(store, row);
+                else if (result) this.remember(store, result);
+            }
+            return result;
+        }
+
+        async get(store, id) {
+            if (this.mediaBarrier) await this.mediaBarrier;
+            return this.#read(store, id, false, true);
+        }
+
+        async all(store) {
+            if (this.mediaBarrier) await this.mediaBarrier;
+            return this.#read(store, undefined, true, true);
+        }
+
+        #songPolicy = null;
+
+        useSongPolicy(capture) {
+            if (typeof capture !== 'function' || this.#songPolicy)
+                throw Error('Préparation des morceaux absente ou déjà installée.');
+            this.#songPolicy = capture;
+        }
+
         assertWritable(){
             if(this.persistent&&(this.readOnly||this.lease?.released)){
                 const e=Error('Lecture seule : une autre fenêtre utilise cette bibliothèque, ou cette page a été suspendue. Exporter les brouillons, fermer les autres fenêtres puis recharger.');e.code='PULSE_READ_ONLY';throw e;
             }
         }
-        async put(store,value){return this.atomic([[store,value]]);}
-        async atomic(rows,options={}){
-            this.guard();if(this.reason?.startsWith('La base a été ouverte'))throw Error(this.reason);
-            if(!Array.isArray(rows)||!options||typeof options!=='object'||!Array.isArray(options.deletes??[]))throw Error('Transaction invalide.');
-            // Freeze requested state before any async boundary; callers may keep editing.
-            const staged=rows.map(row=>{if(!Array.isArray(row)||row.length!==2)throw Error('Ligne de transaction invalide.');const [store,value]=row;this.guard(store);if(!value||typeof value.id!=='string'||!value.id)throw Error('Identifiant de sauvegarde manquant.');return [store,structuredClone(value)];});
-            const seen=new Set(),writes=new Set(staged.map(([store,value])=>JSON.stringify([store,value.id])));
-            const deletes=(options.deletes??[]).map(row=>{if(!Array.isArray(row)||row.length!==2)throw Error('Suppression de transaction invalide.');const [store,id]=row;this.guard(store);if(typeof id!=='string'||!id)throw Error('Identifiant de suppression manquant.');const key=JSON.stringify([store,id]);if(seen.has(key)||writes.has(key))throw Error('Suppression dupliquée ou en conflit avec une écriture.');seen.add(key);return [store,id];});
-            if(!staged.length&&!deletes.length)return;
-            try{
-                if(this.renewing)await this.renewing;
+        async put(store, value) {
+            return this.atomic([[store, value]]);
+        }
+
+        async del(store, id) {
+            return this.atomic([], { deletes: [[store, id]] });
+        }
+
+        // Snapshot all operations before a hook can read the previous pack.
+        // Hooks have access only to detached song values and a read function.
+        #snapshot(rows, options) {
+            if (!Array.isArray(rows) || !options || typeof options !== 'object' ||
+                Array.isArray(options) || !Array.isArray(options.deletes ?? []))
+                throw Error('Transaction invalide.');
+
+            const key = (name, id) => JSON.stringify([name, id]);
+            const writes = new Map(), removed = new Set(), songs = [];
+            const staged = Array.from(rows, row => {
+                if (!Array.isArray(row) || row.length !== 2)
+                    throw Error('Ligne de transaction invalide.');
+                const [store, target] = row;
+                if (typeof store !== 'string' || !store) throw Error('Collection de sauvegarde inconnue.');
+                this.guard(store);
+                if (typeof target?.id !== 'string' || !target.id)
+                    throw Error('Identifiant de sauvegarde manquant.');
+                const snapshot = structuredClone(target);
+                writes.set(key(store, snapshot.id), snapshot);
+                if (store === 'songs') songs.push({ target, snapshot });
+                return [store, snapshot];
+            });
+            const deletes = Array.from(options.deletes ?? [], row => {
+                if (!Array.isArray(row) || row.length !== 2)
+                    throw Error('Suppression de transaction invalide.');
+                const [store, id] = row;
+                if (typeof store !== 'string' || !store) throw Error('Collection de sauvegarde inconnue.');
+                this.guard(store);
+                if (typeof id !== 'string' || !id) throw Error('Identifiant de suppression manquant.');
+                const k = key(store, id);
+                if (removed.has(k) || writes.has(k))
+                    throw Error('Suppression dupliquée ou en conflit avec une écriture.');
+                removed.add(k);
+                return [store, id];
+            });
+
+            // Restoration includes preference/draft rows. As in older builds,
+            // these songs must never inherit the current user's default cast.
+            const restoring = staged.some(([name]) => name === 'settings');
+            const prepare = songs.length ? this.#songPolicy?.(songs, { restoring }) : null;
+            const read = async (store, id) => {
+                const k = key(store, id);
+                if (removed.has(k)) return undefined;
+                if (writes.has(k)) return structuredClone(writes.get(k));
+                return this.#read(store, id);
+            };
+            return { staged, deletes, prepare, read };
+        }
+
+        async #commit({ staged, deletes, prepare, read }) {
+            let publish;
+            try {
+                if (this.renewing) await this.renewing;
+                this.guard();
                 this.assertWritable();
-                if(!this.db){for(const [store,id]of deletes)this.memory[store].delete(id);for(const [store,value]of staged)this.memory[store].set(value.id,value);}
-                else{
-                    const db=this.db;
-                    const media=typeof Blob==='function'&&staged.some(([n,v])=>n==='assets'&&v.blob instanceof Blob);
-                    const write=()=>this.writeDatabase(db,staged,deletes,media);
-                    const job=this.mediaBarrier?this.mediaBarrier.then(write):write();
-                    if(media||this.mediaBarrier){
-                        // Preserve API invocation order even while decoding blobs. A
-                        // failed job must not prevent a later independent write.
-                        const barrier=this.mediaBarrier=job.catch(()=>{});
-                        try{await job}
-                        finally{if(this.mediaBarrier===barrier)this.mediaBarrier=null}
-                    }else await job;
+                const db = this.db;
+                if (prepare) {
+                    publish = await prepare(read);
+                    this.guard();
+                    this.assertWritable();
+                    if (db !== this.db) throw Error('Connexion de stockage renouvelée. Réessayer.');
                 }
-                // Only the complete event may promote snapshots or signal success.
-                for(const [store,id]of deletes)this.lastCommitted.delete(store+':'+id);
-                for(const [store,value]of staged)this.remember(store,value);
-                this.emit({type:'commit',rows:staged,deletes});
-                for(const [store,id]of deletes)this.emit({type:'delete',store,id});
-            }catch(e){
-                if(e.name==='QuotaExceededError'){
-                    const message='Stockage plein. Aucune modification enregistrée. Exporte une copie depuis les réglages, puis libère de l’espace.';
-                    e=Object.assign(new Error(message,{cause:e}),{name:e.name});
+                if (!db) {
+                    for (const [store, id] of deletes) this.memory[store].delete(id);
+                    for (const [store, value] of staged) this.memory[store].set(value.id, value);
+                } else {
+                    const media = typeof Blob === 'function' &&
+                        staged.some(([name, value]) => name === 'assets' && value.blob instanceof Blob);
+                    await this.writeDatabase(db, staged, deletes, media);
                 }
-                this.emit({type:'write-error',error:e,rows:staged,deletes});
-                throw e;
+            } catch (error) {
+                if (error.name === 'QuotaExceededError') {
+                    const message = 'Stockage plein. Aucune modification enregistrée. Exporte une copie depuis les réglages, puis libère de l’espace.';
+                    error = Object.assign(new Error(message, { cause: error }), { name: error.name });
+                }
+                this.emit({ type: 'write-error', error, rows: staged, deletes });
+                throw error;
+            }
+
+            // A successful request is not a commit. Notify only after the
+            // transaction's complete event, never between individual requests.
+            for (const [store, id] of deletes) this.lastCommitted.delete(store + ':' + id);
+            for (const [store, value] of staged) this.remember(store, value);
+            try {
+                publish?.();
+            } catch (error) {
+                // Publication is an in-memory update. A view error cannot
+                // undo an already committed write or invite a duplicate retry.
+                this.emit({ type: 'view-error', error });
+            }
+            this.emit({ type: 'commit', rows: staged, deletes });
+            for (const [store, id] of deletes) this.emit({ type: 'delete', store, id });
+        }
+
+        async atomic(rows, options = {}) {
+            this.guard();
+            if (this.reason?.startsWith('La base a été ouverte')) throw Error(this.reason);
+            const change = this.#snapshot(rows, options);
+            if (!change.staged.length && !change.deletes.length) return;
+
+            // Reserve a position before any asynchronous work. A slower
+            // inherited cast or Blob must never overtake a later save.
+            const previous = this.mediaBarrier;
+            let release;
+            const barrier = this.mediaBarrier = new Promise(resolve => { release = resolve; });
+            try {
+                // Start an idle transaction in the calling task (notably on
+                // pagehide). Observers and subsequent calls see the barrier.
+                if (previous) await previous;
+                await this.#commit(change);
+            } finally {
+                if (this.mediaBarrier === barrier) this.mediaBarrier = null;
+                release();
             }
         }
-        async del(store,id){return this.atomic([],{deletes:[[store,id]]});}
     }
     const AudioTransport = root.PulseAudioTransport ||
         (typeof require === 'function' && typeof module !== 'undefined' ? require('./audio-transport.js') : undefined);

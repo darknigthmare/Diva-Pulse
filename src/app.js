@@ -1282,6 +1282,7 @@
     if(root.PulseV19)root.PulseV19(app);
     if(root.PulseAutoShowApp)root.PulseAutoShowApp(app);
     if(root.PulseMMDImportApp)root.PulseMMDImportApp(app);
+    root.PulseSongTransactions.install(app);
     if(root.PulseMotionSyncApp)root.PulseMotionSyncApp(app);
     root.PulseQuality.install(app);
     root.PulseReliability.install(app);

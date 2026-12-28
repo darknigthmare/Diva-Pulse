@@ -40,9 +40,13 @@ function auditModel(m,name,files=[]){
  return {name,physics,format:m.kind.toUpperCase(),status:blockers.length?'blocked':warnings.length?'partial':'importable',blockers,warnings,textures:tex,missingTextures,compatibleMotions,stats:{grants,local,fixed,axes,late,limited,subUV:!!m.subUV,vertices:m.vertexCount,triangles:m.indices.length/3,bones:m.bones.length,materials:m.materials.length,morphs:m.morphs.length,skinTypes:types,proceduralBones:procedural,estimatedGeometryBytes:m.vertexCount*64+m.indices.length*4},boneNames,morphNames};
 }
 function selectedReport(report,chosen){const names=new Set(chosen),models=report.models.filter(m=>names.has(m.name));if(!models.length)throw Error('Choisir au moins un modèle importable.');if(models.length>4)throw Error('Choisir quatre modèles maximum pour la troupe.');for(const m of models)if(m.blockers.length)throw Error(m.name+' : '+m.blockers.join(' '));return models;}
+function canInherit(song){
+ const scene=song.scene;
+ return !song.builtin&&!scene?.mmd&&!scene?.mmdDirector&&!scene?.modelAsset&&!scene?.events?.length;
+}
 function attachDefault(song,source){
- if(!source?.scene?.mmd?.assetIds?.length||song.builtin||song.scene?.mmd||song.scene?.mmdDirector||song.scene?.modelAsset||song.scene?.events?.length)return song;
+ if(!source?.scene?.mmd?.assetIds?.length||!canInherit(song))return song;
  const s=structuredClone(song);s.scene||={};s.scene.mmd=structuredClone(source.scene.mmd);s.scene.mmdInheritedFrom={songId:source.id,title:source.title,packId:source.scene.mmd.id};return s;
 }
-root.PulseMMDAudit={auditModel,selectedReport,attachDefault};if(typeof module!=='undefined')module.exports=root.PulseMMDAudit;
+root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeof module!=='undefined')module.exports=root.PulseMMDAudit;
 })(globalThis);

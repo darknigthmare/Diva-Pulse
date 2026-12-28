@@ -427,11 +427,6 @@ function install(app){
  wrap('renderMMD',old=>{old();renderDefault();});wrap('renderLibrary',old=>{old();renderDefault();});
  $('setDefaultMmd').onclick=()=>app.run(async()=>{if(!app.song?.scene?.mmd)throw Error('Importer un pack MMD avant de le choisir.');const prefs={...app.settings,mmdDefaultSourceId:app.song.id};await app.store.put('settings',prefs);app.settings=prefs;renderDefault();},'Choix de la troupe…');
  $('clearDefaultMmd').onclick=()=>app.run(async()=>{const prefs={...app.settings,mmdDefaultSourceId:null};await app.store.put('settings',prefs);app.settings=prefs;renderDefault();},'Réglage de la troupe…');
- // Insert the source pack before Auto Show sees a newly imported song.
- const put=app.store.put.bind(app.store),atomic=app.store.atomic.bind(app.store);
- async function inherited(song){if(!app.settings.mmdDefaultSourceId||app.songs.some(s=>s.id===song.id))return song;const source=await app.store.get('songs',app.settings.mmdDefaultSourceId);if(!source?.scene?.mmd)return song;for(const id of source.scene.mmd.assetIds||[]){const a=await app.store.get('assets',id);if(!a?.blob)return song;}return A.attachDefault(song,source);}
- app.store.put=async function(n,v){if(n!=='songs')return put(n,v);const next=await inherited(v);await put(n,next);v.scene=next.scene;};
- app.store.atomic=async function(rows,options={}){const opts=structuredClone(options);const restoring=rows.some(([n])=>n==='settings'),staged=[];for(const [n,v] of rows)staged.push([n,n==='songs'&&!restoring?await inherited(v):v]);await atomic(staged,opts);rows.forEach(([n,v],i)=>{if(n==='songs')v.scene=staged[i][1].scene;});};
  root.PulseMotionDesk?.install(app,(plan,options)=>{
   if(plan.propsOnly&&options.attachments){
    const song=app.song;

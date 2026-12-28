@@ -56,6 +56,8 @@ Les critères propres au jeu musical préservent le timing, les pistes manuelles
 
 ## Développement
 
+[Contrat de sauvegarde, préparation des morceaux et tests de reprise](docs/CONTRATS_DES_SERVICES.md)
+
 ```sh
 python3 build.py
 npm test

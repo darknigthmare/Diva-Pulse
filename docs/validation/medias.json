@@ -1875,9 +1875,9 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 99202,
+          "bytes": 99247,
           "path": "src/app.js",
-          "sha256": "0f546bdd366af49e800d6b3b01320894b9e7547719f1941edd4cbad41e4b0f56"
+          "sha256": "10a332e30f6d55ea41caf2d3937ed1d6fc919227427aa2ab39f9cbe189602855"
         },
         {
           "bytes": 24251,

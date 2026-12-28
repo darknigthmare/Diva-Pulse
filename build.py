@@ -159,6 +159,7 @@ def assemble(root=ROOT, *, creations=False):
         'ALBUMAPP': 'album-app.js',
         'NOTETILES': 'note-tiles.js',
         'VENUEDESK': 'venue-desk.js',
+        'SONGTRANSACTIONS': 'song-transactions.js',
         'APP': 'app.js',
     }.items():
         marker = f'/*__{token}__*/'
