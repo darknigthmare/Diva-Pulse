@@ -1,11 +1,10 @@
 """MMD-09/15: WebGL2 silhouettes and resource lifetimes on original PMX/PMD octahedra."""
-from pathlib import Path
 from struct import pack
 import os
 
 from playwright.sync_api import sync_playwright
+from scene_http import load_renderer
 
-ROOT = Path(__file__).resolve().parents[1]
 VERTICES = [(1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0), (0, 0, -1), (0, 0, 1)]
 INDICES = [j for i in range(4) for j in (4, (i+1) % 4, i, 5, i, (i+1) % 4)]
 SURFACE = [.34, .34, .34, 1] + [0]*7
@@ -41,10 +40,7 @@ with sync_playwright() as pw:
                                  args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
     page = browser.new_page()
     page.set_content('<canvas style="width:640px;height:360px"></canvas>')
-    for name in ('core', 'skinning', 'skeleton', 'physics-data', 'mmd-core', 'mmd-surface',
-                 'mmd-compat', 'stage-path', 'scene-resources', 'stage-framing',
-                   'rig-map', 'camera-bounds', 'director-core', 'stage'):
-        page.add_script_tag(path=ROOT / 'src' / (name+'.js'))
+    load_renderer(page)
     result = page.evaluate('''async models => {
         const s = new PulseStage.Stage(document.querySelector('canvas'));
         if (!s.available) throw Error(s.initError);

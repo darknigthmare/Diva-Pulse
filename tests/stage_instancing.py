@@ -4,11 +4,10 @@ Runs the source renderer alone using Chromium software WebGL. This measures draw
 calls for the scenery, not physical GPU frame time or gameplay performance.
 """
 import os
-from pathlib import Path
 from playwright.sync_api import sync_playwright
+from scene_http import load_renderer
 
 
-ROOT = Path(__file__).resolve().parents[1]
 with sync_playwright() as pw:
     browser = pw.chromium.launch(
         executable_path=os.getenv('CHROMIUM_PATH', '/usr/bin/chromium'),
@@ -16,9 +15,7 @@ with sync_playwright() as pw:
         args=['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'])
     page = browser.new_page()
     page.set_content('<canvas style="width:480px;height:270px"></canvas>')
-    for source in ('core.js', 'skinning.js', 'skeleton.js', 'scene-resources.js',
-                   'stage-path.js', 'stage-framing.js', 'rig-map.js', 'camera-bounds.js', 'studio-roster.js', 'stage.js'):
-        page.add_script_tag(path=ROOT / 'src' / source)
+    load_renderer(page, mmd=False)
     stats = page.evaluate('''async () => {
         const s = new PulseStage.Stage(document.querySelector('canvas'));
         if (!s.available || !s.instancing) throw Error(s.initError || 'No WebGL2 instancing');

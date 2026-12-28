@@ -34,3 +34,18 @@ def v37_reference():
     if sha256(data).hexdigest() != '61d87a5929a91331b699005c4a5582e312a84abf821460fa915091f5b4bfd8ba':
         raise ValueError('Expected Diva Pulse V37 index.html from ea1c815')
     return data.decode('utf-8')
+
+
+def load_renderer(page, *, mmd=True):
+    """Load the isolated source renderer with the same studio cast as the game."""
+    src = Path(__file__).resolve().parents[1] / 'src'
+    modules = ['core', 'skinning', 'skeleton']
+    if mmd:
+        modules += ['physics-data', 'segment-contact', 'secondary-physics', 'mmd-core',
+                    'mmd-surface', 'mmd-compat']
+    modules += ['scene-resources', 'stage-path', 'stage-framing', 'rig-map', 'camera-bounds']
+    if mmd:
+        modules.append('director-core')
+    modules += ['studio-roster', 'stage']
+    for module in modules:
+        page.add_script_tag(path=src / (module + '.js'))
