@@ -1,6 +1,24 @@
 # Provenance des sons et de la scène V37
 
-**[PUB-05](../planning/BACKLOG_V37.json) reste à faire.** Cet inventaire couvre les ajouts de rendu et de son sur la base `ea1c815`, ainsi que les exemples consultés. Les empreintes identifient les octets. Elles ne prouvent ni l’identité de l’auteur ni le droit de diffuser un contenu.
+Le [registre des médias](validation/medias.json) associe les contenus à une source, une attribution, un usage documenté et une empreinte SHA-256. Dans le dépôt, il couvre les 122 fichiers des dossiers `examples`, `icons`, `tests/assets` et `tests/fixtures`, les 30 entrées des ZIP de ces exemples et dix groupes de productions procédurales. Le fichier inclus dans chaque distribution est limité à son édition et précise l’empreinte du HTML autonome.
+
+## Conditions d’utilisation
+
+| Contenu | Attribution et origine | Portée |
+| --- | --- | --- |
+| [Troupe originale](DISTRIBUTION_ARTISTIQUE.md) et [Cartes de nuit](CARTES_DE_NUIT.md) | Conçus pour Diva Pulse. Corps, expressions, imprimés, voix instrumentales, partitions et mouvements sont générés à partir des sources du projet. | Inclus dans Studio et Créations. Aucune licence générale de redistribution du dépôt n’a été identifiée. |
+| Orbite, Relais, Lumi, Défilé, Verrière | Diva Pulse. Les fiches `ORIGINE.json` indiquent le générateur et les empreintes des fichiers produits. | Les créations identifiées dans ces fiches portent la déclaration [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Elle ne s’étend pas au reste du projet. |
+| Anciens noms et silhouettes | Module hérité de V37, extrait dans `src/studio-roster.js`. | Référence conservée dans Studio. Le module entier est absent du jeu Créations. Le chargement d’une ancienne distribution affiche une substitution locale. |
+| Icônes de l’application | Fichiers fournis avec le dépôt. Auteur individuel et licence générale non documentés. | Le PNG intégré au HTML correspond aux mêmes octets que l’icône de 192 pixels. |
+| Tests, mires, enregistrements de validation | Sources indiquées pour chaque exemple. | Les entrées techniques sont exclues des paquets de jeu. Aucun enregistrement de parole externe utilisé pour les essais n’est fourni dans le jeu. |
+
+Une attribution « Diva Pulse » désigne le crédit ou la production du projet. Elle ne constitue pas une attestation juridique. Le champ `license` signale explicitement les droits non établis. Vérifier ces points avant une diffusion indépendante. La comparaison d’empreintes établit uniquement l’intégrité des fichiers. Les médias ajoutés dans le navigateur ne sont jamais lus par l’outil d’inventaire.
+
+### Vérifier ou ajouter un média
+
+Exécuter `python3 tools/media_inventory.py` à la racine du dépôt. Le vérificateur contrôle les empreintes des ZIP et de leurs membres, la correspondance avec les extraits, l’icône intégrée et les sources des générateurs. Il refuse un fichier sans fiche ou une fiche orpheline. Après une modification autorisée, documenter d’abord le contenu dans l’outil et mettre à jour sa fiche d’origine. Relire le diff de `python3 tools/media_inventory.py --write`, puis exécuter `python3 tests/distributions.py`.
+
+Pour une création procédurale, l’empreinte porte sur les fichiers qui la génèrent. Les pixels produits dépendent de la caméra, du temps et du matériel. Pour un son rendu, la fréquence d’échantillonnage et les paramètres de génération font aussi partie de la mesure. L’empreinte du build relie la livraison à l’ensemble de son code.
 
 ## Créations du lot
 
@@ -19,7 +37,7 @@ Ces ajouts ont été codés pour Diva Pulse avec l’assistance de Codex. Aucun 
 
 Les ambiances de public, impacts et applaudissements sont des bruits synthétisés en stéréo dans `feedback33.js`. Les résonances de test de `voice_cues.py` sont générées localement. Les tests de fichiers réutilisent le robot technique V25, le mannequin GLB et une icône du dépôt. Les poses, commandes VMD et tissus sont construits en mémoire dans `mmd_tracks.cjs` et `cloth_motion.cjs`. Aucun nouvel enregistrement externe.
 
-### Empreintes SHA-256 de référence
+### Empreintes historiques du commit `2c4847e`
 
 Les quatre premières empreintes portent sur les échantillons mono Float32 en ordre petit-boutiste, avant gain et changement de vitesse. Calcul depuis la racine avec Node.js 24.22.3 à 48 kHz, pour le jugement COOL et le style Pulse.
 
@@ -51,11 +69,7 @@ JS
 
 - **Démos et Académie.** `src/core.js` et `src/academy.js` créditent Diva Pulse pour les trois démos synthétisées et l’instrumental des six leçons. Les [ateliers V5](../examples/v5/LIRE_EN_PREMIER.md) et les [exemples V6](../examples/v6/LIRE_AVANT_IMPORT.md) documentent leurs générateurs. Les auteurs individuels et les conditions de diffusion restent à confirmer.
 - **Diagnostics.** Les [exemples d’import](../examples/LIRE_LES_EXEMPLES.md) comprennent une mire FFmpeg, un mannequin GLB et des signaux de contrôle. Les exemples V19 et V21 à V27 couvrent notamment les robots MMD, mouvements, textures et conversions audio. [La notice V19](../examples/v19/LIRE.md) autorise explicitement l’utilisation, la modification et la redistribution de **ses seuls diagnostics** avec le projet. Ne pas étendre cette autorisation aux autres exemples, aux fichiers `tests/assets/minimal.*` ou aux icônes.
-- **Personnages et captures.** Les noms et silhouettes du tableau `AVATARS` préexistent dans `src/stage.js`. Leur construction géométrique ne confère aucun droit sur les personnages représentés. Vérifier les autorisations avant de diffuser le jeu ou les captures qui les montrent.
+- **Personnages et captures.** Les noms et silhouettes du tableau `AVATARS` proviennent de `src/stage.js` sur la référence et résident désormais dans `src/studio-roster.js`. Leur construction géométrique ne confère aucun droit sur les personnages représentés. Vérifier les autorisations avant de diffuser le jeu ou les captures qui les montrent.
 - **Imports de l’utilisateur.** Musiques, paroles, vidéos, partitions, modèles, textures et mouvements gardent leurs propres conditions. Avant d’inclure un fichier dans une livraison ou une archive partagée, consigner le titulaire, la source exacte, la version, le SHA-256, la licence ou l’autorisation, les usages permis et les crédits exigés.
 
-Le [manifeste historique](../SHA256SUMS.txt) concorde avec les 92 fichiers de `examples/`, les deux icônes et les deux fichiers de `tests/assets/`. Le contrôle suivant se limite à ces 96 entrées et exclut le code et les HTML reconstruits.
-
-```sh
-grep -E '  (examples/|icons/|tests/assets/)' SHA256SUMS.txt | sha256sum --quiet -c -
-```
+Le [manifeste historique](../SHA256SUMS.txt) fournit les 96 empreintes précédentes des exemples, des icônes et des deux fichiers de `tests/assets`. Le guide `examples/LIRE_LES_EXEMPLES.md` a été complété par la section Relais. Le contrôle compare les octets précédents jusqu’à cette section et conserve en plus l’empreinte du guide entier dans le registre courant.

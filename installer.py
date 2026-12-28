@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 RECEIPT = 'DIVA-INSTALLE.json'
 MANIFEST = 'DISTRIBUTION.json'
 STARTERS = ('LANCER_WINDOWS.bat', 'LANCER_MAC_LINUX.command', 'lancer.py', 'installer.py')
-FILES = (*STARTERS, 'VERSION.txt', 'index.html', 'DIVA_PULSE_JOUER.html', 'sw.js',
+FILES_V1 = (*STARTERS, 'VERSION.txt', 'index.html', 'DIVA_PULSE_JOUER.html', 'sw.js',
          'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'LISEZ-MOI.md',
          'docs/ACOUSTIQUE.md', 'docs/CONCERT_V37.md', 'docs/HUD_ET_MESURES.md',
          'docs/PROJETS_MMD.md', 'docs/VISAGE_ET_VOIX.md', 'docs/REGLES_DIVA_PULSE_V1.md',
@@ -22,7 +22,12 @@ FILES = (*STARTERS, 'VERSION.txt', 'index.html', 'DIVA_PULSE_JOUER.html', 'sw.js
          'examples/lumi/Mila.txt', 'examples/lumi/Mila.pulseface.json',
          'examples/torsion/Verriere-QDEF.pmx', 'examples/torsion/Verriere-SDEF.pmx',
          'examples/torsion/Torsion.vmd')
-# Only the receipt changes on update. Running servers stay in their own version.
+FILES = (*FILES_V1,
+         'docs/CARTES_DE_NUIT.md', 'docs/DISTRIBUTION_ARTISTIQUE.md', 'docs/ACCESSIBILITE.md',
+         'docs/PULSATION_ET_COPIES.md', 'docs/ARCHIVES_VOLUMINEUSES.md',
+         'docs/validation/medias.json', 'docs/validation/distribution.json',
+         'examples/relais/Relais.zip', 'examples/torsion/ORIGINE.json')
+# Running servers stay in their own version. The launcher reads the active receipt.
 ENTRY = b"""from pathlib import Path
 from hashlib import sha256
 import json, re, runpy
@@ -75,8 +80,13 @@ def release(folder, expected=None):
     if (expected is not None and key != expected) or not isinstance(info, dict):
         raise ValueError('Empreinte de distribution incorrecte.')
     files = info.get('files')
-    if (info.get('format') != 'DIVA-PULSE-DESKTOP' or info.get('schema') != 1
-            or not isinstance(files, dict) or set(files) != set(FILES)
+    schema = info.get('schema')
+    if type(schema) is not int or schema not in (1, 2):
+        raise ValueError('Version de distribution inconnue.')
+    expected_files = FILES_V1 if schema == 1 else FILES
+    if (info.get('format') != 'DIVA-PULSE-DESKTOP'
+            or (schema == 2 and info.get('edition') not in ('studio', 'creations'))
+            or not isinstance(files, dict) or set(files) != set(expected_files)
             or files.get('index.html') != files.get('DIVA_PULSE_JOUER.html')):
         raise ValueError('Distribution incomplète ou version inconnue.')
     verify_files(folder, files)
@@ -93,6 +103,17 @@ def read_receipt(root):
             or data.get('active') != ids[-1] or not isinstance(data.get('starters'), dict)
             or set(data['starters']) != set(STARTERS)):
         raise ValueError('Reçu incohérent. Aucune suppression effectuée.')
+    # The receipt is written before replacing the local updater. A crash
+    # either side of that atomic replacement leaves a verifiable pair.
+    pending = data.pop('pendingInstaller', None)
+    if pending is not None:
+        if not isinstance(pending, str) or not re.fullmatch('[a-f0-9]{64}', pending):
+            raise ValueError('Mise à jour de l’installeur non identifiable.')
+        _, incoming = release(safe_path(root, 'versions/'+pending), pending)
+        if checksum(safe_path(root, 'installer.py').read_bytes()) == incoming['installer.py']:
+            data['starters']['installer.py'] = incoming['installer.py']
+        if pending not in ids:
+            ids.insert(0, pending)
     verify_files(root, data['starters'])
     for key in ids:
         release(safe_path(root, 'versions/'+key), key)
@@ -144,13 +165,22 @@ def install(source, root):
                     write_file(stage/name, safe_path(source, name).read_bytes())
                 release(stage, key)
                 stage.rename(target)
-    else:
-        receipt['versions'].remove(key)
     if fresh:
         for name in STARTERS:
             data = ENTRY if name == 'lancer.py' else (target/name).read_bytes()
             write_file(root/name, data)
             receipt['starters'][name] = checksum(data)
+    elif files['installer.py'] != receipt['starters']['installer.py']:
+        # A previous installer cannot understand a newer fixed file set.
+        # Only the updater being run from the verified distribution is copied.
+        updated = safe_path(target, 'installer.py').read_bytes()
+        if checksum(updated) != files['installer.py'] or updated != Path(__file__).read_bytes():
+            raise ValueError('Utilise l’installeur fourni avec cette distribution.')
+        write_file(root/RECEIPT, encode({**receipt, 'pendingInstaller': key}))
+        write_file(root/'installer.py', updated)
+        receipt['starters']['installer.py'] = files['installer.py']
+    if key in receipt['versions']:
+        receipt['versions'].remove(key)
     receipt['versions'].append(key)
     activate(root, receipt)
     print('Ferme le lanceur précédent avant de relancer le jeu à la même adresse.')
@@ -160,10 +190,12 @@ def remove(root, receipt):
     # All version folders and starters have been verified before the first unlink.
     # User exports and unknown files are never traversed, moved or deleted.
     folders = {root, root/'versions'}
-    for key in receipt['versions']:
+    inventory = {key: release(safe_path(root, 'versions/'+key), key)[1]
+                 for key in receipt['versions']}
+    for key, files in inventory.items():
         base = root/'versions'/key
         folders.add(base)
-        for name in (*FILES, MANIFEST):
+        for name in (*files, MANIFEST):
             path = safe_path(base, name)
             path.unlink()
             parent = path.parent

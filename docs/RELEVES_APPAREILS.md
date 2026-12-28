@@ -91,3 +91,9 @@ Le délai indiqué est l’écart entre l’heure de jugement de la note et l’
 Dans les neuf essais avec scène 3D, deux images d’ouverture trop lentes ont déclenché le maintien du premier décor pendant la prise. La préparation a pris de 1,75 à 3,21 secondes avant le décompte. Les chiffres établissent que le HUD peut reprendre son rythme dans ce cas. Ils ne mesurent pas la cadence d’une scène 3D animée. Deux passages sur fond fixe ont échoué au contrôle d’absence de coupure, avec six interruptions de 10 ms au total. Le journal conserve ces résultats négatifs.
 
 Sur le fond fixe, la préparation adaptative attend désormais la fin des commandes déjà émises par le menu, dans la même limite d’une seconde. Elle ne charge aucun décor, n’ajoute aucune image 3D et respecte l’annulation par navigation avant le lancement audio. La commande `npm run test:cadence` fournit aussi les instants de détection des incidents de sortie quand le navigateur les expose. Le relevé mémoire et la latence native de sortie varient selon le système.
+
+### Contrôle après attente du menu
+
+Le même [journal](validation/cadence.json), section `menuFollowup`, contient les douze passages du commit `4f6a778`. Les 744 notes attendues ont reçu COOL. Sur le fond fixe l’intervalle maximal entre rappels, décompte compris, passe de 1 166,7 à 1 233,3 ms à une plage de 200 à 266,7 ms. La médiane de retour y est comprise entre 10,32 et 12,38 ms.
+
+Le contrôle audio de cette série a réussi sur 9 passages sur 12. Le premier passage de bureau signale 12 interruptions de 10 ms détectées ensemble à 1,04 s. Le fond fixe en compte deux détectées à 0,93 s, puis une à 20,44 s sur deux passages différents. Aucun incident sur les six passages mobiles avec adaptation. La notification d’un compteur est postérieure à une interruption et ne permet pas à elle seule d’identifier la cause. Les résultats incluent les échecs du contrôle audio, qui reste obligatoire quand le navigateur fournit ces compteurs.

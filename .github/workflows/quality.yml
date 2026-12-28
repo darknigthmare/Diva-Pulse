@@ -38,6 +38,7 @@ jobs:
           node --test --test-reporter=tap tests/project/*.cjs | tee qa/v37/project.tap
           node tests/choreography_matrix.cjs
           python3 tests/launcher_test.py | tee qa/v37/launcher.txt
+          python3 tests/distributions.py | tee qa/v37/distributions.txt
       - name: Install pinned driver and identify the runner browser
         timeout-minutes: 4
         run: |
@@ -182,7 +183,9 @@ jobs:
           git rev-parse HEAD | tee qa/v37/commit.txt
           python3 tools/verify_release.py | tee qa/v37/release-check.txt
           git diff --exit-code -- index.html DIVA_PULSE_JOUER.html sw.js
+          python3 tools/media_inventory.py
           python3 tools/pack_desktop.py qa/v37/Diva-Pulse.zip | tee qa/v37/distribution.json
+          python3 tools/pack_desktop.py --creations qa/v37/Diva-Pulse-Creations.zip | tee qa/v37/creations.json
       - name: Preserve commit-linked evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -192,5 +195,7 @@ jobs:
             qa/v37/release-check.txt
             qa/v37/Diva-Pulse.zip
             qa/v37/distribution.json
+            qa/v37/Diva-Pulse-Creations.zip
+            qa/v37/creations.json
           if-no-files-found: error
           retention-days: 30

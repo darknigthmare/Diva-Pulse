@@ -14,8 +14,8 @@ class Quiet(SimpleHTTPRequestHandler):
 
 
 @contextmanager
-def serve_build():
-    root = Path(__file__).resolve().parents[1]
+def serve_build(root=None):
+    root = root or Path(__file__).resolve().parents[1]
     with ThreadingHTTPServer(('127.0.0.1', 0), partial(Quiet, directory=str(root))) as server:
         thread = threading.Thread(target=server.serve_forever, daemon=True)
         thread.start()

@@ -1994,5 +1994,1583 @@
         }
       ]
     }
+  ],
+  "menuCommit": "4f6a77840a828e63a29df3e2f61d08d95eb19434",
+  "menuFollowup": [
+    {
+      "sha256": "1bff26846c98142e3a95a63ebee3f42b6958394894710b67b8fcf3b14de17a3a",
+      "duration": 21.0,
+      "runs": [
+        {
+          "setup": {
+            "engine": "156.0.0.0",
+            "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "baseLatency": 0.01,
+            "outputLatency": 0.032,
+            "samplesZero": -1.6622675736961448,
+            "mode": "autoplay",
+            "channels": 2,
+            "notes": 193,
+            "chart": "HARD",
+            "beforePlaybackMs": 2175,
+            "initialFrame": 4
+          },
+          "flat": false,
+          "phone": true,
+          "profile": "mobile",
+          "clock": 21.0091156462585,
+          "drops": [],
+          "judged": 62,
+          "total": 62,
+          "score": 62000,
+          "valid": true,
+          "tail": {
+            "total": 781,
+            "window": 781,
+            "p50": 16.7,
+            "p95": 33.4,
+            "p99": 66.6,
+            "max": 116.7,
+            "over50": 11
+          },
+          "changes": [],
+          "report": {
+            "format": "diva-pulse.session",
+            "version": 1,
+            "classification": "emulated",
+            "viewport": [
+              800,
+              520
+            ],
+            "dpr": 1.5,
+            "touch": true,
+            "mode": "autoplay",
+            "reason": "sample",
+            "inputs": [],
+            "disconnects": 0,
+            "pauses": 0,
+            "contextInterruptions": 0,
+            "sampleRate": 44100,
+            "audio": {
+              "underrunDuration": 0,
+              "underrunEvents": 0,
+              "totalDuration": 22.8881
+            },
+            "displayMs": {
+              "total": 1095,
+              "window": 1095,
+              "p50": 16.7,
+              "p95": 33.4,
+              "p99": 83.3,
+              "max": 216.6,
+              "over50": 21
+            },
+            "sceneMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "animationMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "submissionMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "skippedSceneFrames": 0,
+            "sceneHold": {
+              "afterMs": 0,
+              "stallMs": 316,
+              "stalls": 2
+            },
+            "opening": [
+              {
+                "ms": 362,
+                "pending": false,
+                "tier": 2
+              },
+              {
+                "ms": 316,
+                "pending": false,
+                "tier": 2
+              }
+            ],
+            "levels": [
+              0,
+              0,
+              0
+            ],
+            "peakModelAndEffectBytes": 0,
+            "maxDrawCalls": 0,
+            "trianglesSaved": 0,
+            "models": 0
+          },
+          "last3D": null,
+          "feedbackMs": {
+            "total": 62,
+            "window": 62,
+            "p50": 12.59,
+            "p95": 33.36,
+            "p99": 74.61,
+            "max": 74.61,
+            "over50": 1
+          },
+          "expected": 62,
+          "matched": 62
+        },
+        {
+          "setup": {
+            "engine": "156.0.0.0",
+            "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "baseLatency": 0.01,
+            "outputLatency": 0.032,
+            "samplesZero": -1.6594650793665693,
+            "mode": "autoplay",
+            "channels": 2,
+            "notes": 193,
+            "chart": "HARD",
+            "beforePlaybackMs": 3553,
+            "initialFrame": 4
+          },
+          "flat": false,
+          "phone": false,
+          "profile": "desktop",
+          "clock": 21.012018140589568,
+          "drops": [
+            {
+              "clock": 1.04,
+              "events": 12,
+              "previousFrameMs": 16.8
+            }
+          ],
+          "judged": 62,
+          "total": 62,
+          "score": 62000,
+          "valid": true,
+          "tail": {
+            "total": 648,
+            "window": 648,
+            "p50": 16.7,
+            "p95": 33.5,
+            "p99": 50.1,
+            "max": 66.7,
+            "over50": 8
+          },
+          "changes": [],
+          "report": {
+            "format": "diva-pulse.session",
+            "version": 1,
+            "classification": "emulated",
+            "viewport": [
+              1140,
+              720
+            ],
+            "dpr": 1,
+            "touch": false,
+            "mode": "autoplay",
+            "reason": "sample",
+            "inputs": [],
+            "disconnects": 0,
+            "pauses": 0,
+            "contextInterruptions": 0,
+            "sampleRate": 44100,
+            "audio": {
+              "underrunDuration": 0.12000000000000001,
+              "underrunEvents": 12,
+              "totalDuration": 22.8166
+            },
+            "displayMs": {
+              "total": 924,
+              "window": 924,
+              "p50": 16.7,
+              "p95": 49.9,
+              "p99": 50.1,
+              "max": 216.6,
+              "over50": 16
+            },
+            "sceneMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "animationMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "submissionMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "skippedSceneFrames": 0,
+            "sceneHold": {
+              "afterMs": 0,
+              "stallMs": 364,
+              "stalls": 2
+            },
+            "opening": [
+              {
+                "ms": 467,
+                "pending": false,
+                "tier": 2
+              },
+              {
+                "ms": 364,
+                "pending": false,
+                "tier": 2
+              }
+            ],
+            "levels": [
+              0,
+              0,
+              0
+            ],
+            "peakModelAndEffectBytes": 0,
+            "maxDrawCalls": 0,
+            "trianglesSaved": 0,
+            "models": 0
+          },
+          "last3D": null,
+          "feedbackMs": {
+            "total": 62,
+            "window": 62,
+            "p50": 14.25,
+            "p95": 28.65,
+            "p99": 32.29,
+            "max": 32.29,
+            "over50": 0
+          },
+          "expected": 62,
+          "matched": 62
+        },
+        {
+          "setup": {
+            "engine": "156.0.0.0",
+            "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "baseLatency": 0.01,
+            "outputLatency": 0.032,
+            "samplesZero": -1.6303401360544214,
+            "mode": "autoplay",
+            "channels": 2,
+            "notes": 193,
+            "chart": "HARD",
+            "beforePlaybackMs": 1473,
+            "initialFrame": 5
+          },
+          "flat": false,
+          "phone": true,
+          "profile": "portrait",
+          "clock": 21.03233560090703,
+          "drops": [],
+          "judged": 62,
+          "total": 62,
+          "score": 62000,
+          "valid": true,
+          "tail": {
+            "total": 720,
+            "window": 720,
+            "p50": 16.7,
+            "p95": 33.4,
+            "p99": 50.1,
+            "max": 100.1,
+            "over50": 11
+          },
+          "changes": [],
+          "report": {
+            "format": "diva-pulse.session",
+            "version": 1,
+            "classification": "emulated",
+            "viewport": [
+              390,
+              844
+            ],
+            "dpr": 3,
+            "touch": true,
+            "mode": "autoplay",
+            "reason": "sample",
+            "inputs": [],
+            "disconnects": 0,
+            "pauses": 0,
+            "contextInterruptions": 0,
+            "sampleRate": 44100,
+            "audio": {
+              "underrunDuration": 0,
+              "underrunEvents": 0,
+              "totalDuration": 23.036
+            },
+            "displayMs": {
+              "total": 1025,
+              "window": 1025,
+              "p50": 16.7,
+              "p95": 33.4,
+              "p99": 66.6,
+              "max": 250,
+              "over50": 19
+            },
+            "sceneMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "animationMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "submissionMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "skippedSceneFrames": 0,
+            "sceneHold": {
+              "afterMs": 0,
+              "stallMs": 299,
+              "stalls": 2
+            },
+            "opening": [
+              {
+                "ms": 342,
+                "pending": false,
+                "tier": 2
+              },
+              {
+                "ms": 299,
+                "pending": false,
+                "tier": 2
+              }
+            ],
+            "levels": [
+              0,
+              0,
+              0
+            ],
+            "peakModelAndEffectBytes": 0,
+            "maxDrawCalls": 0,
+            "trianglesSaved": 0,
+            "models": 0
+          },
+          "last3D": null,
+          "feedbackMs": {
+            "total": 62,
+            "window": 62,
+            "p50": 10.94,
+            "p95": 28.58,
+            "p99": 37.86,
+            "max": 37.86,
+            "over50": 0
+          },
+          "expected": 62,
+          "matched": 62
+        },
+        {
+          "setup": {
+            "engine": "156.0.0.0",
+            "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "baseLatency": 0.01,
+            "outputLatency": 0.032,
+            "samplesZero": -1.6101226757384515,
+            "mode": "autoplay",
+            "channels": 2,
+            "notes": 193,
+            "chart": "HARD",
+            "beforePlaybackMs": 1074,
+            "initialFrame": 2
+          },
+          "flat": true,
+          "phone": true,
+          "profile": "plain",
+          "clock": 21.029433106575965,
+          "drops": [],
+          "judged": 62,
+          "total": 62,
+          "score": 62000,
+          "valid": true,
+          "tail": {
+            "total": 810,
+            "window": 810,
+            "p50": 16.7,
+            "p95": 33.4,
+            "p99": 50,
+            "max": 133.3,
+            "over50": 7
+          },
+          "changes": [],
+          "report": {
+            "format": "diva-pulse.session",
+            "version": 1,
+            "classification": "emulated",
+            "viewport": [
+              800,
+              520
+            ],
+            "dpr": 1.5,
+            "touch": true,
+            "mode": "autoplay",
+            "reason": "sample",
+            "inputs": [],
+            "disconnects": 0,
+            "pauses": 0,
+            "contextInterruptions": 0,
+            "sampleRate": 44100,
+            "audio": {
+              "underrunDuration": 0,
+              "underrunEvents": 0,
+              "totalDuration": 22.6268
+            },
+            "displayMs": {
+              "total": 1121,
+              "window": 1121,
+              "p50": 16.7,
+              "p95": 33.4,
+              "p99": 66.7,
+              "max": 266.7,
+              "over50": 16
+            },
+            "sceneMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "animationMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "submissionMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "skippedSceneFrames": 0,
+            "sceneHold": null,
+            "opening": [],
+            "levels": [
+              0,
+              0,
+              0
+            ],
+            "peakModelAndEffectBytes": 0,
+            "maxDrawCalls": 0,
+            "trianglesSaved": 0,
+            "models": 0
+          },
+          "last3D": null,
+          "feedbackMs": {
+            "total": 62,
+            "window": 62,
+            "p50": 12.38,
+            "p95": 27.28,
+            "p99": 45.59,
+            "max": 45.59,
+            "over50": 0
+          },
+          "expected": 62,
+          "matched": 62
+        }
+      ]
+    },
+    {
+      "sha256": "1bff26846c98142e3a95a63ebee3f42b6958394894710b67b8fcf3b14de17a3a",
+      "duration": 21.0,
+      "runs": [
+        {
+          "setup": {
+            "engine": "156.0.0.0",
+            "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "baseLatency": 0.01,
+            "outputLatency": 0.032,
+            "samplesZero": -1.6593650793650792,
+            "mode": "autoplay",
+            "channels": 2,
+            "notes": 193,
+            "chart": "HARD",
+            "beforePlaybackMs": 1652,
+            "initialFrame": 5
+          },
+          "flat": false,
+          "phone": true,
+          "profile": "mobile",
+          "clock": 21.049750566893422,
+          "drops": [],
+          "judged": 62,
+          "total": 62,
+          "score": 62000,
+          "valid": true,
+          "tail": {
+            "total": 757,
+            "window": 757,
+            "p50": 16.7,
+            "p95": 33.4,
+            "p99": 66.7,
+            "max": 133.4,
+            "over50": 13
+          },
+          "changes": [],
+          "report": {
+            "format": "diva-pulse.session",
+            "version": 1,
+            "classification": "emulated",
+            "viewport": [
+              800,
+              520
+            ],
+            "dpr": 1.5,
+            "touch": true,
+            "mode": "autoplay",
+            "reason": "sample",
+            "inputs": [],
+            "disconnects": 0,
+            "pauses": 0,
+            "contextInterruptions": 0,
+            "sampleRate": 44100,
+            "audio": {
+              "underrunDuration": 0,
+              "underrunEvents": 0,
+              "totalDuration": 22.426599999999997
+            },
+            "displayMs": {
+              "total": 1059,
+              "window": 1059,
+              "p50": 16.7,
+              "p95": 33.4,
+              "p99": 83.3,
+              "max": 316.7,
+              "over50": 23
+            },
+            "sceneMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "animationMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "submissionMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "skippedSceneFrames": 0,
+            "sceneHold": {
+              "afterMs": 0,
+              "stallMs": 234,
+              "stalls": 2
+            },
+            "opening": [
+              {
+                "ms": 299,
+                "pending": false,
+                "tier": 2
+              },
+              {
+                "ms": 234,
+                "pending": false,
+                "tier": 2
+              }
+            ],
+            "levels": [
+              0,
+              0,
+              0
+            ],
+            "peakModelAndEffectBytes": 0,
+            "maxDrawCalls": 0,
+            "trianglesSaved": 0,
+            "models": 0
+          },
+          "last3D": null,
+          "feedbackMs": {
+            "total": 62,
+            "window": 62,
+            "p50": 10.28,
+            "p95": 37.86,
+            "p99": 79.53,
+            "max": 79.53,
+            "over50": 1
+          },
+          "expected": 62,
+          "matched": 62
+        },
+        {
+          "setup": {
+            "engine": "156.0.0.0",
+            "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "baseLatency": 0.01,
+            "outputLatency": 0.032,
+            "samplesZero": -1.6508575963748626,
+            "mode": "autoplay",
+            "channels": 2,
+            "notes": 193,
+            "chart": "HARD",
+            "beforePlaybackMs": 3100,
+            "initialFrame": 4
+          },
+          "flat": false,
+          "phone": false,
+          "profile": "desktop",
+          "clock": 21.029433106575965,
+          "drops": [],
+          "judged": 62,
+          "total": 62,
+          "score": 62000,
+          "valid": true,
+          "tail": {
+            "total": 473,
+            "window": 473,
+            "p50": 33.3,
+            "p95": 50.1,
+            "p99": 83.3,
+            "max": 150.1,
+            "over50": 40
+          },
+          "changes": [],
+          "report": {
+            "format": "diva-pulse.session",
+            "version": 1,
+            "classification": "emulated",
+            "viewport": [
+              1140,
+              720
+            ],
+            "dpr": 1,
+            "touch": false,
+            "mode": "autoplay",
+            "reason": "sample",
+            "inputs": [],
+            "disconnects": 0,
+            "pauses": 0,
+            "contextInterruptions": 0,
+            "sampleRate": 44100,
+            "audio": {
+              "underrunDuration": 0,
+              "underrunEvents": 0,
+              "totalDuration": 22.7952
+            },
+            "displayMs": {
+              "total": 668,
+              "window": 668,
+              "p50": 33.3,
+              "p95": 66.6,
+              "p99": 116.6,
+              "max": 283.3,
+              "over50": 60
+            },
+            "sceneMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "animationMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "submissionMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "skippedSceneFrames": 0,
+            "sceneHold": {
+              "afterMs": 0,
+              "stallMs": 438,
+              "stalls": 2
+            },
+            "opening": [
+              {
+                "ms": 602,
+                "pending": false,
+                "tier": 2
+              },
+              {
+                "ms": 438,
+                "pending": false,
+                "tier": 2
+              }
+            ],
+            "levels": [
+              0,
+              0,
+              0
+            ],
+            "peakModelAndEffectBytes": 0,
+            "maxDrawCalls": 0,
+            "trianglesSaved": 0,
+            "models": 0
+          },
+          "last3D": null,
+          "feedbackMs": {
+            "total": 62,
+            "window": 62,
+            "p50": 20.06,
+            "p95": 47.6,
+            "p99": 66.89,
+            "max": 66.89,
+            "over50": 2
+          },
+          "expected": 62,
+          "matched": 62
+        },
+        {
+          "setup": {
+            "engine": "156.0.0.0",
+            "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "baseLatency": 0.01,
+            "outputLatency": 0.032,
+            "samplesZero": -1.6507575963733725,
+            "mode": "autoplay",
+            "channels": 2,
+            "notes": 193,
+            "chart": "HARD",
+            "beforePlaybackMs": 1709,
+            "initialFrame": 5
+          },
+          "flat": false,
+          "phone": true,
+          "profile": "portrait",
+          "clock": 21.029433106575965,
+          "drops": [],
+          "judged": 62,
+          "total": 62,
+          "score": 62000,
+          "valid": true,
+          "tail": {
+            "total": 767,
+            "window": 767,
+            "p50": 16.7,
+            "p95": 33.4,
+            "p99": 50,
+            "max": 116.8,
+            "over50": 5
+          },
+          "changes": [],
+          "report": {
+            "format": "diva-pulse.session",
+            "version": 1,
+            "classification": "emulated",
+            "viewport": [
+              390,
+              844
+            ],
+            "dpr": 3,
+            "touch": true,
+            "mode": "autoplay",
+            "reason": "sample",
+            "inputs": [],
+            "disconnects": 0,
+            "pauses": 0,
+            "contextInterruptions": 0,
+            "sampleRate": 44100,
+            "audio": {
+              "underrunDuration": 0,
+              "underrunEvents": 0,
+              "totalDuration": 22.0262
+            },
+            "displayMs": {
+              "total": 1057,
+              "window": 1057,
+              "p50": 16.7,
+              "p95": 33.4,
+              "p99": 50.1,
+              "max": 266.7,
+              "over50": 12
+            },
+            "sceneMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "animationMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "submissionMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "skippedSceneFrames": 0,
+            "sceneHold": {
+              "afterMs": 0,
+              "stallMs": 321,
+              "stalls": 2
+            },
+            "opening": [
+              {
+                "ms": 483,
+                "pending": false,
+                "tier": 2
+              },
+              {
+                "ms": 321,
+                "pending": false,
+                "tier": 2
+              }
+            ],
+            "levels": [
+              0,
+              0,
+              0
+            ],
+            "peakModelAndEffectBytes": 0,
+            "maxDrawCalls": 0,
+            "trianglesSaved": 0,
+            "models": 0
+          },
+          "last3D": null,
+          "feedbackMs": {
+            "total": 62,
+            "window": 62,
+            "p50": 11.6,
+            "p95": 30.18,
+            "p99": 41.7,
+            "max": 41.7,
+            "over50": 0
+          },
+          "expected": 62,
+          "matched": 62
+        },
+        {
+          "setup": {
+            "engine": "156.0.0.0",
+            "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "baseLatency": 0.01,
+            "outputLatency": 0.032,
+            "samplesZero": -1.639047619047619,
+            "mode": "autoplay",
+            "channels": 2,
+            "notes": 193,
+            "chart": "HARD",
+            "beforePlaybackMs": 1070,
+            "initialFrame": 3
+          },
+          "flat": true,
+          "phone": true,
+          "profile": "plain",
+          "clock": 21.000408163265305,
+          "drops": [
+            {
+              "clock": 0.93,
+              "events": 2,
+              "previousFrameMs": 200
+            }
+          ],
+          "judged": 62,
+          "total": 62,
+          "score": 62000,
+          "valid": true,
+          "tail": {
+            "total": 837,
+            "window": 837,
+            "p50": 16.7,
+            "p95": 33.3,
+            "p99": 50,
+            "max": 83.3,
+            "over50": 2
+          },
+          "changes": [],
+          "report": {
+            "format": "diva-pulse.session",
+            "version": 1,
+            "classification": "emulated",
+            "viewport": [
+              800,
+              520
+            ],
+            "dpr": 1.5,
+            "touch": true,
+            "mode": "autoplay",
+            "reason": "sample",
+            "inputs": [],
+            "disconnects": 0,
+            "pauses": 0,
+            "contextInterruptions": 0,
+            "sampleRate": 44100,
+            "audio": {
+              "underrunDuration": 0.02,
+              "underrunEvents": 2,
+              "totalDuration": 23.0242
+            },
+            "displayMs": {
+              "total": 1171,
+              "window": 1171,
+              "p50": 16.7,
+              "p95": 33.4,
+              "p99": 50,
+              "max": 200,
+              "over50": 9
+            },
+            "sceneMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "animationMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "submissionMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "skippedSceneFrames": 0,
+            "sceneHold": null,
+            "opening": [],
+            "levels": [
+              0,
+              0,
+              0
+            ],
+            "peakModelAndEffectBytes": 0,
+            "maxDrawCalls": 0,
+            "trianglesSaved": 0,
+            "models": 0
+          },
+          "last3D": null,
+          "feedbackMs": {
+            "total": 62,
+            "window": 62,
+            "p50": 10.79,
+            "p95": 28.24,
+            "p99": 47.6,
+            "max": 47.6,
+            "over50": 0
+          },
+          "expected": 62,
+          "matched": 62
+        }
+      ]
+    },
+    {
+      "sha256": "1bff26846c98142e3a95a63ebee3f42b6958394894710b67b8fcf3b14de17a3a",
+      "duration": 21.0,
+      "runs": [
+        {
+          "setup": {
+            "engine": "156.0.0.0",
+            "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "baseLatency": 0.01,
+            "outputLatency": 0.032,
+            "samplesZero": -1.6304401360559115,
+            "mode": "autoplay",
+            "channels": 2,
+            "notes": 193,
+            "chart": "HARD",
+            "beforePlaybackMs": 1606,
+            "initialFrame": 4
+          },
+          "flat": false,
+          "phone": true,
+          "profile": "mobile",
+          "clock": 21.020725623582766,
+          "drops": [],
+          "judged": 62,
+          "total": 62,
+          "score": 62000,
+          "valid": true,
+          "tail": {
+            "total": 771,
+            "window": 771,
+            "p50": 16.7,
+            "p95": 33.4,
+            "p99": 50,
+            "max": 199.9,
+            "over50": 6
+          },
+          "changes": [],
+          "report": {
+            "format": "diva-pulse.session",
+            "version": 1,
+            "classification": "emulated",
+            "viewport": [
+              800,
+              520
+            ],
+            "dpr": 1.5,
+            "touch": true,
+            "mode": "autoplay",
+            "reason": "sample",
+            "inputs": [],
+            "disconnects": 0,
+            "pauses": 0,
+            "contextInterruptions": 0,
+            "sampleRate": 44100,
+            "audio": {
+              "underrunDuration": 0,
+              "underrunEvents": 0,
+              "totalDuration": 22.8474
+            },
+            "displayMs": {
+              "total": 1099,
+              "window": 1099,
+              "p50": 16.7,
+              "p95": 33.4,
+              "p99": 83.3,
+              "max": 199.9,
+              "over50": 16
+            },
+            "sceneMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "animationMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "submissionMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "skippedSceneFrames": 0,
+            "sceneHold": {
+              "afterMs": 0,
+              "stallMs": 231,
+              "stalls": 2
+            },
+            "opening": [
+              {
+                "ms": 300,
+                "pending": false,
+                "tier": 2
+              },
+              {
+                "ms": 231,
+                "pending": false,
+                "tier": 2
+              }
+            ],
+            "levels": [
+              0,
+              0,
+              0
+            ],
+            "peakModelAndEffectBytes": 0,
+            "maxDrawCalls": 0,
+            "trianglesSaved": 0,
+            "models": 0
+          },
+          "last3D": null,
+          "feedbackMs": {
+            "total": 62,
+            "window": 62,
+            "p50": 11.28,
+            "p95": 32.29,
+            "p99": 37.54,
+            "max": 37.54,
+            "over50": 0
+          },
+          "expected": 62,
+          "matched": 62
+        },
+        {
+          "setup": {
+            "engine": "156.0.0.0",
+            "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "baseLatency": 0.01,
+            "outputLatency": 0.032,
+            "samplesZero": -1.6623675736976358,
+            "mode": "autoplay",
+            "channels": 2,
+            "notes": 193,
+            "chart": "HARD",
+            "beforePlaybackMs": 2379,
+            "initialFrame": 5
+          },
+          "flat": false,
+          "phone": false,
+          "profile": "desktop",
+          "clock": 21.049750566893422,
+          "drops": [],
+          "judged": 62,
+          "total": 62,
+          "score": 62000,
+          "valid": true,
+          "tail": {
+            "total": 637,
+            "window": 637,
+            "p50": 16.7,
+            "p95": 50,
+            "p99": 50.1,
+            "max": 66.7,
+            "over50": 15
+          },
+          "changes": [],
+          "report": {
+            "format": "diva-pulse.session",
+            "version": 1,
+            "classification": "emulated",
+            "viewport": [
+              1140,
+              720
+            ],
+            "dpr": 1,
+            "touch": false,
+            "mode": "autoplay",
+            "reason": "sample",
+            "inputs": [],
+            "disconnects": 0,
+            "pauses": 0,
+            "contextInterruptions": 0,
+            "sampleRate": 44100,
+            "audio": {
+              "underrunDuration": 0,
+              "underrunEvents": 0,
+              "totalDuration": 22.835800000000003
+            },
+            "displayMs": {
+              "total": 921,
+              "window": 921,
+              "p50": 16.7,
+              "p95": 50,
+              "p99": 50.1,
+              "max": 316.7,
+              "over50": 23
+            },
+            "sceneMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "animationMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "submissionMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "skippedSceneFrames": 0,
+            "sceneHold": {
+              "afterMs": 0,
+              "stallMs": 321,
+              "stalls": 2
+            },
+            "opening": [
+              {
+                "ms": 404,
+                "pending": false,
+                "tier": 2
+              },
+              {
+                "ms": 321,
+                "pending": false,
+                "tier": 2
+              }
+            ],
+            "levels": [
+              0,
+              0,
+              0
+            ],
+            "peakModelAndEffectBytes": 0,
+            "maxDrawCalls": 0,
+            "trianglesSaved": 0,
+            "models": 0
+          },
+          "last3D": null,
+          "feedbackMs": {
+            "total": 62,
+            "window": 62,
+            "p50": 13.71,
+            "p95": 29.31,
+            "p99": 40.63,
+            "max": 40.63,
+            "over50": 0
+          },
+          "expected": 62,
+          "matched": 62
+        },
+        {
+          "setup": {
+            "engine": "156.0.0.0",
+            "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "baseLatency": 0.01,
+            "outputLatency": 0.032,
+            "samplesZero": -1.6594650793665693,
+            "mode": "autoplay",
+            "channels": 2,
+            "notes": 193,
+            "chart": "HARD",
+            "beforePlaybackMs": 1424,
+            "initialFrame": 5
+          },
+          "flat": false,
+          "phone": true,
+          "profile": "portrait",
+          "clock": 21.041043083900227,
+          "drops": [],
+          "judged": 62,
+          "total": 62,
+          "score": 62000,
+          "valid": true,
+          "tail": {
+            "total": 783,
+            "window": 783,
+            "p50": 16.7,
+            "p95": 33.4,
+            "p99": 50,
+            "max": 66.6,
+            "over50": 2
+          },
+          "changes": [],
+          "report": {
+            "format": "diva-pulse.session",
+            "version": 1,
+            "classification": "emulated",
+            "viewport": [
+              390,
+              844
+            ],
+            "dpr": 3,
+            "touch": true,
+            "mode": "autoplay",
+            "reason": "sample",
+            "inputs": [],
+            "disconnects": 0,
+            "pauses": 0,
+            "contextInterruptions": 0,
+            "sampleRate": 44100,
+            "audio": {
+              "underrunDuration": 0,
+              "underrunEvents": 0,
+              "totalDuration": 21.9508
+            },
+            "displayMs": {
+              "total": 1104,
+              "window": 1104,
+              "p50": 16.7,
+              "p95": 33.4,
+              "p99": 50,
+              "max": 266.6,
+              "over50": 9
+            },
+            "sceneMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "animationMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "submissionMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "skippedSceneFrames": 0,
+            "sceneHold": {
+              "afterMs": 0,
+              "stallMs": 298,
+              "stalls": 2
+            },
+            "opening": [
+              {
+                "ms": 329,
+                "pending": false,
+                "tier": 2
+              },
+              {
+                "ms": 298,
+                "pending": false,
+                "tier": 2
+              }
+            ],
+            "levels": [
+              0,
+              0,
+              0
+            ],
+            "peakModelAndEffectBytes": 0,
+            "maxDrawCalls": 0,
+            "trianglesSaved": 0,
+            "models": 0
+          },
+          "last3D": null,
+          "feedbackMs": {
+            "total": 62,
+            "window": 62,
+            "p50": 12.59,
+            "p95": 36.93,
+            "p99": 53.97,
+            "max": 53.97,
+            "over50": 1
+          },
+          "expected": 62,
+          "matched": 62
+        },
+        {
+          "setup": {
+            "engine": "156.0.0.0",
+            "gpu": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+            "baseLatency": 0.01,
+            "outputLatency": 0.032,
+            "samplesZero": -1.6506575963718824,
+            "mode": "autoplay",
+            "channels": 2,
+            "notes": 193,
+            "chart": "HARD",
+            "beforePlaybackMs": 1073,
+            "initialFrame": 3
+          },
+          "flat": true,
+          "phone": true,
+          "profile": "plain",
+          "clock": 21.038140589569164,
+          "drops": [
+            {
+              "clock": 20.44,
+              "events": 1,
+              "previousFrameMs": 150
+            }
+          ],
+          "judged": 62,
+          "total": 62,
+          "score": 62000,
+          "valid": true,
+          "tail": {
+            "total": 837,
+            "window": 837,
+            "p50": 16.7,
+            "p95": 33.4,
+            "p99": 50,
+            "max": 150,
+            "over50": 4
+          },
+          "changes": [],
+          "report": {
+            "format": "diva-pulse.session",
+            "version": 1,
+            "classification": "emulated",
+            "viewport": [
+              800,
+              520
+            ],
+            "dpr": 1.5,
+            "touch": true,
+            "mode": "autoplay",
+            "reason": "sample",
+            "inputs": [],
+            "disconnects": 0,
+            "pauses": 0,
+            "contextInterruptions": 0,
+            "sampleRate": 44100,
+            "audio": {
+              "underrunDuration": 0.01,
+              "underrunEvents": 1,
+              "totalDuration": 22.9068
+            },
+            "displayMs": {
+              "total": 1155,
+              "window": 1155,
+              "p50": 16.7,
+              "p95": 33.4,
+              "p99": 66.7,
+              "max": 266.6,
+              "over50": 15
+            },
+            "sceneMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "animationMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "submissionMs": {
+              "total": 0,
+              "window": 0,
+              "p50": null,
+              "p95": null,
+              "p99": null,
+              "max": null,
+              "over50": 0
+            },
+            "skippedSceneFrames": 0,
+            "sceneHold": null,
+            "opening": [],
+            "levels": [
+              0,
+              0,
+              0
+            ],
+            "peakModelAndEffectBytes": 0,
+            "maxDrawCalls": 0,
+            "trianglesSaved": 0,
+            "models": 0
+          },
+          "last3D": null,
+          "feedbackMs": {
+            "total": 62,
+            "window": 62,
+            "p50": 10.32,
+            "p95": 26.34,
+            "p99": 29.02,
+            "max": 29.02,
+            "over50": 0
+          },
+          "expected": 62,
+          "matched": 62
+        }
+      ]
+    }
   ]
 }

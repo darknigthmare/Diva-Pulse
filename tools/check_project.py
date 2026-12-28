@@ -22,7 +22,7 @@ PROJECT = {
     ),
     "storage": (
         "library_integrity", "bible_journey", "offline_install", "desktop_pwa",
-        "desktop_package", "stance_archive", "texture_paths", "keyboard_director", "recovery_actions", "file_stream",
+        "desktop_package", "edition", "stance_archive", "texture_paths", "keyboard_director", "recovery_actions", "file_stream",
         "archive_matrix", "restore_interruption", "storage_recovery", "model_corpus",
         "gpu_recovery", "gpu_workshops", "preview_clock", "dynamics_preview", "history_lease",
     ),

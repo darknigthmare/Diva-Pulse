@@ -2,6 +2,13 @@
 
 Extraire le ZIP dans un **nouveau dossier**. Il contient le jeu autonome, un lanceur local, des guides et les exemples MMD originaux. Les données de la bibliothèque ne sont jamais intégrées au ZIP de distribution.
 
+## Deux éditions
+
+- **Studio** réunit les silhouettes historiques de V37 et les six créations de Diva Pulse.
+- **Créations** utilise exclusivement Soléa, Onde, Corail, Ambra, Prisme et Silex pour les personnages intégrés. Un ancien emplacement reçoit une interprétation locale signalée dans **Modules**. Les identifiants de la troupe sont conservés dans la bibliothèque jusqu’à la sélection explicite d’un autre personnage. Les modèles personnels restent disponibles.
+
+Les deux éditions utilisent les mêmes formats et les mêmes règles de jeu. Pour conserver la bibliothèque lors d’un changement, utiliser la même adresse locale dans le même profil. Vérifier la version du cache hors ligne avant de couper le réseau.
+
 ## Choisir son mode de lancement
 
 - **Portable**. Utiliser `LANCER_WINDOWS.bat` ou `LANCER_MAC_LINUX.command`. Sur macOS et Linux, `python3 lancer.py` donne le même résultat. Le lanceur utilise Python 3 et écoute uniquement sur `http://127.0.0.1:8765/`. Garder sa fenêtre ouverte. Ctrl+C l’arrête.
@@ -27,6 +34,8 @@ Fermer le jeu et le lanceur. Depuis le dossier installé ou depuis la distributi
 
 Pour retirer uniquement la fenêtre installée par le navigateur, utiliser son menu de gestion des applications et conserver les données du site si ce choix existe. Un effacement manuel des données du site peut supprimer toute la bibliothèque.
 
+Lors de la première mise à jour depuis un ancien paquet, le gestionnaire local est actualisé pour reconnaître le nouveau jeu de fichiers. Si l’opération est interrompue, relancer la commande depuis le paquet extrait. La version active reste vérifiable. Les fichiers personnels, même dans le dossier du jeu, sont conservés lors du retrait.
+
 ## Intégrité et limites
 
 Le manifeste `DISTRIBUTION.json` fournit les empreintes SHA-256 de chaque fichier. Vérifier également l’empreinte du ZIP publiée avec la livraison. Ces empreintes permettent de détecter une altération ou une copie incomplète. Les scripts sont fournis sans signature de code Windows ni notarisation Apple. Leur exécution et l’intégration PWA doivent être qualifiées séparément sur chaque plateforme.
@@ -34,6 +43,8 @@ Le manifeste `DISTRIBUTION.json` fournit les empreintes SHA-256 de chaque fichie
 Le parcours d’installation, de retour à la version précédente et de retrait est testé avec Python sur Linux. L’installation PWA est testée dans un profil Chromium temporaire sur Linux. Les tests de fenêtre et d’orientation ne valident pas une installation physique Android, iOS ou une latence de périphérique.
 
 ## Exemples et guides
+
+Le [duo Relais](examples/relais/Relais.zip) fonctionne aussi depuis **Essayer le duo**. Les guides [Distribution artistique](docs/DISTRIBUTION_ARTISTIQUE.md), [Cartes de nuit](docs/CARTES_DE_NUIT.md), [Accessibilité](docs/ACCESSIBILITE.md) et [Provenance](docs/PROVENANCE_SCENE_V37.md) détaillent le contenu livré. Le [registre des médias](docs/validation/medias.json) identifie le fichier HTML et les exemples propres à cette édition.
 
 Importer [Orbite](examples/orbite/Orbite.zip) dans l’atelier MMD pour essayer deux robots et un micro attaché au poignet. Les packs [Défilé](examples/couture/Defile.zip) et [Lumi](examples/lumi/Lumi.zip) servent à essayer la simulation de tissus et le visage. Les deux modèles de torsion emploient la même motion dans `examples/torsion/`.
 

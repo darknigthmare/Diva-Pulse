@@ -128,7 +128,7 @@ function install(app){
    g.save();
    const layout=root.PulseFlatCast.backdrop(g,w,h,this,scene,phase,show);
    const {center,base,spread}=layout;
-   const cast=this.song.scene.cast||['miku'];
+   const cast=this.song.scene.cast||[PulseStage.defaultAvatar];
    for(let i=0;i<cast.length;i++){
      if(show&&!plan.overrides.formations&&show.form?.visible?.[i]===false)continue;
      const offset=cast.length===2?i-.5:i===0?0:i===1?-1:1;
@@ -140,17 +140,13 @@ function install(app){
      const groove=still||show?.dances[i]?.style==='pose'?0:show?.dances[i]?.energy??1;
      const bounce=Math.sin(phase*Math.PI)*5*groove;
      const swing=Math.sin(phase*Math.PI*.5+i)*.35*groove;
-     const accent=PulseStage.AVATARS.find(a=>a.id===cast[i])?.accent||colors[i];
+     const actor=PulseStage.avatar(cast[i]);
+     const accent=actor?.accent||colors[i];
      g.translate(0,bounce);g.lineCap='round';g.lineJoin='round';
-     const actor=PulseStage.AVATARS.find(a=>a.id===cast[i]);
-     if(root.PulseFlatCast?.draw(g,this,i,actor,{phase,time:t,still,show,swing,bounce})){g.restore();continue;}
-     // Stylized stage mannequin with separate limbs and hair, not official art.
-     g.strokeStyle='#192b42';g.lineWidth=20;for(const side of [-1,1]){g.beginPath();g.moveTo(side*15,-100);g.lineTo(side*(18+swing*10),-52);g.lineTo(side*27,0);g.stroke();g.strokeStyle=accent;g.lineWidth=3;g.beginPath();g.moveTo(side*27,-4);g.lineTo(side*40,-4);g.stroke();g.strokeStyle='#192b42';g.lineWidth=20;}
-     g.fillStyle=this.song.scene.costumes?.[i]==='snow'?'#d5e2ec':'#1b3048';g.beginPath();g.moveTo(-23,-175);g.lineTo(23,-175);g.lineTo(22,-125);g.lineTo(39,-94);g.lineTo(-39,-94);g.lineTo(-22,-125);g.closePath();g.fill();g.strokeStyle=accent;g.lineWidth=3;g.beginPath();g.moveTo(-38,-96);g.lineTo(38,-96);g.stroke();
-     g.strokeStyle='#cfbaca';g.lineWidth=12;for(const side of [-1,1]){g.beginPath();g.moveTo(side*24,-167);g.lineTo(side*(43+Math.sin(phase+i)*8),-137-side*swing*30);g.lineTo(side*55,-153-side*swing*65);g.stroke();}
-     g.fillStyle='#e0c9d1';g.beginPath();g.ellipse(0,-201,23,29,0,0,Math.PI*2);g.fill();g.fillStyle=accent;g.beginPath();g.ellipse(0,-213,25,21,0,Math.PI,Math.PI*2);g.lineTo(24,-202);g.lineTo(12,-217);g.lineTo(4,-199);g.lineTo(-8,-216);g.lineTo(-21,-201);g.closePath();g.fill();
-     if(['miku','luka'].includes(cast[i]))for(const side of [-1,1]){g.fillStyle=accent;g.beginPath();g.moveTo(side*21,-210);g.bezierCurveTo(side*54,-189,side*(43+swing*20),-139,side*36,-99);g.lineTo(side*27,-112);g.bezierCurveTo(side*29,-155,side*25,-181,side*18,-195);g.closePath();g.fill();}
-     g.fillStyle='#10263c';for(const side of [-1,1]){g.beginPath();g.ellipse(side*8,-201,3,5,0,0,Math.PI*2);g.fill();}g.strokeStyle='#97687d';g.lineWidth=1.5;g.beginPath();g.arc(0,-191,4,0,Math.PI);g.stroke();g.restore();}
+     if(!root.PulseFlatCast.draw(g,this,i,actor,{phase,time:t,still,show,swing,bounce}))
+       PulseStage.studio?.flat(g,this.song.scene,i,cast,phase,swing,accent);
+     g.restore();
+   }
    g.restore();
  };
  wrap('help',prev=>{prev();const el=document.createElement('p');el.textContent='V4 : catalogue local de partitions .pulsecharts, génération avec aperçu avant validation, brouillons récupérables, sections d’entraînement, progression de vitesse et raccourcis d’accords. Les notes CHAIN exigent désormais une première frappe valide.';document.querySelector('#modalContent .dialog').append(el);});
