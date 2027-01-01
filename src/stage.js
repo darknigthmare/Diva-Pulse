@@ -759,7 +759,7 @@ void main() {
                         gl.vertexAttribDivisor(9+i, 1);
                     }
                     gl.bindVertexArray(null);
-                    batch = geo.instanceBatch = { vao, buffer, indices: geo.count };
+                    batch = geo.instanceBatch = { vao, buffer, indices: geo.count, material:geo.sceneryMaterial||0 };
                 }
                 if (!batch.data || batch.data.length < nodes.length * 20) {
                     batch.data = new Float32Array(nodes.length * 20);
@@ -807,6 +807,7 @@ void main() {
             gl.uniformMatrix4fv(u.MVP, false, vp);
             for (const batch of this.instanceBatches) {
                 if (!batch.count) continue;
+                gl.uniform1i(u.Material,batch.material||0);
                 gl.bindVertexArray(batch.vao);
                 gl.bindBuffer(gl.ARRAY_BUFFER, batch.buffer);
                 gl.bufferSubData(gl.ARRAY_BUFFER, 0, batch.data, 0, batch.count * 20);
@@ -1398,7 +1399,7 @@ void main() {
                     // Keep the existing material switch authoritative when skin is disabled.
                     const sculptSurface=cinema&&n.studioSurface&&
                         (n.studioSurface!=='skin'||n.material===1);
-                    gl.uniform1i(this.u.Material, layer || (sculptSurface ? SCULPT_MATERIAL[n.studioSurface] : n.material) || 0);
+                    gl.uniform1i(this.u.Material, layer || (sculptSurface ? SCULPT_MATERIAL[n.studioSurface] : n.material) || (cinema&&geo.sceneryMaterial) || 0);
                     if(n.pbr){
                         gl.uniform2fv(this.u.Pbr,n.pbr);
                         gl.uniform1i(this.u.MetalTexture,!!n.metalMap);

@@ -53,10 +53,23 @@ with tempfile.TemporaryDirectory(prefix='diva-worlds-') as temporary:
                     }
                 }
                 const gl=s.gl,calls=window.worldCalls={drawElements:0,drawElementsInstanced:0,instances:0,
-                    createBuffer:0,createVertexArray:0};
+                    createBuffer:0,createVertexArray:0,materials:{},flattenMaterials:false};
+                let material=gl.getUniform(s.program,s.u.Material),depth=false;
+                const uniform=gl.uniform1i.bind(gl);
+                gl.uniform1i=(location,value)=>{
+                    if(location===s.u.Material){
+                        if(calls.flattenMaterials&&(value===9||value===10))value=0;
+                        material=value;
+                    }
+                    if(location===s.u.DepthPass)depth=!!value;
+                    return uniform(location,value);
+                };
                 for(const key of ['drawElements','drawElementsInstanced','createBuffer','createVertexArray']){
                     const fn=gl[key].bind(gl);gl[key]=(...args)=>{
-                        calls[key]++;if(key==='drawElementsInstanced')calls.instances+=args[4];return fn(...args);
+                        calls[key]++;if(key==='drawElementsInstanced')calls.instances+=args[4];
+                        if(!depth&&(key==='drawElements'||key==='drawElementsInstanced'))
+                            calls.materials[material]=(calls.materials[material]||0)+1;
+                        return fn(...args);
                     };
                 }
                 window.worldSource={song:JSON.stringify(PulseApp.song),
@@ -68,13 +81,13 @@ with tempfile.TemporaryDirectory(prefix='diva-worlds-') as temporary:
             for identity in setup['ids']:
                 value=page.evaluate('''id=>{
                     const s=worldStage,g=s.gl,calls=worldCalls;s.setCast([]);s.setStage(id);
-                    const rows=[];
+                    const rows=[];let materialReference;
                     function capture(enabled,tier){
                         s.instancing=enabled;s.prepareInstances(s.environment,tier);
                         s.render(2.75,120,{preview:true,opening:{width:640,height:360,tier}});g.finish();
                         const samples=[];
                         for(let i=0;i<3;i++){
-                            g.finish();calls.drawElements=calls.drawElementsInstanced=calls.instances=0;
+                            g.finish();calls.drawElements=calls.drawElementsInstanced=calls.instances=0;calls.materials={};
                             const start=performance.now();
                             s.render(2.75,120,{preview:true,opening:{width:640,height:360,tier}});
                             samples.push(performance.now()-start);g.finish();
@@ -87,6 +100,7 @@ with tempfile.TemporaryDirectory(prefix='diva-worlds-') as temporary:
                         return {pixels,draws:calls.drawElements+calls.drawElementsInstanced,
                             batches:calls.drawElementsInstanced,instances:calls.instances,triangles:s.trianglesSubmitted,
                             shadowDraws:s.shadowDraws,instanceDraws:s.instanceDraws,drawCalls:s.drawCalls,
+                            materials:{...calls.materials},
                             sceneryLOD:s.sceneryLOD,cinematicLighting:s.cinematicLighting,quality:s.quality,
                             width,height,lod:s.lod,cpuSubmissionMs:{samples,p50:sorted[1],p95:sorted[2]}};
                     }
@@ -96,16 +110,27 @@ with tempfile.TemporaryDirectory(prefix='diva-worlds-') as temporary:
                         for(let i=0;i<off.pixels.length;i++)if(i%4!==3){
                             difference+=Math.abs(off.pixels[i]-on.pixels[i]);if(off.pixels[i]>45)bright++;
                         }
+                        if(tier===0)materialReference=on.pixels;
                         delete off.pixels;delete on.pixels;
                         rows.push({tier,off,on,bright,pixelMAE:difference/(off.width*off.height*3)});
                     }
+                    // Negative control: feed material 0 to the existing shader without changing meshes or light.
+                    calls.flattenMaterials=true;
+                    const flat=capture(true,0);calls.flattenMaterials=false;
+                    let materialDelta=0,materialPixels=0;
+                    for(let i=0;i<flat.pixels.length;i+=4){
+                        let delta=0;for(let k=0;k<3;k++)delta+=Math.abs(flat.pixels[i+k]-materialReference[i+k]);
+                        materialDelta+=delta;if(delta)materialPixels++;
+                    }
+                    const materialControl={flatMaterials:flat.materials,changedPixels:materialPixels,
+                        pixelMAE:materialDelta/(flat.width*flat.height*3)};
                     s.instancing=true;s.prepareInstances(s.environment,0);s.adaptiveRendering=false;
                     s.setCast(['miku']);s.render(2.75,120,{preview:true});
                     const image=s.screenshot(),presentation={shadowDraws:s.shadowDraws,instanceDraws:s.instanceDraws,
                         trianglesSubmitted:s.trianglesSubmitted,drawCalls:s.drawCalls,sceneryLOD:s.sceneryLOD,
                         cinematicLighting:s.cinematicLighting,quality:s.quality};
                     s.setCast([]);s.adaptiveRendering=true;
-                    return {id,rows,image,presentation,geos:s.geos.size,newBuffers:calls.createBuffer,newVaos:calls.createVertexArray,
+                    return {id,rows,image,presentation,materialControl,geos:s.geos.size,newBuffers:calls.createBuffer,newVaos:calls.createVertexArray,
                         glError:g.getError()};
                 }''',identity)
                 OUT.mkdir(parents=True,exist_ok=True)
@@ -119,6 +144,12 @@ with tempfile.TemporaryDirectory(prefix='diva-worlds-') as temporary:
                 check(identity+' activates three cheaper LODs without buffer or VAO growth',
                     value['rows'][2]['on']['triangles']<value['rows'][1]['on']['triangles']<value['rows'][0]['on']['triangles'] and
                     value['geos']==setup['geos'] and value['newBuffers']==value['newVaos']==value['glError']==0)
+                expected=['9'] if identity=='abyss' else ['9','10']
+                check(identity+' activates its material lobes in both draw paths and differs from material 0',
+                    all(all(row[path]['materials'].get(material,0)>0 for material in expected)
+                        for row in value['rows'] for path in ['off','on']) and
+                    not any(value['materialControl']['flatMaterials'].get(material,0) for material in ['9','10']) and
+                    value['materialControl']['changedPixels']>1000 and value['materialControl']['pixelMAE']>.01)
                 reports.append(value)
             final=page.evaluate('''async()=>{
                 const s=worldStage;for(let i=0;i<3;i++)for(const id of worldIds)s.setStage(id);

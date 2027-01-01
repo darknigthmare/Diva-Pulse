@@ -106,8 +106,9 @@
     function geometry(stage,name){
         const key='world/'+name;
         if(!stage.geos.has(key+'/0')){
+            const sceneryMaterial=['pipe','elbow','ring','tank'].includes(name)?10:9;
             const levels=[0,1,2].map(tier=>{
-                const mesh=stage.upload({...shape(name,tier),worldShape:name});
+                const mesh=stage.upload({...shape(name,tier),worldShape:name,sceneryMaterial});
                 stage.geos.set(key+'/'+tier,mesh);return mesh;
             });
             levels[0].variants=[null,levels[1],levels[2]];

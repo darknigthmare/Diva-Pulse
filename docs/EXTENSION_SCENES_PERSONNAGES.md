@@ -37,6 +37,7 @@ Les archives conservent les références de variantes, même si le catalogue n�
 | --- | --- |
 | Instancing GPU | Géométries répétées des nouveaux décors. Comparaison activée/désactivée sur la même image. |
 | LOD | Trois versions des maillages courbes, partage du cache et diminution de géométrie vérifiée. |
+| Matériaux de décor | Réponses GGX métalliques et diélectriques rugueuses du moteur, transmises au dessin classique et aux lots instanciés. Les trois LOD conservent le même matériau. |
 | Occlusion de présentation | Masquage des groupes devant les danseurs. Ce mécanisme reste distinct d’un moteur universel de collision de caméra. |
 | Albédo MMD | Textures originales, UV, mipmaps et résolution adaptée au budget existant. |
 | Ombres, brume et rayons | Chemins cinéma existants du moteur. Les niveaux de qualité et les options de réduction d’effets restent actifs. |

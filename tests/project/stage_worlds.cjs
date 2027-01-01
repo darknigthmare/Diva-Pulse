@@ -58,7 +58,7 @@ test('Four opt-in worlds reset scenery state and leave all existing stages to th
     }
     assert.equal(stage.prepared,4);
 });
-test('Curved meshes have finite UVs, unit normals and outward, nondegenerate triangles at all three LODs',()=>{
+test('Curved meshes retain normals, UVs, winding and authored material lobes at all three LODs',()=>{
     const stage=fixture();
     for(const preset of W.PRESETS)W.mount(stage,preset.id,preset,api);
     const high=[...stage.geos.entries()].filter(([name])=>name.startsWith('world/')&&name.endsWith('/0'));
@@ -66,6 +66,7 @@ test('Curved meshes have finite UVs, unit normals and outward, nondegenerate tri
     for(const [name,base] of high){
         let previous=Infinity;
         for(const [tier,mesh] of [base,...base.variants.slice(1)].entries()){
+            assert.equal(mesh.sceneryMaterial,['pipe','elbow','ring','tank'].includes(base.worldShape)?10:9,name+' material LOD '+tier);
             const {positions:p,normals:n,uv,indices:f}=mesh;
             assert.equal(p.length,n.length,name);assert.equal(uv.length,p.length/3*2,name);
             assert.ok(p.every(Number.isFinite),name);assert.ok(n.every(Number.isFinite),name);
@@ -84,6 +85,7 @@ test('Curved meshes have finite UVs, unit normals and outward, nondegenerate tri
             }
         }
     }
+    for(const [name,mesh] of stage.geos)if(!name.startsWith('world/'))assert.equal(mesh.sceneryMaterial,undefined,name);
 });
 test('Worlds retain distinct silhouettes, bounded geometry caches and a lower-triangle fallback',()=>{
     const stage=fixture(),signatures=new Set(),counts=[];
