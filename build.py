@@ -84,6 +84,7 @@ def assemble(root=ROOT, *, creations=False):
         'PERFORMERART': 'performer-art.js',
         'PERFORMERS': 'performers.js',
         'STAGEFLAT': 'stage-flat.js',
+        'STUDIOSCULPT': 'studio-geometry.js',
         'STUDIOROSTER': 'studio-roster.js',
         'STAGELAYOUT': 'stage-layout.js',
         'STAGEDIRECTION': 'stage-direction.js',

@@ -1547,7 +1547,7 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
  <section id="settings" role="main" aria-label="Réglages" class="view settings-view"><div class="eyebrow">04 / SYSTEM SETTINGS</div><h1>À TON <em>TEMPO.</em></h1><button id="lastIssue" hidden>Consulter la dernière erreur de cette session</button><div class="settings-grid"><section class="panel"><h3 aria-level="2">AUDIO & SYNCHRONISATION</h3><label>Volume musique <output id="musicVolumeOut"></output><input id="musicVolume" type="range" min="0" max="1" step=".01"></label><label>Volume des touches<input id="sfxVolume" type="range" min="0" max=".6" step=".01"></label><div class="two-col"><label>Compensation saisie (ms)<input id="inputOffset" type="number" min="-500" max="500" step="1"></label><label>Décalage visuel (ms)<input id="visualOffset" type="number" min="-500" max="500" step="1"></label></div><p class="muted">Saisie positive : compense une frappe systématiquement tardive. Le décalage propre à chaque partition reste indépendant.</p><label class="check"><input id="outputClock" type="checkbox"> Synchroniser sur la sortie audio estimée</label><p id="clockInfo" class="muted"></p>
 <label class="check"><input id="steadyAudio" type="checkbox" aria-describedby="audioBufferInfo"> Demander une réserve de 40 ms en cas de coupures</label>
 <p id="audioBufferInfo" class="muted" role="status"></p><button id="calibrateButton" class="secondary">Calibrer en rythme</button>
-<div id="latencyProfiles" hidden><label>Profils de compensation<select id="latencyProfile"></select></label><p class="muted" id="latencyDetail"></p><div class="buttons"><button id="recallLatency">Appliquer le profil</button><button id="removeLatency">Supprimer le profil</button></div></div></section><section class="panel"><h3 aria-level="2">AFFICHAGE & ACCESSIBILITÉ</h3><label class="check"><input id="contrastNotes" type="checkbox"> Assombrir la scène et renforcer les cibles du HUD moderne</label><label class="check"><input id="hitSound" type="checkbox"> Sons sur les frappes manuelles</label><label class="check"><input id="earlyLate" type="checkbox"> Indicateur avance / retard</label><label>Vitesse d’approche<select id="approachSpeed"><option value=".75">0,75× · plus lent</option><option value="1">1× · partition originale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label>Qualité 3D<select id="graphicsQuality"><option value="0">Rythme prioritaire · scène figée en partie</option><option value="1">Économie</option><option value="1.5">Équilibrée</option><option value="2">Haute</option></select></label><label class="check"><input type="checkbox" id="cinematicLighting" aria-describedby="lightingHint"> Rendu cinéma</label><small id="lightingHint">Ombres et brume dès la qualité équilibrée, rayons volumétriques en haute qualité. Les effets réduits désactivent cet éclairage. Décoche pour retrouver la scène V37.</small>
+<div id="latencyProfiles" hidden><label>Profils de compensation<select id="latencyProfile"></select></label><p class="muted" id="latencyDetail"></p><div class="buttons"><button id="recallLatency">Appliquer le profil</button><button id="removeLatency">Supprimer le profil</button></div></div></section><section class="panel"><h3 aria-level="2">AFFICHAGE & ACCESSIBILITÉ</h3><label class="check"><input id="contrastNotes" type="checkbox"> Assombrir la scène et renforcer les cibles du HUD moderne</label><label class="check"><input id="hitSound" type="checkbox"> Sons sur les frappes manuelles</label><label class="check"><input id="earlyLate" type="checkbox"> Indicateur avance / retard</label><label>Vitesse d’approche<select id="approachSpeed"><option value=".75">0,75× · plus lent</option><option value="1">1× · partition originale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label>Qualité 3D<select id="graphicsQuality"><option value="0">Rythme prioritaire · scène figée en partie</option><option value="1">Économie</option><option value="1.5">Équilibrée</option><option value="2">Haute</option></select></label><label class="check"><input type="checkbox" id="cinematicLighting" aria-describedby="lightingHint"> Rendu cinéma</label><small id="lightingHint">Modèles détaillés du studio, ombres et brume dès la qualité équilibrée, rayons volumétriques en haute qualité. Les effets réduits désactivent cet éclairage. Décoche pour retrouver la scène V37.</small>
 <label class="check"><input type="checkbox" id="concertDetails" aria-describedby="concertHint"> Détails de concert en qualité Haute</label>
 <small id="concertHint">Reflets du sol, halos, ombres de contact et éclairage rythmé. Les détails se coupent si la fluidité baisse. Le mode adaptatif limite aussi la définition sur écran tactile.</small>
 <details id="concertOptics">
@@ -9403,6 +9403,25 @@ root.PulseStagePost=StagePost;
  * and lips are drawn in the head's own UV space, then lit on the 3D surface. */
 (function(root){
     'use strict';
+    const studioIds=new Set(['miku','rin','len','luka','kaito','meiko']);
+    const studioActors=new WeakMap();
+    function studioActor(actor){
+        let result=studioActors.get(actor);
+        if(result)return result;
+        const mature=['luka','meiko','kaito'].includes(actor.id);
+        const profiles={
+            miku:{iris:'#29c8c0',blush:'#d89294',lip:'#aa6675',eyeWidth:1,eyeHeight:.92},
+            rin:{iris:'#5f9ec4',blush:'#df9691',lip:'#b77273',eyeWidth:1.04,eyeHeight:.94},
+            len:{iris:'#4b9ebd',blush:'#d59a8a',lip:'#ab7474',eyeWidth:.94,eyeHeight:.82},
+            luka:{iris:'#5e9fbb',blush:'#d793a6',lip:'#b86483',eyeWidth:1,eyeHeight:.8},
+            kaito:{iris:'#4b8ace',blush:'#d49e93',lip:'#a7747b',eyeWidth:.96,eyeHeight:.72},
+            meiko:{iris:'#995844',blush:'#da8e83',lip:'#ac5c66',eyeWidth:1,eyeHeight:.82}
+        };
+        result={...actor,...profiles[actor.id],studio:true,mature,
+            brow:actor.hair,ink:'#272538',coat:actor.accent,light:'#f5fcff'};
+        studioActors.set(actor,result);
+        return result;
+    }
     function canvas(w,h){
         const surface=document.createElement('canvas');
         surface.width=w;
@@ -9445,6 +9464,104 @@ root.PulseStagePost=StagePost;
         const line=new Path2D(data);
         if(fill){g.fillStyle=fill;g.fill(line);}
         if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke(line);}
+    }
+    function studioEye(g,a,side,p){
+        const lid=Math.max(.012,(1-.98*p.blink)*(1-p.soften));
+        g.save();
+        g.translate(side*66,166);
+        g.scale(side*a.eyeWidth,a.eyeHeight);
+        g.rotate(side*p.slope*.8+(a.mature?-.09:-.035));
+        g.translate(0,8*(1-lid));
+        // Iris, tear film and lashes share one moving aperture.
+        const hood='M-39 3 C-26 -27 9 -34 39 -19 C36 10 20 25 -3 25 C-22 25 -34 16 -39 3 Z';
+        g.save();
+        g.scale(1,lid);
+        path(g,hood,'#fff9f5','#9d7379',.8);
+        g.clip(new Path2D(hood));
+        const sclera=g.createLinearGradient(0,-29,0,25);
+        sclera.addColorStop(0,'#a4a4b9');
+        sclera.addColorStop(.4,'#eeeaf1');
+        sclera.addColorStop(.75,'#fffaf5');
+        sclera.addColorStop(1,'#eee5e9');
+        g.fillStyle=sclera;g.fillRect(-45,-35,92,68);
+        const cx=side*p.gaze*11-2,cy=-p.vertical*7-1;
+        oval(g,cx,cy,24.5,28,'#242b39');
+        const color=g.createRadialGradient(cx,cy+6,3,cx,cy,27);
+        color.addColorStop(0,a.iris);
+        color.addColorStop(.7,a.iris);
+        color.addColorStop(1,'#253044');
+        oval(g,cx,cy,22.5,26,color);
+        g.save();
+        g.beginPath();g.ellipse(cx,cy,22,25.5,0,0,Math.PI*2);g.clip();
+        for(let i=0;i<42;i++){
+            const angle=i*Math.PI*2/42;
+            const inner=9+(i%3)*1.3,outer=23+(i%4)*.7;
+            g.strokeStyle=i%3?'#e7f7ef55':'#27324488';g.lineWidth=i%3?.55:1;
+            g.beginPath();
+            g.moveTo(cx+Math.cos(angle)*inner,cy+Math.sin(angle)*inner*1.14);
+            g.lineTo(cx+Math.cos(angle+.025)*outer,cy+Math.sin(angle+.025)*outer*1.14);
+            g.stroke();
+        }
+        const shade=g.createLinearGradient(0,-30,0,27);
+        shade.addColorStop(0,'#172234d9');shade.addColorStop(.57,'#17223400');
+        g.fillStyle=shade;g.fillRect(-45,-35,92,70);
+        oval(g,cx,cy-2,9,17,'#162234');
+        oval(g,cx,cy+18,11,3.8,'#d7f8e988');
+        oval(g,cx-side*8,cy-11,6,6.8,'#fffdf9');
+        oval(g,cx+side*11,cy+7,2.4,2.7,'#fffdf3');
+        g.restore();
+        // A soft lid shadow remains attached to the socket when looking aside.
+        path(g,'M-41 2 C-28 -31 10 -37 41 -21',null,'#3b273a55',5);
+        path(g,'M-34 16 Q1 35 33 12',null,'#e1acaf',1.2);
+        g.restore();
+        g.save();g.scale(1,Math.max(.09,lid));
+        path(g,'M-40 5 C-28 -28 7 -39 39 -22 L49 -27 L42 -16 L49 -18 L39 -8 C32 -27 4 -29 -16 -18 Q-31 -8 -40 5Z','#2a2535');
+        if(a.id!=='len'&&a.id!=='kaito')path(g,'M33 -23 L41 -33 L38 -19 M39 -18 L48 -24 L42 -12',null,'#2a2535',1.8);
+        g.restore();
+        if(lid<.18)path(g,'M-37 0 Q0 8 41 -3',null,'#2a2535',3);
+        else path(g,'M-32 19 Q1 31 30 18',null,'#946d7a',.9);
+        g.translate(0,-8*(1-lid)-p.lift*7);
+        g.rotate(side*p.slope);
+        path(g,a.mature?'M-33 -49 Q4 -61 37 -48 Q6 -57 -31 -44Z':
+            'M-32 -47 Q4 -62 36 -46 Q3 -55 -31 -43Z',a.brow);
+        g.restore();
+    }
+    function studioPortrait(g,a,p){
+        g.save();
+        g.scale(g.canvas.width/768,g.canvas.height/320);
+        g.translate(384,0);
+        g.fillStyle=a.skin;g.fillRect(-384,0,768,320);
+        // Gentle painted form supports the actual nose and cheek geometry.
+        const skin=g.createLinearGradient(0,28,0,319);
+        skin.addColorStop(0,a.blush+'55');skin.addColorStop(.35,a.blush+'00');
+        skin.addColorStop(.73,a.blush+'00');skin.addColorStop(1,a.blush+'60');
+        g.fillStyle=skin;g.fillRect(-384,0,768,320);
+        for(const side of [-1,1]){
+            const x=side*98,y=202-5*p.smile;
+            const cheek=g.createRadialGradient(x,y,0,x,y,40);
+            cheek.addColorStop(0,a.blush+'48');cheek.addColorStop(1,a.blush+'00');
+            oval(g,x,y,44,22,cheek,-side*.1);
+            studioEye(g,a,side,p);
+        }
+        const nose=g.createRadialGradient(2,197,1,2,197,17);
+        nose.addColorStop(0,a.blush+'48');nose.addColorStop(1,a.blush+'00');
+        oval(g,3,199,17,9,nose);
+        path(g,'M-4 201 Q-1 204 4 200',null,a.blush+'a0',1.2);
+        oval(g,-2,194,3,1.3,'#fffaf0a0');
+        g.translate(0,233-p.smile*5);
+        const width=24+9*p.smile+Math.max(-10,Math.min(14,p.width*490));
+        g.scale(Math.max(.45,width/30),1);
+        const lift=2+p.smile*7;
+        const lip='M-30 '+(-lift)+' Q-15 '+(1-p.open*20)+' 0 '+(-p.open*18)+
+            ' Q16 '+(1-p.open*20)+' 30 '+(-lift)+' Q15 '+(3+p.open*28)+
+            ' 0 '+(3+p.open*28)+' Q-16 '+(3+p.open*28)+' -30 '+(-lift)+'Z';
+        path(g,lip,p.open>.12?'#643e4d':a.lip,a.lip,1.5);
+        if(p.open>.25){
+            g.save();g.clip(new Path2D(lip));
+            oval(g,0,18*p.open,19,6,'#d88b92');
+            oval(g,0,-12*p.open-3,24,7,'#fff8ec');g.restore();
+        }else path(g,'M-15 4 Q0 8 15 3',null,'#fff5ed80',1.2);
+        g.restore();
     }
     function eye(g,a,side,p){
         const iris=a.iris;
@@ -9490,6 +9607,7 @@ root.PulseStagePost=StagePost;
         g.restore();
     }
     function portrait(g,a,p){
+        if(a.studio)return studioPortrait(g,a,p);
         g.save();
         g.scale(g.canvas.width/768,g.canvas.height/320);
         g.translate(384,0);
@@ -9573,7 +9691,26 @@ root.PulseStagePost=StagePost;
         let entry=store.get(id);
         if(entry?.generation===stage.contextGeneration)return entry.texture;
         const g=canvas(384,192);
-        g.fillStyle='#eeeef8';g.fillRect(0,0,384,192);
+        g.fillStyle=studioIds.has(id)?'#f2f2f5':'#eeeef8';g.fillRect(0,0,384,192);
+        if(studioIds.has(id)){
+            // Neutral woven albedo multiplies the authored colour in the stage.
+            // Fine seams disappear naturally in the generated mip levels.
+            for(let y=0;y<192;y+=3){
+                g.fillStyle=y%2?'#ffffff20':'#7777860d';g.fillRect(0,y,384,1);
+            }
+            for(let x=0;x<384;x+=3){
+                g.fillStyle=x%2?'#ffffff18':'#77778609';g.fillRect(x,0,1,192);
+            }
+            const seam=id==='luka'?'#d8c49b':id==='meiko'?'#cab7b3':'#bdc9d3';
+            for(const x of [18,366]){
+                g.strokeStyle=seam;g.lineWidth=.8;g.beginPath();g.moveTo(x,0);g.lineTo(x,192);g.stroke();
+                g.strokeStyle='#ffffffa0';g.setLineDash([2,3]);
+                g.beginPath();g.moveTo(x+2,0);g.lineTo(x+2,192);g.stroke();g.setLineDash([]);
+            }
+            if(id==='miku'||id==='kaito')for(let y=8;y<192;y+=10)for(let x=28;x<357;x+=10){
+                oval(g,x+(y%20?5:0),y,.65,.65,'#8a9eaf20');
+            }
+        }else{
         for(let j=0;j<6;j++)for(let i=0;i<16;i++){
             g.save();
             g.translate(i*24+(j%2?0:12),j*27+16);
@@ -9592,12 +9729,13 @@ root.PulseStagePost=StagePost;
             g.fillStyle='#b295ac';g.fillRect(0,y,384,3);
             g.fillStyle='#fff9cb';g.fillRect(0,y-3,384,2);
         }
+        }
         entry={texture:create(gl),ctx:g,generation:stage.contextGeneration};
         update(gl,entry);
         store.set(id,entry);
         return entry.texture;
     }
-    root.PulsePerformerArt={face,expression,fabric,portrait2D};
+    root.PulsePerformerArt={face,expression,fabric,portrait2D,studioActor};
 })(globalThis);
 </script><script>/* ART-01. Three original vocalists. All meshes and prints are generated
  * locally. One unit of scale is the same as in the Auto Show stage rig. */
@@ -10143,12 +10281,194 @@ root.PulseStagePost=StagePost;
     }
     root.PulseFlatCast={draw,backdrop,icon};
 })(globalThis);
+</script><script>/* ART-01. Continuous profiles for the studio cast, measured in stage units.
+ * The original joint origins and facial UV layout remain the animation contract. */
+(function (root) {
+    'use strict';
+    const TAU = Math.PI * 2;
+    const profiles = {
+        head: [
+            [-.318,.002,.003,.121],[-.308,.061,.075,.121],[-.29,.108,.122,.098],
+            [-.237,.171,.189,.076],[-.168,.237,.239,.038],[-.08,.273,.264,.015],
+            [-.038,.283,.274,.006],[.008,.29,.278,0],[.073,.29,.284,-.004],
+            [.144,.277,.28,-.015],[.228,.233,.242,-.021],[.289,.166,.183,-.025],
+            [.333,.091,.102,-.03],[.35,.002,.003,-.03]
+        ],
+        tunic: [
+            [-.389,.231,.16],[-.381,.28,.19],[-.23,.243,.16],[-.142,.214,.15],
+            [-.045,.22,.151],[.115,.258,.174,.009],[.233,.294,.206,.029],
+            [.332,.287,.192,.019],[.43,.327,.16],[.475,.301,.145],
+            [.514,.188,.128],[.532,.098,.094]
+        ],
+        yoke: [[-.123,.239,.116,.005],[-.086,.303,.162],[-.029,.318,.183],
+            [.082,.304,.195],[.166,.275,.173],[.213,.257,.16]],
+        thigh: [[-.63,.081,.09],[-.571,.093,.092],[-.49,.104,.104],[-.245,.132,.137],
+            [-.09,.141,.15],[.036,.138,.146],[.093,.081,.089]],
+        shin: [[-.604,.075,.092],[-.472,.075,.078],[-.37,.085,.092,-.008],
+            [-.196,.109,.116,-.024],[-.105,.096,.105,-.015],[.008,.092,.093]],
+        boot: [[-.56,.092,.101],[-.515,.099,.098],[-.409,.093,.104,-.009],
+            [-.199,.117,.127,-.025],[-.058,.114,.122,-.012],[-.04,.113,.121,-.011]],
+        trouser: [[-.535,.158,.18,.014],[-.519,.163,.183,.015],[-.436,.154,.166,.016],
+            [-.203,.123,.14,-.018],[-.039,.111,.117,-.007],[.019,.111,.112]],
+        jacket: [[-.205,.248,.18],[-.175,.296,.211],[-.06,.307,.221],
+            [.193,.341,.245,.023],[.277,.341,.239,.026],[.437,.357,.182],
+            [.501,.308,.181],[.544,.212,.149]],
+        skirt: [[-.427,.429,.355],[-.397,.419,.348],[-.321,.406,.334],
+            [-.195,.372,.283],[-.058,.323,.247],[.071,.299,.212],[.155,.249,.178]],
+        sleeve: [[-.387,.098,.096],[-.36,.129,.124],[-.28,.151,.148],[-.109,.162,.169],
+            [-.011,.141,.152],[.049,.108,.112],[.094,.036,.041]],
+        forearm: [[-.374,.055,.049],[-.344,.054,.052],[-.185,.069,.073],
+            [-.086,.082,.08],[-.013,.079,.078],[.018,.067,.071]],
+        'hair-lock': [[-1,.001,.001,.10,.045],[-.95,.02,.005,.10,.043],
+            [-.83,.062,.010,.09,.028],[-.62,.095,.012,.07,0],
+            [-.37,.10,.015,.048,-.012],[-.12,.095,.014,.025,-.005],[0,.09,.013,0,0]],
+        palm: [[-.13,.022,.012],[-.119,.041,.022],[-.081,.054,.025],
+            [-.025,.05,.024],[.015,.035,.021]],
+        finger: [[-1,.002,.002],[-.96,.041,.042],[-.85,.055,.055],
+            [-.61,.062,.059],[-.48,.06,.062],[-.23,.067,.063],[0,.068,.066]],
+        shoe: [[-.075,.105,.174,.003],[-.07,.119,.197,.003],[-.052,.12,.20,0],
+            [-.021,.113,.187,.003],[.012,.094,.153,-.014],[.047,.063,.095,-.047],
+            [.075,.045,.054,-.057]],
+        leaf: [[-.5,.008,.008,0,.074],[-.27,.263,.14,0,.038],[-.05,.413,.225,.083],
+            [.162,.494,.208,.067,-.02],[.352,.364,.152,.029],[.5,.009,.009]],
+        lapel: [[-.5,.005,.006],[ -.32,.092,.036],[.06,.16,.043],[.31,.119,.038],[.5,.008,.008]],
+        tie: [[-.5,.003,.004],[ -.4,.068,.012],[.25,.04,.016],[.5,.038,.015]],
+        'coat-panel': [[-.5,.14,.026,.025],[-.46,.159,.035,.021],
+            [-.12,.149,.032,.006],[.26,.126,.026,-.008],[.5,.11,.022,-.012]]
+    };
+    const keys = [...Object.keys(profiles), 'hair-cap'];
+    const prepared = new Map();
+    function prepare(name) {
+        if (prepared.has(name)) return prepared.get(name);
+        const source = profiles[name];
+        const rows = source.map(row => Array.from({length:5}, (_,i) => row[i] || 0));
+        const slopes = rows.map(() => [0,0,0,0,0]);
+        // Monotone cubic Hermite derivatives prevent a narrow wrist or nose
+        // profile from overshooting into an inverted section between samples.
+        for (let col=1; col<5; col++) {
+            for (let i=0; i<rows.length; i++) {
+                if (!i) slopes[i][col]=(rows[1][col]-rows[0][col])/(rows[1][0]-rows[0][0]);
+                else if (i===rows.length-1)
+                    slopes[i][col]=(rows[i][col]-rows[i-1][col])/(rows[i][0]-rows[i-1][0]);
+                else {
+                    const h0=rows[i][0]-rows[i-1][0], h1=rows[i+1][0]-rows[i][0];
+                    const d0=(rows[i][col]-rows[i-1][col])/h0, d1=(rows[i+1][col]-rows[i][col])/h1;
+                    const w0=2*h1+h0, w1=h1+2*h0;
+                    slopes[i][col]=d0*d1<=0 ? 0 : (w0+w1)/(w0/d0+w1/d1);
+                }
+            }
+        }
+        const model={rows,slopes};
+        prepared.set(name,model);
+        return model;
+    }
+    function rowAt(model,y) {
+        const {rows,slopes}=model;
+        let i=0;
+        while(i<rows.length-2 && y>rows[i+1][0]) i++;
+        const h=rows[i+1][0]-rows[i][0], t=(y-rows[i][0])/h, t2=t*t, t3=t2*t;
+        return [y,...[1,2,3,4].map(col =>
+            (2*t3-3*t2+1)*rows[i][col]+(t3-2*t2+t)*h*slopes[i][col]
+            +(-2*t3+3*t2)*rows[i+1][col]+(t3-t2)*h*slopes[i+1][col])];
+    }
+    function surface(name,model,v,angle) {
+        if (name==='hair-cap') {
+            const hem=-.16+.31*Math.exp(-angle*angle/1.05);
+            const polar=(1-v)*Math.acos((hem-.045)/.338)+.003;
+            const flow=1+.006*Math.cos(angle*26+Math.sin(polar)*2)*Math.sin(polar);
+            return [Math.sin(angle)*Math.sin(polar)*.318*flow,
+                .045+.338*Math.cos(polar),-.020+Math.cos(angle)*Math.sin(polar)*.320*flow];
+        }
+        const rows=model.rows;
+        const y=rows[0][0]+v*(rows.at(-1)[0]-rows[0][0]);
+        const [,rx,rz,dz,dx]=rowAt(model,y);
+        let fold=1;
+        if(name==='skirt') fold+=.045*Math.cos(16*angle)*Math.min(1,Math.max(0,(.119-y)*3.2));
+        if(name==='hair-lock') fold+=.014*Math.cos(8*angle+v*1.7)*Math.sin(v*Math.PI);
+        let z=dz+rz*fold*Math.cos(angle);
+        if(name==='head') {
+            const gaussian=(cy,sy,ca,sa)=>Math.exp(-(((y-cy)/sy)**2)-((angle-ca)/sa)**2);
+            z+=.018*gaussian(.005,.15,0,.15)+.04*gaussian(-.059,.037,0,.11);
+            z+=.006*gaussian(-.148,.021,0,.25);
+            for(const side of [-1,1]) {
+                z-=.009*gaussian(.008,.05,side*.4,.21);
+                z+=.016*gaussian(-.09,.07,side*.56,.25);
+            }
+        }
+        return [dx+rx*fold*Math.sin(angle),y,z];
+    }
+    function shape(name,tier=0) {
+        if(!keys.includes(name)||!Number.isInteger(tier)||tier<0||tier>2)
+            throw Error('Sculpture de studio inconnue ou détail invalide.');
+        const model=name==='hair-cap'?null:prepare(name);
+        const radial=(name==='head'?[64,40,24]:name==='hair-cap'?[64,40,24]:
+            name==='skirt'?[64,40,24]:name==='finger'?[10,8,6]:
+            name==='hair-lock'?[18,12,8]:name==='palm'?[20,14,10]:[28,18,12])[tier];
+        const subdivisions=(name==='finger'||name==='hair-lock'?[2,1,1]:[3,2,1])[tier];
+        const samples=[];
+        if(model) {
+            const rows=model.rows, lo=rows[0][0],span=rows.at(-1)[0]-lo;
+            for(let i=0;i<rows.length-1;i++)
+                for(let j=0;j<subdivisions;j++) samples.push((rows[i][0]+(rows[i+1][0]-rows[i][0])*j/subdivisions-lo)/span);
+            samples.push(1);
+        }else {
+            const count=[24,16,10][tier];
+            for(let i=0;i<=count;i++)samples.push(i/count);
+        }
+        const positions=[],normals=[],uv=[],indices=[];
+        const last=samples.length-1;
+        for(let i=0;i<=last;i++)for(let j=0;j<=radial;j++) {
+            const v=samples[i],angle=TAU*(j/radial-.5);
+            const point=surface(name,model,v,angle);
+            const l=surface(name,model,v,angle-.00001),r=surface(name,model,v,angle+.00001);
+            const down=surface(name,model,Math.max(0,v-.00001),angle);
+            const up=surface(name,model,Math.min(1,v+.00001),angle);
+            const a=r.map((x,k)=>x-l[k]),b=up.map((x,k)=>x-down[k]);
+            const normal=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+            const length=Math.hypot(...normal);
+            positions.push(...point);
+            normals.push(...normal.map(x=>x/length));
+            uv.push(j/radial+(name==='head'?.45*Math.sin(angle)/TAU:0),1-v);
+            const k=i*(radial+1)+j,next=k+radial+1;
+            if(i<last&&j<radial)indices.push(k,k+1,next,next,k+1,next+1);
+        }
+        // Separate cap vertices preserve the sharp crease at sewn hems and soles.
+        for(const row of [0,last]) {
+            if(!row && (name==='skirt'||name==='hair-cap'))continue;
+            const sign=row===0?-1:1,center=positions.length/3;
+            const rim=Array.from({length:radial},(_,j)=>positions.slice((row*(radial+1)+j)*3,(row*(radial+1)+j)*3+3));
+            const middle=[0,0,0];
+            for(const point of rim)for(let k=0;k<3;k++)middle[k]+=point[k]/radial;
+            positions.push(...middle);normals.push(0,sign,0);uv.push(.5,row===0?.97:.03);
+            for(let j=0;j<radial;j++) {
+                positions.push(...rim[j]);normals.push(0,sign,0);
+                uv.push(.5+.4*Math.sin(j/radial*TAU),.5+.4*Math.cos(j/radial*TAU));
+                const a=center+1+j,b=center+1+(j+1)%radial;
+                if(row===0)indices.push(center,b,a);else indices.push(center,a,b);
+            }
+        }
+        return {positions:new Float32Array(positions),normals:new Float32Array(normals),
+            uv:new Float32Array(uv),indices:new Uint32Array(indices)};
+    }
+    function mesh(stage,key,tier=0) {
+        const id='studio-sculpt-'+key+'-'+tier;
+        if(!stage.geos.has(id)) {
+            const geo=stage.upload(shape(key,tier));
+            geo.studioSculpt=key;
+            stage.geos.set(id,geo);
+        }
+        return stage.geos.get(id);
+    }
+    const api={keys,shape,mesh};
+    root.PulseStudioGeometry=api;
+    if(typeof module==='object'&&module.exports)module.exports=api;
+})(globalThis);
 </script><script>/* The full V37 studio retains the original silhouettes from the supplied
  * project. The separate Créations package omits this entire module. */
 (function(root){
     'use strict';
     const AVATARS = [{ id: 'miku', name: 'MIKU', full: 'Hatsune Miku', hair: '#42dbcd', accent: '#29e5d1', style: 'twintails', outfit: 'skirt', skin: '#ffe5d4' }, { id: 'rin', name: 'RIN', full: 'Kagamine Rin', hair: '#ffd76b', accent: '#ffbc40', style: 'bow', outfit: 'shorts', skin: '#ffe7d7' }, { id: 'len', name: 'LEN', full: 'Kagamine Len', hair: '#ffe079', accent: '#ffce50', style: 'spikes', outfit: 'shorts', skin: '#ffe4ce' }, { id: 'luka', name: 'LUKA', full: 'Megurine Luka', hair: '#f2a6cf', accent: '#ed92ca', style: 'long', outfit: 'dress', skin: '#ffe5db' }, { id: 'kaito', name: 'KAITO', full: 'KAITO', hair: '#508ee5', accent: '#51a5ff', style: 'short', outfit: 'coat', skin: '#ffe6d2' }, { id: 'meiko', name: 'MEIKO', full: 'MEIKO', hair: '#874d46', accent: '#f36f80', style: 'bob', outfit: 'skirt', skin: '#ffe1c9' }];
-    function rig(stage,id,costume,{node,add,quatEuler}){
+    function rigLegacy(stage,id,costume,{node,add,quatEuler}){
         let a = AVATARS.find(a => a.id === id) || AVATARS[0], r = node(id), skin = a.skin, hair = a.hair, accent = a.accent, dark = costume === 'snow' ? '#f4f4ff' : costume === 'noir' ? '#17151f' : '#252839', cloth = costume === 'neon' ? '#253247' : costume === 'snow' ? '#f0f3ff' : costume === 'noir' ? '#30263c' : a.id === 'meiko' ? '#bb4259' : a.id === 'kaito' ? '#eff2ff' : '#c8d2e2';
         let body = add(r, node('hip', [0, 1.33, 0])), torso = add(body, node('torso', [0, .39, 0]));
         const m = (par, k, c, p, s, g = 0) => {
@@ -10269,6 +10589,217 @@ root.PulseStagePost=StagePost;
         r.avatar = a;
         return r;
     }
+    function rig(stage,id,costume,{node,add,quatEuler},slot=0){
+        const a=AVATARS.find(actor=>actor.id===id)||AVATARS[0];
+        const art=root.PulsePerformerArt,G=root.PulseStudioGeometry;
+        const snow=costume==='snow',noir=costume==='noir',neon=costume==='neon';
+        const gold='#d3b46e',white='#f6f5ee';
+        const classic=a.id==='luka'?'#27232e':a.id==='meiko'?'#bb4259':a.id==='kaito'?'#e7ebfa':'#d7e0e8';
+        const dark=snow?'#bac8db':noir?'#17151f':'#252839';
+        const cloth=snow?'#f0f3ff':noir?'#30263c':neon?'#1f293d':classic;
+        const edge=a.id==='luka'&&!neon&&!snow?gold:a.accent;
+        const shine=neon?.45:.06;
+        const r=node(a.id),hinge=(parent,name,p)=>add(parent,node(name,p));
+        const shape=(parent,kind,c,p=[0,0,0],s=[1,1,1],rot=null,glow=0,material='fabric')=>{
+            const n=stage.mesh(parent,kind,c,p,s,glow);
+            n.studioSurface=material;
+            if(material==='skin')n.material=1;
+            if(rot)n.q=quatEuler(...rot);
+            return n;
+        };
+        const section=(parent,name,c,p=[0,0,0],s=[1,1,1],rot=null,glow=0,material='fabric')=>{
+            const geo=G.keys.includes(name)?G.mesh(stage,name):root.PulsePerformerGeometry.mesh(stage,name);
+            return shape(parent,geo,c,p,s,rot,glow,material);
+        };
+        const orb=(parent,c,p,s,rot=null,glow=0,material='fabric')=>shape(parent,'orb',c,p,s,rot,glow,material);
+        const tube=(parent,c,p,s,rot=null,glow=0,material='fabric')=>shape(parent,'tube',c,p,s,rot,glow,material);
+        const trim=(parent,c,p,s,rot=null,glow=0)=>shape(parent,'ceramic',c,p,s,rot,glow,'metal');
+        const lock=(parent,c,p,s,rot=null)=>section(parent,'hair-lock',c,p,s,rot,0,'hair');
+        const body=hinge(r,'hip',[0,1.33,0]),torso=hinge(body,'torso',[0,.39,0]);
+        const head=hinge(torso,'head',[0,.91,.01]);
+        head.s=[.9,.9,.9];
+        const arms=[],legs=[],hands=[],tails=[],fingers=[];
+        const face=art.face(stage,art.studioActor(a),slot);
+        const skull=section(head,'head','#ffffff',[0,0,0],[1,1,1],null,0,'skin');
+        skull.texture=face.texture;
+        const fabric=art.fabric(stage,a.id);
+        const shirt=section(torso,'tunic',cloth);
+        shirt.texture=fabric;
+        section(body,'yoke',a.id==='meiko'?cloth:dark);
+        tube(torso,a.skin,[0,.615,.005],[.176,.252,.175],null,0,'skin');
+        // The tailored waist follows the body profile rather than a rectangular block.
+        tube(body,dark,[0,.075,0],[.592,.075,.405]);
+        tube(body,edge,[0,.081,0],[.596,.014,.411],null,shine,'metal');
+        for(const side of [-1,1]){
+            const panel=section(torso,'leaf',a.id==='kaito'?edge:dark,[side*.264,.037,.006],[.101,.62,.34],[0,side*.19,-side*.04]);
+            panel.texture=fabric;
+            if(!['meiko','luka'].includes(a.id)){
+                section(torso,'leaf',white,[side*.105,.406,.163],[.152,.26,.055],[-.18,side*.26,-side*.65]);
+                trim(torso,edge,[side*.091,.401,.203],[.019,.211,.015],[-.1,0,-side*.6],shine);
+            }
+        }
+        if(a.id==='luka'){
+            section(body,'skirt',dark,[0,0,0],[1.02,1.48,1.02]).texture=fabric;
+            tube(body,gold,[0,-.415,0],[.857,.027,.69],null,.04,'metal');
+            for(const side of [-1,1]){
+                section(torso,'leaf',gold,[side*.196,.288,.154],[.065,.6,.05],[-.08,side*.48,-side*.16],.03,'metal');
+                section(torso,'leaf',dark,[side*.156,.473,.123],[.181,.19,.076],[0,side*.3,-side*.5]);
+            }
+            for(let j=0;j<4;j++)orb(torso,gold,[0,.307-j*.087,.225-j*.009],[.025,.025,.02],null,.03,'metal');
+        }else if(a.outfit==='coat'){
+            const jacket=section(torso,'jacket',cloth,[0,0,-.01],[1.01,1.03,1.01]);
+            jacket.texture=fabric;
+            for(const side of [-1,1]){
+                section(body,'coat-panel',cloth,[side*.195,-.27,.13],[1.15,1.08,1.4],[.02,side*.08,-side*.10]).texture=fabric;
+                trim(torso,edge,[side*.282,.015,.19],[.018,.54,.017],[0,side*.4,-side*.10],shine);
+            }
+            section(body,'coat-panel',cloth,[0,-.25,-.20],[2.05,1.0,1.2],[.02,0,0]).texture=fabric;
+            tube(torso,edge,[0,.557,.006],[.403,.101,.347]);
+            const scarf=hinge(torso,'scarf',[-.191,.517,-.14]);tails.push(scarf);
+            section(scarf,'leaf',edge,[-.09,-.29,-.075],[.144,.78,.063],[.19,.25,-.2]);
+            section(scarf,'leaf',edge,[.02,-.18,-.116],[.12,.61,.054],[.28,-.3,.22]);
+            for(let j=0;j<3;j++)trim(scarf,white,[-.11+j*.03,-.594,-.055],[.015,.052,.014],[.12,0,-.2]);
+        }else{
+            const tie=a.id==='meiko'?gold:edge;
+            section(torso,'leaf',tie,[0,.253,.22],a.id==='meiko'?[.055,.141,.032]:[.093,.393,.029],[.03,0,0],shine,'fabric');
+            orb(torso,tie,[0,.458,.165],[.068,.068,.045],[0,0,.785],shine,'fabric');
+            if(a.outfit==='skirt'||snow){
+                section(body,'skirt',a.id==='meiko'?cloth:dark,[0,-.017,0],[1.05,.89,1]);
+                tube(body,edge,[0,-.389,0],[.892,.023,.70],null,shine,'metal');
+                // The fine piping shares the pleated hem without floating blocks.
+                for(let j=0;j<16;j++){
+                    const angle=j*Math.PI/8;
+                    trim(body,edge,[Math.sin(angle)*.411,-.354,Math.cos(angle)*.332],
+                        [.014,.047,.015],[0,angle,0],shine);
+                }
+            }
+        }
+        // Hair has a single fitted scalp and individually swept, tapered locks.
+        section(head,'hair-cap',a.hair,[0,0,0],[1,1,1],null,0,'hair');
+        const bangs=a.style==='short'?[[-.17,.23,-.16],[-.085,.25,-.04],[.006,.26,.13],[.10,.23,.21],[.18,.21,.20]]:
+            [[-.17,.25,-.25],[-.085,.26,-.12],[.006,.30,.05],[.10,.25,.18],[.18,.23,.25]];
+        bangs.forEach(([x,length,turn],j)=>{
+            const y=.295-.14*Math.abs(x);
+            lock(head,a.hair,[x,y,.216-.14*Math.abs(x)],
+                [j===2?.90:.77,length,.80],[-.15,turn*.35,turn*.47]);
+        });
+        if(a.style==='twintails'){
+            for(const side of [-1,1]){
+                const t=hinge(head,'hair-tail',[side*.283,.195,-.11]);tails.push(t);
+                trim(t,dark,[0,-.005,0],[.145,.144,.139],[0,.1,side*.23]);
+                trim(t,edge,[side*.067,-.005,.014],[.017,.122,.113],[0,.1,side*.23],shine);
+                for(let j=0;j<3;j++){
+                    lock(t,a.hair,[side*(.015+.025*j),-.035,-.028+j*.029],
+                        [1.50-j*.30,1.52-j*.12,2.1-j*.35],[.055+j*.014,side*.33,-side*(.13+j*.044)]);
+                }
+            }
+        }else if(a.style==='long'){
+            for(let j=0;j<9;j++){
+                const angle=(j-4)*.249;
+                const t=hinge(head,'hair-tail',[Math.sin(angle)*.261,.191,-.20-Math.cos(angle)*.044]);
+                tails.push(t);
+                lock(t,a.hair,[0,0,0],[.87,1.22+.16*Math.cos(angle),.93],[.03,angle*.24,-angle*.047]);
+            }
+        }else{
+            const count=a.style==='bob'?9:7;
+            for(let j=0;j<count;j++){
+                const angle=Math.PI*(.28+1.44*j/(count-1));
+                const x=Math.sin(angle)*.26,z=Math.cos(angle)*.246;
+                lock(head,a.hair,[x,.236,z],[.62,a.style==='bob'?.65:.44,.76],[.04,angle,.08*Math.sign(x)]);
+            }
+            if(a.style==='spikes'){
+                for(let j=0;j<6;j++){
+                    const t=(j-2.5)/2.5;
+                    lock(head,a.hair,[t*.146,.264,-.105],[.52,.40-.06*Math.abs(t),.73],[.14,t*.21,Math.PI-t*.43]);
+                }
+            }
+            if(a.style==='bow'){
+                for(const side of [-1,1]){
+                    section(head,'leaf',white,[side*.143,.394,.006],[.30,.204,.092],[0,0,side*.64]);
+                    section(head,'leaf',white,[side*.098,.34,-.065],[.105,.255,.041],[.06,side*.3,-side*.39]);
+                }
+                trim(head,white,[0,.389,.036],[.082,.103,.071],[0,0,.07]);
+            }
+        }
+        // Receivers are chamfered; the microphone boom follows three short chords.
+        for(const side of [-1,1]){
+            orb(head,a.skin,[side*.274,-.018,.001],[.073,.143,.078],null,0,'skin');
+            trim(head,dark,[side*.305,.036,-.018],[.071,.153,.127],[0,side*.13,0]);
+            trim(head,edge,[side*.34,.038,-.007],[.014,.111,.087],[0,side*.13,0],shine);
+        }
+        const boom=[[-.316,.012,.038],[-.313,-.092,.147],[-.199,-.148,.254],[-.083,-.131,.291]];
+        for(let j=1;j<boom.length;j++){
+            const from=boom[j-1],to=boom[j],d=to.map((v,k)=>v-from[k]);
+            const length=Math.hypot(...d),q=Math.hypot(d[2],d[0],length+d[1]);
+            const n=tube(head,dark,from.map((v,k)=>(v+to[k])*.5),[.009,length+.003,.009],null,0,'metal');
+            n.q=[d[2]/q,0,-d[0]/q,(length+d[1])/q];
+        }
+        orb(head,dark,boom.at(-1),[.047,.028,.029],null,0,'fabric');
+        for(const side of [-1,1]){
+            const shoulder=hinge(torso,'arm',[side*.36,.43,0]);arms.push(shoulder);
+            section(shoulder,'sleeve',a.skin,[0,-.049,0],[.56,.98,.56],null,0,'skin');
+            if(a.id!=='miku'&&a.id!=='luka'){
+                const sleeve=section(shoulder,'sleeve',cloth,[0,0,0],a.id==='kaito'?[.78,1.13,.77]:[.75,.55,.75]);
+                sleeve.texture=fabric;
+                tube(shoulder,edge,[0,a.id==='kaito'?-.399:-.207,0],[.215,.024,.208],null,shine,'metal');
+            }
+            const elbow=shoulder.elbow=hinge(shoulder,'elbow',[0,-.45,0]);
+            const gloves=a.id==='miku'||a.id==='luka'||noir;
+            section(elbow,'forearm',gloves?dark:a.skin,[0,0,0],[1,1,1],null,0,gloves?'fabric':'skin');
+            if(gloves){
+                section(elbow,'sleeve',dark,[0,-.035,0],[.62,.94,.62]).texture=fabric;
+                tube(elbow,edge,[0,-.339,0],[.169,.024,.175],null,shine,'metal');
+                trim(elbow,edge,[side*.073,-.193,.018],[.014,.13,.032],[0,0,-side*.07],shine);
+            }
+            const hand=hinge(elbow,'hand',[0,-.37,.005]);hands.push(hand);
+            section(hand,'palm',a.skin,[0,0,0],[1,1,1],null,0,'skin');
+            for(let j=0;j<4;j++){
+                const x=(j-1.5)*.026,length=[.075,.096,.09,.069][j];
+                const finger=hinge(hand,'finger-'+j,[x,-.115,.001]);
+                finger.q=quatEuler(.08+j*.025,0,side*(j-1.5)*.047);
+                fingers.push(finger);
+                section(finger,'finger',a.skin,[0,0,0],[.15,length,.145],null,0,'skin');
+                shape(finger,'ceramic','#efc9bd',[0,-length*.77,.013],[.012,.024,.005],[.1,0,0],0,'skin');
+            }
+            const thumb=hinge(hand,'thumb',[-side*.047,-.034,.018]);
+            thumb.q=quatEuler(.34,0,-side*.59);fingers.push(thumb);
+            section(thumb,'finger',a.skin,[0,0,0],[.21,.077,.20],null,0,'skin');
+            const hip=hinge(body,'leg',[side*.185,-.10,0]);legs.push(hip);
+            section(hip,'thigh',a.skin,[0,0,0],[.86,1,.86],null,0,'skin');
+            if(a.outfit==='shorts'){
+                section(hip,'thigh',dark,[0,.022,0],[1.12,.49,1.12]).texture=fabric;
+                tube(hip,edge,[0,-.268,0],[.261,.023,.276],null,shine,'metal');
+                trim(hip,edge,[side*.145,-.097,.015],[.014,.25,.03],[0,0,-side*.09],shine);
+            }
+            const knee=hip.knee=hinge(hip,'knee',[0,-.60,0]);
+            const boots=a.id!=='luka';
+            section(knee,'shin',boots?dark:a.skin,[0,0,0],[.9,1,.9],null,0,boots?'fabric':'skin');
+            if(boots){
+                section(knee,'boot',dark,[0,.08,0],[1.04,1.15,1.03]).texture=fabric;
+                tube(knee,edge,[0,.04,-.012],[.237,.022,.253],null,shine,'metal');
+                trim(knee,edge,[side*.108,-.284,-.014],[.011,.38,.014],[0,0,0],shine);
+            }
+            const shoe=knee.shoe=section(knee,'shoe',a.id==='luka'?gold:dark,[0,-.57,.08],[1,1,1]);
+            shoe.contactHalfHeight=.075;
+            section(shoe,'shoe',dark,[0,-.038,0],[1.035,.33,1.035]);
+            trim(shoe,edge,[0,-.026,.111],[.175,.012,.019],[.05,0,0],shine);
+            for(let j=0;j<3;j++)trim(shoe,a.id==='luka'?dark:edge,[0,.035-j*.008,.072+j*.024],[.11,.009,.009],[.1,0,0],shine);
+        }
+        if(neon){
+            for(const side of [-1,1])trim(torso,edge,[side*.262,.153,.188],[.015,.326,.015],[0,side*.37,-side*.055],.48);
+        }else if(snow){
+            tube(torso,white,[0,.537,.005],[.429,.089,.37]);
+            for(let j=0;j<5;j++)orb(torso,'#ffffff',[(j-2)*.068,.522,.171],[.095,.071,.074]);
+        }else if(noir){
+            tube(head,dark,[0,.346,0],[.782,.043,.63]);
+            tube(head,dark,[0,.441,-.017],[.462,.185,.40]);
+            tube(head,edge,[0,.381,-.017],[.469,.025,.409],null,.06,'metal');
+        }
+        r.parts={body,torso,head,arms,legs,hands,fingers,tails,face,portrait:face,eyes:[]};
+        r.avatar=a;r.baseX=r.p[0];
+        r.studioSculpt=true;r.sculpted=true;
+        return r;
+    }
     function flat(g,scene,i,cast,phase,swing,accent){
         // Stylized stage mannequin with separate limbs and hair, not official art.
         g.strokeStyle='#192b42';g.lineWidth=20;for(const side of [-1,1]){g.beginPath();g.moveTo(side*15,-100);g.lineTo(side*(18+swing*10),-52);g.lineTo(side*27,0);g.stroke();g.strokeStyle=accent;g.lineWidth=3;g.beginPath();g.moveTo(side*27,-4);g.lineTo(side*40,-4);g.stroke();g.strokeStyle='#192b42';g.lineWidth=20;}
@@ -10278,7 +10809,7 @@ root.PulseStagePost=StagePost;
         if(['miku','luka'].includes(cast[i]))for(const side of [-1,1]){g.fillStyle=accent;g.beginPath();g.moveTo(side*21,-210);g.bezierCurveTo(side*54,-189,side*(43+swing*20),-139,side*36,-99);g.lineTo(side*27,-112);g.bezierCurveTo(side*29,-155,side*25,-181,side*18,-195);g.closePath();g.fill();}
         g.fillStyle='#10263c';for(const side of [-1,1]){g.beginPath();g.ellipse(side*8,-201,3,5,0,0,Math.PI*2);g.fill();}g.strokeStyle='#97687d';g.lineWidth=1.5;g.beginPath();g.arc(0,-191,4,0,Math.PI);g.stroke();
     }
-    const api={cast:AVATARS,rig,flat};
+    const api={cast:AVATARS,rig,rigLegacy,flat};
     root.PulseStudioRoster=api;
     if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);
@@ -10835,6 +11366,7 @@ vec3 landscape(){
     if(root.PulseEnsemble)AVATARS.push(...root.PulseEnsemble.cast);
     if(studio&&root.PulsePerformers)AVATARS.push(...root.PulsePerformers.cast);
     const defaultAvatar=AVATARS[0]?.id;
+    const SCULPT_MATERIAL={skin:7,hair:8,fabric:9,metal:10};
     const substitutions=new Map(studio?[]:[
         ['miku','solea'],['rin','ambra'],['len','prisme'],
         ['luka','corail'],['kaito','onde'],['meiko','silex']
@@ -11077,6 +11609,45 @@ void main() {
                   +linearRGB(uSpecular.rgb)*spot*irradiance;
         }
         if(uMaterial==3 && vTint.a==0.)color=gltfLight(albedo,n,view,lit);
+        if(uMaterial>=7 && uMaterial<=10){
+            // Authored studio surfaces use different lobes under the same linear key light.
+            // The broad sky fill preserves the face between the animated stage lights.
+            vec3 halfVector=normalize(key+view+vec3(1e-6));
+            float nh=max(0.,dot(n,halfVector));
+            float nv=max(.01,dot(n,view));
+            float nl=max(0.,ndl);
+            float sky=.26+.10*max(0.,n.y);
+            float rough=uMaterial==7?.54:uMaterial==8?.31:uMaterial==10?.23:.76;
+            float a2=pow(rough,4.);
+            float denom=nh*nh*(a2-1.)+1.;
+            float distribution=a2/(3.141593*denom*denom);
+            float k=pow(rough+1.,2.)/8.;
+            float geometry=(nv/(nv*(1.-k)+k))*(nl/(nl*(1.-k)+k));
+            vec3 f0=uMaterial==10?mix(vec3(.12),albedo,.67):vec3(.035);
+            vec3 fresnel=f0+(1.-f0)*pow(1.-max(0.,dot(view,halfVector)),5.);
+            vec3 spec=distribution*geometry*fresnel/max(.05,4.*nv*nl);
+            float keyDiffuse=nl*lit;
+            if(uMaterial==7)keyDiffuse=mix(keyDiffuse,max(0.,(ndl+.32)/1.32)*lit,.36);
+            if(uMaterial==8){
+                // Fine fibres follow the mesh UVs instead of the screen direction.
+                float fibre=sin(vUV.x*1820.+sin(vUV.y*19.)*.7);
+                albedo*=.82+.022*fibre+.08*smoothstep(.03,.94,vUV.y);
+            }
+            color=albedo*(vec3(sky)+uLightColor*uLightIntensity*keyDiffuse)
+                +min(spec,vec3(1.7))*uLightColor*uLightIntensity*nl*lit
+                +albedo*vTint.a;
+            if(uMaterial==7){
+                vec3 transmission=exp(-thickness*vec3(5.,12.,24.))*max(0.,-ndl);
+                color+=albedo*vec3(.42,.14,.08)*transmission*uLightColor*uLightIntensity;
+            }
+            if(uMaterial==8){
+                vec2 dx=dFdx(vUV),dy=dFdy(vUV);
+                vec3 tangent=normalize(dFdy(vWorld)*dx.x-dFdx(vWorld)*dy.x+vec3(1e-8));
+                float strand=pow(max(0.,1.-abs(dot(tangent,halfVector))),28.);
+                color+=albedo*strand*.16*nl*lit*uLightIntensity;
+            }
+            color+=linearRGB(uAccent)*rim*(uMaterial==8?.055:.025)*uLightIntensity;
+        }
         if(uWash.w>0.){
             // Two moving lights on opposite sides of the apron, in linear RGB.
             vec3 a=uWash.xyz-vWorld, b=vec3(-uWash.x,uWash.y,1.-uWash.z)-vWorld;
@@ -11340,6 +11911,7 @@ void main() {
             return this.resourceMetrics;
         }
         lodMesh(n,tier){
+            if(tier&&n.geo.studioSculpt)return root.PulseStudioGeometry.mesh(this,n.geo.studioSculpt,tier);
             if(tier&&n.geo.performer)return root.PulsePerformerGeometry.mesh(this,n.geo.performer,tier);
             if(tier&&n.geo.variants)return n.geo.variants[tier]||n.geo.variants[1]||n.geo;
             const name=n.geo.primitive;
@@ -11353,10 +11925,13 @@ void main() {
             const api={node,add,quatEuler};
             if(actor?.coat)return root.PulsePerformers.build(this,actor,costume,slot,api);
             if(actor?.case)return root.PulseEnsemble.build(this,actor,costume,api);
-            if(studio&&actor)return studio.rig(this,actor.id,costume,api);
+            if(studio&&actor){
+                const sculpt=this.cinematicLighting!==false&&root.PulseStudioGeometry&&root.PulsePerformerArt;
+                return sculpt?studio.rig(this,actor.id,costume,api,slot):studio.rigLegacy(this,actor.id,costume,api);
+            }
             throw Error('Aucun interprète disponible.');
         }
-        setCast(ids, costume = this.costume) { this.cast = ids.slice(0, 3); this.costume = costume; if (!this.available)
+        setCast(ids, costume = this.costume) { this.cast = ids.slice(0, 3); this.costume = costume; this.studioSculpted=this.cinematicLighting!==false; if (!this.available)
             return; this.performers = node('performers'); this.rigs = []; this.cast.forEach((id, i) => { let r = this.rig(id, Array.isArray(costume) ? costume[i] || 'classic' : costume,i); r.p = [this.cast.length === 1 ? 0 : this.cast.length === 2 ? (i === 0 ? -.75 : .75) : [0, -1.65, 1.65][i], 0, this.cast.length === 3 && i > 0 ? -.35 : 0]; if (this.cast.length === 3)
             r.s = [.91, .91, .91]; r.baseX=r.p[0];r.baseZ=r.p[2];add(this.performers, r); this.rigs.push(r); }); }
         // One VAO and stream per repeated primitive, retained across stage changes.
@@ -11560,7 +12135,7 @@ void main() {
             legs.forEach((hip,i)=>{
                 const knee=hip.knee,shoe=knee.shoe;
                 const rise=Math.max(0,i?-step:step);
-                const down=body.p[1]+hip.p[1]-(floor+shoe.s[1]/2+rise);
+                const down=body.p[1]+hip.p[1]-(floor+(shoe.contactHalfHeight??.5)*shoe.s[1]+rise);
                 const forward=.65*rise,thigh=-knee.p[1],shin=.57;
                 const bend=Math.acos(C.clamp((down*down+forward*forward-thigh*thigh-shin*shin)/(2*thigh*shin),-1,1));
                 const angle=-Math.atan2(forward,down)-Math.atan2(shin*Math.sin(bend),thigh+shin*Math.cos(bend));
@@ -11804,6 +12379,8 @@ void main() {
         render(time = 0, bpm = 120, { menu = false, preview = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0, opening=null, orbitAngle=null } = {}) {
             if (!this.available)
                 return;
+            // Switching the existing cinema option also restores the archived silhouettes.
+            if(studio&&typeof this.studioSculpted==='boolean'&&this.studioSculpted!==(this.cinematicLighting!==false))this.setCast(this.cast,this.costume);
             // V31: sample the audition clock at render time, not from an older UI timer.
             const directorClock=this.directorClock?.();
             if(directorClock){this.directorPreview=directorClock.time;bpm=directorClock.bpm;beat=directorClock.beat;}
@@ -12034,7 +12611,7 @@ void main() {
                 gl.uniform1i(this.u.Texture, !!n.texture);
                 if (n.texture) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, n.texture); }
                 if (!depth) {
-                    gl.uniform1i(this.u.Material, layer || n.material || 0);
+                    gl.uniform1i(this.u.Material, layer || (cinema && n.studioSurface ? SCULPT_MATERIAL[n.studioSurface] : n.material) || 0);
                     if(n.pbr){
                         gl.uniform2fv(this.u.Pbr,n.pbr);
                         gl.uniform1i(this.u.MetalTexture,!!n.metalMap);

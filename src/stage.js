@@ -145,6 +145,7 @@
     if(root.PulseEnsemble)AVATARS.push(...root.PulseEnsemble.cast);
     if(studio&&root.PulsePerformers)AVATARS.push(...root.PulsePerformers.cast);
     const defaultAvatar=AVATARS[0]?.id;
+    const SCULPT_MATERIAL={skin:7,hair:8,fabric:9,metal:10};
     const substitutions=new Map(studio?[]:[
         ['miku','solea'],['rin','ambra'],['len','prisme'],
         ['luka','corail'],['kaito','onde'],['meiko','silex']
@@ -387,6 +388,45 @@ void main() {
                   +linearRGB(uSpecular.rgb)*spot*irradiance;
         }
         if(uMaterial==3 && vTint.a==0.)color=gltfLight(albedo,n,view,lit);
+        if(uMaterial>=7 && uMaterial<=10){
+            // Authored studio surfaces use different lobes under the same linear key light.
+            // The broad sky fill preserves the face between the animated stage lights.
+            vec3 halfVector=normalize(key+view+vec3(1e-6));
+            float nh=max(0.,dot(n,halfVector));
+            float nv=max(.01,dot(n,view));
+            float nl=max(0.,ndl);
+            float sky=.26+.10*max(0.,n.y);
+            float rough=uMaterial==7?.54:uMaterial==8?.31:uMaterial==10?.23:.76;
+            float a2=pow(rough,4.);
+            float denom=nh*nh*(a2-1.)+1.;
+            float distribution=a2/(3.141593*denom*denom);
+            float k=pow(rough+1.,2.)/8.;
+            float geometry=(nv/(nv*(1.-k)+k))*(nl/(nl*(1.-k)+k));
+            vec3 f0=uMaterial==10?mix(vec3(.12),albedo,.67):vec3(.035);
+            vec3 fresnel=f0+(1.-f0)*pow(1.-max(0.,dot(view,halfVector)),5.);
+            vec3 spec=distribution*geometry*fresnel/max(.05,4.*nv*nl);
+            float keyDiffuse=nl*lit;
+            if(uMaterial==7)keyDiffuse=mix(keyDiffuse,max(0.,(ndl+.32)/1.32)*lit,.36);
+            if(uMaterial==8){
+                // Fine fibres follow the mesh UVs instead of the screen direction.
+                float fibre=sin(vUV.x*1820.+sin(vUV.y*19.)*.7);
+                albedo*=.82+.022*fibre+.08*smoothstep(.03,.94,vUV.y);
+            }
+            color=albedo*(vec3(sky)+uLightColor*uLightIntensity*keyDiffuse)
+                +min(spec,vec3(1.7))*uLightColor*uLightIntensity*nl*lit
+                +albedo*vTint.a;
+            if(uMaterial==7){
+                vec3 transmission=exp(-thickness*vec3(5.,12.,24.))*max(0.,-ndl);
+                color+=albedo*vec3(.42,.14,.08)*transmission*uLightColor*uLightIntensity;
+            }
+            if(uMaterial==8){
+                vec2 dx=dFdx(vUV),dy=dFdy(vUV);
+                vec3 tangent=normalize(dFdy(vWorld)*dx.x-dFdx(vWorld)*dy.x+vec3(1e-8));
+                float strand=pow(max(0.,1.-abs(dot(tangent,halfVector))),28.);
+                color+=albedo*strand*.16*nl*lit*uLightIntensity;
+            }
+            color+=linearRGB(uAccent)*rim*(uMaterial==8?.055:.025)*uLightIntensity;
+        }
         if(uWash.w>0.){
             // Two moving lights on opposite sides of the apron, in linear RGB.
             vec3 a=uWash.xyz-vWorld, b=vec3(-uWash.x,uWash.y,1.-uWash.z)-vWorld;
@@ -650,6 +690,7 @@ void main() {
             return this.resourceMetrics;
         }
         lodMesh(n,tier){
+            if(tier&&n.geo.studioSculpt)return root.PulseStudioGeometry.mesh(this,n.geo.studioSculpt,tier);
             if(tier&&n.geo.performer)return root.PulsePerformerGeometry.mesh(this,n.geo.performer,tier);
             if(tier&&n.geo.variants)return n.geo.variants[tier]||n.geo.variants[1]||n.geo;
             const name=n.geo.primitive;
@@ -663,10 +704,13 @@ void main() {
             const api={node,add,quatEuler};
             if(actor?.coat)return root.PulsePerformers.build(this,actor,costume,slot,api);
             if(actor?.case)return root.PulseEnsemble.build(this,actor,costume,api);
-            if(studio&&actor)return studio.rig(this,actor.id,costume,api);
+            if(studio&&actor){
+                const sculpt=this.cinematicLighting!==false&&root.PulseStudioGeometry&&root.PulsePerformerArt;
+                return sculpt?studio.rig(this,actor.id,costume,api,slot):studio.rigLegacy(this,actor.id,costume,api);
+            }
             throw Error('Aucun interprète disponible.');
         }
-        setCast(ids, costume = this.costume) { this.cast = ids.slice(0, 3); this.costume = costume; if (!this.available)
+        setCast(ids, costume = this.costume) { this.cast = ids.slice(0, 3); this.costume = costume; this.studioSculpted=this.cinematicLighting!==false; if (!this.available)
             return; this.performers = node('performers'); this.rigs = []; this.cast.forEach((id, i) => { let r = this.rig(id, Array.isArray(costume) ? costume[i] || 'classic' : costume,i); r.p = [this.cast.length === 1 ? 0 : this.cast.length === 2 ? (i === 0 ? -.75 : .75) : [0, -1.65, 1.65][i], 0, this.cast.length === 3 && i > 0 ? -.35 : 0]; if (this.cast.length === 3)
             r.s = [.91, .91, .91]; r.baseX=r.p[0];r.baseZ=r.p[2];add(this.performers, r); this.rigs.push(r); }); }
         // One VAO and stream per repeated primitive, retained across stage changes.
@@ -870,7 +914,7 @@ void main() {
             legs.forEach((hip,i)=>{
                 const knee=hip.knee,shoe=knee.shoe;
                 const rise=Math.max(0,i?-step:step);
-                const down=body.p[1]+hip.p[1]-(floor+shoe.s[1]/2+rise);
+                const down=body.p[1]+hip.p[1]-(floor+(shoe.contactHalfHeight??.5)*shoe.s[1]+rise);
                 const forward=.65*rise,thigh=-knee.p[1],shin=.57;
                 const bend=Math.acos(C.clamp((down*down+forward*forward-thigh*thigh-shin*shin)/(2*thigh*shin),-1,1));
                 const angle=-Math.atan2(forward,down)-Math.atan2(shin*Math.sin(bend),thigh+shin*Math.cos(bend));
@@ -1114,6 +1158,8 @@ void main() {
         render(time = 0, bpm = 120, { menu = false, preview = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0, opening=null, orbitAngle=null } = {}) {
             if (!this.available)
                 return;
+            // Switching the existing cinema option also restores the archived silhouettes.
+            if(studio&&typeof this.studioSculpted==='boolean'&&this.studioSculpted!==(this.cinematicLighting!==false))this.setCast(this.cast,this.costume);
             // V31: sample the audition clock at render time, not from an older UI timer.
             const directorClock=this.directorClock?.();
             if(directorClock){this.directorPreview=directorClock.time;bpm=directorClock.bpm;beat=directorClock.beat;}
@@ -1344,7 +1390,7 @@ void main() {
                 gl.uniform1i(this.u.Texture, !!n.texture);
                 if (n.texture) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, n.texture); }
                 if (!depth) {
-                    gl.uniform1i(this.u.Material, layer || n.material || 0);
+                    gl.uniform1i(this.u.Material, layer || (cinema && n.studioSurface ? SCULPT_MATERIAL[n.studioSurface] : n.material) || 0);
                     if(n.pbr){
                         gl.uniform2fv(this.u.Pbr,n.pbr);
                         gl.uniform1i(this.u.MetalTexture,!!n.metalMap);

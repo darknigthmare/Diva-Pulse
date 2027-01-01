@@ -21,7 +21,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "9c4389e80a59ca200cf984f291a37cf808cc7de2727e0fd580548a94983ee836"
+          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -59,11 +59,11 @@
       "source": {
         "albedo": {
           "path": "src/performer-art.js",
-          "sha256": "0fbee0a72a8f9bfefbfc71d868be7af0dec046c49d69079bdac979568da98f74"
+          "sha256": "7f1e5c0c18b5e9ebe3031d48accfccc274e2e29deb8aa320fbfa54b6b08e812e"
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "9c4389e80a59ca200cf984f291a37cf808cc7de2727e0fd580548a94983ee836"
+          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -101,11 +101,11 @@
       "source": {
         "albedo": {
           "path": "src/performer-art.js",
-          "sha256": "0fbee0a72a8f9bfefbfc71d868be7af0dec046c49d69079bdac979568da98f74"
+          "sha256": "7f1e5c0c18b5e9ebe3031d48accfccc274e2e29deb8aa320fbfa54b6b08e812e"
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "9c4389e80a59ca200cf984f291a37cf808cc7de2727e0fd580548a94983ee836"
+          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -147,7 +147,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "9c4389e80a59ca200cf984f291a37cf808cc7de2727e0fd580548a94983ee836"
+          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -189,7 +189,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "9c4389e80a59ca200cf984f291a37cf808cc7de2727e0fd580548a94983ee836"
+          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -227,11 +227,11 @@
       "source": {
         "albedo": {
           "path": "src/performer-art.js",
-          "sha256": "0fbee0a72a8f9bfefbfc71d868be7af0dec046c49d69079bdac979568da98f74"
+          "sha256": "7f1e5c0c18b5e9ebe3031d48accfccc274e2e29deb8aa320fbfa54b6b08e812e"
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "9c4389e80a59ca200cf984f291a37cf808cc7de2727e0fd580548a94983ee836"
+          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -1676,9 +1676,9 @@
           "sha256": "a650cfaaa0f4236f136f97e1321a6143e229f0f8d4247c276e9eb12235c06df6"
         },
         {
-          "bytes": 8585,
+          "bytes": 15632,
           "path": "src/performer-art.js",
-          "sha256": "0fbee0a72a8f9bfefbfc71d868be7af0dec046c49d69079bdac979568da98f74"
+          "sha256": "7f1e5c0c18b5e9ebe3031d48accfccc274e2e29deb8aa320fbfa54b6b08e812e"
         },
         {
           "bytes": 14678,
@@ -1739,9 +1739,9 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 140885,
+          "bytes": 143841,
           "path": "src/stage.js",
-          "sha256": "9c4389e80a59ca200cf984f291a37cf808cc7de2727e0fd580548a94983ee836"
+          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
         },
         {
           "bytes": 8086,
@@ -1961,9 +1961,9 @@
       "license": "Droits sur les personnages, noms et signes distinctifs non établis ici.",
       "source": [
         {
-          "bytes": 10202,
+          "bytes": 23153,
           "path": "src/studio-roster.js",
-          "sha256": "fdc2a60c85211801226e988cf820abb864073402fc61eeb99e0578f1b41138dc"
+          "sha256": "2ffec6d95d854664e6903d2f2d8509b2024806d8f50e72a51c667d83eefd742a"
         }
       ],
       "use": "Étude de compatibilité dans le studio. Exclu de l’édition Créations."

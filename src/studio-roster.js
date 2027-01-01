@@ -3,7 +3,7 @@
 (function(root){
     'use strict';
     const AVATARS = [{ id: 'miku', name: 'MIKU', full: 'Hatsune Miku', hair: '#42dbcd', accent: '#29e5d1', style: 'twintails', outfit: 'skirt', skin: '#ffe5d4' }, { id: 'rin', name: 'RIN', full: 'Kagamine Rin', hair: '#ffd76b', accent: '#ffbc40', style: 'bow', outfit: 'shorts', skin: '#ffe7d7' }, { id: 'len', name: 'LEN', full: 'Kagamine Len', hair: '#ffe079', accent: '#ffce50', style: 'spikes', outfit: 'shorts', skin: '#ffe4ce' }, { id: 'luka', name: 'LUKA', full: 'Megurine Luka', hair: '#f2a6cf', accent: '#ed92ca', style: 'long', outfit: 'dress', skin: '#ffe5db' }, { id: 'kaito', name: 'KAITO', full: 'KAITO', hair: '#508ee5', accent: '#51a5ff', style: 'short', outfit: 'coat', skin: '#ffe6d2' }, { id: 'meiko', name: 'MEIKO', full: 'MEIKO', hair: '#874d46', accent: '#f36f80', style: 'bob', outfit: 'skirt', skin: '#ffe1c9' }];
-    function rig(stage,id,costume,{node,add,quatEuler}){
+    function rigLegacy(stage,id,costume,{node,add,quatEuler}){
         let a = AVATARS.find(a => a.id === id) || AVATARS[0], r = node(id), skin = a.skin, hair = a.hair, accent = a.accent, dark = costume === 'snow' ? '#f4f4ff' : costume === 'noir' ? '#17151f' : '#252839', cloth = costume === 'neon' ? '#253247' : costume === 'snow' ? '#f0f3ff' : costume === 'noir' ? '#30263c' : a.id === 'meiko' ? '#bb4259' : a.id === 'kaito' ? '#eff2ff' : '#c8d2e2';
         let body = add(r, node('hip', [0, 1.33, 0])), torso = add(body, node('torso', [0, .39, 0]));
         const m = (par, k, c, p, s, g = 0) => {
@@ -124,6 +124,217 @@
         r.avatar = a;
         return r;
     }
+    function rig(stage,id,costume,{node,add,quatEuler},slot=0){
+        const a=AVATARS.find(actor=>actor.id===id)||AVATARS[0];
+        const art=root.PulsePerformerArt,G=root.PulseStudioGeometry;
+        const snow=costume==='snow',noir=costume==='noir',neon=costume==='neon';
+        const gold='#d3b46e',white='#f6f5ee';
+        const classic=a.id==='luka'?'#27232e':a.id==='meiko'?'#bb4259':a.id==='kaito'?'#e7ebfa':'#d7e0e8';
+        const dark=snow?'#bac8db':noir?'#17151f':'#252839';
+        const cloth=snow?'#f0f3ff':noir?'#30263c':neon?'#1f293d':classic;
+        const edge=a.id==='luka'&&!neon&&!snow?gold:a.accent;
+        const shine=neon?.45:.06;
+        const r=node(a.id),hinge=(parent,name,p)=>add(parent,node(name,p));
+        const shape=(parent,kind,c,p=[0,0,0],s=[1,1,1],rot=null,glow=0,material='fabric')=>{
+            const n=stage.mesh(parent,kind,c,p,s,glow);
+            n.studioSurface=material;
+            if(material==='skin')n.material=1;
+            if(rot)n.q=quatEuler(...rot);
+            return n;
+        };
+        const section=(parent,name,c,p=[0,0,0],s=[1,1,1],rot=null,glow=0,material='fabric')=>{
+            const geo=G.keys.includes(name)?G.mesh(stage,name):root.PulsePerformerGeometry.mesh(stage,name);
+            return shape(parent,geo,c,p,s,rot,glow,material);
+        };
+        const orb=(parent,c,p,s,rot=null,glow=0,material='fabric')=>shape(parent,'orb',c,p,s,rot,glow,material);
+        const tube=(parent,c,p,s,rot=null,glow=0,material='fabric')=>shape(parent,'tube',c,p,s,rot,glow,material);
+        const trim=(parent,c,p,s,rot=null,glow=0)=>shape(parent,'ceramic',c,p,s,rot,glow,'metal');
+        const lock=(parent,c,p,s,rot=null)=>section(parent,'hair-lock',c,p,s,rot,0,'hair');
+        const body=hinge(r,'hip',[0,1.33,0]),torso=hinge(body,'torso',[0,.39,0]);
+        const head=hinge(torso,'head',[0,.91,.01]);
+        head.s=[.9,.9,.9];
+        const arms=[],legs=[],hands=[],tails=[],fingers=[];
+        const face=art.face(stage,art.studioActor(a),slot);
+        const skull=section(head,'head','#ffffff',[0,0,0],[1,1,1],null,0,'skin');
+        skull.texture=face.texture;
+        const fabric=art.fabric(stage,a.id);
+        const shirt=section(torso,'tunic',cloth);
+        shirt.texture=fabric;
+        section(body,'yoke',a.id==='meiko'?cloth:dark);
+        tube(torso,a.skin,[0,.615,.005],[.176,.252,.175],null,0,'skin');
+        // The tailored waist follows the body profile rather than a rectangular block.
+        tube(body,dark,[0,.075,0],[.592,.075,.405]);
+        tube(body,edge,[0,.081,0],[.596,.014,.411],null,shine,'metal');
+        for(const side of [-1,1]){
+            const panel=section(torso,'leaf',a.id==='kaito'?edge:dark,[side*.264,.037,.006],[.101,.62,.34],[0,side*.19,-side*.04]);
+            panel.texture=fabric;
+            if(!['meiko','luka'].includes(a.id)){
+                section(torso,'leaf',white,[side*.105,.406,.163],[.152,.26,.055],[-.18,side*.26,-side*.65]);
+                trim(torso,edge,[side*.091,.401,.203],[.019,.211,.015],[-.1,0,-side*.6],shine);
+            }
+        }
+        if(a.id==='luka'){
+            section(body,'skirt',dark,[0,0,0],[1.02,1.48,1.02]).texture=fabric;
+            tube(body,gold,[0,-.415,0],[.857,.027,.69],null,.04,'metal');
+            for(const side of [-1,1]){
+                section(torso,'leaf',gold,[side*.196,.288,.154],[.065,.6,.05],[-.08,side*.48,-side*.16],.03,'metal');
+                section(torso,'leaf',dark,[side*.156,.473,.123],[.181,.19,.076],[0,side*.3,-side*.5]);
+            }
+            for(let j=0;j<4;j++)orb(torso,gold,[0,.307-j*.087,.225-j*.009],[.025,.025,.02],null,.03,'metal');
+        }else if(a.outfit==='coat'){
+            const jacket=section(torso,'jacket',cloth,[0,0,-.01],[1.01,1.03,1.01]);
+            jacket.texture=fabric;
+            for(const side of [-1,1]){
+                section(body,'coat-panel',cloth,[side*.195,-.27,.13],[1.15,1.08,1.4],[.02,side*.08,-side*.10]).texture=fabric;
+                trim(torso,edge,[side*.282,.015,.19],[.018,.54,.017],[0,side*.4,-side*.10],shine);
+            }
+            section(body,'coat-panel',cloth,[0,-.25,-.20],[2.05,1.0,1.2],[.02,0,0]).texture=fabric;
+            tube(torso,edge,[0,.557,.006],[.403,.101,.347]);
+            const scarf=hinge(torso,'scarf',[-.191,.517,-.14]);tails.push(scarf);
+            section(scarf,'leaf',edge,[-.09,-.29,-.075],[.144,.78,.063],[.19,.25,-.2]);
+            section(scarf,'leaf',edge,[.02,-.18,-.116],[.12,.61,.054],[.28,-.3,.22]);
+            for(let j=0;j<3;j++)trim(scarf,white,[-.11+j*.03,-.594,-.055],[.015,.052,.014],[.12,0,-.2]);
+        }else{
+            const tie=a.id==='meiko'?gold:edge;
+            section(torso,'leaf',tie,[0,.253,.22],a.id==='meiko'?[.055,.141,.032]:[.093,.393,.029],[.03,0,0],shine,'fabric');
+            orb(torso,tie,[0,.458,.165],[.068,.068,.045],[0,0,.785],shine,'fabric');
+            if(a.outfit==='skirt'||snow){
+                section(body,'skirt',a.id==='meiko'?cloth:dark,[0,-.017,0],[1.05,.89,1]);
+                tube(body,edge,[0,-.389,0],[.892,.023,.70],null,shine,'metal');
+                // The fine piping shares the pleated hem without floating blocks.
+                for(let j=0;j<16;j++){
+                    const angle=j*Math.PI/8;
+                    trim(body,edge,[Math.sin(angle)*.411,-.354,Math.cos(angle)*.332],
+                        [.014,.047,.015],[0,angle,0],shine);
+                }
+            }
+        }
+        // Hair has a single fitted scalp and individually swept, tapered locks.
+        section(head,'hair-cap',a.hair,[0,0,0],[1,1,1],null,0,'hair');
+        const bangs=a.style==='short'?[[-.17,.23,-.16],[-.085,.25,-.04],[.006,.26,.13],[.10,.23,.21],[.18,.21,.20]]:
+            [[-.17,.25,-.25],[-.085,.26,-.12],[.006,.30,.05],[.10,.25,.18],[.18,.23,.25]];
+        bangs.forEach(([x,length,turn],j)=>{
+            const y=.295-.14*Math.abs(x);
+            lock(head,a.hair,[x,y,.216-.14*Math.abs(x)],
+                [j===2?.90:.77,length,.80],[-.15,turn*.35,turn*.47]);
+        });
+        if(a.style==='twintails'){
+            for(const side of [-1,1]){
+                const t=hinge(head,'hair-tail',[side*.283,.195,-.11]);tails.push(t);
+                trim(t,dark,[0,-.005,0],[.145,.144,.139],[0,.1,side*.23]);
+                trim(t,edge,[side*.067,-.005,.014],[.017,.122,.113],[0,.1,side*.23],shine);
+                for(let j=0;j<3;j++){
+                    lock(t,a.hair,[side*(.015+.025*j),-.035,-.028+j*.029],
+                        [1.50-j*.30,1.52-j*.12,2.1-j*.35],[.055+j*.014,side*.33,-side*(.13+j*.044)]);
+                }
+            }
+        }else if(a.style==='long'){
+            for(let j=0;j<9;j++){
+                const angle=(j-4)*.249;
+                const t=hinge(head,'hair-tail',[Math.sin(angle)*.261,.191,-.20-Math.cos(angle)*.044]);
+                tails.push(t);
+                lock(t,a.hair,[0,0,0],[.87,1.22+.16*Math.cos(angle),.93],[.03,angle*.24,-angle*.047]);
+            }
+        }else{
+            const count=a.style==='bob'?9:7;
+            for(let j=0;j<count;j++){
+                const angle=Math.PI*(.28+1.44*j/(count-1));
+                const x=Math.sin(angle)*.26,z=Math.cos(angle)*.246;
+                lock(head,a.hair,[x,.236,z],[.62,a.style==='bob'?.65:.44,.76],[.04,angle,.08*Math.sign(x)]);
+            }
+            if(a.style==='spikes'){
+                for(let j=0;j<6;j++){
+                    const t=(j-2.5)/2.5;
+                    lock(head,a.hair,[t*.146,.264,-.105],[.52,.40-.06*Math.abs(t),.73],[.14,t*.21,Math.PI-t*.43]);
+                }
+            }
+            if(a.style==='bow'){
+                for(const side of [-1,1]){
+                    section(head,'leaf',white,[side*.143,.394,.006],[.30,.204,.092],[0,0,side*.64]);
+                    section(head,'leaf',white,[side*.098,.34,-.065],[.105,.255,.041],[.06,side*.3,-side*.39]);
+                }
+                trim(head,white,[0,.389,.036],[.082,.103,.071],[0,0,.07]);
+            }
+        }
+        // Receivers are chamfered; the microphone boom follows three short chords.
+        for(const side of [-1,1]){
+            orb(head,a.skin,[side*.274,-.018,.001],[.073,.143,.078],null,0,'skin');
+            trim(head,dark,[side*.305,.036,-.018],[.071,.153,.127],[0,side*.13,0]);
+            trim(head,edge,[side*.34,.038,-.007],[.014,.111,.087],[0,side*.13,0],shine);
+        }
+        const boom=[[-.316,.012,.038],[-.313,-.092,.147],[-.199,-.148,.254],[-.083,-.131,.291]];
+        for(let j=1;j<boom.length;j++){
+            const from=boom[j-1],to=boom[j],d=to.map((v,k)=>v-from[k]);
+            const length=Math.hypot(...d),q=Math.hypot(d[2],d[0],length+d[1]);
+            const n=tube(head,dark,from.map((v,k)=>(v+to[k])*.5),[.009,length+.003,.009],null,0,'metal');
+            n.q=[d[2]/q,0,-d[0]/q,(length+d[1])/q];
+        }
+        orb(head,dark,boom.at(-1),[.047,.028,.029],null,0,'fabric');
+        for(const side of [-1,1]){
+            const shoulder=hinge(torso,'arm',[side*.36,.43,0]);arms.push(shoulder);
+            section(shoulder,'sleeve',a.skin,[0,-.049,0],[.56,.98,.56],null,0,'skin');
+            if(a.id!=='miku'&&a.id!=='luka'){
+                const sleeve=section(shoulder,'sleeve',cloth,[0,0,0],a.id==='kaito'?[.78,1.13,.77]:[.75,.55,.75]);
+                sleeve.texture=fabric;
+                tube(shoulder,edge,[0,a.id==='kaito'?-.399:-.207,0],[.215,.024,.208],null,shine,'metal');
+            }
+            const elbow=shoulder.elbow=hinge(shoulder,'elbow',[0,-.45,0]);
+            const gloves=a.id==='miku'||a.id==='luka'||noir;
+            section(elbow,'forearm',gloves?dark:a.skin,[0,0,0],[1,1,1],null,0,gloves?'fabric':'skin');
+            if(gloves){
+                section(elbow,'sleeve',dark,[0,-.035,0],[.62,.94,.62]).texture=fabric;
+                tube(elbow,edge,[0,-.339,0],[.169,.024,.175],null,shine,'metal');
+                trim(elbow,edge,[side*.073,-.193,.018],[.014,.13,.032],[0,0,-side*.07],shine);
+            }
+            const hand=hinge(elbow,'hand',[0,-.37,.005]);hands.push(hand);
+            section(hand,'palm',a.skin,[0,0,0],[1,1,1],null,0,'skin');
+            for(let j=0;j<4;j++){
+                const x=(j-1.5)*.026,length=[.075,.096,.09,.069][j];
+                const finger=hinge(hand,'finger-'+j,[x,-.115,.001]);
+                finger.q=quatEuler(.08+j*.025,0,side*(j-1.5)*.047);
+                fingers.push(finger);
+                section(finger,'finger',a.skin,[0,0,0],[.15,length,.145],null,0,'skin');
+                shape(finger,'ceramic','#efc9bd',[0,-length*.77,.013],[.012,.024,.005],[.1,0,0],0,'skin');
+            }
+            const thumb=hinge(hand,'thumb',[-side*.047,-.034,.018]);
+            thumb.q=quatEuler(.34,0,-side*.59);fingers.push(thumb);
+            section(thumb,'finger',a.skin,[0,0,0],[.21,.077,.20],null,0,'skin');
+            const hip=hinge(body,'leg',[side*.185,-.10,0]);legs.push(hip);
+            section(hip,'thigh',a.skin,[0,0,0],[.86,1,.86],null,0,'skin');
+            if(a.outfit==='shorts'){
+                section(hip,'thigh',dark,[0,.022,0],[1.12,.49,1.12]).texture=fabric;
+                tube(hip,edge,[0,-.268,0],[.261,.023,.276],null,shine,'metal');
+                trim(hip,edge,[side*.145,-.097,.015],[.014,.25,.03],[0,0,-side*.09],shine);
+            }
+            const knee=hip.knee=hinge(hip,'knee',[0,-.60,0]);
+            const boots=a.id!=='luka';
+            section(knee,'shin',boots?dark:a.skin,[0,0,0],[.9,1,.9],null,0,boots?'fabric':'skin');
+            if(boots){
+                section(knee,'boot',dark,[0,.08,0],[1.04,1.15,1.03]).texture=fabric;
+                tube(knee,edge,[0,.04,-.012],[.237,.022,.253],null,shine,'metal');
+                trim(knee,edge,[side*.108,-.284,-.014],[.011,.38,.014],[0,0,0],shine);
+            }
+            const shoe=knee.shoe=section(knee,'shoe',a.id==='luka'?gold:dark,[0,-.57,.08],[1,1,1]);
+            shoe.contactHalfHeight=.075;
+            section(shoe,'shoe',dark,[0,-.038,0],[1.035,.33,1.035]);
+            trim(shoe,edge,[0,-.026,.111],[.175,.012,.019],[.05,0,0],shine);
+            for(let j=0;j<3;j++)trim(shoe,a.id==='luka'?dark:edge,[0,.035-j*.008,.072+j*.024],[.11,.009,.009],[.1,0,0],shine);
+        }
+        if(neon){
+            for(const side of [-1,1])trim(torso,edge,[side*.262,.153,.188],[.015,.326,.015],[0,side*.37,-side*.055],.48);
+        }else if(snow){
+            tube(torso,white,[0,.537,.005],[.429,.089,.37]);
+            for(let j=0;j<5;j++)orb(torso,'#ffffff',[(j-2)*.068,.522,.171],[.095,.071,.074]);
+        }else if(noir){
+            tube(head,dark,[0,.346,0],[.782,.043,.63]);
+            tube(head,dark,[0,.441,-.017],[.462,.185,.40]);
+            tube(head,edge,[0,.381,-.017],[.469,.025,.409],null,.06,'metal');
+        }
+        r.parts={body,torso,head,arms,legs,hands,fingers,tails,face,portrait:face,eyes:[]};
+        r.avatar=a;r.baseX=r.p[0];
+        r.studioSculpt=true;r.sculpted=true;
+        return r;
+    }
     function flat(g,scene,i,cast,phase,swing,accent){
         // Stylized stage mannequin with separate limbs and hair, not official art.
         g.strokeStyle='#192b42';g.lineWidth=20;for(const side of [-1,1]){g.beginPath();g.moveTo(side*15,-100);g.lineTo(side*(18+swing*10),-52);g.lineTo(side*27,0);g.stroke();g.strokeStyle=accent;g.lineWidth=3;g.beginPath();g.moveTo(side*27,-4);g.lineTo(side*40,-4);g.stroke();g.strokeStyle='#192b42';g.lineWidth=20;}
@@ -133,7 +344,7 @@
         if(['miku','luka'].includes(cast[i]))for(const side of [-1,1]){g.fillStyle=accent;g.beginPath();g.moveTo(side*21,-210);g.bezierCurveTo(side*54,-189,side*(43+swing*20),-139,side*36,-99);g.lineTo(side*27,-112);g.bezierCurveTo(side*29,-155,side*25,-181,side*18,-195);g.closePath();g.fill();}
         g.fillStyle='#10263c';for(const side of [-1,1]){g.beginPath();g.ellipse(side*8,-201,3,5,0,0,Math.PI*2);g.fill();}g.strokeStyle='#97687d';g.lineWidth=1.5;g.beginPath();g.arc(0,-191,4,0,Math.PI);g.stroke();
     }
-    const api={cast:AVATARS,rig,flat};
+    const api={cast:AVATARS,rig,rigLegacy,flat};
     root.PulseStudioRoster=api;
     if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);
