@@ -1390,7 +1390,10 @@ void main() {
                 gl.uniform1i(this.u.Texture, !!n.texture);
                 if (n.texture) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, n.texture); }
                 if (!depth) {
-                    gl.uniform1i(this.u.Material, layer || (cinema && n.studioSurface ? SCULPT_MATERIAL[n.studioSurface] : n.material) || 0);
+                    // Keep the existing material switch authoritative when skin is disabled.
+                    const sculptSurface=cinema&&n.studioSurface&&
+                        (n.studioSurface!=='skin'||n.material===1);
+                    gl.uniform1i(this.u.Material, layer || (sculptSurface ? SCULPT_MATERIAL[n.studioSurface] : n.material) || 0);
                     if(n.pbr){
                         gl.uniform2fv(this.u.Pbr,n.pbr);
                         gl.uniform1i(this.u.MetalTexture,!!n.metalMap);
