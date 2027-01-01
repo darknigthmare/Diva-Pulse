@@ -10813,6 +10813,76 @@ root.PulseStagePost=StagePost;
     root.PulseStudioRoster=api;
     if(typeof module==='object'&&module.exports)module.exports=api;
 })(globalThis);
+</script><script>/* Optional author model catalogue. Default builds contain no external model data. */
+(function(root){
+    'use strict';
+    root.PulseStudioModelData = null;
+    const cache=new Map();
+    function selection(scene,duration){
+        const data=root.PulseStudioModelData;
+        if(!data||scene.mmd||scene.modelAsset)return null;
+        const ids=scene.cast||[];
+        const chosen=ids.map(id=>data.models.find(m=>m.id===id));
+        if(!chosen.length||chosen.some(m=>!m))return null;
+        const files=[],assetIds=[];
+        for(const m of new Set(chosen))for(const f of m.files){
+            const id='studio-model/'+data.revision+'/'+m.id+'/'+f.name;
+            const role=/\.(pmx|pmd)$/i.test(f.name)?'model':/\.(png|jpe?g|bmp|tga|spa|sph)$/i.test(f.name)?'texture':'notice';
+            files.push({id,name:m.id+'/'+f.name,role,info:{ignoreBoundsMaterials:m.ignoreBoundsMaterials||[]}});
+            assetIds.push(id);
+        }
+        const length=Math.max(2,duration||180);
+        const slots=chosen.map((m,i)=>({modelAssetId:'studio-model/'+data.revision+'/'+m.id+'/'+m.model,
+            clips:[{start:0,end:length,motionAssetId:null,loop:true,proceduralStyle:scene.dance||'idol',
+                proceduralEnergy:.65,danceCycle:{version:1,beats:8,phase:i*.25,swing:false,crowd:chosen.length>1}}]}));
+        return {...structuredClone(scene),mmd:{id:'studio-models/'+data.revision,files,assetIds,ik:true,physics:false},
+            mmdDirector:{version:20,enabled:true,count:chosen.length,duration:length,spacing:1.7,useCamera:false,slots}};
+    }
+    function asset(id){
+        if(cache.has(id))return cache.get(id);
+        const data=root.PulseStudioModelData;
+        if(!data)return null;
+        for(const m of data.models)for(const f of m.files){
+            const key='studio-model/'+data.revision+'/'+m.id+'/'+f.name;
+            if(key!==id)continue;
+            const binary=atob(f.data),bytes=Uint8Array.from(binary,c=>c.charCodeAt(0));
+            const item={id:key,name:m.id+'/'+f.name,kind:'mmd-local-model',blob:new Blob([bytes])};
+            cache.set(key,item);
+            return item;
+        }
+        return null;
+    }
+    function credits(){
+        return (root.PulseStudioModelData?.models||[]).map(m=>({id:m.id,name:m.name,author:m.author,
+            terms:m.terms,variant:m.variant,notice:m.notice,source:m.source}));
+    }
+    function mountCredits(doc){
+        const data=root.PulseStudioModelData,host=doc.getElementById('settings');
+        if(!data||!host||doc.getElementById('authorModels'))return;
+        const panel=doc.createElement('details');panel.id='authorModels';
+        const title=doc.createElement('summary');title.textContent='Modèles 3D et notices des auteurs';panel.append(title);
+        for(const m of data.models){
+            const heading=doc.createElement('h3');heading.textContent=m.name+' · '+m.author;
+            const terms=doc.createElement('p');terms.textContent=m.variant+' — '+m.terms;
+            const link=doc.createElement('a');link.textContent='Source du modèle';
+            if(/^https:\/\//.test(m.source)){link.href=m.source;link.target='_blank';link.rel='noopener noreferrer';}
+            const details=doc.createElement('details'),label=doc.createElement('summary'),text=doc.createElement('pre');
+            label.textContent=m.noticeOriginal===false?'Informations de source disponibles':'Notice originale';details.append(label,text);text.style.whiteSpace='pre-wrap';
+            details.addEventListener('toggle',async()=>{
+                if(!details.open||text.textContent)return;
+                const file=asset('studio-model/'+data.revision+'/'+m.id+'/'+m.notice);
+                const bytes=new Uint8Array(await file.blob.arrayBuffer());
+                const enc=bytes[0]===255&&bytes[1]===254?'utf-16le':bytes[0]===254&&bytes[1]===255?'utf-16be':'utf-8';
+                try{text.textContent=new TextDecoder(enc,{fatal:true}).decode(bytes);}
+                catch{text.textContent=new TextDecoder('shift-jis').decode(bytes);}
+            });
+            panel.append(heading,terms,link,details);
+        }
+        host.append(panel);
+    }
+    root.PulseStudioModels={selection,asset,credits,mountCredits};
+    if(typeof module!=='undefined')module.exports=root.PulseStudioModels;
+})(globalThis);
 </script><script>/* ART-02. Build static V37 scenery in the original draw order.
  * The stage owns geometry, GPU resources and the per-frame animation. */
 (function(root){
@@ -12819,7 +12889,7 @@ void main() {
             this.drawCalls = (post?.calls||0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
         }
 
-        async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0, motionInfo = []) {
+        async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0, motionInfo = [], fit = {}) {
             if (!this.available) throw Error('WebGL 2 indisponible pour MMD.');
             if (!root.PulseMMD) throw Error('Runtime MMD absent.');
             const generation=this.contextGeneration||0;
@@ -12970,7 +13040,7 @@ void main() {
                 }
             }
             const morphByName=new Map(pmx.morphs.map(m=>[m.name,m]));
-            const cameraBounds=root.PulseCameraBounds.bind(pmx);
+            const cameraBounds=root.PulseCameraBounds.bind(pmx,{ignoreMaterials:fit.ignoreBoundsMaterials||[]});
             const {lo:min,hi:max}=cameraBounds.rest;
             const scale=3/(max[1]-min[1]||1);
             modelRoot.s=[scale,scale,scale];modelRoot.p=[-(min[0]+max[0])/2*scale,-min[1]*scale,-(min[2]+max[2])/2*scale];
@@ -17323,7 +17393,7 @@ function compileMotion(buffer,info){
  const motion=M.parseVmd(buffer,{full:true});
  return M.compileMotions([info?.aliases?.length?root.PulseMMDProject.restoreNames(motion,info):motion]);
 }
-async function applyDirector(app,scene){
+async function applyDirector(app,scene,readAsset=id=>app.store.get('assets',id)){
  // Even a cache hit supersedes pending uploads of an older selection.
  const generation=(app.mmdGeneration||0)+1;app.mmdGeneration=generation;
  const stage=app.stage,context=stage.contextGeneration;
@@ -17336,7 +17406,7 @@ async function applyDirector(app,scene){
  const out=[],accessories=[];
  const dispose=()=>{for(const m of [...out,...accessories])stage._disposeCustom(m);};
  try{
-  const assets=[];for(const id of scene.mmd?.assetIds||[]){const a=await app.store.get('assets',id);if(!a?.blob)throw Error('Fichier MMD absent : '+id);assets.push(a);}
+  const assets=[];for(const id of scene.mmd?.assetIds||[]){const a=await readAsset(id);if(!a?.blob)throw Error('Fichier MMD absent : '+id);assets.push(a);}
   if(!current())return true;
   const meta=new Map((scene.mmd?.files||[]).map(f=>[f.id,f]));
   const models=assets.filter(a=>meta.get(a.id)?.role==='model'),motions=assets.filter(a=>meta.get(a.id)?.role==='motion'),cameras=M.sceneFiles(assets,meta),pose=assets.find(a=>meta.get(a.id)?.role==='pose'),textures=assets.filter(a=>meta.get(a.id)?.role==='texture');
@@ -17355,7 +17425,7 @@ async function applyDirector(app,scene){
    const clips=slot.clips.length?slot.clips:[{start:Math.max(0,slot.offsetMs/1000),end:cfg.duration,motionAssetId:motionId,rate:slot.rate,motionStart:Math.max(0,-slot.offsetMs/1000)*slot.rate,transition:0,loop:scene.mmd.loop===true,camera:cfg.useCamera&&i===0}];
    if(clips.some(c=>c.motionAssetId&&!cache.has(c.motionAssetId)))throw Error('Motion de clip absente du pack.');
    const used=out.reduce((sum,m)=>sum+(m.textureBytes||0),0);
-   const info=await app.stage.loadMMD(await model.blob.arrayBuffer(),[],pose?M.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,true,used),m=info.model;
+   const info=await app.stage.loadMMD(await model.blob.arrayBuffer(),[],pose?M.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,true,used,[],{ignoreBoundsMaterials:meta.get(model.id)?.info?.ignoreBoundsMaterials||[]}),m=info.model;
    out.push(m);
    if(!current()){dispose();return true;}
    m.packId=scene.mmd.id;
@@ -18416,7 +18486,7 @@ function install(app){
  // The plan owns only extra data; source fields and charts stay unchanged.
  app.ensureAutoShow=async function(song=this.song,opts={}){if(!song)return null;const next=A.prepare(song,{enabled:this.settings.autoShowImport!==false,...opts});if(JSON.stringify(next.scene)!==JSON.stringify(song.scene)){await this.store.put('songs',next);song.scene=next.scene;}return song.scene.autoShow||null;};
  const oldDirector=root.PulseV10.applyDirector;
- root.PulseV10.applyDirector=async function(a,scene){const config=A.effectiveDirector(scene);return oldDirector(a,config?{...scene,mmdDirector:config}:scene);};
+ root.PulseV10.applyDirector=async function(a,scene,...options){const config=A.effectiveDirector(scene);return oldDirector(a,config?{...scene,mmdDirector:config}:scene,...options);};
  const oldReferences=D.assetReferences,oldRemap=D.remapScene;
  D.assetReferences=scene=>[...new Set([...oldReferences(scene),...(scene?.autoShow?.director?oldReferences({mmdDirector:scene.autoShow.director}):[])])];
  D.remapScene=function(scene,map){const s=oldRemap(scene,map),next=A.remapPlan(s,map);if(next.autoShow){next.autoShow=A.validate(next.autoShow);next.autoShow.snapshots=A.snapshots(next);}return next;};
@@ -20491,10 +20561,27 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
         box.lo[axis]=Math.min(box.lo[axis],low);
         box.hi[axis]=Math.max(box.hi[axis],high);
     }
-    function bind(mesh){
+    function bind(mesh,{ignoreMaterials=[]}={}){
+        if(!Array.isArray(ignoreMaterials)||ignoreMaterials.length>32||ignoreMaterials.some(n=>typeof n!=='string'))
+            throw Error('Surfaces exclues du cadrage invalides.');
+        // Exporters can retain unreferenced vertices far outside the drawn
+        // actor. They affect neither the rest envelope nor its animated bones.
+        let included=mesh.indices?.length?new Set(mesh.indices):null;
+        if(ignoreMaterials.length){
+            included=new Set();
+            for(const material of mesh.materials){
+                const start=material.indexStart,count=material.indexCount;
+                if(!Number.isSafeInteger(start)||!Number.isSafeInteger(count)||start<0||count<0||start+count>mesh.indices.length)
+                    throw Error('Plage de matériau invalide pour le cadrage.');
+                if(!ignoreMaterials.includes(material.name))
+                    for(let i=start;i<start+count;i++)included.add(mesh.indices[i]);
+            }
+            if(!included.size)throw Error('Aucune surface restante pour le cadrage.');
+        }
         const {positions,joints,weights,bones}=mesh,regions=bones.map(limits);
         const rest=limits();
         for(let v=0;v<positions.length/3;v++){
+            if(included&&!included.has(v))continue;
             for(let k=0;k<3;k++)extend(rest,k,positions[3*v+k]);
             for(let d=4*v;d<4*v+4;d++){
                 if(weights[d]<=0)continue;
@@ -27704,6 +27791,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.song = this.songs[0];
             this.selectedChartId = this.song.charts.find(c => c.difficulty === this.difficulty)?.id || null;
             this.fillStatic();
+            root.PulseStudioModels?.mountCredits(document);
             this.applySettings();
             await this.applyScene();
             this.renderLibrary();
@@ -27985,7 +28073,9 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             stage.cameraMode=scene.camera;
             stage.dance=scene.dance;
             stage.events=scene.events;
-            if (root.PulseV10 && await root.PulseV10.applyDirector(this,scene)) return;
+            const supplied=root.PulseStudioModels?.selection(scene,this.song.duration);
+            if (root.PulseV10 && await root.PulseV10.applyDirector(this,supplied||scene,
+                supplied?root.PulseStudioModels.asset:undefined)) return;
             if (!current()) return;
 
             const pack=scene.mmd?.assetIds?.length?scene.mmd:null;

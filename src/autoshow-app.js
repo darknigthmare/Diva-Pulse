@@ -11,7 +11,7 @@ function install(app){
  // The plan owns only extra data; source fields and charts stay unchanged.
  app.ensureAutoShow=async function(song=this.song,opts={}){if(!song)return null;const next=A.prepare(song,{enabled:this.settings.autoShowImport!==false,...opts});if(JSON.stringify(next.scene)!==JSON.stringify(song.scene)){await this.store.put('songs',next);song.scene=next.scene;}return song.scene.autoShow||null;};
  const oldDirector=root.PulseV10.applyDirector;
- root.PulseV10.applyDirector=async function(a,scene){const config=A.effectiveDirector(scene);return oldDirector(a,config?{...scene,mmdDirector:config}:scene);};
+ root.PulseV10.applyDirector=async function(a,scene,...options){const config=A.effectiveDirector(scene);return oldDirector(a,config?{...scene,mmdDirector:config}:scene,...options);};
  const oldReferences=D.assetReferences,oldRemap=D.remapScene;
  D.assetReferences=scene=>[...new Set([...oldReferences(scene),...(scene?.autoShow?.director?oldReferences({mmdDirector:scene.autoShow.director}):[])])];
  D.remapScene=function(scene,map){const s=oldRemap(scene,map),next=A.remapPlan(s,map);if(next.autoShow){next.autoShow=A.validate(next.autoShow);next.autoShow.snapshots=A.snapshots(next);}return next;};

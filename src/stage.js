@@ -1598,7 +1598,7 @@ void main() {
             this.drawCalls = (post?.calls||0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
         }
 
-        async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0, motionInfo = []) {
+        async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0, motionInfo = [], fit = {}) {
             if (!this.available) throw Error('WebGL 2 indisponible pour MMD.');
             if (!root.PulseMMD) throw Error('Runtime MMD absent.');
             const generation=this.contextGeneration||0;
@@ -1749,7 +1749,7 @@ void main() {
                 }
             }
             const morphByName=new Map(pmx.morphs.map(m=>[m.name,m]));
-            const cameraBounds=root.PulseCameraBounds.bind(pmx);
+            const cameraBounds=root.PulseCameraBounds.bind(pmx,{ignoreMaterials:fit.ignoreBoundsMaterials||[]});
             const {lo:min,hi:max}=cameraBounds.rest;
             const scale=3/(max[1]-min[1]||1);
             modelRoot.s=[scale,scale,scale];modelRoot.p=[-(min[0]+max[0])/2*scale,-min[1]*scale,-(min[2]+max[2])/2*scale];

@@ -9,7 +9,7 @@ function compileMotion(buffer,info){
  const motion=M.parseVmd(buffer,{full:true});
  return M.compileMotions([info?.aliases?.length?root.PulseMMDProject.restoreNames(motion,info):motion]);
 }
-async function applyDirector(app,scene){
+async function applyDirector(app,scene,readAsset=id=>app.store.get('assets',id)){
  // Even a cache hit supersedes pending uploads of an older selection.
  const generation=(app.mmdGeneration||0)+1;app.mmdGeneration=generation;
  const stage=app.stage,context=stage.contextGeneration;
@@ -22,7 +22,7 @@ async function applyDirector(app,scene){
  const out=[],accessories=[];
  const dispose=()=>{for(const m of [...out,...accessories])stage._disposeCustom(m);};
  try{
-  const assets=[];for(const id of scene.mmd?.assetIds||[]){const a=await app.store.get('assets',id);if(!a?.blob)throw Error('Fichier MMD absent : '+id);assets.push(a);}
+  const assets=[];for(const id of scene.mmd?.assetIds||[]){const a=await readAsset(id);if(!a?.blob)throw Error('Fichier MMD absent : '+id);assets.push(a);}
   if(!current())return true;
   const meta=new Map((scene.mmd?.files||[]).map(f=>[f.id,f]));
   const models=assets.filter(a=>meta.get(a.id)?.role==='model'),motions=assets.filter(a=>meta.get(a.id)?.role==='motion'),cameras=M.sceneFiles(assets,meta),pose=assets.find(a=>meta.get(a.id)?.role==='pose'),textures=assets.filter(a=>meta.get(a.id)?.role==='texture');
@@ -41,7 +41,7 @@ async function applyDirector(app,scene){
    const clips=slot.clips.length?slot.clips:[{start:Math.max(0,slot.offsetMs/1000),end:cfg.duration,motionAssetId:motionId,rate:slot.rate,motionStart:Math.max(0,-slot.offsetMs/1000)*slot.rate,transition:0,loop:scene.mmd.loop===true,camera:cfg.useCamera&&i===0}];
    if(clips.some(c=>c.motionAssetId&&!cache.has(c.motionAssetId)))throw Error('Motion de clip absente du pack.');
    const used=out.reduce((sum,m)=>sum+(m.textureBytes||0),0);
-   const info=await app.stage.loadMMD(await model.blob.arrayBuffer(),[],pose?M.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,true,used),m=info.model;
+   const info=await app.stage.loadMMD(await model.blob.arrayBuffer(),[],pose?M.decodeVpdBytes(await pose.blob.arrayBuffer()):null,textures,model.name,true,used,[],{ignoreBoundsMaterials:meta.get(model.id)?.info?.ignoreBoundsMaterials||[]}),m=info.model;
    out.push(m);
    if(!current()){dispose();return true;}
    m.packId=scene.mmd.id;

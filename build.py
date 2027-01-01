@@ -20,7 +20,7 @@ def digest(data):
     return sha256(data).hexdigest()
 
 
-def assemble(root=ROOT, *, creations=False):
+def assemble(root=ROOT, *, creations=False, studio_models=None):
     """Return all files of a single offline shell. Do not edit the studio build on disk."""
     version = (root / 'VERSION.txt').read_text(encoding='ascii').strip()
     if len(version.split('.')) != 3 or not all(n.isdigit() for n in version.split('.')):
@@ -86,6 +86,7 @@ def assemble(root=ROOT, *, creations=False):
         'STAGEFLAT': 'stage-flat.js',
         'STUDIOSCULPT': 'studio-geometry.js',
         'STUDIOROSTER': 'studio-roster.js',
+        'STUDIOMODELS': 'studio-models.js',
         'STAGELAYOUT': 'stage-layout.js',
         'STAGEDIRECTION': 'stage-direction.js',
         'STAGEHORIZON': 'stage-horizon.js',
@@ -171,6 +172,12 @@ def assemble(root=ROOT, *, creations=False):
             value = ''
         else:
             value = (root / 'src' / file).read_text(encoding='utf-8')
+            if file == 'studio-models.js' and studio_models is not None:
+                if creations:
+                    raise ValueError('Le catalogue de personnages est réservé au Studio.')
+                from tools.build_studio_pack import catalogue
+                value = value.replace('root.PulseStudioModelData = null;',
+                    'root.PulseStudioModelData = '+json.dumps(catalogue(studio_models), ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')+';')
             if file.endswith('.js'):
                 value = value.replace('</script', r'<\/script')
         html = html.replace(marker, value)
@@ -209,10 +216,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--creations', type=Path, metavar='DOSSIER',
                         help='Créer un dossier distinct pour les six interprètes de Diva Pulse.')
+    parser.add_argument('--studio-models', type=Path, metavar='DOSSIER', help='Catalogue local de modèles et notices.')
+    parser.add_argument('--output', type=Path, metavar='DOSSIER', help='Dossier distinct de livraison Studio.')
     options = parser.parse_args()
+    if options.studio_models and (not options.output or options.creations):
+        parser.error('--studio-models exige --output et ne se combine pas avec --creations.')
     standalone = options.creations is not None
-    data = assemble(creations=standalone)
-    directory = options.creations if standalone else ROOT
+    data = assemble(creations=standalone, studio_models=options.studio_models)
+    directory = options.creations if standalone else options.output or ROOT
+    standalone = standalone or options.output is not None
     if standalone:
         directory.mkdir(parents=True, exist_ok=False)
     for name in (data if standalone else ('index.html', 'DIVA_PULSE_JOUER.html', 'sw.js')):

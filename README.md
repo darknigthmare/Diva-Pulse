@@ -12,6 +12,8 @@ Deux parcours guidés complètent les six leçons de l’Académie. [Préparer u
 
 ## Scène et retours en jeu
 
+L’édition locale [Modèles d’auteurs](docs/MODELES_AUTEURS.md) charge des personnages PMX/PMD depuis un catalogue vérifié. Les variantes et conditions d’auteur accompagnent le pack personnel.
+
 Les six [modèles du studio](docs/MODELES_STUDIO.md) ont des visages sculptés, des mains à cinq doigts, des coiffures courbes et des matériaux distincts. Activer **Rendu cinéma** pour les afficher.
 
 Dans **Modules → Public et décor de concert**, ouvrir **Comparer les ambiances**. Choisir Lagune, Braise ou Aurore, tourner la caméra et exporter une image sans modifier le morceau. Le [guide de concert](docs/CONCERT_V37.md) détaille les angles, les paliers de qualité et le contrôle de lisibilité.

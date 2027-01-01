@@ -43,6 +43,7 @@
             this.song = this.songs[0];
             this.selectedChartId = this.song.charts.find(c => c.difficulty === this.difficulty)?.id || null;
             this.fillStatic();
+            root.PulseStudioModels?.mountCredits(document);
             this.applySettings();
             await this.applyScene();
             this.renderLibrary();
@@ -324,7 +325,9 @@
             stage.cameraMode=scene.camera;
             stage.dance=scene.dance;
             stage.events=scene.events;
-            if (root.PulseV10 && await root.PulseV10.applyDirector(this,scene)) return;
+            const supplied=root.PulseStudioModels?.selection(scene,this.song.duration);
+            if (root.PulseV10 && await root.PulseV10.applyDirector(this,supplied||scene,
+                supplied?root.PulseStudioModels.asset:undefined)) return;
             if (!current()) return;
 
             const pack=scene.mmd?.assetIds?.length?scene.mmd:null;

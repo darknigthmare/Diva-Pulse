@@ -11,10 +11,27 @@
         box.lo[axis]=Math.min(box.lo[axis],low);
         box.hi[axis]=Math.max(box.hi[axis],high);
     }
-    function bind(mesh){
+    function bind(mesh,{ignoreMaterials=[]}={}){
+        if(!Array.isArray(ignoreMaterials)||ignoreMaterials.length>32||ignoreMaterials.some(n=>typeof n!=='string'))
+            throw Error('Surfaces exclues du cadrage invalides.');
+        // Exporters can retain unreferenced vertices far outside the drawn
+        // actor. They affect neither the rest envelope nor its animated bones.
+        let included=mesh.indices?.length?new Set(mesh.indices):null;
+        if(ignoreMaterials.length){
+            included=new Set();
+            for(const material of mesh.materials){
+                const start=material.indexStart,count=material.indexCount;
+                if(!Number.isSafeInteger(start)||!Number.isSafeInteger(count)||start<0||count<0||start+count>mesh.indices.length)
+                    throw Error('Plage de matériau invalide pour le cadrage.');
+                if(!ignoreMaterials.includes(material.name))
+                    for(let i=start;i<start+count;i++)included.add(mesh.indices[i]);
+            }
+            if(!included.size)throw Error('Aucune surface restante pour le cadrage.');
+        }
         const {positions,joints,weights,bones}=mesh,regions=bones.map(limits);
         const rest=limits();
         for(let v=0;v<positions.length/3;v++){
+            if(included&&!included.has(v))continue;
             for(let k=0;k<3;k++)extend(rest,k,positions[3*v+k]);
             for(let d=4*v;d<4*v+4;d++){
                 if(weights[d]<=0)continue;
