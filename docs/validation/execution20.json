@@ -679,6 +679,10 @@
     "docs/validation/model_sources20.json": {
       "bytes": 1464,
       "sha256": "05f504259a1f4df5f7bb67d2c091452cd0d2f01660fe630b329bdbfedf771ad1"
+    },
+    "docs/validation/academy_transport_ci.json": {
+      "bytes": 7680,
+      "sha256": "45f5fdb95adcc2fe3028b4708788c08f44ddedf164ad048e3fa6bf5a10808b10"
     }
   },
   "sourceFingerprints": {
@@ -1297,7 +1301,30 @@
     "requiredFreshBrowserSuites": 13,
     "requiredHistoricalAssertions": 1398,
     "localTrackerPortionPassed": true,
-    "fullFreshGate": "Executed by CI on the pushed commit; not asserted from old local browser reports."
+    "fullFreshGate": "Executed by CI on the pushed commit; not asserted from old local browser reports.",
+    "observedParentRun": {
+      "id": 53130286159,
+      "head": "f39ac0e05f33c92912a2f58d0f81076fe02eeeff",
+      "reference": "success",
+      "creation": "success",
+      "storage": "success",
+      "play": "failure: uncontrolled Academy test transport; deterministic fixture correction and stricter preconditions verified locally",
+      "verify": "failure from play predecessor",
+      "freshBrowserSuites": 13,
+      "historicalAssertions": 1398,
+      "sourceBuildWorkbookGatePassed": true
+    },
+    "academyFixtureFollowup": {
+      "runtimeChanged": false,
+      "normalChecks": 16,
+      "stressChecks": 16,
+      "stressCpuMultiplier": 4,
+      "stressDelaySeconds": 2.6,
+      "test": "tests/academy_path.py",
+      "sha256": "d137c2bd2653b7acf6deec3ca1c3641f7b6cffdb8cdc6856754633b3a3527947",
+      "proof": "docs/validation/academy_transport_ci.json",
+      "newHeadCi": "Triggered after push; not represented as a successful run here."
+    }
   },
   "limits": [
     "No authentic Calne/Hagane source mesh and original notice obtained; probes returned 403/502, not proof of absence.",

@@ -1,0 +1,267 @@
+{
+  "schema": 1,
+  "baseCommit": "f39ac0e05f33c92912a2f58d0f81076fe02eeeff",
+  "buildSha256": "cab383fcbab50e4f324788ae2f0a074390d3beab276b2a25afc4a2d204fdc603",
+  "browser": "156.0.8078.79",
+  "ci": {
+    "run": 53130286159,
+    "job": 164525009890,
+    "group": "project (play)",
+    "assertion": "Finishing the last missing lesson gives an explicit return to live play",
+    "downloadNote": "Téléchargement Azure refusé par le proxy.",
+    "jobsRelaunched": false,
+    "newCiResultClaimed": false
+  },
+  "cause": "The original harness let the real song clock and RAF advance before pausing at academyFinish. Previously consumed MISS notes cannot be changed by later autoplay.",
+  "fix": {
+    "file": "tests/academy_path.py",
+    "beforeSha256": "4df8a093685dc6fac2db7ae34f39b873798791fb5ea2b0a46a94678cddc1e24e",
+    "afterSha256": "d137c2bd2653b7acf6deec3ca1c3641f7b6cffdb8cdc6856754633b3a3527947",
+    "transport": "After the actual synchronous audio.play, pause in the same JavaScript call for practice.academy only, before RAF.",
+    "interface": "Existing PulseExtensions relay forwards all original arguments via next() and returns the original result synchronously.",
+    "assertionsStrengthened": [
+      "pulse.completed must be true after its one committed attempt",
+      "All five prerequisite medals must be completed before finale",
+      "All four true Academy starts must stop before practice.from with zero processed notes and zero MISS"
+    ],
+    "missesReset": false,
+    "medalRulesChanged": false,
+    "runtimeChanged": false,
+    "runtimeSourceSha256": {
+      "src/academy.js": "183926d7bafba92a99d0e24d0a5e0bdc22b773276e15e4d4b799d8ca0c11b7e5",
+      "src/app.js": "ed55c68171661dba337ecf6d18cac43c3dd958cdfd9963113daa722884d23bb9",
+      "src/audio-transport.js": "679d172bc01e28508f1e7e826eba2e8d36a77debcceba5a5d54d34452708f954",
+      "src/app-extensions.js": "b9da50534addbadc998e41cf1f7245fa283af9680c9e36c87f546b104378daaa",
+      "src/core.js": "41dec9acd5f6aa8990f7ccd69d4d34dde7cbc248ac896ef61a5e3d5d530dc50e"
+    }
+  },
+  "negative": {
+    "testSourceCommit": "f39ac0e05f33c92912a2f58d0f81076fe02eeeff",
+    "cpuThrottle": 4,
+    "schedulingDelayMs": 2600,
+    "beforeFinish": {
+      "audioTime": 3.420181405895689,
+      "counts": {
+        "COOL": 0,
+        "FINE": 0,
+        "SAFE": 0,
+        "SAD": 0,
+        "MISS": 4,
+        "WRONG": 0
+      },
+      "processed": 4,
+      "total": 63,
+      "accuracy": 0,
+      "completedMedals": 5,
+      "finaleCompleted": null,
+      "button": "Jouer la leçon · 100 %"
+    },
+    "afterFinish": {
+      "audioTime": 30,
+      "counts": {
+        "COOL": 59,
+        "FINE": 0,
+        "SAFE": 0,
+        "SAD": 0,
+        "MISS": 4,
+        "WRONG": 0
+      },
+      "processed": 63,
+      "total": 63,
+      "accuracy": 93.65079365079364,
+      "completedMedals": 5,
+      "finaleCompleted": false,
+      "button": "Jouer la leçon · 100 %"
+    },
+    "originalAssertionFailed": true,
+    "medalCorrectlyRefused": true
+  },
+  "normal": {
+    "passed": 16,
+    "failed": 0,
+    "transportStarts": [
+      {
+        "lesson": "slides",
+        "cursor": 0.30000000000000004,
+        "from": 2,
+        "playing": false,
+        "processed": 0,
+        "misses": 0
+      },
+      {
+        "lesson": "slides",
+        "cursor": 0.30000000000000004,
+        "from": 2,
+        "playing": false,
+        "processed": 0,
+        "misses": 0
+      },
+      {
+        "lesson": "pulse",
+        "cursor": 0.30000000000000004,
+        "from": 2,
+        "playing": false,
+        "processed": 0,
+        "misses": 0
+      },
+      {
+        "lesson": "finale",
+        "cursor": 0.30000000000000004,
+        "from": 2,
+        "playing": false,
+        "processed": 0,
+        "misses": 0
+      }
+    ],
+    "progress": {
+      "pulse": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "alternation": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "chords": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "holds": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "slides": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "finale": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      }
+    },
+    "reportSha256": "401be1a10e24eac1d14a06315c48f43df8a548c699342a858d531c6cc43a76f0"
+  },
+  "delayed": {
+    "passed": 16,
+    "failed": 0,
+    "cpuThrottle": 4,
+    "schedulingDelayMs": 2600,
+    "beforeFinish": {
+      "audioTime": 0.30000000000000004,
+      "counts": {
+        "COOL": 0,
+        "FINE": 0,
+        "SAFE": 0,
+        "SAD": 0,
+        "MISS": 0,
+        "WRONG": 0
+      },
+      "processed": 0,
+      "total": 63,
+      "accuracy": 0,
+      "completedMedals": 5,
+      "finaleCompleted": null,
+      "button": "Jouer la leçon · 100 %"
+    },
+    "afterFinish": {
+      "audioTime": 30,
+      "counts": {
+        "COOL": 63,
+        "FINE": 0,
+        "SAFE": 0,
+        "SAD": 0,
+        "MISS": 0,
+        "WRONG": 0
+      },
+      "processed": 63,
+      "total": 63,
+      "accuracy": 100,
+      "completedMedals": 6,
+      "finaleCompleted": true,
+      "button": "Six leçons terminées · choisir un morceau"
+    },
+    "transportStarts": [
+      {
+        "lesson": "slides",
+        "cursor": 0.2997750000001398,
+        "from": 2,
+        "playing": false,
+        "processed": 0,
+        "misses": 0
+      },
+      {
+        "lesson": "slides",
+        "cursor": 0.30000000000000004,
+        "from": 2,
+        "playing": false,
+        "processed": 0,
+        "misses": 0
+      },
+      {
+        "lesson": "pulse",
+        "cursor": 0.30000000000000004,
+        "from": 2,
+        "playing": false,
+        "processed": 0,
+        "misses": 0
+      },
+      {
+        "lesson": "finale",
+        "cursor": 0.30000000000000004,
+        "from": 2,
+        "playing": false,
+        "processed": 0,
+        "misses": 0
+      }
+    ],
+    "progress": {
+      "pulse": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "alternation": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "chords": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "holds": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "slides": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "finale": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      }
+    },
+    "reportSha256": "911534cf607b96adfc6468874212d5cfb63be4638ec88472769d724d1d7523c3"
+  },
+  "evidenceSha256": {
+    "academy-diagnostic.log": "d3f1588e8800c6ce276728f66d79fa9413d5651642d7041bedbe2eb519b9a14d",
+    "academy-failure-state.json": "44d4954008298ed577e86fbcdc4ea63c2ffc1444700998ea981e3dcf607db6e4",
+    "academy-failure.png": "e7602a903b831a09be782dd413397bef4bc43dbb229e276f80eeefcf5dd807a5",
+    "academy-fixed-normal.log": "7155d856dd85ec948f8d3b0265bb9828343bf9fda36ea21a2dbe6ef96ebabdfc",
+    "academy-fixed-delayed.log": "fc0e5b829a5f651278cf41b5a5a5f8630819c7bcdbd621f439a327aa5ba252f0",
+    "probe_academy.py": "ba3f9cbbd8e83e1f56cddbbdb8959d1faefa346aa6742737cf563e4004c523dc"
+  },
+  "browsersClosed": true,
+  "scope": "Local Chromium software rendering with native HTTP/IndexedDB and the existing Academy audio/charts. Deliberate CPU throttling and scheduling delay are not a physical-device latency or performance benchmark."
+}

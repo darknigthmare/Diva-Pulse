@@ -11,6 +11,21 @@ from project_http import OUT, READY, ROOT, check, project
 
 SETUP = r"""async () => {
     const a=PulseApp;await a.audio.init();
+    window.academyTransportStarts=[];
+    // Pause the real transport in the same call as play, before any RAF can
+    // expire a note while Playwright waits for the lesson UI on a busy runner.
+    PulseExtensions.forTarget(a.audio)('play',function(play){
+        const result=play();
+        if(a.mode==='practice'&&a.practice?.academy){
+            a.audio.pause();
+            const start={lesson:a.practice.academy,cursor:a.audio.time,from:a.practice.from,
+                playing:a.audio.playing,processed:a.engine.processed,misses:a.engine.counts.MISS};
+            academyTransportStarts.push(start);
+            if(start.playing||!Number.isFinite(start.cursor)||start.cursor>=start.from||start.processed||start.misses)
+                throw Error('Academy test transport must stop inside the initial count-in before any judgment');
+        }
+        return result;
+    });
     Object.assign(a.settings,{hitSound:false,useVideo:false,graphicsQuality:0,judgmentProfile:'precision'});
     a.settings.keys[2]='KeyB';a.applySettings();
     const chart=PulseCore.validateChart({id:'academy-pause-test',title:'Techniques',notes:[
@@ -137,13 +152,18 @@ def main():
         page.evaluate('async()=>{await PulseApp.showView("library");await PulseApp.startGame("play");PulseApp.audio.pause();window.academyNewEngine=PulseApp.engine;academyReleaseWrite()}')
         page.wait_for_function('!PulseApp.busy')
         verified('A late retry cannot reopen results or replace a newer live engine',
-                 page.evaluate('PulseApp.view==="game"&&PulseApp.engine===academyNewEngine&&!document.getElementById("modal").open&&academyWriteCount===1&&PulseApp.v5State.academy.pulse.attempts===1'))
+                 page.evaluate('PulseApp.view==="game"&&PulseApp.engine===academyNewEngine&&!document.getElementById("modal").open&&academyWriteCount===1&&PulseApp.v5State.academy.pulse.attempts===1&&PulseApp.v5State.academy.pulse.completed===true'))
         page.evaluate('''async()=>{
             const a=PulseApp;a.store.put=academyPut;await a.showView('library');
             for(const l of PulseCore.LESSONS)if(l.id!=='finale'&&!a.v5State.academy[l.id])
                 a.v5State.academy[l.id]={accuracy:100,attempts:1,completed:true};
             await a.store.put('settings',structuredClone(a.v5State));a.academyDialog();
         }''')
+        verified('The final lesson starts only after all five prerequisite medals are complete',
+                 page.evaluate("""()=>{const progress=PulseApp.v5State.academy,path=PulseCore.academyPath(progress);
+                     return path.completed===5&&path.next?.id==='finale'&&
+                         PulseCore.LESSONS.filter(l=>l.id!=='finale').every(l=>progress[l.id]?.completed===true);
+                 }"""))
         page.locator('[data-lesson="finale"]').click()
         page.wait_for_function('!PulseApp.busy&&PulseApp.view==="game"')
         page.evaluate('academyFinish()')
@@ -154,6 +174,10 @@ def main():
         page.wait_for_function('!PulseApp.busy&&PulseApp.view==="library"')
         verified('Course completion preserves keyboard focus and survives a real IndexedDB reload',
                  page.evaluate('document.activeElement.id==="playButton"'))
+        proof['transportStarts']=page.evaluate('academyTransportStarts')
+        verified('All four real Academy starts stop in the initial count-in before any judgment',
+                 len(proof['transportStarts'])==4 and all(not row['playing'] and row['cursor']<row['from']
+                     and row['processed']==row['misses']==0 for row in proof['transportStarts']))
         page.reload(wait_until='domcontentloaded')
         page.wait_for_function(READY)
         page.wait_for_function('document.documentElement.dataset.academyReady==="true"')
