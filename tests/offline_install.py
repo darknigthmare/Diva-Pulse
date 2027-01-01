@@ -81,7 +81,7 @@ with tempfile.TemporaryDirectory(prefix='diva-install-') as tmp,sync_playwright(
     live,stage=dist/'concert',Path(tmp)/'build-b'
     live.mkdir(parents=True)
     stage.mkdir()
-    for path in ('icons','src'):
+    for path in ('icons','src','vendor'):
         shutil.copytree(ROOT/path,stage/path)
     shutil.copytree(ROOT/'icons',live/'icons')
     (stage/'examples/relais').mkdir(parents=True)

@@ -1,0 +1,2280 @@
+{
+  "auditVersion": 1,
+  "createdAt": "2027-01-01T10:10:52.473490+00:00",
+  "scope": "Lecture des 86 critères non Fait au commit de base, classement et avis de réconciliation. Aucun navigateur, aucun nouveau test, aucune modification du planning lors de cet audit.",
+  "repository": "darknigthmare/Diva-Pulse",
+  "baseCodeSha": "f00216149f03c5c66432ae308b805a4e203c438f",
+  "workingTreeDirty": true,
+  "baselineBacklog": "planning/BACKLOG_V37.json",
+  "baselineBacklogSha256": "ab85e834727bc5a59b817ae29d10b51789f919976b13545ccdfda9cd273fa605",
+  "workingBacklogSha256AtWrite": "f55173dda275d252d553067a93d7c259f59119c44673424338e9d4552faf5729",
+  "buildSha256AtWrite": "fb9ebde01c004ec79d4e1174146ec20b8566278fd1fba51d1c701177a4621d5e",
+  "classificationDefinitions": {
+    "reconcile_existing": "Du code et des scénarios ciblés existent ; vérifier/rattacher leur preuve actuelle avant de changer le suivi.",
+    "external_validation": "La principale limite dépend d’appareils, participants, droits, plateformes ou action propriétaire hors des contrôles disponibles.",
+    "mixed": "Couverture logicielle existante ou complément à faire et dépendance externe explicite.",
+    "implementation_remaining": "Un vrai lot de code ou un banc de référence reste nécessaire ; un reclassement seul ne suffit pas."
+  },
+  "coverage": {
+    "baselineOpenRows": 86,
+    "entries": 86,
+    "uniqueIDs": 86,
+    "missingIDs": [],
+    "duplicateIDs": [],
+    "classifications": {
+      "external_validation": 12,
+      "reconcile_existing": 53,
+      "mixed": 19,
+      "implementation_remaining": 2
+    },
+    "suggestedStatuses": {
+      "Partiel": 29,
+      "À valider": 46,
+      "Fait": 11
+    },
+    "externalReasonCount": 31,
+    "proposalsRead": 20,
+    "allSourcePathsExist": true
+  },
+  "evidenceRules": [
+    "Chemins de sources/tests et rapports historiques signalent une couverture à réconcilier ; leur présence ne signifie pas validation de chaque implémentation par cet audit.",
+    "suggestedStatus est un avis sans modification JSON/CSV/Excel. Fait vise le critère exact avec preuves fraîches à joindre.",
+    "Les vérifications antérieures de cet agent sont listées séparément ; les autres rapports d’équipe ont été lus, pas réexécutés dans cet audit.",
+    "Une fidélité officielle, un besoin de matériel ou un crash OS ne sont pas ajoutés à un critère logiciel qui les sépare explicitement.",
+    "Les droits restrictifs d’un modèle personnel ne valent pas autorisation de diffusion dans un dépôt ou ZIP public.",
+    "Les 20 propositions ne sont ni 20 fonctionnalités finies ni une mesure de finition commerciale."
+  ],
+  "executedEvidenceByThisAgent": {
+    "scope": "Exécutions déjà terminées avant cet audit de lecture seule.",
+    "academy_path": {
+      "report": "/workspace/scratch/bible-improvements/academy/academy-path.json",
+      "build": "ca164741d8b2eb7fc2af8cec7e775ef80003bc0b3d260c9c14068d0054fbf0fc",
+      "checks": 14
+    },
+    "sevenRegressionScenarios": {
+      "report": "/workspace/scratch/bible-parallel/academy-storage-results.json",
+      "build": "de3d08f3028cfa3284554652aaf9b0c09e85939c5a5dc143d4bc58f1f382af08",
+      "scenarios": [
+        "academy_feedback",
+        "academy_workshop",
+        "library_integrity",
+        "recovery_actions",
+        "progression",
+        "career",
+        "career_xp"
+      ],
+      "allPassed": true,
+      "passLines": 55
+    },
+    "node-precision-and-v37-record-replay": {
+      "command": "node --test tests/precision.test.cjs tests/v37-record-replay.test.cjs",
+      "tests": 98,
+      "allPassed": true,
+      "attribution": "Sources du lot Académie courant ; quatre nouveaux tests academy_path passent séparément, soit 102 ensemble."
+    }
+  },
+  "teamEvidenceRead": {
+    "summary": "/workspace/scratch/bible-parallel/validation-summary.json",
+    "logicLog": "/workspace/scratch/bible-parallel/logic.log",
+    "projectLog": "/workspace/scratch/bible-parallel/project.log",
+    "codeLog": "/workspace/scratch/bible-parallel/code.log",
+    "scope": "Rapports lus : 1398 tests logiques, 313 project et check:code verts ; contours/équivalents natifs/régression visuelle décrits. Ce ne sont pas 86 validations individuelles exécutées par cet auditeur."
+  },
+  "proposalDocument": {
+    "path": "docs/AMELIORATIONS_20_V37.md",
+    "sha256": "105dd97be30a50eecca5d9fd2b9084afe81db6ad7ef75d2f44a1e6c840dd1fb7",
+    "items": [
+      {
+        "number": 1,
+        "title": "Relier la bible aux preuves actuelles",
+        "criterionIds": "all-86-open",
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 2,
+        "title": "Détecter les régressions visuelles en CI",
+        "criterionIds": [
+          "QA-08"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 3,
+        "title": "Éditer les contours MMD par matériau",
+        "criterionIds": [
+          "MMD-09"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 4,
+        "title": "Expliquer les effets MME pris en charge",
+        "criterionIds": [
+          "MMD-10",
+          "MMD-13"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 5,
+        "title": "Renforcer le mapping entre rigs",
+        "criterionIds": [
+          "ANI-01",
+          "ANI-02"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 6,
+        "title": "Éditer les courbes de caméra",
+        "criterionIds": [
+          "DIR-09"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 7,
+        "title": "Fiabiliser les accessoires attachés",
+        "criterionIds": [
+          "ART-03"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 8,
+        "title": "Vérifier les rappels de sauvegarde",
+        "criterionIds": [
+          "SAV-11"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 9,
+        "title": "Éprouver le rollback d’un GLB invalide",
+        "criterionIds": [
+          "SAV-09"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 10,
+        "title": "Clarifier les objectifs et leur progression",
+        "criterionIds": [
+          "GAME-06"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 11,
+        "title": "Proposer les leçons depuis une prise",
+        "criterionIds": [
+          "GAME-08"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 12,
+        "title": "Reprendre une récompense refusée",
+        "criterionIds": [
+          "UX-06",
+          "GAME-08"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 13,
+        "title": "Éprouver les textures multilingues",
+        "criterionIds": [
+          "MMD-11",
+          "MMD-12"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 14,
+        "title": "Stabiliser les filtres après remplacement",
+        "criterionIds": [
+          "PER-02",
+          "MMD-15"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 15,
+        "title": "Contraindre la caméra autour de quatre acteurs",
+        "criterionIds": [
+          "ANI-11",
+          "MMD-16"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 16,
+        "title": "Protéger toutes les pistes manuelles",
+        "criterionIds": [
+          "ANI-09"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 17,
+        "title": "Compléter les matériaux des modèles",
+        "criterionIds": [
+          "ART-01",
+          "MMD-08"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 18,
+        "title": "Intégrer Calne Ca et Hagane Miku authentiques",
+        "criterionIds": [
+          "ART-01",
+          "MMD-14"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 19,
+        "title": "Mesurer sur les appareils physiques",
+        "criterionIds": [
+          "QA-03",
+          "PER-01",
+          "PER-02",
+          "PER-04"
+        ],
+        "scope": "proposal-not-validation"
+      },
+      {
+        "number": 20,
+        "title": "Qualifier les autres navigateurs et l’accessibilité",
+        "criterionIds": [
+          "QA-02",
+          "UX-02",
+          "UX-04"
+        ],
+        "scope": "proposal-not-validation"
+      }
+    ]
+  },
+  "entries": [
+    {
+      "classification": "external_validation",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Les gestes réels et lecteurs des plateformes cibles ne sont pas prouvés par un viewport Chromium ou Orca Linux seul.",
+      "existingSource": [
+        "src/director-app.js",
+        "tests/keyboard_director.py",
+        "tests/reader_orca.py"
+      ],
+      "remainingAction": "Conserver acquis clavier/390 px ; qualifier lecteurs et tactile physique des plateformes visées.",
+      "ID": "DIR-05",
+      "domain": "Director",
+      "currentStatus": "Partiel",
+      "criterion": "Tests clavier et viewport 390×844 ; validation matérielle séparée.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/director-edit.js",
+        "src/rig-map.js",
+        "tests/project/rig.cjs",
+        "tests/relay_stage.py"
+      ],
+      "remainingAction": "Rattacher un run actuel du collage D1→D3 et du refus avant publication des pistes incompatibles. Le critère ne demande pas le retargeting universel.",
+      "ID": "DIR-07",
+      "domain": "Director",
+      "currentStatus": "Partiel",
+      "criterion": "Coller de D1 à D3 ; refuser une motion incompatible avant publication.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/stage-handles.js",
+        "src/motion-codec.js",
+        "src/motion-desk.js",
+        "tests/director_paths.py",
+        "tests/motion_desk.py"
+      ],
+      "remainingAction": "Réconcilier poignées/courbes bornées avec un run actuel export/import et échantillonnage, déjà outillé.",
+      "ID": "DIR-09",
+      "domain": "Director",
+      "currentStatus": "À faire",
+      "criterion": "Modifier une transition caméra et reproduire son échantillonnage après export/import.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        6
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/stage-handles.js",
+        "src/route-panel.js",
+        "src/director-edit.js",
+        "tests/director_paths.py"
+      ],
+      "remainingAction": "Rattacher formations à quatre acteurs, poignées, annulation et conservation JSON aux preuves actuelles.",
+      "ID": "DIR-12",
+      "domain": "Director",
+      "currentStatus": "Partiel",
+      "criterion": "Modifier une formation de quatre danseurs ; export/import et annulation fidèles.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/director-core.js",
+        "src/director-workflow.js",
+        "src/motion-route.js",
+        "tests/v32.test.cjs",
+        "tests/project/trajectory.cjs"
+      ],
+      "remainingAction": "Rejouer coupes/fusions de phases sur plusieurs tempos. Rapprocher les trajectoires désormais présentes ; qualifier séparément raccords entre motions distinctes.",
+      "ID": "DIR-13",
+      "domain": "Director",
+      "currentStatus": "Partiel",
+      "criterion": "Même temps source avant/après coupe, fusion et export/import sur plusieurs cycles et tempos. Refus atomique des phases ou fusions incohérentes.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "external_validation",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Tactile, stylet et multitouch réels ne sont pas validés par les gestes de souris contrôlés.",
+      "existingSource": [
+        "src/director-app.js",
+        "src/stage-handles.js",
+        "tests/director_paths.py",
+        "tests/v32_browser_test.py"
+      ],
+      "remainingAction": "Conserver annulations souris contrôlées ; tester perte du pointeur, interruption, stylet et multitouch physiques.",
+      "ID": "DIR-14",
+      "domain": "Director",
+      "currentStatus": "Partiel",
+      "criterion": "Aucune publication au cancel ; aucune sélection bloquée après interruption.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "Fait",
+      "externalReason": null,
+      "existingSource": [
+        "src/services.js",
+        "tests/project/song_transactions.cjs",
+        "tests/v32_transactions_test.py",
+        "tests/library_integrity.py"
+      ],
+      "remainingAction": "Réconcilier le seul abort explicite : rollback écritures/suppressions après requête réussie, puis retry/reload. Crash OS et éviction sont explicitement des critères distincts.",
+      "ID": "SAV-05",
+      "domain": "Sauvegarde et intégrité",
+      "currentStatus": "Partiel",
+      "criterion": "Aucune écriture ni suppression partielle après abort explicite. Le crash système est un critère distinct non validé.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [
+        "library_integrity"
+      ],
+      "evidenceLevel": "executed-scope-plus-static-review",
+      "statusCondition": "Rattacher les preuves fraîches du critère exact et leur build/commit avant de modifier le suivi ; aucune garantie universelle ni validation commerciale."
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "L’éviction réelle sous pression disque varie selon navigateur/plateforme ; quota CDP et suppression provoquée ne la certifient pas.",
+      "existingSource": [
+        "src/services.js",
+        "src/recovery-actions.js",
+        "tests/library_integrity.py",
+        "tests/storage_recovery.py"
+      ],
+      "remainingAction": "Quota natif limité, rollback et export de secours ont été exécutés. Compléter refus de persist() et distinguer éviction provoquée et spontanée.",
+      "ID": "SAV-06",
+      "domain": "Sauvegarde et intégrité",
+      "currentStatus": "À valider",
+      "criterion": "Message exact ; source intacte ; export de secours utilisable après refus d'écriture.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [
+        "library_integrity",
+        "recovery_actions"
+      ],
+      "evidenceLevel": "executed-scope-plus-static-review"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Les programmes/exporteurs originaux V22/V23 manquent dans les archives disponibles.",
+      "existingSource": [
+        "src/bundle-core.js",
+        "tests/archive_matrix.py",
+        "tests/history_sources.py",
+        "tests/fixtures/versions/origin.json",
+        "docs/ARCHIVES_VOLUMINEUSES.md"
+      ],
+      "remainingAction": "Réconcilier la matrice présente ; conserver les exporteurs V22/V23 originaux comme manquants et ne pas qualifier d’authentiques les mires composées via V24.",
+      "ID": "SAV-08",
+      "domain": "Sauvegarde et intégrité",
+      "currentStatus": "Partiel",
+      "criterion": "Aucune perte silencieuse de champ ; format non pris en charge signalé sans modifier la source.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "Fait",
+      "externalReason": null,
+      "existingSource": [
+        "src/reliability.js",
+        "src/director-app.js",
+        "tests/library_integrity.py"
+      ],
+      "remainingAction": "Critère exact exécuté : abort natif durant remplacement et GLB corrompu gardent ancien modèle/VAO/scène ; nouveau média non publié. Joindre le log actuel.",
+      "ID": "SAV-09",
+      "domain": "Sauvegarde et intégrité",
+      "currentStatus": "À valider",
+      "criterion": "Ancien modèle et scène rendus à nouveau ; nouveau blob non publié comme valide.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        9
+      ],
+      "executedEvidence": [
+        "library_integrity"
+      ],
+      "evidenceLevel": "executed-scope-plus-static-review",
+      "statusCondition": "Rattacher les preuves fraîches du critère exact et leur build/commit avant de modifier le suivi ; aucune garantie universelle ni validation commerciale."
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "Fait",
+      "externalReason": null,
+      "existingSource": [
+        "src/backup-reminder.js",
+        "tests/project/safety.cjs",
+        "tests/library_integrity.py",
+        "tests/academy_workshop.py"
+      ],
+      "remainingAction": "Critère exécuté : rappel configurable/désactivable, copie relue et date persistée ; aucun succès sur simple téléchargement ou fichier corrompu. Ne pas promettre un cloud.",
+      "ID": "SAV-11",
+      "domain": "Sauvegarde et intégrité",
+      "currentStatus": "À faire",
+      "criterion": "Rappel désactivable, pas d'export silencieux de médias ni fausse promesse cloud.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        8
+      ],
+      "executedEvidence": [
+        "library_integrity",
+        "academy_workshop"
+      ],
+      "evidenceLevel": "executed-scope-plus-static-review",
+      "statusCondition": "Rattacher les preuves fraîches du critère exact et leur build/commit avant de modifier le suivi ; aucune garantie universelle ni validation commerciale."
+    },
+    {
+      "classification": "implementation_remaining",
+      "suggestedStatus": "Partiel",
+      "externalReason": null,
+      "existingSource": [
+        "src/secondary-physics.js",
+        "src/physics-data.js",
+        "tests/mmd_materials.py",
+        "tests/dynamics_cadence.py"
+      ],
+      "remainingAction": "Fixer un moteur de référence indépendant et publier écarts pendule/cheveux/accessoires par articulation. Le solveur secondaire borné ne vaut pas comparaison physique MMD de référence.",
+      "ID": "MMD-01",
+      "domain": "MMD et rendu",
+      "currentStatus": "Partiel",
+      "criterion": "Pendules, cheveux et accessoires comparés à une référence ; budgets et écarts publiés.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/physics-data.js",
+        "src/secondary-physics.js",
+        "tests/project/edges.cjs",
+        "tests/cloth_layers.py",
+        "tests/dynamics_cadence.py"
+      ],
+      "remainingAction": "Réconcilier tissu diagnostic, gravité/collisions/cadences avec un run actuel. Garder les limites de nappes/ancres ; aucun vêtement universel requis.",
+      "ID": "MMD-02",
+      "domain": "MMD et rendu",
+      "currentStatus": "À faire",
+      "criterion": "Tissu de diagnostic stable sous gravité, collision et changement de cadence.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/skeleton.js",
+        "src/physics-data.js",
+        "tests/project/articulation.cjs",
+        "tests/project/hierarchy.cjs"
+      ],
+      "remainingAction": "Rattacher transformations attendues, axes locaux, héritages monde, ordre avant/après IK et détection de cycles aux tests actuels.",
+      "ID": "MMD-03",
+      "domain": "MMD et rendu",
+      "currentStatus": "Partiel",
+      "criterion": "Corpus d'os hiérarchiques avec transformations attendues et absence de cycles.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/skeleton.js",
+        "tests/project/articulation.cjs",
+        "tests/project/hierarchy.cjs",
+        "tests/project/limbs.cjs"
+      ],
+      "remainingAction": "Rattacher convergence bornée, axes obliques, genou/coude et cibles impossibles aux poses attendues ; qualifier séparément les anatomies hors corpus.",
+      "ID": "MMD-04",
+      "domain": "MMD et rendu",
+      "currentStatus": "Partiel",
+      "criterion": "Pied/genou/coude restent dans leurs limites sur poses extrêmes et corps importés.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/skinning.js",
+        "tests/twist_gpu.py",
+        "tests/skin_ensemble.py",
+        "tests/author_models.py"
+      ],
+      "remainingAction": "Réconcilier oracles GPU indépendants des torsions SDEF et corpus complexe disponible. Une capture de personnage seule ne remplace pas un oracle de déformation.",
+      "ID": "MMD-05",
+      "domain": "MMD et rendu",
+      "currentStatus": "À valider",
+      "criterion": "Écarts numériques bornés et captures de la même pose sur chaque modèle.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/skinning.js",
+        "src/three-stage.js",
+        "tests/project/articulation.cjs",
+        "tests/twist_gpu.py",
+        "tests/three_stage.py"
+      ],
+      "remainingAction": "Rattacher positions/normales, poids extrêmes et repli affine d’échelles/cisaillements non rigides aux runs actuels des deux rendus.",
+      "ID": "MMD-06",
+      "domain": "MMD et rendu",
+      "currentStatus": "À valider",
+      "criterion": "Normales et positions valides ; cas non supportés explicitement détectés.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/mmd-core.js",
+        "src/motion-codec.js",
+        "tests/vmd_sampling.py",
+        "tests/project/formats.cjs"
+      ],
+      "remainingAction": "Le banc indépendant Decimal/de Casteljau existe ; rejouer les dix canaux Bézier et paramètres caméra/lumière, publier erreurs et portée.",
+      "ID": "MMD-07",
+      "domain": "MMD et rendu",
+      "currentStatus": "Partiel",
+      "criterion": "Échantillons comparés à une référence indépendante à plusieurs instants.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "Partiel",
+      "externalReason": null,
+      "existingSource": [
+        "src/mmd-surface.js",
+        "src/three-stage.js",
+        "tests/mmd_materials.py",
+        "tests/surface_book.py",
+        "tests/three_glb.py"
+      ],
+      "remainingAction": "Réconcilier diffuse/alpha/culling/sphere/toon et avertissements. Le tri par centre laisse les surfaces entrecroisées à qualifier ; garder cette limite explicite.",
+      "ID": "MMD-08",
+      "domain": "MMD et rendu",
+      "currentStatus": "Partiel",
+      "criterion": "Captures transparentes sans disparition ; avertissement pour chaque effet ignoré.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        17
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/mmd-surface.js",
+        "src/mmd-project.js",
+        "src/mmd-inspection.js",
+        "tests/project/mmd_outlines.cjs",
+        "tests/mmd_outlines_browser.py",
+        "tests/mmd_contours.py"
+      ],
+      "remainingAction": "Rattacher l’éditeur, annulation, archives et contrôle proche/loin/morphs au rapport frais de l’agent contours ; le panneau seul ne valide pas ses pixels.",
+      "ID": "MMD-09",
+      "domain": "MMD et rendu",
+      "currentStatus": "À faire",
+      "criterion": "Silhouette cohérente proche/loin et sur plusieurs morphs de matériau.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        3
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "team-report-read-not-reexecuted-by-auditor",
+      "teamReport": "/workspace/scratch/bible-parallel/validation-summary.json"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/mmd-project.js",
+        "src/mmd-inspection.js",
+        "tests/project/formats.cjs",
+        "tests/relay_stage.py",
+        "tests/orbit_stage.py"
+      ],
+      "remainingAction": "Réconcilier liste EMM fermée et équivalents natifs. Le rapport d’équipe teste quatre effets collectivement ; pas un benchmark individuel des six ni shaders arbitraires.",
+      "ID": "MMD-10",
+      "domain": "MMD et rendu",
+      "currentStatus": "À faire",
+      "criterion": "Aucun effet arbitraire exécuté ; liste honnête des rendus pris en charge.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        4
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "team-report-read-not-reexecuted-by-auditor",
+      "teamReport": "/workspace/scratch/bible-parallel/validation-summary.json"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/mmd-package.js",
+        "src/mmd-core.js",
+        "tests/project/imports.cjs",
+        "tests/project/formats.cjs",
+        "tests/texture_paths.py"
+      ],
+      "remainingAction": "Rejouer Unicode/NFC, japonais, casse, espaces, séparateurs et collisions, puis rapprocher le statut des diagnostics explicites de textures absentes.",
+      "ID": "MMD-11",
+      "domain": "MMD et rendu",
+      "currentStatus": "À valider",
+      "criterion": "Textures correctement reliées ou manquantes explicitement signalées.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        13
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/mmd-package.js",
+        "src/scene-resources.js",
+        "tests/project/imports.cjs",
+        "tests/project/formats.cjs",
+        "tests/texture_paths.py"
+      ],
+      "remainingAction": "Rattacher troncatures, compteurs, en-têtes/dimensions et refus transactionnels aux tests actuels. Mesurer les bornes, sans déduire une mémoire universelle.",
+      "ID": "MMD-12",
+      "domain": "MMD et rendu",
+      "currentStatus": "À valider",
+      "criterion": "Refus borné en temps/mémoire ; aucun crash du rendu ni écriture partielle.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        13
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/mmd-audit.js",
+        "src/mmd-inspection.js",
+        "src/mmd-compat.js",
+        "tests/model_corpus.py",
+        "docs/PROJETS_MMD.md"
+      ],
+      "remainingAction": "Rattacher diagnostic par modèle/fonction aux cas acceptés, rendus, animés et non simulés ; vérifier que l’acceptation ne signifie jamais entière compatibilité.",
+      "ID": "MMD-13",
+      "domain": "MMD et rendu",
+      "currentStatus": "Partiel",
+      "criterion": "Un fichier accepté ne s'affiche jamais comme entièrement compatible par défaut.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        4
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Certains modèles sont personnels/non commerciaux ou sans redistribution confirmée ; Calne Ca/Hagane Miku authentiques et leurs autorisations manquent pour l’extension demandée.",
+      "existingSource": [
+        "tests/model_corpus.py",
+        "tests/author_models.py",
+        "tools/build_studio_pack.py",
+        "docs/MODELES_AUTEURS.md"
+      ],
+      "remainingAction": "Réconcilier fiches/SHA/rendus/limites du corpus CC0 et édition personnelle. Garder séparés les actifs non distribuables et modèles authentiques manquants.",
+      "ID": "MMD-14",
+      "domain": "MMD et rendu",
+      "currentStatus": "À faire",
+      "criterion": "Fiche par modèle, licence, empreinte, résultat de rendu/animation/physique et limitations.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        18
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/scene-resources.js",
+        "src/stage.js",
+        "src/three-stage.js",
+        "tests/gpu_recovery.py",
+        "tests/texture_quality.py",
+        "tests/three_stage.py"
+      ],
+      "remainingAction": "Rejouer import/remplacement et contextlost/restored après fixes caches/anisotropie. Mesurer les ressources suivies ; les compteurs JS ne recensent pas toutes les allocations du pilote.",
+      "ID": "MMD-15",
+      "domain": "MMD et rendu",
+      "currentStatus": "À valider",
+      "criterion": "Aucune croissance non bornée ; repli lisible et retour au modèle valide.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        14
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "external_validation",
+      "suggestedStatus": "À valider",
+      "externalReason": "Le critère exige des appareils cibles : SwiftShader ne donne ni mémoire/pilote mobile ni performance GPU physique.",
+      "existingSource": [
+        "src/mesh-lod.js",
+        "src/session-meter.js",
+        "tests/quartet.py",
+        "docs/validation/quatuor.json",
+        "docs/RELEVES_APPAREILS.md"
+      ],
+      "remainingAction": "Conserver budget et relevé logiciel à quatre acteurs ; mesurer décodage, animation, GPU/RAM et stabilité audio sur appareils cibles.",
+      "ID": "MMD-16",
+      "domain": "MMD et rendu",
+      "currentStatus": "À valider",
+      "criterion": "Budget par palier ; baisse de qualité sans désynchroniser le rythme.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        15
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/rig-map.js",
+        "src/motion-edit.js",
+        "src/motion-desk.js",
+        "tests/project/rig.cjs",
+        "tests/relay_stage.py"
+      ],
+      "remainingAction": "Réconcilier associations éditables, alias/pose neutre/aperçu et même geste sur Vela/Aube avec les preuves de repères ; pas de retargeting universel déduit.",
+      "ID": "ANI-01",
+      "domain": "Animation et Auto Show",
+      "currentStatus": "À faire",
+      "criterion": "Le même geste fonctionne sur deux rigs autorisés sans inverser les axes.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        5
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/rig-map.js",
+        "src/shared-motion.js",
+        "tests/project/rig.cjs",
+        "tests/relay_stage.py",
+        "docs/validation/relay.json"
+      ],
+      "remainingAction": "Rejouer proportions/orientations contrastées et repères tête/mains/bassin après conversion et export VMD. Les données indépendantes de Relais existent.",
+      "ID": "ANI-02",
+      "domain": "Animation et Auto Show",
+      "currentStatus": "À faire",
+      "criterion": "Tête, mains et bassin restent cohérents sur proportions contrastées.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        5
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/foot-plant.js",
+        "src/motion-desk.js",
+        "tests/project/stance.cjs",
+        "tests/stance_archive.py",
+        "docs/validation/stance.json"
+      ],
+      "remainingAction": "Réconcilier contacts annotés, bassin plafonné et mesures de semelles après export/reload ; les contacts avec tous les sols/décors ne sont pas ce critère.",
+      "ID": "ANI-03",
+      "domain": "Animation et Auto Show",
+      "currentStatus": "À faire",
+      "criterion": "Pas de glissement notable pendant les phases marquées d'appui.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/motion-route.js",
+        "src/motion-desk.js",
+        "tests/project/trajectory.cjs",
+        "tests/travel_desk.py",
+        "docs/validation/travel.json"
+      ],
+      "remainingAction": "Rattacher séparation racine/formation, export du tracé et raccord de boucle à 120 Hz ; préserver les limites aux transitions distinctes non couvertes.",
+      "ID": "ANI-04",
+      "domain": "Animation et Auto Show",
+      "currentStatus": "À faire",
+      "criterion": "Aucun saut à la jointure ; trajectoire exportée/rechargée identiquement.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "Fait",
+      "externalReason": null,
+      "existingSource": [
+        "src/motion-analysis.js",
+        "src/motion-sync-app.js",
+        "src/motion-sync.js",
+        "tests/tempo_motion.py",
+        "tests/stance_archive.py"
+      ],
+      "remainingAction": "Candidat au critère précis : statique/non-périodique sans BPM imposé, ambiguïtés moitié/double et validation manuelle conservée après lecture froide. Exiger un run actuel de tempo_motion.",
+      "ID": "ANI-05",
+      "domain": "Animation et Auto Show",
+      "currentStatus": "À valider",
+      "criterion": "Proposition ambiguë signalée ; motion statique refusée ; validation utilisateur conservée.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only",
+      "statusCondition": "Rattacher les preuves fraîches du critère exact et leur build/commit avant de modifier le suivi ; aucune garantie universelle ni validation commerciale."
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "Fait",
+      "externalReason": null,
+      "existingSource": [
+        "src/face-core.js",
+        "src/face-workbench.js",
+        "src/v25-app.js",
+        "tests/show_expression.cjs",
+        "tests/show_expression.py",
+        "docs/VISAGE_ET_VOIX.md"
+      ],
+      "remainingAction": "Candidat au critère de libellé honnête : enveloppe d’énergie, expressions et phonèmes importés distincts. Rattacher tests et textes sans rebaptiser l’enveloppe en phonétique exacte.",
+      "ID": "ANI-06",
+      "domain": "Animation et Auto Show",
+      "currentStatus": "Partiel",
+      "criterion": "Aucune enveloppe d'énergie annoncée comme synchronisation phonétique exacte.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only",
+      "statusCondition": "Rattacher les preuves fraîches du critère exact et leur build/commit avant de modifier le suivi ; aucune garantie universelle ni validation commerciale."
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "L’acceptation de prononciations de référence requiert une évaluation humaine ; labels importés et courbes ne prouvent pas seuls l’articulation.",
+      "existingSource": [
+        "src/phonetic-cues.js",
+        "src/spoken-shapes.js",
+        "src/face-workbench.js",
+        "tests/project/acting.cjs",
+        "tests/spoken_desk.py"
+      ],
+      "remainingAction": "Imports, associations et correction par image sont présents. Vérifier phrases de référence à l’écoute, prononciation obtenue et conservation des corrections.",
+      "ID": "ANI-07",
+      "domain": "Animation et Auto Show",
+      "currentStatus": "À faire",
+      "criterion": "Prononciation de phrases de référence, sauvegarde et correction image par image.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/face-core.js",
+        "src/face-workbench.js",
+        "tests/project/acting.cjs",
+        "tests/show_expression.cjs",
+        "tests/show_expression.py"
+      ],
+      "remainingAction": "Réconcilier expressions, regards/clignements bornés, groupes faciaux et protection des clés manuelles avec un run actuel.",
+      "ID": "ANI-08",
+      "domain": "Animation et Auto Show",
+      "currentStatus": "À faire",
+      "criterion": "Expressions variées sans fermeture permanente des yeux ni perte des clés manuelles.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "Fait",
+      "externalReason": null,
+      "existingSource": [
+        "src/autoshow-core.js",
+        "src/autoshow-app.js",
+        "tests/show_expression.cjs",
+        "tests/show_expression.py"
+      ],
+      "remainingAction": "Candidat sur les cinq pistes existantes : 32 combinaisons de verrous, régénération, restauration et déverrouillage ciblé testés. Attacher runs logique et HTTP actuels avant clôture.",
+      "ID": "ANI-09",
+      "domain": "Animation et Auto Show",
+      "currentStatus": "À valider",
+      "criterion": "Aucune clé manuelle modifiée sans déverrouillage explicite.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        16
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only",
+      "statusCondition": "Rattacher les preuves fraîches du critère exact et leur build/commit avant de modifier le suivi ; aucune garantie universelle ni validation commerciale."
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/autoshow-core.js",
+        "src/dance-routine.js",
+        "tests/show_expression.cjs",
+        "tests/dance_show.py",
+        "docs/validation/dance-matrix.json"
+      ],
+      "remainingAction": "Réconcilier trois morceaux contrastés, spectacles éditables, phrasés/canons et volumes de contrôle ; qualifier séparément gestes/proportions hors distribution.",
+      "ID": "ANI-10",
+      "domain": "Animation et Auto Show",
+      "currentStatus": "À faire",
+      "criterion": "Trois chansons contrastées génèrent des spectacles distincts et modifiables.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/camera-bounds.js",
+        "src/stage-framing.js",
+        "tests/project/camera-bounds.cjs",
+        "tests/still_stage.py",
+        "docs/validation/camera-stage.json"
+      ],
+      "remainingAction": "Rattacher cadrage de quatre acteurs et évitement des volumes déclarés aux tests actuels, avec mouvement réduit. Garder les occlusions hors volumes explicites.",
+      "ID": "ANI-11",
+      "domain": "Animation et Auto Show",
+      "currentStatus": "À faire",
+      "criterion": "Les quatre danseurs restent lisibles ; mode mouvement réduit respecté.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        15
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/route-panel.js",
+        "src/stage-handles.js",
+        "tests/project/paths.cjs",
+        "tests/director_paths.py"
+      ],
+      "remainingAction": "Réconcilier intersections balayées, détours, distance et maintien du lead ; signaler un endpoint déjà en collision plutôt que promettre le réparer.",
+      "ID": "ANI-12",
+      "domain": "Animation et Auto Show",
+      "currentStatus": "À faire",
+      "criterion": "Pas d'interpénétration majeure ; lead annoncé correspond au danseur au centre.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Enregistrements réels autorisés et annotations vérifiables doivent être fournis/acquis ; les sons synthétisés ne sont pas le corpus réel demandé.",
+      "existingSource": [
+        "tools/music-set.cjs",
+        "tests/music_corpus.cjs",
+        "docs/validation/music-corpus.json"
+      ],
+      "remainingAction": "Le corpus procédural annoté et PULSE_MUSIC_SET existent. Ajouter un corpus réel autorisé représentatif, annotations indépendantes et résultats par morceau.",
+      "ID": "MAP-01",
+      "domain": "AutoMap et reconnaissance",
+      "currentStatus": "À faire",
+      "criterion": "Annotations vérifiables et résultats par chanson, pas uniquement une moyenne globale.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "external_validation",
+      "suggestedStatus": "À valider",
+      "externalReason": "Retours de joueurs par difficulté non remplaçables par entrées automatiques ou matrice de contraintes.",
+      "existingSource": [
+        "src/automap-core.js",
+        "src/pattern-controls.js",
+        "tests/control_matrix.cjs",
+        "tests/project/playability.cjs",
+        "docs/validation/control-matrix.json"
+      ],
+      "remainingAction": "Conserver héritage/densité/contraintes des cinq niveaux ; faire jouer et documenter les retours humains par niveau puis corriger les patterns.",
+      "ID": "MAP-02",
+      "domain": "AutoMap et reconnaissance",
+      "currentStatus": "À valider",
+      "criterion": "Notes héritées conservées ; difficulté progressive et retours documentés par niveau.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Le corpus réel annoté manquant de MAP-01 limite la qualification du rubato hors signaux procéduraux.",
+      "existingSource": [
+        "src/automap-core.js",
+        "src/precision-core.js",
+        "tests/music_corpus.cjs",
+        "docs/validation/music-corpus.json"
+      ],
+      "remainingAction": "Réconcilier tempo variable/swing/confiance et correction locale, puis vérifier rubato/ambiguïtés dans des enregistrements annotés réellement autorisés.",
+      "ID": "MAP-03",
+      "domain": "AutoMap et reconnaissance",
+      "currentStatus": "Partiel",
+      "criterion": "Grille stable dans le corpus ; ambiguïtés détectées au lieu de BPM imposé.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "external_validation",
+      "suggestedStatus": "À valider",
+      "externalReason": "Confort et impossibilité pratique sur clavier/pad/multitouch requièrent essais humains et matériels, distincts des profils simulés.",
+      "existingSource": [
+        "src/pattern-controls.js",
+        "tests/control_matrix.cjs",
+        "tests/project/playability.cjs",
+        "docs/validation/control-matrix.json"
+      ],
+      "remainingAction": "Conserver alertes/contraintes de mains et trajectoires ; tester simultanés/slides/croisements avec utilisateurs des périphériques cibles.",
+      "ID": "MAP-04",
+      "domain": "AutoMap et reconnaissance",
+      "currentStatus": "À valider",
+      "criterion": "Pas de pattern impossible sur le périphérique cible ; suggestions de correction.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "La représentativité du corpus réel et ses annotations/droits ne sont pas fournis par des réencodages de signaux procéduraux.",
+      "existingSource": [
+        "src/audio-match.js",
+        "tests/music_corpus.cjs",
+        "tests/project/music.cjs",
+        "docs/validation/music-corpus.json"
+      ],
+      "remainingAction": "Conserver confirmation avant copie et tests de gain/réencodage ; élargir faux positifs proches et courbes précision/rappel à un corpus réel autorisé.",
+      "ID": "MAP-05",
+      "domain": "AutoMap et reconnaissance",
+      "currentStatus": "Partiel",
+      "criterion": "Courbes de précision/rappel ; association toujours confirmée avant copie de partition.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/audio-match.js",
+        "tests/project/music.cjs",
+        "tests/music_corpus.cjs"
+      ],
+      "remainingAction": "Réconcilier détails à 200 Hz, comparaison multi-segments, refus de mélodie/durée divergente, confirmation et conservation de l’offset ; tester l’écoute comparative.",
+      "ID": "MAP-06",
+      "domain": "AutoMap et reconnaissance",
+      "currentStatus": "À faire",
+      "criterion": "Refuser un transfert incohérent ; écoute comparative et correction conservées.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/chart-source.js",
+        "tests/project/music.cjs",
+        "docs/FORMAT_CATALOGUE.md"
+      ],
+      "remainingAction": "Réconcilier catalogue de données opt-in, auteur/édition/licence, confirmation et cache local. Ajouter/relire le contrôle HTTP ; aucun audio protégé à récupérer pour ce critère.",
+      "ID": "MAP-07",
+      "domain": "AutoMap et reconnaissance",
+      "currentStatus": "À faire",
+      "criterion": "Résultat incertain jamais appliqué automatiquement ; fonctionnement local inchangé.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/import-audio.js",
+        "src/automap-app.js",
+        "tests/mapping_worker.py",
+        "tests/automap_completion_test.py"
+      ],
+      "remainingAction": "Rejouer préflight/annulation de chaque phase, décodage natif différé et import par fichier ; conserver les morceaux déjà validés sans publier celui interrompu.",
+      "ID": "MAP-08",
+      "domain": "AutoMap et reconnaissance",
+      "currentStatus": "À faire",
+      "criterion": "Importer puis annuler à chaque étape ; aucun morceau fantôme ni blocage durable.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "Fait",
+      "externalReason": null,
+      "existingSource": [
+        "docs/REGLES_DIVA_PULSE_V1.md",
+        "tests/fixtures/rules-contract-v1.json",
+        "tests/rules-contract.test.cjs",
+        "tests/rhythm-events.test.cjs"
+      ],
+      "remainingAction": "Réconcilier document interne versionné et entrées/oracles indépendants avec le run actuel. La fidélité officielle Project DIVA reste une demande distincte, pas une condition ajoutée.",
+      "ID": "GAME-01",
+      "domain": "Gameplay et règles",
+      "currentStatus": "Partiel",
+      "criterion": "Document de règles versionné et jeux d'entrées avec résultats attendus.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only",
+      "statusCondition": "Rattacher les preuves fraîches du critère exact et leur build/commit avant de modifier le suivi ; aucune garantie universelle ni validation commerciale."
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "Fait",
+      "externalReason": null,
+      "existingSource": [
+        "src/core.js",
+        "tests/rules-contract.test.cjs",
+        "tests/rhythm-events.test.cjs",
+        "tests/v37-record-replay.test.cjs"
+      ],
+      "remainingAction": "Réconcilier matrices simultanés/HOLD/frontières et oracles littéraux compte/score/combo/vie/bonus. Les périphériques physiques relèvent de GAME-07/QA-03.",
+      "ID": "GAME-02",
+      "domain": "Gameplay et règles",
+      "currentStatus": "À valider",
+      "criterion": "Comptes, score, combo et jauge égaux à chaque scénario attendu.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [
+        "node-precision-and-v37-record-replay"
+      ],
+      "evidenceLevel": "executed-scope-plus-static-review",
+      "statusCondition": "Rattacher les preuves fraîches du critère exact et leur build/commit avant de modifier le suivi ; aucune garantie universelle ni validation commerciale."
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "Fait",
+      "externalReason": null,
+      "existingSource": [
+        "src/core.js",
+        "tests/rhythm-events.test.cjs",
+        "tests/rules-contract.test.cjs",
+        "tests/academy_feedback.py"
+      ],
+      "remainingAction": "Réconcilier directions, chaînes, limites, absence de doublons et journaux à cadences simulées. Garder le contrat de livraison chronologique ; pas de rollback tardif promis.",
+      "ID": "GAME-03",
+      "domain": "Gameplay et règles",
+      "currentStatus": "À valider",
+      "criterion": "Pas de double comptage ni de note perdue ; comportement conforme aux règles choisies.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [
+        "academy_feedback",
+        "node-precision-and-v37-record-replay"
+      ],
+      "evidenceLevel": "executed-scope-plus-static-review",
+      "statusCondition": "Rattacher les preuves fraîches du critère exact et leur build/commit avant de modifier le suivi ; aucune garantie universelle ni validation commerciale."
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Latence acoustique et compensation de périphérique demandent mesures de sortie physiques, non déduites d’horloges contrôlées.",
+      "existingSource": [
+        "src/audio-transport.js",
+        "src/calibration.js",
+        "src/live-feedback34.js",
+        "tests/v35_playback_browser.py",
+        "tests/calibration.py",
+        "tests/academy_path.py"
+      ],
+      "remainingAction": "Conserver suspension/reprise explicite et préparations périmées annulées ; qualifier compensations et dérive sur sorties/périphériques réels.",
+      "ID": "GAME-04",
+      "domain": "Gameplay et règles",
+      "currentStatus": "Partiel",
+      "criterion": "Aucune dérive après pause ; jugement stable et offset expliqué au joueur.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [
+        "academy_path"
+      ],
+      "evidenceLevel": "executed-scope-plus-static-review"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "Fait",
+      "externalReason": null,
+      "existingSource": [
+        "src/app.js",
+        "src/enhancements.js",
+        "tests/v37-record-replay.test.cjs",
+        "tests/v37_record_replay_browser.py",
+        "tests/progression.py"
+      ],
+      "remainingAction": "Candidat au critère logiciel exact des règles prises en charge : captures/écritures tardives, records assistés séparés et replay à oracle indépendant. Garder les limites historiques explicites.",
+      "ID": "GAME-05",
+      "domain": "Gameplay et règles",
+      "currentStatus": "Partiel",
+      "criterion": "Aucun record assisté ne remplace un record normal ; replay reproduit le résultat.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [
+        "node-precision-and-v37-record-replay",
+        "progression"
+      ],
+      "evidenceLevel": "executed-scope-plus-static-review",
+      "statusCondition": "Rattacher les preuves fraîches du critère exact et leur build/commit avant de modifier le suivi ; aucune garantie universelle ni validation commerciale."
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "Fait",
+      "externalReason": null,
+      "existingSource": [
+        "src/academy.js",
+        "tests/progression.py",
+        "tests/career.py",
+        "tests/career_xp.py"
+      ],
+      "remainingAction": "Critère exécuté : objectifs, cinq difficultés, titres/tournées, XP/insignes et défis UTC persistés/exportés sans compte ; assistance/variantes/profils séparés.",
+      "ID": "GAME-06",
+      "domain": "Gameplay et règles",
+      "currentStatus": "À faire",
+      "criterion": "Boucle jouer/résultat/progresser claire ; données persistées et exportables.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        10
+      ],
+      "executedEvidence": [
+        "progression",
+        "career",
+        "career_xp"
+      ],
+      "evidenceLevel": "executed-scope-plus-static-review",
+      "statusCondition": "Rattacher les preuves fraîches du critère exact et leur build/commit avant de modifier le suivi ; aucune garantie universelle ni validation commerciale."
+    },
+    {
+      "classification": "external_validation",
+      "suggestedStatus": "À valider",
+      "externalReason": "Contrôleurs, claviers et dispositifs tactiles réels ne sont pas validés par keydown programmé, viewport mobile ou profils de mains simulés.",
+      "existingSource": [
+        "src/gamepad-input.js",
+        "src/app.js",
+        "tests/control_matrix.cjs",
+        "tests/calibration.py"
+      ],
+      "remainingAction": "Exécuter la matrice AZERTY/QWERTY, pads, multitouch et déconnexions physiques pour chaque type de note.",
+      "ID": "GAME-07",
+      "domain": "Gameplay et règles",
+      "currentStatus": "À valider",
+      "criterion": "Chaque type de note jouable ; déconnexion met en sécurité sans score corrompu.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Le critère exige compréhension par un nouveau joueur ; l’automatisation ne constitue pas cette étude utilisateur.",
+      "existingSource": [
+        "src/academy.js",
+        "tests/academy_feedback.py",
+        "tests/academy_workshop.py",
+        "tests/academy_path.py"
+      ],
+      "remainingAction": "Exercices courts, feedback, guide depuis Pause, compensation et copie vérifiée exécutés. Observer de nouveaux joueurs pour prouver leur compréhension, sans étude fictive.",
+      "ID": "GAME-08",
+      "domain": "Gameplay et règles",
+      "currentStatus": "À faire",
+      "criterion": "Un nouveau joueur comprend timing, maintien, slides, compensation et sauvegarde.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        11,
+        12
+      ],
+      "executedEvidence": [
+        "academy_feedback",
+        "academy_workshop",
+        "academy_path"
+      ],
+      "evidenceLevel": "executed-scope-plus-static-review"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Des modèles tiers sont personnels/non commerciaux ou sans redistribution confirmée ; Calne Ca/Hagane Miku authentiques manquent. Aucun modèle officiel extrait de Project DIVA livré.",
+      "existingSource": [
+        "src/studio-models.js",
+        "tools/build_studio_pack.py",
+        "tests/author_models.py",
+        "docs/MODELES_AUTEURS.md",
+        "docs/validation/medias.json"
+      ],
+      "remainingAction": "Séparer créations redistribuables, pack personnel d’auteurs et personnages demandés sans actif authentique autorisé. Compléter conditions avant diffusion publique.",
+      "ID": "ART-01",
+      "domain": "Scènes, accessoires et contenu",
+      "currentStatus": "À faire",
+      "criterion": "Chaque personnage a modèle, textures, rig, animations testées et droits documentés.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        17,
+        18
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/stage-worlds.js",
+        "src/stage-horizon.js",
+        "src/venue-desk.js",
+        "tests/venue_orbit.py",
+        "tests/stage_worlds.py",
+        "tests/notes_contrast.py"
+      ],
+      "remainingAction": "Réconcilier au moins un décor complet par angles et lisibilité des notes à partir des ambiances/occlusions présentes ; séparer validation fonctionnelle et jugement artistique final.",
+      "ID": "ART-02",
+      "domain": "Scènes, accessoires et contenu",
+      "currentStatus": "À faire",
+      "criterion": "Au moins un décor final complet testé à tous les angles, sans gêner les notes.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/mmd-project.js",
+        "src/motion-desk.js",
+        "tests/orbit_stage.py",
+        "tests/motion_desk.py",
+        "tests/relay_stage.py"
+      ],
+      "remainingAction": "Micro Orbite et édition d’ancrage présents : rattacher suivi main/os, offsets/visibilité et rechargement/export des dépendances aux preuves actuelles.",
+      "ID": "ART-03",
+      "domain": "Scènes, accessoires et contenu",
+      "currentStatus": "À faire",
+      "criterion": "Micro/accessoire suit la main sans dérive et se restaure avec le morceau.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        7
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/stage-worlds.js",
+        "src/concert-house.js",
+        "tests/project/clearance.cjs",
+        "tests/project/stage_worlds.cjs",
+        "tests/stage_worlds.py"
+      ],
+      "remainingAction": "Rattacher déterminisme de seed, volumes libres et implantation aux scènes couvertes ; tester les collisions du corpus déclaré, pas toutes les géométries possibles.",
+      "ID": "ART-04",
+      "domain": "Scènes, accessoires et contenu",
+      "currentStatus": "À faire",
+      "criterion": "Même seed = même implantation ; aucune collision grossière dans le corpus de scènes.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "external_validation",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Reconnaissance artistique et confort de lecture ne se déduisent pas des seules différences de couleur ou de pixels.",
+      "existingSource": [
+        "src/stage-direction.js",
+        "src/venue-desk.js",
+        "tests/project/direction.cjs",
+        "tests/venue_desk.py"
+      ],
+      "remainingAction": "Trois ambiances ont palettes/ratios/chemins distincts ; valider caractère reconnaissable et lecture en jeu auprès d’un regard artistique/joueurs.",
+      "ID": "ART-05",
+      "domain": "Scènes, accessoires et contenu",
+      "currentStatus": "À faire",
+      "criterion": "Trois directions artistiques reconnaissables et lisibles pendant le jeu.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Les évaluations de jeu réelles et certains auteurs/licences individuels de médias préexistants restent à confirmer.",
+      "existingSource": [
+        "src/album-app.js",
+        "src/album-charts.js",
+        "src/original-score.js",
+        "docs/CARTES_DE_NUIT.md",
+        "docs/PROVENANCE_SCENE_V37.md"
+      ],
+      "remainingAction": "Catalogue original/PV/partitions présents ; terminer revue humaine de tous les niveaux et confirmer conditions des contenus hérités avant diffusion.",
+      "ID": "ART-06",
+      "domain": "Scènes, accessoires et contenu",
+      "currentStatus": "À faire",
+      "criterion": "Aucun média propriétaire ajouté sans provenance ; tous les niveaux joués et évalués.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Absence de sous-alimentation audio et mesures sur matériel réel restent exigées ; profils logiciels publiés avec échecs non certifiants pour les périphériques.",
+      "existingSource": [
+        "src/session-meter.js",
+        "src/stage.js",
+        "tests/session_report.py",
+        "docs/RELEVES_APPAREILS.md",
+        "docs/validation/cadence.json"
+      ],
+      "remainingAction": "Conserver p50/p95/p99/paliers ; caractériser/corriger les incidents audio publiés (9 passages sur 12 réussis), puis mesurer sur matériel cible. Compteurs absents ≠ absence d’incident.",
+      "ID": "PER-01",
+      "domain": "Performance et robustesse",
+      "currentStatus": "Partiel",
+      "criterion": "Rapport p50/p95/p99, pas de sous-alimentation audio et paliers de qualité explicites.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        19
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "external_validation",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Budgets GPU par plateforme demandent appareils/pilotes physiques ; octets JS et SwiftShader ne mesurent pas une RAM GPU universelle.",
+      "existingSource": [
+        "src/scene-resources.js",
+        "src/mesh-lod.js",
+        "src/texture-quality.js",
+        "src/session-meter.js",
+        "tests/quartet.py",
+        "tests/texture_quality.py"
+      ],
+      "remainingAction": "Budgets/replis/filtres présents ; qualifier RAM/textures/buffers/corps et quatre modèles sur chaque appareil cible.",
+      "ID": "PER-02",
+      "domain": "Performance et robustesse",
+      "currentStatus": "À faire",
+      "criterion": "Avertissement avant dépassement et repli contrôlé vers un rendu moins coûteux.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        14,
+        19
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/bundle-core.js",
+        "src/hash-core.js",
+        "tests/project/file-stream.cjs",
+        "tests/file_stream.py",
+        "tests/archive_capacity.py",
+        "docs/ARCHIVES_VOLUMINEUSES.md"
+      ],
+      "remainingAction": "Réconcilier streaming, annulation, intégrité et budget publié ; rejouer le banc si blocs/limites changent. Maximum du format ≠ capacité garantie de tout appareil.",
+      "ID": "PER-03",
+      "domain": "Performance et robustesse",
+      "currentStatus": "Partiel",
+      "criterion": "Bibliothèque volumineuse exportée/restaurée avec intégrité, annulation et budget publié.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/session-meter.js",
+        "tests/long_session.py",
+        "tests/resource_probe.py",
+        "docs/validation/long-session.json"
+      ],
+      "remainingAction": "Réconcilier le scénario prolongé et mesures avant/après. Citer durée/cycles réels, pas une garantie d’absence de fuite sur toute session ou plateforme.",
+      "ID": "PER-04",
+      "domain": "Performance et robustesse",
+      "currentStatus": "À valider",
+      "criterion": "Pas de fuite croissante, d'accumulation d'écouteurs ni de transport audio fantôme.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        19
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/secondary-physics.js",
+        "tests/dynamics_cadence.py",
+        "tests/mmd_materials.py",
+        "tests/project/pose-sampling.cjs"
+      ],
+      "remainingAction": "Rattacher dette bornée, pause/seek/suspension et réinitialisation expliquée aux runs actuels à cadences variables ; pas de simulation exhaustive de tout tissu requise.",
+      "ID": "PER-05",
+      "domain": "Performance et robustesse",
+      "currentStatus": "À valider",
+      "criterion": "Dette bornée, remise à zéro expliquée et aucune explosion numérique.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/automap-app.js",
+        "src/import-audio.js",
+        "tests/mapping_worker.py",
+        "tests/project/music.cjs"
+      ],
+      "remainingAction": "Analyse/génération sont déjà en Workers. Rattacher réactivité, terminaison, déterminisme et absence de publication tardive au test navigateur actuel ; décodage natif distinct.",
+      "ID": "PER-06",
+      "domain": "Performance et robustesse",
+      "currentStatus": "À faire",
+      "criterion": "Interface réactive pendant analyse ; résultats déterministes et messages d'erreur fiables.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "tests/mobile_views.py",
+        "tests/keyboard_studio.py",
+        "tests/academy_path.py",
+        "docs/ACCESSIBILITE.md"
+      ],
+      "remainingAction": "Réconcilier vues/commandes effectivement parcourues à 390×844 et 800×520, nouveaux panneaux inclus. Le vrai mobile demeure explicitement séparé dans le critère.",
+      "ID": "UX-01",
+      "domain": "Interface et accessibilité",
+      "currentStatus": "À valider",
+      "criterion": "Aucun bouton masqué à 390×844 et 800×520 ; vérification sur vrai mobile séparée.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [
+        "academy_path"
+      ],
+      "evidenceLevel": "executed-scope-plus-static-review"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/editor-v3.js",
+        "src/pattern-controls.js",
+        "tests/keyboard_studio.py",
+        "tests/keyboard_director.py",
+        "tests/recovery_actions.py"
+      ],
+      "remainingAction": "Rattacher ajout de morceau→modification→export entièrement au clavier et retours de focus. Les expériences lecteurs relèvent aussi d’UX-04.",
+      "ID": "UX-02",
+      "domain": "Interface et accessibilité",
+      "currentStatus": "À valider",
+      "criterion": "Ajouter un morceau, modifier et exporter entièrement au clavier.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        20
+      ],
+      "executedEvidence": [
+        "recovery_actions",
+        "academy_path"
+      ],
+      "evidenceLevel": "executed-scope-plus-static-review"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Lisibilité individuelle et gêne visuelle nécessitent essais joueurs/appareils ; contraste d’un disque fixe ne les établit pas.",
+      "existingSource": [
+        "src/live-feedback34.js",
+        "src/note-tiles.js",
+        "tests/notes_contrast.py",
+        "tests/hud_matrix.py",
+        "docs/ACCESSIBILITE.md"
+      ],
+      "remainingAction": "Conserver contraste et jauges HOLD ; qualifier passages MMD denses et trajectoires superposées sur matériel réel.",
+      "ID": "UX-03",
+      "domain": "Interface et accessibilité",
+      "currentStatus": "Partiel",
+      "criterion": "Notes et informations cruciales restent lisibles sur les scènes les plus lumineuses.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "external_validation",
+      "suggestedStatus": "Partiel",
+      "externalReason": "NVDA/VoiceOver et compréhension par utilisateurs de lecteurs demandent systèmes/participants dédiés ; Orca automatisé ne suffit pas.",
+      "existingSource": [
+        "tests/reader_orca.py",
+        "docs/validation/orca.json",
+        "docs/ACCESSIBILITE.md"
+      ],
+      "remainingAction": "Relevé AT-SPI/Orca Linux présent ; qualifier montage avec utilisateurs et lecteurs des autres systèmes, sans extrapoler prononciation/confort.",
+      "ID": "UX-04",
+      "domain": "Interface et accessibilité",
+      "currentStatus": "À valider",
+      "criterion": "Parcours menus et montage compréhensible sans surcharge d'annonces.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        20
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Préférences système émulées et stabilité numérique ne qualifient pas confort ou sensibilités de joueurs physiques.",
+      "existingSource": [
+        "src/stage.js",
+        "src/quality.js",
+        "src/live-feedback34.js",
+        "tests/v36_motion_browser.py",
+        "tests/still_stage.py"
+      ],
+      "remainingAction": "Réconcilier caméras/lumière/HUD calmés et préférence sauvegardée ; distinguer danse/vidéo source inchangée et qualifier sensibilités individuelles.",
+      "ID": "UX-05",
+      "domain": "Interface et accessibilité",
+      "currentStatus": "Partiel",
+      "criterion": "Aucun plan automatique intense avec option active ; informations conservées.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "Partiel",
+      "externalReason": null,
+      "existingSource": [
+        "src/recovery-actions.js",
+        "src/academy.js",
+        "tests/recovery_actions.py",
+        "tests/academy_path.py",
+        "tests/library_integrity.py"
+      ],
+      "remainingAction": "19 contrôles reprise générique et 14 Académie exécutés. Rapprocher l’inventaire des échecs des extensions : certains ateliers gardent un statut local ; pas d’uniformisation totale déduite.",
+      "ID": "UX-06",
+      "domain": "Interface et accessibilité",
+      "currentStatus": "À faire",
+      "criterion": "Chaque échec laisse une action claire et ne prétend pas qu'une sauvegarde a réussi.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        12
+      ],
+      "executedEvidence": [
+        "recovery_actions",
+        "academy_path",
+        "library_integrity"
+      ],
+      "evidenceLevel": "executed-scope-plus-static-review"
+    },
+    {
+      "classification": "external_validation",
+      "suggestedStatus": "Partiel",
+      "externalReason": "WebKitGTK n’est pas Safari ; accès aux systèmes Apple et navigateurs réels concernés nécessaire.",
+      "existingSource": [
+        "tests/other_engines.py",
+        "tests/engine_driver.cjs",
+        "docs/validation/firefox.json",
+        "docs/validation/webkitgtk.json"
+      ],
+      "remainingAction": "Rapports Firefox ESR/WebKitGTK Linux présents ; rejouer les moteurs et qualifier séparément Safari macOS/iOS, version/build/scénario explicites.",
+      "ID": "QA-02",
+      "domain": "Tests et validation",
+      "currentStatus": "À valider",
+      "criterion": "Rapport par moteur/version ; aucune extrapolation de Chromium vers Safari.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        20
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "external_validation",
+      "suggestedStatus": "À valider",
+      "externalReason": "Appareils, mesures acoustiques et contrôleurs réels ne sont pas remplacés par Cloud, viewport ou SwiftShader.",
+      "existingSource": [
+        "docs/RELEVES_APPAREILS.md",
+        "src/session-meter.js",
+        "tests/control_matrix.cjs"
+      ],
+      "remainingAction": "Exécuter matrice physique GPU/sorties audio/contrôleurs avec versions/configurations, p50/p95/p99 et anomalies par scénario.",
+      "ID": "QA-03",
+      "domain": "Tests et validation",
+      "currentStatus": "À valider",
+      "criterion": "Rapport par appareil et scénario ; tests de bureau simulés bien séparés.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        19
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "external_validation",
+      "suggestedStatus": "À valider",
+      "externalReason": "Participants humains et observations nécessaires ; le parcours automatisé ne mesure pas leur compréhension.",
+      "existingSource": [
+        "docs/BIBLE_JEU.md",
+        "docs/RELEVES_APPAREILS.md",
+        "tests/bible_journey.py"
+      ],
+      "remainingAction": "Organiser séances réelles jouer puis monter un PV, plusieurs profils, observations et corrections ; aucune personne fictive ni validation commerciale déduite.",
+      "ID": "QA-07",
+      "domain": "Tests et validation",
+      "currentStatus": "À valider",
+      "criterion": "Résultats observés, pas de testeurs fictifs ni de validation commerciale prématurée.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "tools/visual_metrics.js",
+        "tools/check_visual_evidence.py",
+        "tests/project/visual_budget.cjs",
+        "tests/scene_matrix.py",
+        "tests/hud_matrix.py",
+        ".github/workflows/quality.yml"
+      ],
+      "remainingAction": "Rattacher rapport final d’équipe : temps/seed/caméra fixes, tolérances, 100 PNG vérifiés et neuf mutations réelles rejetées. Confirmer CI et commit exact avant clôture.",
+      "ID": "QA-08",
+      "domain": "Tests et validation",
+      "currentStatus": "À faire",
+      "criterion": "Un changement de shader ou CSS révèle les régressions pertinentes, pas le bruit GPU.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1,
+        2
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "team-report-read-not-reexecuted-by-auditor",
+      "teamReport": "/workspace/scratch/bible-parallel/validation-summary.json"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Protection/règles obligatoires exigent droits propriétaire GitHub ; les contrôles locaux ne prouvent pas leur activation.",
+      "existingSource": [
+        ".github/workflows/quality.yml",
+        "tools/check_project.py",
+        "tools/verify_release.py"
+      ],
+      "remainingAction": "Rattacher un run distant réussi au nouveau commit et vérifier contrôles requis. La CI seule ne configure pas la protection de branche.",
+      "ID": "PUB-03",
+      "domain": "Publication et livraison",
+      "currentStatus": "Partiel",
+      "criterion": "Un run distant réussi est lié au commit exact ; les tests matériels restent séparés.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Installation PWA Windows/macOS/iOS et évictions OS non certifiées par un profil Chromium Linux temporaire.",
+      "existingSource": [
+        "src/offline.js",
+        "src/offline-worker.js",
+        "tests/offline_install.py",
+        "tests/desktop_pwa.py",
+        "docs/INSTALLATION.md"
+      ],
+      "remainingAction": "Réconcilier cache, recharge offline et mise à jour différée ; qualifier installation/intégration OS et évictions réelles par plateforme.",
+      "ID": "PUB-04",
+      "domain": "Publication et livraison",
+      "currentStatus": "Partiel",
+      "criterion": "Démarrage offline, conservation des médias locaux et absence de remplacement en pleine partie.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Inventaire et SHA n’accordent pas les droits ; auteurs/licences hérités et redistributions de certains modèles restent à confirmer.",
+      "existingSource": [
+        "tools/media_inventory.py",
+        "tests/distributions.py",
+        "docs/validation/medias.json",
+        "docs/PROVENANCE_SCENE_V37.md",
+        "vendor/three-source.json"
+      ],
+      "remainingAction": "Registre fichiers/membres/générateurs et Three séparé présent. Réconcilier complétude, régler ou exclure droits non établis des contenus hérités avant annonce finale.",
+      "ID": "PUB-05",
+      "domain": "Publication et livraison",
+      "currentStatus": "À faire",
+      "criterion": "Aucun asset final sans fiche de provenance ; fixtures techniques identifiées.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Publication/réglages peuvent exiger accès ou autorisation propriétaire ; aucune requête de validation live exécutée dans cet audit.",
+      "existingSource": [
+        "vercel.json",
+        "docs/VERCEL_HOSTING.md"
+      ],
+      "remainingAction": "Hébergement/URL documentés. Vérifier le déploiement courant par HTTP, son build/cache/chemins, puis publier selon périmètre autorisé ; le document historique n’est pas une preuve live.",
+      "ID": "PUB-06",
+      "domain": "Publication et livraison",
+      "currentStatus": "À faire",
+      "criterion": "URL répondant avec V29 ou version suivante ; contrôle des chemins et du cache.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "mixed",
+      "suggestedStatus": "Partiel",
+      "externalReason": "Plateformes et, si retenues, identités/certificats propriétaire requis pour signature/notarisation et intégration OS.",
+      "existingSource": [
+        "installer.py",
+        "tools/pack_desktop.py",
+        "tests/desktop_package.py",
+        "docs/INSTALLATION.md"
+      ],
+      "remainingAction": "Installation/mise à jour/retour/retrait outillés/testés Linux. Réconcilier preuves et qualifier Windows/macOS/intégration OS/signature éventuelle, sans perte des exports.",
+      "ID": "PUB-09",
+      "domain": "Publication et livraison",
+      "currentStatus": "À faire",
+      "criterion": "Installation, mise à jour et retrait sans perte des bibliothèques exportées.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/song-transactions.js",
+        "src/app-extensions.js",
+        "tools/check_interfaces.cjs",
+        "tests/project/extensions.cjs",
+        "tests/interfaces.cjs"
+      ],
+      "remainingAction": "Réconcilier contrats de stockage/relais et ordre des extensions avec checks actuels, nouveaux modules MMD inclus. Signature statique ≠ toute sémantique transactionnelle.",
+      "ID": "ARC-01",
+      "domain": "Architecture et maintenance",
+      "currentStatus": "Partiel",
+      "criterion": "Chaque wrapper relaie toutes les opérations ; aucune logique dupliquée cachée.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "implementation_remaining",
+      "suggestedStatus": "Partiel",
+      "externalReason": null,
+      "existingSource": [
+        "src/app-extensions.js",
+        "src/song-transactions.js",
+        "src/director-workflow.js",
+        "src/mmd-import-app.js",
+        "docs/ARBORESCENCE.md"
+      ],
+      "remainingAction": "Plusieurs domaines sont extraits mais grosses extensions historiques demeurent. Définir un lot concret, conserver l’ordre et prouver le même comportement par petites étapes.",
+      "ID": "ARC-02",
+      "domain": "Architecture et maintenance",
+      "currentStatus": "À faire",
+      "criterion": "Même build autonome et mêmes tests ; migration par petites étapes réversibles.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "biome.json",
+        "package.json",
+        "tools/check_interfaces.cjs",
+        "tests/interfaces.cjs"
+      ],
+      "remainingAction": "Réconcilier formatage déterministe ciblé, lint/interfaces et régressions actuelles. Documenter les exclusions de formatage plutôt que prétendre tout le dépôt uniformisé.",
+      "ID": "ARC-03",
+      "domain": "Architecture et maintenance",
+      "currentStatus": "À faire",
+      "criterion": "Diffs lisibles, erreurs détectées et aucune régression fonctionnelle.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    },
+    {
+      "classification": "reconcile_existing",
+      "suggestedStatus": "À valider",
+      "externalReason": null,
+      "existingSource": [
+        "src/bundle-core.js",
+        "src/precision-core.js",
+        "tests/project/versions.cjs",
+        "tests/schema_imports.py",
+        "tests/archive_matrix.py",
+        "docs/FORMATS_ET_VERSIONS.md"
+      ],
+      "remainingAction": "Rapprocher tableau des formats/refus avant écriture du critère exact. Rejouer chaque point d’entrée et conserver les cas historiques absents explicitement ouverts.",
+      "ID": "ARC-04",
+      "domain": "Architecture et maintenance",
+      "currentStatus": "Partiel",
+      "criterion": "Chaque import refuse un format inconnu avec message précis et sans écriture.",
+      "recommendationOnly": true,
+      "proposalNumbers": [
+        1
+      ],
+      "executedEvidence": [],
+      "evidenceLevel": "static-source-and-test-reference-only"
+    }
+  ],
+  "currentRevision": "planning/REVISION_PARALLELE_V37.json"
+}

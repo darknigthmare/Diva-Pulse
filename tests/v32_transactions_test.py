@@ -21,7 +21,7 @@ def boot():
  p.goto(url,wait_until='domcontentloaded');p.wait_for_function('window.PulseApp&&document.documentElement.dataset.v28Ready==="true"&&!PulseApp.busy')
 try:
  with sync_playwright() as w:
-  b=w.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=False,args=['--no-sandbox','--disable-dev-shm-usage','--no-proxy-server','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+  b=w.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),headless=not bool(os.environ.get('DISPLAY')),args=['--no-sandbox','--disable-dev-shm-usage','--no-proxy-server','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'])
   p=b.new_page(viewport={'width':1000,'height':800});p.set_default_timeout(30000);p.on('pageerror',lambda e:errors.append(str(e)));boot()
   ok('Transaction tests run on HTTP with real writable IndexedDB',p.evaluate('location.protocol==="http:"&&PulseApp.store.persistent&&PulseApp.store.db instanceof IDBDatabase&&!PulseApp.store.readOnly'))
   p.evaluate('''async()=>{const s=PulseApp.store,song=structuredClone(PulseApp.song);song.id='qa32-song';song.title='before';song.audioAsset='qa32-asset';song.scene.mmd=undefined;

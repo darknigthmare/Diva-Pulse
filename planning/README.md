@@ -1,10 +1,12 @@
 # Suivi courant : V37
 
 Classeur : [DIVA_PULSE_MANQUANTS_V37.xlsx](DIVA_PULSE_MANQUANTS_V37.xlsx).
-136 points, 17 onglets et 16 tables : 50 faits dans leur périmètre, 27 partiels, 36 à faire, 23 à valider, soit 86 ouverts.
+136 points, 17 onglets et 16 tables : 64 faits dans leur périmètre (47,1 %), 35 partiels, 20 à faire, 17 à valider, soit 72 ouverts.
 Les [JSON](BACKLOG_V37.json) et [CSV](MANQUANTS_V37.csv) portent les mêmes 136 lignes que le classeur. Les versions V30–V36 et leurs rapports committés restent historiques.
 
-`SAV-08` passe de À valider à Partiel. Le Director protège les brouillons avant édition, y compris ceux d’un ancien pack : reprise compatible, export de la source, réassociation explicite des médias ou abandon. Les écritures refusées/annulées conservent la récupération ; les restaurations en copies gardent la provenance du brouillon. La matrice réelle complète des bibliothèques V22–V29 reste à qualifier.
+La [réconciliation parallèle](../docs/BIBLE_V37_REVISION_PARALLELE.md) actualise 25 critères sans changer leurs critères de validation ni leurs dépendances. [REVISION_PARALLELE_V37.json](REVISION_PARALLELE_V37.json) identifie les transitions et leurs limites. `tools/sync_backlog37.py` conserve les feuilles et formules historiques en synchronisant les trois formats.
+
+Acquis V37 antérieurs : `SAV-08` passe de À valider à Partiel. Le Director protège les brouillons avant édition, y compris ceux d’un ancien pack : reprise compatible, export de la source, réassociation explicite des médias ou abandon. Les écritures refusées/annulées conservent la récupération ; les restaurations en copies gardent la provenance du brouillon. La matrice réelle complète des bibliothèques V22–V29 reste à qualifier.
 
 `GAME-05` passe de À valider à Partiel. La fin conserve les données de sa prise avant le stockage, sépare les modes et profils, ordonne les records, protège les nouvelles parties et prépare les replays sans substitution de partition. Un changement d’onglet pendant un commit ne bloque plus les résultats d’une prise inchangée. Les replays chronologiques contrôlés sont reproduits ; les délais de livraison d’entrées et tous les anciens moteurs ne le sont pas. Aucun record historique n’est migré ni recalculé.
 

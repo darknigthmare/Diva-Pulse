@@ -251,6 +251,20 @@ with project(880, 620) as page:
         page.evaluate("qualityEndRenderChecks()")
         proof.setdefault("renderProfiles", {})[kind] = automatic
 
+        # A newly loaded model can inherit a pressure filter while the old
+        # owner's cached budget is already high. Its first frame must repair it.
+        page.evaluate("""async kind=>{
+            qualityStage.budget.level=2;
+            await window['qualityLoad'+kind]();
+            qualityBeginRenderChecks();
+        }""", kind)
+        replaced = page.evaluate("qualityRenderProfile", dict(level=0))
+        check_rows(kind+" replacement receives the current budget on its first frame", replaced, high)
+        check(kind+" replacement invalidates only the previous owner's sampler cache",
+              replaced["applied"] == 1 and fingerprint(replaced) == fingerprint(imported))
+        page.evaluate("qualityEndRenderChecks()")
+        proof["renderProfiles"][kind]["replacement"] = replaced
+
     before = page.evaluate("qualityRead()")
     transition = page.evaluate("""()=>{
         const s=qualityStage,g=qualityGL;

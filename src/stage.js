@@ -853,6 +853,7 @@ void main() {
             const Q=root.PulseTextureQuality;if(!Q||!this.available)return;
             const budget=this.cinematicLighting===false||this.reducedEffects?1:Q.budget({quality:this.quality,mobile:this.touchDisplay,tier});
             this.textureQualityBudget=budget;
+            this.textureQualityOwner=this.director||this.custom;
             const textures=new Set((this.director?[...this.director.models,...(this.director.accessories||[])]:[this.custom]).flatMap(m=>m?.textures||[]));
             for(const texture of textures)this.textureAnisotropy=Q.apply(this.gl,texture,this.gl.TEXTURE_2D,budget);
         }
@@ -1225,7 +1226,7 @@ void main() {
             this.forcedTier=adaptive?pressure.minimum:0;
             const level = adaptive ? Math.max(opening?.tier??this.budget.level,this.forcedTier) : 0;
             const textureBudget=cinema?root.PulseTextureQuality?.budget({quality:this.quality,mobile:this.touchDisplay,tier:level}):1;
-            if(textureBudget!==this.textureQualityBudget)this.applyTextureQuality(level);
+            if(textureBudget!==this.textureQualityBudget||(this.director||this.custom)!==this.textureQualityOwner)this.applyTextureQuality(level);
             const lod=adaptive?Math.max(level,this.touchDisplay?1:0):0;
             this.lod=lod;
             this.trianglesSubmitted=this.trianglesSaved=0;
@@ -1984,6 +1985,7 @@ void main() {
             m.subUVMorphed=!!surface.subUV;
             if(surface.materials||m.materialMorphed)m.parts.forEach((p,i)=>{p.surface=surface.materials?.[i]||root.PulseMMDSurface.baseMaterial(m.pmx.materials[i]);p.color=[...p.surface.diffuse];});
             m.materialMorphed=!!surface.materials;
+            root.PulseMMDSurface.applyOutlines(m,m.outlineStyle);
             let animated=bones;
             const settings=this.secondarySettings;
             if(settings?.enabled&&!m.root.hidden&&root.PulseSecondaryPhysics){

@@ -196,5 +196,38 @@ function viewDepth(part,view){
  }
  return z;
 }
-root.PulseMMDSurface={validate,expand,evaluate,baseMaterial,options,depthSamples,viewDepth};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
+function outlineStyle(value){
+ if(value===undefined)return {version:1,materials:[]};
+ if(!value||typeof value!=='object'||Array.isArray(value)||value.version!==1||
+    !Array.isArray(value.materials)||value.materials.length>4096)throw Error('Réglages de contours inconnus ou trop nombreux.');
+ const seen=new Set(),materials=value.materials.map(row=>{
+  if(!row||typeof row!=='object'||Array.isArray(row)||!Number.isInteger(row.index)||row.index<0||row.index>=4096||seen.has(row.index)||
+     typeof row.enabled!=='boolean'||!Number.isFinite(row.width)||row.width<0||row.width>4||
+     !Number.isFinite(row.opacity)||row.opacity<0||row.opacity>1||row.color!==null&&!/^#[0-9a-f]{6}$/i.test(row.color))
+   throw Error('Réglage de contour invalide. Largeur 0–4, opacité 0–1 et couleur hexadécimale attendues.');
+  seen.add(row.index);
+  return {index:row.index,enabled:row.enabled,width:row.width,opacity:row.opacity,color:row.color?.toLowerCase()??null};
+ });
+ return {version:1,materials:materials.sort((a,b)=>a.index-b.index)};
+}
+function outlineEdge(edge,style){
+ if(!edge||style?.enabled===false)return null;
+ const size=edge.size*(style?.width??1),alpha=edge.color[3]*(style?.opacity??1);
+ if(size<=0||alpha<=0)return null;
+ const color=style?.color?[1,3,5].map(i=>parseInt(style.color.slice(i,i+2),16)/255):edge.color.slice(0,3);
+ return {size,color:[...color,alpha]};
+}
+function applyOutlines(model,value){
+ if(!model?.pmx||!model.parts)return;
+ if(value===undefined&&!model.outlinesApplied)return;
+ const styles=new Map(outlineStyle(value).materials.map(row=>[row.index,row]));
+ if(!styles.size&&!model.outlinesApplied)return;
+ model.parts.forEach((part,index)=>{
+  // Start with this frame's authored morph result, never last frame's override.
+  const source=model.renderSurface?.materials?.[index]||baseMaterial(model.pmx.materials[index]);
+  part.surface={...part.surface,edge:outlineEdge(source.edge,styles.get(index))};
+ });
+ model.outlinesApplied=styles.size>0;
+}
+root.PulseMMDSurface={validate,expand,evaluate,baseMaterial,options,depthSamples,viewDepth,outlineStyle,outlineEdge,applyOutlines};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
 })(typeof window!=='undefined'?window:globalThis);

@@ -80,6 +80,7 @@ with tempfile.TemporaryDirectory(prefix='diva-paquet-') as tmp,sync_playwright()
     second_source=temp/'source'
     shutil.copytree(original,second_source)
     shutil.copytree(ROOT/'src',second_source/'src')
+    shutil.copytree(ROOT/'vendor',second_source/'vendor')
     shutil.copyfile(ROOT/'build.py',second_source/'build.py')
     (second_source/'examples/relais').mkdir(parents=True,exist_ok=True)
     shutil.copyfile(ROOT/'examples/relais/Relais.zip',second_source/'examples/relais/Relais.zip')

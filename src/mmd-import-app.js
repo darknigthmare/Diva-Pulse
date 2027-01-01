@@ -5,6 +5,11 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function install(app){
  const shared=root.PulseSharedMotion;
  const wrap=globalThis.PulseExtensions.forTarget(app);
+ wrap('applyScene',async(old,...args)=>{
+  const result=await old(...args);
+  root.PulseMMDInspection.bindOutlines(app.stage,app.song?.scene?.mmd);
+  return result;
+ });
  let active=null,preview=null,animation=null,fence=null;
  function disposePreview(){
   if(animation!==null)cancelAnimationFrame(animation);

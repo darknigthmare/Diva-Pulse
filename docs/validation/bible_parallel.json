@@ -1,0 +1,2054 @@
+{
+  "schema": 1,
+  "observedAt": "2027-01-01T10:15:21.666094+00:00",
+  "baseCommit": "f00216149f03c5c66432ae308b805a4e203c438f",
+  "workingTreeAtTests": true,
+  "build": {
+    "bytes": 3539271,
+    "sha256": "fb9ebde01c004ec79d4e1174146ec20b8566278fd1fba51d1c701177a4621d5e"
+  },
+  "sourceFiles": {
+    ".github/workflows/quality.yml": {
+      "bytes": 10002,
+      "sha256": "fba100b08ebb514d96bf0966daf61a465702c65900528f628154abdd85fd365e"
+    },
+    "DIVA_PULSE_JOUER.html": {
+      "bytes": 3539271,
+      "sha256": "fb9ebde01c004ec79d4e1174146ec20b8566278fd1fba51d1c701177a4621d5e"
+    },
+    "README.md": {
+      "bytes": 9359,
+      "sha256": "54bc4dce8159577a22ba9b8094aad529bd15140574dab503c1da15d1f8a06a2e"
+    },
+    "docs/validation/medias.json": {
+      "bytes": 109115,
+      "sha256": "930015f33f2138dadcfb1109dcf28ee717fac1894217c7fb9dd83ec9d530e370"
+    },
+    "index.html": {
+      "bytes": 3539271,
+      "sha256": "fb9ebde01c004ec79d4e1174146ec20b8566278fd1fba51d1c701177a4621d5e"
+    },
+    "planning/AUDIT_OUVERTS_V37.json": {
+      "bytes": 91182,
+      "sha256": "e242fe90e94bb5b51ebc14b04ea9acb07acbd0a793a0f99f0199b66978fe683b"
+    },
+    "planning/BACKLOG_V37.json": {
+      "bytes": 97126,
+      "sha256": "a0e702b9cf537deb5f9b842b67796843da5e2f2d40b8f2233ec9b44897c55f92"
+    },
+    "planning/DIVA_PULSE_MANQUANTS_V37.xlsx": {
+      "bytes": 131989,
+      "sha256": "ca453c764ddb25ee32a6d761368c66c269d7c1723be287be9a21b67c873e9aed"
+    },
+    "planning/MANQUANTS_V37.csv": {
+      "bytes": 81451,
+      "sha256": "74671f75f6e0e1668856ee8e027915ac15728b70bad0367e360cd02c6a015213"
+    },
+    "planning/README.md": {
+      "bytes": 2878,
+      "sha256": "d29db18bd78ef808fee1c71519e1d1762a99e82abeb1c0bc3ef812ca1a471708"
+    },
+    "planning/REVISION_PARALLELE_V37.json": {
+      "bytes": 12886,
+      "sha256": "af33898f142a3bb67e4cebf40513f2d66f6a6b732b6c1ddba658ac670152a61a"
+    },
+    "src/academy.js": {
+      "bytes": 45968,
+      "sha256": "c5a2353c4c5bf9c2ad274e619ddde71e5fa85c7cfbd59ddb1bb7485fb18d603b"
+    },
+    "src/bundle-core.js": {
+      "bytes": 16850,
+      "sha256": "020816dfe68dbca90c31a55be05ca5c4ec6aa156919c534281a77c9158c84d91"
+    },
+    "src/mmd-import-app.js": {
+      "bytes": 35105,
+      "sha256": "c90faab46ddae07aa055521ff80a5ff8d9a7db65579902dc279ef0388bb25fd8"
+    },
+    "src/mmd-inspection.js": {
+      "bytes": 27125,
+      "sha256": "db99acab9d2b21d2d7b8a6f8dfeadb55ae6b93d4e52e266e3a10c835088dfa59"
+    },
+    "src/mmd-project.js": {
+      "bytes": 13246,
+      "sha256": "8b67f14da0e9c0e0b9af7975a5d93cb81fd4070832a8d40378960d9ad9240a7a"
+    },
+    "src/mmd-surface.js": {
+      "bytes": 11590,
+      "sha256": "cd841530da8775c8ab67d3f8fc0148acede7e90e6aba006f86b67b0d2c18367a"
+    },
+    "src/stage.js": {
+      "bytes": 151933,
+      "sha256": "e0de3798c33487c1786baad6ff37ef7a55cd0d52385f2e3ef6228bbcc78b770f"
+    },
+    "sw.js": {
+      "bytes": 5179,
+      "sha256": "928ecb5b784d09d12fca727fbef89b45f4d6a6dca06e4c7b746bd981941781e7"
+    },
+    "tests/academy_path.py": {
+      "bytes": 11708,
+      "sha256": "4df8a093685dc6fac2db7ae34f39b873798791fb5ea2b0a46a94678cddc1e24e"
+    },
+    "tests/backlog_sync.py": {
+      "bytes": 3604,
+      "sha256": "121824ab44b5a54c405df1fc180b8b166a20afc5cafa1a3606355aaad2516ce6"
+    },
+    "tests/desktop_package.py": {
+      "bytes": 8284,
+      "sha256": "6efd7a3247faae58e5dd0a2f146de527cd6bb669f32576a9ff156f4b7e7745e4"
+    },
+    "tests/hud_matrix.py": {
+      "bytes": 8574,
+      "sha256": "f73cab5cc0afbc820080460d455b282c6479dfae16cb684ef046888163be28fd"
+    },
+    "tests/mmd_outlines_browser.py": {
+      "bytes": 11593,
+      "sha256": "c9e9cfb226bf5bfee4e59e2f9059bde4392d2d9a131007b6f90dbb94489cc872"
+    },
+    "tests/offline_install.py": {
+      "bytes": 11889,
+      "sha256": "b485748f6e4ebe6de080415964720ce0b8254f3f0309103ac77ebaa80dedd0b3"
+    },
+    "tests/project/academy_path.cjs": {
+      "bytes": 2378,
+      "sha256": "b69c1a6073f83a2bb4271e0460128a4cd7f921d91844d68cc32bd67fdc570c7e"
+    },
+    "tests/project/mmd_outlines.cjs": {
+      "bytes": 8508,
+      "sha256": "45d8e92eff8e113320aa5d6e3719d09bb5a1952a2fb2d09707d1d67beecaa153"
+    },
+    "tests/project/visual_budget.cjs": {
+      "bytes": 2416,
+      "sha256": "044ecbc5d50536fcc677c525bc69f28777423b88081288071847a087ab1a5a1a"
+    },
+    "tests/scene_matrix.py": {
+      "bytes": 6520,
+      "sha256": "d5b65b1d9ccb5311b5fbaaa4524c5989cecc3eac30863f84bd12bf81c5c7affb"
+    },
+    "tests/stage_files.py": {
+      "bytes": 7519,
+      "sha256": "e994ee7cff1379a3d69052f6b07184cbd568530b2f73c7027d5466af0800f10e"
+    },
+    "tests/texture_quality.py": {
+      "bytes": 17023,
+      "sha256": "0a509cbd9d5b1043769f8a36a917fb08f945a4a0c286da4e58392cbbbfe24ec4"
+    },
+    "tests/v32_transactions_test.py": {
+      "bytes": 7620,
+      "sha256": "6ca70e0e4c67bd3fa8106d2f07e8df2753f8c97bc1bc7bdb1beb6e2ff39d61cc"
+    },
+    "tools/check_project.py": {
+      "bytes": 4657,
+      "sha256": "19ee8a7c7cc2b6b4ea8462d2ab0516dc15dff45522aaa50a5d66f1ce5e502616"
+    },
+    "tools/check_visual_evidence.py": {
+      "bytes": 7124,
+      "sha256": "ef691543cccca19f2d33925f51e948a2bcb6d7c0d056ca12bee2562724df17d9"
+    },
+    "tools/sync_backlog37.py": {
+      "bytes": 4855,
+      "sha256": "dda9cb34b03da47bc34076600c046e2c82823be3349828803f199f32b23f464c"
+    },
+    "tools/verify_pr37.py": {
+      "bytes": 7008,
+      "sha256": "978482c3cee22b566d0235943e9866470df71be8b71077bec3a0eb783792c9b0"
+    },
+    "tools/visual_metrics.js": {
+      "bytes": 2240,
+      "sha256": "8e10fbc91dd5244511afc3e35f2039a72f2ae40e35d1452ca9216b75c5ee689e"
+    }
+  },
+  "logs": {
+    "logic.log": {
+      "bytes": 250689,
+      "sha256": "4313963347c114c4e274cfc1229d497de8318f36e095bb2613bde5b822ace6ec"
+    },
+    "project.log": {
+      "bytes": 76146,
+      "sha256": "197a96146fa4a1f8496ab4102c0b5c21d3cfd97a16cea2a4fc0f04740e5f0fd3"
+    },
+    "rules-aborts.log": {
+      "bytes": 45042,
+      "sha256": "e73651e3e755cc26d5e359e3307798a626c3a6ff612beb49d3dbca1e3525554c"
+    },
+    "code.log": {
+      "bytes": 1323,
+      "sha256": "2c82cc0cf6d195d5e59af88d9f028841c33e1440c96095479c1b52d7cc404484"
+    },
+    "launcher.log": {
+      "bytes": 594,
+      "sha256": "e2da90430e210782a2e4364d9661cb893c97895dd7cb914aee37e6a1fadd8791"
+    },
+    "release.log": {
+      "bytes": 331,
+      "sha256": "5a34b43b0ccec42ce9d44d815980b80ccc84936672fc4857fa4b96c2fe6763fc"
+    },
+    "distributions.log": {
+      "bytes": 2063,
+      "sha256": "1189b4c38bbe60d2880bfc43b5176357985d07de2deebf78d1e79f1bc6908398"
+    },
+    "studio-pack.log": {
+      "bytes": 104,
+      "sha256": "0821e2287c6e8ffa8a779a4105a86430332e69bf9909739d3fb59e50e7118267"
+    },
+    "texture.log": {
+      "bytes": 4737,
+      "sha256": "410a4f00b7909e50f15365f5dc35d9427ad0de1e5f82696001521bdbe0a3d5d6"
+    },
+    "corpus.log": {
+      "bytes": 5115,
+      "sha256": "7c9680078845bcb439bf26ffeb6ebf3433b358279d40b1a182215421fb411232"
+    },
+    "dance.log": {
+      "bytes": 3398,
+      "sha256": "ca9270c403f05fd07eaa897e8e0235dd3afb68d2533019319c8fc80b9aba2db6"
+    },
+    "transactions.log": {
+      "bytes": 778,
+      "sha256": "fe41c2242fdeb85aabd89644a7b0b71c77cd34deca1abc24ca7ca94c7228179c"
+    },
+    "playback.log": {
+      "bytes": 1505,
+      "sha256": "77807efe1862e3b4baf781387f90c43c0cc76571b4d67df82046c54b60f6840d"
+    },
+    "records.log": {
+      "bytes": 3020,
+      "sha256": "54cdfd97922577fec1629d158a05322826fe58769f5a3f0a186dc2555035e811"
+    },
+    "relay-stage.log": {
+      "bytes": 2754,
+      "sha256": "3520225e5b516aa8ee43fdb480274069ffe149d26a1d751a5179fe770f714d7b"
+    },
+    "orbit-stage.log": {
+      "bytes": 1189,
+      "sha256": "10bff372a3cc054b102fd66df49aece0c8c70013ec625fa931b3b1ada83a14b1"
+    },
+    "mmd-contours.log": {
+      "bytes": 4291,
+      "sha256": "f30de371b2ce92128ee5e15b698de14053f9c510c24f72eb3c681afa99d78524"
+    },
+    "scene-matrix.log": {
+      "bytes": 14778,
+      "sha256": "f0b58703dc228289f26cdbfbbeffa2670542c9cef39b7df7a921ad11340ae14a"
+    },
+    "hud-matrix.log": {
+      "bytes": 4587,
+      "sha256": "98943cb391bc78a188e71d770a59d25c46901c1c866b8004e1838f89519c4cef"
+    },
+    "code-final.log": {
+      "bytes": 1324,
+      "sha256": "84b7378e6563f5f0ef8517a1acda58c25b84e88c8598c00130a5e91db31a30cc"
+    }
+  },
+  "parallelAgents": [
+    "ci_model_contracts: visual regression and CI fixtures",
+    "face_paint: MMD outline workshop and renderer diagnostics",
+    "studio_rig: Academy paths, persistence and audit"
+  ],
+  "tests": {
+    "historical": 1398,
+    "project": 315,
+    "rulesAndAbortsSubsetOfHistorical": 233,
+    "trackerSync": 3,
+    "interfaces": 7,
+    "launcher": 10,
+    "distributions": 33,
+    "studioPack": 6,
+    "academyPath": 14,
+    "outlineWorkshop": 14,
+    "transactions": 11,
+    "playback": 22,
+    "recordsAndReplays": 36
+  },
+  "backlog": {
+    "total": 136,
+    "before": {
+      "Fait": 50,
+      "Partiel": 27,
+      "À faire": 36,
+      "À valider": 23
+    },
+    "after": {
+      "Fait": 64,
+      "Partiel": 35,
+      "À faire": 20,
+      "À valider": 17
+    },
+    "completedPercent": 47.1,
+    "newDone": 14,
+    "updatedCriteria": 25,
+    "open": 72,
+    "criteriaAndDependenciesPreserved": true,
+    "workbook": {
+      "bytes": 131989,
+      "sha256": "ca453c764ddb25ee32a6d761368c66c269d7c1723be287be9a21b67c873e9aed"
+    },
+    "csv": {
+      "bytes": 81451,
+      "sha256": "74671f75f6e0e1668856ee8e027915ac15728b70bad0367e360cd02c6a015213"
+    },
+    "json": {
+      "bytes": 97126,
+      "sha256": "a0e702b9cf537deb5f9b842b67796843da5e2f2d40b8f2233ec9b44897c55f92"
+    },
+    "trackerGate": "Exact workbook hash, 17 sheets, 16 tables, 136 rows and preserved acceptance criteria verified locally. Full default 13-suite fresh gate remains required in CI."
+  },
+  "outlineWorkshop": {
+    "buildSha256": "fb9ebde01c004ec79d4e1174146ec20b8566278fd1fba51d1c701177a4621d5e",
+    "fixture": "examples/lumi/Lumi.zip",
+    "provenance": {
+      "title": "Lumi",
+      "producer": "Diva Pulse",
+      "generator": "tools/lumi.py",
+      "origin": "Géométrie, réplique, mouvement et textures originaux sans média externe.",
+      "license": "CC0-1.0",
+      "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "vertices": 13646,
+      "morphs": 21,
+      "files": {
+        "Lumi.pmx": {
+          "bytes": 944764,
+          "sha256": "a2fbde91a503faf350cf85c00c07d58e3a743b56554feedc3537113a079f30e2"
+        },
+        "Lumi.vmd": {
+          "bytes": 24161,
+          "sha256": "01caf841420daf401a6c7cc6f929e774ce78f1cc96b3e1bbfe4487fc6ca21384"
+        },
+        "TISSU.tga": {
+          "bytes": 3090,
+          "sha256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57"
+        }
+      }
+    },
+    "baseline": {
+      "red": 3,
+      "error": 0,
+      "edges": 6,
+      "edge": {
+        "size": 0.6499999761581421,
+        "color": [
+          0.029999999329447746,
+          0.03999999910593033,
+          0.10000000149011612,
+          1
+        ]
+      },
+      "style": null,
+      "signature": "f1facf22"
+    },
+    "preview": {
+      "red": 665,
+      "error": 0,
+      "edges": 6,
+      "edge": {
+        "size": 1.6249999403953552,
+        "color": [
+          1,
+          0,
+          0,
+          0.8
+        ]
+      },
+      "style": {
+        "version": 1,
+        "materials": [
+          {
+            "index": 0,
+            "enabled": true,
+            "width": 2.5,
+            "opacity": 0.8,
+            "color": "#ff0000"
+          }
+        ]
+      },
+      "signature": "f1facf22"
+    },
+    "saved": {
+      "style": {
+        "version": 1,
+        "materials": [
+          {
+            "index": 0,
+            "enabled": true,
+            "width": 2.5,
+            "opacity": 0.8,
+            "color": "#ff0000"
+          }
+        ]
+      },
+      "signature": "f1facf22",
+      "id": "6bc5abd1-e4dc-4519-a9fc-4a373a8f7d72"
+    },
+    "three": {
+      "renderer": "three",
+      "drawn": 1,
+      "post": false,
+      "effects": [
+        {
+          "key": "toon",
+          "name": "Dégradé toon",
+          "state": "unavailable"
+        },
+        {
+          "key": "autoluminous",
+          "name": "Émission",
+          "state": "unavailable"
+        },
+        {
+          "key": "bloom",
+          "name": "Halo lumineux",
+          "state": "unavailable"
+        },
+        {
+          "key": "ssao",
+          "name": "Occlusion ambiante",
+          "state": "unavailable"
+        },
+        {
+          "key": "shadow",
+          "name": "Ombres de contact",
+          "state": "unavailable"
+        },
+        {
+          "key": "diffusion",
+          "name": "Diffusion",
+          "state": "unavailable"
+        }
+      ],
+      "glError": 0,
+      "backend": {
+        "backend": "three",
+        "revision": "188",
+        "rendered": true,
+        "fallback": null,
+        "error": null,
+        "frames": 1,
+        "meshes": 7,
+        "instanceBatches": 6,
+        "instances": 398,
+        "geometries": 13,
+        "geometryBytes": 1741376,
+        "textureBytes": 5462,
+        "pendingTextures": 0,
+        "textureErrors": 0,
+        "texturedMeshes": 1,
+        "gpuSkinnedMeshes": 7,
+        "sdefVertices": 380,
+        "qdefVertices": 380,
+        "palettes": 1,
+        "nonRigidPalettes": 0,
+        "gpuSkinning": true,
+        "cpuSkinning": false,
+        "environment": true,
+        "environmentError": null,
+        "shadowSize": 1024,
+        "toneMapping": "ACESFilmic",
+        "drawCalls": 26,
+        "triangles": 127584,
+        "instanceDraws": 6,
+        "shadowDraws": 13,
+        "limitations": [
+          "PBR replaces MMD toon and sphere shading",
+          "FogExp2 approximates atmospheric haze"
+        ]
+      }
+    }
+  },
+  "academyPath": {
+    "test": "tests/academy_path.py",
+    "checks": [
+      "Pause help follows the chart, remapped controls and captured judgment profile",
+      "Reading help neither finishes the take nor changes its clock, score or records",
+      "The existing resume action returns to the same live engine",
+      "Only the explicit quit-and-try action starts a separate 75 percent drill",
+      "The short drill cannot earn a medal",
+      "A refused commit preserves old progress and provides an honest retry with technical detail",
+      "A second refusal remains retryable without granting the medal",
+      "Retry commits the same attempt once and restores the next lesson action",
+      "The learning path recommends the first missing medal and leaves every lesson open",
+      "A late retry cannot reopen results or replace a newer live engine",
+      "Finishing the last missing lesson gives an explicit return to live play",
+      "Course completion preserves keyboard focus and survives a real IndexedDB reload",
+      "All six persisted medals show a completed course while keeping replayable lessons",
+      "The completed course and single saved attempts remain exportable"
+    ],
+    "build": "ca164741d8b2eb7fc2af8cec7e775ef80003bc0b3d260c9c14068d0054fbf0fc",
+    "browser": "156.0.8078.79",
+    "progress": {
+      "pulse": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "alternation": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "chords": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "holds": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "slides": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      },
+      "finale": {
+        "accuracy": 100,
+        "completed": true,
+        "attempts": 1
+      }
+    },
+    "archiveSHA256": "3b28381262f31019fd238125c9ee41944cee84ebe64ad089a2d36b0453b9aaa9"
+  },
+  "academyStorageRegression": [
+    {
+      "scenario": "academy_feedback",
+      "exitCode": 0,
+      "checks": 5,
+      "seconds": 7.7,
+      "build": "de3d08f3028cfa3284554652aaf9b0c09e85939c5a5dc143d4bc58f1f382af08",
+      "buildUnchanged": true,
+      "log": "/workspace/scratch/bible-parallel/academy_feedback.log"
+    },
+    {
+      "scenario": "academy_workshop",
+      "exitCode": 0,
+      "checks": 9,
+      "seconds": 5.0,
+      "build": "de3d08f3028cfa3284554652aaf9b0c09e85939c5a5dc143d4bc58f1f382af08",
+      "buildUnchanged": true,
+      "log": "/workspace/scratch/bible-parallel/academy_workshop.log"
+    },
+    {
+      "scenario": "library_integrity",
+      "exitCode": 0,
+      "checks": 7,
+      "seconds": 5.5,
+      "build": "de3d08f3028cfa3284554652aaf9b0c09e85939c5a5dc143d4bc58f1f382af08",
+      "buildUnchanged": true,
+      "log": "/workspace/scratch/bible-parallel/library_integrity.log"
+    },
+    {
+      "scenario": "recovery_actions",
+      "exitCode": 0,
+      "checks": 19,
+      "seconds": 11.4,
+      "build": "de3d08f3028cfa3284554652aaf9b0c09e85939c5a5dc143d4bc58f1f382af08",
+      "buildUnchanged": true,
+      "log": "/workspace/scratch/bible-parallel/recovery_actions.log"
+    },
+    {
+      "scenario": "progression",
+      "exitCode": 0,
+      "checks": 6,
+      "seconds": 3.5,
+      "build": "de3d08f3028cfa3284554652aaf9b0c09e85939c5a5dc143d4bc58f1f382af08",
+      "buildUnchanged": true,
+      "log": "/workspace/scratch/bible-parallel/progression.log"
+    },
+    {
+      "scenario": "career",
+      "exitCode": 0,
+      "checks": 5,
+      "seconds": 7.3,
+      "build": "de3d08f3028cfa3284554652aaf9b0c09e85939c5a5dc143d4bc58f1f382af08",
+      "buildUnchanged": true,
+      "log": "/workspace/scratch/bible-parallel/career.log"
+    },
+    {
+      "scenario": "career_xp",
+      "exitCode": 0,
+      "checks": 4,
+      "seconds": 5.9,
+      "build": "de3d08f3028cfa3284554652aaf9b0c09e85939c5a5dc143d4bc58f1f382af08",
+      "buildUnchanged": true,
+      "log": "/workspace/scratch/bible-parallel/career_xp.log"
+    }
+  ],
+  "nativeVisualRegression": {
+    "baseCodeSha": "f00216149f03c5c66432ae308b805a4e203c438f",
+    "workingTreeDirty": true,
+    "buildBeforeFinal": "fb9ebde01c004ec79d4e1174146ec20b8566278fd1fba51d1c701177a4621d5e",
+    "buildAfterFinal": "fb9ebde01c004ec79d4e1174146ec20b8566278fd1fba51d1c701177a4621d5e",
+    "renderer": "Chromium WebGL2 ANGLE SwiftShader",
+    "browsersClosed": true,
+    "relayOrbit": {
+      "build": "de3d08f3028cfa3284554652aaf9b0c09e85939c5a5dc143d4bc58f1f382af08",
+      "stable": true,
+      "checks": {
+        "relay-stage": 17,
+        "orbit-stage": 14
+      },
+      "report": "relay-orbit-proof.json"
+    },
+    "contours": {
+      "build": "fb9ebde01c004ec79d4e1174146ec20b8566278fd1fba51d1c701177a4621d5e",
+      "pythonAssertions": 17,
+      "observations": 19,
+      "sourceStable": true,
+      "report": "mmd-contours-proof.json"
+    },
+    "qa08": {
+      "build": "fb9ebde01c004ec79d4e1174146ec20b8566278fd1fba51d1c701177a4621d5e",
+      "exactScenes": 20,
+      "exactHud": 30,
+      "verifiedPngs": 100,
+      "roundingControls": 20,
+      "rejectedActualMutations": 9,
+      "report": "final-visual/visual-regression.json"
+    },
+    "nativeMMD": {
+      "declaredNames": [
+        "bloom",
+        "diffusion",
+        "autoluminous",
+        "ssao",
+        "toon",
+        "shadow"
+      ],
+      "testedCollectively": [
+        "ssao",
+        "bloom",
+        "toon",
+        "autoluminous"
+      ],
+      "arbitraryFxExecution": false,
+      "limitation": "Native equivalents only; no individual benchmark of all six, no general MME shader compatibility."
+    },
+    "scope": "Original supplied rigs and PMX/PMD octahedra; no physical GPU or universal retargeting/asset certification."
+  },
+  "visual": {
+    "schema": 1,
+    "build": "fb9ebde01c004ec79d4e1174146ec20b8566278fd1fba51d1c701177a4621d5e",
+    "reference": "61d87a5929a91331b699005c4a5582e312a84abf821460fa915091f5b4bfd8ba",
+    "codeSha": "f00216149f03c5c66432ae308b805a4e203c438f",
+    "browsers": [
+      "156.0.8078.79",
+      "156.0.8078.79"
+    ],
+    "exactScenes": 20,
+    "exactHud": 30,
+    "verifiedPngs": 100,
+    "roundingControls": 20,
+    "noiseBudget": {
+      "meanAbsolute": 0.25,
+      "noiseThreshold": 8,
+      "significantRatio": 0.001,
+      "alphaPixels": 0
+    },
+    "mutations": [
+      {
+        "kind": "shader-color-uniform",
+        "stage": "arena",
+        "changed": 468630,
+        "peak": 127,
+        "meanAbsolute": 18.87516010802469,
+        "significantPixels": 466121,
+        "significantRatio": 0.8991531635802469,
+        "alphaPixels": 0,
+        "area": [
+          0,
+          0,
+          959,
+          539
+        ],
+        "accepted": false
+      },
+      {
+        "kind": "shader-color-uniform",
+        "stage": "rooftop",
+        "changed": 431671,
+        "peak": 127,
+        "meanAbsolute": 15.724209104938272,
+        "significantPixels": 425904,
+        "significantRatio": 0.8215740740740741,
+        "alphaPixels": 0,
+        "area": [
+          0,
+          0,
+          959,
+          539
+        ],
+        "accepted": false
+      },
+      {
+        "kind": "shader-color-uniform",
+        "stage": "sakura",
+        "changed": 315667,
+        "peak": 127,
+        "meanAbsolute": 17.84198302469136,
+        "significantPixels": 314715,
+        "significantRatio": 0.6070891203703703,
+        "alphaPixels": 0,
+        "area": [
+          0,
+          0,
+          959,
+          539
+        ],
+        "accepted": false
+      },
+      {
+        "kind": "shader-color-uniform",
+        "stage": "orbital",
+        "changed": 401213,
+        "peak": 127,
+        "meanAbsolute": 15.562806712962963,
+        "significantPixels": 394202,
+        "significantRatio": 0.760420524691358,
+        "alphaPixels": 0,
+        "area": [
+          0,
+          0,
+          959,
+          539
+        ],
+        "accepted": false
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "kind": "score-css-color-and-position",
+        "accepted": false,
+        "changed": 762,
+        "peak": 255,
+        "meanAbsolute": 0.5164484301643193,
+        "significantPixels": 723,
+        "significantRatio": 0.003977772887323944,
+        "alphaPixels": 0,
+        "area": [
+          173,
+          24,
+          265,
+          36
+        ]
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "kind": "score-css-color-and-position",
+        "accepted": false,
+        "changed": 758,
+        "peak": 255,
+        "meanAbsolute": 0.28566553246648035,
+        "significantPixels": 733,
+        "significantRatio": 0.0022268805444160896,
+        "alphaPixels": 0,
+        "area": [
+          240,
+          24,
+          332,
+          36
+        ]
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "kind": "score-css-color-and-position",
+        "accepted": false,
+        "changed": 844,
+        "peak": 255,
+        "meanAbsolute": 0.5915272887323944,
+        "significantPixels": 824,
+        "significantRatio": 0.004533450704225352,
+        "alphaPixels": 0,
+        "area": [
+          405,
+          18,
+          503,
+          31
+        ]
+      },
+      {
+        "width": 800,
+        "height": 520,
+        "kind": "score-css-color-and-position",
+        "accepted": false,
+        "changed": 847,
+        "peak": 255,
+        "meanAbsolute": 0.2584591346153846,
+        "significantPixels": 835,
+        "significantRatio": 0.0020072115384615384,
+        "alphaPixels": 0,
+        "area": [
+          628,
+          18,
+          726,
+          31
+        ]
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "kind": "score-css-color-and-position",
+        "accepted": false,
+        "changed": 1453,
+        "peak": 255,
+        "meanAbsolute": 0.21375361689814815,
+        "significantPixels": 1431,
+        "significantRatio": 0.001552734375,
+        "alphaPixels": 0,
+        "area": [
+          1031,
+          29,
+          1165,
+          47
+        ]
+      }
+    ],
+    "scope": "V37 classic WebGL2 and reference HUD. New worlds, Three PBR baselines and physical GPUs remain outside this comparison."
+  },
+  "textureCacheRegression": {
+    "test": "tests/texture_quality.py",
+    "fixture": {
+      "model": "CC0 Lumi",
+      "modelSHA256": "a2fbde91a503faf350cf85c00c07d58e3a743b56554feedc3537113a079f30e2",
+      "textureSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57"
+    },
+    "states": {
+      "MMD": {
+        "imported": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2"
+        },
+        "pressure": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "restored": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "mobile": {
+          "textures": [
+            {
+              "anisotropy": 4,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "classic": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "high": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        }
+      },
+      "GLB": {
+        "imported": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2"
+        },
+        "pressure": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "restored": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "mobile": {
+          "textures": [
+            {
+              "anisotropy": 4,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "classic": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "high": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        }
+      }
+    },
+    "build": "ca164741d8b2eb7fc2af8cec7e775ef80003bc0b3d260c9c14068d0054fbf0fc",
+    "helper": "7bbcc5129e60e2426600ad9f38e09dedf0b5fcb899db7f015da1c45d0f3f9ac1",
+    "native": {
+      "capability": {
+        "supported": true,
+        "maximum": 16,
+        "extension": "EXT_texture_filter_anisotropic"
+      },
+      "pngSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+      "glbSHA256": "805073e46b8108d313d5ecd312d069ef4f784c6ca8bfb45d96d43afe359b611d",
+      "renderer": "WebKit WebGL",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "browser": "156.0.8078.79",
+    "renderProfiles": {
+      "MMD": {
+        "pressure": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            2
+          ],
+          "cachedBudget": 1,
+          "budgetLevel": 2,
+          "forcedTier": 0
+        },
+        "pressure_unchanged": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 0,
+          "tiers": [],
+          "cachedBudget": 1,
+          "budgetLevel": 2,
+          "forcedTier": 0
+        },
+        "recovery": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "mobile": {
+          "textures": [
+            {
+              "anisotropy": 4,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 4,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "reduced": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 1,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "high": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "classic": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 1,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "high_again": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "replacement": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        }
+      },
+      "GLB": {
+        "pressure": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            2
+          ],
+          "cachedBudget": 1,
+          "budgetLevel": 2,
+          "forcedTier": 0
+        },
+        "pressure_unchanged": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 0,
+          "tiers": [],
+          "cachedBudget": 1,
+          "budgetLevel": 2,
+          "forcedTier": 0
+        },
+        "recovery": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "mobile": {
+          "textures": [
+            {
+              "anisotropy": 4,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 4,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "reduced": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 1,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "high": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "classic": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 1,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "high_again": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "replacement": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        }
+      }
+    },
+    "contextRestoration": {
+      "textures": [
+        {
+          "anisotropy": 8,
+          "minFilter": 9987,
+          "width": 128,
+          "height": 64,
+          "blobBytes": 638,
+          "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+          "decodedSHA256": null
+        }
+      ],
+      "bytes": 43692,
+      "reductions": 0,
+      "maximum": 16,
+      "supported": true,
+      "engine": "webgl2"
+    }
+  },
+  "originalModelCorpus": {
+    "buildSha256": "ca164741d8b2eb7fc2af8cec7e775ef80003bc0b3d260c9c14068d0054fbf0fc",
+    "test": "tests/model_corpus.py",
+    "times": [
+      0,
+      0.75
+    ],
+    "packs": [
+      {
+        "file": "orbite/Orbite.zip",
+        "license": "CC0-1.0",
+        "generator": "tools/orbit_pack.py",
+        "original": "Geometries, mouvements et materiaux proceduraux originaux. Aucun media externe.",
+        "reloaded": true,
+        "models": [
+          {
+            "file": "Orbite/Vela.pmx",
+            "model": "Vela",
+            "format": "PMX",
+            "vertices": 11920,
+            "sha256": "f541a60c65985b99cd63ba0edb2d64d02e0dbc525acca4e4ba2ce067b636b0fc",
+            "bones": 25,
+            "morphs": 7,
+            "triangles": 18212,
+            "surfaces": 6,
+            "textured": 1,
+            "edges": 5,
+            "motion": {
+              "total": 25,
+              "matched": 25,
+              "moving": 9
+            },
+            "expressions": {
+              "total": 7,
+              "matched": 7,
+              "moving": 2
+            },
+            "ik": 2,
+            "converged": 2,
+            "skeletonMoved": true,
+            "physics": "active",
+            "bodies": 2,
+            "layers": 0,
+            "cloth": false,
+            "steps": 45,
+            "warnings": [
+              "380 sommets SDEF : déformation sphérique active, à contrôler sur ce modèle.",
+              "380 sommets QDEF : quaternions duaux actifs, à contrôler sur ce modèle.",
+              "2 chaînes IK à limites actives. Maximum 64 passes par chaîne et 4 096 corrections par pose.",
+              "2 corps rigides, 0/0 nappes, 0 sommets de tissu et 0 ancres, dynamique secondaire optionnelle. ",
+              "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+              "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+              "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+              "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+              "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+              "Dynamique secondaire expérimentale, sans Bullet."
+            ],
+            "limits": "PMM 2 avec IK, morphs et accès au micro. Une antenne dynamique avec un point d’attache."
+          },
+          {
+            "file": "Orbite/Kilo.pmd",
+            "model": "Kilo",
+            "format": "PMD",
+            "vertices": 4266,
+            "sha256": "f107f39877676c83d5fa3ee304cd2204dead40796b1693825a3d21456d6d8a3e",
+            "bones": 25,
+            "morphs": 7,
+            "triangles": 5248,
+            "surfaces": 6,
+            "textured": 1,
+            "edges": 5,
+            "motion": {
+              "total": 25,
+              "matched": 25,
+              "moving": 9
+            },
+            "expressions": {
+              "total": 7,
+              "matched": 7,
+              "moving": 2
+            },
+            "ik": 2,
+            "converged": 2,
+            "skeletonMoved": true,
+            "physics": "active",
+            "bodies": 2,
+            "layers": 0,
+            "cloth": false,
+            "steps": 45,
+            "warnings": [
+              "2 corps rigides, 0/0 nappes, 0 sommets de tissu et 0 ancres, dynamique secondaire optionnelle. ",
+              "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+              "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+              "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+              "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+              "Dynamique secondaire expérimentale, sans Bullet."
+            ],
+            "limits": "PMD avec morphs. Les matériaux PMD ont leur propre éclairage et aucune nappe PMX."
+          }
+        ],
+        "images": [
+          "fc172875f377434331ba8df24c0fe76982be62c38436898d57b6f00c3d28314c",
+          "4841c001927be2743a846bf1a520f9a4ed6a14af78d5564b555dcce960556eb6"
+        ]
+      },
+      {
+        "file": "relais/Relais.zip",
+        "license": "CC0-1.0",
+        "generator": "tools/relay.py",
+        "original": "Géométries, textures et chorégraphie originales. Aucun fichier externe.",
+        "reloaded": true,
+        "models": [
+          {
+            "file": "Relais/Vela.pmx",
+            "model": "Vela",
+            "format": "PMX",
+            "vertices": 11920,
+            "sha256": "f541a60c65985b99cd63ba0edb2d64d02e0dbc525acca4e4ba2ce067b636b0fc",
+            "bones": 25,
+            "morphs": 7,
+            "triangles": 18212,
+            "surfaces": 6,
+            "textured": 1,
+            "edges": 5,
+            "motion": {
+              "total": 12,
+              "matched": 12,
+              "moving": 12
+            },
+            "expressions": {
+              "total": 2,
+              "matched": 2,
+              "moving": 2
+            },
+            "ik": 2,
+            "converged": 2,
+            "skeletonMoved": true,
+            "physics": "active",
+            "bodies": 2,
+            "layers": 0,
+            "cloth": false,
+            "steps": 45,
+            "warnings": [
+              "380 sommets SDEF : déformation sphérique active, à contrôler sur ce modèle.",
+              "380 sommets QDEF : quaternions duaux actifs, à contrôler sur ce modèle.",
+              "2 chaînes IK à limites actives. Maximum 64 passes par chaîne et 4 096 corrections par pose.",
+              "2 corps rigides, 0/0 nappes, 0 sommets de tissu et 0 ancres, dynamique secondaire optionnelle. ",
+              "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+              "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+              "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+              "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+              "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+              "Dynamique secondaire expérimentale, sans Bullet."
+            ],
+            "limits": "PMM 2 avec IK, morphs et accès au micro. Une antenne dynamique avec un point d’attache."
+          },
+          {
+            "file": "Relais/Aube.pmx",
+            "model": "Aube",
+            "format": "PMX",
+            "vertices": 12170,
+            "sha256": "f2cd906a64b79b3d1f75bff00bdd767cbe1b36d94b53e4750f6a9d2201a0d784",
+            "bones": 25,
+            "morphs": 7,
+            "triangles": 17256,
+            "surfaces": 7,
+            "textured": 1,
+            "edges": 6,
+            "motion": {
+              "total": 12,
+              "matched": 12,
+              "moving": 12
+            },
+            "expressions": {
+              "total": 2,
+              "matched": 2,
+              "moving": 2
+            },
+            "ik": 2,
+            "converged": 2,
+            "skeletonMoved": true,
+            "physics": "absent",
+            "bodies": 0,
+            "layers": 0,
+            "cloth": false,
+            "steps": 0,
+            "warnings": [
+              "256 sommets SDEF : déformation sphérique active, à contrôler sur ce modèle.",
+              "256 sommets QDEF : quaternions duaux actifs, à contrôler sur ce modèle.",
+              "2 chaînes IK à limites actives. Maximum 64 passes par chaîne et 4 096 corrections par pose.",
+              "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+              "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+              "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+              "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+              "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+              "Dynamique secondaire expérimentale, sans Bullet.",
+              "12 os reciblés · 0 piste(s) sans os."
+            ],
+            "limits": "Reciblage depuis Vela. Le VMD partagé couvre les commandes reconnues du duo."
+          }
+        ],
+        "images": [
+          "a9853757dea1e8f88ee085000821423b95cdad732f7ee75e7457020e83ad97e4",
+          "de36824593bae9a0f0ba0ec148e31825a3cbcc1b2690f8006a1916c10fbf54c8"
+        ]
+      },
+      {
+        "file": "couture/Defile.zip",
+        "license": "CC0-1.0",
+        "generator": "tools/couture.py",
+        "original": "Création procédurale originale sans média externe.",
+        "reloaded": true,
+        "models": [
+          {
+            "file": "Defile/Parade.pmx",
+            "model": "Vela Parade",
+            "format": "PMX",
+            "vertices": 14724,
+            "sha256": "41134ed8920ec9b05df2014ba75bd23b71e55297e11d29b15a5b38903e9e7fa0",
+            "bones": 29,
+            "morphs": 7,
+            "triangles": 22468,
+            "surfaces": 9,
+            "textured": 1,
+            "edges": 8,
+            "motion": {
+              "total": 9,
+              "matched": 9,
+              "moving": 9
+            },
+            "expressions": {
+              "total": 1,
+              "matched": 1,
+              "moving": 1
+            },
+            "ik": 2,
+            "converged": 2,
+            "skeletonMoved": true,
+            "physics": "active",
+            "bodies": 9,
+            "layers": 2,
+            "cloth": true,
+            "steps": 45,
+            "warnings": [
+              "380 sommets SDEF : déformation sphérique active, à contrôler sur ce modèle.",
+              "380 sommets QDEF : quaternions duaux actifs, à contrôler sur ce modèle.",
+              "2 chaînes IK à limites actives. Maximum 64 passes par chaîne et 4 096 corrections par pose.",
+              "9 corps rigides, 2/2 nappes, 144 sommets de tissu et 0 ancres, dynamique secondaire optionnelle. Tissus expérimentaux, contacts sommet-face et arête-arête entre couches et dans les plis. Balayage borné des sommets et arêtes. Clusters et aérodynamique ignorés.",
+              "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+              "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+              "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+              "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+              "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+              "Dynamique secondaire expérimentale, sans Bullet.",
+              "Tissus expérimentaux, contacts sommet-face et arête-arête entre couches et dans les plis. Balayage borné des sommets et arêtes. Clusters et aérodynamique ignorés."
+            ],
+            "limits": "Deux nappes triangulées, deux mèches articulées. Pas de reproduction de la physique Bullet."
+          }
+        ],
+        "images": [
+          "c6e7aeb7dd1b405db687624f180d3265f09740df9b670f8bb38b24a5547eb0fe",
+          "9e3a09a00c8a9984e5c10f69a931fd93e9848159e12dd4080fe979f7d0074e5a"
+        ]
+      },
+      {
+        "file": "lumi/Lumi.zip",
+        "license": "CC0-1.0",
+        "generator": "tools/lumi.py",
+        "original": "Géométrie, réplique, mouvement et textures originaux sans média externe.",
+        "reloaded": true,
+        "models": [
+          {
+            "file": "Lumi/Lumi.pmx",
+            "model": "Lumi",
+            "format": "PMX",
+            "vertices": 13646,
+            "sha256": "a2fbde91a503faf350cf85c00c07d58e3a743b56554feedc3537113a079f30e2",
+            "bones": 25,
+            "morphs": 21,
+            "triangles": 20708,
+            "surfaces": 7,
+            "textured": 1,
+            "edges": 6,
+            "motion": {
+              "total": 7,
+              "matched": 7,
+              "moving": 7
+            },
+            "expressions": {
+              "total": 0,
+              "matched": 0,
+              "moving": 0
+            },
+            "ik": 2,
+            "converged": 0,
+            "skeletonMoved": true,
+            "physics": "active",
+            "bodies": 2,
+            "layers": 0,
+            "cloth": false,
+            "steps": 45,
+            "warnings": [
+              "380 sommets SDEF : déformation sphérique active, à contrôler sur ce modèle.",
+              "380 sommets QDEF : quaternions duaux actifs, à contrôler sur ce modèle.",
+              "2 chaînes IK à limites actives. Maximum 64 passes par chaîne et 4 096 corrections par pose.",
+              "2 corps rigides, 0/0 nappes, 0 sommets de tissu et 0 ancres, dynamique secondaire optionnelle. ",
+              "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+              "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+              "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+              "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+              "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+              "Dynamique secondaire expérimentale, sans Bullet.",
+              "Une cible dépasse la portée autorisée par la longueur des segments ou les limites articulaires. Vérifie les appuis et la hauteur du bassin dans l’atelier VMD."
+            ],
+            "limits": "Rig facial à 21 morphs. Les clés du VMD sont indépendantes d’une analyse du son."
+          }
+        ],
+        "images": [
+          "4dd1b11acca04c41cbb34dac9a37e2522ae204ae17acf91028af5a8a27fdabd7",
+          "9604c2a17366a2c21730ba68a85aaab06d8bf5299b087506d60fb9d4c1ff7e61"
+        ]
+      },
+      {
+        "file": "torsion/Verriere-SDEF.pmx",
+        "license": "CC0-1.0",
+        "generator": "tools/torsion.py",
+        "original": "Sculptures et étude de torsion originales construites par calcul.",
+        "reloaded": true,
+        "models": [
+          {
+            "file": "Verriere-SDEF.pmx",
+            "model": "Verrière SDEF",
+            "format": "PMX",
+            "vertices": 888,
+            "sha256": "0f11c95b22bc3845e05b5d5e8c8abc4fe69e47373f26c8ee89558bf0b4ccaee5",
+            "bones": 4,
+            "morphs": 0,
+            "triangles": 1728,
+            "surfaces": 3,
+            "textured": 0,
+            "edges": 3,
+            "motion": {
+              "total": 1,
+              "matched": 1,
+              "moving": 1
+            },
+            "expressions": {
+              "total": 0,
+              "matched": 0,
+              "moving": 0
+            },
+            "ik": 0,
+            "converged": 0,
+            "skeletonMoved": true,
+            "physics": "absent",
+            "bodies": 0,
+            "layers": 0,
+            "cloth": false,
+            "steps": 0,
+            "warnings": [
+              "888 sommets SDEF : déformation sphérique active, à contrôler sur ce modèle.",
+              "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+              "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+              "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+              "Squelette non reconnu pour la danse automatique : pose statique sans VMD adapté.",
+              "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+              "Dynamique secondaire expérimentale, sans Bullet."
+            ],
+            "limits": "Sculpture de diagnostic à palette rigide, sans visage ni marche."
+          }
+        ],
+        "images": [
+          "b6f846a77f57326408ef868d74045da38d818923378c68c751af9d2e4fe19742",
+          "91b4676fcb4d37c73d3adc14a1aa7580bd3488c6235f71283f8308b66ed577b1"
+        ]
+      },
+      {
+        "file": "torsion/Verriere-QDEF.pmx",
+        "license": "CC0-1.0",
+        "generator": "tools/torsion.py",
+        "original": "Sculptures et étude de torsion originales construites par calcul.",
+        "reloaded": true,
+        "models": [
+          {
+            "file": "Verriere-QDEF.pmx",
+            "model": "Verrière QDEF",
+            "format": "PMX",
+            "vertices": 888,
+            "sha256": "6b2b072f1b3617e2c68f0e8575e52350fdcb301684c4ca738b65731393454fba",
+            "bones": 4,
+            "morphs": 0,
+            "triangles": 1728,
+            "surfaces": 3,
+            "textured": 0,
+            "edges": 3,
+            "motion": {
+              "total": 1,
+              "matched": 1,
+              "moving": 1
+            },
+            "expressions": {
+              "total": 0,
+              "matched": 0,
+              "moving": 0
+            },
+            "ik": 0,
+            "converged": 0,
+            "skeletonMoved": true,
+            "physics": "absent",
+            "bodies": 0,
+            "layers": 0,
+            "cloth": false,
+            "steps": 0,
+            "warnings": [
+              "888 sommets QDEF : quaternions duaux actifs, à contrôler sur ce modèle.",
+              "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+              "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+              "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+              "Squelette non reconnu pour la danse automatique : pose statique sans VMD adapté.",
+              "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+              "Dynamique secondaire expérimentale, sans Bullet."
+            ],
+            "limits": "Sculpture de diagnostic à palette rigide, sans visage ni marche."
+          }
+        ],
+        "images": [
+          "9b090260c6a084a5e68410f83690ddc31b944635c03725e8ec5f22a2514a0bab",
+          "360e06e0745df93ea9d13b6b6f856fc96dfc006fd080fbbe214791032d933c1d"
+        ]
+      }
+    ],
+    "browser": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/156.0.0.0 Safari/537.36",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+  },
+  "attribution": "Every report retains its actual build. Earlier integration builds precede the final diagnostic-only fixes; their hashes are not replaced with the final build.",
+  "openAudit": {
+    "path": "planning/AUDIT_OUVERTS_V37.json",
+    "baselineCommit": "f00216149f03c5c66432ae308b805a4e203c438f",
+    "criteriaReviewed": 86,
+    "conditionalOpinionsOnly": true
+  },
+  "limitations": [
+    "Chromium/SwiftShader; physical GPU/device/acoustic measurements are not certified.",
+    "No new production character mesh, licensed Calne/Hagane model or AAA/official Project DIVA fidelity certification.",
+    "72 criteria remain open; the 20 proposals do not close them automatically.",
+    "Native outlines and the declared MME equivalents remain unavailable in Three mode; diagnostics report that limit.",
+    "Full user-study comprehension, Safari and assistive-device qualification remain distinct from automated checks."
+  ],
+  "transactions": {
+    "version": "37.0.0",
+    "buildSha256": "fb9ebde01c004ec79d4e1174146ec20b8566278fd1fba51d1c701177a4621d5e",
+    "passed": 11,
+    "failed": 0,
+    "failure": null,
+    "checks": [
+      {
+        "name": "Transaction tests run on HTTP with real writable IndexedDB",
+        "passed": true
+      },
+      {
+        "name": "Real database initially stores phase-bearing schema 20 and binary data",
+        "passed": true
+      },
+      {
+        "name": "Abort occurs after a successful real IDB request, not an application mock",
+        "passed": true
+      },
+      {
+        "name": "Abort rolls back deletion, song update and binary overwrite together",
+        "passed": true
+      },
+      {
+        "name": "Abort cannot promote snapshots or emit a success notification",
+        "passed": true
+      },
+      {
+        "name": "Retry commits write and deletion with native completion",
+        "passed": true
+      },
+      {
+        "name": "Conflicting deletion refuses the whole native request before mutation",
+        "passed": true
+      },
+      {
+        "name": "Studio abort leaves source, edit, recovery and dirty state retryable",
+        "passed": true
+      },
+      {
+        "name": "Native Studio retry removes the old recovery and preserves source charts",
+        "passed": true
+      },
+      {
+        "name": "Reload retains the mixed commit, binary bytes and schema 20 phase",
+        "passed": true
+      },
+      {
+        "name": "No unhandled exception during native abort/retry flow",
+        "passed": true
+      }
+    ],
+    "errors": [],
+    "nativeHTTP": true,
+    "scope": "Real HTTP, IndexedDB, IDBTransaction.abort after a successful IDBRequest, mixed deletion rollback, Studio retry and page reload. Does not simulate OS crash, disk corruption or browser eviction."
+  }
+}

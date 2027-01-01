@@ -4914,6 +4914,12 @@ function validateLibrary(raw){
     if(f.role==='accessory')check(()=>root.PulseMMDProject.attachment(f.info?.attachment),path+'.files.accessory');
    }
    for(const [j,f] of files.entries()){
+    if(f.info?.outlineStyle!==undefined){
+     const outlinePath=path+'.files['+j+'].info.outlineStyle';
+     if(f.role!=='model')archiveError(outlinePath,'contours sans modèle.');
+     const validator=root.PulseMMDProject||(typeof require==='function'&&require('./mmd-project.js'));
+     check(()=>validator.outlineStyle(f.info.outlineStyle),outlinePath);
+    }
     if(f.info?.stance===undefined)continue;
     const markPath=path+'.files['+j+'].info.stance';
     if(f.role!=='motion')archiveError(markPath,'repères sans motion.');
@@ -5809,7 +5815,40 @@ function viewDepth(part,view){
  }
  return z;
 }
-root.PulseMMDSurface={validate,expand,evaluate,baseMaterial,options,depthSamples,viewDepth};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
+function outlineStyle(value){
+ if(value===undefined)return {version:1,materials:[]};
+ if(!value||typeof value!=='object'||Array.isArray(value)||value.version!==1||
+    !Array.isArray(value.materials)||value.materials.length>4096)throw Error('Réglages de contours inconnus ou trop nombreux.');
+ const seen=new Set(),materials=value.materials.map(row=>{
+  if(!row||typeof row!=='object'||Array.isArray(row)||!Number.isInteger(row.index)||row.index<0||row.index>=4096||seen.has(row.index)||
+     typeof row.enabled!=='boolean'||!Number.isFinite(row.width)||row.width<0||row.width>4||
+     !Number.isFinite(row.opacity)||row.opacity<0||row.opacity>1||row.color!==null&&!/^#[0-9a-f]{6}$/i.test(row.color))
+   throw Error('Réglage de contour invalide. Largeur 0–4, opacité 0–1 et couleur hexadécimale attendues.');
+  seen.add(row.index);
+  return {index:row.index,enabled:row.enabled,width:row.width,opacity:row.opacity,color:row.color?.toLowerCase()??null};
+ });
+ return {version:1,materials:materials.sort((a,b)=>a.index-b.index)};
+}
+function outlineEdge(edge,style){
+ if(!edge||style?.enabled===false)return null;
+ const size=edge.size*(style?.width??1),alpha=edge.color[3]*(style?.opacity??1);
+ if(size<=0||alpha<=0)return null;
+ const color=style?.color?[1,3,5].map(i=>parseInt(style.color.slice(i,i+2),16)/255):edge.color.slice(0,3);
+ return {size,color:[...color,alpha]};
+}
+function applyOutlines(model,value){
+ if(!model?.pmx||!model.parts)return;
+ if(value===undefined&&!model.outlinesApplied)return;
+ const styles=new Map(outlineStyle(value).materials.map(row=>[row.index,row]));
+ if(!styles.size&&!model.outlinesApplied)return;
+ model.parts.forEach((part,index)=>{
+  // Start with this frame's authored morph result, never last frame's override.
+  const source=model.renderSurface?.materials?.[index]||baseMaterial(model.pmx.materials[index]);
+  part.surface={...part.surface,edge:outlineEdge(source.edge,styles.get(index))};
+ });
+ model.outlinesApplied=styles.size>0;
+}
+root.PulseMMDSurface={validate,expand,evaluate,baseMaterial,options,depthSamples,viewDepth,outlineStyle,outlineEdge,applyOutlines};if(typeof module!=='undefined')module.exports=root.PulseMMDSurface;
 })(typeof window!=='undefined'?window:globalThis);
 </script><script>/* Local image/asset validation. No network fetch is performed by this module. */
 (function(root){
@@ -12708,6 +12747,7 @@ void main() {
             const Q=root.PulseTextureQuality;if(!Q||!this.available)return;
             const budget=this.cinematicLighting===false||this.reducedEffects?1:Q.budget({quality:this.quality,mobile:this.touchDisplay,tier});
             this.textureQualityBudget=budget;
+            this.textureQualityOwner=this.director||this.custom;
             const textures=new Set((this.director?[...this.director.models,...(this.director.accessories||[])]:[this.custom]).flatMap(m=>m?.textures||[]));
             for(const texture of textures)this.textureAnisotropy=Q.apply(this.gl,texture,this.gl.TEXTURE_2D,budget);
         }
@@ -13080,7 +13120,7 @@ void main() {
             this.forcedTier=adaptive?pressure.minimum:0;
             const level = adaptive ? Math.max(opening?.tier??this.budget.level,this.forcedTier) : 0;
             const textureBudget=cinema?root.PulseTextureQuality?.budget({quality:this.quality,mobile:this.touchDisplay,tier:level}):1;
-            if(textureBudget!==this.textureQualityBudget)this.applyTextureQuality(level);
+            if(textureBudget!==this.textureQualityBudget||(this.director||this.custom)!==this.textureQualityOwner)this.applyTextureQuality(level);
             const lod=adaptive?Math.max(level,this.touchDisplay?1:0):0;
             this.lod=lod;
             this.trianglesSubmitted=this.trianglesSaved=0;
@@ -13839,6 +13879,7 @@ void main() {
             m.subUVMorphed=!!surface.subUV;
             if(surface.materials||m.materialMorphed)m.parts.forEach((p,i)=>{p.surface=surface.materials?.[i]||root.PulseMMDSurface.baseMaterial(m.pmx.materials[i]);p.color=[...p.surface.diffuse];});
             m.materialMorphed=!!surface.materials;
+            root.PulseMMDSurface.applyOutlines(m,m.outlineStyle);
             let animated=bones;
             const settings=this.secondarySettings;
             if(settings?.enabled&&!m.root.hidden&&root.PulseSecondaryPhysics){
@@ -17117,7 +17158,23 @@ function mergeAcademyProgress(current={},incoming={}) {
  }
  return out;
 }
-Object.assign(C,{LESSONS,academyChart,academyAudio,lessonPassed,mergeAcademyProgress});
+function academyPath(progress={}) {
+ const completed=LESSONS.filter(l=>progress[l.id]?.completed===true).length;
+ return {completed,total:LESSONS.length,next:LESSONS.find(l=>progress[l.id]?.completed!==true)||null};
+}
+function academySkills(chart) {
+ const notes=chart?.notes||[];
+ if(!notes.length)return [];
+ const times=new Map();
+ for(const n of notes){if(!times.has(n.time))times.set(n.time,new Set());times.get(n.time).add(n.lane);}
+ const present=new Set(['pulse']);
+ if(new Set(notes.filter(n=>n.lane<4).map(n=>n.lane)).size>1)present.add('alternation');
+ if([...times.values()].some(lanes=>lanes.size>1))present.add('chords');
+ if(notes.some(n=>n.type==='hold'))present.add('holds');
+ if(notes.some(n=>n.lane>=4||n.type==='slide'||n.type==='chain'))present.add('slides');
+ return LESSONS.filter(l=>present.has(l.id));
+}
+Object.assign(C,{LESSONS,academyChart,academyAudio,lessonPassed,mergeAcademyProgress,academyPath,academySkills});
 
 // A V37 record only changes when its score increases, including HOLD points.
 // Score thresholds keep an earned medal even if the new accuracy is lower.
@@ -17495,6 +17552,7 @@ function install(app){
  };
  const playLesson=(lesson,drill=false)=>app.run(async()=>{
   const song=await app.installAcademy();
+  if(app.view==='game')await app.showView('library');
   await app.selectSong(song.id);
   app.selectedChartId='academy-v5-'+lesson.id;
   app.difficulty=lesson.difficulty;
@@ -17504,6 +17562,42 @@ function install(app){
   await app.startGame('practice',{from:2,to:drill?8:30,rate:drill ? .75 : 1,loop:false,
    academy:lesson.id,academyDrill:drill,countClicks:true,preservePitch:false});
  },'Préparation de la leçon…');
+ const chooseLive=()=>app.run(async()=>{
+  app.closeModal();await app.showView('library');$('playButton').focus();
+ },'Retour aux morceaux…');
+ wrap('pause',function(pause){
+  const result=pause();
+  if(this.view!=='game'||!this.paused||!this.engine||!$('resumeGame')||$('academyPauseGuide'))return result;
+  const skills=academySkills(this.gameChart),guide=document.createElement('details');
+  guide.id='academyPauseGuide';guide.className='academy-help';
+  guide.innerHTML='<summary>Réviser les techniques de cette partition</summary><p id="academyPauseTiming"></p>'+
+   '<div id="academyPauseKeys" aria-label="Touches actuelles"></div><div id="academyPauseSkills"></div>'+
+   '<p>La prise reste en pause pendant la lecture. Un essai guidé quitte cette prise sans enregistrer de record.</p>';
+  $('resumeGame').parentElement.before(guide);
+  const windows=this.engine.windows;
+  $('academyPauseTiming').textContent=`Appuie quand les symboles se superposent. COOL à ±${Math.round(windows[0]*1000)} ms, FINE jusqu’à ±${Math.round(windows[1]*1000)} ms pour cette prise.`;
+  const lanes=[...new Set(this.gameChart.notes.map(n=>n.lane))].sort((a,b)=>a-b);
+  for(const lane of lanes){
+   const key=document.createElement('kbd');
+   key.textContent=C.LANES[lane]+' · '+String(this.settings.keys[lane]).replace(/^Key/,'');
+   $('academyPauseKeys').append(key);
+  }
+  const hints={pulse:'Attends que la note rejoigne sa cible. Une frappe en avance a un écart négatif ; en retard, un écart positif.',
+   alternation:'Lis le symbole de chaque cible et alterne les touches indiquées ci-dessus.',
+   chords:'Appuie sur les symboles reliés au même instant. Sur écran tactile, utilise plusieurs doigts.',
+   holds:'Un COOL ou FINE lance le bonus HOLD. Tiens la touche et continue les autres frappes. Relâcher arrête le bonus, limité par la note et à cinq secondes.',
+   slides:'Appuie sur ‹ ou › au contact. Un COOL ou FINE arme la chaîne ; garde la direction enfoncée pour ses maillons, sans retaper.'};
+  for(const lesson of skills){
+   const row=document.createElement('section');row.dataset.skill=lesson.id;
+   const title=document.createElement('h3'),hint=document.createElement('p'),button=document.createElement('button');
+   title.textContent=lesson.title;hint.textContent=hints[lesson.id];
+   button.dataset.pauseLesson=lesson.id;button.textContent='Quitter la prise et essayer · 75 %';
+   button.setAttribute('aria-label','Quitter la prise et essayer · '+lesson.title+' · 75 %');
+   button.onclick=()=>playLesson(lesson,true);
+   row.append(title,hint,button);$('academyPauseSkills').append(row);
+  }
+  return result;
+ });
  // A download request alone is not proof that the learner has a readable copy.
  function archiveLesson(stage='choose',message=''){
   const title=stage==='passed'?'COPIE VÉRIFIÉE.':stage==='failed'?'VÉRIFICATION À REPRENDRE.':'RETROUVE TON FICHIER.';
@@ -17555,11 +17649,16 @@ function install(app){
   if(result&&!$('modal').open&&app.view==='library')archiveLesson(...result);
  }
  app.academyDialog=function(){
-  const medals=LESSONS.filter(l=>this.v5State.academy[l.id]?.completed).length;
+  const path=academyPath(this.v5State.academy),medals=path.completed;
   const windows=C.JUDGMENT_PROFILES[this.settings.judgmentProfile]||C.JUDGMENT_PROFILES.standard;
   this.openModal(`<div class="eyebrow">ACADÉMIE / <span id="academyMedals">${medals} / 6 MÉDAILLES</span></div>
    <h2>TES PREMIERS CONCERTS.</h2>
    <p>Essaie 8 secondes à 75 % après le décompte. Seule la leçon complète à vitesse normale compte pour la médaille.</p>
+   <section id="academyPath" aria-labelledby="academyPathTitle">
+    <h3 id="academyPathTitle">${path.next?'PROCHAINE ÉTAPE':'LES SIX LEÇONS SONT TERMINÉES.'}</h3>
+    <p>${path.next?'Les leçons restent libres. Reprends la première technique sans médaille, puis tente-la à vitesse normale.':'Tu as validé chaque technique. Choisis un morceau, vise une médaille dans Parcours ou débloque une tournée dans Carrière.'}</p>
+    <button id="academyNext" class="primary">${path.next?'Essai suivant · '+path.next.title+' · 75 %':'Choisir un morceau'}</button>
+   </section>
    <div id="academyKeys" aria-label="Touches actuelles"></div>
    <details class="academy-help"><summary>Timing, calibration et sauvegarde</summary>
     <p>Appuie quand les symboles se superposent. Vise COOL à ±${Math.round(windows[0]*1000)} ms ou FINE jusqu’à ±${Math.round(windows[1]*1000)} ms. Sur écran tactile, appuie sur les boutons du bas.</p>
@@ -17598,6 +17697,7 @@ function install(app){
    const lesson=LESSONS.find(l=>l.id===(b.dataset.lesson||b.dataset.drill));
    b.onclick=()=>playLesson(lesson,!!b.dataset.drill);
   });
+  $('academyNext').onclick=()=>path.next?playLesson(path.next,true):chooseLive();
   $('academyCalibrate').onclick=()=>this.run(()=>this.startCalibration(),'Préparation de la calibration…');
   const responses={
    early:'Ce réglage ajouterait 40 ms au retard. Essaie une valeur positive.',
@@ -17658,28 +17758,60 @@ function install(app){
    const next={...this.v5State,academy:{...this.v5State.academy,[lesson.id]:{accuracy:Math.max(old.accuracy,result.accuracy),completed:old.completed||passed,attempts:Math.min(1000000,old.attempts+1)}}};
    await this.store.put('settings',next);this.v5State={...this.v5State,academy:next.academy};
   };
-  let saved=false;
-  if(!drill){
-   const pending=(this.academyWrite||Promise.resolve()).catch(()=>{}).then(write);this.academyWrite=pending;
-   try{await pending;saved=true;}catch(e){this.toast('Progression non sauvegardée : '+e.message,true);}
-  }
+  let saved=false,saveError;
+  const persist=async()=>{
+   const pending=(this.academyWrite||Promise.resolve()).catch(()=>{}).then(async()=>{
+    if(saved)return;
+    await write();saved=true;
+   });this.academyWrite=pending;
+   try{await pending;}catch(e){saveError=e;this.toast('Progression non sauvegardée : '+e.message,true);}
+  };
+  if(!drill)await persist();
   if(!completion.current())return completion;
   const box=document.createElement('div');box.className='academy-result';
-  const next=passed&&saved&&LESSONS.find(l=>!this.v5State.academy[l.id]?.completed);
-  const title=drill?'ESSAI GUIDÉ':passed?'◆ LEÇON VALIDÉE':'◇ CONTINUE À T’ENTRAÎNER';
-  const status=drill?'Cet essai ne change ni tes médailles ni ta meilleure précision.':!saved?'Progression non sauvegardée.':
+  let next=passed&&saved&&C.academyPath(this.v5State.academy).next;
+  const complete=()=>passed&&saved&&!C.academyPath(this.v5State.academy).next;
+  const title=drill?'ESSAI GUIDÉ':passed?(saved?'◆ LEÇON VALIDÉE':'OBJECTIF ATTEINT · À ENREGISTRER'):'◇ CONTINUE À T’ENTRAÎNER';
+  const stored=()=>
    this.store.persistent?'Progression enregistrée localement.':'Progression temporaire. Exporte ta bibliothèque avant de fermer.';
-  box.innerHTML=`<h3>${title}</h3><p>${lesson.title} · ${drill?'Essai à 75 %':passed?'Objectif atteint.':lesson.goal}</p>
-   <p id="academyAdvice">${advice(lesson,chart,result,drill)}</p><small>${status}</small>
+  const status=drill?'Cet essai ne change ni tes médailles ni ta meilleure précision.':saved?stored():'Progression non sauvegardée. Réessaie sans rejouer la leçon.';
+  box.innerHTML=`<h3 id="academyResultTitle">${title}</h3><p>${lesson.title} · ${drill?'Essai à 75 %':passed?'Objectif atteint.':lesson.goal}</p>
+   <p id="academyAdvice">${advice(lesson,chart,result,drill)}</p><small id="academySaveStatus" role="status">${status}</small>
+   ${!drill&&!saved?'<div id="academySaveRecovery"><button id="academySaveRetry">Réessayer l’enregistrement</button><details><summary>Détail technique</summary><textarea id="academySaveDetail" readonly aria-label="Détail de l’enregistrement refusé"></textarea><button id="academySaveCopy">Copier le détail</button><p id="academyCopyStatus" role="status"></p></details></div>':''}
    <div class="academy-actions">
     <button id="academyRetry">Essai guidé · 75 %</button>
-    <button id="academyContinue" class="secondary">${next?'Suite · '+next.title:'Jouer la leçon · 100 %'}</button>
+    <button id="academyContinue" class="secondary">${next?'Suite · '+next.title:complete()?'Six leçons terminées · choisir un morceau':'Jouer la leçon · 100 %'}</button>
     <button id="backAcademy">Retour à l’académie</button>
    </div>`;
   $('performanceStats').append(box);
   $('academyRetry').onclick=()=>playLesson(lesson,true);
-  $('academyContinue').onclick=()=>playLesson(next||lesson);
+  $('academyContinue').onclick=()=>complete()?chooseLive():playLesson(next||lesson);
   $('backAcademy').onclick=async()=>{await this.showView('library');this.academyDialog();};
+  if(!drill&&!saved){
+   const detail=$('academySaveDetail'),retry=$('academySaveRetry');
+   const describe=()=>{detail.value=JSON.stringify({action:'academy-progress',lesson:lesson.id,
+    accuracy:result.accuracy,completed:passed,error:{name:saveError?.name||'Error',message:saveError?.message||String(saveError)}},null,2);};
+   describe();
+   retry.onclick=()=>{
+    if(this.busy||saved||!completion.current())return;
+    retry.disabled=true;
+    return this.run(async()=>{
+     await persist();
+     if(!completion.current())return;
+     retry.disabled=false;
+     if(!saved){describe();$('academySaveStatus').textContent='Progression toujours non sauvegardée. Tu peux réessayer.';return;}
+     next=passed&&C.academyPath(this.v5State.academy).next;
+     $('academySaveRecovery').hidden=true;$('academySaveStatus').textContent=stored();
+     if(passed)$('academyResultTitle').textContent='◆ LEÇON VALIDÉE';
+     $('academyContinue').textContent=next?'Suite · '+next.title:complete()?'Six leçons terminées · choisir un morceau':'Jouer la leçon · 100 %';
+     $('academyContinue').focus();
+    },'Enregistrement de la tentative…');
+   };
+   $('academySaveCopy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(detail.value);if(completion.current())$('academyCopyStatus').textContent='Détail copié.';}
+    catch{if(completion.current()){detail.focus();detail.select();$('academyCopyStatus').textContent='Texte sélectionné. Copie-le avec le menu de ton appareil ou Ctrl+C.';}}
+   };
+  }
   return completion;
  });
 }
@@ -20762,7 +20894,8 @@ root.PulseAutoShowApp=install;
         return {...a,opacity:mix(a.opacity,b.opacity),scale:mix(a.scale,b.scale),
             pos:a.pos.map((v,i)=>mix(v,b.pos[i])),rot:a.rot.map((v,i)=>mix(v,b.rot[i]))};
     }
-    const api={available,effects,prepare,restoreNames,setup,describe,attachment,pose,nativeMotion};
+    const outlineStyle=value=>(root.PulseMMDSurface||(typeof require==='function'&&require('./mmd-surface.js'))).outlineStyle(value);
+    const api={available,effects,prepare,restoreNames,setup,describe,attachment,pose,nativeMotion,outlineStyle};
     root.PulseMMDProject=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
@@ -23694,6 +23827,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
     }
     function describe(m,stage,slot,prop){
         const pmx=m.pmx,parts=m.parts,trace=m.receipt;
+        const physical=stage.threeActive===true;
         const submitted=!!(stage.available&&trace?.frame!=null&&trace.frame===stage.frame);
         const chains=list(m.ikStats?.chains),clip=m.sampledMotion||m;
         const anim=prop||m.sampledFrame==null?null:{
@@ -23717,12 +23851,13 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
         if(anim?.ik.unreachable)warnings.push('Une cible dépasse la portée autorisée par la longueur des segments ou les limites articulaires. Vérifie les appuis et la hauteur du bassin dans l’atelier VMD.');
         if(anim?.ik.limited)warnings.push('Limite de calcul IK atteinte sur cette pose.');
         if(m.secondaryError)warnings.push('Dynamique interrompue · '+m.secondaryError);
-        if(submitted&&!stage.frameCinema)warnings.push('Éclairage cinéma inactif. Matériaux et contours simplifiés.');
+        if(submitted&&physical)warnings.push('Three.js : matériaux physiques. Toon, sphères et contours MMD ne sont pas dessinés dans ce mode.');
+        else if(submitted&&!stage.frameCinema)warnings.push('Éclairage cinéma inactif. Matériaux et contours simplifiés.');
         const physics=prop?'prop':!secondary?.bodies&&!secondary?.softBodies?'absent':
             m.secondaryError?'error':!secondary.canSimulate?'unsupported':
             m.secondaryWorld&&m.secondaryWorld.settings?.strength>0?'active':'off';
         return {
-            slot,prop,state:!stage.available?'offline':m.root?.hidden?'hidden':submitted?'drawn':'loaded',
+            slot,prop,renderer:physical?'three':'webgl2',state:!stage.available?'offline':m.root?.hidden?'hidden':submitted?'drawn':'loaded',
             lastSubmission:trace?.frame??null,
             surfaces:submitted?trace.surfaces:0,triangles:submitted?trace.triangles:0,
             sourceTriangles:m.triangles,materials:parts.length,
@@ -23753,23 +23888,25 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
         });
         const slots=models.flatMap(m=>m.slots);
         const drawn=slots.filter(s=>s.state==='drawn').length;
-        const post=!!(drawn&&stage.framePost),lit=!!(drawn&&stage.frameCinema);
-        const isOn=key=>lit&&stage.frameEffects?.has(key);
+        const physical=stage.threeActive===true;
+        const post=!!(!physical&&drawn&&stage.framePost),lit=!!(drawn&&(physical||stage.frameCinema));
+        const isOn=key=>!physical&&lit&&stage.frameEffects?.has(key);
         const source=list(report.project?.effects);
         const passes={
             ssao:post&&stage.postWeights?.[1]>0,
             shadow:post&&!!stage.shadow&&stage.contactShadows&&stage.contactGain>1,
             bloom:post&&stage.postWeights?.[0]>0,diffusion:post&&stage.postWeights?.[0]>0,
-            toon:lit,autoluminous:lit&&actors.concat(props).some(m=>m?.packId===pack.id&&
+            toon:!physical&&lit,autoluminous:!physical&&lit&&actors.concat(props).some(m=>m?.packId===pack.id&&
                 m.receipt?.frame===stage.frame&&m.receipt?.litSurfaces>0)
         };
         const effects=source.filter(key=>Object.hasOwn(passes,key)).map(key=>({
             key,name:root.PulseMMDProject.available[key],
-            state:!list(pack.nativeEffects).includes(key)?'disabled':isOn(key)&&passes[key]?'active':'inactive'
+            state:!list(pack.nativeEffects).includes(key)?'disabled':physical?'unavailable':isOn(key)&&passes[key]?'active':'inactive'
         }));
         return {version:1,game:root.PulseCore?.VERSION,frame:stage.frame||0,webgl:!!submitted,
-            drawn,instances:slots.length,cinema:lit,post,models,effects,
-            ignored:strings(report.project?.ignoredEffects),remarks:strings(report.project?.warnings)};
+            renderer:physical?'three':'webgl2',drawn,instances:slots.length,cinema:lit,post,models,effects,
+            ignored:strings(report.project?.ignoredEffects),remarks:[...strings(report.project?.warnings),
+                ...(physical?['Les équivalents MME natifs sont disponibles en rendu Classique V37. Three.js utilise sa propre chaîne physique.']:[])]};
     }
     const display=n=>n.toLocaleString('fr');
     const quantity=(n,unit)=>display(n)+' '+unit+(n>1?'s':'');
@@ -23777,7 +23914,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
         offline:'Indisponible',unused:'En réserve'};
     const dynamics={prop:'Suit son ancrage',absent:'Aucun corps physique',error:'Calcul interrompu',
         unsupported:'Simulation non prise en charge',active:'Simulation active',off:'Simulation inactive'};
-    const stateLabels={active:'Actif',inactive:'Inactif sur cette image',disabled:'Désactivé à l’import'};
+    const stateLabels={active:'Actif',inactive:'Inactif sur cette image',disabled:'Désactivé à l’import',unavailable:'Indisponible avec Three.js'};
     function add(parent,tag,text='',cls=''){
         const el=document.createElement(tag);
         if(cls)el.className=cls;
@@ -23809,6 +23946,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
         const missing=m.missingTextures;
         const rows=[['Import',!m.checked?'Enregistré · ancien contrôle':missing?'Enregistré · '+quantity(missing,'texture')+' à compléter':'Enregistré · ressources vérifiées']];
         if(s){
+            rows.push(['Rendu',s.renderer==='three'?'Three.js · matériaux physiques':'WebGL 2 classique']);
             rows.push(['Dessin',s.state==='drawn'?display(s.triangles)+' / '+display(s.sourceTriangles)+' triangles · '+s.surfaces+' surfaces':
                 'Aucun envoi sur la dernière image']);
             const a=s.anim;
@@ -23837,13 +23975,168 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
         stats(card,rows);
         notes(card,[...new Set([...m.warnings,...(s?.warnings||[])])]);
     }
+    function bindOutlines(stage,pack){
+        const surface=root.PulseMMDSurface||(typeof require==='function'&&require('./mmd-surface.js'));
+        const models=stage.director?.models||[stage.custom];
+        for(const m of models){
+            if(!m?.pmx)continue;
+            const file=pack?.files?.find(f=>f.role==='model'&&f.name===m.name);
+            m.outlineStyle=file?.info?.outlineStyle===undefined?undefined:surface.outlineStyle(file.info.outlineStyle);
+            surface.applyOutlines(m,m.outlineStyle);
+        }
+    }
+    function outlineFiles(pack,changes){
+        const surface=root.PulseMMDSurface||(typeof require==='function'&&require('./mmd-surface.js'));
+        if(!Array.isArray(changes)||changes.length>4)throw Error('Liste de modèles invalide.');
+        const edits=new Map();
+        for(const {id,style} of changes){
+            if(edits.has(id)||!pack.files.some(f=>f.id===id&&f.role==='model'))throw Error('Modèle de contours inconnu ou dupliqué.');
+            edits.set(id,surface.outlineStyle(style));
+        }
+        return pack.files.map(file=>{
+            if(!edits.has(file.id))return file;
+            const info={...file.info},style=edits.get(file.id);
+            if(style.materials.length)info.outlineStyle=style;else delete info.outlineStyle;
+            return {...file,info};
+        });
+    }
+    async function saveOutlines(app,owner,guard,changes){
+        if(app.song!==owner||JSON.stringify(owner.scene)!==guard)throw Error('La scène a changé. Rouvre l’atelier avant d’enregistrer.');
+        const scene=owner.scene,files=outlineFiles(scene.mmd,changes);
+        const candidate={...owner,scene:{...scene,mmd:{...scene.mmd,files}}};
+        await app.store.atomic([['songs',candidate]]);
+        // A late transaction never replaces a newer scene or opens a stale dialog.
+        if(JSON.stringify(owner.scene)!==guard)return false;
+        owner.scene=candidate.scene;
+        if(app.song===owner)bindOutlines(app.stage,owner.scene.mmd);
+        return app.song===owner;
+    }
+    async function openOutlines(app){
+        const owner=app.song,pack=owner?.scene?.mmd,surface=root.PulseMMDSurface;
+        if(!pack)throw Error('Ajoute un pack MMD avant de régler ses contours.');
+        const guard=JSON.stringify(owner.scene),files=pack.files.filter(f=>f.role==='model');
+        if(!files.length)throw Error('Aucun modèle MMD dans ce pack.');
+        const definitions=new Map(),drafts=new Map();
+        for(const f of files){
+            const live=(app.stage.director?.models||[app.stage.custom]).find(m=>m?.packId===pack.id&&m.name===f.name);
+            let pmx=live?.pmx;
+            if(!pmx){
+                const asset=await app.store.get('assets',f.id);
+                if(!asset?.blob)throw Error('Modèle absent : '+f.name);
+                const data=await asset.blob.arrayBuffer();
+                pmx=f.kind==='pmd'?root.PulseMMD.parsePmd(data,{full:true}):root.PulseMMD.parsePmx(data,{full:true});
+            }
+            definitions.set(f.id,pmx);drafts.set(f.id,surface.outlineStyle(f.info?.outlineStyle));
+        }
+        if(app.song!==owner||JSON.stringify(owner.scene)!==guard)throw Error('La scène a changé pendant l’ouverture de l’atelier.');
+        app.openModal('<div class="eyebrow">MMD / MATÉRIAUX</div><h2>ATELIER DES CONTOURS</h2>'+
+            '<p>La largeur multiplie le contour du modèle et ses morphs. Les masques de sommets restent ceux du fichier. Les réglages sont propres à ce morceau.</p>'+
+            '<fieldset id="outlineWorkspace"><label>Modèle<select id="outlineModel"></select></label>'+
+            '<label>Matériau<select id="outlineMaterial"></select></label><p id="outlineSource"></p>'+
+            '<label class="check"><input type="checkbox" id="outlineEnabled"> Afficher le contour de ce matériau</label>'+
+            '<label>Largeur ×<input id="outlineWidth" type="number" min="0" max="4" step="0.05"></label>'+
+            '<label>Opacité ×<input id="outlineOpacity" type="number" min="0" max="1" step="0.05"></label>'+
+            '<label class="check"><input id="outlineOwnColor" type="checkbox"> Choisir une couleur à la place de celle du modèle</label>'+
+            '<label>Couleur<input id="outlineColor" type="color"></label>'+
+            '<div class="buttons"><button id="outlineReset">Rétablir ce matériau</button><button id="outlinePreview">Prévisualiser</button>'+
+            '<button id="outlineExport">Exporter les réglages JSON</button><button id="outlineImport">Importer des réglages JSON</button></div>'+
+            '<input id="outlineFile" type="file" accept=".json,application/json" hidden></fieldset>'+
+            '<p id="outlineStatus" role="status" aria-live="polite"></p>'+
+            '<img id="outlineImage" alt="Aperçu de la scène avec les contours du brouillon" style="width:100%;height:auto" hidden>'+
+            '<div class="buttons"><button id="outlineSave" class="primary">Enregistrer</button><button id="outlineCancel">Annuler</button></div>');
+        const $=id=>document.getElementById(id),modal=$('modal'),status=$('outlineStatus');
+        modal.classList.add('mmd-import-modal');
+        let closed=false,saving=false;
+        const current=()=>!closed&&status.isConnected&&modal.open;
+        const protect=()=>{if(!current()||app.song!==owner||JSON.stringify(owner.scene)!==guard)throw Error('La scène a changé. Ferme puis rouvre l’atelier.');};
+        const message=(text,bad=false)=>{status.textContent=text;status.classList.toggle('mmd-alert',bad);};
+        const cleanup=()=>{if(closed)return;closed=true;modal.removeEventListener('close',closeHandler);bindOutlines(app.stage,app.song?.scene?.mmd);};
+        // A replaced dialog dispatches its earlier close after the new content is installed.
+        function closeHandler(){if(!modal.open||!status.isConnected)cleanup();}
+        modal.addEventListener('close',closeHandler);
+        const changes=()=>[...drafts].map(([id,style])=>({id,style}));
+        const chosen=()=>({id:$('outlineModel').value,index:Number($('outlineMaterial').value)});
+        const choice=()=>{const {id,index}=chosen();return drafts.get(id).materials.find(row=>row.index===index)||{index,enabled:true,width:1,opacity:1,color:null};};
+        function fields(){
+            const {id,index}=chosen(),m=definitions.get(id).materials[index],edge=surface.baseMaterial(m).edge,row=choice();
+            $('outlineSource').textContent=edge?'Contour du fichier · largeur '+edge.size+' · masques et morphs conservés.':
+                'Ce matériau ne déclare aucun contour. Les réglages ne créent pas un nouveau masque.';
+            $('outlineEnabled').checked=row.enabled;$('outlineEnabled').disabled=!edge;
+            $('outlineWidth').value=row.width;$('outlineOpacity').value=row.opacity;
+            $('outlineOwnColor').checked=row.color!==null;$('outlineColor').value=row.color||'#111827';
+            $('outlineColor').disabled=row.color===null;
+            for(const id of ['outlineWidth','outlineOpacity','outlineOwnColor'])$(id).disabled=!edge;
+        }
+        function materials(){
+            const id=$('outlineModel').value;
+            $('outlineMaterial').replaceChildren(...definitions.get(id).materials.map((m,i)=>new Option(m.name||'Matériau '+(i+1),i)));
+            fields();
+        }
+        function read(){
+            const {id,index}=chosen(),width=$('outlineWidth'),opacity=$('outlineOpacity');
+            if(!width.value||!opacity.value||!width.checkValidity()||!opacity.checkValidity())throw Error('Largeur entre 0 et 4, opacité entre 0 et 1 attendues.');
+            const row={index,enabled:$('outlineEnabled').checked,width:Number(width.value),opacity:Number(opacity.value),
+                color:$('outlineOwnColor').checked?$('outlineColor').value:null};
+            const materials=drafts.get(id).materials.filter(r=>r.index!==index);
+            if(!row.enabled||row.width!==1||row.opacity!==1||row.color!==null)materials.push(row);
+            drafts.set(id,surface.outlineStyle({version:1,materials}));
+            $('outlineColor').disabled=!$('outlineOwnColor').checked;
+            message('Brouillon modifié. Prévisualise puis enregistre, ou annule pour conserver les réglages précédents.');
+        }
+        const bind=(id,fn,event='onclick')=>$(id)[event]=async()=>{try{protect();await fn();}catch(e){if(current())message(e.message,true);}};
+        $('outlineModel').replaceChildren(...files.map(f=>new Option(f.name,f.id)));
+        bind('outlineModel',materials,'onchange');bind('outlineMaterial',fields,'onchange');
+        for(const id of ['outlineEnabled','outlineWidth','outlineOpacity','outlineOwnColor','outlineColor'])bind(id,read,'onchange');
+        bind('outlineReset',()=>{
+            const {id,index}=chosen();drafts.set(id,{version:1,materials:drafts.get(id).materials.filter(row=>row.index!==index)});
+            fields();message('Contour du modèle rétabli dans le brouillon.');
+        });
+        bind('outlinePreview',()=>{
+            read();bindOutlines(app.stage,{...pack,files:outlineFiles(pack,changes())});
+            app.stage.render(app.audio?.time||0,owner.bpm,{preview:true});
+            $('outlineImage').src=app.stage.canvas.toDataURL('image/png');$('outlineImage').hidden=false;
+            message('Aperçu du brouillon. Aucun réglage enregistré.');
+        });
+        bind('outlineExport',()=>{
+            read();const id=$('outlineModel').value,file=files.find(f=>f.id===id);
+            root.PulseServices.download(JSON.stringify({format:'diva-pulse-outline-style',version:1,model:file.name,style:drafts.get(id)},null,2),'DIVA_PULSE_CONTOURS.json');
+        });
+        bind('outlineImport',()=>$('outlineFile').click());
+        bind('outlineFile',async()=>{
+            const file=$('outlineFile').files[0];$('outlineFile').value='';if(!file)return;
+            if(file.size>1048576)throw Error('Réglages JSON limités à 1 Mio.');
+            const raw=JSON.parse(await file.text());protect();
+            const id=$('outlineModel').value,model=files.find(f=>f.id===id);
+            if(raw.format!=='diva-pulse-outline-style'||raw.version!==1||raw.model!==model.name)throw Error('Ces réglages ne correspondent pas au modèle choisi.');
+            const style=surface.outlineStyle(raw.style);
+            if(style.materials.some(row=>row.index>=definitions.get(id).materials.length))throw Error('Matériau absent du modèle.');
+            drafts.set(id,style);fields();message('Réglages importés dans le brouillon. Prévisualise ou enregistre pour les appliquer.');
+        },'onchange');
+        bind('outlineSave',async()=>{
+            if(saving)return;read();saving=true;$('outlineWorkspace').disabled=true;$('outlineSave').disabled=true;$('outlineCancel').disabled=true;
+            try{
+                const active=await saveOutlines(app,owner,guard,changes());
+                if(active&&current()){cleanup();app.closeModal();app.toast('Contours enregistrés pour ce morceau.');}
+            }finally{saving=false;if(current()){$('outlineWorkspace').disabled=false;$('outlineSave').disabled=false;$('outlineCancel').disabled=false;}}
+        });
+        bind('outlineCancel',()=>{cleanup();app.closeModal();});
+        materials();
+        const cinema=app.stage.cinematicLighting!==false&&!app.stage.reducedEffects&&app.stage.quality>1;
+        const ready=app.stage.available&&app.stage.renderEngine!=='three'&&cinema;
+        $('outlinePreview').disabled=!ready;
+        message(!app.stage.available?'WebGL 2 indisponible. Les réglages restent éditables et enregistrables.':app.stage.renderEngine==='three'?
+            'Le mode Three.js ne dessine pas ces contours. Choisis Classique V37 dans les réglages pour les prévisualiser.':!cinema?
+            'Active Rendu cinéma et la qualité Équilibrée ou Haute pour prévisualiser les contours.':
+            'L’aperçu utilise le rendu classique et les réglages de caméra actuels. Aucun changement avant Enregistrer.');
+        $('outlineModel').focus();
+    }
     function open(app){
         const pack=app.song?.scene?.mmd;
         if(!pack)return app.toast('Ajoute un pack MMD à ce morceau pour consulter son diagnostic.');
         app.openModal('<div class="eyebrow">MMD / SUR CET APPAREIL</div><h2>DIAGNOSTIC DU PACK</h2>'+
             '<p>Un envoi au GPU confirme une commande de dessin. Vérifie le cadrage et le mouvement dans l’aperçu.</p>'+
             '<div class="buttons"><button id="inspectRefresh">Actualiser le relevé</button>'+
-            '<button id="inspectExport">Exporter le relevé JSON</button></div>'+
+            '<button id="inspectExport">Exporter le relevé JSON</button><button id="inspectContours">Personnaliser les contours</button></div>'+
             '<p id="inspectSummary" role="status"></p><div id="inspectModels"></div>');
         document.getElementById('modal').classList.add('mmd-import-modal');
         const host=document.getElementById('inspectModels'),summary=document.getElementById('inspectSummary');
@@ -23856,7 +24149,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
             const top=add(host,'section','','inspection-looks');
             add(top,'h3','Éclairage et effets');
             add(top,'p',!data.webgl?'Scène de secours':!data.drawn?'Aucun dessin MMD observé sur cette image.':
-                (data.cinema?'Éclairage cinéma':'Éclairage classique')+(data.post?' · détails de concert':''));
+                (data.renderer==='three'?'Three.js · éclairage physique':data.cinema?'Éclairage cinéma':'Éclairage classique')+(data.post?' · détails de concert':''));
             if(data.effects.length)stats(top,data.effects.map(e=>[e.name,stateLabels[e.state]]));
             if(data.ignored.length)add(top,'p','Effets ignorés · '+data.ignored.join(', '),'inspection-ignored');
             notes(top,data.remarks);
@@ -23874,12 +24167,13 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
             }
         }
         document.getElementById('inspectRefresh').onclick=read;
+        document.getElementById('inspectContours').onclick=()=>app.run(()=>openOutlines(app),'Ouverture des contours…');
         document.getElementById('inspectExport').onclick=()=>root.PulseServices.download(JSON.stringify({
             observation:data,import:pack.compatibilityReport||null
         },null,2),'DIVA_PULSE_RELEVE_MMD.json');
         read();
     }
-    const api={describe,snapshot,open};
+    const api={describe,snapshot,open,bindOutlines,outlineFiles,saveOutlines,openOutlines};
     root.PulseMMDInspection=api;
     if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis==='undefined'?window:globalThis);
@@ -24015,6 +24309,11 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 function install(app){
  const shared=root.PulseSharedMotion;
  const wrap=globalThis.PulseExtensions.forTarget(app);
+ wrap('applyScene',async(old,...args)=>{
+  const result=await old(...args);
+  root.PulseMMDInspection.bindOutlines(app.stage,app.song?.scene?.mmd);
+  return result;
+ });
  let active=null,preview=null,animation=null,fence=null;
  function disposePreview(){
   if(animation!==null)cancelAnimationFrame(animation);

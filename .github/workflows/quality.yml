@@ -43,6 +43,7 @@ jobs:
           node tools/creation_icon.cjs --check
           python3 tests/distributions.py | tee qa/v37/distributions.txt
           python3 tests/cadence_summary.py | tee qa/v37/cadence-summary.txt
+          python3 tests/backlog_sync.py | tee qa/v37/backlog-sync.txt
       - name: Install pinned driver and identify the runner browser
         timeout-minutes: 4
         run: |
@@ -99,7 +100,9 @@ jobs:
         env:
           PULSE_V37_REFERENCE: .v37-reference/index.html
           PULSE_QA_DIR: qa/v37/scene
-        run: npm run test:matrix 2>&1 | tee qa/v37/matrix-run.log
+        run: |
+          npm run test:matrix 2>&1 | tee qa/v37/matrix-run.log
+          python3 tools/check_visual_evidence.py "$PULSE_QA_DIR" | tee qa/v37/visual-budget.log
       - name: Preserve commit-linked evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
