@@ -325,6 +325,13 @@
             stage.cameraMode=scene.camera;
             stage.dance=scene.dance;
             stage.events=scene.events;
+            const missing=root.PulseStudioModels?.missing(scene)||[];
+            if(missing.length&&this.missingAuthorModels!==missing.join(','))
+                this.toast('Catalogue de modèles absent : '+missing.map(id=>id.slice(7)).join(', ')+'. Les références sont conservées.',true,12000);
+            this.missingAuthorModels=missing.join(',');
+            const catalogueIssue=root.PulseStudioModels?.issue(scene)||'';
+            if(catalogueIssue&&this.catalogueIssue!==catalogueIssue)this.toast(catalogueIssue,true,12000);
+            this.catalogueIssue=catalogueIssue;
             const supplied=root.PulseStudioModels?.selection(scene,this.song.duration);
             if (root.PulseV10 && await root.PulseV10.applyDirector(this,supplied||scene,
                 supplied?root.PulseStudioModels.asset:undefined)) return;
@@ -408,8 +415,10 @@
         const activeActor=P.avatar(s.cast[slot]);
         const adapted=!!activeActor&&activeActor.id!==s.cast[slot];
         const info=$('castSubstitution');
-        info.hidden=!adapted;
-        info.textContent=adapted ? activeActor.name+' interprète cet emplacement de l’ancienne distribution. La référence enregistrée sera conservée jusqu’au choix d’un personnage.' : '';
+        info.hidden=!adapted&&!activeActor?.authorModel;
+        info.textContent=activeActor?.authorModel ? (activeActor.unavailable ? 'Catalogue absent. La référence '+activeActor.name+' est conservée. Ouvrir cette bibliothèque dans son édition de modèles pour retrouver le personnage.' : activeActor.full+' · Modèle et textures du catalogue local. Conditions et crédits dans les réglages.') : adapted ? activeActor.name+' interprète cet emplacement de l’ancienne distribution. La référence enregistrée sera conservée jusqu’au choix d’un personnage.' : '';
+        const manualModel=!!(s.mmd||s.modelAsset),compositionIssue=root.PulseStudioModels?.issue(s)||'';
+        if(manualModel||compositionIssue){info.hidden=false;info.textContent=manualModel?'Le modèle importé a priorité. Retirer le modèle ou le pack importé pour choisir un modèle du catalogue.':compositionIssue;}
         const focused = document.activeElement;
         const previous = groups.find(group => group.contains(focused));
         const index = previous ? [...previous.children].indexOf(focused) : -1;
@@ -417,13 +426,29 @@
         for (const a of P.AVATARS) {
             let b = document.createElement('button');
             b.className = 'avatar-choice' + (activeActor===a ? ' active' : '');
-            b.innerHTML = `<strong style="color:${a.accent}">${a.name}</strong><small>${esc(a.full)}</small>`;
+            b.innerHTML = `<strong style="color:${a.accent}">${esc(a.name)}</strong><small>${esc(a.full)}</small>`;
+            const candidate=[...s.cast];while(candidate.length<slot)candidate.push(P.defaultAvatar);candidate[slot]=a.id;
+            const blocked=manualModel&&(a.authorModel||root.PulseStudioModels?.modelFor(a.id))?'Le modèle importé a priorité.':root.PulseStudioModels?.issue({...s,cast:candidate});
+            if(blocked){b.disabled=true;b.title=blocked;b.setAttribute('aria-description',blocked);}
             b.onclick = () => this.run(async () => { while (s.cast.length < slot)
                 s.cast.push(P.defaultAvatar); s.cast[slot] = a.id; s.modelAsset = null; await this.saveSong(); await this.applyScene(); this.renderWardrobe(); }, 'Changement de module…');
             const portrait=root.PulseFlatCast?.icon(a);
             if(portrait)b.append(portrait);
             grid.append(b);
-        } $('removeCast').hidden = slot === 0 || !s.cast[slot]; const costumes = $('costumeGrid'); costumes.replaceChildren(); for (const [id, name, sub] of [['classic', 'CLASSIQUE', 'Couleurs de scène'], ['neon', 'NEON CIRCUIT', 'Accents lumineux'], ['snow', 'SNOW SIGNAL', 'Blanc et bleu glacier'], ['noir', 'NOCTURNE', 'Nuit et or']]) {
+        } $('removeCast').hidden = slot === 0 || !s.cast[slot]; const costumes = $('costumeGrid'); costumes.replaceChildren();
+        const variants=root.PulseStudioModels?.variants(s.cast[slot])||[];
+        if(variants.length){
+            for(const variant of variants){
+                const b=document.createElement('button'),sub=document.createElement('small');
+                b.textContent=variant.name;sub.textContent=variant.variant;b.append(sub);
+                b.className=s.cast[slot]===variant.id?'active':'';
+                if(manualModel){b.disabled=true;b.title='Le modèle importé a priorité.';}
+                b.onclick=()=>this.run(async()=>{s.cast[slot]=variant.id;await this.saveSong();await this.applyScene();this.renderWardrobe();},'Changement de variante…');
+                costumes.append(b);
+            }
+        }else if(activeActor?.authorModel){
+            const b=document.createElement('button');b.textContent='Catalogue requis';b.disabled=true;costumes.append(b);
+        }else for (const [id, name, sub] of [['classic', 'CLASSIQUE', 'Couleurs de scène'], ['neon', 'NEON CIRCUIT', 'Accents lumineux'], ['snow', 'SNOW SIGNAL', 'Blanc et bleu glacier'], ['noir', 'NOCTURNE', 'Nuit et or']]) {
             let b = document.createElement('button');
             b.className = s.costumes[slot] === id ? 'active' : '';
             b.innerHTML = `${name}<small>${sub}</small>`;

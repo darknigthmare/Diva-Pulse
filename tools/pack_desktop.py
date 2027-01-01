@@ -82,6 +82,12 @@ def pack(output, source=ROOT, *, creations=False, revision=BRANCH, studio_models
         raise ValueError('Identifiant de révision invalide.')
     if creations and studio_models is not None:
         raise ValueError('Les modèles d’auteurs sont réservés au Studio.')
+    author_models=None
+    if studio_models is not None:
+        from tools.build_studio_pack import catalogue
+        author_models=catalogue(studio_models)
+        if any(m['redistributionProhibited'] for m in author_models['models']):
+            raise ValueError('Ce catalogue contient un modèle dont la redistribution est interdite. Utiliser uniquement une édition locale, sans paquet de distribution.')
     data = assemble(source, creations=creations, studio_models=studio_models) if creations or studio_models is not None else {}
     for name in FILES:
         if name in data:
@@ -93,8 +99,6 @@ def pack(output, source=ROOT, *, creations=False, revision=BRANCH, studio_models
         raise ValueError('Les deux fichiers autonomes diffèrent. Relancer build.py.')
     supplements = {}
     if studio_models is not None:
-        from tools.build_studio_pack import catalogue
-        author_models=catalogue(studio_models)
         public=[]
         for model in author_models['models']:
             record = {k:v for k,v in model.items() if k!='files'}

@@ -6,6 +6,7 @@
     const Resources=root.PulseResources||(typeof require==='function'?require('./scene-resources.js'):null);
     const Direction=root.PulseStageDirection||(typeof require==='function'?require('./stage-direction.js'):null);
     const Layout=root.PulseStageLayout||(typeof require==='function'?require('./stage-layout.js'):null);
+    const Worlds=root.PulseStageWorlds||(typeof require==='function'?require('./stage-worlds.js'):null);
     root.PulseHouse ||= typeof require==='function'?require('./concert-house.js'):null;
     root.PulseCameraBounds ||= typeof require==='function'?require('./camera-bounds.js'):null;
     root.PulsePath ||= typeof require==='function'?require('./stage-path.js'):null;
@@ -144,6 +145,7 @@
     if(!studio&&root.PulsePerformers)AVATARS.push(...root.PulsePerformers.cast);
     if(root.PulseEnsemble)AVATARS.push(...root.PulseEnsemble.cast);
     if(studio&&root.PulsePerformers)AVATARS.push(...root.PulsePerformers.cast);
+    if(studio)AVATARS.push(...(root.PulseStudioModels?.cast()||[]));
     const defaultAvatar=AVATARS[0]?.id;
     const SCULPT_MATERIAL={skin:7,hair:8,fabric:9,metal:10};
     const substitutions=new Map(studio?[]:[
@@ -154,13 +156,14 @@
     // chooses another actor. Only the displayed performer is substituted.
     function avatar(id){
         const selected=substitutions.get(id)??id;
-        return AVATARS.find(a=>a.id===selected);
+        return AVATARS.find(a=>a.id===selected)||root.PulseStudioModels?.avatar(selected);
     }
     // Scene colours only fill in when neither Director nor Auto Show specifies a light.
     const FILL = {
-        arena: [1,1,1], rooftop: [.78,.86,1], sakura: [1,.82,.77], orbital: [.84,.79,1]
+        arena: [1,1,1], rooftop: [.78,.86,1], sakura: [1,.82,.77], orbital: [.84,.79,1],
+        foundry:[1,.76,.62],cathedral:[.78,.84,1],abyss:[.55,.88,1],greenhouse:[.83,1,.77]
     };
-    const STAGES = [{ id: 'arena', name: 'NEON ARENA', sub: 'Scène de concert', a: '#57efe6', b: '#bb7eff' }, { id: 'rooftop', name: 'MIDNIGHT CITY', sub: 'Toits de la ville', a: '#82bdff', b: '#ff84c1' }, { id: 'sakura', name: 'SAKURA GARDEN', sub: 'Jardin suspendu', a: '#ffa8d5', b: '#86edda' }, { id: 'orbital', name: 'GLASS ORBIT', sub: 'Observatoire orbital', a: '#bc9aff', b: '#68d9ff' }];
+    const STAGES = [{ id: 'arena', name: 'NEON ARENA', sub: 'Scène de concert', a: '#57efe6', b: '#bb7eff' }, { id: 'rooftop', name: 'MIDNIGHT CITY', sub: 'Toits de la ville', a: '#82bdff', b: '#ff84c1' }, { id: 'sakura', name: 'SAKURA GARDEN', sub: 'Jardin suspendu', a: '#ffa8d5', b: '#86edda' }, { id: 'orbital', name: 'GLASS ORBIT', sub: 'Observatoire orbital', a: '#bc9aff', b: '#68d9ff' }, ...(Worlds?.PRESETS||[])];
     const VERT = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 position; layout(location=1) in vec3 normal; layout(location=2) in vec2 uv; layout(location=3) in vec4 joints; layout(location=4) in vec4 weights;
@@ -702,6 +705,7 @@ void main() {
         rig(id, costume, slot=0) {
             const actor=avatar(id)||AVATARS[0];
             const api={node,add,quatEuler};
+            if(actor?.authorModel){const pending=node(actor.id);pending.pendingAuthorModel=true;pending.hidden=true;pending.parts={};return pending;}
             if(actor?.coat)return root.PulsePerformers.build(this,actor,costume,slot,api);
             if(actor?.case)return root.PulseEnsemble.build(this,actor,costume,api);
             if(studio&&actor){
@@ -1302,6 +1306,7 @@ void main() {
             }
             else {
                 this.rigs.forEach((r,i)=>{
+                  if(r.pendingAuthorModel){r.hidden=true;return;}
                   const autoDance=show&&!plan.overrides.choreography?show.dances[i]:null;
                   const form=show&&!plan.overrides.formations?show.form:null,pos=form?show.positions[i]:null;
                   r.hidden=form?.visible?.[i]===false;r.p[0]=pos?pos[0]:r.baseX*(this.spacing||1);r.p[2]=pos?pos[2]:r.baseZ;

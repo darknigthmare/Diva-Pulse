@@ -21,7 +21,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "f439d54cf21e92398c606e84f1c53d32ae17eb785a2c9f95e2f97c21f9b83efb"
+          "sha256": "3ba7051b50a796ae385861fbcb65f64f711c8900ca40ae392da89ed63ca33619"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -29,7 +29,7 @@
         },
         "fallback": {
           "path": "src/stage-flat.js",
-          "sha256": "4470916f83061bd230aa3a74550080a6b36f5230805d69044d44e8d120461685"
+          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
         },
         "model": {
           "path": "src/ensemble.js",
@@ -63,7 +63,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "f439d54cf21e92398c606e84f1c53d32ae17eb785a2c9f95e2f97c21f9b83efb"
+          "sha256": "3ba7051b50a796ae385861fbcb65f64f711c8900ca40ae392da89ed63ca33619"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -71,7 +71,7 @@
         },
         "fallback": {
           "path": "src/stage-flat.js",
-          "sha256": "4470916f83061bd230aa3a74550080a6b36f5230805d69044d44e8d120461685"
+          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
         },
         "model": {
           "path": "src/performer-geometry.js",
@@ -105,7 +105,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "f439d54cf21e92398c606e84f1c53d32ae17eb785a2c9f95e2f97c21f9b83efb"
+          "sha256": "3ba7051b50a796ae385861fbcb65f64f711c8900ca40ae392da89ed63ca33619"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -113,7 +113,7 @@
         },
         "fallback": {
           "path": "src/stage-flat.js",
-          "sha256": "4470916f83061bd230aa3a74550080a6b36f5230805d69044d44e8d120461685"
+          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
         },
         "model": {
           "path": "src/performer-geometry.js",
@@ -147,7 +147,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "f439d54cf21e92398c606e84f1c53d32ae17eb785a2c9f95e2f97c21f9b83efb"
+          "sha256": "3ba7051b50a796ae385861fbcb65f64f711c8900ca40ae392da89ed63ca33619"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -155,7 +155,7 @@
         },
         "fallback": {
           "path": "src/stage-flat.js",
-          "sha256": "4470916f83061bd230aa3a74550080a6b36f5230805d69044d44e8d120461685"
+          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
         },
         "model": {
           "path": "src/ensemble.js",
@@ -189,7 +189,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "f439d54cf21e92398c606e84f1c53d32ae17eb785a2c9f95e2f97c21f9b83efb"
+          "sha256": "3ba7051b50a796ae385861fbcb65f64f711c8900ca40ae392da89ed63ca33619"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -197,7 +197,7 @@
         },
         "fallback": {
           "path": "src/stage-flat.js",
-          "sha256": "4470916f83061bd230aa3a74550080a6b36f5230805d69044d44e8d120461685"
+          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
         },
         "model": {
           "path": "src/ensemble.js",
@@ -231,7 +231,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "f439d54cf21e92398c606e84f1c53d32ae17eb785a2c9f95e2f97c21f9b83efb"
+          "sha256": "3ba7051b50a796ae385861fbcb65f64f711c8900ca40ae392da89ed63ca33619"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -239,7 +239,7 @@
         },
         "fallback": {
           "path": "src/stage-flat.js",
-          "sha256": "4470916f83061bd230aa3a74550080a6b36f5230805d69044d44e8d120461685"
+          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
         },
         "model": {
           "path": "src/performer-geometry.js",
@@ -1686,9 +1686,9 @@
           "sha256": "e0106a6d51190d2037fb9bd4ef4e1faa03bd6dceb96c513fb9300c7e0923c562"
         },
         {
-          "bytes": 12539,
+          "bytes": 12917,
           "path": "src/stage-flat.js",
-          "sha256": "4470916f83061bd230aa3a74550080a6b36f5230805d69044d44e8d120461685"
+          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
         }
       ],
       "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
@@ -1713,9 +1713,9 @@
           "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
         },
         {
-          "bytes": 12539,
+          "bytes": 12917,
           "path": "src/stage-flat.js",
-          "sha256": "4470916f83061bd230aa3a74550080a6b36f5230805d69044d44e8d120461685"
+          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
         }
       ],
       "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
@@ -1731,6 +1731,10 @@
         "Midnight City",
         "Sakura Garden",
         "Glass Orbit",
+        "Foundry",
+        "Cathedral",
+        "Abyss",
+        "Greenhouse",
         "Lagune",
         "Braise",
         "Aurore"
@@ -1739,14 +1743,19 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 144115,
+          "bytes": 144665,
           "path": "src/stage.js",
-          "sha256": "f439d54cf21e92398c606e84f1c53d32ae17eb785a2c9f95e2f97c21f9b83efb"
+          "sha256": "3ba7051b50a796ae385861fbcb65f64f711c8900ca40ae392da89ed63ca33619"
         },
         {
-          "bytes": 8086,
+          "bytes": 8176,
           "path": "src/stage-layout.js",
-          "sha256": "6aaf7bac788d4d92ce6a9b42c6d0701a71972cc5bcdf877cf4d9d9859d0bc62e"
+          "sha256": "77c1956f4c08c08a4293e38c06602891a2c5fca73195a9eb43ffe01c56b3a056"
+        },
+        {
+          "bytes": 15780,
+          "path": "src/stage-worlds.js",
+          "sha256": "f0106653343e7b78755d4d1e1296d817d89197444133b3365c26ac3d452c75c6"
         },
         {
           "bytes": 3800,
@@ -1759,9 +1768,9 @@
           "sha256": "c7f6879a967ff3641957d927066096bafb2cb85ef0b3c8ec8ed2b50e819b74ea"
         },
         {
-          "bytes": 12539,
+          "bytes": 12917,
           "path": "src/stage-flat.js",
-          "sha256": "4470916f83061bd230aa3a74550080a6b36f5230805d69044d44e8d120461685"
+          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
         },
         {
           "bytes": 13943,
@@ -1796,9 +1805,9 @@
           "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
         },
         {
-          "bytes": 27428,
+          "bytes": 27471,
           "path": "src/autoshow-core.js",
-          "sha256": "17a9f4803e41b9a625526d55f4af9c0bb5d7478679f2d37738aab10fd5f20eae"
+          "sha256": "ac41e69fe9126d973bf3809503091b152a958ea0965cd6a9f24d9169474bd733"
         },
         {
           "bytes": 29680,
@@ -1851,9 +1860,9 @@
           "sha256": "7702d6d677f7e0effed198b6ee5e484c07f0d37b9fe37b128c3dc22f4962ea23"
         },
         {
-          "bytes": 13692,
+          "bytes": 14060,
           "path": "src/room-audio.js",
-          "sha256": "18243df1028df2921773f5a25a946548ce23bca34da7e5fbe17d35d4fe575e7d"
+          "sha256": "5816b4aacaaeead5abe036b84d6e7a48f7025be0edb755c3a9302b8cbafb6a87"
         }
       ],
       "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
@@ -1875,9 +1884,9 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 99454,
+          "bytes": 102023,
           "path": "src/app.js",
-          "sha256": "29d62d32aa2f9935dd8e3f56d5db0876e6d22c1d9bd3ac32c772c89a788d930a"
+          "sha256": "ba12d5dbd992ff753f7b400097de5a8dd089100e4faa4acbae3d44f2dd4aff40"
         },
         {
           "bytes": 24167,

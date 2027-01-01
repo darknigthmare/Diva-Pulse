@@ -16,6 +16,28 @@ test('The optional catalogue leaves the default scene and explicit user assets i
     assert.equal(M.selection({...frame,mmd:{id:'user-pmx'}},180),null);
     assert.equal(M.selection({...frame,cast:['unknown']},180),null);
 });
+test('Author variants have stable archive identities and missing catalogues stay explicit',()=>{
+    const base={...item,id:'gumi',character:'gumi',name:'Megpoid GUMI',variant:'Original'};
+    const variant={...base,id:'gumi-stage',name:'GUMI stage'};
+    global.PulseStudioModelData={version:1,revision:'variants',models:[base,variant]};
+    assert.deepEqual(M.cast().map(x=>x.id),['author:gumi','author:gumi-stage']);
+    assert.equal(M.avatar('author:gumi').name,'Megpoid GUMI');
+    assert.equal(M.variants('author:gumi').length,2);
+    assert.match(M.issue({cast:['author:gumi','solea']}),/distributions séparées/);
+    assert.equal(M.issue({cast:['author:gumi','author:gumi-stage']}),'');
+    assert.equal(M.issue({cast:['author:gumi','solea'],modelAsset:'manual'}),'');
+    const scene={cast:['author:gumi-stage'],dance:'wave'};
+    const snapshot=JSON.stringify(scene),selected=M.selection(scene,60);
+    assert.match(selected.mmdDirector.slots[0].modelAssetId,/gumi-stage\/actor.pmx$/);
+    assert.equal(JSON.stringify(scene),snapshot);
+    global.PulseStudioModelData=null;
+    assert.equal(M.avatar('author:gumi-stage').id,'author:gumi-stage');
+    assert.equal(M.avatar('author:gumi-stage').unavailable,true);
+    assert.deepEqual(M.missing(scene),['author:gumi-stage']);
+    assert.equal(M.avatar('invalid'),null);
+    assert.equal(M.avatar('author:../gumi'),null);
+    assert.equal(M.selection(scene,60),null);
+});
 test('Repeated dancers share immutable model bytes but get independent slots',async()=>{
     global.PulseStudioModelData={version:1,revision:'fixture',models:[item]};
     const selected=M.selection(frame,36);

@@ -3,10 +3,11 @@ import argparse
 import base64
 import hashlib
 import json
+import re
 from pathlib import Path, PurePosixPath
 
 ALLOWED = {'.pmx', '.pmd', '.png', '.jpg', '.jpeg', '.bmp', '.tga', '.spa', '.sph', '.txt', '.md'}
-IDS = {'miku', 'rin', 'len', 'luka', 'kaito', 'meiko'}
+CHARACTERS = {'miku', 'rin', 'len', 'luka', 'kaito', 'meiko', 'gumi', 'calne-ca', 'hagane-miku'}
 
 
 def catalogue(directory):
@@ -16,7 +17,9 @@ def catalogue(directory):
     for source in sorted(Path(directory).glob('*/SOURCE.json')):
         info = json.loads(source.read_text())
         identity = info.get('id')
-        if identity not in IDS or identity in seen:
+        character=info.get('character',identity)
+        if (not isinstance(identity,str) or not re.fullmatch('[a-z][a-z0-9-]{0,62}',identity)
+                or character not in CHARACTERS or identity in seen):
             raise ValueError('Identité du modèle inconnue ou dupliquée.')
         seen.add(identity)
         for field in ('name', 'author', 'notice', 'terms', 'source', 'revision', 'variant'):
@@ -48,6 +51,14 @@ def catalogue(directory):
         if len(meshes) != 1 or info['notice'] not in {r['name'] for r in rows}:
             raise ValueError('Un modèle et sa notice originale sont requis par dossier.')
         model = {k: info[k] for k in ('id', 'name', 'author', 'notice', 'terms', 'source', 'revision', 'variant')}
+        accent=info.get('accent','#9de7dc')
+        if not isinstance(accent,str) or not re.fullmatch('#[0-9a-fA-F]{6}',accent):
+            raise ValueError('Couleur du personnage invalide.')
+        model.update(character=character,accent=accent)
+        prohibited=info.get('redistributionProhibited',False)
+        if type(prohibited) is not bool:
+            raise ValueError('Condition de redistribution invalide.')
+        model['redistributionProhibited']=prohibited
         ignored = info.get('fitBounds', {}).get('ignoredMaterials', [])
         if not isinstance(ignored, list) or len(ignored) > 32 or any(not isinstance(n, str) for n in ignored):
             raise ValueError('Surfaces exclues du cadrage invalides.')

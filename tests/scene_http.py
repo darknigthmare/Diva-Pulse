@@ -46,7 +46,7 @@ def load_renderer(page, *, mmd=True):
     modules += ['scene-resources', 'stage-path', 'stage-framing', 'rig-map', 'camera-bounds']
     if mmd:
         modules.append('director-core')
-    modules += ['ensemble', 'performer-geometry', 'performer-art', 'performers',
+    modules += ['ensemble', 'performer-geometry', 'performer-art', 'performers', 'stage-worlds',
                 'studio-geometry', 'studio-roster', 'stage-layout', 'stage-direction', 'stage']
     for module in modules:
         page.add_script_tag(path=src / (module + '.js'))

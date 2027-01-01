@@ -3,11 +3,37 @@
     'use strict';
     root.PulseStudioModelData = null;
     const cache=new Map();
+    const legacy=new Set(['miku','rin','len','luka','kaito','meiko']);
+    const castId=m=>legacy.has(m.id)?m.id:'author:'+m.id;
+    function modelFor(id){
+        return root.PulseStudioModelData?.models.find(m=>castId(m)===id)||null;
+    }
+    function actor(m){
+        return {id:castId(m),name:m.name,full:m.variant,accent:m.accent||'#9de7dc',
+            authorModel:true,character:m.character||m.id};
+    }
+    function cast(){return (root.PulseStudioModelData?.models||[]).filter(m=>!legacy.has(m.id)).map(actor);}
+    function avatar(id){
+        if(typeof id!=='string'||!/^author:[a-z][a-z0-9-]{0,62}$/.test(id))return null;
+        const m=modelFor(id);
+        return m?actor(m):{id,name:id.slice(7),full:'Catalogue de modèles requis',accent:'#95a1b5',authorModel:true,unavailable:true};
+    }
+    function variants(id){
+        const m=modelFor(id);
+        return m?(root.PulseStudioModelData.models.filter(v=>(v.character||v.id)===(m.character||m.id))
+            .map(v=>({id:castId(v),name:v.name,variant:v.variant}))):[];
+    }
+    function missing(scene){return (scene?.cast||[]).filter(id=>avatar(id)?.unavailable);}
+    function issue(scene){
+        if(!root.PulseStudioModelData||scene?.mmd||scene?.modelAsset)return '';
+        const chosen=(scene?.cast||[]).map(modelFor);
+        return chosen.some(Boolean)&&chosen.some(m=>!m)?'Les modèles du catalogue et les personnages procéduraux doivent utiliser des distributions séparées. Choisir des partenaires du même groupe ou retirer les emplacements supplémentaires.':'';
+    }
     function selection(scene,duration){
         const data=root.PulseStudioModelData;
         if(!data||scene.mmd||scene.modelAsset)return null;
         const ids=scene.cast||[];
-        const chosen=ids.map(id=>data.models.find(m=>m.id===id));
+        const chosen=ids.map(modelFor);
         if(!chosen.length||chosen.some(m=>!m))return null;
         const files=[],assetIds=[];
         for(const m of new Set(chosen))for(const f of m.files){
@@ -65,6 +91,6 @@
         }
         host.append(panel);
     }
-    root.PulseStudioModels={selection,asset,credits,mountCredits};
+    root.PulseStudioModels={selection,asset,credits,mountCredits,cast,avatar,modelFor,variants,missing,issue};
     if(typeof module!=='undefined')module.exports=root.PulseStudioModels;
 })(globalThis);

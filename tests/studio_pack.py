@@ -45,6 +45,17 @@ class Pack(unittest.TestCase):
             with self.subTest(notice=notice):
                 self.info['notice']=notice;self.write()
                 with self.assertRaisesRegex(ValueError,'notice'):catalogue(self.root)
+    def test_character_variants_and_private_model_scope(self):
+        self.info.update(id='gumi-stage',character='gumi',accent='#73bb4c',redistributionProhibited=True);self.write()
+        value=catalogue(self.root)['models'][0]
+        self.assertEqual(value['character'],'gumi')
+        self.assertTrue(value['redistributionProhibited'])
+        output=self.root/'forbidden.zip'
+        with self.assertRaisesRegex(ValueError,'redistribution est interdite'):
+            pack(output,studio_models=self.root)
+        self.assertFalse(output.exists())
+        self.info['character']='unknown';self.write()
+        with self.assertRaisesRegex(ValueError,'Identité'):catalogue(self.root)
     def test_authored_release_install_and_rollback(self):
         previous=self.root/'previous.zip'
         authored=self.root/'authored.zip'

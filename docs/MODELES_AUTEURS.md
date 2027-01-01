@@ -2,6 +2,8 @@
 
 L’édition locale **Modèles d’auteurs** utilise des PMX et PMD articulés, avec leurs textures et leurs formes d’expression. Elle conserve les identifiants Miku, Rin, Len, Luka, KAITO et MEIKO du Studio. Le catalogue remplace leur présentation à l’affichage. Les morceaux, partitions, records et modèles importés manuellement gardent leurs propres données.
 
+Le catalogue accepte aussi GUMI, Calne Ca et Hagane Miku, ainsi que plusieurs variantes par personnage, lorsqu’un fichier et sa notice sont réellement disponibles. Les nouveaux acteurs portent une référence stable `author:<id>`. Chaque variante utilise un `id` distinct et le même champ `character` dans son `SOURCE.json`. Le vestiaire présente les variantes disponibles. Ces références survivent à la sauvegarde et à l’import dans une édition sans catalogue, qui signale le modèle absent. Aucun personnage différent ne remplace alors cet emplacement. Voir l’[extension courante](EXTENSION_SCENES_PERSONNAGES.md).
+
 ## Sources et portée
 
 | Personnage | Modèle trouvé | Provenance et limites |
@@ -33,6 +35,8 @@ python3 tools/pack_desktop.py --studio-models /chemin/catalogue /chemin/nouveau-
 ```
 
 Les dossiers et ZIP de sortie doivent être nouveaux. Les notices originales sont conservées. Les opérations de conversion sont documentées dans les copies locales avec les empreintes des fichiers sources. L’outil explicite `tools/remove_mmd_physics.cjs` produit une nouvelle copie PMX, conserve la géométrie et les expressions et retire la table physique. Il ne modifie pas le fichier original et n’assouplit pas les contrôles du lecteur du jeu.
+
+Un modèle dont la notice interdit la redistribution porte `redistributionProhibited: true`. `pack_desktop.py` refuse alors le catalogue avant de créer un ZIP. Une édition locale de validation peut être construite dans son dossier personnel avec `build.py`. Ce drapeau conserve une restriction connue ; son absence ne constitue pas une autorisation de diffusion.
 
 ## Contrôles
 

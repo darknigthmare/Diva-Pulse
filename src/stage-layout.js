@@ -36,6 +36,7 @@
     }
 
     function mount(stage, id, preset, {node, add, quatEuler, rng}){
+        if(root.PulseStageWorlds?.mount(stage,id,preset,{node,add,quatEuler,rng}))return;
         const r = node('environment'), m = (k, c, p, s, g = 0) => stage.mesh(r, k, c, p, s, g);
         stage.environment = r;
         stage.obstacles = [];

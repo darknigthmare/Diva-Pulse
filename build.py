@@ -88,6 +88,7 @@ def assemble(root=ROOT, *, creations=False, studio_models=None):
         'STUDIOROSTER': 'studio-roster.js',
         'STUDIOMODELS': 'studio-models.js',
         'STAGELAYOUT': 'stage-layout.js',
+        'STAGEWORLDS': 'stage-worlds.js',
         'STAGEDIRECTION': 'stage-direction.js',
         'STAGEHORIZON': 'stage-horizon.js',
         'STAGE': 'stage.js',

@@ -107,6 +107,13 @@
         }
     }
     function draw(g,app,slot,actor,{phase,time,still,show,swing,bounce}){
+        if(actor?.authorModel){
+            g.save();rect(g,'#172337',-62,-177,124,80,8);
+            g.fillStyle=actor.accent;g.font='600 11px sans-serif';g.textAlign='center';
+            g.fillText(actor.name.slice(0,20),0,-145);
+            g.fillStyle='#c2cede';g.font='9px sans-serif';g.fillText('Modèle 3D requis',0,-122);g.restore();
+            return true;
+        }
         if(!actor?.coat&&!actor?.case)return false;
         const robot=!!actor.case,scene=app.song.scene,costume=scene.costumes?.[slot]||scene.costume;
         const {main,dark,edge}=robot?root.PulseEnsemble.palette(actor,costume):

@@ -7,7 +7,7 @@
 const C=root.PulseCore, D=root.PulseDirector, V=root.PulseV10Core;
 const Framing=root.PulseFraming||(typeof require==='function'&&require('./stage-framing.js'));
 const TRACKS=['stage','choreography','formations','camera','lighting'];
-const STAGES=['arena','rooftop','sakura','orbital'];
+const STAGES=['arena','rooftop','sakura','orbital','foundry','cathedral','abyss','greenhouse'];
 const STYLES=['pose','step','wave','clap','reach','idol','spin'];
 const clone=x=>structuredClone(x), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const num=(x,d=0)=>Number.isFinite(Number(x))?Number(x):d;

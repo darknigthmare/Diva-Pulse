@@ -14,11 +14,13 @@ Deux parcours guidés complètent les six leçons de l’Académie. [Préparer u
 
 L’édition locale [Modèles d’auteurs](docs/MODELES_AUTEURS.md) charge des personnages PMX/PMD depuis un catalogue vérifié. Les variantes et conditions d’auteur accompagnent le pack personnel.
 
+L’[extension des scènes et personnages](docs/EXTENSION_SCENES_PERSONNAGES.md) ajoute une fonderie, une cathédrale, un abysse et une serre, avec trois niveaux de détail et leur acoustique. Le catalogue accepte des variantes de personnages. GUMI β V3 Whisper est vérifiée en usage local personnel. Les modèles Calne Ca et Hagane Miku restent à obtenir avec leur provenance et leurs conditions.
+
 Les six [modèles du studio](docs/MODELES_STUDIO.md) ont des visages sculptés, des mains à cinq doigts, des coiffures courbes et des matériaux distincts. Activer **Rendu cinéma** pour les afficher.
 
 Dans **Modules → Public et décor de concert**, ouvrir **Comparer les ambiances**. Choisir Lagune, Braise ou Aurore, tourner la caméra et exporter une image sans modifier le morceau. Le [guide de concert](docs/CONCERT_V37.md) détaille les angles, les paliers de qualité et le contrôle de lisibilité.
 
-Dans **Réglages → HUD**, déplacer les repères au doigt, à la souris ou au clavier, puis enregistrer les dispositions portrait et paysage. Le [guide du HUD](docs/HUD_ET_MESURES.md) détaille les comparaisons avec V37, les passages à répéter et l’export CSV. Le [guide du son 3D](docs/ACOUSTIQUE.md) explique comment essayer les quatre salles au casque ou sur enceintes.
+Dans **Réglages → HUD**, déplacer les repères au doigt, à la souris ou au clavier, puis enregistrer les dispositions portrait et paysage. Le [guide du HUD](docs/HUD_ET_MESURES.md) détaille les comparaisons avec V37, les passages à répéter et l’export CSV. Le [guide du son 3D](docs/ACOUSTIQUE.md) explique comment essayer les huit salles au casque ou sur enceintes.
 
 [Faire parler Lumi](docs/VISAGE_ET_VOIX.md) · Importer [Lumi.zip](examples/lumi/Lumi.zip), puis charger une voix isolée. Choisir le mode chant ou parole, écouter chaque forme de bouche et corriger les repères avant de les enregistrer. L’analyse se fait sur l’appareil.
 

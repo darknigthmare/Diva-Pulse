@@ -10120,6 +10120,13 @@ root.PulseStagePost=StagePost;
         }
     }
     function draw(g,app,slot,actor,{phase,time,still,show,swing,bounce}){
+        if(actor?.authorModel){
+            g.save();rect(g,'#172337',-62,-177,124,80,8);
+            g.fillStyle=actor.accent;g.font='600 11px sans-serif';g.textAlign='center';
+            g.fillText(actor.name.slice(0,20),0,-145);
+            g.fillStyle='#c2cede';g.font='9px sans-serif';g.fillText('Modèle 3D requis',0,-122);g.restore();
+            return true;
+        }
         if(!actor?.coat&&!actor?.case)return false;
         const robot=!!actor.case,scene=app.song.scene,costume=scene.costumes?.[slot]||scene.costume;
         const {main,dark,edge}=robot?root.PulseEnsemble.palette(actor,costume):
@@ -10818,11 +10825,37 @@ root.PulseStagePost=StagePost;
     'use strict';
     root.PulseStudioModelData = null;
     const cache=new Map();
+    const legacy=new Set(['miku','rin','len','luka','kaito','meiko']);
+    const castId=m=>legacy.has(m.id)?m.id:'author:'+m.id;
+    function modelFor(id){
+        return root.PulseStudioModelData?.models.find(m=>castId(m)===id)||null;
+    }
+    function actor(m){
+        return {id:castId(m),name:m.name,full:m.variant,accent:m.accent||'#9de7dc',
+            authorModel:true,character:m.character||m.id};
+    }
+    function cast(){return (root.PulseStudioModelData?.models||[]).filter(m=>!legacy.has(m.id)).map(actor);}
+    function avatar(id){
+        if(typeof id!=='string'||!/^author:[a-z][a-z0-9-]{0,62}$/.test(id))return null;
+        const m=modelFor(id);
+        return m?actor(m):{id,name:id.slice(7),full:'Catalogue de modèles requis',accent:'#95a1b5',authorModel:true,unavailable:true};
+    }
+    function variants(id){
+        const m=modelFor(id);
+        return m?(root.PulseStudioModelData.models.filter(v=>(v.character||v.id)===(m.character||m.id))
+            .map(v=>({id:castId(v),name:v.name,variant:v.variant}))):[];
+    }
+    function missing(scene){return (scene?.cast||[]).filter(id=>avatar(id)?.unavailable);}
+    function issue(scene){
+        if(!root.PulseStudioModelData||scene?.mmd||scene?.modelAsset)return '';
+        const chosen=(scene?.cast||[]).map(modelFor);
+        return chosen.some(Boolean)&&chosen.some(m=>!m)?'Les modèles du catalogue et les personnages procéduraux doivent utiliser des distributions séparées. Choisir des partenaires du même groupe ou retirer les emplacements supplémentaires.':'';
+    }
     function selection(scene,duration){
         const data=root.PulseStudioModelData;
         if(!data||scene.mmd||scene.modelAsset)return null;
         const ids=scene.cast||[];
-        const chosen=ids.map(id=>data.models.find(m=>m.id===id));
+        const chosen=ids.map(modelFor);
         if(!chosen.length||chosen.some(m=>!m))return null;
         const files=[],assetIds=[];
         for(const m of new Set(chosen))for(const f of m.files){
@@ -10880,9 +10913,293 @@ root.PulseStagePost=StagePost;
         }
         host.append(panel);
     }
-    root.PulseStudioModels={selection,asset,credits,mountCredits};
+    root.PulseStudioModels={selection,asset,credits,mountCredits,cast,avatar,modelFor,variants,missing,issue};
     if(typeof module!=='undefined')module.exports=root.PulseStudioModels;
 })(globalThis);
+</script><script>/* ART-02/05. Original stage architecture, with shared curved meshes and three detail levels. */
+(function(root){
+    'use strict';
+    const PRESETS=Object.freeze([
+        {id:'foundry',name:'CHROME FOUNDRY',sub:'Fonderie et passerelles',a:'#ff9854',b:'#67cbd3'},
+        {id:'cathedral',name:'PRISM CATHEDRAL',sub:'Voûtes et vitraux',a:'#d5b9ff',b:'#ffc98b'},
+        {id:'abyss',name:'LUMINOUS ABYSS',sub:'Récifs bioluminescents',a:'#50eadb',b:'#7898ff'},
+        {id:'greenhouse',name:'GLASS CONSERVATORY',sub:'Serre et jardins suspendus',a:'#a0e9a1',b:'#edc58b'}
+    ].map(Object.freeze));
+    const TAU=Math.PI*2;
+    const norm=v=>{const length=Math.hypot(...v)||1;return v.map(x=>x/length);};
+    const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+    const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+    const dot=(a,b)=>a.reduce((sum,v,i)=>sum+v*b[i],0);
+    const lerp=(a,b,t)=>a+(b-a)*t;
+
+    function profile(rows,u){
+        let i=0;
+        while(i<rows.length-2&&u>rows[i+1][0])i++;
+        const a=rows[i],b=rows[i+1],t=Math.max(0,Math.min(1,(u-a[0])/(b[0]-a[0])));
+        return lerp(a[1],b[1],t*t*(3-2*t));
+    }
+    // Surface derivatives supply normals; each end cap has its own flat normal and UV seam.
+    function surface(point,centre,rows,sides,caps=true){
+        const positions=[],normals=[],uv=[],indices=[];
+        const vertex=(p,n,u,v)=>{positions.push(...p);normals.push(...n);uv.push(u,v);return positions.length/3-1;};
+        function triangle(a,b,c){
+            const at=i=>positions.slice(i*3,i*3+3),normal=cross(sub(at(b),at(a)),sub(at(c),at(a)));
+            if(Math.hypot(...normal)<1e-10)return;
+            const outward=[0,1,2].map(k=>normals[a*3+k]+normals[b*3+k]+normals[c*3+k]);
+            indices.push(a,...(dot(normal,outward)>0?[b,c]:[c,b]));
+        }
+        for(let i=0;i<=rows;i++)for(let j=0;j<=sides;j++){
+            const u=i/rows,v=j/sides,p=point(u,v),epsilon=.0001;
+            const du=sub(point(Math.min(1,u+epsilon),v),point(Math.max(0,u-epsilon),v));
+            const dv=sub(point(u,v+epsilon),point(u,v-epsilon));
+            let normal=norm(cross(du,dv));
+            if(dot(normal,sub(p,centre(u)))<0)normal=normal.map(x=>-x);
+            vertex(p,normal,v,u);
+        }
+        for(let i=0;i<rows;i++)for(let j=0;j<sides;j++){
+            const a=i*(sides+1)+j,b=a+sides+1;
+            triangle(a,b,a+1);triangle(b,b+1,a+1);
+        }
+        if(caps)for(const u of [0,1]){
+            const normal=norm(sub(centre(Math.min(1,u+.001)),centre(Math.max(0,u-.001))))
+                .map(x=>x*(u===0?-1:1));
+            const middle=vertex(centre(u),normal,.5,.5),ring=[];
+            for(let j=0;j<=sides;j++)ring.push(vertex(point(u,j/sides),normal,
+                .5+.5*Math.cos(j/sides*TAU),.5+.5*Math.sin(j/sides*TAU)));
+            for(let j=0;j<sides;j++)triangle(middle,ring[j],ring[j+1]);
+        }
+        return {positions:new Float32Array(positions),normals:new Float32Array(normals),
+            uv:new Float32Array(uv),indices:new Uint32Array(indices)};
+    }
+    function tube(curve,radius,rows,sides,closed=false){
+        const point=(u,v)=>{
+            const tangent=norm(sub(curve(u+.0001),curve(u-.0001)));
+            const sideways=norm(cross(tangent,[0,0,1])),up=cross(sideways,tangent);
+            const r=typeof radius==='function'?radius(u):radius,angle=v*TAU;
+            return curve(u).map((x,k)=>x+r*(sideways[k]*Math.cos(angle)+up[k]*Math.sin(angle)));
+        };
+        return surface(point,curve,rows,sides,!closed);
+    }
+    const SHAPES=new Set(['pipe','elbow','arch','gothic','ring','branch','vine',
+        'leaf','tank','pillar','basin','platform','reef','canopy','vault']);
+    function shape(name,tier){
+        let rows=[32,20,10][tier],sides=[12,8,5][tier];
+        if(name==='pipe')return tube(u=>[0,u,0],.065,Math.max(2,rows/4|0),sides);
+        if(name==='elbow')return tube(u=>[Math.sin(u*Math.PI/2),1-Math.cos(u*Math.PI/2),0],.09,rows,sides);
+        if(name==='arch')return tube(u=>[-Math.cos(u*Math.PI),Math.sin(u*Math.PI),0],.035,rows,sides);
+        if(name==='gothic')return tube(u=>{
+            const half=u<=.5?u*2:(1-u)*2,angle=Math.PI-(Math.PI-Math.acos(-.375))*half;
+            return [(u<=.5?1:-1)*(.6+1.6*Math.cos(angle)),1.6*Math.sin(angle),0];
+        },.045,rows,sides);
+        if(name==='ring')return tube(u=>[Math.cos(u*TAU),Math.sin(u*TAU),0],.045,rows,sides,true);
+        if(name==='branch')return tube(u=>[.32*u*u,u,.08*Math.sin(u*Math.PI)],u=>.085*(1-.72*u),rows,sides);
+        if(name==='vine')return tube(u=>[.12*Math.sin(u*Math.PI*2),u,0],.018,rows,sides);
+        if(name==='vault')return surface((u,v)=>[Math.cos(u*Math.PI),Math.sin(u*Math.PI),v*2-1],
+            ()=>[0,0,0],rows,Math.max(2,rows/4|0),false);
+        if(name==='leaf'){
+            rows=[18,12,7][tier];sides=[8,6,4][tier];
+            const centre=u=>[.24*u*u,u,.14*Math.sin(u*Math.PI)];
+            return surface((u,v)=>{
+                const angle=v*TAU,width=.008+.48*Math.sin(u*Math.PI),depth=.005+.065*Math.sin(u*Math.PI);
+                const p=centre(u);return [p[0]+width*Math.cos(angle),p[1],p[2]+depth*Math.sin(angle)];
+            },centre,rows,sides);
+        }
+        const profiles={
+            tank:[[0,.55],[.07,.92],[.16,1],[.83,1],[.95,.88],[1,.5]],
+            pillar:[[0,1],[.08,1],[.14,.72],[.86,.72],[.92,1],[1,1]],
+            basin:[[0,.72],[.08,.75],[.87,1],[.95,1.03],[1,1.03]],
+            platform:[[0,.93],[.15,1],[.78,1],[1,.94]],
+            reef:[[0,.7],[.13,.97],[.48,1],[.8,.8],[1,.32]],
+            canopy:[[0,.16],[.15,.62],[.38,1],[.65,.91],[.88,.55],[1,.03]]
+        };
+        rows=(name==='platform'?[8,6,4]:[20,14,8])[tier];
+        sides=(name==='platform'?[64,40,20]:[32,20,10])[tier];
+        const centre=u=>[0,u,0];
+        return surface((u,v)=>{
+            const angle=v*TAU,r=profile(profiles[name],u);
+            const wave=name==='pillar'?1+.07*Math.cos(8*angle):name==='reef'?1+.13*Math.cos(3*angle+.8*u):1;
+            return [r*wave*Math.cos(angle),u,r*wave*Math.sin(angle)];
+        },centre,rows,sides);
+    }
+    function geometry(stage,name){
+        const key='world/'+name;
+        if(!stage.geos.has(key+'/0')){
+            const levels=[0,1,2].map(tier=>{
+                const mesh=stage.upload({...shape(name,tier),worldShape:name});
+                stage.geos.set(key+'/'+tier,mesh);return mesh;
+            });
+            levels[0].variants=[null,levels[1],levels[2]];
+        }
+        return stage.geos.get(key+'/0');
+    }
+    function transform(n,v){
+        const p=v.map((x,k)=>x*n.s[k]),q=n.q.slice(0,3),w=n.q[3],a=2*dot(q,p),b=w*w-dot(q,q),c=cross(q,p);
+        return p.map((x,k)=>n.p[k]+a*q[k]+b*x+2*w*c[k]);
+    }
+    function bounds(group){
+        const lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];
+        function visit(n,parent){
+            const apply=v=>parent(transform(n,v));
+            if(n.geo){
+                const g=n.geo;
+                if(!g.worldBounds){
+                    const low=[Infinity,Infinity,Infinity],high=[-Infinity,-Infinity,-Infinity];
+                    for(let i=0;i<g.positions.length;i++){
+                        const k=i%3;low[k]=Math.min(low[k],g.positions[i]);high[k]=Math.max(high[k],g.positions[i]);
+                    }
+                    g.worldBounds=[low,high];
+                }
+                for(let mask=0;mask<8;mask++){
+                    const p=apply([0,1,2].map(k=>g.worldBounds[mask>>k&1][k]));
+                    for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k]);}
+                }
+            }
+            n.children.forEach(child=>visit(child,apply));
+        }
+        visit(group,v=>v);return [...lo,...hi];
+    }
+    function mount(stage,id,preset,{node,add,quatEuler,rng}){
+        if(!PRESETS.some(p=>p.id===id))return false;
+        const r=node('environment');
+        stage.environment=r;stage.obstacles=[];stage.screenedSets=0;stage.bars=[];stage.particles=[];
+        stage.house=null;stage.classicAudience=[];stage.houseReport=null;
+        stage.concertFX=add(r,node('concert-fx'));stage.beams=[];stage.lightsticks=[];
+        const m=(kind,color,p,s,glow=0,parent=r,alpha=1)=>{
+            const mesh=stage.mesh(parent,SHAPES.has(kind)?geometry(stage,kind):kind,color,p,s,glow,alpha);
+            mesh.name='world-'+kind;return mesh;
+        };
+        const group=(name,build)=>{
+            const g=add(r,node(name));build(g);
+            stage.obstacles.push({name,bounds:bounds(g),parts:[g],hidden:false});return g;
+        };
+        const pipe=(parent,color,start,length,radius=.08,rotation=[0,0,0],glow=0)=>{
+            const n=m('pipe',color,start,[radius/.065,length,radius/.065],glow,parent);
+            n.q=quatEuler(...rotation);return n;
+        };
+        if(id==='foundry'){
+            m('platform','#303940',[0,-.32,0],[10,.28,10]);
+            m('platform','#52616a',[0,-.05,0],[3.25,.05,2.65]);
+            for(const side of [-1,1])group('foundry-service-'+side,g=>{
+                m('tank','#53636c',[side*4.9,-.05,-4.3],[1.05,4.8,1.05],0,g);
+                for(const y of [.35,1.4,3.7,4.45]){
+                    const flange=m('ring','#a3acaa',[side*4.9,y,-4.3],[1.08,1.08,.7],0,g);
+                    flange.q=quatEuler(Math.PI/2,0,0);
+                }
+                m('box','#48535a',[side*4.7,1.25,-1.7],[1.25,.18,4.8],0,g);
+                for(const z of [-3.6,-1.9,-.2]){
+                    pipe(g,'#7c8987',[side*5.2,1.3,z],.95,.055);
+                    m('box',preset.a,[side*4.7,1.36,z],[1.14,.025,.12],.16,g);
+                }
+                pipe(g,'#9bafa9',[side*5.2,2.25,.4],4.7,.055,[Math.PI/2,0,0]);
+                pipe(g,'#83979b',[side*3.9,0,-3.7],3.7,.14);
+                const elbow=m('elbow','#83979b',[side*3.9,3.7,-3.7],[side*.75,.75,.75],0,g);
+                // A mirrored placement uses a rotation rather than a negative mesh scale.
+                elbow.s[0]=.75;elbow.q=quatEuler(0,side<0?Math.PI:0,0);
+            });
+            group('foundry-gantry',g=>{
+                m('box','#57656b',[0,2.45,-4.1],[8.2,.22,1.05],0,g);
+                for(let x=-4;x<=4;x++)pipe(g,'#7e9193',[x,2.52,-3.58],.9,.045);
+                pipe(g,'#a2b3b0',[4,3.42,-3.58],8,.05,[0,0,Math.PI/2]);
+                for(const y of [4.1,4.65])pipe(g,'#657d83',[4.2,y,-5.4],8.4,.16,[0,0,Math.PI/2]);
+                for(let x=-3;x<=3;x+=1.5){
+                    const valve=m('ring',preset.a,[x,4.65,-5.15],[.24,.24,.8],.12,g);
+                    valve.q=quatEuler(0,0,.2);
+                }
+            });
+        }else if(id==='cathedral'){
+            m('platform','#615b6c',[0,-.24,0],[10,.2,12]);
+            m('platform','#b0a7a5',[0,-.04,0],[3.15,.04,2.65]);
+            for(const z of [-2.7,-5.2,-7.7])group('cathedral-vault-'+z,g=>{
+                m('gothic','#aaa3b6',[0,2.6,z],[5,3.25,2.5],0,g);
+                m('gothic','#d0b998',[0,2.65,z+.12],[4.75,3.12,.8],.04,g);
+                for(const side of [-1,1]){
+                    m('pillar','#a39cae',[side*5,0,z],[.34,2.65,.34],0,g);
+                    for(const dx of [-.22,.22])m('pillar','#d0c3c0',[side*5+dx,0,z+.12],[.13,2.65,.13],0,g);
+                }
+            });
+            group('cathedral-rose',g=>{
+                const colours=['#bc8adf','#68b9c9','#e2a35f','#e58691'];
+                for(const radius of [2.4,1.1,.35])m('ring','#d8c29a',[0,4.4,-8.6],[radius,radius,1.1],.08,g);
+                for(let i=0;i<16;i++){
+                    const petal=m('leaf',colours[i%4],[0,4.4,-8.65],[.63,2.3,.24],.28,g);
+                    petal.q=quatEuler(0,0,i/16*TAU);
+                    pipe(g,'#dbc9ac',[0,4.4,-8.45],2.35,.028,[0,0,i/16*TAU]);
+                }
+                for(const side of [-1,1])for(let i=0;i<3;i++){
+                    const pane=m('leaf',colours[(i+2)%4],[side*(3.25+i*.42),.8,-8.4],[.35,2.75,.26],.16,g);
+                    pane.q=quatEuler(0,0,side*.08);
+                }
+            });
+        }else if(id==='abyss'){
+            const random=rng(7319);
+            m('reef','#243e50',[0,-.48,0],[10,.46,12]);
+            m('platform','#416771',[0,-.06,0],[3.25,.06,2.75]);
+            for(const side of [-1,1])for(let cluster=0;cluster<3;cluster++)group('abyss-reef-'+side+'-'+cluster,g=>{
+                const x=side*(4.15+cluster*.45),z=1-cluster*2.7;
+                m('reef','#355568',[x,-.1,z],[1.05,.75,1.1],0,g);
+                for(let branch=0;branch<5;branch++){
+                    const n=m('branch',branch%2?'#7b78ad':'#4b9d9f',[x+(random()-.5)*.8,.45,z+(random()-.5)*.6],
+                        [.9,1.25+random()*1.7,.9],.12,g);
+                    n.q=quatEuler((random()-.5)*.5,branch*.9,side*(branch-2)*.24);
+                    const pearl=m('canopy',branch%2?preset.a:preset.b,[x+(branch-2)*.3,.65+branch*.22,z+.45],
+                        [.32,.24,.32],.55,g);
+                    pearl.q=quatEuler(0,branch,side*.1);
+                }
+                for(let j=0;j<4;j++){
+                    const fan=m('leaf',j%2?'#368f9c':'#6376b0',[x,.25,z],[.8,1.5,.7],.08,g);
+                    fan.q=quatEuler(.15,j*.7,side*(j-1.5)*.4);
+                }
+            });
+            group('abyss-crown',g=>{
+                for(let i=0;i<9;i++){
+                    const n=m('branch','#37647a',[(i-4)*1.1,.1,-8.5],[1.7,3.7+(i%3)*.6,1.7],.07,g);
+                    n.q=quatEuler(0,i*.8,(i-4)*.06);
+                    m('canopy',i%2?preset.a:preset.b,[(i-4)*1.1,3+(i%3)*.5,-8.5],[.65,.3,.65],.35,g);
+                }
+            });
+        }else if(id==='greenhouse'){
+            m('platform','#686b5c',[0,-.3,0],[10,.28,12]);
+            m('platform','#adb8a0',[0,-.03,0],[3.2,.03,2.65]);
+            group('greenhouse-canopy',g=>{
+                m('vault','#badfcf',[0,3,-4.5],[6,3.7,3],.03,g,.13);
+                for(const z of [-1.5,-3.5,-5.5,-7.5]){
+                    m('arch','#c6cebc',[0,3,z],[6,3.7,1.4],0,g);
+                    for(const side of [-1,1])pipe(g,'#899f8e',[side*6,0,z],3,.075);
+                }
+                for(let i=1;i<6;i++){
+                    const angle=i/6*Math.PI;
+                    pipe(g,'#a8b7a3',[Math.cos(angle)*6,3+Math.sin(angle)*3.7,-7.5],6,.045,[Math.PI/2,0,0]);
+                }
+            });
+            for(const side of [-1,1])for(let terrace=0;terrace<2;terrace++)group('greenhouse-garden-'+side+'-'+terrace,g=>{
+                const x=side*(4.05+terrace*.55),z=-.4-terrace*3.8;
+                m('basin','#a4a391',[x,-.04,z],[1.3,.55,1.1],0,g);
+                m('basin','#6f7054',[x,.5,z],[1.18,.08,.98],0,g);
+                for(let i=0;i<9;i++){
+                    const angle=i/9*TAU,leaf=m('leaf',i%3?'#52947b':'#9fbd75',[x,.55,z],
+                        [.75,1.25+(i%3)*.35,.85],0,g);
+                    leaf.q=quatEuler(.4*Math.sin(angle),angle,.46*Math.cos(angle));
+                }
+            });
+            for(const side of [-1,1])group('greenhouse-hanging-'+side,g=>{
+                const x=side*3.2;
+                m('basin','#bd9d77',[x,4.6,-5.2],[.44,.35,.44],0,g);
+                pipe(g,'#a4b6a2',[x,4.95,-5.2],1.2,.025);
+                for(let i=0;i<4;i++){
+                    const vine=m('vine','#568e6b',[x+(i-1.5)*.14,2.5,-5.2],[1,2.3,1],0,g);
+                    vine.q=quatEuler(0,i*.4,0);
+                    const leaf=m('leaf','#80af7e',[x+(i-1.5)*.12,3+i*.3,-5.2],[.32,.65,.6],0,g);
+                    leaf.q=quatEuler(0,i,Math.PI+side*.4);
+                }
+            });
+        }
+        stage.prepareInstances(r);
+        return true;
+    }
+    const api={PRESETS,mount};
+    root.PulseStageWorlds=api;
+    if(typeof module!=='undefined'&&module.exports)module.exports=api;
+})(typeof globalThis!=='undefined'?globalThis:this);
 </script><script>/* ART-02. Build static V37 scenery in the original draw order.
  * The stage owns geometry, GPU resources and the per-frame animation. */
 (function(root){
@@ -10921,6 +11238,7 @@ root.PulseStagePost=StagePost;
     }
 
     function mount(stage, id, preset, {node, add, quatEuler, rng}){
+        if(root.PulseStageWorlds?.mount(stage,id,preset,{node,add,quatEuler,rng}))return;
         const r = node('environment'), m = (k, c, p, s, g = 0) => stage.mesh(r, k, c, p, s, g);
         stage.environment = r;
         stage.obstacles = [];
@@ -11297,6 +11615,7 @@ vec3 landscape(){
     const Resources=root.PulseResources||(typeof require==='function'?require('./scene-resources.js'):null);
     const Direction=root.PulseStageDirection||(typeof require==='function'?require('./stage-direction.js'):null);
     const Layout=root.PulseStageLayout||(typeof require==='function'?require('./stage-layout.js'):null);
+    const Worlds=root.PulseStageWorlds||(typeof require==='function'?require('./stage-worlds.js'):null);
     root.PulseHouse ||= typeof require==='function'?require('./concert-house.js'):null;
     root.PulseCameraBounds ||= typeof require==='function'?require('./camera-bounds.js'):null;
     root.PulsePath ||= typeof require==='function'?require('./stage-path.js'):null;
@@ -11435,6 +11754,7 @@ vec3 landscape(){
     if(!studio&&root.PulsePerformers)AVATARS.push(...root.PulsePerformers.cast);
     if(root.PulseEnsemble)AVATARS.push(...root.PulseEnsemble.cast);
     if(studio&&root.PulsePerformers)AVATARS.push(...root.PulsePerformers.cast);
+    if(studio)AVATARS.push(...(root.PulseStudioModels?.cast()||[]));
     const defaultAvatar=AVATARS[0]?.id;
     const SCULPT_MATERIAL={skin:7,hair:8,fabric:9,metal:10};
     const substitutions=new Map(studio?[]:[
@@ -11445,13 +11765,14 @@ vec3 landscape(){
     // chooses another actor. Only the displayed performer is substituted.
     function avatar(id){
         const selected=substitutions.get(id)??id;
-        return AVATARS.find(a=>a.id===selected);
+        return AVATARS.find(a=>a.id===selected)||root.PulseStudioModels?.avatar(selected);
     }
     // Scene colours only fill in when neither Director nor Auto Show specifies a light.
     const FILL = {
-        arena: [1,1,1], rooftop: [.78,.86,1], sakura: [1,.82,.77], orbital: [.84,.79,1]
+        arena: [1,1,1], rooftop: [.78,.86,1], sakura: [1,.82,.77], orbital: [.84,.79,1],
+        foundry:[1,.76,.62],cathedral:[.78,.84,1],abyss:[.55,.88,1],greenhouse:[.83,1,.77]
     };
-    const STAGES = [{ id: 'arena', name: 'NEON ARENA', sub: 'Scène de concert', a: '#57efe6', b: '#bb7eff' }, { id: 'rooftop', name: 'MIDNIGHT CITY', sub: 'Toits de la ville', a: '#82bdff', b: '#ff84c1' }, { id: 'sakura', name: 'SAKURA GARDEN', sub: 'Jardin suspendu', a: '#ffa8d5', b: '#86edda' }, { id: 'orbital', name: 'GLASS ORBIT', sub: 'Observatoire orbital', a: '#bc9aff', b: '#68d9ff' }];
+    const STAGES = [{ id: 'arena', name: 'NEON ARENA', sub: 'Scène de concert', a: '#57efe6', b: '#bb7eff' }, { id: 'rooftop', name: 'MIDNIGHT CITY', sub: 'Toits de la ville', a: '#82bdff', b: '#ff84c1' }, { id: 'sakura', name: 'SAKURA GARDEN', sub: 'Jardin suspendu', a: '#ffa8d5', b: '#86edda' }, { id: 'orbital', name: 'GLASS ORBIT', sub: 'Observatoire orbital', a: '#bc9aff', b: '#68d9ff' }, ...(Worlds?.PRESETS||[])];
     const VERT = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 position; layout(location=1) in vec3 normal; layout(location=2) in vec2 uv; layout(location=3) in vec4 joints; layout(location=4) in vec4 weights;
@@ -11993,6 +12314,7 @@ void main() {
         rig(id, costume, slot=0) {
             const actor=avatar(id)||AVATARS[0];
             const api={node,add,quatEuler};
+            if(actor?.authorModel){const pending=node(actor.id);pending.pendingAuthorModel=true;pending.hidden=true;pending.parts={};return pending;}
             if(actor?.coat)return root.PulsePerformers.build(this,actor,costume,slot,api);
             if(actor?.case)return root.PulseEnsemble.build(this,actor,costume,api);
             if(studio&&actor){
@@ -12593,6 +12915,7 @@ void main() {
             }
             else {
                 this.rigs.forEach((r,i)=>{
+                  if(r.pendingAuthorModel){r.hidden=true;return;}
                   const autoDance=show&&!plan.overrides.choreography?show.dances[i]:null;
                   const form=show&&!plan.overrides.formations?show.form:null,pos=form?show.positions[i]:null;
                   r.hidden=form?.visible?.[i]===false;r.p[0]=pos?pos[0]:r.baseX*(this.spacing||1);r.p[2]=pos?pos[2]:r.baseZ;
@@ -17949,7 +18272,7 @@ root.PulseV19=install;
 const C=root.PulseCore, D=root.PulseDirector, V=root.PulseV10Core;
 const Framing=root.PulseFraming||(typeof require==='function'&&require('./stage-framing.js'));
 const TRACKS=['stage','choreography','formations','camera','lighting'];
-const STAGES=['arena','rooftop','sakura','orbital'];
+const STAGES=['arena','rooftop','sakura','orbital','foundry','cathedral','abyss','greenhouse'];
 const STYLES=['pose','step','wave','clap','reach','idol','spin'];
 const clone=x=>structuredClone(x), clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const num=(x,d=0)=>Number.isFinite(Number(x))?Number(x):d;
@@ -23335,7 +23658,7 @@ function preferences(raw={}, {strict=false}={}){
  for(const key of ['holdGauge','resultSound','crowdSound','concertBursts','cinematicLighting','concertDetails','hdrLighting','ambientOcclusion','contactShadows','deckReflections','adaptiveRendering','plainBackdrop','reduceMotion','showTouch','useVideo','noFail','outputClock','steadyAudio','contrastNotes','hitSound','earlyLate','reducedEffects','padChords','autoMapImport','autoShowImport','autoFaceImport','audioMatchImport'])if(key in raw&&typeof raw[key]!=='boolean')bad(key,false);
  if('calibrations'in raw&&!root.PulseCalibration?.valid(raw.calibrations))bad('calibrations',{version:1,items:[]});
  if('soundSpace'in raw&&!['flat','speakers','headphones'].includes(raw.soundSpace))bad('soundSpace','flat');
- if('hallPreset'in raw&&!['stage','arena','rooftop','sakura','orbital'].includes(raw.hallPreset))bad('hallPreset','stage');
+ if('hallPreset'in raw&&!['stage','arena','rooftop','sakura','orbital','foundry','cathedral','abyss','greenhouse'].includes(raw.hallPreset))bad('hallPreset','stage');
  if('judgmentProfile'in raw&&!['standard','accessible','precision'].includes(raw.judgmentProfile))bad('judgmentProfile','standard');
  if('hudSkin'in raw&&!['classic','v37','dusk','contrast','copper','lagoon'].includes(raw.hudSkin))bad('hudSkin','classic');
  if('touchLayout'in raw&&!['classic','large','split'].includes(raw.touchLayout))bad('touchLayout','classic');
@@ -24759,12 +25082,16 @@ root.PulseV27={install};
 (function(root){
     'use strict';
     // Tap times in milliseconds, T60 in seconds. Different wall materials and
-    // left/right delays model four small impulse responses, without samples.
+    // left/right delays model compact impulse responses, without samples.
     const halls={
         arena:{label:'Arène',delays:[19,31,43,59,86],decay:1.26,damp:.47,seed:0x18631},
         rooftop:{label:'Toits',delays:[34,61,97],decay:.54,damp:.28,seed:0xab217},
         sakura:{label:'Jardin',delays:[12,23,41,53],decay:.72,damp:.18,seed:0x821f7},
-        orbital:{label:'Observatoire',delays:[27,46,74,112,159],decay:1.68,damp:.69,seed:0xfe751}
+        orbital:{label:'Observatoire',delays:[27,46,74,112,159],decay:1.68,damp:.69,seed:0xfe751},
+        foundry:{label:'Fonderie',delays:[13,37,56,92,141],decay:1.46,damp:.38,seed:0x719b1},
+        cathedral:{label:'Cathédrale',delays:[39,71,109,173,237],decay:2.82,damp:.41,seed:0x3c191},
+        abyss:{label:'Abysse',delays:[28,54,93,154],decay:1.18,damp:.86,seed:0x4ab21},
+        greenhouse:{label:'Serre',delays:[17,29,47,83],decay:.94,damp:.62,seed:0x451b2}
     };
     const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
     const value=(n,defaultValue,max=1)=>Number.isFinite(n)?clamp(n,0,max):defaultValue;
@@ -28073,6 +28400,13 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             stage.cameraMode=scene.camera;
             stage.dance=scene.dance;
             stage.events=scene.events;
+            const missing=root.PulseStudioModels?.missing(scene)||[];
+            if(missing.length&&this.missingAuthorModels!==missing.join(','))
+                this.toast('Catalogue de modèles absent : '+missing.map(id=>id.slice(7)).join(', ')+'. Les références sont conservées.',true,12000);
+            this.missingAuthorModels=missing.join(',');
+            const catalogueIssue=root.PulseStudioModels?.issue(scene)||'';
+            if(catalogueIssue&&this.catalogueIssue!==catalogueIssue)this.toast(catalogueIssue,true,12000);
+            this.catalogueIssue=catalogueIssue;
             const supplied=root.PulseStudioModels?.selection(scene,this.song.duration);
             if (root.PulseV10 && await root.PulseV10.applyDirector(this,supplied||scene,
                 supplied?root.PulseStudioModels.asset:undefined)) return;
@@ -28156,8 +28490,10 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
         const activeActor=P.avatar(s.cast[slot]);
         const adapted=!!activeActor&&activeActor.id!==s.cast[slot];
         const info=$('castSubstitution');
-        info.hidden=!adapted;
-        info.textContent=adapted ? activeActor.name+' interprète cet emplacement de l’ancienne distribution. La référence enregistrée sera conservée jusqu’au choix d’un personnage.' : '';
+        info.hidden=!adapted&&!activeActor?.authorModel;
+        info.textContent=activeActor?.authorModel ? (activeActor.unavailable ? 'Catalogue absent. La référence '+activeActor.name+' est conservée. Ouvrir cette bibliothèque dans son édition de modèles pour retrouver le personnage.' : activeActor.full+' · Modèle et textures du catalogue local. Conditions et crédits dans les réglages.') : adapted ? activeActor.name+' interprète cet emplacement de l’ancienne distribution. La référence enregistrée sera conservée jusqu’au choix d’un personnage.' : '';
+        const manualModel=!!(s.mmd||s.modelAsset),compositionIssue=root.PulseStudioModels?.issue(s)||'';
+        if(manualModel||compositionIssue){info.hidden=false;info.textContent=manualModel?'Le modèle importé a priorité. Retirer le modèle ou le pack importé pour choisir un modèle du catalogue.':compositionIssue;}
         const focused = document.activeElement;
         const previous = groups.find(group => group.contains(focused));
         const index = previous ? [...previous.children].indexOf(focused) : -1;
@@ -28165,13 +28501,29 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
         for (const a of P.AVATARS) {
             let b = document.createElement('button');
             b.className = 'avatar-choice' + (activeActor===a ? ' active' : '');
-            b.innerHTML = `<strong style="color:${a.accent}">${a.name}</strong><small>${esc(a.full)}</small>`;
+            b.innerHTML = `<strong style="color:${a.accent}">${esc(a.name)}</strong><small>${esc(a.full)}</small>`;
+            const candidate=[...s.cast];while(candidate.length<slot)candidate.push(P.defaultAvatar);candidate[slot]=a.id;
+            const blocked=manualModel&&(a.authorModel||root.PulseStudioModels?.modelFor(a.id))?'Le modèle importé a priorité.':root.PulseStudioModels?.issue({...s,cast:candidate});
+            if(blocked){b.disabled=true;b.title=blocked;b.setAttribute('aria-description',blocked);}
             b.onclick = () => this.run(async () => { while (s.cast.length < slot)
                 s.cast.push(P.defaultAvatar); s.cast[slot] = a.id; s.modelAsset = null; await this.saveSong(); await this.applyScene(); this.renderWardrobe(); }, 'Changement de module…');
             const portrait=root.PulseFlatCast?.icon(a);
             if(portrait)b.append(portrait);
             grid.append(b);
-        } $('removeCast').hidden = slot === 0 || !s.cast[slot]; const costumes = $('costumeGrid'); costumes.replaceChildren(); for (const [id, name, sub] of [['classic', 'CLASSIQUE', 'Couleurs de scène'], ['neon', 'NEON CIRCUIT', 'Accents lumineux'], ['snow', 'SNOW SIGNAL', 'Blanc et bleu glacier'], ['noir', 'NOCTURNE', 'Nuit et or']]) {
+        } $('removeCast').hidden = slot === 0 || !s.cast[slot]; const costumes = $('costumeGrid'); costumes.replaceChildren();
+        const variants=root.PulseStudioModels?.variants(s.cast[slot])||[];
+        if(variants.length){
+            for(const variant of variants){
+                const b=document.createElement('button'),sub=document.createElement('small');
+                b.textContent=variant.name;sub.textContent=variant.variant;b.append(sub);
+                b.className=s.cast[slot]===variant.id?'active':'';
+                if(manualModel){b.disabled=true;b.title='Le modèle importé a priorité.';}
+                b.onclick=()=>this.run(async()=>{s.cast[slot]=variant.id;await this.saveSong();await this.applyScene();this.renderWardrobe();},'Changement de variante…');
+                costumes.append(b);
+            }
+        }else if(activeActor?.authorModel){
+            const b=document.createElement('button');b.textContent='Catalogue requis';b.disabled=true;costumes.append(b);
+        }else for (const [id, name, sub] of [['classic', 'CLASSIQUE', 'Couleurs de scène'], ['neon', 'NEON CIRCUIT', 'Accents lumineux'], ['snow', 'SNOW SIGNAL', 'Blanc et bleu glacier'], ['noir', 'NOCTURNE', 'Nuit et or']]) {
             let b = document.createElement('button');
             b.className = s.costumes[slot] === id ? 'active' : '';
             b.innerHTML = `${name}<small>${sub}</small>`;

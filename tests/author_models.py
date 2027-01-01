@@ -50,11 +50,12 @@ with tempfile.TemporaryDirectory(prefix='diva-author-') as temporary:
             page.evaluate("PulseApp.showView('settings')")
             check('Credits and original notice are available without network',page.locator('#authorModels').count()==1)
             check('Catalogue text cannot inject an HTML script',page.evaluate('window.packedInjection===undefined'))
-            ids=page.evaluate('PulseStudioModelData.models.map(m=>m.id)')
+            ids=page.evaluate("PulseStudioModelData.models.map(m=>({id:m.id,cast:PulseStudioModels.cast().find(a=>a.id==='author:'+m.id)?.id||m.id}))")
             for identity in ids:
-                value=page.evaluate('''async id=>{
+                value=page.evaluate('''async entry=>{
+                    const id=entry.id;
                     const a=PulseApp;
-                    a.song={...a.song,scene:{...a.song.scene,cast:[id]}};
+                    a.song={...a.song,scene:{...a.song.scene,cast:[entry.cast]}};
                     // The wardrobe commits the new cast and its generated plan before display.
                     // Measure renderer side effects after that ordinary authoring operation.
                     await a.ensureAutoShow();
@@ -63,7 +64,6 @@ with tempfile.TemporaryDirectory(prefix='diva-author-') as temporary:
                     await a.applyScene();
                     const s=a.stage;s.adaptiveRendering=false;s.quality=1.5;s.cameraMode='front';
                     if(!s.director)throw Error('Missing author model '+id+' '+JSON.stringify(a.lastMMDDiagnostic));
-                    const before=s.director.models[0].bones.flatMap(b=>Array.from(b.world));
                     s.render(0,120,{preview:true});const first=s.screenshot();
                     const firstBones=s.director.models[0].bones.flatMap(b=>Array.from(b.world));
                     s.render(.75,120,{preview:true});const second=s.screenshot();
@@ -76,9 +76,9 @@ with tempfile.TemporaryDirectory(prefix='diva-author-') as temporary:
                 }''',identity)
                 for key in ['first','second']:
                     image=base64.b64decode(value.pop(key).split(',')[1])
-                    OUT.mkdir(parents=True,exist_ok=True);(OUT/('author-'+identity+'-'+key+'.png')).write_bytes(image)
+                    OUT.mkdir(parents=True,exist_ok=True);(OUT/('author-'+identity['id']+'-'+key+'.png')).write_bytes(image)
                 print('OBSERVED',json.dumps(value,ensure_ascii=False),flush=True)
-                check(identity+' is a real weighted actor with preserved library data',
+                check(identity['id']+' is a real weighted actor with preserved library data',
                       value['vertices']>1000 and value['bones']>20 and value['morphs']>0 and value['preserved'] and value['animated'])
                 print(json.dumps(value,ensure_ascii=False),flush=True);reports.append(value)
             check('All author actors were rendered without application errors',not errors)
