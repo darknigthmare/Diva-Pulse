@@ -602,6 +602,7 @@ void main() {
                 event.preventDefault();
                 this.available=false;
                 this.contextGeneration++;
+                this.gpuMeter?.lose();this.gpuMeter=null;
                 this.threeRenderer?.dispose();this.threeRenderer=null;this.threeActive=false;this.threeFailedGeneration=null;
                 this.frameGate?.clear();
                 this.budget.startTake();
@@ -1051,6 +1052,7 @@ void main() {
             if (!this.available) return null;
             return { width: this.canvas.width, height: this.canvas.height, draws: this.drawCalls || 0,
                 renderEngine:this.threeActive?'three':'webgl2',requestedEngine:this.renderEngine||'webgl2',
+                framing:this.framingReport||null,
                 three:this.threeRenderer?.diagnostics()||null,threeError:this.threeError||'',textureAnisotropy:this.textureAnisotropy||1,
                 nonRigidPalettes:this.nonRigidPalettes||0,
                 ik:(this.director?.models||[this.custom]).map(m=>m?.ikStats).filter(Boolean),
@@ -1287,10 +1289,13 @@ void main() {
               let mix=C.clamp((time-event.time)/this.blend,0,1);mix=mix*mix*(3-2*mix);
               const old=pose(previous,time);current={eye:current.eye.map((v,i)=>old.eye[i]+(v-old.eye[i])*mix),target:current.target.map((v,i)=>old.target[i]+(v-old.target[i])*mix)};
             }
+            let adjusted=false;
             if(show&&!plan.overrides.camera&&show.camera){
-                if(!this.reduceMotion&&(this.director||this.custom?.kind==='mmd')){
+                if(!this.reduceMotion&&this.groupFraming!=='off'&&this.groupFraming!=='all'&&(this.director||this.custom?.kind==='mmd')){
                     const actors=this.director?.models||[this.custom];
-                    show.camera=root.PulseCameraBounds.follow(show.camera,actors,this.director?.accessories,w/h);
+                    const camera=show.camera;
+                    show.camera=root.PulseCameraBounds.follow(camera,actors,this.director?.accessories,w/h);
+                    adjusted=show.camera!==camera;
                 }
                 current={eye:show.camera.eye,target:show.camera.target};
             }
@@ -1298,8 +1303,18 @@ void main() {
             if(inspect)current=Direction.circle(orbitAngle*64/360,w/h,extent());
             const calmCamera=this.reduceMotion&&!inspect?this.reducedCamera(w/h):null;
             if(calmCamera)current=calmCamera;
+            let activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
+            const framedModels=this.director?.models||(this.custom?.kind==='mmd'?[this.custom]:[]);
+            const groupSafety=this.groupFraming==='all'&&!calmCamera&&!portrait&&framedModels.length>0;
+            if(groupSafety){
+                const base={...activeMmdCam,...current,fov:activeMmdCam?.fov??.64};
+                const fit=root.PulseCameraBounds.follow(base,framedModels,this.director?.accessories,w/h);
+                adjusted=fit!==base;activeMmdCam=fit;current=fit;
+            }
+            this.framingReport={mode:this.groupFraming||'auto',actors:framedModels.filter(m=>!m.root.hidden).length,
+                adjusted,orthographic:!!activeMmdCam?.orthographic,
+                policy:calmCamera?'still':groupSafety?'all':show&&!plan.overrides.camera?'generated':'authored'};
             this.eye=current.eye;this.target=current.target;this.frame++;
-            const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
             let viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,activeMmdCam?.far??150),viewMatrix);
             if(lod!==this.sceneryLOD)this.prepareInstances(this.environment,lod);
             const rig=this.director?.models?.find(m=>m.sceneLight)||this.custom;
@@ -1372,7 +1387,7 @@ void main() {
             }
             this.houseReport=null;
             // Keep the entire turn clear, even when the concert tier temporarily drops.
-            const guard=inspect||!!cue||mode==='tour'||(event&&this.blend>0&&time-event.time<this.blend&&
+            const guard=groupSafety||inspect||!!cue||mode==='tour'||(event&&this.blend>0&&time-event.time<this.blend&&
                 (this.events[this.events.indexOf(event)-1]?.camera||this.cameraMode)==='tour');
             if(auditorium||guard){
                 const models=this.director?.models?.map(m=>m.root)||
@@ -1393,6 +1408,9 @@ void main() {
             if(!guard&&this.screenedSets)Layout.protect(this,null);
             world(this.environment);
             const submitStart=performance.now();
+            let gpuQuery;
+            try{gpuQuery=this.gpuMeter?.begin();}catch{this.gpuMeter?.fail();}
+            try{
             this.animationMs=submitStart-animationStart;
             let list = [];
             function collect(n) {if(n.hidden||n.screened)return; if (n.geo)
@@ -1664,6 +1682,7 @@ void main() {
             }
             this.submissionMs=performance.now()-submitStart;
             this.drawCalls = (post?.calls||0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
+            }finally{try{if(gpuQuery)this.gpuMeter?.end(gpuQuery);}catch{this.gpuMeter?.fail();}}
         }
 
         async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0, motionInfo = [], fit = {}) {

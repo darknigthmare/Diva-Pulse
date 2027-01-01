@@ -147,6 +147,41 @@ def run(p):
           props['before']<.2 and props['after']>=.34 and props['hidden'])
     check('An authored Director shot remains authoritative',props['manual'])
 
+    # Exercise the actual Stage projection, including the authored VMD roll
+    # and orthographic lens. No editing or rewrite of camera source keys.
+    p.evaluate("""()=>{
+        s.director.config.useCamera=true;
+        for(const m of performers){
+            const c=m.directorClips[0];c.camera=true;
+            c.motion.cameraTracks=[{frame:0,distance:-3,pos:[0,12,0],rot:[.1,.2,1.2],fov:25,perspective:true}];
+        }
+        s.autoShowPlan.overrides.camera=true;
+        window.sourceKeys=JSON.stringify(performers.map(m=>m.directorClips[0].motion.cameraTracks));
+    }""")
+    policies=[]
+    for perspective in [True,False]:
+        p.evaluate('(value)=>{for(const m of performers)m.directorClips[0].motion.cameraTracks[0].perspective=value}',perspective)
+        p.evaluate("window.sourceKeys=JSON.stringify(performers.map(m=>m.directorClips[0].motion.cameraTracks))")
+        for aspect in [[800,450],[390,844]]:
+            p.evaluate("s.groupFraming='auto'")
+            original=p.evaluate(CAPTURE,[3,aspect,False,False])
+            p.evaluate("s.groupFraming='all'")
+            safe=p.evaluate(CAPTURE,[3,aspect,False,False])
+            check('Opt-in group framing encloses all actual vertices with '+('perspective' if perspective else 'orthographic')+' roll at '+str(aspect),
+                  not safe['error'] and all(a['shown'] and not a['outside'] and not a['margin'] for a in safe['actors']))
+            p.evaluate("s.groupFraming='off'")
+            restored=p.evaluate(CAPTURE,[3,aspect,False,False])
+            check('Disabling safety restores the exact authored projection',original['pose']==restored['pose'])
+            policies.append({'perspective':perspective,'aspect':aspect,'original':original,'safe':safe})
+        check('Group framing never rewrites authored camera keys',p.evaluate('sourceKeys===JSON.stringify(performers.map(m=>m.directorClips[0].motion.cameraTracks))'))
+    p.evaluate("s.groupFraming='all'")
+    still=[p.evaluate(CAPTURE,[t,[390,844],True,False]) for t in [0,3,7.99]]
+    check('Safety retains the fixed reduced-motion view',all(r['pose']==still[0]['pose'] for r in still))
+    p.evaluate("async()=>{await a.savePreferences({groupFraming:'all'});a.applySettings()}")
+    check('The explicit group camera preference is persisted and reflected in settings',
+          p.evaluate("async()=> (await a.store.get('settings','preferences')).groupFraming==='all' && document.getElementById('groupFraming').value==='all'"))
+    (OUT/'group-framing.json').write_text(json.dumps({'build':report['build'],'policies':policies,'still':still},indent=2)+'\n')
+
 
 if __name__=='__main__':
     with project(880,720) as page:

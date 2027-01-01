@@ -96,9 +96,18 @@ jobs:
         env:
           PULSE_QA_DIR: qa/v37/scene
         run: npm run test:studio 2>&1 | tee qa/v37/studio-run.log
-      - name: Compare 20 scenes and 30 gameplay captures to the pinned V37 build
+      - name: Read the pinned eight-world studio compatibility reference
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: 5953cd8f0824034965538f51763fef8dfbe801e4
+          persist-credentials: false
+          path: .v37-studio-reference
+          sparse-checkout: /index.html
+          sparse-checkout-cone-mode: false
+      - name: Compare classic V37 and all eight studio worlds with both renderers
         env:
           PULSE_V37_REFERENCE: .v37-reference/index.html
+          PULSE_STUDIO_REFERENCE: .v37-studio-reference/index.html
           PULSE_QA_DIR: qa/v37/scene
         run: |
           npm run test:matrix 2>&1 | tee qa/v37/matrix-run.log

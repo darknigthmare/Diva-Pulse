@@ -34,6 +34,7 @@
         '<label id="mdNameLabel">Cible<select id="mdName"></select></label></div>'+
         '<p id="mdKeyStatus"></p><div class="md-fields" id="mdParams"></div>'+
         '<details id="mdCurveBox"><summary>Interpolation vers cette clé</summary><label>Canal<select id="mdChannel"></select></label>'+
+        '<p>La transition arrive sur cette clé. Les coordonnées VMD sont arrondies au pas de 1/127 ; les valeurs affichées suivent ce qui sera exporté. Inscris la clé pour conserver la courbe dans le brouillon.</p>'+
         '<div id="mdCurve"></div></details><div class="buttons">'+
         '<button id="mdSet" class="primary">Inscrire la clé</button><button id="mdMove">Déplacer</button>'+
         '<button id="mdCopy">Copier</button><button id="mdPaste">Coller</button><button id="mdDelete">Supprimer</button></div>'+
@@ -358,7 +359,7 @@
                 const v=Codec.curve(key,i,camera).map(x=>Math.max(0,Math.min(1,x/127)));
                 $('mdCurve').replaceChildren();
                 root.PulseHandles.curveEditor($('mdCurve'),v,points=>Codec.setCurve(key,i,points.map(x=>Math.round(x*127)),camera),
-                    'Courbe VMD · '+$('mdChannel').selectedOptions[0].text);
+                    'Courbe VMD · '+$('mdChannel').selectedOptions[0].text,{steps:127});
             }
             function readKey(){
                 const k=structuredClone(workingKey);

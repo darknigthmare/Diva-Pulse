@@ -75,7 +75,7 @@ Un ancien brouillon Director est présenté avant toute action qui l’écrasera
 
 Le dépôt expose **package.json 37.0.0** et le suivi **V37**, tandis qu’une phrase du README décrit encore une transition V34→V37. Pour une publication, la branche et le SHA réellement examinés priment sur une formule de version ancienne. [S1,S4]
 
-Le suivi V37 comporte **136 points : 50 faits, 27 partiels, 36 à faire, 23 à valider**. Ce sont des statuts de tâches, pas un pourcentage de finition commerciale. Les identifiants **GAME-01, GAME-05, SAV-08 et ARC-04** restent des repères pertinents pour rythme, prises et archives ; cette bible ne modifie aucun statut.
+Le suivi V37 comporte **136 points : 69 faits, 38 partiels, 17 à faire, 12 à valider**. Ce sont des statuts de tâches, pas un pourcentage de finition commerciale. Les identifiants **GAME-01, GAME-05, SAV-08 et ARC-04** restent des repères pertinents pour rythme, prises et archives ; les transitions justifiées sont consignées dans le [lot des vingt améliorations](EXECUTION_20_V37.md) et son manifeste, avec les mêmes critères et dépendances.
 
 Ordre de validation proposé : intégrité des prises et replays ; import/export et récupération ; lisibilité en mouvement réduit ; génération reproductible ; corpus MMD documenté ; latence et appareils réels ; parcours complet jouer–éditer–exporter–restaurer.
 

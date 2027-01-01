@@ -542,7 +542,7 @@ function install(app){
     <p>${path.next?'Les leçons restent libres. Reprends la première technique sans médaille, puis tente-la à vitesse normale.':'Tu as validé chaque technique. Choisis un morceau, vise une médaille dans Parcours ou débloque une tournée dans Carrière.'}</p>
     <button id="academyNext" class="primary">${path.next?'Essai suivant · '+path.next.title+' · 75 %':'Choisir un morceau'}</button>
    </section>
-   <div id="academyKeys" aria-label="Touches actuelles"></div>
+   <div id="academyKeys" role="group" aria-label="Touches actuelles"></div>
    <details class="academy-help"><summary>Timing, calibration et sauvegarde</summary>
     <p>Appuie quand les symboles se superposent. Vise COOL à ±${Math.round(windows[0]*1000)} ms ou FINE jusqu’à ±${Math.round(windows[1]*1000)} ms. Sur écran tactile, appuie sur les boutons du bas.</p>
     <p>Un écart négatif indique une frappe en avance, un écart positif une frappe en retard. Si le décalage se répète, calibre ta sortie audio. Laisse passer deux clics, puis frappe au moins huit fois. Seul « Appliquer » modifie la compensation de saisie.</p>

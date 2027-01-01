@@ -3,10 +3,14 @@
 const fs=require('node:fs/promises');
 const path=require('node:path');
 const assert=require('node:assert/strict');
+const {createHash}=require('node:crypto');
+const {execFileSync}=require('node:child_process');
 const {setTimeout:delay}=require('node:timers/promises');
 const {PULSE_ENGINE:engine,PULSE_URL:url,PULSE_PORT:port,WEBKIT_MINIBROWSER:binary}=process.env;
 const dir=process.env.PULSE_QA_DIR||'qa/v37/project';
 const addr='127.0.0.1:'+port;
+const root=path.resolve(__dirname,'..');
+const fingerprint=raw=>createHash('sha256').update(raw).digest('hex');
 async function until(fn,ms=20000){
     const limit=Date.now()+ms;
     let message='Timeout';
@@ -72,6 +76,7 @@ async function webkit(){
         close:()=>command(session,null,'DELETE')};
 }
 async function check(client){
+    const buildSha256=fingerprint(await fs.readFile(path.join(root,'index.html')));
     const ready="!!(window.PulseApp && document.documentElement.dataset.live34Ready==='true' && !PulseApp.busy)";
     await client.navigate();
     await until(()=>client.evaluate(ready),40000);
@@ -195,7 +200,13 @@ async function check(client){
     assert.ok(data.file.protocol==='file:'&&data.file.unchanged&&!data.file.requests);
     if(data.webgl)assert.ok(data.file.rendered&&data.file.actors===2);
     console.log('PASS',engine,'standalone HTML file, preview and cancel');
-    await fs.writeFile(path.join(dir,engine+'.json'),JSON.stringify({engine,version:client.version,...data},null,2));
+    assert.equal(fingerprint(await fs.readFile(path.join(root,'index.html'))),buildSha256,'Build changed during browser qualification');
+    assert.equal(fingerprint(await fs.readFile(path.join(root,'DIVA_PULSE_JOUER.html'))),buildSha256,'Standalone editions differ');
+    await fs.writeFile(path.join(dir,engine+'.json'),JSON.stringify({engine,version:client.version,
+        buildSha256,codeSha:execFileSync('git',['rev-parse','HEAD'],{cwd:root,encoding:'utf8'}).trim(),
+        workingTreeDirty:!!execFileSync('git',['status','--porcelain'],{cwd:root,encoding:'utf8'}).trim(),
+        automation:engine==='firefox'?'WebDriver BiDi':'WebKitGTK WebDriver',
+        physicalDevice:false,safariTested:false,screenReaderTested:false,keyboardTested:false,...data},null,2));
 }
 (async()=>{
     const client=await (engine==='firefox'?firefox():webkit());

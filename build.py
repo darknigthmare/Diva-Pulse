@@ -139,6 +139,7 @@ def assemble(root=ROOT, *, creations=False, studio_models=None):
         'ROUTEPANEL41': 'route-panel.js',
         'MOTIONDESK': 'motion-desk.js',
         'MMDINSPECT41': 'mmd-inspection.js',
+        'MMDMATERIALS': 'mmd-materials.js',
         'SHAREDMOTION41': 'shared-motion.js',
         'MMDAPP21': 'mmd-import-app.js',
         'MOTIONAPP22': 'motion-sync-app.js',

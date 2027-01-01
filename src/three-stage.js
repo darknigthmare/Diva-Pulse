@@ -75,6 +75,7 @@ vec3 pulseTint(vec3 c){vec3 q=mix(vec3(1.),c*uPulseTexMul.rgb,uPulseTexMul.a);re
         return shader;
     }
     function category(n){
+        if(n.materialPBR)return {skin:7,hair:8,fabric:9,metal:10}[n.materialPBR.preset]||0;
         if(n.studioSurface&&!(n.studioSurface==='skin'&&n.material!==1))
             return {skin:7,hair:8,fabric:9,metal:10}[n.studioSurface]||0;
         return n.material||n.renderGeo?.sceneryMaterial||n.geo?.sceneryMaterial||0;
@@ -184,7 +185,7 @@ vec3 pulseTint(vec3 c){vec3 q=mix(vec3(1.),c*uPulseTexMul.rgb,uPulseTexMul.a);re
             let records=this.palettes.get(skin);
             if(!records)this.palettes.set(skin,records=[]);
             let record=records.find(r=>r.frame===this.frame&&same(r.world,n.world));
-            if(record)return record;
+            if(record){skin.rigid=record.rigid;skin.singularCount=record.singularCount;return record;}
             record=records.find(r=>r.frame!==this.frame);
             if(!record){
                 const data=new Float32Array(skin.joints.length*16);
@@ -193,10 +194,11 @@ vec3 pulseTint(vec3 c){vec3 q=mix(vec3(1.),c*uPulseTexMul.rgb,uPulseTexMul.a);re
                 record={data,texture};records.push(record);
             }
             Object.assign(record,buildPalette(n,record.data,T));
+            skin.rigid=record.rigid;skin.singularCount=record.singularCount;
             record.world=Array.from(n.world);record.frame=this.frame;record.texture.needsUpdate=true;
             return record;
         }
-        _source(native){return this.stage.textureSources?.get(native)||this.gl.pulseTextureSources?.get(native);}
+        _source(native){return native?.pulseMaterialSource?native:this.stage.textureSources?.get(native)||this.gl.pulseTextureSources?.get(native);}
         _anisotropy(){
             const budget=root.PulseTextureQuality?.budget({quality:this.stage.quality,mobile:this.stage.touchDisplay,tier:this.level||0})||(this.stage.touchDisplay?2:4);
             return Math.min(this.renderer.capabilities.getMaxAnisotropy(),budget);
@@ -298,13 +300,15 @@ vec3 pulseTint(vec3 c){vec3 q=mix(vec3(1.),c*uPulseTexMul.rgb,uPulseTexMul.a);re
             material.side=side;material.shadowSide=side;material.transparent=transparent;
             material.depthWrite=!transparent;material.alphaTest=alphaTest;material.map=map;
             if(beam){material.blending=T.AdditiveBlending;material.depthWrite=false;return;}
-            const metal=this._texture(n.metalMap,'data',false),normal=this._texture(n.normalMap,'data',!!n.surface);
-            if(!!material.metalnessMap!==!!metal||!!material.normalMap!==!!normal)material.needsUpdate=true;
-            material.metalnessMap=metal;material.roughnessMap=metal;material.normalMap=normal;
-            material.normalScale.set(n.normalScale??1,n.normalScale??1);
-            material.roughness=n.pbr?.[0]??(type===10?.24:type===8?.33:type===7||type===1?.54:type===9?.78:
+            const pbr=n.materialPBR,metal=this._texture(n.metalMap,'data',false),normal=this._texture(pbr?.normalSource||n.normalMap,'data',!!n.surface);
+            const roughness=pbr?.roughnessSource?this._texture(pbr.roughnessSource,'data',!!n.surface):metal;
+            if(!!material.metalnessMap!==!!metal||!!material.normalMap!==!!normal||!!material.roughnessMap!==!!roughness)material.needsUpdate=true;
+            material.metalnessMap=metal;material.roughnessMap=roughness;material.normalMap=normal;
+            const strength=pbr?.normalScale??n.normalScale??1;
+            material.normalScale.set(strength,strength*(pbr?.normalY==='directx'?-1:1));
+            material.roughness=pbr?.roughness??n.pbr?.[0]??(type===10?.24:type===8?.33:type===7||type===1?.54:type===9?.78:
                 n.surface?clamp(Math.sqrt(2/((n.surface.specPower||0)+2)),.32,.9):.62);
-            material.metalness=n.pbr?.[1]??(type===10?.78:0);
+            material.metalness=pbr?.metalness??n.pbr?.[1]??(type===10?.78:0);
             material.clearcoat=type===8?.08:0;material.clearcoatRoughness=.35;
             material.sheen=type===9?.22:0;material.sheenColor.copy(material.color);material.sheenRoughness=.8;
             // Derivative tangents follow the existing UVs; no new hair geometry is generated.

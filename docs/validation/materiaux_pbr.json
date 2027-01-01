@@ -1,0 +1,118 @@
+{
+  "schemaVersion": 1,
+  "item": 17,
+  "feature": "Atelier de matériaux PBR MMD non destructif",
+  "baseRevision": "5953cd8f0824034965538f51763fef8dfbe801e4",
+  "recordedAt": "2027-01-01T10:59:26.211200+00:00",
+  "buildSha256": "67d4d89fad70aab4b421b409f1709cb67eda6bb27f9ad561a526a2026506d69a",
+  "sourceSha256": {
+    "src/mmd-materials.js": "924d30ec06debf2d635cff8036ef84de1f52d7db0cf2866fd8a6639f192b374d",
+    "src/three-stage.js": "b8145f1924642b6540207eb2c0c26fc32a3319c5e4e761fcb1c6aeda4be6f156",
+    "src/mmd-import-app.js": "cd9ea1d9d9fd81f8c83b5a285a4854d7efed39046cf0803ac03fa81a436c9fab",
+    "src/mmd-inspection.js": "e4809a0e6e6b7ff4b0c84c44e4cd279f00e823c91c1b6bdd6eb2b2f91bac0d35",
+    "src/mmd-project.js": "b91c23316aec452aedc485b12b9624c37fe8f0988936ee68dff41dc2b52c9f05"
+  },
+  "scope": {
+    "models": "Packs PMX/PMD associés au morceau",
+    "backend": "Three.js r188 / WebGL2",
+    "classic": "Réglages conservés, non appliqués et aperçu explicitement indisponible.",
+    "presetSelection": "Peau, cheveux, tissu, métal ou personnalisé, choisis explicitement.",
+    "editable": [
+      "roughness",
+      "metalness",
+      "normalScale",
+      "normalY",
+      "normalTexture",
+      "roughnessTexture"
+    ],
+    "mapReferences": "Noms uniques de fichiers du pack, rôle texture et chemin local validés ; aucune URL.",
+    "mapColorSpace": "NoColorSpace pour les deux cartes de données",
+    "roughnessChannel": "Vert, multiplié par le facteur de rugosité.",
+    "normalConvention": "OpenGL +Y ou DirectX −Y, au choix ; inversion du facteur normalScale.y.",
+    "persistence": "Métadonnées version1 par matériau ; publication après transaction, annulation et JSON/pulsebundle.",
+    "sourcePreservation": "Géométrie, rig, morphs, albédo et blobs source conservés."
+  },
+  "validation": {
+    "unit": {
+      "command": "node --test tests/project/mmd_materials.cjs tests/project/three_stage.cjs tests/project/mmd_outlines.cjs",
+      "passed": 29,
+      "status": "passed",
+      "coverage": [
+        "schema et bornes",
+        "rôles, URLs, collisions et références de cartes",
+        "remappage des IDs",
+        "bind tardif annulé sur perte de contexte ou remplacement",
+        "source absente et transaction refusée sans publication",
+        "publication après commit",
+        "diagnostics par backend",
+        "cartes linéaires et seuils GLB",
+        "presets et convention DirectX",
+        "régression contours"
+      ]
+    },
+    "browser": {
+      "command": "python3 tests/mmd_materials_workshop.py",
+      "status": "passed",
+      "passed": 13,
+      "engine": "Chromium / ANGLE SwiftShader",
+      "transport": "HTTP local, stockage natif dans un profil jetable",
+      "fixture": "Lumi CC0 + deux cartes TGA originales de calibration 2×2 dans le pack QA uniquement",
+      "checks": [
+        "aperçu PBR indisponible en classique",
+        "source rendue avant preset",
+        "pixels modifiés par cartes fournies sans publication",
+        "deuxième aperçu cartes déjà chargées avec nouvelle image réelle",
+        "annulation pixel exacte et libération des cartes",
+        "transaction refusée",
+        "JSON aller-retour",
+        "commit sans changement de partition",
+        "rechargement des blobs",
+        "rendu identique après rechargement",
+        "pulsebundle avec IDs remappés",
+        "rendu identique de la copie restaurée",
+        "interface à390px"
+      ],
+      "results": {
+        "originalPixelHash": 2082111763,
+        "pbrPixelHash": 2204950083,
+        "reloadedPixelHash": 2204950083,
+        "normalScale": [
+          1.5,
+          -1.5
+        ],
+        "roughness": 0.3,
+        "metalness": 0.8,
+        "textureBytesOriginalEstimated": 5462,
+        "textureBytesPBREstimated": 5506,
+        "glError": 0,
+        "chartSignature": "f1facf22"
+      }
+    },
+    "texturePaths": {
+      "command": "python3 tests/texture_paths.py",
+      "status": "passed",
+      "passed": 13,
+      "checks": [
+        "Invalid dimensions detected before native bitmap allocation",
+        "Missing texture blocks commit and explains the size limit",
+        "No activated or stored change on cancellation",
+        "The UI does not guess between two same-name textures",
+        "No activated or stored change on cancellation",
+        "Truncated PMX is refused, even after enabling incomplete textures",
+        "No activated or stored change on cancellation",
+        "Preflight offers cancellation during local extraction",
+        "Cancelled browser operation leaves the original and the asset store untouched",
+        "Relative path wins against another basename after NFC and case normalisation",
+        "Japanese model and spaces map to the actual GPU texture and stored local file",
+        "Texture remains available after browser reload",
+        "PNG, JPEG and WebP native decoders accept genuine 3 × 5 local textures"
+      ]
+    }
+  },
+  "limitations": [
+    "Les deux cartes 2×2 sont des sondes techniques QA, pas des textures détaillées de production.",
+    "Aucune carte manquante ni géométrie de modèle n’est générée.",
+    "Les presets ne constituent ni un solveur de peau SSS ni une certification AAA ou de fidélité 1:1.",
+    "Chromium/SwiftShader ne valide pas les performances sur un GPU physique ; les octets sont des estimations internes."
+  ]
+}

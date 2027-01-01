@@ -32,6 +32,7 @@ function preferences(raw={}, {strict=false}={}){
  if('soundSpace'in raw&&!['flat','speakers','headphones'].includes(raw.soundSpace))bad('soundSpace','flat');
  if('hallPreset'in raw&&!['stage','arena','rooftop','sakura','orbital','foundry','cathedral','abyss','greenhouse'].includes(raw.hallPreset))bad('hallPreset','stage');
  if('renderEngine'in raw&&!['webgl2','three'].includes(raw.renderEngine))bad('renderEngine','webgl2');
+ if('groupFraming'in raw&&!['auto','all','off'].includes(raw.groupFraming))bad('groupFraming','auto');
  if('judgmentProfile'in raw&&!['standard','accessible','precision'].includes(raw.judgmentProfile))bad('judgmentProfile','standard');
  if('hudSkin'in raw&&!['classic','v37','dusk','contrast','copper','lagoon'].includes(raw.hudSkin))bad('hudSkin','classic');
  if('touchLayout'in raw&&!['classic','large','split'].includes(raw.touchLayout))bad('touchLayout','classic');

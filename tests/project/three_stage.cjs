@@ -119,6 +119,7 @@ test('GPU BDEF/SDEF/QDEF shader and shadow shader use the same palette without C
         assert.equal(shader.uniforms.uRigidPalette.value,true);
         n.skin.joints[0].world=new T.Matrix4().makeScale(1,1.5,1).toArray();stage.frame++;
         assert.equal(renderer.render([n],camera()),true);assert.equal(shader.uniforms.uRigidPalette.value,false);
+        assert.equal(n.skin.rigid,false,'The model diagnostic follows the palette actually used by Three.js');
         const d=renderer.diagnostics();assert.equal(d.gpuSkinnedMeshes,1);assert.equal(d.sdefVertices,1);assert.equal(d.qdefVertices,1);
         assert.equal(d.nonRigidPalettes,1);assert.equal(d.shadowSize,2048);assert.equal(d.shadowDraws,1);
     }finally{Skin.deform=original;renderer.dispose();}
@@ -176,6 +177,23 @@ test('Canvas sources update on their version and selective release leaves other 
     let disposed=0;ta.addEventListener('dispose',()=>disposed++);
     renderer.releaseTextures([na]);assert.equal(disposed,1);assert.equal(renderer.textures.has(nb),true);
     assert.equal(renderer.render([b],camera()),true);assert.equal(renderer.meshes.get(b).material.map,tb);
+    renderer.dispose();
+});
+
+test('Explicit MMD PBR presets use supplied linear maps and independent roughness channels',()=>{
+    const {renderer}=setup(),n=skinNode();
+    n.materialPBR={preset:'fabric',roughness:.73,metalness:.12,normalScale:1.5,normalY:'directx',
+        normalSource:{pulseMaterialSource:true,data:new Uint8Array([128,200,255,255]),width:1,height:1},
+        roughnessSource:{pulseMaterialSource:true,data:new Uint8Array([10,180,30,255]),width:1,height:1}};
+    assert.equal(renderer.render([n],camera()),true);
+    const material=renderer.meshes.get(n).material;
+    assert.equal(material.roughness,.73);assert.equal(material.metalness,.12);assert.equal(material.sheen,.22);
+    assert.equal(material.normalMap.colorSpace,T.NoColorSpace);assert.equal(material.roughnessMap.colorSpace,T.NoColorSpace);
+    assert.equal(material.metalnessMap,null);close(material.normalScale.toArray(),[1.5,-1.5]);
+    close(new T.Vector2(.2,.3).applyMatrix3(material.roughnessMap.matrix).toArray(),[.2,.7]);
+    const rough=material.roughnessMap;let disposed=0;rough.addEventListener('dispose',()=>disposed++);
+    delete n.materialPBR;assert.equal(renderer.render([n],camera()),true);
+    assert.equal(material.normalMap,null);assert.equal(material.roughnessMap,null);assert.equal(disposed,1);
     renderer.dispose();
 });
 

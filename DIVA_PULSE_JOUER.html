@@ -1547,7 +1547,7 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
  <section id="settings" role="main" aria-label="Réglages" class="view settings-view"><div class="eyebrow">04 / SYSTEM SETTINGS</div><h1>À TON <em>TEMPO.</em></h1><button id="lastIssue" hidden>Consulter la dernière erreur de cette session</button><div class="settings-grid"><section class="panel"><h3 aria-level="2">AUDIO & SYNCHRONISATION</h3><label>Volume musique <output id="musicVolumeOut"></output><input id="musicVolume" type="range" min="0" max="1" step=".01"></label><label>Volume des touches<input id="sfxVolume" type="range" min="0" max=".6" step=".01"></label><div class="two-col"><label>Compensation saisie (ms)<input id="inputOffset" type="number" min="-500" max="500" step="1"></label><label>Décalage visuel (ms)<input id="visualOffset" type="number" min="-500" max="500" step="1"></label></div><p class="muted">Saisie positive : compense une frappe systématiquement tardive. Le décalage propre à chaque partition reste indépendant.</p><label class="check"><input id="outputClock" type="checkbox"> Synchroniser sur la sortie audio estimée</label><p id="clockInfo" class="muted"></p>
 <label class="check"><input id="steadyAudio" type="checkbox" aria-describedby="audioBufferInfo"> Demander une réserve de 40 ms en cas de coupures</label>
 <p id="audioBufferInfo" class="muted" role="status"></p><button id="calibrateButton" class="secondary">Calibrer en rythme</button>
-<div id="latencyProfiles" hidden><label>Profils de compensation<select id="latencyProfile"></select></label><p class="muted" id="latencyDetail"></p><div class="buttons"><button id="recallLatency">Appliquer le profil</button><button id="removeLatency">Supprimer le profil</button></div></div></section><section class="panel"><h3 aria-level="2">AFFICHAGE & ACCESSIBILITÉ</h3><label class="check"><input id="contrastNotes" type="checkbox"> Assombrir la scène et renforcer les cibles du HUD moderne</label><label class="check"><input id="hitSound" type="checkbox"> Sons sur les frappes manuelles</label><label class="check"><input id="earlyLate" type="checkbox"> Indicateur avance / retard</label><label>Vitesse d’approche<select id="approachSpeed"><option value=".75">0,75× · plus lent</option><option value="1">1× · partition originale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label>Rendu 3D<select id="renderEngine"><option value="webgl2">Classique V37</option><option value="three">Cinéma détaillé · Three.js</option></select></label><small>Three.js utilise des matériaux physiques et un éclairage d’environnement en qualité Équilibrée ou Haute, avec le rendu cinéma et les effets activés. Le mode classique conserve les effets toon et sphère MMD.</small><label>Qualité 3D<select id="graphicsQuality"><option value="0">Rythme prioritaire · scène figée en partie</option><option value="1">Économie</option><option value="1.5">Équilibrée</option><option value="2">Haute</option></select></label><label class="check"><input type="checkbox" id="cinematicLighting" aria-describedby="lightingHint"> Rendu cinéma</label><small id="lightingHint">Modèles détaillés du studio, ombres et brume dès la qualité équilibrée, rayons volumétriques en haute qualité. Les effets réduits désactivent cet éclairage. Décoche pour retrouver la scène V37.</small>
+<div id="latencyProfiles" hidden><label>Profils de compensation<select id="latencyProfile"></select></label><p class="muted" id="latencyDetail"></p><div class="buttons"><button id="recallLatency">Appliquer le profil</button><button id="removeLatency">Supprimer le profil</button></div></div></section><section class="panel"><h3 aria-level="2">AFFICHAGE & ACCESSIBILITÉ</h3><label class="check"><input id="contrastNotes" type="checkbox"> Assombrir la scène et renforcer les cibles du HUD moderne</label><label class="check"><input id="hitSound" type="checkbox"> Sons sur les frappes manuelles</label><label class="check"><input id="earlyLate" type="checkbox"> Indicateur avance / retard</label><label>Vitesse d’approche<select id="approachSpeed"><option value=".75">0,75× · plus lent</option><option value="1">1× · partition originale</option><option value="1.25">1,25×</option><option value="1.5">1,5×</option></select></label><label>Rendu 3D<select id="renderEngine"><option value="webgl2">Classique V37</option><option value="three">Cinéma détaillé · Three.js</option></select></label><small>Three.js utilise des matériaux physiques et un éclairage d’environnement en qualité Équilibrée ou Haute, avec le rendu cinéma et les effets activés. Le mode classique conserve les effets toon et sphère MMD.</small><label>Sécurité du cadrage MMD<select id="groupFraming"><option value="auto">Plans automatiques uniquement</option><option value="all">Toutes les caméras MMD</option><option value="off">Sans correction détaillée</option></select></label><small>La correction garde le groupe dans le champ sans réécrire les clés de caméra. Le mode de mouvement réduit conserve son cadrage fixe.</small><label>Qualité 3D<select id="graphicsQuality"><option value="0">Rythme prioritaire · scène figée en partie</option><option value="1">Économie</option><option value="1.5">Équilibrée</option><option value="2">Haute</option></select></label><label class="check"><input type="checkbox" id="cinematicLighting" aria-describedby="lightingHint"> Rendu cinéma</label><small id="lightingHint">Modèles détaillés du studio, ombres et brume dès la qualité équilibrée, rayons volumétriques en haute qualité. Les effets réduits désactivent cet éclairage. Décoche pour retrouver la scène V37.</small>
 <label class="check"><input type="checkbox" id="concertDetails" aria-describedby="concertHint"> Détails de concert en qualité Haute</label>
 <small id="concertHint">Reflets du sol, halos, ombres de contact et éclairage rythmé. Les détails se coupent si la fluidité baisse. Le mode adaptatif limite aussi la définition sur écran tactile.</small>
 <details id="concertOptics">
@@ -1564,7 +1564,7 @@ dialog#modal.mmd-import-modal{width:min(1100px,94vw);padding:0}
 <p id="renderReport" class="muted"></p>
 <details id="sessionPanel">
 <summary>Mesurer une partie sur cet appareil</summary>
-<p>Le relevé garde les durées, la taille de l’écran et les types de commandes. Aucun titre, nom de fichier ou touche individuelle n’est enregistré. Rien n’est envoyé.</p>
+<p>Le relevé garde les durées, le moteur 3D, l’identifiant GPU si exposé, la taille de l’écran et les types de commandes. Les durées GPU restent inconnues si le navigateur ne les mesure pas. Aucun titre, nom de fichier ou touche individuelle n’est enregistré. Rien n’est envoyé.</p>
 <label>Conditions du test<select id="runDevice">
 <option value="unspecified">Non précisées</option><option value="hardware">Appareil physique déclaré</option>
 <option value="emulated">Émulation ou machine virtuelle</option>
@@ -4914,6 +4914,12 @@ function validateLibrary(raw){
     if(f.role==='accessory')check(()=>root.PulseMMDProject.attachment(f.info?.attachment),path+'.files.accessory');
    }
    for(const [j,f] of files.entries()){
+    if(f.info?.materialStyle!==undefined){
+     const materialPath=path+'.files['+j+'].info.materialStyle';
+     if(f.role!=='model')archiveError(materialPath,'matériaux PBR sans modèle.');
+     const validator=root.PulseMMDProject||(typeof require==='function'&&require('./mmd-project.js'));
+     check(()=>validator.materialStyle(f.info.materialStyle,files),materialPath);
+    }
     if(f.info?.outlineStyle!==undefined){
      const outlinePath=path+'.files['+j+'].info.outlineStyle';
      if(f.role!=='model')archiveError(outlinePath,'contours sans modèle.');
@@ -8936,25 +8942,49 @@ root.PulseStagePost=StagePost;
         return {host,ctx,line,handle,place,observe};
     }
 
-    function curveEditor(parent,points,apply,label='Transition'){
+    function curveEditor(parent,points,apply,label='Transition',{steps=1000}={}){
+        if(!Number.isInteger(steps)||steps<1||steps>1000000)throw Error('Précision de courbe invalide.');
         const panel=make('div','path-curve'),fields=make('div','path-fields');
         const {host,ctx,line,handle,place,observe}=plot(310,180,label);
         const status=make('output');
         status.setAttribute('aria-live','off');
+        const error=make('p','path-alert');error.setAttribute('role','status');error.hidden=true;
         const start=[26,154],end=[284,26];
-        let values=points.slice(),source=points.slice();
+        let values=points.slice(),source=points.slice(),accepting=false,revision=0;
+        const quantize=n=>Math.round(clamp(n,0,1)*steps)/steps;
+        const busy=state=>{
+            accepting=state;panel.setAttribute('aria-busy',String(state));
+            for(const control of panel.querySelectorAll('input,button'))control.disabled=state;
+        };
         const commit=()=>{
-            if(!values.some((v,i)=>v!==source[i]))return;
-            source=values.slice();apply(values.slice());
+            if(accepting||!values.some((v,i)=>v!==source[i]))return;
+            const next=values.slice(),token=++revision;
+            const settle=(accepted,reason)=>{
+                if(token!==revision)return false;
+                busy(false);
+                if(accepted===false){
+                    values=source.slice();draw();error.hidden=false;
+                    error.textContent='Courbe non modifiée. '+(reason?.message||'L’édition a été refusée.');
+                    return false;
+                }
+                source=next;values=next.slice();error.hidden=true;draw();return true;
+            };
+            try{
+                const result=apply(next.slice());
+                if(result&&typeof result.then==='function'){
+                    busy(true);return Promise.resolve(result).then(value=>settle(value),reason=>settle(false,reason));
+                }
+                return settle(result);
+            }catch(reason){return settle(false,reason);}
         };
         const reset=()=>{values=source.slice();draw();};
         const inputs=['X départ','Y départ','X arrivée','Y arrivée'].map((name,i)=>{
             const label=make('label','',name),input=make('input');
-            input.type='number';input.min=0;input.max=1;input.step=.001;
+            input.type='number';input.min=0;input.max=1;input.step=1/steps;
             label.append(input);fields.append(label);
             input.onchange=()=>{
                 const v=input.valueAsNumber;
-                if(Number.isFinite(v)){values[i]=round(clamp(v,0,1));commit();}
+                if(Number.isFinite(v)){values[i]=quantize(v);commit();}
                 draw();
             };
             return input;
@@ -8963,7 +8993,7 @@ root.PulseStagePost=StagePost;
         const handles=colors.map((color,i)=>{
             const j=i*2;
             function change(x,y){
-                values[j]=round(clamp(x,0,1));values[j+1]=round(clamp(y,0,1));draw();
+                values[j]=quantize(x);values[j+1]=quantize(y);draw();
             }
             return handle(label+(i?' · tangente finale':' · tangente initiale'),i?'B':'A',color,
                 (x,y)=>change((x-26)/258,(154-y)/128),commit,reset,
@@ -8984,19 +9014,23 @@ root.PulseStagePost=StagePost;
             const points=[a,b];
             place(points,colors).forEach((p,i)=>handles[i](...p,values[i*2]+' / '+values[i*2+1],points[i]));
             if(syncFields)inputs.forEach((v,i)=>v.value=values[i]);
-            const info='À mi-parcours · '+(mid*100).toFixed(1)+' %';
+            const samples=[.25,.5,.75].map(t=>Path.cubic(...values,t));
+            status.dataset.samples=JSON.stringify(samples);
+            status.dataset.steps=steps;
+            const info='Progression à 25 / 50 / 75 % · '+samples.map(v=>(v*100).toFixed(1)+' %').join(' / ')+
+                (steps===127?' · VMD : '+values.map(v=>Math.round(v*127)).join(', ')+' / 127':'');
             if(status.textContent!==info)status.textContent=info;
         }
         const presets=make('div','buttons');
         for(const [name,v] of [['Linéaire',[.25,.25,.75,.75]],['Doux',[.42,0,.58,1]],['Impulsion',[.17,.82,.22,1]]]){
-            const b=make('button','',name);b.onclick=()=>{values=v.slice();draw();commit();};
+            const b=make('button','',name);b.onclick=()=>{values=v.map(quantize);draw();commit();};
             presets.append(b);
         }
-        fields.append(presets,status);
+        fields.append(presets,status,error);
         panel.append(host,fields);parent.append(panel);draw();
         // Keyboard opening and layout can resize the plot before the field emits change.
         observe(()=>draw(false));
-        return {read:()=>values.slice(),set:p=>{source=p.slice();reset();}};
+        return {read:()=>values.slice(),set:p=>{revision++;busy(false);source=p.slice();error.hidden=true;reset();}};
     }
 
     const colors=['#74ecdf','#ffc778','#c7acff','#ff91bc'];
@@ -12496,6 +12530,7 @@ void main() {
                 event.preventDefault();
                 this.available=false;
                 this.contextGeneration++;
+                this.gpuMeter?.lose();this.gpuMeter=null;
                 this.threeRenderer?.dispose();this.threeRenderer=null;this.threeActive=false;this.threeFailedGeneration=null;
                 this.frameGate?.clear();
                 this.budget.startTake();
@@ -12945,6 +12980,7 @@ void main() {
             if (!this.available) return null;
             return { width: this.canvas.width, height: this.canvas.height, draws: this.drawCalls || 0,
                 renderEngine:this.threeActive?'three':'webgl2',requestedEngine:this.renderEngine||'webgl2',
+                framing:this.framingReport||null,
                 three:this.threeRenderer?.diagnostics()||null,threeError:this.threeError||'',textureAnisotropy:this.textureAnisotropy||1,
                 nonRigidPalettes:this.nonRigidPalettes||0,
                 ik:(this.director?.models||[this.custom]).map(m=>m?.ikStats).filter(Boolean),
@@ -13181,10 +13217,13 @@ void main() {
               let mix=C.clamp((time-event.time)/this.blend,0,1);mix=mix*mix*(3-2*mix);
               const old=pose(previous,time);current={eye:current.eye.map((v,i)=>old.eye[i]+(v-old.eye[i])*mix),target:current.target.map((v,i)=>old.target[i]+(v-old.target[i])*mix)};
             }
+            let adjusted=false;
             if(show&&!plan.overrides.camera&&show.camera){
-                if(!this.reduceMotion&&(this.director||this.custom?.kind==='mmd')){
+                if(!this.reduceMotion&&this.groupFraming!=='off'&&this.groupFraming!=='all'&&(this.director||this.custom?.kind==='mmd')){
                     const actors=this.director?.models||[this.custom];
-                    show.camera=root.PulseCameraBounds.follow(show.camera,actors,this.director?.accessories,w/h);
+                    const camera=show.camera;
+                    show.camera=root.PulseCameraBounds.follow(camera,actors,this.director?.accessories,w/h);
+                    adjusted=show.camera!==camera;
                 }
                 current={eye:show.camera.eye,target:show.camera.target};
             }
@@ -13192,8 +13231,18 @@ void main() {
             if(inspect)current=Direction.circle(orbitAngle*64/360,w/h,extent());
             const calmCamera=this.reduceMotion&&!inspect?this.reducedCamera(w/h):null;
             if(calmCamera)current=calmCamera;
+            let activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
+            const framedModels=this.director?.models||(this.custom?.kind==='mmd'?[this.custom]:[]);
+            const groupSafety=this.groupFraming==='all'&&!calmCamera&&!portrait&&framedModels.length>0;
+            if(groupSafety){
+                const base={...activeMmdCam,...current,fov:activeMmdCam?.fov??.64};
+                const fit=root.PulseCameraBounds.follow(base,framedModels,this.director?.accessories,w/h);
+                adjusted=fit!==base;activeMmdCam=fit;current=fit;
+            }
+            this.framingReport={mode:this.groupFraming||'auto',actors:framedModels.filter(m=>!m.root.hidden).length,
+                adjusted,orthographic:!!activeMmdCam?.orthographic,
+                policy:calmCamera?'still':groupSafety?'all':show&&!plan.overrides.camera?'generated':'authored'};
             this.eye=current.eye;this.target=current.target;this.frame++;
-            const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
             let viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,activeMmdCam?.far??150),viewMatrix);
             if(lod!==this.sceneryLOD)this.prepareInstances(this.environment,lod);
             const rig=this.director?.models?.find(m=>m.sceneLight)||this.custom;
@@ -13266,7 +13315,7 @@ void main() {
             }
             this.houseReport=null;
             // Keep the entire turn clear, even when the concert tier temporarily drops.
-            const guard=inspect||!!cue||mode==='tour'||(event&&this.blend>0&&time-event.time<this.blend&&
+            const guard=groupSafety||inspect||!!cue||mode==='tour'||(event&&this.blend>0&&time-event.time<this.blend&&
                 (this.events[this.events.indexOf(event)-1]?.camera||this.cameraMode)==='tour');
             if(auditorium||guard){
                 const models=this.director?.models?.map(m=>m.root)||
@@ -13287,6 +13336,9 @@ void main() {
             if(!guard&&this.screenedSets)Layout.protect(this,null);
             world(this.environment);
             const submitStart=performance.now();
+            let gpuQuery;
+            try{gpuQuery=this.gpuMeter?.begin();}catch{this.gpuMeter?.fail();}
+            try{
             this.animationMs=submitStart-animationStart;
             let list = [];
             function collect(n) {if(n.hidden||n.screened)return; if (n.geo)
@@ -13558,6 +13610,7 @@ void main() {
             }
             this.submissionMs=performance.now()-submitStart;
             this.drawCalls = (post?.calls||0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
+            }finally{try{if(gpuQuery)this.gpuMeter?.end(gpuQuery);}catch{this.gpuMeter?.fail();}}
         }
 
         async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0, motionInfo = [], fit = {}) {
@@ -14288,6 +14341,7 @@ vec3 pulseTint(vec3 c){vec3 q=mix(vec3(1.),c*uPulseTexMul.rgb,uPulseTexMul.a);re
         return shader;
     }
     function category(n){
+        if(n.materialPBR)return {skin:7,hair:8,fabric:9,metal:10}[n.materialPBR.preset]||0;
         if(n.studioSurface&&!(n.studioSurface==='skin'&&n.material!==1))
             return {skin:7,hair:8,fabric:9,metal:10}[n.studioSurface]||0;
         return n.material||n.renderGeo?.sceneryMaterial||n.geo?.sceneryMaterial||0;
@@ -14397,7 +14451,7 @@ vec3 pulseTint(vec3 c){vec3 q=mix(vec3(1.),c*uPulseTexMul.rgb,uPulseTexMul.a);re
             let records=this.palettes.get(skin);
             if(!records)this.palettes.set(skin,records=[]);
             let record=records.find(r=>r.frame===this.frame&&same(r.world,n.world));
-            if(record)return record;
+            if(record){skin.rigid=record.rigid;skin.singularCount=record.singularCount;return record;}
             record=records.find(r=>r.frame!==this.frame);
             if(!record){
                 const data=new Float32Array(skin.joints.length*16);
@@ -14406,10 +14460,11 @@ vec3 pulseTint(vec3 c){vec3 q=mix(vec3(1.),c*uPulseTexMul.rgb,uPulseTexMul.a);re
                 record={data,texture};records.push(record);
             }
             Object.assign(record,buildPalette(n,record.data,T));
+            skin.rigid=record.rigid;skin.singularCount=record.singularCount;
             record.world=Array.from(n.world);record.frame=this.frame;record.texture.needsUpdate=true;
             return record;
         }
-        _source(native){return this.stage.textureSources?.get(native)||this.gl.pulseTextureSources?.get(native);}
+        _source(native){return native?.pulseMaterialSource?native:this.stage.textureSources?.get(native)||this.gl.pulseTextureSources?.get(native);}
         _anisotropy(){
             const budget=root.PulseTextureQuality?.budget({quality:this.stage.quality,mobile:this.stage.touchDisplay,tier:this.level||0})||(this.stage.touchDisplay?2:4);
             return Math.min(this.renderer.capabilities.getMaxAnisotropy(),budget);
@@ -14511,13 +14566,15 @@ vec3 pulseTint(vec3 c){vec3 q=mix(vec3(1.),c*uPulseTexMul.rgb,uPulseTexMul.a);re
             material.side=side;material.shadowSide=side;material.transparent=transparent;
             material.depthWrite=!transparent;material.alphaTest=alphaTest;material.map=map;
             if(beam){material.blending=T.AdditiveBlending;material.depthWrite=false;return;}
-            const metal=this._texture(n.metalMap,'data',false),normal=this._texture(n.normalMap,'data',!!n.surface);
-            if(!!material.metalnessMap!==!!metal||!!material.normalMap!==!!normal)material.needsUpdate=true;
-            material.metalnessMap=metal;material.roughnessMap=metal;material.normalMap=normal;
-            material.normalScale.set(n.normalScale??1,n.normalScale??1);
-            material.roughness=n.pbr?.[0]??(type===10?.24:type===8?.33:type===7||type===1?.54:type===9?.78:
+            const pbr=n.materialPBR,metal=this._texture(n.metalMap,'data',false),normal=this._texture(pbr?.normalSource||n.normalMap,'data',!!n.surface);
+            const roughness=pbr?.roughnessSource?this._texture(pbr.roughnessSource,'data',!!n.surface):metal;
+            if(!!material.metalnessMap!==!!metal||!!material.normalMap!==!!normal||!!material.roughnessMap!==!!roughness)material.needsUpdate=true;
+            material.metalnessMap=metal;material.roughnessMap=roughness;material.normalMap=normal;
+            const strength=pbr?.normalScale??n.normalScale??1;
+            material.normalScale.set(strength,strength*(pbr?.normalY==='directx'?-1:1));
+            material.roughness=pbr?.roughness??n.pbr?.[0]??(type===10?.24:type===8?.33:type===7||type===1?.54:type===9?.78:
                 n.surface?clamp(Math.sqrt(2/((n.surface.specPower||0)+2)),.32,.9):.62);
-            material.metalness=n.pbr?.[1]??(type===10?.78:0);
+            material.metalness=pbr?.metalness??n.pbr?.[1]??(type===10?.78:0);
             material.clearcoat=type===8?.08:0;material.clearcoatRoughness=.35;
             material.sheen=type===9?.22:0;material.sheenColor.copy(material.color);material.sheenRoughness=.8;
             // Derivative tangents follow the existing UVs; no new hair geometry is generated.
@@ -17659,7 +17716,7 @@ function install(app){
     <p>${path.next?'Les leçons restent libres. Reprends la première technique sans médaille, puis tente-la à vitesse normale.':'Tu as validé chaque technique. Choisis un morceau, vise une médaille dans Parcours ou débloque une tournée dans Carrière.'}</p>
     <button id="academyNext" class="primary">${path.next?'Essai suivant · '+path.next.title+' · 75 %':'Choisir un morceau'}</button>
    </section>
-   <div id="academyKeys" aria-label="Touches actuelles"></div>
+   <div id="academyKeys" role="group" aria-label="Touches actuelles"></div>
    <details class="academy-help"><summary>Timing, calibration et sauvegarde</summary>
     <p>Appuie quand les symboles se superposent. Vise COOL à ±${Math.round(windows[0]*1000)} ms ou FINE jusqu’à ±${Math.round(windows[1]*1000)} ms. Sur écran tactile, appuie sur les boutons du bas.</p>
     <p>Un écart négatif indique une frappe en avance, un écart positif une frappe en retard. Si le décalage se répète, calibre ta sortie audio. Laisse passer deux clics, puis frappe au moins huit fois. Seul « Appliquer » modifie la compensation de saisie.</p>
@@ -18936,7 +18993,7 @@ function install(app){
   session.recoveryBox=$('dRecovery');renderDirector();return offerRecovery(session);
  };
  $('openMmdDirector').onclick=app.openMMDDirector;
- function mutate(fn){if(!recoveryReady())return;try{pauseAudition();const next=structuredClone(session.draft);fn(next);const valid=D.normalizeDirector(next);if(JSON.stringify(valid)===JSON.stringify(session.draft))return;session.history.push(structuredClone(session.draft));session.history=session.history.slice(-60);session.redo=[];session.draft=valid;session.selection.clear();session.loaded=false;renderDirector();}catch(e){$('directorMessage').textContent=e.message;}}
+ function mutate(fn){if(!recoveryReady())return false;try{pauseAudition();const next=structuredClone(session.draft);fn(next);const valid=D.normalizeDirector(next);if(JSON.stringify(valid)===JSON.stringify(session.draft))return true;session.history.push(structuredClone(session.draft));session.history=session.history.slice(-60);session.redo=[];session.draft=valid;session.selection.clear();session.loaded=false;renderDirector();return true;}catch(e){$('directorMessage').textContent=e.message;return false;}}
  function options(files,value,empty){return '<option value="">'+empty+'</option>'+files.map(f=>`<option value="${esc(f.id)}" ${value===f.id?'selected':''}>${esc(f.name)}</option>`).join('');}
  function field(label,value,scope,extra=''){return `<label>${label}<input type="number" step=".01" value="${value}" ${scope} ${extra}></label>`;}
  function renderDirector(){
@@ -19788,6 +19845,19 @@ if(typeof module!=='undefined')module.exports=root.PulseAutoShow;
 const A=root.PulseAutoShow,C=root.PulseCore,D=root.PulseDirector,$=id=>document.getElementById(id);
 const labels={stage:'Scène & décor',choreography:'Chorégraphie',formations:'Formations & présence',camera:'Caméra & déplacements',lighting:'Lumière'};
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function unchanged(app,song,revision){
+ if(app.song!==song||JSON.stringify(song)!==revision)throw Error('Le morceau ou ses pistes ont changé. Rouvre Auto Show pour conserver les modifications récentes.');
+}
+function requestedPlan(song,request){
+ const {seed,mode,mood,locks}=request;
+ if(!Number.isInteger(seed)||seed<0||seed>2147483647)throw Error('La graine doit être un entier positif.');
+ if(!['auto','manual','off'].includes(mode))throw Error('État du spectacle inconnu.');
+ const protection=A.trackProtection(song),unlock=A.TRACKS.filter(k=>protection.locks[k]&&!locks[k]);
+ const old=request.old||A.prepare(song,{seed,mood}).scene.autoShow;
+ const source={...song,scene:{...song.scene,autoShow:{...structuredClone(old),mode:mode==='auto'?'auto':'manual',locks}}};
+ const next=A.prepare(source,{enabled:true,regenerate:mode==='auto',seed,mood,unlock:mode==='auto'?unlock:[]});
+ next.scene.autoShow.mode=mode;return next;
+}
 function install(app){
  const wrap=globalThis.PulseExtensions.forTarget(app);
  wrap('openModal',(old,...args)=>{$('modal').classList.remove('auto-show-modal');return old(...args);});
@@ -19823,34 +19893,50 @@ function install(app){
  wrap('renderLibrary',old=>{old();renderStatus();});
  $('openAutoShow').onclick=() => app.openAutoShow();$('wardrobeAutoShow').onclick=()=>app.openAutoShow();
  app.openAutoShow=function(){
-  const song=this.song,p=song.scene.autoShow,protection=A.trackProtection(song);
+  const song=this.song,revision=JSON.stringify(song),p=song.scene.autoShow,protection=A.trackProtection(song);
   this.openModal(`<div class="eyebrow">AUTO SHOW / ${esc(song.title)}</div><h2>LE SPECTACLE SUIT TA MUSIQUE.</h2><p>Proposition déterministe et locale. Le travail manuel n’est jamais remplacé par une simple réimportation. Déverrouiller une piste autorise explicitement l’auto à la reprendre ; ses anciennes valeurs manuelles restent dans la scène.</p><div class="auto-show-options"><label>État<select id="asMode"><option value="auto">Automatique · compléter les pistes libres</option><option value="manual">Figé · ne plus régénérer</option><option value="off">Désactivé · utiliser la scène manuelle</option></select></label><label>Ambiance<select id="asMood"><option value="balanced">Équilibrée</option><option value="calm">Calme · scène stable</option><option value="concert">Concert</option></select></label><label>Variante / graine<input id="asSeed" type="number" step="1" min="0" max="2147483647" value="${p?.seed||0}"></label></div><div class="auto-show-locks">${A.TRACKS.map(k=>`<label class="check"><input id="asLock-${k}" type="checkbox" ${protection.locks[k]?'checked':''}> Protéger ${labels[k].toLowerCase()}${protection.overrides[k]?' · réglage manuel prioritaire':''}</label>`).join('')}</div><div class="buttons"><button id="asApply" class="primary">Enregistrer / générer les pistes libres</button><button id="asAnalyze">Réexaminer l’audio & les motions</button><button id="asWatch">Voir le PV avec la musique</button><button id="asExport">Exporter le plan & diagnostic</button></div><p class="muted">Sur les personnages intégrés, la danse suit les phrases musicales. Le rendu cinéma ajoute regards et clignements quand la chorégraphie et les formations sont automatiques. Une piste visage enregistrée garde la priorité. L’option Réduire les mouvements stabilise aussi la caméra automatique. Les fichiers VMD ne sont pas transformés en chorégraphies officielles de la chanson.</p><div class="auto-show-summary">${p?`<p>${p.count} personnage(s), ${p.cameraTrack.length} clés caméra, ${p.lightTrack.length} clés lumière. ${song.analysis?'Analyse audio disponible.':'Grille disponible, analyse audio non effectuée.'}</p><p>${p.warnings.map(esc).join(' ')}</p><details><summary>Voir les ${p.sections.length} phrases</summary><div class="auto-show-sections">${p.sections.map((s,i)=>`<p><strong>${s.from.toFixed(2)}–${s.to.toFixed(2)} s</strong> ${esc(s.label)} · énergie ${Math.round(s.energy*100)} % · ${esc(p.danceTracks[0]?.[i]?.style||'pose')}</p>`).join('')}</div></details>`:'La proposition sera créée sans modifier la partition.'}</div><p id="asMessage" role="status"></p>`);
   $('modal').classList.add('auto-show-modal');
   const proposal=root.PulseRehearsal.mount(p,protection,song.scene.mmdDirector);
   $('asMode').value=p?.mode||'auto';$('asMood').value=p?.mood||'balanced';
-  $('asApply').onclick=()=>this.run(async()=>{
-   if(this.song.id!==song.id)throw Error('Le morceau a changé.');
-   const seed=Number($('asSeed').value);if(!Number.isInteger(seed)||seed<0||seed>2147483647)throw Error('La graine doit être un entier positif.');
-   const mode=$('asMode').value,mood=$('asMood').value,old=proposal()||A.prepare(song,{seed,mood}).scene.autoShow;
-   const locks=Object.fromEntries(A.TRACKS.map(k=>[k,$('asLock-'+k).checked])),unlock=A.TRACKS.filter(k=>protection.locks[k]&&!locks[k]);
-   let candidate={...song,scene:{...song.scene,autoShow:{...structuredClone(old),mode:mode==='auto'?'auto':'manual',locks}}};
-   candidate=A.prepare(candidate,{enabled:true,regenerate:mode==='auto',seed,mood,unlock:mode==='auto'?unlock:[]});candidate.scene.autoShow.mode=mode;
-   await this.store.put('songs',candidate);Object.assign(song,candidate);this.closeModal();this.modelLoaded=null;await this.applyScene();this.renderLibrary();this.toast('Spectacle enregistré. Les notes et les pistes protégées sont conservées.');
-  },'Construction du spectacle…');
-  $('asAnalyze').onclick=()=>this.run(async()=>{this.closeModal();await this.analyzeAutoShow(song);await this.applyScene();this.renderLibrary();this.openAutoShow();},'Analyse locale du spectacle…');
+  const capture=()=>({seed:Number($('asSeed').value),mode:$('asMode').value,mood:$('asMood').value,
+   old:structuredClone(proposal()),locks:Object.fromEntries(A.TRACKS.map(k=>[k,$('asLock-'+k).checked]))});
+  $('asApply').onclick=()=>{
+   const request=capture(),view=this.view;
+   return this.run(async()=>{
+   unchanged(this,song,revision);
+   const candidate=requestedPlan(song,request);
+   await this.store.put('songs',candidate);unchanged(this,song,revision);Object.assign(song,candidate);
+   if(this.view!==view)return;
+   this.closeModal();this.modelLoaded=null;const published=JSON.stringify(song);await this.applyScene();
+   if(this.song!==song||this.view!==view||JSON.stringify(song)!==published)return;
+   this.renderLibrary();this.toast('Spectacle enregistré. Les notes et les pistes protégées sont conservées.');
+  },'Construction du spectacle…');};
+  $('asAnalyze').onclick=()=>{
+   const request=capture(),view=this.view;
+   return this.run(async()=>{
+    unchanged(this,song,revision);this.closeModal();await this.analyzeAutoShow(song,request);
+    if(this.song!==song||this.view!==view)return;
+    const published=JSON.stringify(song);await this.applyScene();
+    if(this.song!==song||this.view!==view||JSON.stringify(song)!==published)return;
+    this.renderLibrary();this.openAutoShow();
+   },'Analyse locale du spectacle…');
+  };
   $('asWatch').onclick=()=>this.run(async()=>{this.closeModal();await this.startGame('pv');},'Préparation du PV…');
   $('asExport').onclick=()=>{if(!p)return this.toast('Créer le spectacle avant de l’exporter.',true);root.PulseServices.download(JSON.stringify({format:'DIVA-PULSE-AUTO-SHOW',version:20,audioHash:song.audioHash||null,title:song.title,plan:p},null,2),song.title+'.pulseshow.json');};
  };
- app.analyzeAutoShow=async function(song){
-  const candidate=structuredClone(song);this.analysisAbort=new AbortController();const signal=this.analysisAbort.signal;$('cancelAnalysis').hidden=false;
+ app.analyzeAutoShow=async function(song,options=null){
+  const revision=JSON.stringify(song),candidate=structuredClone(song),request=options&&structuredClone(options),control=new AbortController();
+  this.analysisAbort=control;const signal=control.signal;$('cancelAnalysis').hidden=false;
   try{
    let buffer=this.buffers.get(song.id);
    if(!buffer){if(song.builtin){const demo=C.DEMOS.find(d=>d.id===song.demoId);await this.audio.init();const synth=C.synthDemo(demo);buffer=this.audio.fromSamples(synth.samples,synth.sampleRate);}else {const asset=await this.store.get('assets',song.audioAsset);if(!asset?.blob)throw Error('Audio absent : réimporter le fichier.');buffer=await this.audio.decode(asset.blob);}}
    // Built-in synthesis uses the same tested preparation path as playback.
    candidate.analysis=await this.audio.analyze(buffer,{signal,onProgress:(v,text)=>this.mappingProgress(v,text)});
    for(const f of candidate.scene.mmd?.files||[]){if(signal.aborted)throw Error('Analyse annulée.');if(!['model','motion'].includes(f.role))continue;const a=await this.store.get('assets',f.id);if(!a?.blob)throw Error('Média MMD absent : '+f.name);const bytes=await a.blob.arrayBuffer();f.info={...f.info};if(f.role==='motion')f.info.motionFeatures=A.motionFeatures(root.PulseMMD.parseVmd(bytes,{full:true}));else f.info.boneNames=(f.kind==='pmd'?root.PulseMMD.parsePmd(bytes,{full:true}):root.PulseMMD.parsePmx(bytes,{full:true})).bones.map(b=>b.name);}
-   if(signal.aborted)throw Error('Analyse annulée.');const next=A.prepare(candidate,{enabled:true,regenerate:true});$('cancelAnalysis').disabled=true;await this.store.put('songs',next);Object.assign(song,next);return next.scene.autoShow;
-  } finally {$('cancelAnalysis').hidden=true;$('cancelAnalysis').disabled=false;}
+   if(signal.aborted)throw Error('Analyse annulée.');unchanged(this,song,revision);
+   const next=request?requestedPlan(candidate,request):A.prepare(candidate,{enabled:true,regenerate:true});$('cancelAnalysis').disabled=true;
+   await this.store.put('songs',next);unchanged(this,song,revision);Object.assign(song,next);return next.scene.autoShow;
+  } finally {if(this.analysisAbort===control){$('cancelAnalysis').hidden=true;$('cancelAnalysis').disabled=false;}}
  };
  $('autoShowLibrary').onclick=()=>app.run(async()=>{
   const report=[];for(const song of app.songs){try{const before=JSON.stringify(song.scene);await app.ensureAutoShow(song);report.push({title:song.title,status:before===JSON.stringify(song.scene)?'conservé':'complété'});}catch(e){report.push({title:song.title,status:'erreur',message:e.message});}await new Promise(r=>setTimeout(r,0));}
@@ -20895,7 +20981,8 @@ root.PulseAutoShowApp=install;
             pos:a.pos.map((v,i)=>mix(v,b.pos[i])),rot:a.rot.map((v,i)=>mix(v,b.rot[i]))};
     }
     const outlineStyle=value=>(root.PulseMMDSurface||(typeof require==='function'&&require('./mmd-surface.js'))).outlineStyle(value);
-    const api={available,effects,prepare,restoreNames,setup,describe,attachment,pose,nativeMotion,outlineStyle};
+    const materialStyle=(value,files)=>(root.PulseMMDMaterials||(typeof require==='function'&&require('./mmd-materials.js'))).normalize(value,files);
+    const api={available,effects,prepare,restoreNames,setup,describe,attachment,pose,nativeMotion,outlineStyle,materialStyle};
     root.PulseMMDProject=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);
@@ -21934,14 +22021,49 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
     const difference=(a,b)=>a.map((x,i)=>x-b[i]);
     const normalize=v=>{const d=Math.hypot(...v)||1;return v.map(n=>n/d);};
     const radius=(a,b)=>Math.abs(a[0])*b[0]+Math.abs(a[1])*b[1]+Math.abs(a[2])*b[2];
+    function basis(camera){
+        const back=normalize(difference(camera.eye,camera.target));
+        const reference=camera.up||[0,1,0];
+        let right=[reference[1]*back[2]-reference[2]*back[1],reference[2]*back[0]-reference[0]*back[2],reference[0]*back[1]-reference[1]*back[0]];
+        if(Math.hypot(...right)<1e-8)right=Math.abs(back[1])>.9?[1,0,0]:[back[2],0,-back[0]];
+        right=normalize(right);
+        return {back,right,up:[back[1]*right[2]-back[2]*right[1],back[2]*right[0]-back[0]*right[2],back[0]*right[1]-back[1]*right[0]]};
+    }
+    function orthographic(camera,actors,props,aspect){
+        const {back,right,up}=basis(camera),span={lo:[Infinity,Infinity],hi:[-Infinity,-Infinity]};
+        let distance=Math.hypot(...difference(camera.eye,camera.target)),deep=0;
+        for(const actor of actors){
+            const offset=difference(actor.centre,camera.target);
+            for(const [k,axis] of [right,up].entries()){
+                const centre=dot(axis,offset),reach=radius(axis,actor.half);
+                span.lo[k]=Math.min(span.lo[k],centre-reach);span.hi[k]=Math.max(span.hi[k],centre+reach);
+            }
+            const z=dot(back,offset),reach=radius(back,actor.half);
+            distance=Math.max(distance,z+reach+.25);deep=Math.max(deep,reach-z);
+        }
+        if(!actors.length)return camera;
+        const ratio=Math.max(.1,aspect);
+        const half=Math.max(camera.orthographic,(span.hi[0]-span.lo[0])/(1.88*ratio),(span.hi[1]-span.lo[1])/1.88)+1e-8;
+        const shift=(k,extent)=>Math.max(span.hi[k]-extent,Math.min(span.lo[k]+extent,0));
+        const x=shift(0,.94*half*ratio),y=shift(1,.94*half);
+        const target=camera.target.map((n,k)=>n+x*right[k]+y*up[k]);
+        for(const prop of props){
+            const offset=difference(prop.centre,target);
+            if(Math.abs(dot(right,offset))<=radius(right,prop.half)+.45&&Math.abs(dot(up,offset))<=radius(up,prop.half)+.45)
+                distance=Math.max(distance,dot(back,offset)+radius(back,prop.half)+.35);
+        }
+        return {...camera,target,eye:target.map((n,k)=>n+back[k]*distance),orthographic:half,far:Math.max(camera.far||150,distance+deep+1)};
+    }
     // Each screen axis has two inequalities on the camera distance and one
     // freely adjustable shift perpendicular to the lens. Centre a moving
     // ensemble only as far as necessary, without changing its viewing angle.
     function fit(camera,actors,props,aspect){
+        if(camera.orthographic)return orthographic(camera,actors,props,aspect);
         const {eye,target,fov}=camera;
         const delta=difference(eye,target),back=normalize(delta);
-        const right=normalize([back[2],0,-back[0]]);
-        const up=[back[1]*right[2],back[2]*right[0]-back[0]*right[2],-back[1]*right[0]];
+        const axes=camera.up?basis(camera):null;
+        const right=axes?.right||normalize([back[2],0,-back[0]]);
+        const up=axes?.up||[back[1]*right[2],back[2]*right[0]-back[0]*right[2],-back[1]*right[0]];
         const tanV=.94*Math.tan(fov/2),tanH=tanV*Math.max(.1,aspect);
         const planes=[];
         for(const [axis,slope] of [[right,tanH],[up,tanV]])for(const sign of [-1,1])
@@ -21961,7 +22083,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
         // does not need a large zoom-out through an otherwise empty stage.
         const shift=(i,tan)=>tan*(Math.max(0,needs[i+1]-distance)-Math.max(0,needs[i]-distance));
         const x=shift(0,tanH);
-        const y=Math.max(shift(2,tanV),(.35-target[1])/up[1]);
+        const y=Math.max(shift(2,tanV),up[1]>1e-8?(.35-target[1])/up[1]:-Infinity);
         const aim=target.map((v,i)=>v+x*right[i]+y*up[i]);
         distance=Math.max(distance,needs[2]+y/tanV,needs[3]-y/tanV);
         if(back[2]>1e-8)distance=Math.max(distance,(4-aim[2])/back[2]);
@@ -23045,6 +23167,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
         '<label id="mdNameLabel">Cible<select id="mdName"></select></label></div>'+
         '<p id="mdKeyStatus"></p><div class="md-fields" id="mdParams"></div>'+
         '<details id="mdCurveBox"><summary>Interpolation vers cette clé</summary><label>Canal<select id="mdChannel"></select></label>'+
+        '<p>La transition arrive sur cette clé. Les coordonnées VMD sont arrondies au pas de 1/127 ; les valeurs affichées suivent ce qui sera exporté. Inscris la clé pour conserver la courbe dans le brouillon.</p>'+
         '<div id="mdCurve"></div></details><div class="buttons">'+
         '<button id="mdSet" class="primary">Inscrire la clé</button><button id="mdMove">Déplacer</button>'+
         '<button id="mdCopy">Copier</button><button id="mdPaste">Coller</button><button id="mdDelete">Supprimer</button></div>'+
@@ -23369,7 +23492,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
                 const v=Codec.curve(key,i,camera).map(x=>Math.max(0,Math.min(1,x/127)));
                 $('mdCurve').replaceChildren();
                 root.PulseHandles.curveEditor($('mdCurve'),v,points=>Codec.setCurve(key,i,points.map(x=>Math.round(x*127)),camera),
-                    'Courbe VMD · '+$('mdChannel').selectedOptions[0].text);
+                    'Courbe VMD · '+$('mdChannel').selectedOptions[0].text,{steps:127});
             }
             function readKey(){
                 const k=structuredClone(workingKey);
@@ -23844,6 +23967,8 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
         };
         const secondary=root.PulseSecondaryPhysics?.inspect(pmx.physics);
         const warnings=[...strings(m.warnings),...strings(secondary?.warnings)];
+        const pbrConfigured=count(parts,p=>!!p.materialPBR),pbrActive=physical&&submitted?pbrConfigured:0;
+        if(pbrConfigured&&!physical)warnings.push('Réglages PBR conservés, mais non appliqués par le rendu classique.');
         const rigid=parts.every(p=>p.skin?.rigid!==false);
         const singularBones=parts[0]?.skin?.singularCount||0;
         if(!rigid)warnings.push('Palette non rigide. Les sommets concernés utilisent le mélange de matrices et des normales corrigées.');
@@ -23865,6 +23990,8 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
             diffuse:count(parts,p=>!!p.texture),sphere:count(parts,p=>!!p.sphereTexture),
             ramp:count(parts,p=>!!p.toonTexture),shared:count(parts,p=>!p.toonTexture&&p.ramp>0),
             edges:submitted?trace.outlines:0,rigid,singularBones,
+            pbrConfigured,pbrActive,pbrNormalMaps:pbrActive?count(parts,p=>!!p.materialPBR?.normalSource):0,
+            pbrRoughnessMaps:pbrActive?count(parts,p=>!!p.materialPBR?.roughnessSource):0,
             anim,attachment:prop?{keys:m.attachment?.length||0}:null,physics,
             bodies:secondary?.bodies||0,layers:secondary?.clothLayers||0,
             clothDeformed:!!m.clothActive,warnings:[...new Set(warnings)]
@@ -23947,6 +24074,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
         const rows=[['Import',!m.checked?'Enregistré · ancien contrôle':missing?'Enregistré · '+quantity(missing,'texture')+' à compléter':'Enregistré · ressources vérifiées']];
         if(s){
             rows.push(['Rendu',s.renderer==='three'?'Three.js · matériaux physiques':'WebGL 2 classique']);
+            if(s.pbrConfigured)rows.push(['Réglages PBR',s.pbrActive+' / '+s.pbrConfigured+' actifs · '+s.pbrNormalMaps+' normales · '+s.pbrRoughnessMaps+' rugosités']);
             rows.push(['Dessin',s.state==='drawn'?display(s.triangles)+' / '+display(s.sourceTriangles)+' triangles · '+s.surfaces+' surfaces':
                 'Aucun envoi sur la dernière image']);
             const a=s.anim;
@@ -24136,7 +24264,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
         app.openModal('<div class="eyebrow">MMD / SUR CET APPAREIL</div><h2>DIAGNOSTIC DU PACK</h2>'+
             '<p>Un envoi au GPU confirme une commande de dessin. Vérifie le cadrage et le mouvement dans l’aperçu.</p>'+
             '<div class="buttons"><button id="inspectRefresh">Actualiser le relevé</button>'+
-            '<button id="inspectExport">Exporter le relevé JSON</button><button id="inspectContours">Personnaliser les contours</button></div>'+
+            '<button id="inspectExport">Exporter le relevé JSON</button><button id="inspectContours">Personnaliser les contours</button><button id="inspectMaterials">Personnaliser les matériaux PBR</button></div>'+
             '<p id="inspectSummary" role="status"></p><div id="inspectModels"></div>');
         document.getElementById('modal').classList.add('mmd-import-modal');
         const host=document.getElementById('inspectModels'),summary=document.getElementById('inspectSummary');
@@ -24168,6 +24296,7 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
         }
         document.getElementById('inspectRefresh').onclick=read;
         document.getElementById('inspectContours').onclick=()=>app.run(()=>openOutlines(app),'Ouverture des contours…');
+        document.getElementById('inspectMaterials').onclick=()=>app.run(()=>root.PulseMMDMaterials.open(app),'Ouverture des matériaux…');
         document.getElementById('inspectExport').onclick=()=>root.PulseServices.download(JSON.stringify({
             observation:data,import:pack.compatibilityReport||null
         },null,2),'DIVA_PULSE_RELEVE_MMD.json');
@@ -24177,6 +24306,209 @@ root.PulseMMDAudit={auditModel,selectedReport,attachDefault,canInherit};if(typeo
     root.PulseMMDInspection=api;
     if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis==='undefined'?window:globalThis);
+</script><script>/* Explicit, non-destructive PBR choices. Additional maps come only from pack blobs. */
+(function(root){
+    'use strict';
+    const presets={custom:{name:'Personnalisé',roughness:.62,metalness:0},skin:{name:'Peau',roughness:.54,metalness:0},
+        hair:{name:'Cheveux',roughness:.33,metalness:0},fabric:{name:'Tissu',roughness:.78,metalness:0},metal:{name:'Métal',roughness:.24,metalness:.78}};
+    const K=()=>root.PulseMMDCompat||(typeof require==='function'&&require('./mmd-compat.js'));
+    function normalize(value,files=null,count=4096){
+        if(value===undefined)return {version:1,materials:[]};
+        if(!value||value.version!==1||!Array.isArray(value.materials)||value.materials.length>4096)throw Error('Réglages PBR inconnus ou trop nombreux.');
+        const seen=new Set(),textures=new Map();
+        for(const f of files||[])if(f.role==='texture'){
+            const key=K().pathKey(f.name);textures.set(key,textures.has(key)?null:f.name);
+        }
+        const reference=name=>{
+            if(name===null)return null;
+            if(typeof name!=='string')throw Error('Carte PBR invalide.');
+            const key=K().pathKey(name);
+            if(files&&!textures.get(key))throw Error('Carte absente ou ambiguë dans le pack : '+name);
+            return files?textures.get(key):name;
+        };
+        const materials=value.materials.map(row=>{
+            if(!row||!Number.isInteger(row.index)||row.index<0||row.index>=count||seen.has(row.index)||
+                !Object.hasOwn(presets,row.preset)||![row.roughness,row.metalness].every(v=>Number.isFinite(v)&&v>=0&&v<=1)||
+                !Number.isFinite(row.normalScale)||row.normalScale<0||row.normalScale>4||!['opengl','directx'].includes(row.normalY))
+                throw Error('Matériau PBR invalide. Rugosité/métal 0–1, force des normales 0–4 attendus.');
+            seen.add(row.index);
+            return {index:row.index,preset:row.preset,roughness:row.roughness,metalness:row.metalness,normalScale:row.normalScale,
+                normalY:row.normalY,normalTexture:reference(row.normalTexture),roughnessTexture:reference(row.roughnessTexture)};
+        });
+        return {version:1,materials:materials.sort((a,b)=>a.index-b.index)};
+    }
+    function filesWithStyles(pack,changes){
+        if(!Array.isArray(changes)||changes.length>4)throw Error('Liste de modèles PBR invalide.');
+        const edits=new Map();
+        for(const {id,style} of changes){
+            if(edits.has(id)||!pack.files.some(f=>f.id===id&&f.role==='model'))throw Error('Modèle PBR inconnu ou dupliqué.');
+            edits.set(id,normalize(style,pack.files));
+        }
+        return pack.files.map(f=>{
+            if(!edits.has(f.id))return f;
+            const info={...f.info},style=edits.get(f.id);
+            if(style.materials.length)info.materialStyle=style;else delete info.materialStyle;
+            return {...f,info};
+        });
+    }
+    const bindings=new WeakMap(),caches=new WeakMap();
+    async function bind(app,pack=app.song?.scene?.mmd){
+        const stage=app.stage,owner=app.song,generation=stage.contextGeneration,token={};
+        bindings.set(stage,token);
+        const current=()=>bindings.get(stage)===token&&app.stage===stage&&app.song===owner&&!stage.gl?.isContextLost?.()&&
+            stage.contextGeneration===generation&&owner?.scene?.mmd?.id===pack?.id;
+        let cache=caches.get(stage);
+        if(!cache||cache.pack!==pack?.id||cache.generation!==generation){cache={pack:pack?.id,generation,sources:new Map()};caches.set(stage,cache);}
+        const models=stage.director?.models||[stage.custom],pending=[],requested=new Map();
+        for(const m of models){
+            if(!m?.pmx)continue;
+            const file=pack?.files?.find(f=>f.role==='model'&&f.name===m.name);
+            const style=normalize(file?.info?.materialStyle,pack?.files,m.parts.length);
+            pending.push({m,style});
+            for(const row of style.materials)for(const name of [row.normalTexture,row.roughnessTexture])if(name){
+                const f=pack.files.find(f=>f.role==='texture'&&f.name===name);requested.set(f.id,f);
+            }
+        }
+        await Promise.all([...requested].map(async([id,file])=>{
+            if(cache.sources.has(id))return;
+            const asset=await app.store.get('assets',id);
+            if(!asset?.blob)throw Error('Carte PBR absente du stockage : '+file.name);
+            if(current())cache.sources.set(id,{pulseMaterialSource:true,blob:asset.blob,tga:/\.tga$/i.test(file.name)});
+        }));
+        if(!current())return false;
+        const source=name=>name?cache.sources.get(pack.files.find(f=>f.role==='texture'&&f.name===name).id):null;
+        for(const {m,style} of pending){
+            const rows=new Map(style.materials.map(row=>[row.index,row]));
+            m.materialStyle=style;
+            m.parts.forEach((part,index)=>{
+                const row=rows.get(index);
+                if(row)part.materialPBR={...row,normalSource:source(row.normalTexture),roughnessSource:source(row.roughnessTexture)};
+                else delete part.materialPBR;
+            });
+        }
+        for(const id of cache.sources.keys())if(!requested.has(id))cache.sources.delete(id);
+        return true;
+    }
+    async function save(app,owner,guard,changes){
+        if(app.song!==owner||JSON.stringify(owner.scene)!==guard)throw Error('La scène a changé. Rouvre l’atelier des matériaux.');
+        const scene=owner.scene,files=filesWithStyles(scene.mmd,changes),candidate={...owner,scene:{...scene,mmd:{...scene.mmd,files}}};
+        const required=new Set(files.flatMap(f=>f.info?.materialStyle?.materials||[]).flatMap(r=>[r.normalTexture,r.roughnessTexture]).filter(Boolean));
+        await Promise.all([...required].map(async name=>{
+            const file=files.find(f=>f.role==='texture'&&f.name===name),asset=await app.store.get('assets',file.id);
+            if(!asset?.blob)throw Error('Carte PBR absente du stockage : '+name);
+        }));
+        if(app.song!==owner||JSON.stringify(owner.scene)!==guard)throw Error('La scène a changé pendant le contrôle des cartes.');
+        await app.store.atomic([['songs',candidate]]);
+        if(JSON.stringify(owner.scene)!==guard)return false;
+        owner.scene=candidate.scene;
+        if(app.song===owner)await bind(app);
+        return app.song===owner;
+    }
+    async function open(app){
+        const owner=app.song,pack=owner?.scene?.mmd;
+        if(!pack)throw Error('Ajoute un pack MMD avant de régler ses matériaux.');
+        const guard=JSON.stringify(owner.scene),files=pack.files.filter(f=>f.role==='model'),definitions=new Map(),drafts=new Map();
+        if(!files.length)throw Error('Aucun modèle PMX/PMD dans ce pack.');
+        for(const f of files){
+            const live=(app.stage.director?.models||[app.stage.custom]).find(m=>m?.packId===pack.id&&m.name===f.name);
+            let pmx=live?.pmx;
+            if(!pmx){const asset=await app.store.get('assets',f.id);if(!asset?.blob)throw Error('Modèle absent : '+f.name);
+                const b=await asset.blob.arrayBuffer();pmx=f.kind==='pmd'?root.PulseMMD.parsePmd(b,{full:true}):root.PulseMMD.parsePmx(b,{full:true});}
+            definitions.set(f.id,pmx);drafts.set(f.id,normalize(f.info?.materialStyle,pack.files,pmx.materials.length));
+        }
+        if(app.song!==owner||JSON.stringify(owner.scene)!==guard)throw Error('La scène a changé pendant l’ouverture.');
+        app.openModal('<div class="eyebrow">MMD / RENDU PHYSIQUE</div><h2>ATELIER DES MATÉRIAUX</h2>'+
+            '<p>Choisis un preset ou des valeurs personnalisées. La géométrie, les textures de couleur et leurs morphs restent ceux du modèle.</p>'+
+            '<fieldset id="materialWorkspace"><label>Modèle<select id="materialModel"></select></label>'+
+            '<label>Matériau<select id="materialPart"></select></label><label>Preset<select id="materialPreset"></select></label>'+
+            '<label>Rugosité<input id="materialRoughness" type="number" min="0" max="1" step="0.01"></label>'+
+            '<label>Métal<input id="materialMetalness" type="number" min="0" max="1" step="0.01"></label>'+
+            '<label>Carte de normales du pack<select id="materialNormal"></select></label>'+
+            '<label>Convention des normales<select id="materialNormalY"><option value="opengl">OpenGL · +Y</option><option value="directx">DirectX · −Y</option></select></label>'+
+            '<label>Force des normales<input id="materialNormalScale" type="number" min="0" max="4" step="0.05"></label>'+
+            '<label>Carte de rugosité du pack · canal vert<select id="materialRoughnessMap"></select></label>'+
+            '<p>Les cartes utilisent les UV du modèle. La rugosité multiplie le canal vert de la carte, en données linéaires. Aucune carte manquante n’est créée ni devinée.</p>'+
+            '<div class="buttons"><button id="materialPreview">Prévisualiser</button><button id="materialReset">Rétablir ce matériau</button>'+
+            '<button id="materialExport">Exporter les réglages JSON</button><button id="materialImport">Importer des réglages JSON</button></div>'+
+            '<input id="materialFile" type="file" accept=".json,application/json" hidden></fieldset>'+
+            '<p id="materialStatus" role="status" aria-live="polite"></p><img id="materialImage" alt="Aperçu du matériau physique" style="width:100%;height:auto" hidden>'+
+            '<div class="buttons"><button id="materialSave" class="primary">Enregistrer</button><button id="materialCancel">Annuler</button></div>');
+        const $=id=>document.getElementById(id),modal=$('modal'),status=$('materialStatus');
+        modal.classList.add('mmd-import-modal');let closed=false,saving=false;
+        const current=()=>!closed&&status.isConnected&&modal.open;
+        const protect=()=>{if(!current()||app.song!==owner||JSON.stringify(owner.scene)!==guard)throw Error('La scène a changé. Ferme puis rouvre l’atelier.');};
+        const message=(text,bad=false)=>{status.textContent=text;status.classList.toggle('mmd-alert',bad);};
+        const cleanup=()=>{if(closed)return;closed=true;modal.removeEventListener('close',onClose);bind(app).catch(e=>app.toast(e.message,true));};
+        function onClose(){if(!modal.open||!status.isConnected)cleanup();}
+        modal.addEventListener('close',onClose);
+        const changes=()=>[...drafts].map(([id,style])=>({id,style}));
+        const selection=()=>({id:$('materialModel').value,index:Number($('materialPart').value)});
+        function fields(){
+            const {id,index}=selection(),row=drafts.get(id).materials.find(r=>r.index===index);
+            $('materialPreset').value=row?.preset||'source';
+            $('materialRoughness').value=row?.roughness??.62;$('materialMetalness').value=row?.metalness??0;
+            $('materialNormalScale').value=row?.normalScale??1;$('materialNormalY').value=row?.normalY||'opengl';
+            $('materialNormal').value=row?.normalTexture||'';$('materialRoughnessMap').value=row?.roughnessTexture||'';
+            for(const name of ['materialRoughness','materialMetalness','materialNormalScale','materialNormalY','materialNormal','materialRoughnessMap'])$(name).disabled=!row;
+        }
+        function parts(){const m=definitions.get($('materialModel').value);$('materialPart').replaceChildren(...m.materials.map((v,i)=>new Option(v.name||'Matériau '+(i+1),i)));fields();}
+        function read(){
+            const {id,index}=selection(),preset=$('materialPreset').value,materials=drafts.get(id).materials.filter(r=>r.index!==index);
+            if(preset!=='source'){
+                for(const name of ['materialRoughness','materialMetalness','materialNormalScale'])if(!$(name).value||!$(name).checkValidity())throw Error('Valeur PBR hors limites.');
+                materials.push({index,preset,roughness:Number($('materialRoughness').value),metalness:Number($('materialMetalness').value),
+                    normalScale:Number($('materialNormalScale').value),normalY:$('materialNormalY').value,
+                    normalTexture:$('materialNormal').value||null,roughnessTexture:$('materialRoughnessMap').value||null});
+            }
+            drafts.set(id,normalize({version:1,materials},pack.files,definitions.get(id).materials.length));
+            message('Brouillon modifié. Prévisualise puis enregistre, ou annule.');
+        }
+        const action=(id,fn,event='onclick')=>$(id)[event]=async()=>{try{protect();await fn();}catch(e){if(current())message(e.message,true);}};
+        $('materialModel').replaceChildren(...files.map(f=>new Option(f.name,f.id)));
+        $('materialPreset').replaceChildren(new Option('Source · sans réglage PBR supplémentaire','source'),...Object.entries(presets).map(([id,p])=>new Option(p.name,id)));
+        const textures=pack.files.filter(f=>f.role==='texture');
+        for(const id of ['materialNormal','materialRoughnessMap'])$(id).replaceChildren(new Option('Aucune carte',''),...textures.map(f=>new Option(f.name,f.name)));
+        action('materialModel',parts,'onchange');action('materialPart',fields,'onchange');
+        action('materialPreset',()=>{
+            const p=presets[$('materialPreset').value];
+            if(p){$('materialRoughness').value=p.roughness;$('materialMetalness').value=p.metalness;}
+            read();fields();
+        },'onchange');
+        for(const id of ['materialRoughness','materialMetalness','materialNormalScale','materialNormalY','materialNormal','materialRoughnessMap'])action(id,read,'onchange');
+        action('materialReset',()=>{$('materialPreset').value='source';read();fields();});
+        action('materialPreview',async()=>{
+            read();if(!await bind(app,{...pack,files:filesWithStyles(pack,changes())}))throw Error('Aperçu remplacé par une autre scène.');protect();
+            const s=app.stage;
+            for(let i=0;i<30;i++){s.render(app.audio?.time||0,owner.bpm,{preview:true,opening:{width:640,height:360,tier:0}});
+                if(s.threeActive)break;await new Promise(r=>setTimeout(r,20));protect();}
+            if(!s.threeActive)throw Error(s.threeError||'Rendu Three.js non observé.');
+            $('materialImage').src=s.canvas.toDataURL('image/png');$('materialImage').hidden=false;message('Aperçu Three.js du brouillon. Aucun réglage enregistré.');
+        });
+        action('materialExport',()=>{read();const id=$('materialModel').value;
+            root.PulseServices.download(JSON.stringify({format:'diva-pulse-material-style',version:1,model:files.find(f=>f.id===id).name,style:drafts.get(id)},null,2),'DIVA_PULSE_MATERIAUX.json');});
+        action('materialImport',()=>$('materialFile').click());
+        action('materialFile',async()=>{
+            const file=$('materialFile').files[0];$('materialFile').value='';if(!file)return;
+            if(file.size>1048576)throw Error('Réglages JSON limités à 1 Mio.');
+            const raw=JSON.parse(await file.text());protect();const id=$('materialModel').value;
+            if(raw.format!=='diva-pulse-material-style'||raw.version!==1||raw.model!==files.find(f=>f.id===id).name)throw Error('Ces réglages ne correspondent pas au modèle choisi.');
+            drafts.set(id,normalize(raw.style,pack.files,definitions.get(id).materials.length));fields();message('Réglages importés dans le brouillon.');
+        },'onchange');
+        action('materialSave',async()=>{
+            if(saving)return;read();saving=true;$('materialWorkspace').disabled=true;$('materialSave').disabled=true;$('materialCancel').disabled=true;
+            try{if(await save(app,owner,guard,changes())&&current()){cleanup();app.closeModal();app.toast('Matériaux enregistrés pour ce morceau.');}}
+            finally{saving=false;if(current()){$('materialWorkspace').disabled=false;$('materialSave').disabled=false;$('materialCancel').disabled=false;}}
+        });
+        action('materialCancel',()=>{cleanup();app.closeModal();});parts();
+        const ready=app.stage.available&&app.stage.renderEngine==='three'&&app.stage.cinematicLighting!==false&&!app.stage.reducedEffects&&app.stage.quality>1;
+        $('materialPreview').disabled=!ready;
+        message(ready?'Les matériaux physiques utilisent Three.js. Les fichiers d’origine restent intacts.':
+            'Pour prévisualiser, choisir Cinéma détaillé · Three.js, Rendu cinéma et la qualité Équilibrée ou Haute. Le mode classique ignore ces réglages PBR.');
+        $('materialModel').focus();
+    }
+    root.PulseMMDMaterials={presets,normalize,filesWithStyles,bind,save,open};
+    if(typeof module!=='undefined')module.exports=root.PulseMMDMaterials;
+})(globalThis);
 </script><script>/* Optional VMD ensemble. The preflight and the saved scene use the same
  * aliases, rest poses, clip IDs and Director loader. No temporary writes. */
 (function(root){
@@ -24312,6 +24644,7 @@ function install(app){
  wrap('applyScene',async(old,...args)=>{
   const result=await old(...args);
   root.PulseMMDInspection.bindOutlines(app.stage,app.song?.scene?.mmd);
+  await root.PulseMMDMaterials.bind(app);
   return result;
  });
  let active=null,preview=null,animation=null,fence=null;
@@ -24813,6 +25146,7 @@ function preferences(raw={}, {strict=false}={}){
  if('soundSpace'in raw&&!['flat','speakers','headphones'].includes(raw.soundSpace))bad('soundSpace','flat');
  if('hallPreset'in raw&&!['stage','arena','rooftop','sakura','orbital','foundry','cathedral','abyss','greenhouse'].includes(raw.hallPreset))bad('hallPreset','stage');
  if('renderEngine'in raw&&!['webgl2','three'].includes(raw.renderEngine))bad('renderEngine','webgl2');
+ if('groupFraming'in raw&&!['auto','all','off'].includes(raw.groupFraming))bad('groupFraming','auto');
  if('judgmentProfile'in raw&&!['standard','accessible','precision'].includes(raw.judgmentProfile))bad('judgmentProfile','standard');
  if('hudSkin'in raw&&!['classic','v37','dusk','contrast','copper','lagoon'].includes(raw.hudSkin))bad('hudSkin','classic');
  if('touchLayout'in raw&&!['classic','large','split'].includes(raw.touchLayout))bad('touchLayout','classic');
@@ -27715,6 +28049,93 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             return Object.keys(result).length?result:null;
         }catch{return null}
     }
+    function hardwareInfo(gl){
+        const info={renderer:null,vendor:null,webgl:null,softwareRenderer:null,hardwareVerified:false};
+        try{
+            if(!gl||gl.isContextLost())return info;
+            const debug=gl.getExtension('WEBGL_debug_renderer_info');
+            info.renderer=gl.getParameter(debug?.UNMASKED_RENDERER_WEBGL||gl.RENDERER);
+            info.vendor=gl.getParameter(debug?.UNMASKED_VENDOR_WEBGL||gl.VENDOR);
+            info.webgl=gl.getParameter(gl.VERSION);
+            info.softwareRenderer=/swiftshader|llvmpipe|softpipe|software rasterizer/i.test(info.renderer||'')?true:debug&&info.renderer?false:null;
+        }catch{/* Driver information can be deliberately hidden. */}
+        return info;
+    }
+    class GpuSamples{
+        constructor(gl){
+            this.gl=gl;this.pending=[];this.active=null;this.values=new Samples();
+            this.disjointEvents=0;this.disjoint=false;this.discarded=0;this.skipped=0;
+            try{this.extension=gl?.getExtension('EXT_disjoint_timer_query_webgl2')}catch{/* Optional. */}
+            this.reason=this.extension?null:'timer-extension-unavailable';
+        }
+        clear(){
+            for(const q of this.pending){
+                if(!this.gl.isContextLost()&&this.gl.isQuery(q))this.gl.deleteQuery(q);
+                this.discarded++;
+            }
+            this.pending=[];
+        }
+        poll(){
+            const g=this.gl,e=this.extension;
+            if(!e||this.reason)return;
+            if(g.isContextLost()){this.reason='context-lost';this.clear();return;}
+            if(g.getParameter(e.GPU_DISJOINT_EXT)){
+                if(!this.disjoint)this.disjointEvents++;
+                this.disjoint=true;this.values=new Samples();this.clear();return;
+            }
+            this.disjoint=false;
+            while(this.pending.length&&g.getQueryParameter(this.pending[0],g.QUERY_RESULT_AVAILABLE)){
+                const q=this.pending.shift(),ns=g.getQueryParameter(q,g.QUERY_RESULT);
+                g.deleteQuery(q);
+                if(Number.isFinite(ns)&&ns>=0)this.values.add(ns/1e6);
+                else this.discarded++;
+            }
+        }
+        begin(){
+            this.poll();
+            const g=this.gl,e=this.extension;
+            if(this.reason||this.disjoint||this.active||this.pending.length>=8||g.getQuery(e.TIME_ELAPSED_EXT,g.CURRENT_QUERY)){
+                this.skipped++;return null;
+            }
+            const q=g.createQuery();
+            if(!q){this.skipped++;return null;}
+            g.beginQuery(e.TIME_ELAPSED_EXT,q);this.active=q;return q;
+        }
+        end(q){
+            if(!q||this.active!==q)return;
+            this.active=null;
+            if(this.gl.isContextLost()){this.reason='context-lost';this.discarded++;this.clear();return;}
+            this.gl.endQuery(this.extension.TIME_ELAPSED_EXT);this.pending.push(q);
+        }
+        summary(){
+            this.poll();
+            return {supported:!!this.extension,reason:this.reason,scope:'GPU scene submission commands',
+                disjointEvents:this.disjointEvents,discarded:this.discarded,pending:this.pending.length,
+                skipped:this.skipped,milliseconds:this.values.summary()};
+        }
+        fail(){
+            this.reason='timer-error';this.values=new Samples();
+            try{this.dispose()}catch{this.pending=[];this.active=null;}
+        }
+        lose(){
+            // Context loss invalidates names immediately. Do not retain them
+            // until the next sample: a paused take may already be restored.
+            this.reason='context-lost';this.values=new Samples();
+            this.discarded+=this.pending.length+(this.active?1:0);
+            this.pending=[];this.active=null;this.disjoint=false;
+        }
+        dispose(){
+            if(this.active){
+                const q=this.active;this.active=null;
+                if(!this.gl.isContextLost()){
+                    if(this.gl.getQuery(this.extension.TIME_ELAPSED_EXT,this.gl.CURRENT_QUERY)===q)this.gl.endQuery(this.extension.TIME_ELAPSED_EXT);
+                    if(this.gl.isQuery(q))this.gl.deleteQuery(q);
+                }
+                this.discarded++;
+            }
+            this.clear();
+        }
+    }
     class Session{
         constructor(app,classification){
             this.classification=classification;
@@ -27731,6 +28152,9 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.opening=app.stage.budget?.opening||[];
             this.skipped=app.stage.frameGate?.skipped||0;
             this.inputs=new Set();
+            this.hardware=hardwareInfo(app.stage.gl);this.backends=new Set();this.peakThreeBytes=0;
+            this.gpu=new GpuSamples(app.stage.gl);
+            if(this.gpu.extension)app.stage.gpuMeter=this.gpu;
             this.onPad=()=>this.disconnects++;
             this.state=()=>{if(this.ctx?.state==='suspended'||this.ctx?.state==='interrupted')this.interruptions++};
             root.addEventListener?.('gamepaddisconnected',this.onPad);
@@ -27752,6 +28176,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             if(s.budget?.hold&&!this.sceneHold)this.sceneHold={...s.budget.hold};
             if(!s.available||this.frame===s.frame)return;
             this.frame=s.frame;
+            this.backends.add(s.threeActive?'three':'webgl2');
             if(this.previousScene!==null)this.sceneInterval.add(ts-this.previousScene);
             this.previousScene=ts;
             this.animation.add(s.animationMs);
@@ -27761,6 +28186,8 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.draws=Math.max(this.draws,s.drawCalls||0);
             this.lodSavings+=s.trianglesSaved||0;
             const m=s.resources();
+            const three=s.threeActive?s.threeRenderer?.diagnostics():null;
+            this.peakThreeBytes=Math.max(this.peakThreeBytes,(three?.geometryBytes||0)+(three?.textureBytes||0));
             this.peakBytes=Math.max(this.peakBytes,m.geometryBytes+m.textureBytes+
                 (s.post?.bytes||0)+(s.shadow?.size||0)**2*4);
         }
@@ -27768,6 +28195,10 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             root.removeEventListener?.('gamepaddisconnected',this.onPad);
             this.ctx?.removeEventListener?.('statechange',this.state);
             const after=audioStats(this.ctx);
+            let gpu;
+            try{gpu=this.gpu.summary()}catch{this.gpu.fail();gpu=this.gpu.summary()}
+            try{this.gpu.dispose()}catch{this.gpu.fail();gpu=this.gpu.summary()}
+            finally{if(app.stage.gpuMeter===this.gpu)app.stage.gpuMeter=null;}
             let audio=null;
             if(this.start&&after&&this.ctx===app.audio.ctx){
                 const values={};
@@ -27780,6 +28211,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             return {format:'diva-pulse.session',version:1,classification:this.classification,
                 viewport:[root.innerWidth,root.innerHeight],dpr:root.devicePixelRatio||1,
                 touch:!!app.stage.touchDisplay,mode:this.mode,reason,
+                hardware:this.hardware,backends:[...this.backends],gpu,
                 inputs:[...this.inputs],disconnects:this.disconnects,pauses:this.pauses,
                 contextInterruptions:this.interruptions,sampleRate:this.ctx?.sampleRate||null,
                 audio,buffering:app.audio.buffering?.()??null,outputClock:!!app.settings?.outputClock,
@@ -27788,7 +28220,9 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 skippedSceneFrames:Math.max(0,(app.stage.frameGate?.skipped||0)-this.skipped),
                 sceneHold:this.sceneHold,opening:this.opening,
                 levels:this.tiers,peakModelAndEffectBytes:this.peakBytes,maxDrawCalls:this.draws,
-                trianglesSaved:this.lodSavings,models:app.stage.available?app.stage.resources().models:0};
+                trianglesSaved:this.lodSavings,models:app.stage.available?app.stage.resources().models:0,
+                peakThreeGeometryAndTextureBytes:this.peakThreeBytes,
+                memoryScope:'Estimates; Three environment, shadows and driver overhead excluded. Native and Three allocations can coexist.'};
         }
     }
     function install(app){
@@ -27805,6 +28239,8 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             output.textContent=d.total?
                 d.total+' intervalles affichés · médiane / p95 / p99 en ms sur les '+d.window+' derniers · '+values+
                 '. Scène 3D p95 · '+(scene.p95??'—')+' ms. Images par palier · '+last.levels.join(' / ')+
+                '. GPU p95 · '+(last.gpu.milliseconds.p95??'non mesurable')+
+                (last.hardware.softwareRenderer?'. Rendu logiciel détecté':'')+
                 (last.sceneHold?.afterMs===0?'. Décor fixé avant le décompte':
                     last.sceneHold?'. Décor fixé après '+(last.sceneHold.afterMs/1000).toFixed(1)+' s de jeu':'')+
                 '. Pauses · '+last.pauses+'. Interruptions du contexte audio · '+last.contextInterruptions+
@@ -27838,7 +28274,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
         };
         show();
     }
-    const api={Session,Samples,audioStats,install};
+    const api={Session,Samples,GpuSamples,hardwareInfo,audioStats,install};
     root.PulseSessionMeter=api;
     if(typeof module==='object'&&module.exports)module.exports=api;
 })(typeof globalThis==='undefined'?window:globalThis);
@@ -29230,7 +29666,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
 </script><script>(function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
-    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, steadyAudio: false, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, renderEngine: 'webgl2', concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, plainBackdrop: false, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
+    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, steadyAudio: false, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, renderEngine: 'webgl2', groupFraming: 'auto', concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, plainBackdrop: false, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
     const sceneDefault = stage => ({ cast: [P.defaultAvatar], costumes: ['classic', 'classic', 'classic'], stage: stage || 'arena', camera: 'auto', dance: 'idol', events: [], modelAsset: null, blend:.5,lights:true,spacing:1,modelRotation:0,modelScale:1 });
     function cleanScene(raw, fallback = 'arena') { if(raw?.secondaryPhysics27)raw={...raw,secondaryPhysics27:root.PulseSecondaryPhysics.normalize(raw.secondaryPhysics27)}; if(raw?.faceTrack)raw={...raw,faceTrack:root.PulseFace.validate(raw.faceTrack)}; const s = { ...sceneDefault(fallback), ...(raw || {}) }, stages = P.STAGES.map(x => x.id), cameras = ['auto', 'front', 'close', 'wide', 'orbit', 'high', 'tour'], dances = ['idol', 'step', 'wave', 'clap', 'reach', 'spin', 'pose']; s.cast = Array.isArray(s.cast) ? s.cast.filter(x => !!P.avatar(x)).slice(0, 3) : [P.defaultAvatar]; if (!s.cast.length)
         s.cast = [P.defaultAvatar]; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
@@ -29385,10 +29821,10 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             on('importLyrics', 'click', () => $('lyricsInput').click());
             on('lyricsInput', 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 await this.importLyrics(f); });
-            for (const id of ['musicVolume', 'sfxVolume', 'steadyAudio', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'renderEngine', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'plainBackdrop', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
+            for (const id of ['musicVolume', 'sfxVolume', 'steadyAudio', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'renderEngine', 'groupFraming', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'plainBackdrop', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
                     if (!id.includes('Volume')) {
-                        const value = el.type==='checkbox'?el.checked:id==='renderEngine'?el.value:Number(el.value), disabled = el.disabled;
+                        const value = el.type==='checkbox'?el.checked:['renderEngine','groupFraming'].includes(id)?el.value:Number(el.value), disabled = el.disabled;
                         if (['inputOffset','visualOffset'].includes(id) && (!el.value || !el.validity.valid)) {
                             el.value = this.settings[id];
                             this.toast('Utilise un nombre entier de −500 à +500 ms.', true);
@@ -29408,7 +29844,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                             el.disabled = disabled;
                         }
                         this.applySettings();
-                        if(['renderEngine','graphicsQuality','cinematicLighting'].includes(id))this.renderSettings();
+                        if(['renderEngine','groupFraming','graphicsQuality','cinematicLighting'].includes(id))this.renderSettings();
                         if (id === 'steadyAudio') root.PulseCalibration.renderProfiles(this);
                         return;
                     }
@@ -29712,6 +30148,8 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
             this.stage.cinematicLighting = s.cinematicLighting !== false;
             this.stage.setRenderEngine(s.renderEngine==='three'?'three':'webgl2');
             $('renderEngine').value=this.stage.renderEngine;
+            this.stage.groupFraming=['auto','all','off'].includes(s.groupFraming)?s.groupFraming:'auto';
+            $('groupFraming').value=this.stage.groupFraming;
             this.stage.concertDetails = s.concertDetails !== false;
             this.stage.haloIntensity=C.clamp(C.finite(s.haloIntensity,1),0,2);
             for(const name of ['hdrLighting','ambientOcclusion','contactShadows','deckReflections'])
@@ -29743,6 +30181,7 @@ root.PulseLive34={holds,install};if(typeof module!=='undefined')module.exports=r
                 (report.details ? (report.hdr?' Calcul HDR 16 bits.':' Calcul 8 bits.') +
                   (report.hdrFallback?' Repli · '+report.hdrFallback+'.':'') +
                   ' Post-traitement · '+report.postPasses+' passe(s).':'');
+            if(report?.framing?.actors)$('renderReport').textContent+=' Groupe MMD · '+report.framing.actors+' acteur(s), cadrage '+(report.framing.policy==='still'?'fixe':report.framing.policy==='all'?'protégé':report.framing.policy==='generated'?'automatique':'auteur')+'.';
             if(report?.resources){
                 const m=report.resources;
                 $('renderReport').textContent+=' Profil '+m.limits.name+' · palier '+report.level+'/2. '+

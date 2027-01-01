@@ -71,7 +71,7 @@ def sync(root=ROOT):
                          **{f'G{n}':sum(r[2]==priority and r[3]!='Fait' for r in rows) for n,priority in enumerate(['P0','P1','P2'],19)}}.items():
         write(current[cell], number, numeric=True)
     write(current['A3'], 'Révision parallèle V37 : critères reliés aux fonctionnalités et aux preuves actuelles. Les onglets de livraison antérieurs restent historiques.')
-    write(current['A25'], 'Preuves et limites : docs/validation/bible_parallel.json ; les tests logiciels ne certifient ni appareils physiques ni fidélité artistique officielle.')
+    write(current['A25'], 'Preuves et limites : docs/validation/bible_parallel.json et execution20.json ; les tests logiciels ne certifient ni appareils physiques ni fidélité artistique officielle.')
     write(current['A32'], 'PR : https://github.com/darknigthmare/Diva-Pulse/pull/20\nContrôle : tools/verify_pr37.py ; mêmes lignes dans Excel, JSON et CSV.')
     content['xl/worksheets/sheet1.xml'] = ET.tostring(summary, encoding='utf-8', xml_declaration=True)
     content['xl/worksheets/sheet2.xml'] = ET.tostring(main, encoding='utf-8', xml_declaration=True)

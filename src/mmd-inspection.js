@@ -43,6 +43,8 @@
         };
         const secondary=root.PulseSecondaryPhysics?.inspect(pmx.physics);
         const warnings=[...strings(m.warnings),...strings(secondary?.warnings)];
+        const pbrConfigured=count(parts,p=>!!p.materialPBR),pbrActive=physical&&submitted?pbrConfigured:0;
+        if(pbrConfigured&&!physical)warnings.push('Réglages PBR conservés, mais non appliqués par le rendu classique.');
         const rigid=parts.every(p=>p.skin?.rigid!==false);
         const singularBones=parts[0]?.skin?.singularCount||0;
         if(!rigid)warnings.push('Palette non rigide. Les sommets concernés utilisent le mélange de matrices et des normales corrigées.');
@@ -64,6 +66,8 @@
             diffuse:count(parts,p=>!!p.texture),sphere:count(parts,p=>!!p.sphereTexture),
             ramp:count(parts,p=>!!p.toonTexture),shared:count(parts,p=>!p.toonTexture&&p.ramp>0),
             edges:submitted?trace.outlines:0,rigid,singularBones,
+            pbrConfigured,pbrActive,pbrNormalMaps:pbrActive?count(parts,p=>!!p.materialPBR?.normalSource):0,
+            pbrRoughnessMaps:pbrActive?count(parts,p=>!!p.materialPBR?.roughnessSource):0,
             anim,attachment:prop?{keys:m.attachment?.length||0}:null,physics,
             bodies:secondary?.bodies||0,layers:secondary?.clothLayers||0,
             clothDeformed:!!m.clothActive,warnings:[...new Set(warnings)]
@@ -146,6 +150,7 @@
         const rows=[['Import',!m.checked?'Enregistré · ancien contrôle':missing?'Enregistré · '+quantity(missing,'texture')+' à compléter':'Enregistré · ressources vérifiées']];
         if(s){
             rows.push(['Rendu',s.renderer==='three'?'Three.js · matériaux physiques':'WebGL 2 classique']);
+            if(s.pbrConfigured)rows.push(['Réglages PBR',s.pbrActive+' / '+s.pbrConfigured+' actifs · '+s.pbrNormalMaps+' normales · '+s.pbrRoughnessMaps+' rugosités']);
             rows.push(['Dessin',s.state==='drawn'?display(s.triangles)+' / '+display(s.sourceTriangles)+' triangles · '+s.surfaces+' surfaces':
                 'Aucun envoi sur la dernière image']);
             const a=s.anim;
@@ -335,7 +340,7 @@
         app.openModal('<div class="eyebrow">MMD / SUR CET APPAREIL</div><h2>DIAGNOSTIC DU PACK</h2>'+
             '<p>Un envoi au GPU confirme une commande de dessin. Vérifie le cadrage et le mouvement dans l’aperçu.</p>'+
             '<div class="buttons"><button id="inspectRefresh">Actualiser le relevé</button>'+
-            '<button id="inspectExport">Exporter le relevé JSON</button><button id="inspectContours">Personnaliser les contours</button></div>'+
+            '<button id="inspectExport">Exporter le relevé JSON</button><button id="inspectContours">Personnaliser les contours</button><button id="inspectMaterials">Personnaliser les matériaux PBR</button></div>'+
             '<p id="inspectSummary" role="status"></p><div id="inspectModels"></div>');
         document.getElementById('modal').classList.add('mmd-import-modal');
         const host=document.getElementById('inspectModels'),summary=document.getElementById('inspectSummary');
@@ -367,6 +372,7 @@
         }
         document.getElementById('inspectRefresh').onclick=read;
         document.getElementById('inspectContours').onclick=()=>app.run(()=>openOutlines(app),'Ouverture des contours…');
+        document.getElementById('inspectMaterials').onclick=()=>app.run(()=>root.PulseMMDMaterials.open(app),'Ouverture des matériaux…');
         document.getElementById('inspectExport').onclick=()=>root.PulseServices.download(JSON.stringify({
             observation:data,import:pack.compatibilityReport||null
         },null,2),'DIVA_PULSE_RELEVE_MMD.json');

@@ -1,0 +1,371 @@
+{
+  "version": 1,
+  "criterion": "QA-08",
+  "scope": "Compatibilité visuelle technique des huit mondes procéduraux, avec les moteurs natif WebGL2 et Three réels ; complément des matrices classiques scène/HUD.",
+  "baseCodeSha": "5953cd8f0824034965538f51763fef8dfbe801e4",
+  "workingTreeDirty": true,
+  "buildSha256": "cab383fcbab50e4f324788ae2f0a074390d3beab276b2a25afc4a2d204fdc603",
+  "buildBytes": 3571553,
+  "standaloneIdentical": true,
+  "reference": {
+    "commit": "5953cd8",
+    "htmlSha256": "fb9ebde01c004ec79d4e1174146ec20b8566278fd1fba51d1c701177a4621d5e",
+    "mode": "Document HTML historique complet injecté ; aucune substitution isolée du script de rendu."
+  },
+  "execution": {
+    "test": "tests/studio_visual_matrix.py",
+    "command": "PULSE_STUDIO_REFERENCE=<index.html de 5953cd8> python tests/studio_visual_matrix.py",
+    "browser": "156.0.8078.79",
+    "renderer": "Chromium WebGL2 ANGLE SwiftShader ; Three.js hors ligne épinglé",
+    "browserCount": 1,
+    "browsersClosed": true,
+    "checksPassed": 6
+  },
+  "fixture": {
+    "viewport": [
+      480,
+      270
+    ],
+    "deviceScaleFactor": 1,
+    "clock": {
+      "epoch": "2026-01-01T00:00:00+00:00",
+      "pausedAt": "2026-01-01T01:00:00+00:00"
+    },
+    "cast": [
+      "ambra",
+      "prisme",
+      "silex"
+    ],
+    "layoutSeeds": {
+      "legacy": 514,
+      "extensions": 7319
+    },
+    "venueSeed": 37,
+    "tempo": 120,
+    "time": 2.75,
+    "camera": "wide",
+    "dance": "pose",
+    "adaptiveRendering": false,
+    "quality": 2,
+    "cinematicLighting": true,
+    "concertDetails": false,
+    "hdrLighting": true
+  },
+  "comparisonBudget": {
+    "meanAbsolute": 0.25,
+    "noiseThreshold": 8,
+    "significantRatio": 0.001,
+    "alphaPixels": 0
+  },
+  "result": {
+    "views": 16,
+    "viewsAccepted": 16,
+    "viewsPixelExact": 16,
+    "roundingControlsAccepted": 16,
+    "roundingChangedPixelsPerView": 127,
+    "roundingPeak": 1,
+    "actualRenderMutationsRejected": 8,
+    "restorationsPixelExact": 8,
+    "libraryUnchanged": [
+      true,
+      true
+    ],
+    "artifactsVerified": 96,
+    "pngFiles": 48,
+    "rawRgbaFiles": 48,
+    "glErrors": 0,
+    "actualThreeCompiled": true
+  },
+  "views": [
+    {
+      "engine": "webgl2",
+      "world": "arena",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "b84320cd6013ae44f764658be149850d27962df5e0bfc3e97ebb37bd46f948f9",
+      "referenceAndBuildPngSha256": "0e507071af16bb6f4fdd228ce9781c594955ca5890ca561fc15ae38aaefc8459"
+    },
+    {
+      "engine": "webgl2",
+      "world": "rooftop",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "4b1ab1957d06206a0ab8f570333d06e8c9f1147b6b22a6fbdc1fcdd0b4cc4795",
+      "referenceAndBuildPngSha256": "2f2680902e04caca0d69679c00d8cf078e2fa34a842f37602b1c4c2f685bc955"
+    },
+    {
+      "engine": "webgl2",
+      "world": "sakura",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "fc47b96e0af1f44d86081e189895473f5547c01d2d7bff51672ee0683222c1a4",
+      "referenceAndBuildPngSha256": "b11352b938d70e1014afdcd5c6b490adaa4d9beb13accab1f40b3991c48eed11"
+    },
+    {
+      "engine": "webgl2",
+      "world": "orbital",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "e5ae7ddef81ae6387166ac6c6bf097d5b7a0454ed635f6ff5e8b0b739482ded6",
+      "referenceAndBuildPngSha256": "4172cf52087c3e16801c3850f44fd009c1c54a62e68968e8cc223838493dd50e"
+    },
+    {
+      "engine": "webgl2",
+      "world": "foundry",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "8a3f719cceb488a3d28b3abfa4b76c48e8c4303e81a1edbf5d96fbd5002b417a",
+      "referenceAndBuildPngSha256": "9948f10061a321cc07da4d1cfc6bf30a32f392385bf084d486397e7ebb3e7796"
+    },
+    {
+      "engine": "webgl2",
+      "world": "cathedral",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "f5cd62494ef9b8781ec5f0b2450d5024bb37b1fecb1139ea1e4bd70f44ab8381",
+      "referenceAndBuildPngSha256": "2c90a3bec0e80c9e3c83f228c9c00755361391b570d323afd710be3ed1513d3a"
+    },
+    {
+      "engine": "webgl2",
+      "world": "abyss",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "b7f908b55903e756bafd19d93ae844c55e699ee733fd9d8f4ca3d8463380bbd4",
+      "referenceAndBuildPngSha256": "5b72a324a65b4197283805bb9be68201dd064f8aec67b221b6ffe8c3ad21282d"
+    },
+    {
+      "engine": "webgl2",
+      "world": "greenhouse",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "9da81441b15a41b01772ddd117474d8bb23bc1b47b9464c184cb33a480e83210",
+      "referenceAndBuildPngSha256": "3a4563f459b3059f6a218f67f2641376a1ab4b2aaf893a74c01114757cdc9d71"
+    },
+    {
+      "engine": "three",
+      "world": "arena",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "632aaf2a2688a23e35d1d4abee21865cf7e6de6cf69843668ac6b988063de87e",
+      "referenceAndBuildPngSha256": "b0ddf1724a4d84fefc9b5326472831ff18637094b5aa0de64b3aa64bc8750e92"
+    },
+    {
+      "engine": "three",
+      "world": "rooftop",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "ba579b1b4fea9eeb65f4ac7da2ce7a58a949190ca8fd53d59575ba08f176fe63",
+      "referenceAndBuildPngSha256": "b1515eca1b363ae8a9cdf80f68b9b54e3aebf7c0d0dabb038630b167639e92b8"
+    },
+    {
+      "engine": "three",
+      "world": "sakura",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "ca36b441a5d21cd296dc70cb8f33e659a7bf772f50f9a2a45e90d5b59b5773f0",
+      "referenceAndBuildPngSha256": "89e4424939aebfe10c69f6e15a90d202febeb4ec23ec2a9b3a632d61de893b81"
+    },
+    {
+      "engine": "three",
+      "world": "orbital",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "de84d9287404146fa41bd4f874fe2c73ac6ca2ee2e69bba84c6ca2f0c43c0800",
+      "referenceAndBuildPngSha256": "f36914c278ed305c0688d17fe3dfb707d9d6a6a6f1d18b5cd1eba454af626b72"
+    },
+    {
+      "engine": "three",
+      "world": "foundry",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "ef6ea69d195cbd3d473558d1a941cdb3b9e5289cb7b2936f2450bfbde3ae001a",
+      "referenceAndBuildPngSha256": "131b68bb0fa5e14b0670783c579c94e878f0805efb97398187ed1b23d378e9d4"
+    },
+    {
+      "engine": "three",
+      "world": "cathedral",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "4efb38954aab9aac2180cb47ac62b5ce735a7654fff4afa76055a3c8e8e14cf0",
+      "referenceAndBuildPngSha256": "ea21bf74b7916cca864d2a5a20d01c33b17a69cef3a019370a730c573f50aad6"
+    },
+    {
+      "engine": "three",
+      "world": "abyss",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "780ff390f1d8a1ccb73d74eae69b03bef33c2ec5ddba491c8ab8668282f2c72a",
+      "referenceAndBuildPngSha256": "128d67521f4649531e9ea192a497b8277b964a8a2e11a11153e3d4e8c59398bf"
+    },
+    {
+      "engine": "three",
+      "world": "greenhouse",
+      "changedPixels": 0,
+      "peak": 0,
+      "meanAbsolute": 0,
+      "accepted": true,
+      "referenceAndBuildRgbaSha256": "91fdff94b9fdbcfa3d0baf92a9575e3661de6cb975e9572590eaf7e6bfd80862",
+      "referenceAndBuildPngSha256": "70951d4a0d198db65fc85bd691f5b8b881a1dadb9c499d926e198404ce12875a"
+    }
+  ],
+  "mutations": [
+    {
+      "engine": "webgl2",
+      "world": "foundry",
+      "kind": "native-shader-color-uniform",
+      "changedPixels": 9551,
+      "peak": 146,
+      "meanAbsolute": 4.240329218106996,
+      "significantRatio": 0.06438271604938271,
+      "accepted": false,
+      "restoredChangedPixels": 0,
+      "mutatedRgbaSha256": "6af6355b7fdddc250386c2c9eec50574f315cb3d43ffa77ffbadce229fa4c716"
+    },
+    {
+      "engine": "webgl2",
+      "world": "cathedral",
+      "kind": "native-shader-color-uniform",
+      "changedPixels": 9551,
+      "peak": 144,
+      "meanAbsolute": 4.402829218106996,
+      "significantRatio": 0.07035493827160494,
+      "accepted": false,
+      "restoredChangedPixels": 0,
+      "mutatedRgbaSha256": "bc7cedf92836884a8e701f18d38b30ddc1c2d4011f4856d3f9d90c47d8227903"
+    },
+    {
+      "engine": "webgl2",
+      "world": "abyss",
+      "kind": "native-shader-color-uniform",
+      "changedPixels": 24597,
+      "peak": 146,
+      "meanAbsolute": 11.137929526748971,
+      "significantRatio": 0.1865817901234568,
+      "accepted": false,
+      "restoredChangedPixels": 0,
+      "mutatedRgbaSha256": "5968ba3498cbf69bb70985b0b780e4a62a5a60b7fcc5f6582ff0e504e281eb37"
+    },
+    {
+      "engine": "webgl2",
+      "world": "greenhouse",
+      "kind": "native-shader-color-uniform",
+      "changedPixels": 17179,
+      "peak": 145,
+      "meanAbsolute": 5.308999485596708,
+      "significantRatio": 0.1247608024691358,
+      "accepted": false,
+      "restoredChangedPixels": 0,
+      "mutatedRgbaSha256": "4855ac1aa9c8b6ca33a032ae116f6c3d3176984bd207999cea064a88f57bef3b"
+    },
+    {
+      "engine": "three",
+      "world": "foundry",
+      "kind": "three-material-color",
+      "changedPixels": 92830,
+      "peak": 83,
+      "meanAbsolute": 18.91795781893004,
+      "significantRatio": 0.7005632716049383,
+      "accepted": false,
+      "restoredChangedPixels": 0,
+      "mutatedRgbaSha256": "98e81a01dbcd6692ce9e7c029f218f7150672f2773f44a6a1050026d1a315e00"
+    },
+    {
+      "engine": "three",
+      "world": "cathedral",
+      "kind": "three-material-color",
+      "changedPixels": 93895,
+      "peak": 82,
+      "meanAbsolute": 24.178225308641974,
+      "significantRatio": 0.7094598765432099,
+      "accepted": false,
+      "restoredChangedPixels": 0,
+      "mutatedRgbaSha256": "1e128bc2dcee387e0258949d65c41c86d09bef6b710b4f69d1c88725101a3dd9"
+    },
+    {
+      "engine": "three",
+      "world": "abyss",
+      "kind": "three-material-color",
+      "changedPixels": 79247,
+      "peak": 79,
+      "meanAbsolute": 17.962960390946503,
+      "significantRatio": 0.5939969135802469,
+      "accepted": false,
+      "restoredChangedPixels": 0,
+      "mutatedRgbaSha256": "88e5ba0a9fd9e91ba6d6ffd5f5428b4052ec01e4443efef37b8eafede12760ca"
+    },
+    {
+      "engine": "three",
+      "world": "greenhouse",
+      "kind": "three-material-color",
+      "changedPixels": 90986,
+      "peak": 78,
+      "meanAbsolute": 23.035658436213993,
+      "significantRatio": 0.6514351851851852,
+      "accepted": false,
+      "restoredChangedPixels": 0,
+      "mutatedRgbaSha256": "7076446991b1eefbb2f1fec3f3e7351e58d10fe16a21d76e288f94eeabfe1b77"
+    }
+  ],
+  "sourceFingerprints": {
+    "src/stage.js": "ee48474666f504a4a6491afd4b1bc228c3f899d524c1c3e5d96077bd2051c922",
+    "src/stage-worlds.js": "ce2e89596c08fd7ba43556e31187bacd82479639481798319cd67b24ebd037d0",
+    "src/stage-layout.js": "77c1956f4c08c08a4293e38c06602891a2c5fca73195a9eb43ffe01c56b3a056",
+    "src/stage-horizon.js": "c7f6879a967ff3641957d927066096bafb2cb85ef0b3c8ec8ed2b50e819b74ea",
+    "src/stage-post.js": "c0778dff3ec57faf7852eac9c7281babfa751bb062266e447efb3cbf2b7dfda8",
+    "src/three-stage.js": "b8145f1924642b6540207eb2c0c26fc32a3319c5e4e761fcb1c6aeda4be6f156",
+    "src/studio-roster.js": "2ffec6d95d854664e6903d2f2d8509b2024806d8f50e72a51c667d83eefd742a",
+    "src/studio-geometry.js": "91bef6e526b9753b7912ecbf914eb99d5b511e4c15671dbc295849cc1fd0d215",
+    "src/performer-art.js": "c1b6ba1667433d070dc0684542f343ba39ae1646fcfd94c3f1e6b3519a57c807"
+  },
+  "sourcesMatchBuild": true,
+  "testAndDependencyFingerprints": {
+    "tests/studio_visual_matrix.py": "a760c176f60ecb477fd7ed5d417744bede7fb101ed33446ef749c0217999242d",
+    "tools/visual_metrics.js": "8e10fbc91dd5244511afc3e35f2039a72f2ae40e35d1452ca9216b75c5ee689e",
+    "vendor/three-source.json": "f4563cd3c08fec01bb125e40bb7f32461dadf3503c3a61f819c8018997935b92"
+  },
+  "evidence": {
+    "report": "studio-visual/comparison.json",
+    "reportSha256": "0ff7c2093dd05b089dc9e1a08e60a0e0228d0779b121265df1693b4e79b78031",
+    "artifactNaming": "<webgl2|three>-<world>-<reference|build|mutation|restored>.<png|rgba>",
+    "artifactsGeneratedByTest": true,
+    "rawImagesCommitted": false
+  },
+  "limits": [
+    "Référence technique figée au commit 5953cd8 ; une égalité avec cette base ne constitue pas une approbation artistique AAA ou une fidélité officielle Project DIVA.",
+    "Les trois acteurs Ambra, Prisme et Silex sont les créations procédurales du projet ; aucun modèle tiers, média protégé ni morceau importé.",
+    "Un instant, une caméra et un profil de qualité fixes par monde/moteur ; ce lot ne certifie pas toutes les animations, caméras, physiques ou ressources MMD.",
+    "Linux Chromium avec rendu logiciel SwiftShader ; aucun GPU physique ni appareil iOS/Android qualifié.",
+    "Les huit mutations sont appliquées aux vrais uniformes natifs ou aux matériaux Three des quatre nouveaux mondes ; les seize contrôles d’arrondi sont des contrôles numériques distincts.",
+    "Les captures PNG et RGBA restent des artefacts locaux/CI ; ce document conserve leurs empreintes et le hash du rapport détaillé, sans pixels embarqués."
+  ]
+}

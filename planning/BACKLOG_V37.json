@@ -123,14 +123,14 @@
       "DIR-09",
       "Director",
       "P2",
-      "À faire",
+      "Fait",
       "Tangentes et courbes visuelles",
       "Les clés proposent des interpolations prédéfinies.",
-      "Éditeur de courbes, poignées et visualisation des tangentes avec bornes.",
+      "Tangentes caméra Director et six canaux VMD : poignées bornées, précision 1/127 affichée, aperçu et annulation. Un refus synchrone/asynchrone ne remplace pas la courbe acceptée ; copie binaire et échantillonnage conservés.",
       "Modifier une transition caméra et reproduire son échantillonnage après export/import.",
-      "src/director-app.js ; src/director-edit.js ; src/director-core.js ; AUDIT_V28.json A33",
+      "src/stage-handles.js ; src/motion-desk.js ; tests/curve_commit.py ; tests/project/curve_commit.cjs ; docs/validation/courbes_verrous.json",
       "DIR-06",
-      "Non certifié ; critère à exécuter"
+      "13 contrôles navigateur et 39 régressions ; Chromium logiciel. Aucun changement de schéma VMD/Director."
     ],
     [
       "DIR-10",
@@ -422,14 +422,14 @@
       "MMD-07",
       "MMD et rendu",
       "P1",
-      "Partiel",
+      "Fait",
       "Interpolation VMD exhaustive",
       "Mouvements et caméra VMD sont présents ; couverture de toutes les variantes à compléter.",
-      "Établir des fixtures de courbes Bézier, axes et paramètres caméra/lumière.",
+      "640 échantillons indépendants sur VMD 1/2, douze courbes et dix canaux Bézier ; coordonnées, rotations, paramètres discrets et matrices comparés à Decimal/de Casteljau.",
       "Échantillons comparés à une référence indépendante à plusieurs instants.",
-      "src/mmd-core.js ; src/mmd-compat.js ; src/mmd-surface.js ; src/skinning.js ; src/stage.js ; AUDIT_V28.json A13–A24",
+      "tests/vmd_sampling.py ; tests/vmd_sample.cjs ; docs/validation/courbes_verrous.json",
       "MMD-14",
-      "Non certifié ; critère à exécuter"
+      "Tolérance 1e-6 ; erreur maximale observée 2.46e-10. Fixtures et instants déclarés ; pas de certification de toute motion tierce."
     ],
     [
       "MMD-08",
@@ -438,11 +438,11 @@
       "Partiel",
       "Matériaux et transparence",
       "Toon, sphères et matériaux sont partiels.",
-      "Matrice diffuse/alpha/culling/sphere/toon, ordre des surfaces et conflits de profondeur.",
+      "Rendu natif MMD et diagnostic des effets conservés. Le moteur Three accepte des cartes linéaires supplémentaires et des paramètres par surface ; le diagnostic distingue préréglages enregistrés et cartes actives.",
       "Captures transparentes sans disparition ; avertissement pour chaque effet ignoré.",
-      "src/mmd-core.js ; src/mmd-compat.js ; src/mmd-surface.js ; src/skinning.js ; src/stage.js ; AUDIT_V28.json A13–A24",
+      "src/three-stage.js ; src/mmd-materials.js ; src/mmd-inspection.js ; tests/project/three_stage.cjs ; tests/mmd_materials_workshop.py ; docs/validation/materiaux_pbr.json",
       "MMD-14",
-      "Non certifié ; critère à exécuter"
+      "13 contrôles atelier, annulation pixel exacte et reload/pulsebundle. Matrice exhaustive alpha/culling/sphere/toon sur modèles de production encore ouverte ; PBR ne garantit pas une équivalence MME."
     ],
     [
       "MMD-09",
@@ -474,14 +474,14 @@
       "MMD-11",
       "MMD et rendu",
       "P1",
-      "À valider",
+      "Fait",
       "Chemins et noms de texture multilingues",
       "Import de dossiers et résolution de chemins existent.",
-      "Tester Unicode, casse, espaces, noms japonais, séparateurs et collisions de noms.",
+      "Import ZIP réel : noms japonais, accents NFC, espaces, casse et chemins relatifs. Une référence ambiguë bloque la publication ; les textures liées restent identiques après rechargement.",
       "Textures correctement reliées ou manquantes explicitement signalées.",
-      "src/mmd-core.js ; src/mmd-compat.js ; src/mmd-surface.js ; src/skinning.js ; src/stage.js ; AUDIT_V28.json A13–A24",
+      "tests/texture_paths.py ; docs/validation/materiaux_pbr.json",
       "MMD-14",
-      "Non certifié ; critère à exécuter"
+      "13 contrôles HTTP/IndexedDB/décodeurs natifs sur Chromium. Corpus de contrôle original ; les fichiers tiers absents ne sont pas reconstruits."
     ],
     [
       "MMD-12",
@@ -539,14 +539,14 @@
       "MMD-16",
       "MMD et rendu",
       "P1",
-      "À valider",
+      "Partiel",
       "Quatre modèles lourds en scène",
       "Jusqu'à quatre danseurs sont possibles mais sans budget matériel certifié.",
-      "Mesurer décodage, animation, skinning, draw calls et RAM sur appareils cibles.",
+      "Quatre PMX distincts, 682384 triangles, trois profils de qualité et LOD 0/1/2 vérifiés. Avertissement avant commit, buffers partagés, ombres et libération contrôlés ; relevés CPU et mémoire V8 consignés.",
       "Budget par palier ; baisse de qualité sans désynchroniser le rythme.",
-      "src/mmd-core.js ; src/mmd-compat.js ; src/mmd-surface.js ; src/skinning.js ; src/stage.js ; AUDIT_V28.json A13–A24",
+      "tests/quartet.py ; tests/camera_stage.py ; tests/session_report.py ; docs/validation/execution20.json",
       "PER-02",
-      "Non certifié ; critère à exécuter"
+      "SwiftShader ; temps incluant une relecture GPU, pas de performance matérielle déduite. Quatre modèles de production et appareils cibles restent à mesurer."
     ],
     [
       "ANI-01",
@@ -656,14 +656,14 @@
       "ANI-09",
       "Animation et Auto Show",
       "P1",
-      "À valider",
+      "Fait",
       "Respect des pistes manuelles Auto Show",
       "Des verrous automatiques/manuels existent et doivent rester fiables dans tout parcours.",
-      "Étendre tests de régénération à toutes les combinaisons de verrous et restauration.",
+      "Cinq pistes protégées, 32 combinaisons de verrous, archive binaire et seconde régénération sans changement de clés. La réanalyse capture les réglages visibles avant await et refuse une révision devenue périmée.",
       "Aucune clé manuelle modifiée sans déverrouillage explicite.",
-      "src/autoshow-core.js ; src/autoshow-app.js ; src/motion-analysis.js ; src/motion-sync.js ; src/face-core.js ; src/stage.js",
+      "src/autoshow-app.js ; tests/project/curve_commit.cjs ; tests/v20-autoshow.test.cjs ; tests/show_expression.py ; tests/curve_commit.py ; docs/validation/courbes_verrous.json",
       "SAV-08",
-      "Non certifié ; critère à exécuter"
+      "Identité des partitions conservée. Un commit déjà terminé ne devient pas un rollback rétroactif ; les actions tardives ne rouvrent pas une autre vue."
     ],
     [
       "ANI-10",
@@ -682,14 +682,14 @@
       "ANI-11",
       "Animation et Auto Show",
       "P2",
-      "À faire",
+      "Fait",
       "Caméra contrainte par la scène",
       "Trajets automatiques existent, sans collision/occlusion universelle.",
-      "Bornes de cadrage, visibilité des danseurs, interdiction de traverser props et sol.",
+      "Bornes animées de quatre acteurs et accessoires ; sécurité de groupe facultative sur les prises MMD, perspective/orthographique et roulis conservés. Plans manuels inchangés par défaut ; option désactivable, clés jamais réécrites.",
       "Les quatre danseurs restent lisibles ; mode mouvement réduit respecté.",
-      "src/autoshow-core.js ; src/autoshow-app.js ; src/motion-analysis.js ; src/motion-sync.js ; src/face-core.js ; src/stage.js",
+      "src/camera-bounds.js ; src/stage.js ; tests/project/camera-bounds.cjs ; tests/camera_stage.py ; docs/validation/execution20.json",
       "ART-02",
-      "Non certifié ; critère à exécuter"
+      "Chaque sommet réellement animé contrôlé en paysage et portrait simulé ; caméra réduite fixe. Portée MMD et fixtures contrôlées ; budgets physiques séparés."
     ],
     [
       "ANI-12",
@@ -916,14 +916,14 @@
       "ART-01",
       "Scènes, accessoires et contenu",
       "P1",
-      "À faire",
+      "Partiel",
       "Personnages finaux autorisés",
       "Les mannequins et pendules sont des fixtures, pas un roster final.",
-      "Pipeline de validation et fiches de provenance pour modèles réellement destinés au jeu.",
+      "Atelier par matériau : choix explicites peau/cheveux/tissu/métal, rugosité, cartes de normales/rugosité fournies, conventions OpenGL/DirectX, aperçu et archives. Catalogue local de sept modèles et notices conservé ; Calne/Hagane authentiques et cartes finales restent ouverts.",
       "Chaque personnage a modèle, textures, rig, animations testées et droits documentés.",
-      "src/stage.js ; src/autoshow-core.js ; examples/ ; AUDIT_V28.json A34 et A39",
+      "src/mmd-materials.js ; tools/build_studio_pack.py ; docs/MATERIAUX_PBR_V37.md ; docs/validation/materiaux_pbr.json ; docs/validation/model_sources20.json",
       "MMD-14",
-      "Non certifié ; critère à exécuter"
+      "Pipeline logiciel vérifié sur Lumi CC0 et mires originales 2x2 ; aucune texture finale inventée. GUMI privé non redistribuable. Fidélité officielle AAA 1:1 et droits complets non établis."
     ],
     [
       "ART-02",
@@ -997,11 +997,11 @@
       "Partiel",
       "Budget de frame et priorité audio",
       "Les benchmarks synthétiques ne représentent pas une partie longue sur appareils.",
-      "V33 borne la nouvelle couche à 48 impacts, 12 voix audio et 96 buffers en cache. Budget de frame global et priorité audio sur matériel réel encore à mesurer. V34 prépare les buffers de la signature choisie avant la première note ; une substitution de contexte libère les anciennes voix avant le contrôle de capacité.",
+      "Relevé volontaire CPU/affichage/audio enrichi par temps GPU asynchrones si EXT_disjoint_timer_query_webgl2 disponible. File bornée à huit, résultats non prêts jamais lus, disjoint et perte de contexte invalident les mesures.",
       "Rapport p50/p95/p99, pas de sous-alimentation audio et paliers de qualité explicites.",
-      "src/stage.js ; src/secondary-physics.js ; src/bundle-core.js ; src/services.js ; AUDIT_V28.json A31 ; src/feedback33.js ; tests/v33.test.cjs ; tests/v33_browser_test.py ; qa/v33/feedback/results.json ; tests/v34.test.cjs",
+      "src/session-meter.js ; src/stage.js ; tests/project/gpu_meter.cjs ; tests/session_report.py ; docs/RELEVES_APPAREILS.md ; docs/validation/execution20.json",
       "QA-03",
-      "Non certifié ; critère à exécuter"
+      "Sur logiciel, aucun zéro audio ou GPU fabriqué quand le compteur manque. Matériel, sous-alimentation audio et latence acoustique restent à observer."
     ],
     [
       "PER-02",
@@ -1010,11 +1010,11 @@
       "Partiel",
       "Budgets mémoire/GPU par plateforme",
       "Le projet n'a pas de plafond réel certifié pour scènes lourdes.",
-      "Budgets logiciels de textures/géométrie/triangles et avertissements/paliers ; filtre anisotrope adaptatif. Le remplacement de modèle invalide le cache du propriétaire avant le premier rendu.",
+      "Budgets logiciels de textures/géométrie/triangles, avertissements et LOD ; remplacement de modèle invalide le cache du propriétaire. Relevé séparé des géométries/textures Three et indication des allocations natives coexistantes.",
       "Avertissement avant dépassement et repli contrôlé vers un rendu moins coûteux.",
-      "src/scene-resources.js ; src/texture-quality.js ; src/stage.js ; tests/texture_quality.py ; tests/resource_probe.py ; tests/scene_budget.cjs",
+      "src/session-meter.js ; src/texture-quality.js ; src/stage.js ; tests/texture_quality.py ; tests/quartet.py ; docs/RELEVES_APPAREILS.md",
       "MMD-16",
-      "Estimations et profils logiciels ; double stockage natif/Three expliqué. Plafonds RAM/GPU par appareil et quatre modèles de production restent à mesurer."
+      "Estimations, hors pilote/environnement/ombres Three. Plafonds RAM/VRAM par appareil et quatre modèles de production restent à mesurer ; aucun gain de vitesse annoncé."
     ],
     [
       "PER-03",
@@ -1085,14 +1085,14 @@
       "UX-02",
       "Interface et accessibilité",
       "P1",
-      "À valider",
+      "Partiel",
       "Navigation sans souris",
       "Director V29 améliore la sélection ; parcours complet non certifié.",
-      "Ordre de focus, retour de modale, labels, états désactivés et raccourcis cohérents.",
+      "Parcours clavier natif Chromium : sélection, ajout de morceau, édition, export, raccourcis et remappage. Le test attend le vrai retour de focus après reconstruction des préférences sans déplacer artificiellement le focus.",
       "Ajouter un morceau, modifier et exporter entièrement au clavier.",
-      "src/template.html ; src/style.css ; src/director.css ; src/app.js",
+      "tests/keyboard_studio.py ; tests/keyboard_director.py ; docs/QA_NAVIGATEURS_ACCESSIBILITE_V37.md ; docs/validation/browser_accessibility.json",
       "DIR-11",
-      "Non certifié ; critère à exécuter"
+      "Six groupes de contrôles. Le choix du fichier dans le dialogue système est fourni par le pilote ; OS/lecteurs d’écran et clavier Firefox restent à qualifier."
     ],
     [
       "UX-03",
@@ -1114,11 +1114,11 @@
       "À valider",
       "Lecteurs d'écran et annonces",
       "Des rôles et labels existent mais aucun audit assistif complet.",
-      "Tester annonces utiles, silence des mises à jour rapides et intitulés d'actions.",
+      "Contrôles DOM et axe séparés des lecteurs d’écran ; groupe des touches Académie nommé sémantiquement. Les règles incomplete restent visibles et les listes vides ne reçoivent aucun faux élément. Protocole humain NVDA/VoiceOver/Orca documenté.",
       "Parcours menus et montage compréhensible sans surcharge d'annonces.",
-      "src/template.html ; src/style.css ; src/director.css ; src/app.js",
+      "src/academy.js ; tests/mobile_views.py ; docs/QA_NAVIGATEURS_ACCESSIBILITE_V37.md ; docs/validation/browser_accessibility.json",
       "UX-02",
-      "Non certifié ; critère à exécuter"
+      "Aucune séance avec un lecteur d’écran dans ce lot. Les contrôles automatiques ne prouvent pas la compréhension ni l’absence de surcharge d’annonces."
     ],
     [
       "UX-05",
@@ -1163,14 +1163,14 @@
       "QA-02",
       "Tests et validation",
       "P1",
-      "À valider",
+      "Partiel",
       "Safari et Firefox réels",
       "Les passes actuelles sont Chromium/SwiftShader.",
-      "Tester imports, audio, encodages, rendu, exports et erreurs dans les autres moteurs.",
+      "Firefox ESR 153.5.1 et Chromium exécutent le parcours stockage/audio/score/MMD/seek/reload/HTML autonome. Versions, hashes de build et limites sont consignés. WebKitGTK échoue avant session sur un sous-processus système absent.",
       "Rapport par moteur/version ; aucune extrapolation de Chromium vers Safari.",
-      "tests/ ; qa/v29/ ; AUDIT_V28.json A35–A37",
+      "tests/other_engines.py ; tests/engine_driver.cjs ; docs/QA_NAVIGATEURS_ACCESSIBILITE_V37.md ; docs/validation/browser_accessibility.json",
       "SAV-03",
-      "Non certifié ; critère à exécuter"
+      "Aucun résultat Safari extrapolé de Chromium ou WebKitGTK. Clavier Firefox non qualifié ; réglage sandbox Firefox propre au banc cloud. Safari et autres configurations restent ouverts."
     ],
     [
       "QA-03",
@@ -1179,11 +1179,11 @@
       "À valider",
       "Appareils physiques et contrôleurs",
       "Pas de séance sur iPhone, Android, GPU intégré/dédié ou pads physiques.",
-      "Définir matrice et capturer versions, configuration, latences et anomalies.",
+      "Banc de relevé exportable prêt : identification WebGL, CPU/GPU séparés, provenance déclarative du matériel, paliers et compteurs audio manquants explicites. Le protocole décrit les essais physiques restants.",
       "Rapport par appareil et scénario ; tests de bureau simulés bien séparés.",
-      "tests/ ; qa/v29/ ; AUDIT_V28.json A35–A37",
+      "src/session-meter.js ; tests/session_report.py ; docs/RELEVES_APPAREILS.md ; docs/validation/execution20.json",
       "—",
-      "Non certifié ; critère à exécuter"
+      "Aucune séance physique exécutée dans ce lot ; hardwareVerified reste faux. Ordinateur GPU, téléphone, appareil Apple et manette réelle ne sont pas certifiés."
     ],
     [
       "QA-04",
@@ -1244,11 +1244,11 @@
       "Partiel",
       "Régression visuelle reproductible",
       "Des captures existent mais pas un contrôle exhaustif des écarts visuels.",
-      "50 références classiques exactes, 100 PNG vérifiés, horloge/seed/caméra fixes ; neuf mutations shader/CSS réelles rejetées. Budget de bruit contrôlé séparément, sans relâcher le zéro écart.",
+      "50 références classiques exactes, 100 PNG vérifiés, neuf mutations shader/CSS réelles rejetées. Matrice complémentaire des huit mondes en natif/Three : 16 vues identiques à 5953cd8, huit mutations réelles rejetées et restaurations vérifiées. Bruit contrôlé séparément sans relâcher le zéro écart.",
       "Un changement de shader ou CSS révèle les régressions pertinentes, pas le bruit GPU.",
-      "tools/check_visual_evidence.py ; tools/visual_metrics.js ; tests/scene_matrix.py ; tests/hud_matrix.py ; .github/workflows/quality.yml",
+      "tools/check_visual_evidence.py ; tools/visual_metrics.js ; tests/scene_matrix.py ; tests/hud_matrix.py ; tests/studio_visual_matrix.py ; .github/workflows/quality.yml ; docs/validation/studio_visual.json",
       "MMD-14",
-      "Classique achevé sur Chromium/SwiftShader ; références approuvées des nouveaux mondes et du PBR Three encore à établir."
+      "Compatibilité technique sur Chromium/SwiftShader, trio original et références figées ; approbation artistique des nouveaux mondes/PBR, assets de production et GPU physiques encore ouverts."
     ],
     [
       "PUB-01",
@@ -1785,10 +1785,10 @@
     ]
   ],
   "statusCounts": {
-    "Fait": 64,
-    "Partiel": 35,
-    "À faire": 20,
-    "À valider": 17
+    "Fait": 69,
+    "Partiel": 38,
+    "À valider": 12,
+    "À faire": 17
   },
   "scope": "V37 : récupération explicite et protection des brouillons Director ; capture et finalisation des prises, records sérialisés et replays isolés de la bibliothèque. SAV-08 et GAME-05 passent à Partiel ; ARC-04 reste Partiel. Résultats locaux confirmés : 1 398 tests Node, 10 contrôles lanceur et 81 nouveaux contrôles navigateur (45 récupération + 36 prises/replays). La gate de publication exige 365 contrôles navigateur. Application 37.0.0, bibliothèque V5 et schémas Director 19/20 ; matrice historique complète, identité universelle des anciens replays et qualification matérielle ouvertes.",
   "revision": "Réconciliation parallèle V37 ; voir planning/REVISION_PARALLELE_V37.json"

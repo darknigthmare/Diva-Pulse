@@ -8,6 +8,7 @@ function install(app){
  wrap('applyScene',async(old,...args)=>{
   const result=await old(...args);
   root.PulseMMDInspection.bindOutlines(app.stage,app.song?.scene?.mmd);
+  await root.PulseMMDMaterials.bind(app);
   return result;
  });
  let active=null,preview=null,animation=null,fence=null;

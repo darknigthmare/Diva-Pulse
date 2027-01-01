@@ -1,5 +1,7 @@
 # Révision parallèle de la bible V37
 
+Ce document conserve le bilan du lot `e4cd1f1`/`5953cd8`. Les compteurs actuels et les cinq critères clos ensuite figurent dans [le lot des vingt améliorations](EXECUTION_20_V37.md).
+
 Le suivi passe de **50 à 64 critères Fait sur 136**, soit **47,1 %** contre **36,8 %** auparavant. Les 25 lignes réconciliées comprennent 14 critères terminés dans leur périmètre et 11 critères étayés mais encore partiels. Les critères de validation, identifiants, dépendances et 50 acquis antérieurs restent conservés.
 
 | Statut | Nombre | Pourcentage |

@@ -11,9 +11,9 @@ import time
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = {
     "creation": (
-        "mapping_worker", "score_studio", "music_listen", "pulse_studio", "control_profiles", "vmd_sampling", "orbit_stage", "relay_stage", "pack_report", "director_paths", "motion_desk", "travel_desk",
+        "mapping_worker", "score_studio", "music_listen", "pulse_studio", "control_profiles", "vmd_sampling", "orbit_stage", "relay_stage", "pack_report", "director_paths", "motion_desk", "curve_commit", "travel_desk",
         "tempo_motion", "rehearsal", "dance_show", "director_gestures", "twist_gpu", "skin_ensemble", "three_stage", "three_glb", "dynamics_reference", "stage_worlds",
-        "parade", "dynamics_cadence", "acting_desk", "spoken_desk", "v25_browser_test", "lumi", "mmd_outlines_browser", "ensemble", "performers", "studio_sculpt", "flat_cast", "album",
+        "parade", "dynamics_cadence", "acting_desk", "spoken_desk", "v25_browser_test", "lumi", "mmd_outlines_browser", "mmd_materials_workshop", "ensemble", "performers", "studio_sculpt", "flat_cast", "album",
     ),
     "play": (
         "surface_book", "hdr_stage", "texture_quality", "house", "venue_lighting", "venue_orbit", "camera_stage", "session_report", "opening_frame", "note_tiles", "room_audio", "world_audio", "hud_layout", "take_report",
@@ -38,7 +38,7 @@ SUITES = {
     "live": ("keyboard_studio", "progression", "mmd_materials", "show_expression"),
     "concert": ("cloth_layers", "visemes", "career", "concert_feedback", "concert_post", "concert_mobile"),
     "studio": ("cloth_motion", "voice_cues", "career_xp", "crowd_feedback", "hud_custom", "stage_files", "mmd_append"),
-    "matrix": ("scene_matrix", "hud_matrix"),
+    "matrix": ("scene_matrix", "hud_matrix", "studio_visual_matrix"),
 }
 
 

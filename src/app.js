@@ -1,7 +1,7 @@
 (function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
-    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, steadyAudio: false, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, renderEngine: 'webgl2', concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, plainBackdrop: false, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
+    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, steadyAudio: false, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, renderEngine: 'webgl2', groupFraming: 'auto', concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, plainBackdrop: false, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
     const sceneDefault = stage => ({ cast: [P.defaultAvatar], costumes: ['classic', 'classic', 'classic'], stage: stage || 'arena', camera: 'auto', dance: 'idol', events: [], modelAsset: null, blend:.5,lights:true,spacing:1,modelRotation:0,modelScale:1 });
     function cleanScene(raw, fallback = 'arena') { if(raw?.secondaryPhysics27)raw={...raw,secondaryPhysics27:root.PulseSecondaryPhysics.normalize(raw.secondaryPhysics27)}; if(raw?.faceTrack)raw={...raw,faceTrack:root.PulseFace.validate(raw.faceTrack)}; const s = { ...sceneDefault(fallback), ...(raw || {}) }, stages = P.STAGES.map(x => x.id), cameras = ['auto', 'front', 'close', 'wide', 'orbit', 'high', 'tour'], dances = ['idol', 'step', 'wave', 'clap', 'reach', 'spin', 'pose']; s.cast = Array.isArray(s.cast) ? s.cast.filter(x => !!P.avatar(x)).slice(0, 3) : [P.defaultAvatar]; if (!s.cast.length)
         s.cast = [P.defaultAvatar]; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
@@ -156,10 +156,10 @@
             on('importLyrics', 'click', () => $('lyricsInput').click());
             on('lyricsInput', 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 await this.importLyrics(f); });
-            for (const id of ['musicVolume', 'sfxVolume', 'steadyAudio', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'renderEngine', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'plainBackdrop', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
+            for (const id of ['musicVolume', 'sfxVolume', 'steadyAudio', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'renderEngine', 'groupFraming', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'plainBackdrop', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
                     if (!id.includes('Volume')) {
-                        const value = el.type==='checkbox'?el.checked:id==='renderEngine'?el.value:Number(el.value), disabled = el.disabled;
+                        const value = el.type==='checkbox'?el.checked:['renderEngine','groupFraming'].includes(id)?el.value:Number(el.value), disabled = el.disabled;
                         if (['inputOffset','visualOffset'].includes(id) && (!el.value || !el.validity.valid)) {
                             el.value = this.settings[id];
                             this.toast('Utilise un nombre entier de −500 à +500 ms.', true);
@@ -179,7 +179,7 @@
                             el.disabled = disabled;
                         }
                         this.applySettings();
-                        if(['renderEngine','graphicsQuality','cinematicLighting'].includes(id))this.renderSettings();
+                        if(['renderEngine','groupFraming','graphicsQuality','cinematicLighting'].includes(id))this.renderSettings();
                         if (id === 'steadyAudio') root.PulseCalibration.renderProfiles(this);
                         return;
                     }
@@ -483,6 +483,8 @@
             this.stage.cinematicLighting = s.cinematicLighting !== false;
             this.stage.setRenderEngine(s.renderEngine==='three'?'three':'webgl2');
             $('renderEngine').value=this.stage.renderEngine;
+            this.stage.groupFraming=['auto','all','off'].includes(s.groupFraming)?s.groupFraming:'auto';
+            $('groupFraming').value=this.stage.groupFraming;
             this.stage.concertDetails = s.concertDetails !== false;
             this.stage.haloIntensity=C.clamp(C.finite(s.haloIntensity,1),0,2);
             for(const name of ['hdrLighting','ambientOcclusion','contactShadows','deckReflections'])
@@ -514,6 +516,7 @@
                 (report.details ? (report.hdr?' Calcul HDR 16 bits.':' Calcul 8 bits.') +
                   (report.hdrFallback?' Repli · '+report.hdrFallback+'.':'') +
                   ' Post-traitement · '+report.postPasses+' passe(s).':'');
+            if(report?.framing?.actors)$('renderReport').textContent+=' Groupe MMD · '+report.framing.actors+' acteur(s), cadrage '+(report.framing.policy==='still'?'fixe':report.framing.policy==='all'?'protégé':report.framing.policy==='generated'?'automatique':'auteur')+'.';
             if(report?.resources){
                 const m=report.resources;
                 $('renderReport').textContent+=' Profil '+m.limits.name+' · palier '+report.level+'/2. '+

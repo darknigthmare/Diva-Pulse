@@ -1,10 +1,12 @@
 # Suivi courant : V37
 
 Classeur : [DIVA_PULSE_MANQUANTS_V37.xlsx](DIVA_PULSE_MANQUANTS_V37.xlsx).
-136 points, 17 onglets et 16 tables : 64 faits dans leur périmètre (47,1 %), 35 partiels, 20 à faire, 17 à valider, soit 72 ouverts.
+136 points, 17 onglets et 16 tables : 69 faits dans leur périmètre (50,7 %), 38 partiels, 17 à faire, 12 à valider, soit 67 ouverts.
 Les [JSON](BACKLOG_V37.json) et [CSV](MANQUANTS_V37.csv) portent les mêmes 136 lignes que le classeur. Les versions V30–V36 et leurs rapports committés restent historiques.
 
 La [réconciliation parallèle](../docs/BIBLE_V37_REVISION_PARALLELE.md) actualise 25 critères sans changer leurs critères de validation ni leurs dépendances. [REVISION_PARALLELE_V37.json](REVISION_PARALLELE_V37.json) identifie les transitions et leurs limites. `tools/sync_backlog37.py` conserve les feuilles et formules historiques en synchronisant les trois formats.
+
+Le [lot des vingt améliorations](../docs/EXECUTION_20_V37.md) clôt cinq critères supplémentaires ; [EXECUTION_20_REVISION_V37.json](EXECUTION_20_REVISION_V37.json) conserve les transitions, preuves et limites. Les critères et dépendances restent identiques.
 
 Acquis V37 antérieurs : `SAV-08` passe de À valider à Partiel. Le Director protège les brouillons avant édition, y compris ceux d’un ancien pack : reprise compatible, export de la source, réassociation explicite des médias ou abandon. Les écritures refusées/annulées conservent la récupération ; les restaurations en copies gardent la provenance du brouillon. La matrice réelle complète des bibliothèques V22–V29 reste à qualifier.
 

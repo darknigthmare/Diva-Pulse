@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 import wave
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, TimeoutError as PlaywrightTimeoutError
 from scene_http import serve_build
 
 
@@ -22,6 +22,15 @@ def check(p, url):
     p.goto(url)
     p.wait_for_function('window.PulseApp && document.documentElement.dataset.live34Ready==="true" && !PulseApp.busy')
     press = p.keyboard.press
+
+    def wait_bindings(condition):
+        try:
+            p.wait_for_function(condition)
+        except PlaywrightTimeoutError as error:
+            state=p.evaluate("""()=>({keys:PulseApp.settings.keys,busy:PulseApp.busy,
+                remapping:PulseApp.remapping??null,active:document.activeElement?.outerHTML.slice(0,200),
+                warning:document.querySelector('#toast')?.innerText})""")
+            raise AssertionError('Keyboard remapping did not settle: '+json.dumps(state,ensure_ascii=False)) from error
 
     def go(selector, backwards=False):
         for _ in range(160):
@@ -139,16 +148,21 @@ def check(p, url):
     }""")
     press('f')
     p.evaluate('finishPreference()')
-    p.wait_for_function("!PulseApp.busy && PulseApp.settings.keys[0]==='KeyF' && PulseApp.settings.adaptiveRendering")
+    # Continue only when commit and reconstruction have restored the keyboard target.
+    wait_bindings("""!PulseApp.busy && PulseApp.settings.keys[0]==='KeyF' &&
+        PulseApp.settings.adaptiveRendering &&
+        document.activeElement.matches('#keyBindings .binding:first-child button')""")
     saved=p.evaluate("PulseApp.store.get('settings','preferences')")
     assert saved['adaptiveRendering'] and saved['keys'][:2]==['KeyF','KeyD']
     assert p.evaluate("PulseApp.settings.keys[1]==='KeyD'")
     assert 'Triangle, touche F' in p.locator('#keyBindings').aria_snapshot()
     press('Enter')
+    wait_bindings("PulseApp.remapping===0 && document.activeElement.matches('#keyBindings button')")
     press('F2')
+    wait_bindings("PulseApp.remapping===undefined && !PulseApp.busy && document.activeElement.matches('#keyBindings button')")
     assert p.evaluate("PulseApp.settings.keys[0]==='KeyF' && document.activeElement.matches('#keyBindings button')")
     assert 'réservée' in p.locator('#toast').inner_text()
-    print('PASS Tab exits remapping, key exchange, reserved key rejection and spoken key name')
+    print('PASS Tab exits remapping, key exchange, reserved key rejection and accessible key name')
     # Script the Gamepad API, including edges and a disconnect, at a frozen
     # audio cursor. This checks the actual app router, not a physical device.
     state = p.evaluate("""async()=>{

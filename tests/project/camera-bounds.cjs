@@ -6,7 +6,7 @@ const F=require('../../src/stage-framing.js'),B=require('../../src/camera-bounds
 const S=require('../../src/stage.js').math;
 const near=(x,y,eps=1e-6)=>assert.ok(Math.abs(x-y)<eps,x+' differs from '+y);
 function checkCorners(cam,aspect,items){
-    const vp=S.mul(S.cameraProjection(cam,aspect,cam.far),S.lookAt(cam.eye,cam.target));
+    const vp=S.mul(S.cameraProjection(cam,aspect,cam.far),S.lookAt(cam.eye,cam.target,cam.up));
     for(const {centre,half} of items)for(let mask=0;mask<=7;mask++){
         const [x,y,z]=centre.map((v,k)=>v+half[k]*(mask&(1<<k)?1:-1));
         const get=k=>vp[k]*x+vp[k+4]*y+vp[k+8]*z+vp[k+12];
@@ -66,4 +66,26 @@ test('World-space bounds use actual bone transforms, ignore unused joints, and s
     assert.equal(box,B.worldBox(model));
     model.root.hidden=true;
     assert.equal(B.worldBox(model),null);
+});
+
+test('Authored roll and orthographic lenses fit four envelopes without changing their source camera',()=>{
+    const actors=[-7,-2,3,9].map((x,i)=>({centre:[x,1+i*.7,i*1.3],half:[.8,1.8,.5]}));
+    for(const angle of [0,.5,1.2,2.1])for(const aspect of [.4,1,1.8])for(const ortho of [0,.6]){
+        const cam={eye:[1,3,7],target:[0,1.5,0],up:[Math.sin(angle),Math.cos(angle),0],fov:.64,orthographic:ortho};
+        const original=JSON.stringify(cam),safe=B.fit(cam,actors,[],aspect);
+        assert.equal(JSON.stringify(cam),original);
+        assert.deepEqual(safe.up,cam.up);
+        assert.equal(!!safe.orthographic,!!ortho);
+        checkCorners(safe,aspect,actors);
+    }
+});
+
+test('Orthographic safety increases its lens span and clears a prop at the lens',()=>{
+    const actor={centre:[0,1.5,0],half:[1,1.5,.4]};
+    const cam={eye:[0,1.5,8],target:[0,1.5,0],up:[0,1,0],fov:.64,orthographic:.2};
+    const prop={centre:[0,1.5,8],half:[.5,.5,.5]};
+    const safe=B.fit(cam,[actor],[prop],.5);
+    assert.ok(safe.orthographic>=2/.94);
+    assert.ok(safe.eye[2]>=8.85);
+    checkCorners(safe,.5,[actor]);
 });

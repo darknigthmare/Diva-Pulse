@@ -154,25 +154,49 @@
         return {host,ctx,line,handle,place,observe};
     }
 
-    function curveEditor(parent,points,apply,label='Transition'){
+    function curveEditor(parent,points,apply,label='Transition',{steps=1000}={}){
+        if(!Number.isInteger(steps)||steps<1||steps>1000000)throw Error('Précision de courbe invalide.');
         const panel=make('div','path-curve'),fields=make('div','path-fields');
         const {host,ctx,line,handle,place,observe}=plot(310,180,label);
         const status=make('output');
         status.setAttribute('aria-live','off');
+        const error=make('p','path-alert');error.setAttribute('role','status');error.hidden=true;
         const start=[26,154],end=[284,26];
-        let values=points.slice(),source=points.slice();
+        let values=points.slice(),source=points.slice(),accepting=false,revision=0;
+        const quantize=n=>Math.round(clamp(n,0,1)*steps)/steps;
+        const busy=state=>{
+            accepting=state;panel.setAttribute('aria-busy',String(state));
+            for(const control of panel.querySelectorAll('input,button'))control.disabled=state;
+        };
         const commit=()=>{
-            if(!values.some((v,i)=>v!==source[i]))return;
-            source=values.slice();apply(values.slice());
+            if(accepting||!values.some((v,i)=>v!==source[i]))return;
+            const next=values.slice(),token=++revision;
+            const settle=(accepted,reason)=>{
+                if(token!==revision)return false;
+                busy(false);
+                if(accepted===false){
+                    values=source.slice();draw();error.hidden=false;
+                    error.textContent='Courbe non modifiée. '+(reason?.message||'L’édition a été refusée.');
+                    return false;
+                }
+                source=next;values=next.slice();error.hidden=true;draw();return true;
+            };
+            try{
+                const result=apply(next.slice());
+                if(result&&typeof result.then==='function'){
+                    busy(true);return Promise.resolve(result).then(value=>settle(value),reason=>settle(false,reason));
+                }
+                return settle(result);
+            }catch(reason){return settle(false,reason);}
         };
         const reset=()=>{values=source.slice();draw();};
         const inputs=['X départ','Y départ','X arrivée','Y arrivée'].map((name,i)=>{
             const label=make('label','',name),input=make('input');
-            input.type='number';input.min=0;input.max=1;input.step=.001;
+            input.type='number';input.min=0;input.max=1;input.step=1/steps;
             label.append(input);fields.append(label);
             input.onchange=()=>{
                 const v=input.valueAsNumber;
-                if(Number.isFinite(v)){values[i]=round(clamp(v,0,1));commit();}
+                if(Number.isFinite(v)){values[i]=quantize(v);commit();}
                 draw();
             };
             return input;
@@ -181,7 +205,7 @@
         const handles=colors.map((color,i)=>{
             const j=i*2;
             function change(x,y){
-                values[j]=round(clamp(x,0,1));values[j+1]=round(clamp(y,0,1));draw();
+                values[j]=quantize(x);values[j+1]=quantize(y);draw();
             }
             return handle(label+(i?' · tangente finale':' · tangente initiale'),i?'B':'A',color,
                 (x,y)=>change((x-26)/258,(154-y)/128),commit,reset,
@@ -202,19 +226,23 @@
             const points=[a,b];
             place(points,colors).forEach((p,i)=>handles[i](...p,values[i*2]+' / '+values[i*2+1],points[i]));
             if(syncFields)inputs.forEach((v,i)=>v.value=values[i]);
-            const info='À mi-parcours · '+(mid*100).toFixed(1)+' %';
+            const samples=[.25,.5,.75].map(t=>Path.cubic(...values,t));
+            status.dataset.samples=JSON.stringify(samples);
+            status.dataset.steps=steps;
+            const info='Progression à 25 / 50 / 75 % · '+samples.map(v=>(v*100).toFixed(1)+' %').join(' / ')+
+                (steps===127?' · VMD : '+values.map(v=>Math.round(v*127)).join(', ')+' / 127':'');
             if(status.textContent!==info)status.textContent=info;
         }
         const presets=make('div','buttons');
         for(const [name,v] of [['Linéaire',[.25,.25,.75,.75]],['Doux',[.42,0,.58,1]],['Impulsion',[.17,.82,.22,1]]]){
-            const b=make('button','',name);b.onclick=()=>{values=v.slice();draw();commit();};
+            const b=make('button','',name);b.onclick=()=>{values=v.map(quantize);draw();commit();};
             presets.append(b);
         }
-        fields.append(presets,status);
+        fields.append(presets,status,error);
         panel.append(host,fields);parent.append(panel);draw();
         // Keyboard opening and layout can resize the plot before the field emits change.
         observe(()=>draw(false));
-        return {read:()=>values.slice(),set:p=>{source=p.slice();reset();}};
+        return {read:()=>values.slice(),set:p=>{revision++;busy(false);source=p.slice();error.hidden=true;reset();}};
     }
 
     const colors=['#74ecdf','#ffc778','#c7acff','#ff91bc'];

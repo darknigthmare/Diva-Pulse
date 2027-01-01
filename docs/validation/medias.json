@@ -21,7 +21,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "e0de3798c33487c1786baad6ff37ef7a55cd0d52385f2e3ef6228bbcc78b770f"
+          "sha256": "ee48474666f504a4a6491afd4b1bc228c3f899d524c1c3e5d96077bd2051c922"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -63,7 +63,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "e0de3798c33487c1786baad6ff37ef7a55cd0d52385f2e3ef6228bbcc78b770f"
+          "sha256": "ee48474666f504a4a6491afd4b1bc228c3f899d524c1c3e5d96077bd2051c922"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -105,7 +105,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "e0de3798c33487c1786baad6ff37ef7a55cd0d52385f2e3ef6228bbcc78b770f"
+          "sha256": "ee48474666f504a4a6491afd4b1bc228c3f899d524c1c3e5d96077bd2051c922"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -147,7 +147,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "e0de3798c33487c1786baad6ff37ef7a55cd0d52385f2e3ef6228bbcc78b770f"
+          "sha256": "ee48474666f504a4a6491afd4b1bc228c3f899d524c1c3e5d96077bd2051c922"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -189,7 +189,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "e0de3798c33487c1786baad6ff37ef7a55cd0d52385f2e3ef6228bbcc78b770f"
+          "sha256": "ee48474666f504a4a6491afd4b1bc228c3f899d524c1c3e5d96077bd2051c922"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -231,7 +231,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "e0de3798c33487c1786baad6ff37ef7a55cd0d52385f2e3ef6228bbcc78b770f"
+          "sha256": "ee48474666f504a4a6491afd4b1bc228c3f899d524c1c3e5d96077bd2051c922"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -1612,9 +1612,9 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 45968,
+          "bytes": 45981,
           "path": "src/academy.js",
-          "sha256": "c5a2353c4c5bf9c2ad274e619ddde71e5fa85c7cfbd59ddb1bb7485fb18d603b"
+          "sha256": "183926d7bafba92a99d0e24d0a5e0bdc22b773276e15e4d4b799d8ca0c11b7e5"
         }
       ],
       "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
@@ -1743,9 +1743,9 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 151933,
+          "bytes": 153253,
           "path": "src/stage.js",
-          "sha256": "e0de3798c33487c1786baad6ff37ef7a55cd0d52385f2e3ef6228bbcc78b770f"
+          "sha256": "ee48474666f504a4a6491afd4b1bc228c3f899d524c1c3e5d96077bd2051c922"
         },
         {
           "bytes": 8176,
@@ -1783,9 +1783,9 @@
           "sha256": "c0778dff3ec57faf7852eac9c7281babfa751bb062266e447efb3cbf2b7dfda8"
         },
         {
-          "bytes": 35776,
+          "bytes": 36347,
           "path": "src/three-stage.js",
-          "sha256": "1e44b62bd5ea8f5ca9fe7a600d08d13795f0b044d97bbce8d79952d64cc79c54"
+          "sha256": "b8145f1924642b6540207eb2c0c26fc32a3319c5e4e761fcb1c6aeda4be6f156"
         },
         {
           "bytes": 3898,
@@ -1894,9 +1894,9 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 103443,
+          "bytes": 103967,
           "path": "src/app.js",
-          "sha256": "927bb42bfcb8c56204554f6935bea30f94b523420088fb31844f2386cad01c34"
+          "sha256": "ed55c68171661dba337ecf6d18cac43c3dd958cdfd9963113daa722884d23bb9"
         },
         {
           "bytes": 24167,

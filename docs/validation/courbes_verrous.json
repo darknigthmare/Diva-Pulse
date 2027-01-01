@@ -1,0 +1,169 @@
+{
+  "version": 1,
+  "baseCodeSha": "5953cd8f0824034965538f51763fef8dfbe801e4",
+  "workingTreeDirty": true,
+  "buildSha256": "7043d22c0d6f9a03fc0a2a25888092b7ab30ea580364a57ce280260b0427afb7",
+  "buildBytes": 3571010,
+  "renderer": "Chromium WebGL2 ANGLE SwiftShader",
+  "browser": "156.0.8078.79",
+  "sourceFingerprints": {
+    "src/stage-handles.js": "78583710af5e57cf3dc2e90ff7569bd93b679f1fc898ac451f26b7d9d59cb869",
+    "src/motion-desk.js": "10e17793317504774c952f91b7f77a1bf8b0e782076c63dea89aa810777736df",
+    "src/director-app.js": "a4d56e5b0319338786181216147a9b0edda5f95136920d46e89ee911955f059b",
+    "src/autoshow-app.js": "36d6a8404546923340a69298bf1f11d09c65a359dcf7d07918c8b3d46c64fcfe",
+    "src/stage-path.js": "b0e9f6e616a9d36504a31dc50004b5392092a1cd5bfef412ea0505dafa72811d",
+    "src/motion-codec.js": "2bcb0b315ff3a7128f7256bbe64887d9ac41b4b62d2a671230ba3aae609e4853",
+    "src/mmd-core.js": "d69980c32055d857a40d37c6c0cfb2db8f762eb8e01b621b46edf7671f2170e3",
+    "src/director-core.js": "b5c8ba56010454124b957f7e64e448e4d16df36cf8ea1adacdaf4b4cb40300a3",
+    "src/autoshow-core.js": "ac41e69fe9126d973bf3809503091b152a958ea0965cd6a9f24d9169474bd733",
+    "src/bundle-core.js": "d3cadc963184837eae785b64c9ae18f556f63fc7553ec428e20f3c397c0aa0b5",
+    "src/stage.js": "dbfafeef25f7912f510d4b807727f1d005a5788cf46dc3c8069b5e7ce0cff22d"
+  },
+  "testFingerprints": {
+    "tests/project/curve_commit.cjs": "e189e5ae1622cbb50182340dbcde7c3e617bba533c3711d06ac5842f12ba8949",
+    "tests/curve_commit.py": "a341e8f804c02966c080861b99c084128af8a825374dd704faec55b2cf9d9578",
+    "tests/project/paths.cjs": "3cd681d6dedc7053c8fdfb8a71f11ef79b1e623bf25cf19cfbad42fc8a2230b6",
+    "tests/project/handles.cjs": "265f8c94a17f665c3ecb416654ce0c2e019a2cb9338bfade5382049eb34d136a",
+    "tests/v20-autoshow.test.cjs": "19a55f0c2fd77188fb4eea59de18660d6bf8b74c7b8fe411533a7f7821c0b086",
+    "tests/show_expression.cjs": "69beaf744e2a4f83deb621103bfe3358ef0903409348d774129e03ce78c7c874",
+    "tests/director_paths.py": "e78df8f92e5dc7ccb0bcda8b98ca00db38baba77877d8fc73f4bb1b7dac42af2",
+    "tests/motion_desk.py": "641d770698d15abc1deae80bcb0a058fcd56541dcfddc6b84a859c6cff44fc42",
+    "tests/show_expression.py": "326ff66280ad1f8c6117ea0ee9e8ff12bcb5f1877e214f83f5af8b9e2f17adc2",
+    "tests/vmd_sampling.py": "8702a1aabf9319f8422685225a3622930c91faf76a1e66174725ec475198d96d",
+    "tests/vmd_sample.cjs": "ee1207406f58a37ab3c826bae60af63dcface60a81a55c1b530ea2edd2e94360"
+  },
+  "sourceMatchesBuild": true,
+  "criteria": {
+    "DIR-09": {
+      "scope": "Édition de tangentes caméra bornées, précision VMD affichée, annulation et refus sans adoption, copie binaire et échantillonnage conservés.",
+      "browserChecks": 13,
+      "cameraBinaryRoundTrip": {
+        "curves": true,
+        "bytes": true,
+        "error": 0
+      },
+      "samplesBeforeAfterVmd": 601,
+      "directorJsonSamples": 200
+    },
+    "ANI-09": {
+      "scope": "Cinq pistes protégées, 32 combinaisons de verrous après régénération, archive binaire et seconde régénération ; paramètres visibles capturés avant attente ; révisions périmées refusées.",
+      "lockCombinations": 32,
+      "tracks": [
+        "stage",
+        "choreography",
+        "formations",
+        "camera",
+        "lighting"
+      ],
+      "analysisRaces": {
+        "outcomes": [
+          true,
+          true
+        ],
+        "writes": 0
+      }
+    },
+    "MMD-07": {
+      "scope": "VMD 1/2, fixtures binaires indépendantes, 12 formes de courbes et dix canaux Bézier plus propriétés discrètes ; référence Decimal/de Casteljau et puissances de quaternions.",
+      "reference": {
+        "samples": 640,
+        "curves": 12,
+        "versions": {
+          "1": "68a8b557f382f556f344e928586ec229d72a251dd923f2c059dae375ea9d88d2",
+          "2": "fdff08bbe06219331172622504e0b3008b5b878d6a4cf24346a994ae829c7192"
+        },
+        "tolerance": 1e-06,
+        "maximalErrors": {
+          "bone": 2.670826182523035e-11,
+          "rotation": 4.503248645228889e-12,
+          "morph": 1.1102230246251565e-16,
+          "target": 1.6797674362578618e-12,
+          "euler": 7.06669012546603e-12,
+          "camera": 2.452225089912611e-10,
+          "eye": 1.5635714716960628e-10,
+          "up": 6.1601951472128416e-12,
+          "projection": 3.0843595956668636e-11,
+          "light": 1.5700924586837752e-16,
+          "direction": 1.2412670766236366e-16,
+          "shadow": 1.3877787807814457e-17
+        },
+        "discreteSwitches": 3200
+      }
+    },
+    "UX-06": {
+      "scope": "Preuve ciblée : refus synchrone/asynchrone explicite, contrôles libérés et tentative de sauvegarde relançable. Le lot ne certifie pas tous les états d’erreur du jeu."
+    }
+  },
+  "executed": {
+    "node": {
+      "command": "node --test --test-reporter=tap tests/project/curve_commit.cjs tests/project/paths.cjs tests/v20-autoshow.test.cjs tests/show_expression.cjs tests/project/handles.cjs",
+      "tests": 71,
+      "passed": 71,
+      "failed": 0
+    },
+    "newBrowser": {
+      "test": "tests/curve_commit.py",
+      "passed": 13,
+      "checks": [
+        "Explicit rejection restores the accepted tangent and leaves the controls usable",
+        "A thrown curve edit is explained without an uncaught page error",
+        "An asynchronous decision disables only its curve controls",
+        "Rejected asynchronous edits release the controls and retain the original value",
+        "Accepted asynchronous edits adopt the value and show actual curve samples",
+        "All six camera channels display the exact VMD quantization before key insertion",
+        "The downloaded binary camera retains six curves, exact bytes and 241 renderer samples",
+        "Undo and redo restore the exact binary camera edit",
+        "A refused commit preserves the owner, original assets and a retryable draft",
+        "Explicit retry commits a new camera copy without changing the note chart",
+        "A delayed Auto Show analysis cannot overwrite manual locks or a same-ID replacement",
+        "Reanalysis captures every visible lock and option before its first asynchronous wait",
+        "A cold IndexedDB reload restores the saved camera tangent bytes"
+      ]
+    },
+    "browserRegressions": [
+      {
+        "scenario": "director_paths",
+        "checks": 14,
+        "exitCode": 0,
+        "build": "7043d22c0d6f9a03fc0a2a25888092b7ab30ea580364a57ce280260b0427afb7",
+        "buildUnchanged": true
+      },
+      {
+        "scenario": "motion_desk",
+        "checks": 23,
+        "exitCode": 0,
+        "build": "7043d22c0d6f9a03fc0a2a25888092b7ab30ea580364a57ce280260b0427afb7",
+        "buildUnchanged": true
+      },
+      {
+        "scenario": "show_expression",
+        "checks": 2,
+        "exitCode": 0,
+        "build": "7043d22c0d6f9a03fc0a2a25888092b7ab30ea580364a57ce280260b0427afb7",
+        "buildUnchanged": true
+      }
+    ],
+    "independentReference": {
+      "test": "tests/vmd_sampling.py",
+      "samples": 640,
+      "tolerance": 1e-06
+    }
+  },
+  "artifactFingerprints": {
+    "browser/curve-commit.json": "8fd5030483ad4e266c46d467c17e3212e8d67d6af5cda27b5a7d2d5a6863863a",
+    "browser-regressions.json": "b00c9a13f2d4939d30e42d3bc410c1722532c4fa6bbda64865dcf1d57b87786f",
+    "vmd-trajectory.json": "e7c2cc44f8d2a670d12ecd32e1784872cd3131592bc3dc9d2443948354922491",
+    "units.log": "096bf7681a5723a51eeb00d22c4d23da2919a46d57e5b1dd03506346a2be9a40",
+    "browser/curve-camera-committed.png": "882aac271e8d8fece55717b39aa975a23e6d07c5d4e6d349d12569493996c535"
+  },
+  "limits": [
+    "Rendu logiciel sur Linux ; aucun GPU mobile, latence acoustique ou périphérique physique qualifié.",
+    "Orbite est une fixture originale CC0 ; les caractères, notices et sources des modèles d’auteurs ne changent pas.",
+    "Les coordonnées VMD restent quantifiées sur 0–127 ; aucun nouveau schéma de fichier.",
+    "Le contrôle d’édition adopte undefined comme acceptation historique et false comme refus explicite ; les promesses sont traitées sans bloquer toute la modale.",
+    "Les gardes refusent une analyse devenue périmée avant écriture et empêchent la publication en mémoire d’un résultat tardif après modification. Un commit déjà terminé ne devient pas un rollback transactionnel rétroactif.",
+    "Les 640 mesures indépendantes concernent les fixtures/instants déclarés ; elles ne certifient pas toute motion tierce ou une fidélité officielle Project DIVA.",
+    "Les nombres de tests Node, contrôles de parcours et échantillons numériques restent distincts ; ils ne sont pas un pourcentage de finition commerciale."
+  ],
+  "browsersClosed": true
+}

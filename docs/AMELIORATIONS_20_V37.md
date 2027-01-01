@@ -1,5 +1,7 @@
 # Vingt améliorations pour Diva Pulse V37
 
+Le [bilan d’exécution des vingt propositions](EXECUTION_20_V37.md) détaille les fonctions livrées, les preuves et les limites restantes.
+
 Ces propositions prolongent les fonctions existantes et renvoient aux critères de la bible. Leur présence ici ne valide aucun critère. Le [suivi JSON](../planning/BACKLOG_V37.json), son CSV et son classeur restent la référence.
 
 | Nº | Amélioration proposée | Critères | Résultat attendu |
