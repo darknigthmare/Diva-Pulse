@@ -1,0 +1,1250 @@
+{
+  "codeCommit": "6e097bd39b22605a8f2f88c052496c8ca076ea4e",
+  "observedAt": "2027-01-01T07:37:14.215320+00:00",
+  "sourceFiles": {
+    "build.py": "5f07d8a64d6d94233fce003bb78cc5d2f6a1210895495e669434576897a7955e",
+    "src/studio-models.js": "eaca322235f1698b7826fe775469cc2cc8a9d3e78fc774010083f565cb441ea0",
+    "src/app.js": "29d62d32aa2f9935dd8e3f56d5db0876e6d22c1d9bd3ac32c772c89a788d930a",
+    "src/director-app.js": "f0e73e05cc563d757f594c459b81331a8ade58bc828c706ab8fb1e6a0ea8e697",
+    "src/autoshow-app.js": "3b6ca5afa49351cd780f9bf9a685a0efdc36cfa14370bbebced00bedac346a53",
+    "src/stage.js": "f439d54cf21e92398c606e84f1c53d32ae17eb785a2c9f95e2f97c21f9b83efb",
+    "src/camera-bounds.js": "9875ff1001400a81e0a236e947d89c1d766535f8fe927ad7208b96599ecad42e",
+    "src/template.html": "08359f0e036d83e187dd16382a07357e5389001514b65ef743dcb103896ef915",
+    "tools/build_studio_pack.py": "989c2d5681360071bc7f762885962fc88816e7b4b7640109f83dfc02288243ec",
+    "tools/remove_mmd_physics.cjs": "826f95e331125c8d890612410e6b3fa711817aaa156892893160534dc64cc9b5",
+    "tools/pack_desktop.py": "2c33062e7133c27b0539b51944e2889b7812d48aadc0c9a3c803a6cf15bfae8d",
+    "tests/author_models.py": "423bf787493ca813d83f151899ec87768cc8e0dd01fe0bb1c23f3fc10ee20b62",
+    "tests/author_ensemble.py": "e7bf8a4db277cdb0b30f1f34448972d08f9fe2fe7d5dc912907e012b984eaf90",
+    "tests/studio_pack.py": "a1294f78a1e777d00b91ff9f0307d32229cffa5ed0c6ae2516453a91fada08c2",
+    "tests/project/studio_models.cjs": "eac2549712a617d4330fef7ff519ac58e9845f86bdbd61a0431c2536cb4b78ad"
+  },
+  "renderer": "Chromium WebGL2 ANGLE SwiftShader, navigateur natif HTTP. GPU physique non mesuré.",
+  "standardBuild": "57ee751423411b51d30aabd644e4e3b9fae53b7ff264f17c91b6b4ae11254501",
+  "authorBuild": "2877807531de6544396517c2211ab993767777f8a633db26dbc37cef0fe6fdf3",
+  "catalogue": "85faeb277165da22f52bb3f521ae93a5f9654313586478fa0579509597567b8e",
+  "scope": "Édition personnelle locale optionnelle. Les données 3D externes restent hors du dépôt public.",
+  "sources": [
+    {
+      "id": "miku",
+      "name": "Appearance Miku",
+      "author": "mamama / Alan Smithee",
+      "source": "https://github.com/ButzYung/SystemAnimatorOnline/tree/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku",
+      "revision": "697c5c53168c5949ec802c6de88e9da4c75cc9c2",
+      "variant": "Appearance Miku ver 1.00, tenue classique, modèle artistique MMD",
+      "notice": "Readme.txt",
+      "terms": "Piapro Character License et notice originale jointe",
+      "files": [
+        {
+          "name": "A2.bmp",
+          "bytes": 262198,
+          "sha256": "9f74dbb6578b0aac8e363f77fb7ebfcf26b7d8ad129cc6ebdbcc48d94d96d606",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/A2.bmp"
+        },
+        {
+          "name": "Amiku1.png",
+          "bytes": 857024,
+          "sha256": "e572ba3fad176251f50d3e7fe20b7810c4db999157a5fa616aea0b6eeac66b4c",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/Amiku1.png"
+        },
+        {
+          "name": "Amiku2.png",
+          "bytes": 1223065,
+          "sha256": "85154680c295b473d6f57be4e7f775ed6fb98ae8333542b0d278bb8f74600354",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/Amiku2.png"
+        },
+        {
+          "name": "Amiku3.png",
+          "bytes": 173450,
+          "sha256": "7f919c588de567149d91b769ba53a9b20a8ddf7df933c3675280c8b738cdfaa3",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/Amiku3.png"
+        },
+        {
+          "name": "Amiku4.png",
+          "bytes": 219425,
+          "sha256": "a5cbda91a3e81e36f3b205311126bbc51a7f661fdd316fac9b89129e4bb263bc",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/Amiku4.png"
+        },
+        {
+          "name": "Amiku6.png",
+          "bytes": 781971,
+          "sha256": "cb8361db1fc39af9a190ae098d2b1229791377a0517efa8491ecfa0b7733b233",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/Amiku6.png"
+        },
+        {
+          "name": "Appearance Miku_BDEF_mod-v04.pmx",
+          "bytes": 1640703,
+          "sha256": "08d355f8bcfcef231abd192d0a723db79437e625592103c4ee86228c2bfdb60a",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/Appearance%20Miku_BDEF_mod-v04.pmx",
+          "originalSha256": "8d695aaf3d4bf40ab90107d08028117fbaff04d0fc85d8e54b9b51b591615b39"
+        },
+        {
+          "name": "M1.bmp",
+          "bytes": 262198,
+          "sha256": "9bdd174bcb189f52477dd95247eee6a8b296a532c824606de9a9782133af6320",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/M1.bmp"
+        },
+        {
+          "name": "Readme.txt",
+          "bytes": 1874,
+          "sha256": "234d25292fc4ebe91086f3e06a873656f2339d89b7e1adf4310f8cfdfe4d28f3",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/Readme.txt"
+        },
+        {
+          "name": "a1.bmp",
+          "bytes": 262198,
+          "sha256": "c37f21872253e06a071dc074df1a662cd5599650b1ccb62862af5b4154a5779f",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/a1.bmp"
+        },
+        {
+          "name": "a3.bmp",
+          "bytes": 262198,
+          "sha256": "7a7b44e7fbcbef23f3f293b641e4bed8a65194bf768943ba96b51e68393d874f",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/a3.bmp"
+        },
+        {
+          "name": "a4.bmp",
+          "bytes": 262198,
+          "sha256": "dcd846a0960878b5ef5b238545f9a23793d3c8a7d0f9b686f713d1d12e5bd90c",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/a4.bmp"
+        },
+        {
+          "name": "a9.bmp",
+          "bytes": 49206,
+          "sha256": "229b2108eef3e94b889199783e56d8df775b61d74af3a8132889fe057f0bbb57",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/a9.bmp"
+        },
+        {
+          "name": "ah.bmp",
+          "bytes": 262198,
+          "sha256": "0a0a43cf40b7bf047dc16b21eaa6ec9486f3720ab5afa0fed26aa61f37fc3ce5",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/ah.bmp"
+        },
+        {
+          "name": "ah.spa",
+          "bytes": 196662,
+          "sha256": "8ec9b46e6c646e2f89a9c48d9affaf760165287899bf24aa5dfed11d93006868",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/ah.spa"
+        },
+        {
+          "name": "toonG_5.bmp",
+          "bytes": 3126,
+          "sha256": "ccf9aa58bfa295bdc47747396de90d4e0fe4206e195a9edeb6aab88200570841",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/toonG_5.bmp"
+        },
+        {
+          "name": "toonH_2.bmp",
+          "bytes": 3126,
+          "sha256": "c3d8adbfab301216f925093306e42f54661eaf408a2842ef1f19608967ea3e60",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/toonH_2.bmp"
+        },
+        {
+          "name": "toonW.bmp",
+          "bytes": 3126,
+          "sha256": "67202e9babc8344abf55851cc1bf45153ab9b68bd00b999bee3958dbaa93e006",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/toonW.bmp"
+        },
+        {
+          "name": "toonb_1.bmp",
+          "bytes": 3126,
+          "sha256": "df35bade6dd2da7bf35cda090f4216b30341b8141c7ff11417c7aff1d0825c81",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/toonb_1.bmp"
+        },
+        {
+          "name": "toonb_2.bmp",
+          "bytes": 3126,
+          "sha256": "b902233269defe3a9bdee579d866a38d42d88240906d442311d5d5bebb2eed74",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/toonb_2.bmp"
+        },
+        {
+          "name": "toonb_3.bmp",
+          "bytes": 3126,
+          "sha256": "3c3d79d6d4dab8eded2064656e76f12a7363e7f51207cba266ce6d1aedf1f208",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/toonb_3.bmp"
+        },
+        {
+          "name": "toong_1.bmp",
+          "bytes": 3126,
+          "sha256": "7656a621d82ee506ae22cff5053e91f93c775bc7eaf837845151feffac7f0419",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/toong_1.bmp"
+        },
+        {
+          "name": "toonp_1.bmp",
+          "bytes": 3126,
+          "sha256": "f490a5d97d00ef902ac7930314901e242181b444c5fa120159f470f01ca03910",
+          "source": "https://raw.githubusercontent.com/ButzYung/SystemAnimatorOnline/697c5c53168c5949ec802c6de88e9da4c75cc9c2/jThree/model/Appearance%20Miku/toonp_1.bmp"
+        },
+        {
+          "name": "MODIFICATIONS_DIVA_PULSE.txt",
+          "bytes": 687,
+          "sha256": "5c0c44b403055582d3d316a998fbb5491698c593bcb2266466425897a019115f",
+          "source": "Diva-Pulse explicit invalid-physics removal"
+        }
+      ],
+      "noticeOriginal": true
+    },
+    {
+      "id": "kaito",
+      "name": "KAITO",
+      "author": "Animasa (あにまさ)",
+      "source": "https://github.com/takahirox/mmd-viewer-js/tree/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default",
+      "revision": "a53253662ef46a82eb4d0ce220afc34b047888e3",
+      "variant": "Animasa KAITO 1.2",
+      "notice": "readme.txt",
+      "terms": "Usage retenu personnel et non commercial. Droits des personnages CRYPTON FUTURE MEDIA, INC. La notice MMD autorise explicitement la publication de rendus image/vidéo et de PMM/VPD/VMD. Elle ne confirme pas explicitement la redistribution des fichiers PMD dans un jeu. Aucune licence MIT attribuée aux modèles. Vérifier les conditions du personnage et de l’auteur avant une redistribution.",
+      "files": [
+        {
+          "name": "kaito.pmd",
+          "bytes": 425126,
+          "sha256": "9bd5e6843360d07be15d8b5c172c0aed09fa2a196f4f49a96eaa7fdc682a6876",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/kaito.pmd"
+        },
+        {
+          "name": "eyeKT.bmp",
+          "bytes": 3128,
+          "sha256": "7030b6730c48b4292342782e3f868eb09785dbe9d348955e99daa15e9ac3d164",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/eyeKT.bmp"
+        },
+        {
+          "name": "toon00.bmp",
+          "bytes": 3126,
+          "sha256": "b03c8464c66f7359f303a0d3f00e7d5570159fb3b8fe3c712095e59ef75ff4a0",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon00.bmp"
+        },
+        {
+          "name": "toon01.bmp",
+          "bytes": 3128,
+          "sha256": "5e2da47c174dbbd0befb547346bdbeed36fa5daa74898ad261bd6720dce31302",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon01.bmp"
+        },
+        {
+          "name": "toon02.bmp",
+          "bytes": 3128,
+          "sha256": "af1246cd9cf57d833f0eccc1fadbe7c7f88baddf3173bc103d373c2e3e82aed1",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon02.bmp"
+        },
+        {
+          "name": "toon03.bmp",
+          "bytes": 3128,
+          "sha256": "4268976ada66f2a7c3b5fd84c29d1183fd6069c2fdf2ce5c424f815a2680f25c",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon03.bmp"
+        },
+        {
+          "name": "toon04.bmp",
+          "bytes": 3128,
+          "sha256": "3e30ab164bc574241f2ac6c12172b6c75799afe5a03d4eb5cdb43c223f23de6e",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon04.bmp"
+        },
+        {
+          "name": "toon05.bmp",
+          "bytes": 3126,
+          "sha256": "ef1b687f0e5bbc6cd32909f8ebf890fd72cb1b704ebdf366fb7a4e3f8b1fae08",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon05.bmp"
+        },
+        {
+          "name": "toon06.bmp",
+          "bytes": 3126,
+          "sha256": "a8811f63ecd91f8ff5cc7347011b2cc74c9ff028b1b08bd6438dab03ae9bf8f8",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon06.bmp"
+        },
+        {
+          "name": "toon07.bmp",
+          "bytes": 3126,
+          "sha256": "b03c8464c66f7359f303a0d3f00e7d5570159fb3b8fe3c712095e59ef75ff4a0",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon07.bmp"
+        },
+        {
+          "name": "toon08.bmp",
+          "bytes": 3126,
+          "sha256": "b03c8464c66f7359f303a0d3f00e7d5570159fb3b8fe3c712095e59ef75ff4a0",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon08.bmp"
+        },
+        {
+          "name": "toon09.bmp",
+          "bytes": 3126,
+          "sha256": "b03c8464c66f7359f303a0d3f00e7d5570159fb3b8fe3c712095e59ef75ff4a0",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon09.bmp"
+        },
+        {
+          "name": "toon10.bmp",
+          "bytes": 3126,
+          "sha256": "b03c8464c66f7359f303a0d3f00e7d5570159fb3b8fe3c712095e59ef75ff4a0",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon10.bmp"
+        },
+        {
+          "name": "readme.txt",
+          "bytes": 13888,
+          "sha256": "bb2a92c45ed7ae709671513ad76c101468bf0b7e70624d672fe4e331d43295c9",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/readme.txt"
+        }
+      ],
+      "noticeOriginal": true
+    },
+    {
+      "id": "len",
+      "name": "YYB Kagamine Len v1.00",
+      "author": "YYB",
+      "source": "https://github.com/sleeeppy/ScreenMate/tree/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00",
+      "revision": "a0bedff5268f5c8371273f175588535229b7639b",
+      "variant": "YYB Kagamine Len v1.00, tenue marin blanche et noire, cravate jaune, short noir à accents jaunes. Modèle artistique MMD inspiré du personnage classique, sans géométrie officielle SEGA.",
+      "notice": "English readme.txt",
+      "terms": "Notices originales japonaise, anglaise et chinoise jointes. Usage non commercial. Conserver les notices originales et joindre une notice des modifications lors de la redistribution modifiée. Ne pas transplanter de pièces à un autre modèle.",
+      "files": [
+        {
+          "name": "YYB式鏡音レンv1.00.pmx",
+          "bytes": 2737153,
+          "sha256": "68161f1957077e889a577caff4f54738249fc76bc3a6d254f923c43c57ed6f9d",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3v1.00.pmx"
+        },
+        {
+          "name": "English readme.txt",
+          "bytes": 1690,
+          "sha256": "d70f97ed8dcadba7b22b5e246ac897e93ee2674798ddac7cd19ead955d6faecb",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/English%20readme.txt"
+        },
+        {
+          "name": "readme.txt",
+          "bytes": 1710,
+          "sha256": "f77b1fec60052191b7eaf3cacb996cd225176e0d6ed4eb0b0cc6cfc97d8d44af",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/readme.txt"
+        },
+        {
+          "name": "中文readme.txt",
+          "bytes": 1489,
+          "sha256": "2854a8ef2a793feacaf1d63ce010184cb6c59fdbef8095fd25d96f6590d3a483",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/%E4%B8%AD%E6%96%87readme.txt"
+        },
+        {
+          "name": "tex/face.png",
+          "bytes": 744993,
+          "sha256": "69fe4247148479f48885d7b1266a64c11181b4ed5559d0aecccf45480c2eaa65",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/tex/face.png"
+        },
+        {
+          "name": "toon/toon-0.bmp",
+          "bytes": 3126,
+          "sha256": "b03c8464c66f7359f303a0d3f00e7d5570159fb3b8fe3c712095e59ef75ff4a0",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/toon/toon-0.bmp"
+        },
+        {
+          "name": "spa/A3.bmp",
+          "bytes": 256662,
+          "sha256": "9f7340c06ad23adcf0f9f897777bb01bb2c71b339c53277eadb8f578d2839bc8",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/spa/A3.bmp"
+        },
+        {
+          "name": "spa/A4.bmp",
+          "bytes": 256662,
+          "sha256": "b93e4abeadb4f12e8fd4b7242c1746a01f6f8793dbc40a32ae8eaf947fe39a30",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/spa/A4.bmp"
+        },
+        {
+          "name": "tex/eye.png",
+          "bytes": 96384,
+          "sha256": "d9d59086a491a8db1fb5707bbb7b01050a97116b44b1b398e04c9ad5ec6a3860",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/tex/eye.png"
+        },
+        {
+          "name": "spa/A1.bmp",
+          "bytes": 37690,
+          "sha256": "8e9f6f094e70b143680ff6e191547db685cd71b8fc3566861bf84544fee30bc2",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/spa/A1.bmp"
+        },
+        {
+          "name": "spa/A6.bmp",
+          "bytes": 256662,
+          "sha256": "9c918533077eb9c8881750f578428395bf0e6170be496a3cbb094338b90684c5",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/spa/A6.bmp"
+        },
+        {
+          "name": "tex/Glasses.png",
+          "bytes": 58390,
+          "sha256": "037b55163abc9598d0c21f0af648e63f5ba668e487dea604ab5807a66db873a3",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/tex/Glasses.png"
+        },
+        {
+          "name": "tex/body01.png",
+          "bytes": 356629,
+          "sha256": "174243f218d62820031057ff4a4002fa64799f33951da5b5ea9b1f9c49f57c51",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/tex/body01.png"
+        },
+        {
+          "name": "toon/toon-4.bmp",
+          "bytes": 3126,
+          "sha256": "e3f1dd0343647b21e0280006d90fe47ed22c1058c6c1046e4452795033e9a350",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/toon/toon-4.bmp"
+        },
+        {
+          "name": "tex/hair01.png",
+          "bytes": 1426105,
+          "sha256": "e09679fd12664a410940f131c15158f03316932e57745172ba897fc3326d239b",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/tex/hair01.png"
+        },
+        {
+          "name": "spa/A7.bmp",
+          "bytes": 750054,
+          "sha256": "9cd08b99c478b68918185fe4ad70e11b65b1e345f71d14a5c1fe6d878ff713f7",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/spa/A7.bmp"
+        },
+        {
+          "name": "toon/toon-2.bmp",
+          "bytes": 3126,
+          "sha256": "40c049237273eb48a95deaeb2497018ea81600a18f9d472f824842267b7c51db",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/toon/toon-2.bmp"
+        },
+        {
+          "name": "tex/body02.png",
+          "bytes": 2572360,
+          "sha256": "b04f50fa9d1111800370559666513449160967002066120e78f0c9f712182aa5",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/tex/body02.png"
+        },
+        {
+          "name": "spa/A9.bmp",
+          "bytes": 49206,
+          "sha256": "ebedb9a67ea4fb9cc746d701cb8fa359a35134c565278998ce94d7b6371caa87",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/spa/A9.bmp"
+        },
+        {
+          "name": "toon/toon-1.bmp",
+          "bytes": 3126,
+          "sha256": "f6d422435209e96681f7672aa5768a3b9c04fc0d6874241d61e5540dd8f964e5",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/toon/toon-1.bmp"
+        },
+        {
+          "name": "tex/body03.png",
+          "bytes": 2503840,
+          "sha256": "2a475c1c08b120e6a75d693a27edcbf81ae17c36bf46dfd1ecff8c5585b5bd73",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/tex/body03.png"
+        },
+        {
+          "name": "spa/A5.bmp",
+          "bytes": 49206,
+          "sha256": "9ad42bd64b10cc847a0e6f19f5d8e96cd6666c4425e04bf24bc02f31fee2c861",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/spa/A5.bmp"
+        },
+        {
+          "name": "spa/A8.bmp",
+          "bytes": 49206,
+          "sha256": "69d8b32c9b25112a5dcdcc15bf72d1ee4ddac6b1b85319a1e54bccb7f9a4f5d1",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/spa/A8.bmp"
+        },
+        {
+          "name": "spa/A2.bmp",
+          "bytes": 30054,
+          "sha256": "5131fb67a3a7ee984379d7f8453899f266288e268fe31dc82755d4fae1e5b285",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/YYB%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AC%E3%83%B3ver1.00/spa/A2.bmp"
+        }
+      ],
+      "noticeOriginal": true
+    },
+    {
+      "id": "luka",
+      "name": "LUKA",
+      "author": "Base Tda indiquée par le nom du modèle ; auteur de l’adaptation non identifié",
+      "source": "https://github.com/trungpq163/MikuMikuDanceE_v932x64/tree/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka",
+      "revision": "6890fb7f91d82c245db56e64ce497d249036b03b",
+      "variant": "TDA Pop idol Luka — variante adulte Pop Idol, pas Project DIVA classique ni modèle SEGA officiel",
+      "notice": "NOTES_SOURCE.txt",
+      "terms": "Validation personnelle, non commerciale et locale retenue. Aucune permission de redistribution ni autorisation commerciale établie dans les fichiers téléchargés. Conserver les données 3D hors du dépôt public. Pas une licence MIT. Cette note décrit les constats et ne remplace pas des conditions d’auteur absentes.",
+      "files": [
+        {
+          "name": "TDA Pop idol Luka.pmx",
+          "bytes": 2859398,
+          "sha256": "5dbe0d0c0ce9b1c8ea9ab5f87a7ae16400295405225671b35c1de6ccf54599c4",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/TDA%20Pop%20idol%20Luka.pmx",
+          "originalSha256": "c70df9e2e0949eb6b3a1787570e1fbf74c0e54823cbf29156f8b27f39b0a309c"
+        },
+        {
+          "name": "sp/4076063.png",
+          "bytes": 59853,
+          "sha256": "df5bed3a7bc6f06abe59c53b5562f5ca9584d149e5f5f80867824cf6a4553c43",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/sp/4076063.png"
+        },
+        {
+          "name": "sp/body00_s.bmp",
+          "bytes": 196662,
+          "sha256": "ec4d2ba9b86638e91268fec13f7472934ce493748d2b810ca4602222b80d6ce7",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/sp/body00_s.bmp"
+        },
+        {
+          "name": "sp/body01_s.bmp",
+          "bytes": 196662,
+          "sha256": "428847cb0a5038c576dbd754402973de3ba1e95a94c8c988dde78883d025db7a",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/sp/body01_s.bmp"
+        },
+        {
+          "name": "sp/hair_s.bmp",
+          "bytes": 196664,
+          "sha256": "e14e988907bc6361c1279ce6ac7697d13b8bd7040605e07b23a300ab3ff9eca2",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/sp/hair_s.bmp"
+        },
+        {
+          "name": "sp/skin_s.bmp",
+          "bytes": 196662,
+          "sha256": "872d5a6178f6dfb740c1ade0420f9a42fcebc271ce2e2140cdf006b292b0a394",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/sp/skin_s.bmp"
+        },
+        {
+          "name": "tex/ApLuka_hair.png",
+          "bytes": 1382026,
+          "sha256": "64a8beef235dd236f927035ab7c053fce20ff52e1afa7bf2d86499ceb9b154b6",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/tex/ApLuka_hair.png"
+        },
+        {
+          "name": "tex/ApMiku_clt.png",
+          "bytes": 124312,
+          "sha256": "861782c996ee1165352fc2d642b331bdd23c43505e9a8911c43182a3347a7562",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/tex/ApMiku_clt.png"
+        },
+        {
+          "name": "tex/L_6.png",
+          "bytes": 415752,
+          "sha256": "74289661f398b0da95a39cc23ba8a587262c93e379b4d6755eaf1c4a26d9b2ce",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/tex/L_6.png"
+        },
+        {
+          "name": "tex/body00_LUKA_b.png",
+          "bytes": 866460,
+          "sha256": "2f40500b50c1f86849b8a4aecea785002c2f911d8898b918d9e757daf82b44b4",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/tex/body00_LUKA_b.png"
+        },
+        {
+          "name": "tex/f_vita_luk107_acce.png",
+          "bytes": 189993,
+          "sha256": "61385fca2baa58c620dfa18313c9b943fe9df8a31279d19975a79bff87f390d7",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/tex/f_vita_luk107_acce.png"
+        },
+        {
+          "name": "tex/face_Luka.png",
+          "bytes": 846303,
+          "sha256": "54ba9a934c2c6119cfd481300812998ae7bd136b3de72e2d77e1867d484491c1",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/tex/face_Luka.png"
+        },
+        {
+          "name": "tex/lukabody02_MikuAp.tga",
+          "bytes": 208776,
+          "sha256": "9d7a5e2a6360a4cb12fb6109c4ea0a4e1b9185d7ef046fedb701c63b2c4d94ad",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/tex/lukabody02_MikuAp.tga"
+        },
+        {
+          "name": "tex/skin.png",
+          "bytes": 23948,
+          "sha256": "88b2c682d301c6e31468f0e3f39eda0026da3697964b3010e9507b6d99ec8449",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/tex/skin.png"
+        },
+        {
+          "name": "toon/TN03.bmp",
+          "bytes": 3128,
+          "sha256": "c5b4a0ed9b0d51d1c56605502c2d59eefbf2e74fda52ff05d33d2e1b1aba6b9a",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/toon/TN03.bmp"
+        },
+        {
+          "name": "toon/toon_hair_luka.bmp",
+          "bytes": 822,
+          "sha256": "64af63949df8ecd3c55da0d2bf752a0ec2a5758d346627f978a8e6ad45a8b831",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/toon/toon_hair_luka.bmp"
+        },
+        {
+          "name": "toon/toon_skin.bmp",
+          "bytes": 824,
+          "sha256": "48b04e38f6a559f0ebdb748ea65addeafd529a988b0b9b3cddcdcdf7d7e8000f",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/toon/toon_skin.bmp"
+        },
+        {
+          "name": "NOTES_SOURCE.txt",
+          "bytes": 1696,
+          "sha256": "fbcb939ae6c8e2ccc8ccc1b880a446151b6673d32b652c49ac4c8cefacbbdd3b",
+          "source": "Généré pour documenter l’audit des métadonnées et l’absence de notice dans le dossier source."
+        },
+        {
+          "name": "tex/L_1.png",
+          "bytes": 33866,
+          "sha256": "3c7c4efa423a6e24d946afd241f54c16909ef009ce7b36c47aa738730fe483b7",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/tex/L_1.dds",
+          "convertedFrom": "tex/L_1.dds",
+          "originalSha256": "6351c717b11c459963393914aa6164744adf765fb0f92784c71264bba86fbb70"
+        },
+        {
+          "name": "tex/L_2.png",
+          "bytes": 395018,
+          "sha256": "d38024be563c10735e029b0a4a8144903563bd3186b37f163fe8a1ede6de39ca",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/tex/L_2.dds",
+          "convertedFrom": "tex/L_2.dds",
+          "originalSha256": "1274df1bfffa6601da1a0575e7e78fa5889d03e456f50f5d3307ad14e327775e"
+        },
+        {
+          "name": "tex/L_4.png",
+          "bytes": 217105,
+          "sha256": "94e107e44847adc996ad226e8250ab0ada7f9a98ee7be40585de3ec3e358ab06",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/tex/L_4.dds",
+          "convertedFrom": "tex/L_4.dds",
+          "originalSha256": "1cc6d3fc74d166dc9cdeabac91c65d33becaa690504dca0e98ef8eea6773945a"
+        },
+        {
+          "name": "tex/L_5.png",
+          "bytes": 638148,
+          "sha256": "63a04a617caa7f27e8de6dca57ab9d775930f064ca5ca685d870dfd30a414297",
+          "source": "https://raw.githubusercontent.com/trungpq163/MikuMikuDanceE_v932x64/6890fb7f91d82c245db56e64ce497d249036b03b/UserFile/Model/moyionma/TDA%20Pop%20idol%20Luka/tex/L_5.dds",
+          "convertedFrom": "tex/L_5.dds",
+          "originalSha256": "76ba312c590b392cbb799d2086db5b48bd898f7ca8a0750d5204b44a011000eb"
+        },
+        {
+          "name": "MODIFICATIONS_DIVA_PULSE.txt",
+          "bytes": 754,
+          "sha256": "1b682514c8682e60d7dd0f3b4593b8b70e601fb4d7a4ef403d034ea734ec34fc",
+          "source": "Diva-Pulse explicit texture conversion and invalid-physics removal"
+        }
+      ],
+      "noticeOriginal": false
+    },
+    {
+      "id": "meiko",
+      "name": "MEIKO",
+      "author": "Animasa (あにまさ) ; conversion avec BoheboheP (ぼへぼへP)",
+      "source": "https://github.com/takahirox/mmd-viewer-js/tree/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default",
+      "revision": "a53253662ef46a82eb4d0ce220afc34b047888e3",
+      "variant": "Animasa MEIKO 1.1",
+      "notice": "readme.txt",
+      "terms": "Usage retenu personnel et non commercial. Droits des personnages CRYPTON FUTURE MEDIA, INC. La notice MMD autorise explicitement la publication de rendus image/vidéo et de PMM/VPD/VMD. Elle ne confirme pas explicitement la redistribution des fichiers PMD dans un jeu. Aucune licence MIT attribuée aux modèles. Vérifier les conditions du personnage et de l’auteur avant une redistribution.",
+      "files": [
+        {
+          "name": "MEIKO.pmd",
+          "bytes": 449938,
+          "sha256": "204653122c85cf1ab6f822c67954fc42ad5f247dff4ce4264245cba4fb135c7e",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/MEIKO.pmd"
+        },
+        {
+          "name": "eyeMe2.bmp",
+          "bytes": 49206,
+          "sha256": "2b784fe107c67714e5491e279ac2d0c3fa8d9c84826c11639adeca22363c01de",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/eyeMe2.bmp"
+        },
+        {
+          "name": "toon00.bmp",
+          "bytes": 3126,
+          "sha256": "b03c8464c66f7359f303a0d3f00e7d5570159fb3b8fe3c712095e59ef75ff4a0",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon00.bmp"
+        },
+        {
+          "name": "toon01.bmp",
+          "bytes": 3128,
+          "sha256": "5e2da47c174dbbd0befb547346bdbeed36fa5daa74898ad261bd6720dce31302",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon01.bmp"
+        },
+        {
+          "name": "toon02.bmp",
+          "bytes": 3128,
+          "sha256": "af1246cd9cf57d833f0eccc1fadbe7c7f88baddf3173bc103d373c2e3e82aed1",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon02.bmp"
+        },
+        {
+          "name": "toon03.bmp",
+          "bytes": 3128,
+          "sha256": "4268976ada66f2a7c3b5fd84c29d1183fd6069c2fdf2ce5c424f815a2680f25c",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon03.bmp"
+        },
+        {
+          "name": "toon04.bmp",
+          "bytes": 3128,
+          "sha256": "3e30ab164bc574241f2ac6c12172b6c75799afe5a03d4eb5cdb43c223f23de6e",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon04.bmp"
+        },
+        {
+          "name": "toon05.bmp",
+          "bytes": 3126,
+          "sha256": "ef1b687f0e5bbc6cd32909f8ebf890fd72cb1b704ebdf366fb7a4e3f8b1fae08",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon05.bmp"
+        },
+        {
+          "name": "toon06.bmp",
+          "bytes": 3126,
+          "sha256": "a8811f63ecd91f8ff5cc7347011b2cc74c9ff028b1b08bd6438dab03ae9bf8f8",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon06.bmp"
+        },
+        {
+          "name": "toon07.bmp",
+          "bytes": 3126,
+          "sha256": "b03c8464c66f7359f303a0d3f00e7d5570159fb3b8fe3c712095e59ef75ff4a0",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon07.bmp"
+        },
+        {
+          "name": "toon08.bmp",
+          "bytes": 3126,
+          "sha256": "b03c8464c66f7359f303a0d3f00e7d5570159fb3b8fe3c712095e59ef75ff4a0",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon08.bmp"
+        },
+        {
+          "name": "toon09.bmp",
+          "bytes": 3126,
+          "sha256": "b03c8464c66f7359f303a0d3f00e7d5570159fb3b8fe3c712095e59ef75ff4a0",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon09.bmp"
+        },
+        {
+          "name": "toon10.bmp",
+          "bytes": 3126,
+          "sha256": "b03c8464c66f7359f303a0d3f00e7d5570159fb3b8fe3c712095e59ef75ff4a0",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/toon10.bmp"
+        },
+        {
+          "name": "readme.txt",
+          "bytes": 13888,
+          "sha256": "bb2a92c45ed7ae709671513ad76c101468bf0b7e70624d672fe4e331d43295c9",
+          "source": "https://raw.githubusercontent.com/takahirox/mmd-viewer-js/a53253662ef46a82eb4d0ce220afc34b047888e3/model/default/readme.txt"
+        }
+      ],
+      "noticeOriginal": true
+    },
+    {
+      "id": "rin",
+      "name": "Sour Kagamine Rin White",
+      "author": "Sour暄",
+      "source": "https://github.com/sleeeppy/ScreenMate/tree/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01",
+      "revision": "a0bedff5268f5c8371273f175588535229b7639b",
+      "variant": "Sour Rin White, col marin blanc, jupe blanche à dessous jaune, grand nœud blanc. Variante artistique, différente du short noir classique Project DIVA.",
+      "notice": "ReadMe.txt",
+      "terms": "Notice Sour originale jointe. Usage non commercial. Modification et redistribution permises en conservant le style Sour, sans transplantation de pièces à un autre style. Joindre la notice originale et une notice de modification lors de la redistribution modifiée.",
+      "files": [
+        {
+          "name": "White.pmx",
+          "bytes": 3333029,
+          "sha256": "ef054e76b7b97bcf93c81815fc05fa82feb824753b703c2880182c11975f0206",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/White.pmx"
+        },
+        {
+          "name": "ReadMe.txt",
+          "bytes": 2884,
+          "sha256": "79535d04f16d2ae6935c1928f79d37664ea9548bc49120a0d36da1b39be59df3",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/ReadMe.txt"
+        },
+        {
+          "name": "tex/skin.png",
+          "bytes": 924017,
+          "sha256": "4a0f5304182dc627d16785103aa06ac5631eafb638701c431f290132bb8bcaa7",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/tex/skin.png"
+        },
+        {
+          "name": "tex/eye.png",
+          "bytes": 213231,
+          "sha256": "ed86fa885bd7ba0f7ed727e27f8a9c1d86bcfcaf6b0b55a9a6de404168c48fc8",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/tex/eye.png"
+        },
+        {
+          "name": "tex/other.png",
+          "bytes": 27100,
+          "sha256": "d1c7d96733bbdde45e3e065bbdbc38013cda838e79c0bd70a9d3af50d39e13f1",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/tex/other.png"
+        },
+        {
+          "name": "toon/skin.png",
+          "bytes": 347,
+          "sha256": "fcee8b82c21d5f713432e6e2013c72039f34f5e2cc7ee32c7b7488e3c5ed479a",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/toon/skin.png"
+        },
+        {
+          "name": "tex/hair.png",
+          "bytes": 2172441,
+          "sha256": "8c96c2ea80989456bb00096dcbef92ac7bafc60b43b3163f4b16c6473b5ea7e1",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/tex/hair.png"
+        },
+        {
+          "name": "spa/hair.png",
+          "bytes": 15281,
+          "sha256": "0f9a5d6baf1b5ad6ac3b170014134bb3500560ec390a86c5fc824f57304c2805",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/spa/hair.png"
+        },
+        {
+          "name": "tex/W.png",
+          "bytes": 1145093,
+          "sha256": "3a7d89d22f73fa981b1d981a342131c6a0fe9e94aea3685a872c2542fd0180c8",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/tex/W.png"
+        },
+        {
+          "name": "toon/W.png",
+          "bytes": 222,
+          "sha256": "ecf6969380fd5d6fe24748109839f707abffb4d4689e68cc80a8300c28466161",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/toon/W.png"
+        },
+        {
+          "name": "tex/Y.png",
+          "bytes": 1047831,
+          "sha256": "cb0eedc1a60b4b715cc4540dcdca63092a391451ad528b6da534eca13e1e651b",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/tex/Y.png"
+        },
+        {
+          "name": "toon/hair.png",
+          "bytes": 222,
+          "sha256": "ef41b66b144d1095012f0689bd7309626fcab35e62620ab0ab9d122719b8a4a1",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/toon/hair.png"
+        },
+        {
+          "name": "toon/Blue.png",
+          "bytes": 222,
+          "sha256": "fc06a310abfb3714280739a0f4073862a7231713076c278ec8021a41644deca6",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/toon/Blue.png"
+        },
+        {
+          "name": "tex/B.png",
+          "bytes": 1211856,
+          "sha256": "4b9c02d721777b5f8f38d570660533fd50fcd9f407a113059873c9d1967d5418",
+          "source": "https://raw.githubusercontent.com/sleeeppy/ScreenMate/a0bedff5268f5c8371273f175588535229b7639b/models/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3%E3%83%BB%E3%83%AC%E3%83%B3Ver.2.01/Sour%E5%BC%8F%E9%8F%A1%E9%9F%B3%E3%83%AA%E3%83%B3Ver.2.01/tex/B.png"
+        }
+      ],
+      "noticeOriginal": true
+    }
+  ],
+  "soloModels": [
+    {
+      "id": "miku",
+      "name": "miku/Appearance Miku_BDEF_mod-v04.pmx",
+      "vertices": 22509,
+      "bones": 138,
+      "morphs": 45,
+      "warnings": [
+        "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+        "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+        "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+        "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+        "Sphère sans texture associée, réflexion ignorée.",
+        "Dynamique secondaire expérimentale, sans Bullet."
+      ],
+      "triangles": 162688,
+      "draws": 60,
+      "preserved": true,
+      "animated": true
+    },
+    {
+      "id": "kaito",
+      "name": "kaito/kaito.pmd",
+      "vertices": 7133,
+      "bones": 106,
+      "morphs": 24,
+      "warnings": [
+        "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+        "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+        "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+        "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+        "Dynamique secondaire expérimentale, sans Bullet."
+      ],
+      "triangles": 52518,
+      "draws": 51,
+      "preserved": true,
+      "animated": true
+    },
+    {
+      "id": "len",
+      "name": "len/YYB式鏡音レンv1.00.pmx",
+      "vertices": 37619,
+      "bones": 167,
+      "morphs": 131,
+      "warnings": [
+        "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+        "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+        "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+        "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+        "Sphère sans texture associée, réflexion ignorée.",
+        "Dynamique secondaire expérimentale, sans Bullet."
+      ],
+      "triangles": 230614,
+      "draws": 79,
+      "preserved": true,
+      "animated": true
+    },
+    {
+      "id": "luka",
+      "name": "luka/TDA Pop idol Luka.pmx",
+      "vertices": 56374,
+      "bones": 428,
+      "morphs": 68,
+      "warnings": [
+        "Axes locaux dégénérés, repère standard · アホ毛２",
+        "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+        "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+        "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+        "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+        "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+        "Dynamique secondaire expérimentale, sans Bullet.",
+        "Texture manquante : sp/spa1.png"
+      ],
+      "triangles": 146543,
+      "draws": 111,
+      "preserved": true,
+      "animated": true
+    },
+    {
+      "id": "meiko",
+      "name": "meiko/MEIKO.pmd",
+      "vertices": 6908,
+      "bones": 99,
+      "morphs": 42,
+      "warnings": [
+        "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+        "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+        "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+        "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+        "Dynamique secondaire expérimentale, sans Bullet."
+      ],
+      "triangles": 52500,
+      "draws": 54,
+      "preserved": true,
+      "animated": true
+    },
+    {
+      "id": "rin",
+      "name": "rin/White.pmx",
+      "vertices": 40876,
+      "bones": 373,
+      "morphs": 133,
+      "warnings": [
+        "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+        "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+        "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+        "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+        "Dynamique secondaire expérimentale, sans Bullet."
+      ],
+      "triangles": 246649,
+      "draws": 96,
+      "preserved": true,
+      "animated": true
+    }
+  ],
+  "ensembles": [
+    {
+      "cast": [
+        "miku",
+        "len"
+      ],
+      "count": 2,
+      "matrixDifferent": true,
+      "independent": true,
+      "preserved": {
+        "song": true,
+        "scene": true,
+        "chart": true,
+        "songs": true,
+        "assets": true
+      },
+      "models": [
+        {
+          "slot": 0,
+          "name": "miku/Appearance Miku_BDEF_mod-v04.pmx",
+          "vertices": 22509,
+          "bones": 138,
+          "textures": 20,
+          "textureBytes": 21801616,
+          "liveTextures": true,
+          "diffuseReferences": 13,
+          "missingDiffuse": 0,
+          "visible": true,
+          "receipt": {
+            "frame": 15,
+            "surfaces": 13,
+            "triangles": 37459,
+            "litSurfaces": 13,
+            "outlines": 0
+          },
+          "rootMatrix": [
+            0.1548987329006195,
+            0,
+            0,
+            0,
+            0,
+            0.1548987329006195,
+            0,
+            0,
+            0,
+            0,
+            0.1548987329006195,
+            0,
+            -0.8500000238418579,
+            0.002210404956713319,
+            0.12830783426761627,
+            1
+          ],
+          "phase": 0,
+          "animated": true
+        },
+        {
+          "slot": 1,
+          "name": "len/YYB式鏡音レンv1.00.pmx",
+          "vertices": 37619,
+          "bones": 167,
+          "textures": 20,
+          "textureBytes": 88592216,
+          "liveTextures": true,
+          "diffuseReferences": 20,
+          "missingDiffuse": 0,
+          "visible": true,
+          "receipt": {
+            "frame": 15,
+            "surfaces": 20,
+            "triangles": 55325,
+            "litSurfaces": 20,
+            "outlines": 0
+          },
+          "rootMatrix": [
+            0.15405531227588654,
+            0,
+            0,
+            0,
+            0,
+            0.15405531227588654,
+            0,
+            0,
+            0,
+            0,
+            0.15405531227588654,
+            0,
+            0.8500000238418579,
+            -0.011336700059473515,
+            0.12094072997570038,
+            1
+          ],
+          "phase": 0.25,
+          "animated": true
+        }
+      ],
+      "glError": 0,
+      "triangles": 230348,
+      "draws": 76,
+      "warnings": [
+        "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+        "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+        "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+        "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+        "Sphère sans texture associée, réflexion ignorée.",
+        "Dynamique secondaire expérimentale, sans Bullet."
+      ]
+    },
+    {
+      "cast": [
+        "miku",
+        "miku"
+      ],
+      "count": 2,
+      "matrixDifferent": true,
+      "independent": true,
+      "preserved": {
+        "song": true,
+        "scene": true,
+        "chart": true,
+        "songs": true,
+        "assets": true
+      },
+      "models": [
+        {
+          "slot": 0,
+          "name": "miku/Appearance Miku_BDEF_mod-v04.pmx",
+          "vertices": 22509,
+          "bones": 138,
+          "textures": 20,
+          "textureBytes": 21801616,
+          "liveTextures": true,
+          "diffuseReferences": 13,
+          "missingDiffuse": 0,
+          "visible": true,
+          "receipt": {
+            "frame": 25,
+            "surfaces": 13,
+            "triangles": 37459,
+            "litSurfaces": 13,
+            "outlines": 0
+          },
+          "rootMatrix": [
+            0.1548987329006195,
+            0,
+            0,
+            0,
+            0,
+            0.1548987329006195,
+            0,
+            0,
+            0,
+            0,
+            0.1548987329006195,
+            0,
+            -0.8500000238418579,
+            0.002210404956713319,
+            0.12830783426761627,
+            1
+          ],
+          "phase": 0,
+          "animated": true
+        },
+        {
+          "slot": 1,
+          "name": "miku/Appearance Miku_BDEF_mod-v04.pmx",
+          "vertices": 22509,
+          "bones": 138,
+          "textures": 20,
+          "textureBytes": 21801616,
+          "liveTextures": true,
+          "diffuseReferences": 13,
+          "missingDiffuse": 0,
+          "visible": true,
+          "receipt": {
+            "frame": 25,
+            "surfaces": 13,
+            "triangles": 37459,
+            "litSurfaces": 13,
+            "outlines": 0
+          },
+          "rootMatrix": [
+            0.1548987329006195,
+            0,
+            0,
+            0,
+            0,
+            0.1548987329006195,
+            0,
+            0,
+            0,
+            0,
+            0.1548987329006195,
+            0,
+            0.8500000238418579,
+            0.002210404956713319,
+            0.12830783426761627,
+            1
+          ],
+          "phase": 0.25,
+          "animated": true
+        }
+      ],
+      "glError": 0,
+      "triangles": 194616,
+      "draws": 62,
+      "warnings": [
+        "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+        "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+        "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+        "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+        "Sphère sans texture associée, réflexion ignorée.",
+        "Dynamique secondaire expérimentale, sans Bullet."
+      ]
+    }
+  ],
+  "checks": {
+    "logic": {
+      "command": "npm test",
+      "passed": 1398,
+      "log": "catalogue-npm-final.log",
+      "logSha256": "55724c96e127e61bddfc757dc62cc76f2d399e1c25d3d1bdd3fdfa0a6db83f6b"
+    },
+    "project": {
+      "command": "node --test tests/project/*.cjs",
+      "passed": 272,
+      "log": "catalogue-project-final.log",
+      "logSha256": "13f80663fc5f8e9b177462c2c5c13abd597941bf72ce3014c154c96938a5b68d"
+    },
+    "code": {
+      "command": "npm run check:code",
+      "passed": true,
+      "log": "catalogue-code-final.log",
+      "logSha256": "1ba5b7036d9b6ae9c31710dbdc8c13689ea9825818e059b443c78fd402b9be03"
+    },
+    "pack": {
+      "command": "python3 tests/studio_pack.py",
+      "passed": 5,
+      "log": "catalogue-pack-final.log",
+      "logSha256": "b2be29c8b0785a4386af6e30544d383a6874e418416610151c7a50c47d288949"
+    },
+    "launcher": {
+      "command": "python3 tests/launcher_test.py",
+      "passed": 10,
+      "log": "catalogue-launcher-final.log",
+      "logSha256": "e2da90430e210782a2e4364d9661cb893c97895dd7cb914aee37e6a1fadd8791"
+    },
+    "release": {
+      "command": "python3 tools/verify_release.py",
+      "passed": true,
+      "log": "catalogue-release-final.log",
+      "logSha256": "bd47109cc08020b73ab81361b85ad5995738a188a47331b7ce5ddd63913222c7"
+    },
+    "scene_and_hud": {
+      "command": "python3 tools/check_project.py matrix",
+      "scenes": 20,
+      "hud": 30,
+      "log": "catalogue-matrix-final.log",
+      "logSha256": "90c2cc092c89ae24194e0da0a2cef99ad218bd3ab25405ec9ab622d50f185383"
+    },
+    "mmd_native": {
+      "command": "python3 tests/v28_native_mmd_browser.py",
+      "passed": 4,
+      "log": "catalogue-native-final.log",
+      "logSha256": "c928ebb64a912a19fed22cc289783d16630e3e757bef87ffb1d28b1b3ac094ce"
+    },
+    "mapping_fixture": {
+      "command": "python3 tests/author_models.py",
+      "passed": true,
+      "log": "authors-fixture-current.log",
+      "logSha256": "d0f967389f4848bb846f819f56d63bff9b1d8357db576a415e6f4ccf1f075dd0"
+    },
+    "choreography": {
+      "command": "node tests/choreography_matrix.cjs",
+      "shows": 3,
+      "log": "catalogue-choreography-final.log",
+      "logSha256": "0f405c676671168652657c91f90e742b0d999264682cd5008dec3f2a6d77a77a"
+    },
+    "gallery": {
+      "actors": 6,
+      "views": 2,
+      "mobileOverflow": false,
+      "log": "gallery-authors-check.log",
+      "logSha256": "54e85ee851f5862cf691cb3e498775ffe35f4902c4695773ba0665971b4a0905"
+    }
+  },
+  "completion": {
+    "rendered": {
+      "done": 6,
+      "total": 6,
+      "percent": 100
+    },
+    "animatedSkeleton": {
+      "done": 6,
+      "total": 6,
+      "percent": 100
+    },
+    "sourceLibraryPreserved": {
+      "done": 6,
+      "total": 6,
+      "percent": 100
+    },
+    "sourceMetadata": {
+      "done": 6,
+      "total": 6,
+      "percent": 100
+    },
+    "originalOrMMDNotice": {
+      "done": 5,
+      "total": 6,
+      "percent": 83.3333333333
+    },
+    "projectDivaOneToOne": {
+      "status": "non certifié",
+      "percent": null
+    },
+    "aaaQuality": {
+      "status": "non certifié",
+      "percent": null
+    }
+  },
+  "delivery": {
+    "edition": "studio",
+    "version": "37.0.0",
+    "build": "2877807531de6544396517c2211ab993767777f8a633db26dbc37cef0fe6fdf3",
+    "distribution": "ee2f93314a37c07c35b8ba912cc0d42737271515f8b40caf4b2e35d4f69f7ac0",
+    "zip": "b37fc7ed81d3c2e0635cc93bec711f5e602e9a509fb0e6c641c043a1fe5bd31c",
+    "bytes": 66214206,
+    "files": 77,
+    "code": "6e097bd39b22605a8f2f88c052496c8ca076ea4e",
+    "authors": 6,
+    "releaseVerified": true
+  },
+  "limits": [
+    "Rin White et Luka Pop Idol ont des costumes différents de Project DIVA classique.",
+    "Droits de redistribution non établis pour Luka, KAITO et MEIKO. Auteur de l’adaptation Luka non identifié.",
+    "Copies Miku et Luka sans leur table physique invalide. Géométrie, rig, UV et morphs conservés.",
+    "Luka : DDS convertis en PNG. Réflexion additive sp/spa1.png absente du dépôt source.",
+    "SDEF/QDEF, transparence, toon et dynamique secondaire gardent les limites signalées par modèle.",
+    "Aucun pourcentage global de fidélité visuelle ou du backlog V37 déduit de ces tests."
+  ]
+}

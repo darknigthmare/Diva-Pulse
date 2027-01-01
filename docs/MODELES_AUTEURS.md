@@ -41,6 +41,10 @@ python3 tests/studio_pack.py
 node --test tests/project/studio_models.cjs
 python3 tests/author_models.py
 PULSE_AUTHOR_MODELS=/chemin/catalogue python3 tests/author_models.py
+python3 tests/author_ensemble.py
+PULSE_AUTHOR_MODELS=/chemin/catalogue python3 tests/author_ensemble.py
 ```
 
 Le scénario sans catalogue externe utilise le modèle original Lumi du projet. Il vérifie le chargement dans le vrai moteur, les crédits, l’isolation des données de bibliothèque et la protection du JSON embarqué. Avec un catalogue local, il rend chaque personnage à deux instants et relève les sommets, os, expressions, avertissements et captures. `PULSE_QA_DIR` choisit le dossier des résultats. Une capture SwiftShader ne donne pas les performances d’un GPU physique ni une certification de fidélité 1:1.
+
+Le [relevé de cette édition](validation/modeles_auteurs.json) lie le commit testé, les empreintes des sources, les six rendus animés, les duos Miku–Len et Miku–Miku, ainsi que l’empreinte du paquet personnel. Les deux instances Miku possèdent des os, des matrices et une phase propres. Le scénario d’ensemble vérifie aussi la résolution des textures et l’absence de requête externe.
