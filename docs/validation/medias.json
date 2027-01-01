@@ -21,7 +21,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
+          "sha256": "ed5b2566069de354cce9dfa44c096e6deb9179f1a955115636cedfefd188aef7"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -63,7 +63,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
+          "sha256": "ed5b2566069de354cce9dfa44c096e6deb9179f1a955115636cedfefd188aef7"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -105,7 +105,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
+          "sha256": "ed5b2566069de354cce9dfa44c096e6deb9179f1a955115636cedfefd188aef7"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -147,7 +147,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
+          "sha256": "ed5b2566069de354cce9dfa44c096e6deb9179f1a955115636cedfefd188aef7"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -189,7 +189,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
+          "sha256": "ed5b2566069de354cce9dfa44c096e6deb9179f1a955115636cedfefd188aef7"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -231,7 +231,7 @@
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
+          "sha256": "ed5b2566069de354cce9dfa44c096e6deb9179f1a955115636cedfefd188aef7"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -1739,9 +1739,9 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 143841,
+          "bytes": 144057,
           "path": "src/stage.js",
-          "sha256": "b1a21f4b5c1ac3fe80314f042e9716745a8d958a557aa3984b02d28fdba83128"
+          "sha256": "ed5b2566069de354cce9dfa44c096e6deb9179f1a955115636cedfefd188aef7"
         },
         {
           "bytes": 8086,
