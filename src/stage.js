@@ -1111,7 +1111,7 @@ void main() {
                 if(this.opening===token)this.opening=null;
             }
         }
-        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0, opening=null, orbitAngle=null } = {}) {
+        render(time = 0, bpm = 120, { menu = false, preview = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0, opening=null, orbitAngle=null } = {}) {
             if (!this.available)
                 return;
             // V31: sample the audition clock at render time, not from an older UI timer.

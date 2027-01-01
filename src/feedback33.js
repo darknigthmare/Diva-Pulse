@@ -227,7 +227,7 @@ class SoundBank{
  }
 }
 function install(app){
- const $=id=>document.getElementById(id),C=root.PulseCore;
+ const $=id=>document.getElementById(id);
  const wrap=globalThis.PulseExtensions.forTarget(app);
  const motion=matchMedia('(prefers-reduced-motion: reduce)'),effects=new Effects(),sounds=new SoundBank(app.audio,()=>root.PulseRoomAudio.scene(app.stage));
  app.feedback33={effects,sounds};

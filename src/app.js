@@ -98,7 +98,7 @@
                 else
                     this.toast('Plein écran non disponible dans ce navigateur.');
             }
-            catch (e) {
+            catch {
                 this.toast('Le navigateur a refusé le plein écran.');
             } });
             on('searchSongs', 'input', () => this.renderLibrary());
@@ -547,7 +547,7 @@
             try {
                 raw = JSON.parse(await file.text());
             }
-            catch (e) {
+            catch {
                 throw Error('Fichier JSON invalide.');
             }
             C.chartVersion(raw);
@@ -1169,7 +1169,7 @@
                 const pending = (this.recordWrite || Promise.resolve()).catch(() => {}).then(write);
                 this.recordWrite = pending;
                 try { newRecord = await pending; }
-                catch (e) { this.toast('La partie est terminée, mais le record n’a pas pu être sauvegardé.', true); }
+                catch { this.toast('La partie est terminée, mais le record n’a pas pu être sauvegardé.', true); }
             }
             completion.eligible = eligible; completion.newRecord = newRecord;
             if (!current()) return completion;
@@ -1260,7 +1260,7 @@
             throw Error('Sauvegarde trop volumineuse (250 Mo maximum).'); let data; try {
             data = JSON.parse(await file.text());
         }
-        catch (e) {
+        catch {
             throw Error('Sauvegarde JSON illisible.');
         } if (data.format !== 'DIVA-PULSE-LIBRARY' || data.version !== 2 || !Array.isArray(data.songs) || !Array.isArray(data.assets))
             throw Error('Sauvegarde DIVA PULSE V2 attendue.'); if (data.songs.length > 200 || data.assets.length > 1000)

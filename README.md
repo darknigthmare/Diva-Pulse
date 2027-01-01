@@ -58,6 +58,8 @@ Les critères propres au jeu musical préservent le timing, les pistes manuelles
 
 [Contrat de sauvegarde, préparation des morceaux et tests de reprise](docs/CONTRATS_DES_SERVICES.md)
 
+Le [contrôle statique](docs/CONTRATS_DES_SERVICES.md#contrôle-des-interfaces-et-du-formatage) utilise deux outils de développement. Après `npm ci --include=dev --ignore-scripts` et la génération du jeu, `npm run check:code` vérifie les scripts et le contrat des extensions. Les commandes de base ci-dessous restent disponibles hors ligne.
+
 ```sh
 python3 build.py
 npm test

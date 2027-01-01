@@ -6,6 +6,8 @@
   "scripts": {
     "test": "node --test --test-reporter=tap tests/*.test.cjs",
     "build": "python3 build.py",
+    "format": "biome format --write",
+    "check:code": "biome lint --error-on-warnings && biome format && node tools/check_interfaces.cjs && node --test tests/interfaces.cjs",
     "start": "python3 lancer.py",
     "test:browser": "python3 tests/v29_browser_test.py",
     "test:launcher": "python3 tests/launcher_test.py",
@@ -40,5 +42,9 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.12",
+    "acorn": "8.19.2"
   }
 }

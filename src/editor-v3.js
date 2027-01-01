@@ -77,7 +77,7 @@ class EditorV3 extends Base {
     // Replace the base BPM listener: modifying the first tempo must not erase later events.
     const old=$('editorBpm'),newEl=old.cloneNode(true);old.replaceWith(newEl);newEl.addEventListener('change',()=>this.setTempo(0,+newEl.value));
     on('autoPV',()=>this.autoPV());
-    for(const [id,key] of [['pvBlend','blend'],['videoOffset','videoOffset']])$(id).addEventListener('change',async()=>{if(id==='pvBlend')this.app.song.scene.blend=C.clamp(+$('pvBlend').value,0,3);else this.app.song.videoOffset=C.clamp(+$('videoOffset').value,-30,30);await this.app.saveSong();this.app.stage.blend=this.app.song.scene.blend;});
+    for(const id of ['pvBlend','videoOffset'])$(id).addEventListener('change',async()=>{if(id==='pvBlend')this.app.song.scene.blend=C.clamp(+$('pvBlend').value,0,3);else this.app.song.videoOffset=C.clamp(+$('videoOffset').value,-30,30);await this.app.saveSong();this.app.stage.blend=this.app.song.scene.blend;});
   }
   bindPulses(on){
     const show=text=>$('pulseFeedback').textContent=text;

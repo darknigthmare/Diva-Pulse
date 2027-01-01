@@ -39,7 +39,7 @@ function preferences(raw={}, {strict=false}={}){
   if(!valid)bad('hudViews',hudViews());else out.hudViews=valid;
  }
  if('hudDetails'in raw&&typeof raw.hudDetails!=='boolean')bad('hudDetails',false);
- if(raw.chords){try{out.chords=C.validateChordBindings(raw.chords);if(out.chords.some(b=>(out.keys||keys).includes(b.code)))throw Error('Accord et touche unitaire en conflit.');}catch(e){bad('chords',[]);}}
+ if(raw.chords){try{out.chords=C.validateChordBindings(raw.chords);if(out.chords.some(b=>(out.keys||keys).includes(b.code)))throw Error('Accord et touche unitaire en conflit.');}catch{bad('chords',[]);}}
  return {value:out,warnings};
 }
 function songAudit(song,assets){

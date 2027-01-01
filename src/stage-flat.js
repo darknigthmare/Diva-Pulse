@@ -169,7 +169,7 @@
         }
         return true;
     }
-    function backdrop(g,w,h,app,scene,phase,show){
+    function backdrop(g,w,h,app,scene,phase){
         const narrow=root.innerWidth<=800;
         const wardrobe=app.view==='wardrobe',menu=wardrobe||app.view==='library';
         const center=w*(!menu||narrow?.5:wardrobe?.61:.66);

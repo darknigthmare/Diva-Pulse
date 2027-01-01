@@ -8,7 +8,7 @@
 })(globalThis,function factory(speech){
 'use strict';
 const FPS=25,MAX_SECONDS=7200,MAX_SAMPLES=FPS*MAX_SECONDS+1;
-const canonical=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s_\-]/g,'');
+const canonical=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/[\s_-]/g,'');
 const MOUTH=['あ','a','aa','mouthopen','jawopen','openmouth'],BLINK=['まばたき','blink','eyesclose','eyeclose'];
 // Relative jaw aperture, width adjustment and MMD/VRM names.
 const SHAPES={

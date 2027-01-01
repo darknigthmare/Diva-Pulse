@@ -34,6 +34,8 @@ jobs:
           printf 'Review head: %s\nChecked-out commit: %s\n' "$REVIEW_HEAD" "$(git rev-parse HEAD)" > qa/v37/commit.txt
           python3 tools/verify_release.py | tee qa/v37/release-check.txt
           git diff --exit-code -- index.html DIVA_PULSE_JOUER.html sw.js
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm run check:code | tee qa/v37/interfaces.txt
           npm test | tee qa/v37/logic.tap
           node --test --test-reporter=tap tests/project/*.cjs | tee qa/v37/project.tap
           node tests/choreography_matrix.cjs

@@ -51,7 +51,7 @@
             this.ctx?.addEventListener?.('statechange',this.state);
         }
         input(source){
-            const name=String(source).split(/[:\-]/)[0];
+            const name=String(source).split(/[:-]/)[0];
             this.inputs.add(['keyboard','key','touch','pad','pointer','midi','gamepad','mouse'].includes(name)?name:'autre');
         }
         suspend(){this.previous=this.previousScene=null;this.pauses++}
