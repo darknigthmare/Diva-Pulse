@@ -33,6 +33,13 @@ test('A module read at startup cannot refer to a script inserted later', () => {
     );
     assert.throws(() => verify(inject('window.PulseServices={}')), /PulseServices déjà défini/);
 });
+test('A top-level namespace exported by the offline vendor is inspected without executing it', () => {
+    assert.doesNotThrow(() => verify(inject('var PulseExternal = {}; window.PulseAdapter=PulseExternal;')));
+    assert.throws(
+        () => verify(inject('function local(){var PulseLocal={};return PulseLocal}')),
+        /introuvable PulseLocal/
+    );
+});
 test('Missing and mistyped relays fail before a user visits that screen', () => {
     assert.throws(
         () => verify(replace('mmd-import-app.js', /wrap\(\s*['"]renderMMD['"]/, "wrap('renderMMDTypo'")),

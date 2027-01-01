@@ -18,6 +18,8 @@ L’[extension des scènes et personnages](docs/EXTENSION_SCENES_PERSONNAGES.md)
 
 Les six [modèles du studio](docs/MODELES_STUDIO.md) ont des visages sculptés, des mains à cinq doigts, des coiffures courbes et des matériaux distincts. Activer **Rendu cinéma** pour les afficher.
 
+Le [rendu Three.js WebGL 2](docs/RENDU_THREE_WEBGL2.md) s’active dans **Réglages → Affichage & accessibilité → Rendu 3D → Cinéma détaillé · Three.js**, avec **Rendu cinéma** et la qualité **Équilibrée** ou **Haute**. Il ajoute des matériaux physiques et un éclairage d’environnement aux modèles existants. Le guide précise les effets MMD conservés et les cas de secours classique.
+
 Dans **Modules → Public et décor de concert**, ouvrir **Comparer les ambiances**. Choisir Lagune, Braise ou Aurore, tourner la caméra et exporter une image sans modifier le morceau. Le [guide de concert](docs/CONCERT_V37.md) détaille les angles, les paliers de qualité et le contrôle de lisibilité.
 
 Dans **Réglages → HUD**, déplacer les repères au doigt, à la souris ou au clavier, puis enregistrer les dispositions portrait et paysage. Le [guide du HUD](docs/HUD_ET_MESURES.md) détaille les comparaisons avec V37, les passages à répéter et l’export CSV. Le [guide du son 3D](docs/ACOUSTIQUE.md) explique comment essayer les huit salles au casque ou sur enceintes.
@@ -30,7 +32,7 @@ Dans **Réglages → HUD**, déplacer les repères au doigt, à la souris ou au 
 
 [Guide des concerts V37](docs/CONCERT_V37.md) · Débloquer quatre tournées, éditer les voyelles, essayer les tissus multicouches et régler les reflets en qualité Haute.
 
-Dans **Réglages → Affichage & accessibilité**, le **Rendu cinéma** ajoute les ombres et la brume dès la qualité Équilibrée. Choisir Haute pour les rayons volumétriques ou décocher l’option pour retrouver l’éclairage classique. Les sons de frappe se testent séparément dans les réglages. L’Académie propose un essai guidé à 75 % avant chaque leçon.
+Avec **Rendu 3D → Classique V37**, le **Rendu cinéma** ajoute les ombres et la brume dès la qualité Équilibrée. Choisir Haute pour les rayons volumétriques ou décocher l’option pour retrouver l’éclairage classique. Les sons de frappe se testent séparément dans les réglages. L’Académie propose un essai guidé à 75 % avant chaque leçon.
 
 **Parcours** affiche les objectifs et médailles par partition et profil. Dans le Studio, **Édition au clavier** permet d’ajouter et de modifier des notes sans souris.
 

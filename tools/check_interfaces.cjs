@@ -5,15 +5,26 @@
 const { readFileSync, readdirSync } = require('node:fs');
 const { join, resolve } = require('node:path');
 const { parse } = require('acorn');
+const { createHash } = require('node:crypto');
 
 const root = resolve(__dirname, '..');
 
 function loadSources(dir = root) {
     const html = readFileSync(join(dir, 'index.html'), 'utf8');
-    return readdirSync(join(dir, 'src'))
+    const sources = readdirSync(join(dir, 'src'))
         .filter((file) => file.endsWith('.js') && file !== 'offline-worker.js')
-        .map((file) => {
-            const code = readFileSync(join(dir, 'src', file), 'utf8');
+        .map((file) => ({ file, path: join('src', file) }));
+    const vendor = JSON.parse(readFileSync(join(dir, 'vendor/three-source.json'), 'utf8'));
+    const library = readFileSync(join(dir, vendor.runtime), 'utf8');
+    if (
+        vendor.version !== '0.188.0' ||
+        createHash('sha256').update(library).digest('hex') !== vendor.runtimeSha256
+    )
+        throw Error('Bibliothèque Three.js différente de la révision examinée.');
+    sources.push({ file: vendor.runtime, path: vendor.runtime });
+    return sources
+        .map(({ file, path }) => {
+            const code = readFileSync(join(dir, path), 'utf8');
             const embedded = code.replaceAll('</script', '<\\/script');
             const offset = html.indexOf(embedded);
             const opening = html.lastIndexOf('<script', offset);
@@ -131,6 +142,13 @@ function scan({ file, code }) {
             result.classes.push({ name: node.id.name, methods, ...loc });
         }
         const path = pathOf(node);
+        if (
+            node.type === 'VariableDeclarator' &&
+            /^Pulse[A-Z]\w+$/.test(node.id?.name || '') &&
+            stack.length === 2 &&
+            stack[0].type === 'Program'
+        )
+            result.providers.push({ name: node.id.name, ...loc });
         if (node.type === 'MemberExpression' && /^(root|globalThis|window|self)\.Pulse\w+$/.test(path)) {
             const name = path.split('.')[1];
             if (parent.type === 'AssignmentExpression' && parent.left === node) {
@@ -141,6 +159,7 @@ function scan({ file, code }) {
         if (
             node.type === 'Identifier' &&
             /^Pulse[A-Z]\w+$/.test(path) &&
+            !(parent.type === 'VariableDeclarator' && parent.id === node) &&
             !(parent.type === 'MemberExpression' && node === parent.property && !parent.computed) &&
             !(parent.type === 'Property' && parent.key === node && !parent.computed)
         ) {

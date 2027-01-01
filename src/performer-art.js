@@ -51,6 +51,10 @@
                 card.initialized=true;
             }else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,card.ctx.canvas);
             gl.generateMipmap(gl.TEXTURE_2D);
+            if(gl.pulseTextureSources){
+                const old=gl.pulseTextureSources.get(card.texture);
+                gl.pulseTextureSources.set(card.texture,{image:card.ctx.canvas,width:card.ctx.canvas.width,height:card.ctx.canvas.height,version:(old?.version||0)+1});
+            }
         }finally{gl.bindTexture(gl.TEXTURE_2D,previous);}
     }
     function oval(g,x,y,w,h,fill,angle=0){

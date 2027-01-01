@@ -56,7 +56,9 @@
         if(!t)return null;
         try{
             gl.bindTexture(gl.TEXTURE_2D,t);
-            gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,128,64,0,gl.RGBA,gl.UNSIGNED_BYTE,weave(id));
+            const data=weave(id);
+            gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,128,64,0,gl.RGBA,gl.UNSIGNED_BYTE,data);
+            gl.pulseTextureSources?.set(t,{data,width:128,height:64});
             gl.generateMipmap(gl.TEXTURE_2D);
             gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
             cache.set(id,t);

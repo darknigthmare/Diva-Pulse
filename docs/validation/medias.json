@@ -17,11 +17,11 @@
       "source": {
         "albedo": {
           "path": "src/ensemble.js",
-          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+          "sha256": "3923c177dc5348071952426a5ec179bae60ee3f87347c45af72b17840d9e8a42"
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "0c75744381de24771eefa476f6ededaf9c07400f726594d058d160ec3d1bc614"
+          "sha256": "56c68ac2282fd3693a38042b5d1de217fd773a22bffca370ea5e746500ea4361"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -29,15 +29,15 @@
         },
         "fallback": {
           "path": "src/stage-flat.js",
-          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
+          "sha256": "b7a54783b175f65f9f0a27e28b39333a0f7c6731f150fe6d2f3e2c5b26537ff8"
         },
         "model": {
           "path": "src/ensemble.js",
-          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+          "sha256": "3923c177dc5348071952426a5ec179bae60ee3f87347c45af72b17840d9e8a42"
         },
         "rig": {
           "path": "src/ensemble.js",
-          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+          "sha256": "3923c177dc5348071952426a5ec179bae60ee3f87347c45af72b17840d9e8a42"
         }
       },
       "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
@@ -59,11 +59,11 @@
       "source": {
         "albedo": {
           "path": "src/performer-art.js",
-          "sha256": "7f1e5c0c18b5e9ebe3031d48accfccc274e2e29deb8aa320fbfa54b6b08e812e"
+          "sha256": "c1b6ba1667433d070dc0684542f343ba39ae1646fcfd94c3f1e6b3519a57c807"
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "0c75744381de24771eefa476f6ededaf9c07400f726594d058d160ec3d1bc614"
+          "sha256": "56c68ac2282fd3693a38042b5d1de217fd773a22bffca370ea5e746500ea4361"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -71,7 +71,7 @@
         },
         "fallback": {
           "path": "src/stage-flat.js",
-          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
+          "sha256": "b7a54783b175f65f9f0a27e28b39333a0f7c6731f150fe6d2f3e2c5b26537ff8"
         },
         "model": {
           "path": "src/performer-geometry.js",
@@ -101,11 +101,11 @@
       "source": {
         "albedo": {
           "path": "src/performer-art.js",
-          "sha256": "7f1e5c0c18b5e9ebe3031d48accfccc274e2e29deb8aa320fbfa54b6b08e812e"
+          "sha256": "c1b6ba1667433d070dc0684542f343ba39ae1646fcfd94c3f1e6b3519a57c807"
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "0c75744381de24771eefa476f6ededaf9c07400f726594d058d160ec3d1bc614"
+          "sha256": "56c68ac2282fd3693a38042b5d1de217fd773a22bffca370ea5e746500ea4361"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -113,7 +113,7 @@
         },
         "fallback": {
           "path": "src/stage-flat.js",
-          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
+          "sha256": "b7a54783b175f65f9f0a27e28b39333a0f7c6731f150fe6d2f3e2c5b26537ff8"
         },
         "model": {
           "path": "src/performer-geometry.js",
@@ -143,11 +143,11 @@
       "source": {
         "albedo": {
           "path": "src/ensemble.js",
-          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+          "sha256": "3923c177dc5348071952426a5ec179bae60ee3f87347c45af72b17840d9e8a42"
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "0c75744381de24771eefa476f6ededaf9c07400f726594d058d160ec3d1bc614"
+          "sha256": "56c68ac2282fd3693a38042b5d1de217fd773a22bffca370ea5e746500ea4361"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -155,15 +155,15 @@
         },
         "fallback": {
           "path": "src/stage-flat.js",
-          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
+          "sha256": "b7a54783b175f65f9f0a27e28b39333a0f7c6731f150fe6d2f3e2c5b26537ff8"
         },
         "model": {
           "path": "src/ensemble.js",
-          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+          "sha256": "3923c177dc5348071952426a5ec179bae60ee3f87347c45af72b17840d9e8a42"
         },
         "rig": {
           "path": "src/ensemble.js",
-          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+          "sha256": "3923c177dc5348071952426a5ec179bae60ee3f87347c45af72b17840d9e8a42"
         }
       },
       "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
@@ -185,11 +185,11 @@
       "source": {
         "albedo": {
           "path": "src/ensemble.js",
-          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+          "sha256": "3923c177dc5348071952426a5ec179bae60ee3f87347c45af72b17840d9e8a42"
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "0c75744381de24771eefa476f6ededaf9c07400f726594d058d160ec3d1bc614"
+          "sha256": "56c68ac2282fd3693a38042b5d1de217fd773a22bffca370ea5e746500ea4361"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -197,15 +197,15 @@
         },
         "fallback": {
           "path": "src/stage-flat.js",
-          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
+          "sha256": "b7a54783b175f65f9f0a27e28b39333a0f7c6731f150fe6d2f3e2c5b26537ff8"
         },
         "model": {
           "path": "src/ensemble.js",
-          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+          "sha256": "3923c177dc5348071952426a5ec179bae60ee3f87347c45af72b17840d9e8a42"
         },
         "rig": {
           "path": "src/ensemble.js",
-          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+          "sha256": "3923c177dc5348071952426a5ec179bae60ee3f87347c45af72b17840d9e8a42"
         }
       },
       "use": "Interprète original construit dans le jeu. Aucun modèle importé requis."
@@ -227,11 +227,11 @@
       "source": {
         "albedo": {
           "path": "src/performer-art.js",
-          "sha256": "7f1e5c0c18b5e9ebe3031d48accfccc274e2e29deb8aa320fbfa54b6b08e812e"
+          "sha256": "c1b6ba1667433d070dc0684542f343ba39ae1646fcfd94c3f1e6b3519a57c807"
         },
         "animation": {
           "path": "src/stage.js",
-          "sha256": "0c75744381de24771eefa476f6ededaf9c07400f726594d058d160ec3d1bc614"
+          "sha256": "56c68ac2282fd3693a38042b5d1de217fd773a22bffca370ea5e746500ea4361"
         },
         "choreography": {
           "path": "src/dance-routine.js",
@@ -239,7 +239,7 @@
         },
         "fallback": {
           "path": "src/stage-flat.js",
-          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
+          "sha256": "b7a54783b175f65f9f0a27e28b39333a0f7c6731f150fe6d2f3e2c5b26537ff8"
         },
         "model": {
           "path": "src/performer-geometry.js",
@@ -1676,9 +1676,9 @@
           "sha256": "a650cfaaa0f4236f136f97e1321a6143e229f0f8d4247c276e9eb12235c06df6"
         },
         {
-          "bytes": 15632,
+          "bytes": 15922,
           "path": "src/performer-art.js",
-          "sha256": "7f1e5c0c18b5e9ebe3031d48accfccc274e2e29deb8aa320fbfa54b6b08e812e"
+          "sha256": "c1b6ba1667433d070dc0684542f343ba39ae1646fcfd94c3f1e6b3519a57c807"
         },
         {
           "bytes": 14678,
@@ -1686,9 +1686,9 @@
           "sha256": "e0106a6d51190d2037fb9bd4ef4e1faa03bd6dceb96c513fb9300c7e0923c562"
         },
         {
-          "bytes": 12917,
+          "bytes": 20587,
           "path": "src/stage-flat.js",
-          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
+          "sha256": "b7a54783b175f65f9f0a27e28b39333a0f7c6731f150fe6d2f3e2c5b26537ff8"
         }
       ],
       "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
@@ -1708,14 +1708,14 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 11299,
+          "bytes": 11399,
           "path": "src/ensemble.js",
-          "sha256": "19e74ea9dfe30bcee6d0dc8281f73982b28fb8e2c02a3aba6e1bfe27cf711c20"
+          "sha256": "3923c177dc5348071952426a5ec179bae60ee3f87347c45af72b17840d9e8a42"
         },
         {
-          "bytes": 12917,
+          "bytes": 20587,
           "path": "src/stage-flat.js",
-          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
+          "sha256": "b7a54783b175f65f9f0a27e28b39333a0f7c6731f150fe6d2f3e2c5b26537ff8"
         }
       ],
       "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
@@ -1743,9 +1743,9 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 144791,
+          "bytes": 151745,
           "path": "src/stage.js",
-          "sha256": "0c75744381de24771eefa476f6ededaf9c07400f726594d058d160ec3d1bc614"
+          "sha256": "56c68ac2282fd3693a38042b5d1de217fd773a22bffca370ea5e746500ea4361"
         },
         {
           "bytes": 8176,
@@ -1768,9 +1768,9 @@
           "sha256": "c7f6879a967ff3641957d927066096bafb2cb85ef0b3c8ec8ed2b50e819b74ea"
         },
         {
-          "bytes": 12917,
+          "bytes": 20587,
           "path": "src/stage-flat.js",
-          "sha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
+          "sha256": "b7a54783b175f65f9f0a27e28b39333a0f7c6731f150fe6d2f3e2c5b26537ff8"
         },
         {
           "bytes": 13943,
@@ -1781,6 +1781,16 @@
           "bytes": 16522,
           "path": "src/stage-post.js",
           "sha256": "c0778dff3ec57faf7852eac9c7281babfa751bb062266e447efb3cbf2b7dfda8"
+        },
+        {
+          "bytes": 35776,
+          "path": "src/three-stage.js",
+          "sha256": "1e44b62bd5ea8f5ca9fe7a600d08d13795f0b044d97bbce8d79952d64cc79c54"
+        },
+        {
+          "bytes": 3898,
+          "path": "src/texture-quality.js",
+          "sha256": "7bbcc5129e60e2426600ad9f38e09dedf0b5fcb899db7f015da1c45d0f3f9ac1"
         }
       ],
       "use": "Utilisation dans ce projet. Obtenir les autorisations nécessaires avant une diffusion indépendante."
@@ -1884,9 +1894,9 @@
       "license": "Aucune licence générale de redistribution précisée dans le dépôt.",
       "source": [
         {
-          "bytes": 102023,
+          "bytes": 103443,
           "path": "src/app.js",
-          "sha256": "ba12d5dbd992ff753f7b400097de5a8dd089100e4faa4acbae3d44f2dd4aff40"
+          "sha256": "927bb42bfcb8c56204554f6935bea30f94b523420088fb31844f2386cad01c34"
         },
         {
           "bytes": 24167,
@@ -2361,5 +2371,46 @@
     }
   },
   "reference": "ea1c815af3d90c9640e043f7765bce2d3aecc1f5",
+  "runtimeLibraries": {
+    "three": {
+      "author": "Three.js authors",
+      "builder": {
+        "bytes": 1178,
+        "path": "tools/build_three.mjs",
+        "sha256": "0559a740cbc54805532c40ddda3cc679e76df8ea491ec9851cff7aadb8d69f5b"
+      },
+      "commit": "ef8cc6431ec0caea30aa9326dcf5d55d83f77391",
+      "editions": [
+        "studio",
+        "creations"
+      ],
+      "entry": {
+        "bytes": 103,
+        "path": "vendor/three-entry.mjs",
+        "sha256": "9695f7ce86dd0a5f5a38a32e2254ab9c10ca3885df74b01fbd247d410d9c65c6"
+      },
+      "license": "MIT",
+      "licenseFile": {
+        "bytes": 1081,
+        "path": "vendor/THREE-LICENSE.txt",
+        "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+      },
+      "metadata": {
+        "bytes": 621,
+        "path": "vendor/three-source.json",
+        "sha256": "f4563cd3c08fec01bb125e40bb7f32461dadf3503c3a61f819c8018997935b92"
+      },
+      "name": "Three.js",
+      "npmIntegrity": "sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==",
+      "runtime": {
+        "bytes": 769698,
+        "path": "vendor/three-runtime.js",
+        "sha256": "b90cb2937e82f484955edf599995c915294fefbe14dd33bd63c8857fc1412e94"
+      },
+      "source": "https://github.com/mrdoob/three.js/tree/ef8cc6431ec0caea30aa9326dcf5d55d83f77391",
+      "use": "Offline optional WebGL2 renderer. No remote runtime request.",
+      "version": "0.188.0"
+    }
+  },
   "schema": 1
 }

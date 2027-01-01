@@ -602,6 +602,7 @@ void main() {
                 event.preventDefault();
                 this.available=false;
                 this.contextGeneration++;
+                this.threeRenderer?.dispose();this.threeRenderer=null;this.threeActive=false;this.threeFailedGeneration=null;
                 this.frameGate?.clear();
                 this.budget.startTake();
                 // The driver invalidates every handle. Release CPU simulations
@@ -626,7 +627,7 @@ void main() {
                 }
             });
         }
-        initGL() { const gl = this.gl; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+        initGL() { const gl = this.gl; this.textureSources=new WeakMap();gl.pulseTextureSources=this.textureSources; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
             throw Error(gl.getShaderInfoLog(s)); return s; } const vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS))
             throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'RigidPalette', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'NativeToon', 'Material', 'MMD', 'NoReceive', 'TwoSides', 'Ambient', 'Specular', 'Ramp', 'ToonMap', 'ToonMul', 'ToonAdd', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'ShadowSpan', 'Shafts'])
             this.u[k] = gl.getUniformLocation(p, 'u' + k); gl.useProgram(p); gl.uniform1i(this.u.Map, 0); gl.uniform1i(this.u.Bones, 1); gl.uniform1i(this.u.SphereMap, 2); this.boneCapacity=Math.min(1024,gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.boneTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, this.boneCapacity, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
@@ -824,6 +825,37 @@ void main() {
             const preset=STAGES.find(x=>x.id===this.stageId);
             Layout.mount(this,this.stageId,preset,{node,add,quatEuler,rng:C.rng});
         }
+        restoreNativeState(){
+            const gl=this.gl;if(!gl||gl.isContextLost())return;
+            gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);
+            gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.depthMask(true);
+            gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+            gl.disable(gl.CULL_FACE);gl.frontFace(gl.CCW);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.STENCIL_TEST);
+            gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+            // Three may leave comparison-depth textures on native sampler2D units.
+            // WebGL validates those bindings even when the shader branch is off.
+            for(let unit=0;unit<8;unit++){
+                gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindTexture(gl.TEXTURE_CUBE_MAP,null);
+            }
+            gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.boneTex);gl.activeTexture(gl.TEXTURE0);
+            gl.useProgram(this.program);
+        }
+        setRenderEngine(mode){
+            const next=mode==='three'?'three':'webgl2';
+            if(this.renderEngine===next)return;
+            this.threeRenderer?.dispose();this.threeRenderer=null;this.threeError='';this.threeFailedGeneration=null;this.threeWarmed=false;
+            this.renderEngine=next;this.threeActive=false;
+            this.budget?.reset();
+            if(this.available){this.shadowTarget(0);this.post?.release();this.restoreNativeState();}
+        }
+        applyTextureQuality(tier=Math.max(this.budget?.level||0,this.forcedTier||0)){
+            const Q=root.PulseTextureQuality;if(!Q||!this.available)return;
+            const budget=this.cinematicLighting===false||this.reducedEffects?1:Q.budget({quality:this.quality,mobile:this.touchDisplay,tier});
+            this.textureQualityBudget=budget;
+            const textures=new Set((this.director?[...this.director.models,...(this.director.accessories||[])]:[this.custom]).flatMap(m=>m?.textures||[]));
+            for(const texture of textures)this.textureAnisotropy=Q.apply(this.gl,texture,this.gl.TEXTURE_2D,budget);
+        }
         eventAt(time) { let event = null; for (const e of this.events || [])
             if (e.time <= time && (!event || e.time >= event.time))
                 event = e; return event; }
@@ -1017,6 +1049,8 @@ void main() {
         diagnostics() {
             if (!this.available) return null;
             return { width: this.canvas.width, height: this.canvas.height, draws: this.drawCalls || 0,
+                renderEngine:this.threeActive?'three':'webgl2',requestedEngine:this.renderEngine||'webgl2',
+                three:this.threeRenderer?.diagnostics()||null,threeError:this.threeError||'',textureAnisotropy:this.textureAnisotropy||1,
                 nonRigidPalettes:this.nonRigidPalettes||0,
                 ik:(this.director?.models||[this.custom]).map(m=>m?.ikStats).filter(Boolean),
                 shadowSize: this.shadow?.size || 0, shadowUnavailable: this.shadowUnavailable,
@@ -1190,6 +1224,8 @@ void main() {
             this.resourceWarning=pressure.message;
             this.forcedTier=adaptive?pressure.minimum:0;
             const level = adaptive ? Math.max(opening?.tier??this.budget.level,this.forcedTier) : 0;
+            const textureBudget=cinema?root.PulseTextureQuality?.budget({quality:this.quality,mobile:this.touchDisplay,tier:level}):1;
+            if(textureBudget!==this.textureQualityBudget)this.applyTextureQuality(level);
             const lod=adaptive?Math.max(level,this.touchDisplay?1:0):0;
             this.lod=lod;
             this.trianglesSubmitted=this.trianglesSaved=0;
@@ -1381,6 +1417,31 @@ void main() {
                     detail=projected<11?2:projected<42?Math.max(1,lod):Math.min(1,level);
                 }
                 n.renderGeo=this.lodMesh(n,detail);
+            }
+            this.threeActive=false;
+            if(this.renderEngine==='three'&&cinema&&root.PulseThreeStage&&this.threeFailedGeneration!==this.contextGeneration){
+                try{
+                    this.threeRenderer ||= new root.PulseThreeStage.Renderer(this);
+                    const rendered=this.threeRenderer.render(list,{vp,viewMatrix,width:this.canvas.width,height:this.canvas.height,
+                        firstActor,level,lightColor:light?.color||lighting?.key||FILL[preset.id],
+                        lightDirection:this.vmdDirection||[-1/3,2/3,2/3],lightIntensity:light?.intensity??lighting?.gain??1});
+                    this.restoreNativeState();
+                    if(rendered){
+                        const info=this.threeRenderer.diagnostics();this.threeActive=true;this.threeError='';
+                        if(!this.threeWarmed){this.budget.suspend();this.threeWarmed=true;this.threeWarmupMs=performance.now()-submitStart;}
+                        this.drawCalls=info.drawCalls||0;this.trianglesSubmitted=info.triangles||0;
+                        this.instanceDraws=info.instanceDraws||0;this.instanceCount=info.instances||0;this.shadowDraws=info.shadowDraws||0;
+                        this.edgeDraws=0;this.framePost=false;this.submissionMs=performance.now()-submitStart;
+                        return;
+                    }
+                    const issue=this.threeRenderer.diagnostics();
+                    if(issue.fallback==='render-error')throw Error(issue.error||'Rendu Three.js interrompu.');
+                    if(issue.fallback==='textures-pending')this.budget.suspend();
+                    this.threeError=issue.error||issue.fallback||'Rendu classique de secours.';
+                }catch(error){
+                    this.threeError=error.message;this.threeFailedGeneration=this.contextGeneration;
+                    this.threeRenderer?.dispose();this.threeRenderer=null;this.restoreNativeState();
+                }
             }
             this.edgeDraws = 0;
             this.nonRigidPalettes=0;this.paletteUploads=0;const palettes=new Map();let lastPalette=null;
@@ -1673,6 +1734,7 @@ void main() {
                     if(!current()){image.close?.();break;}
                     // Finish decoding before binding. Live rendering also uses the texture units.
                     tex=gl.createTexture();
+                    this.textureSources.set(tex,{blob,width:image.width,height:image.height,data:isTGA?image.data:null});
                     gl.activeTexture(gl.TEXTURE0);
                     gl.bindTexture(gl.TEXTURE_2D,tex);
                     if(isTGA){
@@ -1687,6 +1749,8 @@ void main() {
                     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
                     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
                     gl.generateMipmap(gl.TEXTURE_2D);
+                    if(root.PulseTextureQuality)this.textureAnisotropy=root.PulseTextureQuality.apply(gl,tex,gl.TEXTURE_2D,
+                        this.cinematicLighting===false||this.reducedEffects?1:root.PulseTextureQuality.budget({quality:this.quality,mobile:this.touchDisplay,tier:Math.max(this.budget?.level||0,this.forcedTier||0)}));
                     uploaded.set(source,tex);
                     textureBytes+=bytes;
                     textures.push(tex);
@@ -1909,6 +1973,7 @@ void main() {
             if(work||m.vertexMorphed)for(const buffer of new Set(m.geos.map(g=>g.positionBuffer))){this.gl.bindBuffer(this.gl.ARRAY_BUFFER,buffer);this.gl.bufferSubData(this.gl.ARRAY_BUFFER,0,work||m.pmx.positions);}
             m.vertexMorphed=!!work;
             const surface=root.PulseMMDSurface.evaluate(m.pmx,weights);
+            m.renderPositions=work||m.pmx.positions;m.renderNormals=m.pmx.normals;m.renderSurface=surface;
             if(surface.uv||m.uvMorphed)for(const buffer of new Set(m.geos.map(g=>g.uvBuffer).filter(Boolean))){this.gl.bindBuffer(this.gl.ARRAY_BUFFER,buffer);this.gl.bufferSubData(this.gl.ARRAY_BUFFER,0,surface.uv||m.pmx.uv);}
             m.uvMorphed=!!surface.uv;
             if(surface.subUV||m.subUVMorphed){
@@ -1987,6 +2052,8 @@ void main() {
             this.lastOwners=null;
             if(!m||m.disposed)return;
             m.disposed=true;
+            this.threeRenderer?.releaseTextures(m.textures||[]);
+            for(const texture of m.textures||[])this.textureSources?.delete(texture);
             m.secondaryWorld?.dispose();
             m.secondaryWorld=null;
             if(m.generation!==this.contextGeneration||this.gl.isContextLost())return;
@@ -2088,7 +2155,8 @@ void main() {
                     let bv = json.bufferViews[image.bufferView], bytes = bin.slice(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength), blob = new Blob([bytes], { type: image.mimeType || 'image/png' }), bitmap;
                     bitmap=await Resources.bitmap(blob,image.mimeType);
                     try {
-                        const target=Resources.fit(bitmap.width,bitmap.height,Math.min(limit,limits.size),limits.textureLimit-textureBytes,false);
+                        const mipmapped=this.cinematicLighting!==false&&this.quality>1;
+                        const target=Resources.fit(bitmap.width,bitmap.height,Math.min(limit,limits.size),limits.textureLimit-textureBytes,mipmapped);
                         if(!target||target.lod&&Math.max(target.w,target.h)<4)throw Error('Limite de texture ou de mémoire graphique dépassée.');
                         if(target.lod){
                             const original=bitmap;
@@ -2098,6 +2166,7 @@ void main() {
                         textureBytes+=target.bytes;
                         if(!this.available||generation!==this.contextGeneration)throw Error('Contexte graphique renouvelé.');
                         const gl = this.gl, tex = gl.createTexture();
+                        this.textureSources.set(tex,{blob,width:bitmap.width,height:bitmap.height});
                         images.set(t.source,tex);
                         gl.activeTexture(gl.TEXTURE0);
                         gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -2106,6 +2175,9 @@ void main() {
                         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
                         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
                         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+                        if(mipmapped){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);}
+                        if(mipmapped&&root.PulseTextureQuality)this.textureAnisotropy=root.PulseTextureQuality.apply(gl,tex,gl.TEXTURE_2D,
+                            root.PulseTextureQuality.budget({quality:this.quality,mobile:this.touchDisplay,tier:Math.max(this.budget?.level||0,this.forcedTier||0)}));
                         textures.push(tex);
                     } finally { bitmap.close?.(); }
                     if(images.size%4===0)await new Promise(resolve=>setTimeout(resolve,0));
@@ -2178,7 +2250,13 @@ void main() {
                         part.texture = textures[pbr.baseColorTexture?.index];
                         part.pbr=[pbr.roughnessFactor??1,pbr.metallicFactor??1];
                         if(!part.pbr.every(x=>Number.isFinite(x)&&x>=0&&x<=1))throw Error('Facteurs PBR invalides.');
+                        part.alphaMode=material.alphaMode??'OPAQUE';part.alphaCutoff=material.alphaCutoff??.5;
+                        if(!['OPAQUE','MASK','BLEND'].includes(part.alphaMode)||!Number.isFinite(part.alphaCutoff)||part.alphaCutoff<0)
+                            throw Error('Transparence GLB invalide.');
                         if(!pbr.metallicRoughnessTexture?.texCoord)part.metalMap=textures[pbr.metallicRoughnessTexture?.index];
+                        part.normalScale=material.normalTexture?.scale??1;
+                        if(!Number.isFinite(part.normalScale))throw Error('Échelle de normale invalide.');
+                        if(!material.normalTexture?.texCoord)part.normalMap=textures[material.normalTexture?.index];
                         part.glow = material.extensions?.KHR_materials_unlit ? .5 : 0;
                         if (source.skin !== undefined)
                             part.skin = skins[source.skin];

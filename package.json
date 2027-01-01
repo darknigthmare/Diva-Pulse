@@ -6,6 +6,7 @@
   "scripts": {
     "test": "node --test --test-reporter=tap tests/*.test.cjs",
     "build": "python3 build.py",
+    "build:three": "node tools/build_three.mjs",
     "format": "biome format --write",
     "check:code": "biome lint --error-on-warnings && biome format && node tools/check_interfaces.cjs && node --test tests/interfaces.cjs",
     "start": "python3 lancer.py",
@@ -45,6 +46,10 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.12",
-    "acorn": "8.19.2"
+    "acorn": "8.19.2",
+    "esbuild": "0.28.2"
+  },
+  "dependencies": {
+    "three": "0.188.0"
   }
 }
