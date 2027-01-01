@@ -1,6 +1,9 @@
 """ART-01. Six authored performers on machines without WebGL2."""
 import base64
 import hashlib
+import json
+import os
+from pathlib import Path
 from project_http import OUT, READY, check, project
 
 
@@ -91,15 +94,42 @@ with project(1120, 750) as p:
               len(set(shots['solo']+shots['trio'])) == 7)
         check('Synchronized movement, reduced motion and deterministic seeks',
               shots['animated'] and shots['stable'])
-    check('Distinctive local backdrops and lighting presets',p.evaluate("""()=>{
-        const shots=new Set(),scene=a.song.scene,cast=['solea','onde','corail'];
+    backdrops=p.evaluate("""()=>{
+        const shots=new Set(),rows=[],scene=a.song.scene,cast=['solea','onde','corail'];
+        const looks=['local','lagune','aurore','braise'];
         for(const stage of PulseStage.STAGES){
             scene.stage=stage.id;
-            for(const look of ['local','lagune','aurore','braise']){
+            for(const look of looks){
                 scene.venue={look};
-                shots.add(flat(cast));
+                const image=flat(cast);shots.add(image);rows.push({stage:stage.id,look,image});
             }
         }
-        return shots.size===16;
-    }"""))
+        return {unique:shots.size,expected:PulseStage.STAGES.length*looks.length,rows};
+    }""")
+    check('Every registered backdrop has four distinct lighting presets',backdrops['unique']==backdrops['expected'])
+    rows=[]
+    for row in backdrops['rows']:
+        payload=base64.b64decode(row.pop('image').split(',',1)[1])
+        row['sha256']=hashlib.sha256(payload).hexdigest();rows.append(row)
+        if row['look']=='local' and row['stage'] in {'foundry','cathedral','abyss','greenhouse'}:
+            (OUT/('flat-world-'+row['stage']+'.png')).write_bytes(payload)
+    (OUT/'flat-backdrops.json').write_text(json.dumps(dict(unique=backdrops['unique'],expected=backdrops['expected'],rows=rows),indent=2))
+    reference=os.environ.get('PULSE_FLAT_REFERENCE')
+    if reference:
+        preserved=p.evaluate("""source=>{
+            const current=PulseFlatCast;
+            (0,eval)(source);const previous=PulseFlatCast;window.PulseFlatCast=current;
+            const results=[],scene=a.song.scene;
+            for(const stage of ['arena','rooftop','sakura','orbital'])for(const look of ['local','lagune','aurore','braise']){
+                scene.stage=stage;scene.venue={look};
+                const now=flat(['solea','onde','corail']);
+                window.PulseFlatCast=previous;
+                const before=flat(['solea','onde','corail']);window.PulseFlatCast=current;
+                results.push({stage,look,identical:now===before});
+            }
+            return results;
+        }""",Path(reference).read_text())
+        check('All 16 original backdrop and lighting captures remain byte-identical',all(r['identical'] for r in preserved))
+        (OUT/'flat-backdrops-preserved.json').write_text(json.dumps(dict(
+            source=hashlib.sha256(Path(reference).read_bytes()).hexdigest(),rows=preserved),indent=2))
     check('No more than one portrait per slot',p.evaluate("a.stage.flatPortraits.length===3"))

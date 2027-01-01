@@ -30,7 +30,9 @@ function preferences(raw={}, {strict=false}={}){
  for(const key of ['holdGauge','resultSound','crowdSound','concertBursts','cinematicLighting','concertDetails','hdrLighting','ambientOcclusion','contactShadows','deckReflections','adaptiveRendering','plainBackdrop','reduceMotion','showTouch','useVideo','noFail','outputClock','steadyAudio','contrastNotes','hitSound','earlyLate','reducedEffects','padChords','autoMapImport','autoShowImport','autoFaceImport','audioMatchImport'])if(key in raw&&typeof raw[key]!=='boolean')bad(key,false);
  if('calibrations'in raw&&!root.PulseCalibration?.valid(raw.calibrations))bad('calibrations',{version:1,items:[]});
  if('soundSpace'in raw&&!['flat','speakers','headphones'].includes(raw.soundSpace))bad('soundSpace','flat');
- if('hallPreset'in raw&&!['stage','arena','rooftop','sakura','orbital'].includes(raw.hallPreset))bad('hallPreset','stage');
+ if('hallPreset'in raw&&!['stage','arena','rooftop','sakura','orbital','foundry','cathedral','abyss','greenhouse'].includes(raw.hallPreset))bad('hallPreset','stage');
+ if('renderEngine'in raw&&!['webgl2','three'].includes(raw.renderEngine))bad('renderEngine','webgl2');
+ if('groupFraming'in raw&&!['auto','all','off'].includes(raw.groupFraming))bad('groupFraming','auto');
  if('judgmentProfile'in raw&&!['standard','accessible','precision'].includes(raw.judgmentProfile))bad('judgmentProfile','standard');
  if('hudSkin'in raw&&!['classic','v37','dusk','contrast','copper','lagoon'].includes(raw.hudSkin))bad('hudSkin','classic');
  if('touchLayout'in raw&&!['classic','large','split'].includes(raw.touchLayout))bad('touchLayout','classic');
@@ -39,7 +41,7 @@ function preferences(raw={}, {strict=false}={}){
   if(!valid)bad('hudViews',hudViews());else out.hudViews=valid;
  }
  if('hudDetails'in raw&&typeof raw.hudDetails!=='boolean')bad('hudDetails',false);
- if(raw.chords){try{out.chords=C.validateChordBindings(raw.chords);if(out.chords.some(b=>(out.keys||keys).includes(b.code)))throw Error('Accord et touche unitaire en conflit.');}catch(e){bad('chords',[]);}}
+ if(raw.chords){try{out.chords=C.validateChordBindings(raw.chords);if(out.chords.some(b=>(out.keys||keys).includes(b.code)))throw Error('Accord et touche unitaire en conflit.');}catch{bad('chords',[]);}}
  return {value:out,warnings};
 }
 function songAudit(song,assets){

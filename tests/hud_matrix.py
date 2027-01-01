@@ -4,8 +4,9 @@ from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
 import os
+import subprocess
 from playwright.sync_api import sync_playwright
-from project_http import OUT, READY, ARGS
+from project_http import OUT, READY, ARGS, ROOT
 from scene_http import serve_build, v37_reference
 
 VIEWPORTS=[(320,568),(390,844),(568,320),(800,520),(1280,720)]
@@ -32,6 +33,7 @@ def load(browser,url,old,errors):
     page.wait_for_function(original_ready if old else READY)
     page.evaluate("PulseApp.showView('settings')")
     page.clock.pause_at(origin+timedelta(hours=1))
+    page.add_script_tag(path=ROOT/'tools/visual_metrics.js')
     page.add_style_tag(content='*,*::after,*::before{transition:none!important;animation:none!important}')
     page.evaluate("""old=>{
         const a=PulseApp,$=id=>document.getElementById(id);
@@ -91,7 +93,8 @@ def load(browser,url,old,errors):
 
 def different(page,a,b):
     if a==b:
-        return {'changed':0,'peak':0}
+        return {'changed':0,'peak':0,'meanAbsolute':0,'significantPixels':0,
+                'significantRatio':0,'alphaPixels':0,'area':None}
     return page.evaluate("""async frames=>{
         const [p,q]=await Promise.all(frames.map(async raw=>{
             const image=await createImageBitmap(new Blob([Uint8Array.from(atob(raw),c=>c.charCodeAt(0))],
@@ -101,16 +104,7 @@ def different(page,a,b):
             image.close();
             return ctx.getImageData(0,0,ctx.canvas.width,ctx.canvas.height).data;
         }));
-        let changed=0,peak=0,x0=innerWidth,y0=innerHeight,x1=0,y1=0;
-        for(let i=0;i<p.length;i+=4){
-            const d=Math.max(...[0,1,2,3].map(j=>Math.abs(p[i+j]-q[i+j])));
-            if(d){
-                const x=(i/4)%innerWidth,y=Math.floor(i/4/innerWidth);
-                changed++;peak=Math.max(peak,d);x0=Math.min(x,x0);x1=Math.max(x,x1);
-                y0=Math.min(y,y0);y1=Math.max(y,y1);
-            }
-        }
-        return {changed,peak,area:[x0,y0,x1,y1]};
+        return PulseVisualQA.measure(p,q,innerWidth,innerHeight);
     }""",[base64.b64encode(frame).decode() for frame in (a,b)])
 
 
@@ -118,7 +112,7 @@ with serve_build() as url,sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=ARGS)
     errors=[]
     pages=[load(browser,url,old,errors) for old in (True,False)]
-    rows=[]
+    rows=[];mutations=[]
     for w,h in VIEWPORTS:
         for page in pages:
             page.set_viewport_size({'width':w,'height':h})
@@ -130,12 +124,32 @@ with serve_build() as url,sync_playwright() as pw:
             row=dict(width=w,height=h,take=name,judgment=data[1]['judgment'],
                      reference=sha256(a).hexdigest(),build=sha256(b).hexdigest(),**diff)
             rows.append(row)
-            if diff['changed'] or w==1280 or (w==390 and name=='hold'):
-                (out/f'{w}-{name}-main.png').write_bytes(a)
-                (out/f'{w}-{name}-build.png').write_bytes(b)
+            (out/f'{w}-{name}-main.png').write_bytes(a)
+            (out/f'{w}-{name}-build.png').write_bytes(b)
+            if name=='hold':
+                style=pages[1].add_style_tag(content='#gameScore{color:#ff0000!important;transform:translateX(10px)!important}')
+                try:
+                    broken=pages[1].screenshot()
+                    metrics=different(pages[1],b,broken)
+                    accepted=pages[1].evaluate('metrics=>PulseVisualQA.accepts(metrics)',metrics)
+                    mutations.append(dict(width=w,height=h,kind='score-css-color-and-position',accepted=accepted,**metrics))
+                    (out/f'{w}-hold-mutated.png').write_bytes(broken)
+                finally:
+                    style.evaluate('element=>element.remove()')
             print(w,h,name,data[1]['judgment'],diff)
+    (out/'comparison.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
+    origin=datetime(2026,1,1,tzinfo=timezone.utc)
+    (out/'capture-contract.json').write_text(json.dumps(dict(schema=1,suite='classic-hud',
+        build=sha256((ROOT/'index.html').read_bytes()).hexdigest(),reference=sha256(reference.encode()).hexdigest(),
+        codeSha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        browser=browser.version,viewports=VIEWPORTS,deviceScaleFactor=1,
+        clock=dict(epoch=origin.isoformat(),pausedAt=(origin+timedelta(hours=1)).isoformat()),
+        layoutSeed=514,camera='front',sceneTime=2.2,stage='arena',
+        renderEngine='webgl2',adaptiveRendering=False,exactPixelsRequired=True,
+        noiseBudget=pages[1].evaluate('PulseVisualQA.BUDGET'),mutations=mutations),ensure_ascii=False,indent=2))
     browser.close()
     assert not errors,errors
-    (out/'comparison.json').write_text(json.dumps(rows,ensure_ascii=False,indent=2))
     assert all(r['changed']==0 and r['peak']==0 for r in rows)
+    assert len(mutations)==len(VIEWPORTS) and all(not row['accepted'] for row in mutations),mutations
     print('PASS',len(rows),'complete frames including the V37 HUD, notes, timing, holds, effects and a live scene')
+    print('PASS',len(mutations),'actual CSS color and position mutations rejected by the visual budget')

@@ -2,12 +2,16 @@
 (function(root){
     'use strict';
     // Tap times in milliseconds, T60 in seconds. Different wall materials and
-    // left/right delays model four small impulse responses, without samples.
+    // left/right delays model compact impulse responses, without samples.
     const halls={
         arena:{label:'Arène',delays:[19,31,43,59,86],decay:1.26,damp:.47,seed:0x18631},
         rooftop:{label:'Toits',delays:[34,61,97],decay:.54,damp:.28,seed:0xab217},
         sakura:{label:'Jardin',delays:[12,23,41,53],decay:.72,damp:.18,seed:0x821f7},
-        orbital:{label:'Observatoire',delays:[27,46,74,112,159],decay:1.68,damp:.69,seed:0xfe751}
+        orbital:{label:'Observatoire',delays:[27,46,74,112,159],decay:1.68,damp:.69,seed:0xfe751},
+        foundry:{label:'Fonderie',delays:[13,37,56,92,141],decay:1.46,damp:.38,seed:0x719b1},
+        cathedral:{label:'Cathédrale',delays:[39,71,109,173,237],decay:2.82,damp:.41,seed:0x3c191},
+        abyss:{label:'Abysse',delays:[28,54,93,154],decay:1.18,damp:.86,seed:0x4ab21},
+        greenhouse:{label:'Serre',delays:[17,29,47,83],decay:.94,damp:.62,seed:0x451b2}
     };
     const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
     const value=(n,defaultValue,max=1)=>Number.isFinite(n)?clamp(n,0,max):defaultValue;

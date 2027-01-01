@@ -1,5 +1,5 @@
 /* V26: local acoustic candidates and durable/portable facial recovery. */
-(function(root){'use strict';const A=root.PulseAudioMatch,D=root.PulseFaceDrafts,F=root.PulseFace,C=root.PulseCore,S=root.PulseServices,$=id=>document.getElementById(id);
+(function(root){'use strict';const A=root.PulseAudioMatch,D=root.PulseFaceDrafts,F=root.PulseFace,C=root.PulseCore,$=id=>document.getElementById(id);
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function install(app){
  const wrap=globalThis.PulseExtensions.forTarget(app);

@@ -3,7 +3,7 @@
 (function (root) {
     'use strict';
     const C = root.PulseCore;
-    const RESERVE = .04;
+    const RESERVE = 0.04;
 
     class AudioTransport {
         constructor(preferences = () => null) {
@@ -12,8 +12,8 @@
             this.playing = this.requestedReserve = this.reserveRejected = false;
             this.anchor = this.offset = this.pausedAt = 0;
             this.rate = 1;
-            this.volume = .65;
-            this.sfxVolume = .18;
+            this.volume = 0.65;
+            this.sfxVolume = 0.18;
         }
 
         createContext(Context) {
@@ -21,7 +21,7 @@
             this.reserveRejected = false;
             if (this.requestedReserve) {
                 try {
-                    return new Context({latencyHint: RESERVE});
+                    return new Context({ latencyHint: RESERVE });
                 } catch (error) {
                     // Older browsers may reject a numeric hint. Do not retry
                     // failed permissions or an exhausted pool of contexts.
@@ -38,10 +38,14 @@
             const fallback = ready && this.reserveRejected;
             const active = ready ? this.requestedReserve && !fallback : null;
             let latency;
-            try { if (ready) latency = this.ctx.baseLatency; } catch { /* Optional estimate */ }
+            try {
+                if (ready) latency = this.ctx.baseLatency;
+            } catch {
+                /* Optional estimate */
+            }
             const baseMs = Number.isFinite(latency) && latency > 0 ? Math.round(latency * 10000) / 10 : null;
             const pending = ready && requested !== active && !(fallback && requested);
-            return {requested, active, baseMs, fallback, pending};
+            return { requested, active, baseMs, fallback, pending };
         }
 
         async init() {
@@ -75,20 +79,30 @@
             if (this.preferences()?.outputClock && this.ctx.getOutputTimestamp) {
                 try {
                     const ts = this.ctx.getOutputTimestamp();
-                    if (Number.isFinite(ts?.contextTime) && ts.contextTime > 0 &&
-                        ts.performanceTime > 0 && Math.abs(now - ts.performanceTime) < 1000) {
+                    if (
+                        Number.isFinite(ts?.contextTime) &&
+                        ts.contextTime > 0 &&
+                        ts.performanceTime > 0 &&
+                        Math.abs(now - ts.performanceTime) < 1000
+                    ) {
                         return ts.contextTime + (event - ts.performanceTime) / 1000;
                     }
-                } catch { /* The output clock can disappear with its device. */ }
+                } catch {
+                    /* The output clock can disappear with its device. */
+                }
             }
             return this.ctx.currentTime + (event - now) / 1000;
         }
 
         timeAt(stamp = performance.now()) {
-            return this.playing ? this.offset + (this.contextAt(stamp) - this.anchor) * this.rate : this.pausedAt;
+            return this.playing
+                ? this.offset + (this.contextAt(stamp) - this.anchor) * this.rate
+                : this.pausedAt;
         }
 
-        get time() { return this.timeAt(); }
+        get time() {
+            return this.timeAt();
+        }
 
         async decode(blob) {
             await this.init();
@@ -120,7 +134,7 @@
             this.source.connect(this.gain);
             this.offset = Math.max(0, position);
             this.anchor = this.ctx.currentTime + Math.max(0, -position / rate);
-            this.source.start(this.anchor, Math.min(this.offset, Math.max(0, buffer.duration - .001)));
+            this.source.start(this.anchor, Math.min(this.offset, Math.max(0, buffer.duration - 0.001)));
             this.playing = true;
             this.pausedAt = position;
         }
@@ -132,7 +146,9 @@
             this.pausedAt = time;
         }
 
-        resume() { this.play(this.buffer, this.pausedAt, this.rate); }
+        resume() {
+            this.play(this.buffer, this.pausedAt, this.rate);
+        }
 
         seek(time) {
             const t = Math.max(0, Math.min(this.buffer?.duration || Infinity, time));
@@ -142,7 +158,11 @@
 
         stop() {
             if (this.source) {
-                try { this.source.stop(); } catch { /* Already ended */ }
+                try {
+                    this.source.stop();
+                } catch {
+                    /* Already ended */
+                }
                 this.source.disconnect();
                 this.source = null;
             }
@@ -151,49 +171,59 @@
 
         setVolume(v) {
             this.volume = C.clamp(v, 0, 1);
-            if (this.gain) this.gain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, .025);
+            if (this.gain) this.gain.gain.setTargetAtTime(this.volume, this.ctx.currentTime, 0.025);
         }
 
         clickAt(songTime, strong = false) {
             if (!this.ctx || !this.playing) return;
             const at = Math.max(this.ctx.currentTime, this.anchor + (songTime - this.offset) / this.rate);
-            const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+            const o = this.ctx.createOscillator(),
+                g = this.ctx.createGain();
             o.frequency.value = strong ? 1250 : 850;
-            g.gain.setValueAtTime(.1, at);
-            g.gain.exponentialRampToValueAtTime(.001, at + .045);
+            g.gain.setValueAtTime(0.1, at);
+            g.gain.exponentialRampToValueAtTime(0.001, at + 0.045);
             o.connect(g);
             g.connect(this.ctx.destination);
             o.start(at);
-            o.stop(at + .055);
-            o.onended = () => { o.disconnect(); g.disconnect(); };
+            o.stop(at + 0.055);
+            o.onended = () => {
+                o.disconnect();
+                g.disconnect();
+            };
         }
 
         sfx(lane = 0, strong = false) {
             if (!this.ctx || this.sfxVolume <= 0) return;
-            const o = this.ctx.createOscillator(), g = this.ctx.createGain(), t = this.ctx.currentTime;
+            const o = this.ctx.createOscillator(),
+                g = this.ctx.createGain(),
+                t = this.ctx.currentTime;
             this.sfxGain.gain.value = this.sfxVolume;
             o.type = 'sine';
             o.frequency.setValueAtTime(strong ? 1200 : 640 + lane * 130, t);
-            o.frequency.exponentialRampToValueAtTime(300, t + .055);
-            g.gain.setValueAtTime(strong ? .23 : .14, t);
-            g.gain.exponentialRampToValueAtTime(.001, t + .065);
+            o.frequency.exponentialRampToValueAtTime(300, t + 0.055);
+            g.gain.setValueAtTime(strong ? 0.23 : 0.14, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
             o.connect(g);
             g.connect(this.sfxGain);
             o.start(t);
-            o.stop(t + .075);
-            o.onended = () => { o.disconnect(); g.disconnect(); };
+            o.stop(t + 0.075);
+            o.onended = () => {
+                o.disconnect();
+                g.disconnect();
+            };
         }
 
-        async analyze(buffer, {onProgress = () => {}, signal} = {}) {
+        async analyze(buffer, { onProgress = () => {}, signal } = {}) {
             if (signal?.aborted) throw Error('Analyse annulée.');
-            onProgress(.05);
+            onProgress(0.05);
             const targetRate = 22050;
             const length = Math.ceil(buffer.duration * targetRate);
             const mono = new Float32Array(length);
             const ratio = buffer.sampleRate / targetRate;
             // Legacy single-channel analysis. V6 installs its stereo worker separately.
             // Opposite phases can cancel when averaged, so keep the strongest channel.
-            let channel, power = -1;
+            let channel,
+                power = -1;
             for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
                 const data = buffer.getChannelData(ch);
                 let energy = 0;
@@ -205,34 +235,44 @@
             }
             for (let i = 0; i < length; i++) {
                 if (i % 65536 === 0) {
-                    await new Promise(resolve => setTimeout(resolve, 0));
+                    await new Promise((resolve) => setTimeout(resolve, 0));
                     if (signal?.aborted) throw Error('Analyse annulée.');
                 }
-                const p = i * ratio, j = Math.floor(p), f = p - j;
+                const p = i * ratio,
+                    j = Math.floor(p),
+                    f = p - j;
                 mono[i] = (channel[j] || 0) * (1 - f) + (channel[j + 1] || 0) * f;
             }
             const code = `onmessage=e=>{
                 try { postMessage({result:(${C.analyzePCM.toString()})(e.data.samples,e.data.sampleRate)}) }
                 catch(error) { postMessage({error:error.message}) }
             };`;
-            const url = URL.createObjectURL(new Blob([code], {type:'application/javascript'}));
+            const url = URL.createObjectURL(new Blob([code], { type: 'application/javascript' }));
             let worker, abort;
             try {
                 return await new Promise((resolve, reject) => {
                     abort = () => reject(Error('Analyse annulée.'));
                     if (signal?.aborted) return abort();
-                    signal?.addEventListener('abort', abort, {once:true});
+                    signal?.addEventListener('abort', abort, { once: true });
                     try {
                         worker = new Worker(url);
-                        worker.onmessage = ({data}) => data.error ? reject(Error(data.error)) : resolve(data.result);
-                        worker.onerror = e => reject(Error('Échec du worker audio : ' + e.message));
-                        worker.postMessage({samples:mono, sampleRate:targetRate}, [mono.buffer]);
+                        worker.onmessage = ({ data }) =>
+                            data.error ? reject(Error(data.error)) : resolve(data.result);
+                        worker.onerror = (e) => reject(Error('Échec du worker audio : ' + e.message));
+                        worker.postMessage({ samples: mono, sampleRate: targetRate }, [mono.buffer]);
                     } catch {
-                        reject(Error('Le navigateur bloque l’analyse locale. Lancer le jeu avec le serveur fourni.'));
+                        reject(
+                            Error(
+                                'Le navigateur bloque l’analyse locale. Lancer le jeu avec le serveur fourni.'
+                            )
+                        );
                         return;
                     }
-                    onProgress(.25);
-                }).then(result => { onProgress(1); return result; });
+                    onProgress(0.25);
+                }).then((result) => {
+                    onProgress(1);
+                    return result;
+                });
             } finally {
                 worker?.terminate();
                 URL.revokeObjectURL(url);

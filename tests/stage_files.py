@@ -85,7 +85,12 @@ with serve_build() as url, sync_playwright() as pw:
         if(steps.join()!=='1/2,2/2')throw Error('texture progress');
         const active=s.custom,tex=active.textures[0],mesh=active.nodes.flatMap(x=>x.children).find(x=>x.pbr);
         const mem=s.diagnostics().textureBytes;
-        if(active.textures.length!==1||mem!==192*192*4||mesh.metalMap!==tex)throw Error('image deduplication');
+        if(active.textures.length!==1||mesh.metalMap!==tex)throw Error('image deduplication');
+        // Cinema uploads all eight RGBA mip levels, retaining one shared image.
+        const expectedBytes=4*[192,96,48,24,12,6,3,1].reduce((sum,size)=>sum+size*size,0);
+        g.activeTexture(g.TEXTURE0);g.bindTexture(g.TEXTURE_2D,tex);
+        if(mem!==expectedBytes||g.getTexParameter(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER)!==g.LINEAR_MIPMAP_LINEAR)
+            throw Error('Shared mipmap memory or filter');
         const mapped=draw();mesh.metalMap=null;
         const metallic=draw();
         mesh.pbr=[.95,0];const matte=draw();
@@ -109,7 +114,8 @@ with serve_build() as url, sync_playwright() as pw:
         try{
             await s.loadGLB(bytes(f.glb));draw(0);
             const tiny=s.diagnostics();
-            if(tiny.textureBytes!==96*96*4||tiny.resources.textureReductions!==1)
+            const reducedBytes=4*[96,48,24,12,6,3,1].reduce((sum,size)=>sum+size*size,0);
+            if(tiny.textureBytes!==reducedBytes||tiny.resources.textureReductions!==1)
                 throw Error('Texture downscale or cache accounting');
         }finally{s.resourceLimits=limits;s.clearCustom()}
         s.concertDetails=true;draw(2.2);

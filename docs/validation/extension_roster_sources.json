@@ -1,0 +1,293 @@
+{
+  "schema": 1,
+  "observedAt": "2027-01-01T07:55:39.463472+00:00",
+  "scope": "Read-only public-source audit for authentic MMD models and variants. No integration.",
+  "sources": [
+    {
+      "repo": "Shiroizu/VocaDB-Tag-Graph",
+      "path": "pages/calne-ca.md",
+      "reference": "4deeff3bd83c9adc344daae3136362216b882343",
+      "url": "https://github.com/Shiroizu/VocaDB-Tag-Graph/blob/4deeff3bd83c9adc344daae3136362216b882343/pages/calne-ca.md",
+      "blobSHA": "af7e61f85868bfe68a613e4cea797bc02f2e4546",
+      "sha256": "5d1e1eb0962cae600dab702a0afe063c6e327a7452069270088570fe3261b82c"
+    },
+    {
+      "repo": "Shiroizu/VocaDB-Tag-Graph",
+      "path": "pages/hagane-miku.md",
+      "reference": "4deeff3bd83c9adc344daae3136362216b882343",
+      "url": "https://github.com/Shiroizu/VocaDB-Tag-Graph/blob/4deeff3bd83c9adc344daae3136362216b882343/pages/hagane-miku.md",
+      "blobSHA": "7234537fad416ec7f93d77801f16bd4abddc98d9",
+      "sha256": "ca5a03ef97a762aea276e2fa1b830363ce93bd6bde468b8062f66668b3bd172c"
+    },
+    {
+      "repo": "ANGLEVOCALOID/Hagane-Miku",
+      "path": "README.md",
+      "reference": "master",
+      "url": "https://github.com/ANGLEVOCALOID/Hagane-Miku/blob/master/README.md",
+      "blobSHA": "ccf10124e1eb2e38cc4de21d2919a388579a5e52",
+      "sha256": "138e12bb4addb1efe2e4c6b320a472df27e76206655e0a235855249fdf390ec8"
+    },
+    {
+      "repo": "o350/Figurine-hunt",
+      "path": "README.md",
+      "reference": "main",
+      "url": "https://github.com/o350/Figurine-hunt/blob/main/README.md",
+      "blobSHA": "684bb8b374c4726cef56efaf93ecec3ff39c6f58",
+      "sha256": "158262b6fffde131896a9f659c38e2a2fd4624e45e4b4c4718432f32f86db788"
+    }
+  ],
+  "characters": [
+    {
+      "id": "calne-ca",
+      "names": [
+        "Calne Ca",
+        "Karune Shiie",
+        "骸音シーエ",
+        "Calcium",
+        "Karune Calcium"
+      ],
+      "characterDesigner": "Deino, documented by the VocaDB tag mirror",
+      "modelAuthor": null,
+      "verifiedModel": null,
+      "modelUsageTerms": null,
+      "primaryCreationLead": "https://piapro.jp/t/R5Oc/20090707133651",
+      "primaryLeadAccess": "HTTP403 CONNECT from current environment",
+      "variantEvidence": [
+        {
+          "names": [
+            "Nurse",
+            "Crab Form",
+            "Ca Calra",
+            "15th Memorial Edition"
+          ],
+          "source": "https://github.com/o350/Figurine-hunt",
+          "kind": "physical figure catalog only",
+          "verifiedMMDVariants": false
+        }
+      ]
+    },
+    {
+      "id": "hagane-miku",
+      "names": [
+        "Hagane Miku",
+        "鋼音ミク",
+        "Magane Miku"
+      ],
+      "characterDesigner": "H-Side Hansi (Shinichi Tahara), M-Side Momopanda, documented by VocaDB tag mirror",
+      "modelAuthor": null,
+      "verifiedModel": null,
+      "modelUsageTerms": null,
+      "publicRepositoryLead": "https://github.com/ANGLEVOCALOID/Hagane-Miku",
+      "repositoryFinding": "Only README.md (43 bytes) and LICENSE (1073 bytes), no model/texture/archive entries."
+    }
+  ],
+  "excludedGeometry": [
+    {
+      "source": "https://github.com/SL0ANE/TSoDRP-RP/blob/3673f2cdb8ce4a080429890b0558f8446f10823f/assets/doll/models/character/vocaloid_calne_ca.json",
+      "creditInFile": "OuOuo Studio Creation.",
+      "format": "Minecraft cuboid doll model JSON",
+      "reason": "Outside the requested MMD character-model scope and cuboid geometry aesthetic",
+      "integrated": false
+    }
+  ],
+  "searchEvidenceFiles": [
+    "code-unicode-a35dc05a3c.json",
+    "code-extension-txt-bef52d61b2.json",
+    "code-unicode-490c859cd7.json",
+    "code--Hagane-extension-pmd.json",
+    "code-Hagane-extension-pmx.json",
+    "code-Calcium-MikuMikuDance-afcaa75bfd.json",
+    "code--Calcium-pmx-.json",
+    "code--filename-readme.json",
+    "code-Magane-Miku-5fb5396faf.json",
+    "code-Deino-56da4a4860.json",
+    "code--Calne-extension-txt.json",
+    "code--Calne-Ca-.json",
+    "code-calne-full.json",
+    "code-Calne-extension-pmx.json",
+    "code-unicode-1b2204bbce.json",
+    "code-Magane-extension-pmx-58f7a5128c.json",
+    "code--.json",
+    "code--Calne-pmx-.json",
+    "code--Hagane-Miku-extension-txt.json",
+    "code--Deino-.json",
+    "code--calne-ca-.json"
+  ],
+  "repositoryChanges": false,
+  "downloadedAudio": false,
+  "downloadedVideo": false,
+  "downloadedMotions": false,
+  "downloadedMMDArchives": false,
+  "limitation": "Public GitHub code search does not exhaust non-indexed binary model archives. Character or figure references do not establish the terms or availability of a corresponding MMD mesh.",
+  "searchWarnings": [
+    "One broad query for 鋼音 extension:txt returned HTTP408. A narrower exact-character query was then executed."
+  ],
+  "gumi": {
+    "id": "gumi",
+    "name": "Megpoid GUMI β V3 Whisper",
+    "author": "ままま / Mamama",
+    "source": "https://github.com/ZeusAFK/PMXViewer/tree/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3",
+    "revision": "c4c97c9fa7db8837fca690ac58f15b0656767183",
+    "variant": "GUMIβ V3 Whisper ver (2013/06/03), modèle artistique MMD Mamama de Megpoid. Variante Whisper V3, sans géométrie officielle SEGA Project DIVA. Copie d’affichage personnelle avec tables physiques retirées.",
+    "terms": "Notices originales Mamama japonaise et anglaise jointes. Modification permise. Redistribution explicitement interdite, y compris données modifiées. Utilisation du personnage soumise aux règles INTERNET Co., Ltd. Ce candidat reste local et ses données ne doivent pas être publiées dans le dépôt ni incluses dans un pack redistribué sans autorisation.",
+    "notice": "readme_gumi_Eng.txt",
+    "redistributionProhibited": true,
+    "files": [
+      {
+        "name": "GUMI_V3.pmx",
+        "bytes": 1314435,
+        "sha256": "92db2a53723c8fe77ed5f893d8eac914fb823ed35b40285580f5142e455bf0b9",
+        "gitBlob": "a5578d734a3df9e080e48b063e4e01905ab58b73",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/GUMI_V3.pmx",
+        "originalSha256": "85b2be77aac1b48209b50a90ceda99cbbb45c3d493efd816b866ce814d8244a0",
+        "originalBytes": 1327754
+      },
+      {
+        "name": "TX/A1.spa",
+        "bytes": 51016,
+        "sha256": "40633c6777df63898259cecc12a0e8b8bcbb7c95a6d690b34f5a81f4336fa9b3",
+        "gitBlob": "8ad1ef48374c5b97d613414ce12748aebd2f808d",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/A1.spa"
+      },
+      {
+        "name": "TX/A4.spa",
+        "bytes": 51016,
+        "sha256": "0b7ebde8f419ea2c0f6d5443c5c56bd26bbe4723099b8699a0f9c5d1f7374155",
+        "gitBlob": "4b790436f832fb0e238139d61ae7c9ea8679a1ae",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/A4.spa"
+      },
+      {
+        "name": "TX/A9G.spa",
+        "bytes": 49206,
+        "sha256": "23b6e74c714750c3dd440a736f34ae11adda912245f89f6b12c52e9592d92be0",
+        "gitBlob": "30f656907f845575776567ef2b14d246d60c3450",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/A9G.spa"
+      },
+      {
+        "name": "TX/ah1.spa",
+        "bytes": 196662,
+        "sha256": "8ec9b46e6c646e2f89a9c48d9affaf760165287899bf24aa5dfed11d93006868",
+        "gitBlob": "ff69fc54cf34e5303a190325e4cb007a3292739c",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/ah1.spa"
+      },
+      {
+        "name": "TX/gumi1.png",
+        "bytes": 209492,
+        "sha256": "e9c93cb2897d216295e10b1f90a505193d5b69cb4951eed38c6669b66d8080d3",
+        "gitBlob": "450f82bfc7a1745505aad8cb2d1ee7720a190dac",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/gumi1.png"
+      },
+      {
+        "name": "TX/gumi1_.png",
+        "bytes": 8470,
+        "sha256": "5a3d7decf9499358893a849f30073bbd8838c2afea503a95cf44fc7c0450a332",
+        "gitBlob": "c8d1ffe803809a23e58652184c6138f83f8d590e",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/gumi1_.png"
+      },
+      {
+        "name": "TX/gumi1__.png",
+        "bytes": 16081,
+        "sha256": "343d27d7da8aacacda09f3672a0454c6dc00b59886708c71eaae22d4e355cac0",
+        "gitBlob": "93b1dc1ed77097b4a49d450fd1714feb5c599264",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/gumi1__.png"
+      },
+      {
+        "name": "TX/gumi1___.png",
+        "bytes": 86767,
+        "sha256": "29dc67f571e3d199fbac8c3bbaf17ed3769346f35cfe2024e413b4d59c88e69f",
+        "gitBlob": "2ebc16805e36b556d25307c0aa23495d51290d30",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/gumi1___.png"
+      },
+      {
+        "name": "TX/gumi2v3.bmp",
+        "bytes": 786486,
+        "sha256": "02b313401239c2b7494eef9e337a3cdb955f39bd8b2ebc0a5fc33ca28869daba",
+        "gitBlob": "165542451e0b885473c59eb570635a99c0da0c11",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/gumi2v3.bmp"
+      },
+      {
+        "name": "TX/gumi3.png",
+        "bytes": 348839,
+        "sha256": "000a669f5f54566917e1191581c084e3fa7b62966af98c95164d5e0558021edc",
+        "gitBlob": "0a0b992ad8df10303152b36e4c2721aa7265d11a",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/gumi3.png"
+      },
+      {
+        "name": "TX/gumi3v3.png",
+        "bytes": 430163,
+        "sha256": "58bce4138bdb3065548512cf09966b72de947c5b6fcad59129af4496899cb6c7",
+        "gitBlob": "e305355104e5c180e2ca42293b2d35720724001e",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/gumi3v3.png"
+      },
+      {
+        "name": "TX/gumi4v3.bmp",
+        "bytes": 786486,
+        "sha256": "e84d17426d21ae13ab32624dc095ea8f95b4d4fdabad43f55e3c22a40f197f08",
+        "gitBlob": "118919b1faa6361f303aeceea71a64dedc483113",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/gumi4v3.bmp"
+      },
+      {
+        "name": "TX/gumi6.png",
+        "bytes": 337764,
+        "sha256": "9e8bbe3d7dfe8c6634a7de9cd2cb19d784e2e882b312d3272b477efe7c440098",
+        "gitBlob": "a1def6514de150191e21f4d086f35beb304ac631",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/gumi6.png"
+      },
+      {
+        "name": "TX/toonB_7.bmp",
+        "bytes": 3126,
+        "sha256": "41f43dd441c4bc17bd50df4d3ef7587c3975d89ead86e80b847f3e8863170584",
+        "gitBlob": "c6aea7ffa56353795acff35ad46861fb5d85d05e",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/toonB_7.bmp"
+      },
+      {
+        "name": "TX/toonG.bmp",
+        "bytes": 3126,
+        "sha256": "525e576c29c20b2bb22b8f79a0f8bb25a32455fec82d4ef65e253ac8c3dea50a",
+        "gitBlob": "92670e03577eadb66369fd7a92b1f62a2a5d6495",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/toonG.bmp"
+      },
+      {
+        "name": "TX/toonG_1.bmp",
+        "bytes": 3126,
+        "sha256": "4d11725a34c143d8201039aed24649f6de0da9e0694c01f2a6e95bf55f7f3b67",
+        "gitBlob": "40e59a48444c4fc39e58501e3cce1bd74d475d47",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/toonG_1.bmp"
+      },
+      {
+        "name": "TX/toonH_7.bmp",
+        "bytes": 3126,
+        "sha256": "1542f97d7e91ee3ad4525ac9be0fcdb7877d83b69995eb97d8d7dd4cc0fdf3a7",
+        "gitBlob": "ff22263093805ea0be10480dce69bda3455ba9e3",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/toonH_7.bmp"
+      },
+      {
+        "name": "TX/toonW.bmp",
+        "bytes": 3126,
+        "sha256": "67202e9babc8344abf55851cc1bf45153ab9b68bd00b999bee3958dbaa93e006",
+        "gitBlob": "15f630a99c4aa78efc6913e6ce95ef5640315dbc",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/TX/toonW.bmp"
+      },
+      {
+        "name": "readme_gumi_Eng.txt",
+        "bytes": 461,
+        "sha256": "c8368a264292831ec56bd29ab9fd62ed196d0a026ca24f824c0be6c0634e91e6",
+        "gitBlob": "c7819781ac0875d78b054042bf9c09439c354320",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/readme_gumi_Eng.txt"
+      },
+      {
+        "name": "readme_gumi_old.txt",
+        "bytes": 961,
+        "sha256": "c4dfdf0aba16f742fcbcacdee5a2462a41824edc2c2e6e303c53b049efe5763c",
+        "gitBlob": "c7ce46c4228d9f3162be4ca0b22d74b3c2a11c6a",
+        "source": "https://raw.githubusercontent.com/ZeusAFK/PMXViewer/c4c97c9fa7db8837fca690ac58f15b0656767183/data/model/gumiv3/readme_gumi_old.txt"
+      },
+      {
+        "name": "MODIFICATIONS_DIVA_PULSE.txt",
+        "bytes": 887,
+        "sha256": "65621e219f50f6bffce74ef81006b714c5a2b3a36141a3dd7ee194354338f2d4",
+        "source": "Diva Pulse explicit local physics removal, source asset remains under Mamama original notice."
+      }
+    ]
+  }
+}

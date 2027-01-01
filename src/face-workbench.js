@@ -327,7 +327,7 @@
         };
         $('actingRemove').onclick=()=>{
             const i=keys.selectedIndex;
-            if(i>=0)updateActing(getActing().keys.filter((k,j)=>i!==j),i);
+            if(i>=0)updateActing(getActing().keys.filter((_,j)=>i!==j),i);
         };
         function showKey(scrub){
             const key=getActing().keys[keys.selectedIndex];if(!key)return;

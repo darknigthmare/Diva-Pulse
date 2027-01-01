@@ -1,0 +1,190 @@
+{
+  "build": "554fd34c4de245641b4f7e9470636f3c0ebb8b23a4f0e89019c923e277071f62",
+  "sourceReference": "Diva-Pulse V37 sur main",
+  "scope": "Six personnages intégrés du studio",
+  "backend": "Chromium 156.0.8078.79, ANGLE SwiftShader, Linux",
+  "characters": {
+    "miku": {
+      "meshes": 110,
+      "sculptures": 49,
+      "kinds": [
+        "skin",
+        "hair",
+        "metal",
+        "fabric"
+      ],
+      "textures": 2,
+      "fingers": [
+        10
+      ],
+      "animated": true,
+      "draws": 230,
+      "triangles": 170292,
+      "saved": 0,
+      "sha256": "b6e76a12533a154bf3e5142c75b170691ae95360d066a4f12633cde5307a5256"
+    },
+    "rin": {
+      "meshes": 98,
+      "sculptures": 55,
+      "kinds": [
+        "skin",
+        "hair",
+        "fabric",
+        "metal"
+      ],
+      "textures": 2,
+      "fingers": [
+        10
+      ],
+      "animated": true,
+      "draws": 206,
+      "triangles": 162812,
+      "saved": 0,
+      "sha256": "c9f441532747b1087d9b9e490681f848ef97c1d31c6385dc01b0d45129b9ac7d"
+    },
+    "len": {
+      "meshes": 99,
+      "sculptures": 57,
+      "kinds": [
+        "skin",
+        "hair",
+        "metal",
+        "fabric"
+      ],
+      "textures": 2,
+      "fingers": [
+        10
+      ],
+      "animated": true,
+      "draws": 208,
+      "triangles": 160460,
+      "saved": 0,
+      "sha256": "bbd7310441e8d188589c0cc21767cfc6ed52ce244f7f9c007f80efa09951f803"
+    },
+    "luka": {
+      "meshes": 89,
+      "sculptures": 51,
+      "kinds": [
+        "skin",
+        "hair",
+        "metal",
+        "fabric"
+      ],
+      "textures": 2,
+      "fingers": [
+        10
+      ],
+      "animated": true,
+      "draws": 188,
+      "triangles": 153596,
+      "saved": 0,
+      "sha256": "f2ca9e09af6305d321e257859845a38ee33c11e9a1b6f6ffa3a5d05bcb849af6"
+    },
+    "kaito": {
+      "meshes": 97,
+      "sculptures": 54,
+      "kinds": [
+        "skin",
+        "hair",
+        "metal",
+        "fabric"
+      ],
+      "textures": 2,
+      "fingers": [
+        10
+      ],
+      "animated": true,
+      "draws": 204,
+      "triangles": 160956,
+      "saved": 0,
+      "sha256": "000df0c0c92f72b015fbb76164ad614c89e75b5d14e80eb5ff3d80502ee5c80c"
+    },
+    "meiko": {
+      "meshes": 103,
+      "sculptures": 50,
+      "kinds": [
+        "skin",
+        "hair",
+        "metal",
+        "fabric"
+      ],
+      "textures": 2,
+      "fingers": [
+        10
+      ],
+      "animated": true,
+      "draws": 216,
+      "triangles": 163116,
+      "saved": 0,
+      "sha256": "2180b75daaec38c273dac4f73503558e0e56aedbb2ef02ae498a7b7c5a0bd3a5"
+    }
+  },
+  "lod": [
+    {
+      "meshes": 297,
+      "sculptures": 155,
+      "kinds": [
+        "skin",
+        "hair",
+        "metal",
+        "fabric"
+      ],
+      "textures": 6,
+      "fingers": [
+        10,
+        10,
+        10
+      ],
+      "animated": true,
+      "draws": 604,
+      "triangles": 344148,
+      "saved": 52992,
+      "sha256": "04ece01a5a6f10d159e9db02ed82fa9ebae44b7238e7a946a5a7cde02340c2f6"
+    },
+    {
+      "meshes": 297,
+      "sculptures": 155,
+      "kinds": [
+        "skin",
+        "hair",
+        "metal",
+        "fabric"
+      ],
+      "textures": 6,
+      "fingers": [
+        10,
+        10,
+        10
+      ],
+      "animated": true,
+      "draws": 604,
+      "triangles": 159276,
+      "saved": 237864,
+      "sha256": "5af8ae0290dfae15275ce2ea7b281bee675196d295440ccbf82186be02bf64a6"
+    },
+    {
+      "meshes": 297,
+      "sculptures": 155,
+      "kinds": [
+        "skin",
+        "hair",
+        "metal",
+        "fabric"
+      ],
+      "textures": 6,
+      "fingers": [
+        10,
+        10,
+        10
+      ],
+      "animated": true,
+      "draws": 307,
+      "triangles": 41752,
+      "saved": 179208,
+      "sha256": "2bf1120ae118a6077ca9504595841e2a48591469ed14c05616d820f95dad59e1"
+    }
+  ],
+  "nativeContextRestored": true,
+  "fidelity": "Identités et tenues de référence conservées. Fidélité géométrique 1:1 et qualité AAA non certifiées.",
+  "framesSource": "tests/studio_sculpt.py"
+}

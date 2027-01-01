@@ -6,6 +6,7 @@
     const Resources=root.PulseResources||(typeof require==='function'?require('./scene-resources.js'):null);
     const Direction=root.PulseStageDirection||(typeof require==='function'?require('./stage-direction.js'):null);
     const Layout=root.PulseStageLayout||(typeof require==='function'?require('./stage-layout.js'):null);
+    const Worlds=root.PulseStageWorlds||(typeof require==='function'?require('./stage-worlds.js'):null);
     root.PulseHouse ||= typeof require==='function'?require('./concert-house.js'):null;
     root.PulseCameraBounds ||= typeof require==='function'?require('./camera-bounds.js'):null;
     root.PulsePath ||= typeof require==='function'?require('./stage-path.js'):null;
@@ -144,7 +145,9 @@
     if(!studio&&root.PulsePerformers)AVATARS.push(...root.PulsePerformers.cast);
     if(root.PulseEnsemble)AVATARS.push(...root.PulseEnsemble.cast);
     if(studio&&root.PulsePerformers)AVATARS.push(...root.PulsePerformers.cast);
+    if(studio)AVATARS.push(...(root.PulseStudioModels?.cast()||[]));
     const defaultAvatar=AVATARS[0]?.id;
+    const SCULPT_MATERIAL={skin:7,hair:8,fabric:9,metal:10};
     const substitutions=new Map(studio?[]:[
         ['miku','solea'],['rin','ambra'],['len','prisme'],
         ['luka','corail'],['kaito','onde'],['meiko','silex']
@@ -153,13 +156,14 @@
     // chooses another actor. Only the displayed performer is substituted.
     function avatar(id){
         const selected=substitutions.get(id)??id;
-        return AVATARS.find(a=>a.id===selected);
+        return AVATARS.find(a=>a.id===selected)||root.PulseStudioModels?.avatar(selected);
     }
     // Scene colours only fill in when neither Director nor Auto Show specifies a light.
     const FILL = {
-        arena: [1,1,1], rooftop: [.78,.86,1], sakura: [1,.82,.77], orbital: [.84,.79,1]
+        arena: [1,1,1], rooftop: [.78,.86,1], sakura: [1,.82,.77], orbital: [.84,.79,1],
+        foundry:[1,.76,.62],cathedral:[.78,.84,1],abyss:[.55,.88,1],greenhouse:[.83,1,.77]
     };
-    const STAGES = [{ id: 'arena', name: 'NEON ARENA', sub: 'Scène de concert', a: '#57efe6', b: '#bb7eff' }, { id: 'rooftop', name: 'MIDNIGHT CITY', sub: 'Toits de la ville', a: '#82bdff', b: '#ff84c1' }, { id: 'sakura', name: 'SAKURA GARDEN', sub: 'Jardin suspendu', a: '#ffa8d5', b: '#86edda' }, { id: 'orbital', name: 'GLASS ORBIT', sub: 'Observatoire orbital', a: '#bc9aff', b: '#68d9ff' }];
+    const STAGES = [{ id: 'arena', name: 'NEON ARENA', sub: 'Scène de concert', a: '#57efe6', b: '#bb7eff' }, { id: 'rooftop', name: 'MIDNIGHT CITY', sub: 'Toits de la ville', a: '#82bdff', b: '#ff84c1' }, { id: 'sakura', name: 'SAKURA GARDEN', sub: 'Jardin suspendu', a: '#ffa8d5', b: '#86edda' }, { id: 'orbital', name: 'GLASS ORBIT', sub: 'Observatoire orbital', a: '#bc9aff', b: '#68d9ff' }, ...(Worlds?.PRESETS||[])];
     const VERT = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 position; layout(location=1) in vec3 normal; layout(location=2) in vec2 uv; layout(location=3) in vec4 joints; layout(location=4) in vec4 weights;
@@ -387,6 +391,45 @@ void main() {
                   +linearRGB(uSpecular.rgb)*spot*irradiance;
         }
         if(uMaterial==3 && vTint.a==0.)color=gltfLight(albedo,n,view,lit);
+        if(uMaterial>=7 && uMaterial<=10){
+            // Authored studio surfaces use different lobes under the same linear key light.
+            // The broad sky fill preserves the face between the animated stage lights.
+            vec3 halfVector=normalize(key+view+vec3(1e-6));
+            float nh=max(0.,dot(n,halfVector));
+            float nv=max(.01,dot(n,view));
+            float nl=max(0.,ndl);
+            float sky=.26+.10*max(0.,n.y);
+            float rough=uMaterial==7?.54:uMaterial==8?.31:uMaterial==10?.23:.76;
+            float a2=pow(rough,4.);
+            float denom=nh*nh*(a2-1.)+1.;
+            float distribution=a2/(3.141593*denom*denom);
+            float k=pow(rough+1.,2.)/8.;
+            float geometry=(nv/(nv*(1.-k)+k))*(nl/(nl*(1.-k)+k));
+            vec3 f0=uMaterial==10?mix(vec3(.12),albedo,.67):vec3(.035);
+            vec3 fresnel=f0+(1.-f0)*pow(1.-max(0.,dot(view,halfVector)),5.);
+            vec3 spec=distribution*geometry*fresnel/max(.05,4.*nv*nl);
+            float keyDiffuse=nl*lit;
+            if(uMaterial==7)keyDiffuse=mix(keyDiffuse,max(0.,(ndl+.32)/1.32)*lit,.36);
+            if(uMaterial==8){
+                // Fine fibres follow the mesh UVs instead of the screen direction.
+                float fibre=sin(vUV.x*1820.+sin(vUV.y*19.)*.7);
+                albedo*=.82+.022*fibre+.08*smoothstep(.03,.94,vUV.y);
+            }
+            color=albedo*(vec3(sky)+uLightColor*uLightIntensity*keyDiffuse)
+                +min(spec,vec3(1.7))*uLightColor*uLightIntensity*nl*lit
+                +albedo*vTint.a;
+            if(uMaterial==7){
+                vec3 transmission=exp(-thickness*vec3(5.,12.,24.))*max(0.,-ndl);
+                color+=albedo*vec3(.42,.14,.08)*transmission*uLightColor*uLightIntensity;
+            }
+            if(uMaterial==8){
+                vec2 dx=dFdx(vUV),dy=dFdy(vUV);
+                vec3 tangent=normalize(dFdy(vWorld)*dx.x-dFdx(vWorld)*dy.x+vec3(1e-8));
+                float strand=pow(max(0.,1.-abs(dot(tangent,halfVector))),28.);
+                color+=albedo*strand*.16*nl*lit*uLightIntensity;
+            }
+            color+=linearRGB(uAccent)*rim*(uMaterial==8?.055:.025)*uLightIntensity;
+        }
         if(uWash.w>0.){
             // Two moving lights on opposite sides of the apron, in linear RGB.
             vec3 a=uWash.xyz-vWorld, b=vec3(-uWash.x,uWash.y,1.-uWash.z)-vWorld;
@@ -559,6 +602,8 @@ void main() {
                 event.preventDefault();
                 this.available=false;
                 this.contextGeneration++;
+                this.gpuMeter?.lose();this.gpuMeter=null;
+                this.threeRenderer?.dispose();this.threeRenderer=null;this.threeActive=false;this.threeFailedGeneration=null;
                 this.frameGate?.clear();
                 this.budget.startTake();
                 // The driver invalidates every handle. Release CPU simulations
@@ -583,7 +628,7 @@ void main() {
                 }
             });
         }
-        initGL() { const gl = this.gl; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+        initGL() { const gl = this.gl; this.textureSources=new WeakMap();gl.pulseTextureSources=this.textureSources; function shader(type, code) { const s = gl.createShader(type); gl.shaderSource(s, code); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
             throw Error(gl.getShaderInfoLog(s)); return s; } const vs = shader(gl.VERTEX_SHADER, VERT), fs = shader(gl.FRAGMENT_SHADER, FRAG), p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS))
             throw Error(gl.getProgramInfoLog(p)); gl.deleteShader(vs); gl.deleteShader(fs); this.program = p; this.u = {}; for (const k of ['View', 'MVP', 'Model', 'Skinned', 'RigidPalette', 'Bones', 'Color', 'Eye', 'Accent', 'Glow', 'Texture', 'Map', 'MetalMap', 'Pbr', 'MetalTexture', 'Sphere', 'SphereMode', 'SphereMap', 'TexMul', 'TexAdd', 'SphereMul', 'SphereAdd', 'LightColor', 'LightIntensity', 'Cinema', 'NativeToon', 'Material', 'MMD', 'NoReceive', 'TwoSides', 'Ambient', 'Specular', 'Ramp', 'ToonMap', 'ToonMul', 'ToonAdd', 'DepthPass', 'Depth', 'LightVP', 'Texel', 'ShadowSpan', 'Shafts'])
             this.u[k] = gl.getUniformLocation(p, 'u' + k); gl.useProgram(p); gl.uniform1i(this.u.Map, 0); gl.uniform1i(this.u.Bones, 1); gl.uniform1i(this.u.SphereMap, 2); this.boneCapacity=Math.min(1024,gl.getParameter(gl.MAX_TEXTURE_SIZE)); this.boneTex = gl.createTexture(); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, this.boneTex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, 4, this.boneCapacity, 0, gl.RGBA, gl.FLOAT, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); gl.enable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE);
@@ -650,6 +695,7 @@ void main() {
             return this.resourceMetrics;
         }
         lodMesh(n,tier){
+            if(tier&&n.geo.studioSculpt)return root.PulseStudioGeometry.mesh(this,n.geo.studioSculpt,tier);
             if(tier&&n.geo.performer)return root.PulsePerformerGeometry.mesh(this,n.geo.performer,tier);
             if(tier&&n.geo.variants)return n.geo.variants[tier]||n.geo.variants[1]||n.geo;
             const name=n.geo.primitive;
@@ -661,12 +707,16 @@ void main() {
         rig(id, costume, slot=0) {
             const actor=avatar(id)||AVATARS[0];
             const api={node,add,quatEuler};
+            if(actor?.authorModel){const pending=node(actor.id);pending.pendingAuthorModel=true;pending.hidden=true;pending.parts={};return pending;}
             if(actor?.coat)return root.PulsePerformers.build(this,actor,costume,slot,api);
             if(actor?.case)return root.PulseEnsemble.build(this,actor,costume,api);
-            if(studio&&actor)return studio.rig(this,actor.id,costume,api);
+            if(studio&&actor){
+                const sculpt=this.cinematicLighting!==false&&root.PulseStudioGeometry&&root.PulsePerformerArt;
+                return sculpt?studio.rig(this,actor.id,costume,api,slot):studio.rigLegacy(this,actor.id,costume,api);
+            }
             throw Error('Aucun interprète disponible.');
         }
-        setCast(ids, costume = this.costume) { this.cast = ids.slice(0, 3); this.costume = costume; if (!this.available)
+        setCast(ids, costume = this.costume) { this.cast = ids.slice(0, 3); this.costume = costume; this.studioSculpted=this.cinematicLighting!==false; if (!this.available)
             return; this.performers = node('performers'); this.rigs = []; this.cast.forEach((id, i) => { let r = this.rig(id, Array.isArray(costume) ? costume[i] || 'classic' : costume,i); r.p = [this.cast.length === 1 ? 0 : this.cast.length === 2 ? (i === 0 ? -.75 : .75) : [0, -1.65, 1.65][i], 0, this.cast.length === 3 && i > 0 ? -.35 : 0]; if (this.cast.length === 3)
             r.s = [.91, .91, .91]; r.baseX=r.p[0];r.baseZ=r.p[2];add(this.performers, r); this.rigs.push(r); }); }
         // One VAO and stream per repeated primitive, retained across stage changes.
@@ -711,7 +761,7 @@ void main() {
                         gl.vertexAttribDivisor(9+i, 1);
                     }
                     gl.bindVertexArray(null);
-                    batch = geo.instanceBatch = { vao, buffer, indices: geo.count };
+                    batch = geo.instanceBatch = { vao, buffer, indices: geo.count, material:geo.sceneryMaterial||0 };
                 }
                 if (!batch.data || batch.data.length < nodes.length * 20) {
                     batch.data = new Float32Array(nodes.length * 20);
@@ -759,6 +809,7 @@ void main() {
             gl.uniformMatrix4fv(u.MVP, false, vp);
             for (const batch of this.instanceBatches) {
                 if (!batch.count) continue;
+                gl.uniform1i(u.Material,batch.material||0);
                 gl.bindVertexArray(batch.vao);
                 gl.bindBuffer(gl.ARRAY_BUFFER, batch.buffer);
                 gl.bufferSubData(gl.ARRAY_BUFFER, 0, batch.data, 0, batch.count * 20);
@@ -774,6 +825,38 @@ void main() {
                 return;
             const preset=STAGES.find(x=>x.id===this.stageId);
             Layout.mount(this,this.stageId,preset,{node,add,quatEuler,rng:C.rng});
+        }
+        restoreNativeState(){
+            const gl=this.gl;if(!gl||gl.isContextLost())return;
+            gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);
+            gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.depthMask(true);
+            gl.enable(gl.BLEND);gl.blendEquation(gl.FUNC_ADD);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+            gl.disable(gl.CULL_FACE);gl.frontFace(gl.CCW);gl.disable(gl.SCISSOR_TEST);gl.disable(gl.STENCIL_TEST);
+            gl.disable(gl.POLYGON_OFFSET_FILL);gl.colorMask(true,true,true,true);
+            gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
+            // Three may leave comparison-depth textures on native sampler2D units.
+            // WebGL validates those bindings even when the shader branch is off.
+            for(let unit=0;unit<8;unit++){
+                gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,null);gl.bindTexture(gl.TEXTURE_CUBE_MAP,null);
+            }
+            gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.boneTex);gl.activeTexture(gl.TEXTURE0);
+            gl.useProgram(this.program);
+        }
+        setRenderEngine(mode){
+            const next=mode==='three'?'three':'webgl2';
+            if(this.renderEngine===next)return;
+            this.threeRenderer?.dispose();this.threeRenderer=null;this.threeError='';this.threeFailedGeneration=null;this.threeWarmed=false;
+            this.renderEngine=next;this.threeActive=false;
+            this.budget?.reset();
+            if(this.available){this.shadowTarget(0);this.post?.release();this.restoreNativeState();}
+        }
+        applyTextureQuality(tier=Math.max(this.budget?.level||0,this.forcedTier||0)){
+            const Q=root.PulseTextureQuality;if(!Q||!this.available)return;
+            const budget=this.cinematicLighting===false||this.reducedEffects?1:Q.budget({quality:this.quality,mobile:this.touchDisplay,tier});
+            this.textureQualityBudget=budget;
+            this.textureQualityOwner=this.director||this.custom;
+            const textures=new Set((this.director?[...this.director.models,...(this.director.accessories||[])]:[this.custom]).flatMap(m=>m?.textures||[]));
+            for(const texture of textures)this.textureAnisotropy=Q.apply(this.gl,texture,this.gl.TEXTURE_2D,budget);
         }
         eventAt(time) { let event = null; for (const e of this.events || [])
             if (e.time <= time && (!event || e.time >= event.time))
@@ -870,7 +953,7 @@ void main() {
             legs.forEach((hip,i)=>{
                 const knee=hip.knee,shoe=knee.shoe;
                 const rise=Math.max(0,i?-step:step);
-                const down=body.p[1]+hip.p[1]-(floor+shoe.s[1]/2+rise);
+                const down=body.p[1]+hip.p[1]-(floor+(shoe.contactHalfHeight??.5)*shoe.s[1]+rise);
                 const forward=.65*rise,thigh=-knee.p[1],shin=.57;
                 const bend=Math.acos(C.clamp((down*down+forward*forward-thigh*thigh-shin*shin)/(2*thigh*shin),-1,1));
                 const angle=-Math.atan2(forward,down)-Math.atan2(shin*Math.sin(bend),thigh+shin*Math.cos(bend));
@@ -968,6 +1051,9 @@ void main() {
         diagnostics() {
             if (!this.available) return null;
             return { width: this.canvas.width, height: this.canvas.height, draws: this.drawCalls || 0,
+                renderEngine:this.threeActive?'three':'webgl2',requestedEngine:this.renderEngine||'webgl2',
+                framing:this.framingReport||null,
+                three:this.threeRenderer?.diagnostics()||null,threeError:this.threeError||'',textureAnisotropy:this.textureAnisotropy||1,
                 nonRigidPalettes:this.nonRigidPalettes||0,
                 ik:(this.director?.models||[this.custom]).map(m=>m?.ikStats).filter(Boolean),
                 shadowSize: this.shadow?.size || 0, shadowUnavailable: this.shadowUnavailable,
@@ -1111,9 +1197,11 @@ void main() {
                 if(this.opening===token)this.opening=null;
             }
         }
-        render(time = 0, bpm = 120, { menu = false, preview = false, pv = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0, opening=null, orbitAngle=null } = {}) {
+        render(time = 0, bpm = 120, { menu = false, preview = false, portrait = false, dynamics = false, energy = .4,beat=time*bpm/60, audienceLog=null, combo=0, opening=null, orbitAngle=null } = {}) {
             if (!this.available)
                 return;
+            // Switching the existing cinema option also restores the archived silhouettes.
+            if(studio&&typeof this.studioSculpted==='boolean'&&this.studioSculpted!==(this.cinematicLighting!==false))this.setCast(this.cast,this.costume);
             // V31: sample the audition clock at render time, not from an older UI timer.
             const directorClock=this.directorClock?.();
             if(directorClock){this.directorPreview=directorClock.time;bpm=directorClock.bpm;beat=directorClock.beat;}
@@ -1139,6 +1227,8 @@ void main() {
             this.resourceWarning=pressure.message;
             this.forcedTier=adaptive?pressure.minimum:0;
             const level = adaptive ? Math.max(opening?.tier??this.budget.level,this.forcedTier) : 0;
+            const textureBudget=cinema?root.PulseTextureQuality?.budget({quality:this.quality,mobile:this.touchDisplay,tier:level}):1;
+            if(textureBudget!==this.textureQualityBudget||(this.director||this.custom)!==this.textureQualityOwner)this.applyTextureQuality(level);
             const lod=adaptive?Math.max(level,this.touchDisplay?1:0):0;
             this.lod=lod;
             this.trianglesSubmitted=this.trianglesSaved=0;
@@ -1199,10 +1289,13 @@ void main() {
               let mix=C.clamp((time-event.time)/this.blend,0,1);mix=mix*mix*(3-2*mix);
               const old=pose(previous,time);current={eye:current.eye.map((v,i)=>old.eye[i]+(v-old.eye[i])*mix),target:current.target.map((v,i)=>old.target[i]+(v-old.target[i])*mix)};
             }
+            let adjusted=false;
             if(show&&!plan.overrides.camera&&show.camera){
-                if(!this.reduceMotion&&(this.director||this.custom?.kind==='mmd')){
+                if(!this.reduceMotion&&this.groupFraming!=='off'&&this.groupFraming!=='all'&&(this.director||this.custom?.kind==='mmd')){
                     const actors=this.director?.models||[this.custom];
-                    show.camera=root.PulseCameraBounds.follow(show.camera,actors,this.director?.accessories,w/h);
+                    const camera=show.camera;
+                    show.camera=root.PulseCameraBounds.follow(camera,actors,this.director?.accessories,w/h);
+                    adjusted=show.camera!==camera;
                 }
                 current={eye:show.camera.eye,target:show.camera.target};
             }
@@ -1210,8 +1303,18 @@ void main() {
             if(inspect)current=Direction.circle(orbitAngle*64/360,w/h,extent());
             const calmCamera=this.reduceMotion&&!inspect?this.reducedCamera(w/h):null;
             if(calmCamera)current=calmCamera;
+            let activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
+            const framedModels=this.director?.models||(this.custom?.kind==='mmd'?[this.custom]:[]);
+            const groupSafety=this.groupFraming==='all'&&!calmCamera&&!portrait&&framedModels.length>0;
+            if(groupSafety){
+                const base={...activeMmdCam,...current,fov:activeMmdCam?.fov??.64};
+                const fit=root.PulseCameraBounds.follow(base,framedModels,this.director?.accessories,w/h);
+                adjusted=fit!==base;activeMmdCam=fit;current=fit;
+            }
+            this.framingReport={mode:this.groupFraming||'auto',actors:framedModels.filter(m=>!m.root.hidden).length,
+                adjusted,orthographic:!!activeMmdCam?.orthographic,
+                policy:calmCamera?'still':groupSafety?'all':show&&!plan.overrides.camera?'generated':'authored'};
             this.eye=current.eye;this.target=current.target;this.frame++;
-            const activeMmdCam=calmCamera||(show&&!plan.overrides.camera?show.camera:null)||this.director?.activeCamera||((this.custom?.kind==='mmd')?this.custom.activeCamera:null);
             let viewMatrix=lookAt(this.eye,this.target,activeMmdCam?.up),vp=mul(cameraProjection(activeMmdCam,w/h,activeMmdCam?.far??150),viewMatrix);
             if(lod!==this.sceneryLOD)this.prepareInstances(this.environment,lod);
             const rig=this.director?.models?.find(m=>m.sceneLight)||this.custom;
@@ -1256,6 +1359,7 @@ void main() {
             }
             else {
                 this.rigs.forEach((r,i)=>{
+                  if(r.pendingAuthorModel){r.hidden=true;return;}
                   const autoDance=show&&!plan.overrides.choreography?show.dances[i]:null;
                   const form=show&&!plan.overrides.formations?show.form:null,pos=form?show.positions[i]:null;
                   r.hidden=form?.visible?.[i]===false;r.p[0]=pos?pos[0]:r.baseX*(this.spacing||1);r.p[2]=pos?pos[2]:r.baseZ;
@@ -1283,7 +1387,7 @@ void main() {
             }
             this.houseReport=null;
             // Keep the entire turn clear, even when the concert tier temporarily drops.
-            const guard=inspect||!!cue||mode==='tour'||(event&&this.blend>0&&time-event.time<this.blend&&
+            const guard=groupSafety||inspect||!!cue||mode==='tour'||(event&&this.blend>0&&time-event.time<this.blend&&
                 (this.events[this.events.indexOf(event)-1]?.camera||this.cameraMode)==='tour');
             if(auditorium||guard){
                 const models=this.director?.models?.map(m=>m.root)||
@@ -1304,6 +1408,9 @@ void main() {
             if(!guard&&this.screenedSets)Layout.protect(this,null);
             world(this.environment);
             const submitStart=performance.now();
+            let gpuQuery;
+            try{gpuQuery=this.gpuMeter?.begin();}catch{this.gpuMeter?.fail();}
+            try{
             this.animationMs=submitStart-animationStart;
             let list = [];
             function collect(n) {if(n.hidden||n.screened)return; if (n.geo)
@@ -1330,6 +1437,31 @@ void main() {
                 }
                 n.renderGeo=this.lodMesh(n,detail);
             }
+            this.threeActive=false;
+            if(this.renderEngine==='three'&&cinema&&root.PulseThreeStage&&this.threeFailedGeneration!==this.contextGeneration){
+                try{
+                    this.threeRenderer ||= new root.PulseThreeStage.Renderer(this);
+                    const rendered=this.threeRenderer.render(list,{vp,viewMatrix,width:this.canvas.width,height:this.canvas.height,
+                        firstActor,level,lightColor:light?.color||lighting?.key||FILL[preset.id],
+                        lightDirection:this.vmdDirection||[-1/3,2/3,2/3],lightIntensity:light?.intensity??lighting?.gain??1});
+                    this.restoreNativeState();
+                    if(rendered){
+                        const info=this.threeRenderer.diagnostics();this.threeActive=true;this.threeError='';
+                        if(!this.threeWarmed){this.budget.suspend();this.threeWarmed=true;this.threeWarmupMs=performance.now()-submitStart;}
+                        this.drawCalls=info.drawCalls||0;this.trianglesSubmitted=info.triangles||0;
+                        this.instanceDraws=info.instanceDraws||0;this.instanceCount=info.instances||0;this.shadowDraws=info.shadowDraws||0;
+                        this.edgeDraws=0;this.framePost=false;this.submissionMs=performance.now()-submitStart;
+                        return;
+                    }
+                    const issue=this.threeRenderer.diagnostics();
+                    if(issue.fallback==='render-error')throw Error(issue.error||'Rendu Three.js interrompu.');
+                    if(issue.fallback==='textures-pending')this.budget.suspend();
+                    this.threeError=issue.error||issue.fallback||'Rendu classique de secours.';
+                }catch(error){
+                    this.threeError=error.message;this.threeFailedGeneration=this.contextGeneration;
+                    this.threeRenderer?.dispose();this.threeRenderer=null;this.restoreNativeState();
+                }
+            }
             this.edgeDraws = 0;
             this.nonRigidPalettes=0;this.paletteUploads=0;const palettes=new Map();let lastPalette=null;
             const draw = (n, matrix, depth, layer=0) => {
@@ -1344,7 +1476,10 @@ void main() {
                 gl.uniform1i(this.u.Texture, !!n.texture);
                 if (n.texture) { gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, n.texture); }
                 if (!depth) {
-                    gl.uniform1i(this.u.Material, layer || n.material || 0);
+                    // Keep the existing material switch authoritative when skin is disabled.
+                    const sculptSurface=cinema&&n.studioSurface&&
+                        (n.studioSurface!=='skin'||n.material===1);
+                    gl.uniform1i(this.u.Material, layer || (sculptSurface ? SCULPT_MATERIAL[n.studioSurface] : n.material) || (cinema&&geo.sceneryMaterial) || 0);
                     if(n.pbr){
                         gl.uniform2fv(this.u.Pbr,n.pbr);
                         gl.uniform1i(this.u.MetalTexture,!!n.metalMap);
@@ -1547,9 +1682,10 @@ void main() {
             }
             this.submissionMs=performance.now()-submitStart;
             this.drawCalls = (post?.calls||0) + list.length + extraDraws + this.instanceDraws + this.shadowDraws + this.edgeDraws;
+            }finally{try{if(gpuQuery)this.gpuMeter?.end(gpuQuery);}catch{this.gpuMeter?.fail();}}
         }
 
-        async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0, motionInfo = []) {
+        async loadMMD(modelBuffer, motionBuffers = [], poseText = null, textureFiles = [], name = 'MMD', preserve = false, previousTextureBytes = 0, motionInfo = [], fit = {}) {
             if (!this.available) throw Error('WebGL 2 indisponible pour MMD.');
             if (!root.PulseMMD) throw Error('Runtime MMD absent.');
             const generation=this.contextGeneration||0;
@@ -1618,6 +1754,7 @@ void main() {
                     if(!current()){image.close?.();break;}
                     // Finish decoding before binding. Live rendering also uses the texture units.
                     tex=gl.createTexture();
+                    this.textureSources.set(tex,{blob,width:image.width,height:image.height,data:isTGA?image.data:null});
                     gl.activeTexture(gl.TEXTURE0);
                     gl.bindTexture(gl.TEXTURE_2D,tex);
                     if(isTGA){
@@ -1632,6 +1769,8 @@ void main() {
                     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
                     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
                     gl.generateMipmap(gl.TEXTURE_2D);
+                    if(root.PulseTextureQuality)this.textureAnisotropy=root.PulseTextureQuality.apply(gl,tex,gl.TEXTURE_2D,
+                        this.cinematicLighting===false||this.reducedEffects?1:root.PulseTextureQuality.budget({quality:this.quality,mobile:this.touchDisplay,tier:Math.max(this.budget?.level||0,this.forcedTier||0)}));
                     uploaded.set(source,tex);
                     textureBytes+=bytes;
                     textures.push(tex);
@@ -1700,7 +1839,7 @@ void main() {
                 }
             }
             const morphByName=new Map(pmx.morphs.map(m=>[m.name,m]));
-            const cameraBounds=root.PulseCameraBounds.bind(pmx);
+            const cameraBounds=root.PulseCameraBounds.bind(pmx,{ignoreMaterials:fit.ignoreBoundsMaterials||[]});
             const {lo:min,hi:max}=cameraBounds.rest;
             const scale=3/(max[1]-min[1]||1);
             modelRoot.s=[scale,scale,scale];modelRoot.p=[-(min[0]+max[0])/2*scale,-min[1]*scale,-(min[2]+max[2])/2*scale];
@@ -1854,6 +1993,7 @@ void main() {
             if(work||m.vertexMorphed)for(const buffer of new Set(m.geos.map(g=>g.positionBuffer))){this.gl.bindBuffer(this.gl.ARRAY_BUFFER,buffer);this.gl.bufferSubData(this.gl.ARRAY_BUFFER,0,work||m.pmx.positions);}
             m.vertexMorphed=!!work;
             const surface=root.PulseMMDSurface.evaluate(m.pmx,weights);
+            m.renderPositions=work||m.pmx.positions;m.renderNormals=m.pmx.normals;m.renderSurface=surface;
             if(surface.uv||m.uvMorphed)for(const buffer of new Set(m.geos.map(g=>g.uvBuffer).filter(Boolean))){this.gl.bindBuffer(this.gl.ARRAY_BUFFER,buffer);this.gl.bufferSubData(this.gl.ARRAY_BUFFER,0,surface.uv||m.pmx.uv);}
             m.uvMorphed=!!surface.uv;
             if(surface.subUV||m.subUVMorphed){
@@ -1864,6 +2004,7 @@ void main() {
             m.subUVMorphed=!!surface.subUV;
             if(surface.materials||m.materialMorphed)m.parts.forEach((p,i)=>{p.surface=surface.materials?.[i]||root.PulseMMDSurface.baseMaterial(m.pmx.materials[i]);p.color=[...p.surface.diffuse];});
             m.materialMorphed=!!surface.materials;
+            root.PulseMMDSurface.applyOutlines(m,m.outlineStyle);
             let animated=bones;
             const settings=this.secondarySettings;
             if(settings?.enabled&&!m.root.hidden&&root.PulseSecondaryPhysics){
@@ -1932,6 +2073,8 @@ void main() {
             this.lastOwners=null;
             if(!m||m.disposed)return;
             m.disposed=true;
+            this.threeRenderer?.releaseTextures(m.textures||[]);
+            for(const texture of m.textures||[])this.textureSources?.delete(texture);
             m.secondaryWorld?.dispose();
             m.secondaryWorld=null;
             if(m.generation!==this.contextGeneration||this.gl.isContextLost())return;
@@ -2033,7 +2176,8 @@ void main() {
                     let bv = json.bufferViews[image.bufferView], bytes = bin.slice(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength), blob = new Blob([bytes], { type: image.mimeType || 'image/png' }), bitmap;
                     bitmap=await Resources.bitmap(blob,image.mimeType);
                     try {
-                        const target=Resources.fit(bitmap.width,bitmap.height,Math.min(limit,limits.size),limits.textureLimit-textureBytes,false);
+                        const mipmapped=this.cinematicLighting!==false&&this.quality>1;
+                        const target=Resources.fit(bitmap.width,bitmap.height,Math.min(limit,limits.size),limits.textureLimit-textureBytes,mipmapped);
                         if(!target||target.lod&&Math.max(target.w,target.h)<4)throw Error('Limite de texture ou de mémoire graphique dépassée.');
                         if(target.lod){
                             const original=bitmap;
@@ -2043,6 +2187,7 @@ void main() {
                         textureBytes+=target.bytes;
                         if(!this.available||generation!==this.contextGeneration)throw Error('Contexte graphique renouvelé.');
                         const gl = this.gl, tex = gl.createTexture();
+                        this.textureSources.set(tex,{blob,width:bitmap.width,height:bitmap.height});
                         images.set(t.source,tex);
                         gl.activeTexture(gl.TEXTURE0);
                         gl.bindTexture(gl.TEXTURE_2D, tex);
@@ -2051,6 +2196,9 @@ void main() {
                         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
                         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
                         gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+                        if(mipmapped){gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);}
+                        if(mipmapped&&root.PulseTextureQuality)this.textureAnisotropy=root.PulseTextureQuality.apply(gl,tex,gl.TEXTURE_2D,
+                            root.PulseTextureQuality.budget({quality:this.quality,mobile:this.touchDisplay,tier:Math.max(this.budget?.level||0,this.forcedTier||0)}));
                         textures.push(tex);
                     } finally { bitmap.close?.(); }
                     if(images.size%4===0)await new Promise(resolve=>setTimeout(resolve,0));
@@ -2123,7 +2271,13 @@ void main() {
                         part.texture = textures[pbr.baseColorTexture?.index];
                         part.pbr=[pbr.roughnessFactor??1,pbr.metallicFactor??1];
                         if(!part.pbr.every(x=>Number.isFinite(x)&&x>=0&&x<=1))throw Error('Facteurs PBR invalides.');
+                        part.alphaMode=material.alphaMode??'OPAQUE';part.alphaCutoff=material.alphaCutoff??.5;
+                        if(!['OPAQUE','MASK','BLEND'].includes(part.alphaMode)||!Number.isFinite(part.alphaCutoff)||part.alphaCutoff<0)
+                            throw Error('Transparence GLB invalide.');
                         if(!pbr.metallicRoughnessTexture?.texCoord)part.metalMap=textures[pbr.metallicRoughnessTexture?.index];
+                        part.normalScale=material.normalTexture?.scale??1;
+                        if(!Number.isFinite(part.normalScale))throw Error('Échelle de normale invalide.');
+                        if(!material.normalTexture?.texCoord)part.normalMap=textures[material.normalTexture?.index];
                         part.glow = material.extensions?.KHR_materials_unlit ? .5 : 0;
                         if (source.skin !== undefined)
                             part.skin = skins[source.skin];

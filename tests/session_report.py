@@ -17,8 +17,9 @@ with project(800,520,has_touch=True,is_mobile=True,device_scale_factor=1.5) as p
         a.bufferId=a.song.id;
         await a.startGame('practice',{from:0,to:22,rate:1,loop:false});
         window.counter=a.stage.frame;
+        window.gpuCapture=a.stage.gpuMeter;
     }""")
-    p.wait_for_function('PulseApp.view==="game" && !PulseApp.paused && PulseApp.stage.frame>=counter+4',timeout=45000)
+    p.wait_for_function('PulseApp.view==="game" && !PulseApp.paused && PulseApp.stage.frame>=counter+12',timeout=45000)
     p.evaluate("""async()=>{
         const a=PulseApp;
         a.pressSource('touch-138',2,performance.now());
@@ -45,5 +46,33 @@ with project(800,520,has_touch=True,is_mobile=True,device_scale_factor=1.5) as p
           data['inputs']==['touch'] and '138' not in ''.join(data['inputs']))
     check('No inferred underrun count when the audio counters are unavailable',
           data['audio'] is not None or 'non mesurables' in p.inner_text('#runSummary'))
+    check('Software timing never certifies a physical device',
+          data['hardware']['hardwareVerified'] is False and
+          data['hardware']['softwareRenderer'] is True and data['backends']==['webgl2'])
+    gpu=data['gpu']
+    check('GPU timings are measured or explicitly unavailable, never inferred from CPU frames',
+          gpu['scope']=='GPU scene submission commands' and
+          ((gpu['supported'] and gpu['reason'] is None and gpu['milliseconds']['total']>0 and
+            gpu['milliseconds']['p50']<=gpu['milliseconds']['p95']<=gpu['milliseconds']['p99']) or
+           (gpu['reason'] is not None and gpu['milliseconds']['p95'] is None)))
+    check('Finishing deletes pending GPU queries and detaches the optional meter',
+          p.evaluate('!PulseApp.stage.gpuMeter && (!window.gpuCapture || (!gpuCapture.active && !gpuCapture.pending.length)) && PulseApp.stage.gl.getError()===0'))
     p.locator('#clearRunReport').click()
     check('Manual clear releases the download',p.locator('#runReport').is_disabled())
+    p.evaluate('''()=>{
+        const a=PulseApp;
+        window.restoreMeter=new PulseSessionMeter.Session(a,'unspecified');
+        window.contextLoss=a.stage.gl.getExtension('WEBGL_lose_context');
+        if(!contextLoss)throw Error('Missing context-loss fixture extension');
+        contextLoss.loseContext();
+    }''')
+    p.wait_for_function('!PulseApp.stage.available && PulseApp.stage.gl.isContextLost()')
+    check('Context loss detaches timing immediately, without a session sample',
+          p.evaluate("!PulseApp.stage.gpuMeter && restoreMeter.gpu.reason==='context-lost'"))
+    p.evaluate('contextLoss.restoreContext()')
+    p.wait_for_function('PulseApp.stage.available && !PulseApp.stage.gl.isContextLost() && !PulseApp.sceneRestoring')
+    check('A restored context never reuses or reports old GPU timing handles',p.evaluate('''()=>{
+        const r=restoreMeter.end(PulseApp,'context-test');
+        return r.gpu.reason==='context-lost'&&r.gpu.milliseconds.p95===null&&
+            !restoreMeter.gpu.pending.length&&!PulseApp.stage.gpuMeter&&PulseApp.stage.gl.getError()===0;
+    }'''))

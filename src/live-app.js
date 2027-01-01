@@ -129,7 +129,7 @@ function install(app){
  };
  app.drawFallback=function(cv,ts){const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const d=Math.min(devicePixelRatio||1,1.5);if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d);}const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);const reduced=this.isMotionReduced?.()??this.settings.reduceMotion,t=this.view==='game'?this.audio.time:ts/1000,bpm=this.chart?.bpm||120,plan=this.song.scene.autoShow,show=root.PulseAutoShow?.sample(plan,t,{reduceMotion:reduced,aspect:w/h}),beat=show?.beat??t*bpm/60,still=reduced||this.settings.graphicsQuality===0,phase=still?0:beat,colors=['#67ded4','#f3c772','#8baceb'],scene=!reduced&&show&&!plan.overrides.stage?show.stage:this.song.scene.stage;
    g.save();
-   const layout=root.PulseFlatCast.backdrop(g,w,h,this,scene,phase,show);
+   const layout=root.PulseFlatCast.backdrop(g,w,h,this,scene,phase);
    const {center,base,spread}=layout;
    const cast=this.song.scene.cast||[PulseStage.defaultAvatar];
    for(let i=0;i<cast.length;i++){

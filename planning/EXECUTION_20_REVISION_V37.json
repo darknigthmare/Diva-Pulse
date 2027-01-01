@@ -1,0 +1,227 @@
+{
+  "schema": 1,
+  "baseCommit": "5953cd8f0824034965538f51763fef8dfbe801e4",
+  "previousWorkbookSha256": "ca453c764ddb25ee32a6d761368c66c269d7c1723be287be9a21b67c873e9aed",
+  "previousCounts": {
+    "Fait": 64,
+    "Partiel": 35,
+    "À faire": 20,
+    "À valider": 17
+  },
+  "statusCounts": {
+    "Fait": 69,
+    "Partiel": 38,
+    "À valider": 12,
+    "À faire": 17
+  },
+  "changes": [
+    {
+      "id": "DIR-09",
+      "before": "À faire",
+      "after": "Fait",
+      "criterion": "Modifier une transition caméra et reproduire son échantillonnage après export/import.",
+      "evidence": [
+        "src/stage-handles.js",
+        "src/motion-desk.js",
+        "tests/curve_commit.py",
+        "tests/project/curve_commit.cjs",
+        "docs/validation/courbes_verrous.json"
+      ],
+      "scope": "13 contrôles navigateur et 39 régressions ; Chromium logiciel. Aucun changement de schéma VMD/Director."
+    },
+    {
+      "id": "MMD-07",
+      "before": "Partiel",
+      "after": "Fait",
+      "criterion": "Échantillons comparés à une référence indépendante à plusieurs instants.",
+      "evidence": [
+        "tests/vmd_sampling.py",
+        "tests/vmd_sample.cjs",
+        "docs/validation/courbes_verrous.json"
+      ],
+      "scope": "Tolérance 1e-6 ; erreur maximale observée 2.46e-10. Fixtures et instants déclarés ; pas de certification de toute motion tierce."
+    },
+    {
+      "id": "MMD-08",
+      "before": "Partiel",
+      "after": "Partiel",
+      "criterion": "Captures transparentes sans disparition ; avertissement pour chaque effet ignoré.",
+      "evidence": [
+        "src/three-stage.js",
+        "src/mmd-materials.js",
+        "src/mmd-inspection.js",
+        "tests/project/three_stage.cjs",
+        "tests/mmd_materials_workshop.py",
+        "docs/validation/materiaux_pbr.json"
+      ],
+      "scope": "13 contrôles atelier, annulation pixel exacte et reload/pulsebundle. Matrice exhaustive alpha/culling/sphere/toon sur modèles de production encore ouverte ; PBR ne garantit pas une équivalence MME."
+    },
+    {
+      "id": "MMD-11",
+      "before": "À valider",
+      "after": "Fait",
+      "criterion": "Textures correctement reliées ou manquantes explicitement signalées.",
+      "evidence": [
+        "tests/texture_paths.py",
+        "docs/validation/materiaux_pbr.json"
+      ],
+      "scope": "13 contrôles HTTP/IndexedDB/décodeurs natifs sur Chromium. Corpus de contrôle original ; les fichiers tiers absents ne sont pas reconstruits."
+    },
+    {
+      "id": "MMD-16",
+      "before": "À valider",
+      "after": "Partiel",
+      "criterion": "Budget par palier ; baisse de qualité sans désynchroniser le rythme.",
+      "evidence": [
+        "tests/quartet.py",
+        "tests/camera_stage.py",
+        "tests/session_report.py",
+        "docs/validation/execution20.json"
+      ],
+      "scope": "SwiftShader ; temps incluant une relecture GPU, pas de performance matérielle déduite. Quatre modèles de production et appareils cibles restent à mesurer."
+    },
+    {
+      "id": "ANI-09",
+      "before": "À valider",
+      "after": "Fait",
+      "criterion": "Aucune clé manuelle modifiée sans déverrouillage explicite.",
+      "evidence": [
+        "src/autoshow-app.js",
+        "tests/project/curve_commit.cjs",
+        "tests/v20-autoshow.test.cjs",
+        "tests/show_expression.py",
+        "tests/curve_commit.py",
+        "docs/validation/courbes_verrous.json"
+      ],
+      "scope": "Identité des partitions conservée. Un commit déjà terminé ne devient pas un rollback rétroactif ; les actions tardives ne rouvrent pas une autre vue."
+    },
+    {
+      "id": "ANI-11",
+      "before": "À faire",
+      "after": "Fait",
+      "criterion": "Les quatre danseurs restent lisibles ; mode mouvement réduit respecté.",
+      "evidence": [
+        "src/camera-bounds.js",
+        "src/stage.js",
+        "tests/project/camera-bounds.cjs",
+        "tests/camera_stage.py",
+        "docs/validation/execution20.json"
+      ],
+      "scope": "Chaque sommet réellement animé contrôlé en paysage et portrait simulé ; caméra réduite fixe. Portée MMD et fixtures contrôlées ; budgets physiques séparés."
+    },
+    {
+      "id": "ART-01",
+      "before": "À faire",
+      "after": "Partiel",
+      "criterion": "Chaque personnage a modèle, textures, rig, animations testées et droits documentés.",
+      "evidence": [
+        "src/mmd-materials.js",
+        "tools/build_studio_pack.py",
+        "docs/MATERIAUX_PBR_V37.md",
+        "docs/validation/materiaux_pbr.json",
+        "docs/validation/model_sources20.json"
+      ],
+      "scope": "Pipeline logiciel vérifié sur Lumi CC0 et mires originales 2x2 ; aucune texture finale inventée. GUMI privé non redistribuable. Fidélité officielle AAA 1:1 et droits complets non établis."
+    },
+    {
+      "id": "PER-01",
+      "before": "Partiel",
+      "after": "Partiel",
+      "criterion": "Rapport p50/p95/p99, pas de sous-alimentation audio et paliers de qualité explicites.",
+      "evidence": [
+        "src/session-meter.js",
+        "src/stage.js",
+        "tests/project/gpu_meter.cjs",
+        "tests/session_report.py",
+        "docs/RELEVES_APPAREILS.md",
+        "docs/validation/execution20.json"
+      ],
+      "scope": "Sur logiciel, aucun zéro audio ou GPU fabriqué quand le compteur manque. Matériel, sous-alimentation audio et latence acoustique restent à observer."
+    },
+    {
+      "id": "PER-02",
+      "before": "Partiel",
+      "after": "Partiel",
+      "criterion": "Avertissement avant dépassement et repli contrôlé vers un rendu moins coûteux.",
+      "evidence": [
+        "src/session-meter.js",
+        "src/texture-quality.js",
+        "src/stage.js",
+        "tests/texture_quality.py",
+        "tests/quartet.py",
+        "docs/RELEVES_APPAREILS.md"
+      ],
+      "scope": "Estimations, hors pilote/environnement/ombres Three. Plafonds RAM/VRAM par appareil et quatre modèles de production restent à mesurer ; aucun gain de vitesse annoncé."
+    },
+    {
+      "id": "UX-02",
+      "before": "À valider",
+      "after": "Partiel",
+      "criterion": "Ajouter un morceau, modifier et exporter entièrement au clavier.",
+      "evidence": [
+        "tests/keyboard_studio.py",
+        "tests/keyboard_director.py",
+        "docs/QA_NAVIGATEURS_ACCESSIBILITE_V37.md",
+        "docs/validation/browser_accessibility.json"
+      ],
+      "scope": "Six groupes de contrôles. Le choix du fichier dans le dialogue système est fourni par le pilote ; OS/lecteurs d’écran et clavier Firefox restent à qualifier."
+    },
+    {
+      "id": "UX-04",
+      "before": "À valider",
+      "after": "À valider",
+      "criterion": "Parcours menus et montage compréhensible sans surcharge d'annonces.",
+      "evidence": [
+        "src/academy.js",
+        "tests/mobile_views.py",
+        "docs/QA_NAVIGATEURS_ACCESSIBILITE_V37.md",
+        "docs/validation/browser_accessibility.json"
+      ],
+      "scope": "Aucune séance avec un lecteur d’écran dans ce lot. Les contrôles automatiques ne prouvent pas la compréhension ni l’absence de surcharge d’annonces."
+    },
+    {
+      "id": "QA-02",
+      "before": "À valider",
+      "after": "Partiel",
+      "criterion": "Rapport par moteur/version ; aucune extrapolation de Chromium vers Safari.",
+      "evidence": [
+        "tests/other_engines.py",
+        "tests/engine_driver.cjs",
+        "docs/QA_NAVIGATEURS_ACCESSIBILITE_V37.md",
+        "docs/validation/browser_accessibility.json"
+      ],
+      "scope": "Aucun résultat Safari extrapolé de Chromium ou WebKitGTK. Clavier Firefox non qualifié ; réglage sandbox Firefox propre au banc cloud. Safari et autres configurations restent ouverts."
+    },
+    {
+      "id": "QA-03",
+      "before": "À valider",
+      "after": "À valider",
+      "criterion": "Rapport par appareil et scénario ; tests de bureau simulés bien séparés.",
+      "evidence": [
+        "src/session-meter.js",
+        "tests/session_report.py",
+        "docs/RELEVES_APPAREILS.md",
+        "docs/validation/execution20.json"
+      ],
+      "scope": "Aucune séance physique exécutée dans ce lot ; hardwareVerified reste faux. Ordinateur GPU, téléphone, appareil Apple et manette réelle ne sont pas certifiés."
+    },
+    {
+      "id": "QA-08",
+      "before": "Partiel",
+      "after": "Partiel",
+      "criterion": "Un changement de shader ou CSS révèle les régressions pertinentes, pas le bruit GPU.",
+      "evidence": [
+        "tools/check_visual_evidence.py",
+        "tools/visual_metrics.js",
+        "tests/scene_matrix.py",
+        "tests/hud_matrix.py",
+        "tests/studio_visual_matrix.py",
+        ".github/workflows/quality.yml",
+        "docs/validation/studio_visual.json"
+      ],
+      "scope": "Compatibilité technique sur Chromium/SwiftShader, trio original et références figées ; approbation artistique des nouveaux mondes/PBR, assets de production et GPU physiques encore ouverts."
+    }
+  ],
+  "criteriaUnchanged": true,
+  "dependenciesUnchanged": true
+}

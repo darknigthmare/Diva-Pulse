@@ -13,7 +13,8 @@ import xml.etree.ElementTree as ET
 R = Path(__file__).resolve().parents[1]
 Q = R / 'qa/v37'
 W = R / 'planning/DIVA_PULSE_MANQUANTS_V37.xlsx'
-WORKBOOK = 'a1177f899a208a88fd18e70946b4f7ed97fdca4acb9f2c30f225e85fc73766ea'
+WORKBOOK = '71ed9dc2d23dc8abe2ee78c0c256935a098c8a1054d298dad173b69e34fd897f'
+RECONCILED = {'DIR-09', 'MMD-07', 'MMD-08', 'MMD-11', 'ANI-09', 'ANI-11', 'MMD-16', 'ART-01', 'PER-01', 'QA-02', 'QA-03', 'UX-02', 'UX-04', 'UX-06', 'SAV-05', 'MMD-10', 'GAME-03', 'PUB-05', 'MMD-14', 'MMD-09', 'ART-03', 'GAME-01', 'ANI-01', 'GAME-08', 'SAV-09', 'MMD-02', 'MMD-13', 'QA-08', 'PER-02', 'GAME-02', 'SAV-11', 'MMD-05', 'GAME-06', 'ARC-03', 'MMD-06', 'PER-06', 'PUB-09', 'MMD-12'}
 LOGIC_COUNT = 1398
 ARCHIVE_CHECKS = 76
 MOTION_CHECKS = 22
@@ -46,18 +47,22 @@ with zipfile.ZipFile(W) as z:
     rows = [[c.get(f'{chr(65+i)}{n}', '') for i in range(11)] for n in range(6, 142)]
     assert len({row[0] for row in rows}) == 136 and all(row[0] and row[4] for row in rows)
     counts = dict(Counter(row[3] for row in rows))
-    assert counts == {'Fait': 50, 'Partiel': 27, 'À faire': 36, 'À valider': 23}
-    assert [int(float(summary[k])) for k in ['A10', 'D10', 'G10']] == [136, 50, 86]
+    assert counts == {'Fait': 69, 'Partiel': 38, 'À faire': 17, 'À valider': 12}
+    assert [int(float(summary[k])) for k in ['A10', 'D10', 'G10']] == [136, 69, 67]
 backlog = json.loads((R / 'planning/BACKLOG_V37.json').read_text())
 assert backlog['rows'] == rows and backlog['statusCounts'] == counts
 assert backlog['version'] == '37.0.0'
+# The production bible must not silently keep obsolete status totals.
+assert '136 points : 69 faits, 38 partiels, 17 à faire, 12 à valider' in (R / 'docs/BIBLE_JEU.md').read_text()
+assert '69 points faits (50,7 %), 38 partiels, 17 à faire et 12 à valider' in (R / 'README.md').read_text()
+assert '69 faits dans leur périmètre (50,7 %), 38 partiels, 17 à faire, 12 à valider, soit 67 ouverts' in (R / 'planning/README.md').read_text()
 assert backlog['base'] == '4ec47198541a5b4816672b150e15834933a575d2'
 with (R / 'planning/MANQUANTS_V37.csv').open(encoding='utf-8-sig', newline='') as f:
     assert list(csv.reader(f)) == [backlog['columns']] + rows
 previous = json.loads((R / 'planning/BACKLOG_V36.json').read_text())
 assert [r[0] for r in previous['rows']] == [r[0] for r in rows]
 for old, new in zip(previous['rows'], rows):
-    allowed = {3, 6, 8, 10} if old[0] in {'SAV-08', 'GAME-05'} else {6, 8, 10} if old[0] == 'ARC-04' else set()
+    allowed = {3, 6, 8, 10} if old[0] in ({'SAV-08', 'GAME-05'} | RECONCILED) else {6, 8, 10} if old[0] == 'ARC-04' else set()
     assert all(a == b for i, (a, b) in enumerate(zip(old, new)) if i not in allowed), old[0]
 version = (R / 'VERSION.txt').read_text().strip()
 assert version == '37.0.0'
@@ -100,7 +105,7 @@ receipt = {
     'version': version, 'buildSha256': digest, 'workbookSha256': WORKBOOK,
     'logicPassed': LOGIC_COUNT, 'newLogic': LOGIC_COUNT - 1291, 'launcherPassed': 10,
     'browserChecks': expected, 'browserTotal': sum(expected.values()),
-    'backlogItems': 136, 'done': 50, 'open': 86, 'sheets': 17, 'tables': 16,
+    'backlogItems': 136, 'done': 69, 'open': 67, 'sheets': 17, 'tables': 16,
     'statusCounts': counts, 'backlogExcelJsonCsvIdentical': True,
     'scope': 'Native HTTP/IndexedDB for recovery, records and replays; deliberately deferred reads/writes and playback preparation, plus native transaction abort. Visibility events are controlled in tests. Previous archive, motion, Web Audio and WSOLA evidence rerun. 23 inherited Director checks use an injected document. Software GPU and emulated viewports; no physical-device, acoustic, complete legacy-library or MMD-corpus certification.'
 }

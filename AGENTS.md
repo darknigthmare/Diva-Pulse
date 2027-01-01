@@ -11,9 +11,10 @@ Ces consignes adaptent le catalogue gamedev aux sources de ce dépôt. Les deman
 
 ## Architecture à respecter
 
-- Diva Pulse V37 est un moteur web maison en JavaScript : Canvas 2D, WebGL 2 direct et Web Audio. `package.json` n'installe aucun moteur de runtime. Le routeur amont prévoit ce cas dans `router/references/custom-engines.md`.
+- Diva Pulse V37 utilise Canvas 2D, WebGL 2 direct et Web Audio. À la demande explicite de l’utilisateur, un backend Three.js r188 optionnel partage désormais le canvas et le contexte WebGL 2. Le rendu classique reste la référence. Three.js est épinglé, compilé dans `vendor/three-runtime.js` et intégré hors ligne sans CDN. Le rythme, le stockage et l’animation restent gérés par le moteur maison.
 - Modifier les sources sous `src/`, puis générer `index.html` et `DIVA_PULSE_JOUER.html` avec `python3 build.py`. Conserver les deux sorties identiques et l'exécution autonome sans CDN.
 - Lire l'ordre des scripts dans `src/template.html` et `build.py` : plusieurs extensions historiques enveloppent des méthodes existantes. Le numéro dans un nom de fichier ne prouve pas qu'il est obsolète.
+- Une mise à jour Three.js exige une revue de version et de licence, `node tools/build_three.mjs`, l’actualisation de `vendor/three-source.json` et les comparaisons des backends, du skinning GPU et de la récupération de contexte. Ne pas modifier le bundle compilé à la main.
 - Les exemples Godot, Unity, Unreal ou Three.js servent à comprendre un concept. Les API concrètes viennent du code web du projet ; une migration de moteur nécessite une demande spécifique.
 
 ## Invariants du jeu musical

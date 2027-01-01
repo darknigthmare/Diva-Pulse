@@ -1,0 +1,187 @@
+{
+  "schema": 1,
+  "sourceCommit": "21a4d2d058aef8b1c15029491117046225e8fd67",
+  "publicZip": {
+    "path": "/workspace/Diva-Pulse-20-21a4d2d.zip",
+    "bytes": 4152240,
+    "sha256": "60c8d97f6a415c74d9a9c534b8224a210ef364324e85fae1be7c88860e1e3b00"
+  },
+  "publicBuild": {
+    "build": "cab383fcbab50e4f324788ae2f0a074390d3beab276b2a25afc4a2d204fdc603",
+    "bytes": 4152240,
+    "distribution": "7e543c842fb344339303376658ad9f3113cb5a0bf0d7bf096b1fc32d7bfa30e6",
+    "edition": "studio",
+    "files": 77,
+    "version": "37.0.0",
+    "zip": "60c8d97f6a415c74d9a9c534b8224a210ef364324e85fae1be7c88860e1e3b00"
+  },
+  "privateAtelier": {
+    "path": "/workspace/Diva-Pulse-Atelier-20-21a4d2d/index.html",
+    "bytes": 62067269,
+    "sha256": "47f21fd317c1e0cefbba945b077eee826b3c927b57f0dfac12519f44f0c55858"
+  },
+  "privateStandaloneIdentical": true,
+  "privateCatalogue": {
+    "models": 7,
+    "renderTest": {
+      "build": "47f21fd317c1e0cefbba945b077eee826b3c927b57f0dfac12519f44f0c55858",
+      "models": [
+        {
+          "id": "miku",
+          "name": "miku/Appearance Miku_BDEF_mod-v04.pmx",
+          "vertices": 22509,
+          "bones": 138,
+          "morphs": 45,
+          "warnings": [
+            "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+            "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "Sphère sans texture associée, réflexion ignorée.",
+            "Dynamique secondaire expérimentale, sans Bullet."
+          ],
+          "triangles": 162688,
+          "draws": 60,
+          "preserved": true,
+          "animated": true
+        },
+        {
+          "id": "gumi",
+          "name": "gumi/GUMI_V3.pmx",
+          "vertices": 23385,
+          "bones": 111,
+          "morphs": 23,
+          "warnings": [
+            "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "Dynamique secondaire expérimentale, sans Bullet."
+          ],
+          "triangles": 151792,
+          "draws": 61,
+          "preserved": true,
+          "animated": true
+        },
+        {
+          "id": "kaito",
+          "name": "kaito/kaito.pmd",
+          "vertices": 7133,
+          "bones": 106,
+          "morphs": 24,
+          "warnings": [
+            "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+            "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "Dynamique secondaire expérimentale, sans Bullet."
+          ],
+          "triangles": 52518,
+          "draws": 51,
+          "preserved": true,
+          "animated": true
+        },
+        {
+          "id": "len",
+          "name": "len/YYB式鏡音レンv1.00.pmx",
+          "vertices": 37619,
+          "bones": 167,
+          "morphs": 131,
+          "warnings": [
+            "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+            "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "Sphère sans texture associée, réflexion ignorée.",
+            "Dynamique secondaire expérimentale, sans Bullet."
+          ],
+          "triangles": 230614,
+          "draws": 79,
+          "preserved": true,
+          "animated": true
+        },
+        {
+          "id": "luka",
+          "name": "luka/TDA Pop idol Luka.pmx",
+          "vertices": 56374,
+          "bones": 428,
+          "morphs": 68,
+          "warnings": [
+            "Axes locaux dégénérés, repère standard · アホ毛２",
+            "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+            "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+            "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "Dynamique secondaire expérimentale, sans Bullet.",
+            "Texture manquante : sp/spa1.png"
+          ],
+          "triangles": 146543,
+          "draws": 111,
+          "preserved": true,
+          "animated": true
+        },
+        {
+          "id": "meiko",
+          "name": "meiko/MEIKO.pmd",
+          "vertices": 6908,
+          "bones": 99,
+          "morphs": 42,
+          "warnings": [
+            "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+            "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "Dynamique secondaire expérimentale, sans Bullet."
+          ],
+          "triangles": 52500,
+          "draws": 54,
+          "preserved": true,
+          "animated": true
+        },
+        {
+          "id": "rin",
+          "name": "rin/White.pmx",
+          "vertices": 40876,
+          "bones": 373,
+          "morphs": 133,
+          "warnings": [
+            "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+            "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+            "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+            "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+            "Dynamique secondaire expérimentale, sans Bullet."
+          ],
+          "triangles": 246649,
+          "draws": 96,
+          "preserved": true,
+          "animated": true
+        }
+      ]
+    },
+    "sourceReport": {
+      "path": "/workspace/scratch/items20/private-models/author-models.json",
+      "bytes": 5908,
+      "sha256": "4849e6c377e34e330e38ca0e870cbb1d434de25bea3e3b7e38f6fbf4fc57be27"
+    },
+    "scope": "Local author-model workshop only. GUMI redistribution prohibited; no model data or author notices included in the public ZIP or Git source."
+  },
+  "launchers": [
+    {
+      "path": "/workspace/Diva-Pulse-Atelier-20-21a4d2d/lancer.py",
+      "bytes": 4103,
+      "sha256": "f0dcd441fd4f46ce4a780f0815ef7f4b24b3fcdf02dec4c8871897fb9f6f032c"
+    },
+    {
+      "path": "/workspace/Diva-Pulse-Atelier-20-21a4d2d/LANCER_MAC_LINUX.command",
+      "bytes": 240,
+      "sha256": "a2b47dfbc9b997fad874560860d9137953c9c40ff9e95341d2fc27e00aa9ed36"
+    },
+    {
+      "path": "/workspace/Diva-Pulse-Atelier-20-21a4d2d/LANCER_WINDOWS.bat",
+      "bytes": 373,
+      "sha256": "26205f32ec40f86490ab6972ec202fb94a9535c00f18e092bced6845cdb800b8"
+    }
+  ],
+  "completionEvidence": "docs/validation/execution20.json",
+  "scope": "Delivery checksums and local render proof; source commit remains the immutable source target for ZIP guide links."
+}

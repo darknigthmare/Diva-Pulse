@@ -69,3 +69,19 @@ python3 tests/extension_order.py
 Le studio possède la clé du brouillon à effacer. Enregistrer une partition transmet les autres options et conserve la ligne qui correspondrait à une clé étrangère. Les commandes de l’éditeur, de la lecture Web Audio et du redémarrage de l’entraînement passent par le même relais.
 
 Un changement de version IndexedDB ferme la connexion par `Store.invalidate`. Le service signale `unavailable` une fois. L’interface l’écoute, affiche **STOCKAGE FERMÉ** et met en pause la partie. Il faut recharger le jeu pour reprendre. Le parcours provoque réellement cette situation dans une origine temporaire et vérifie le refus de `get`, `all`, `put`, `del` et `atomic`. L’adaptateur AutoMap stéréo est indépendant de l’analyse mono historique, qui retient le canal le plus énergique pour éviter l’annulation de deux signaux opposés.
+
+## Contrôle des interfaces et du formatage
+
+Le jeu, son lanceur et la génération HTML restent autonomes. Les deux outils de développement sont verrouillés par `package-lock.json`. Node 22 installe Biome et Acorn pour l’analyse de code.
+
+```sh
+npm ci --include=dev --ignore-scripts --no-audit --no-fund
+python3 build.py
+npm run check:code
+```
+
+- **Code exécuté.** [Biome](../biome.json) vérifie les scripts source et le service worker compilé `sw.js`. Son gabarit `src/offline-worker.js` contient des emplacements que seul le build remplit. Les cinq variables globales historiques autorisées sont vérifiées dans le document autonome par l’analyse des modules. Les variables locales inconnues ou inutilisées, les erreurs de syntaxe et les chemins inaccessibles font échouer le contrôle.
+- **Interfaces.** [Le contrôle Acorn](../tools/check_interfaces.cjs) lit l’ordre exact des scripts inclus dans `index.html`. Il contrôle la disponibilité des modules au chargement, l’ordre des installateurs, les noms de méthodes relayées et la signature du stockage. Il signale les remplacements directs de `app.store`. Le parcours sur une origine IndexedDB isolée vérifie ensuite les effets réels des appels. Les [tests du contrôle](../tests/interfaces.cjs) injectent les erreurs en mémoire.
+- **Mise en forme.** `npm run format` écrit uniquement les fichiers énumérés dans `formatter.includes` et la configuration de l’outil. Ce périmètre commence par le stockage, l’horloge audio, le relais et les tests associés. Les anciens modules entrent dans ce périmètre à mesure de leur révision. `npm run check:code` vérifie le résultat sans écrire. Après une modification de source, relancer le build et les tests fonctionnels.
+
+Les appels construits dynamiquement à partir de données utilisateur et les promesses concurrentes exigent aussi les tests d’exécution. Le contrôle statique ne prédit pas l’état de la connexion ni celui d’une partie en cours.

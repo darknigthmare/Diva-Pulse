@@ -11,10 +11,27 @@
         box.lo[axis]=Math.min(box.lo[axis],low);
         box.hi[axis]=Math.max(box.hi[axis],high);
     }
-    function bind(mesh){
+    function bind(mesh,{ignoreMaterials=[]}={}){
+        if(!Array.isArray(ignoreMaterials)||ignoreMaterials.length>32||ignoreMaterials.some(n=>typeof n!=='string'))
+            throw Error('Surfaces exclues du cadrage invalides.');
+        // Exporters can retain unreferenced vertices far outside the drawn
+        // actor. They affect neither the rest envelope nor its animated bones.
+        let included=mesh.indices?.length?new Set(mesh.indices):null;
+        if(ignoreMaterials.length){
+            included=new Set();
+            for(const material of mesh.materials){
+                const start=material.indexStart,count=material.indexCount;
+                if(!Number.isSafeInteger(start)||!Number.isSafeInteger(count)||start<0||count<0||start+count>mesh.indices.length)
+                    throw Error('Plage de matériau invalide pour le cadrage.');
+                if(!ignoreMaterials.includes(material.name))
+                    for(let i=start;i<start+count;i++)included.add(mesh.indices[i]);
+            }
+            if(!included.size)throw Error('Aucune surface restante pour le cadrage.');
+        }
         const {positions,joints,weights,bones}=mesh,regions=bones.map(limits);
         const rest=limits();
         for(let v=0;v<positions.length/3;v++){
+            if(included&&!included.has(v))continue;
             for(let k=0;k<3;k++)extend(rest,k,positions[3*v+k]);
             for(let d=4*v;d<4*v+4;d++){
                 if(weights[d]<=0)continue;
@@ -57,14 +74,49 @@
     const difference=(a,b)=>a.map((x,i)=>x-b[i]);
     const normalize=v=>{const d=Math.hypot(...v)||1;return v.map(n=>n/d);};
     const radius=(a,b)=>Math.abs(a[0])*b[0]+Math.abs(a[1])*b[1]+Math.abs(a[2])*b[2];
+    function basis(camera){
+        const back=normalize(difference(camera.eye,camera.target));
+        const reference=camera.up||[0,1,0];
+        let right=[reference[1]*back[2]-reference[2]*back[1],reference[2]*back[0]-reference[0]*back[2],reference[0]*back[1]-reference[1]*back[0]];
+        if(Math.hypot(...right)<1e-8)right=Math.abs(back[1])>.9?[1,0,0]:[back[2],0,-back[0]];
+        right=normalize(right);
+        return {back,right,up:[back[1]*right[2]-back[2]*right[1],back[2]*right[0]-back[0]*right[2],back[0]*right[1]-back[1]*right[0]]};
+    }
+    function orthographic(camera,actors,props,aspect){
+        const {back,right,up}=basis(camera),span={lo:[Infinity,Infinity],hi:[-Infinity,-Infinity]};
+        let distance=Math.hypot(...difference(camera.eye,camera.target)),deep=0;
+        for(const actor of actors){
+            const offset=difference(actor.centre,camera.target);
+            for(const [k,axis] of [right,up].entries()){
+                const centre=dot(axis,offset),reach=radius(axis,actor.half);
+                span.lo[k]=Math.min(span.lo[k],centre-reach);span.hi[k]=Math.max(span.hi[k],centre+reach);
+            }
+            const z=dot(back,offset),reach=radius(back,actor.half);
+            distance=Math.max(distance,z+reach+.25);deep=Math.max(deep,reach-z);
+        }
+        if(!actors.length)return camera;
+        const ratio=Math.max(.1,aspect);
+        const half=Math.max(camera.orthographic,(span.hi[0]-span.lo[0])/(1.88*ratio),(span.hi[1]-span.lo[1])/1.88)+1e-8;
+        const shift=(k,extent)=>Math.max(span.hi[k]-extent,Math.min(span.lo[k]+extent,0));
+        const x=shift(0,.94*half*ratio),y=shift(1,.94*half);
+        const target=camera.target.map((n,k)=>n+x*right[k]+y*up[k]);
+        for(const prop of props){
+            const offset=difference(prop.centre,target);
+            if(Math.abs(dot(right,offset))<=radius(right,prop.half)+.45&&Math.abs(dot(up,offset))<=radius(up,prop.half)+.45)
+                distance=Math.max(distance,dot(back,offset)+radius(back,prop.half)+.35);
+        }
+        return {...camera,target,eye:target.map((n,k)=>n+back[k]*distance),orthographic:half,far:Math.max(camera.far||150,distance+deep+1)};
+    }
     // Each screen axis has two inequalities on the camera distance and one
     // freely adjustable shift perpendicular to the lens. Centre a moving
     // ensemble only as far as necessary, without changing its viewing angle.
     function fit(camera,actors,props,aspect){
+        if(camera.orthographic)return orthographic(camera,actors,props,aspect);
         const {eye,target,fov}=camera;
         const delta=difference(eye,target),back=normalize(delta);
-        const right=normalize([back[2],0,-back[0]]);
-        const up=[back[1]*right[2],back[2]*right[0]-back[0]*right[2],-back[1]*right[0]];
+        const axes=camera.up?basis(camera):null;
+        const right=axes?.right||normalize([back[2],0,-back[0]]);
+        const up=axes?.up||[back[1]*right[2],back[2]*right[0]-back[0]*right[2],-back[1]*right[0]];
         const tanV=.94*Math.tan(fov/2),tanH=tanV*Math.max(.1,aspect);
         const planes=[];
         for(const [axis,slope] of [[right,tanH],[up,tanV]])for(const sign of [-1,1])
@@ -84,7 +136,7 @@
         // does not need a large zoom-out through an otherwise empty stage.
         const shift=(i,tan)=>tan*(Math.max(0,needs[i+1]-distance)-Math.max(0,needs[i]-distance));
         const x=shift(0,tanH);
-        const y=Math.max(shift(2,tanV),(.35-target[1])/up[1]);
+        const y=Math.max(shift(2,tanV),up[1]>1e-8?(.35-target[1])/up[1]:-Infinity);
         const aim=target.map((v,i)=>v+x*right[i]+y*up[i]);
         distance=Math.max(distance,needs[2]+y/tanV,needs[3]-y/tanV);
         if(back[2]>1e-8)distance=Math.max(distance,(4-aim[2])/back[2]);

@@ -1,0 +1,1265 @@
+{
+  "project": "darknigthmare/Diva-Pulse",
+  "observedAt": "2027-01-01T08:23:06.895053+00:00",
+  "codeCommit": "f4510d893a8841ec58eacf6d66b803c047f915c0",
+  "standardBuild": "f24cf8dc06dad6ba5af84c230ced5721f957100750a4e117b8f365aea74f052d",
+  "personalBuild": "f5ccd8a4dc3ff172e34843cf3964f2e4da004465bb81b17f41675e2f69193734",
+  "sourceFiles": {
+    "src/stage-worlds.js": "ce2e89596c08fd7ba43556e31187bacd82479639481798319cd67b24ebd037d0",
+    "src/stage.js": "0c75744381de24771eefa476f6ededaf9c07400f726594d058d160ec3d1bc614",
+    "src/stage-layout.js": "77c1956f4c08c08a4293e38c06602891a2c5fca73195a9eb43ffe01c56b3a056",
+    "src/studio-models.js": "fd1f88e11980159215ff7a9150a1e5c32d9b2e3e41d910a82fdf65a061e68d46",
+    "src/stage-flat.js": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220",
+    "src/app.js": "ba12d5dbd992ff753f7b400097de5a8dd089100e4faa4acbae3d44f2dd4aff40",
+    "src/autoshow-core.js": "ac41e69fe9126d973bf3809503091b152a958ea0965cd6a9f24d9169474bd733",
+    "src/room-audio.js": "5816b4aacaaeead5abe036b84d6e7a48f7025be0edb755c3a9302b8cbafb6a87",
+    "src/quality.js": "8a8019688fb2e8df4786c9ca2f49f45e9b2ef71ce4941af2ede41c8545bb9a59",
+    "src/template.html": "8177ac4e4f75c1eb3227a25f9c669f8cf2ea4cbd58c3b9110b907aa994072cfa",
+    "build.py": "2d73688cddae605b01f0785edf5ece6d143eea1397c6906f6617306c4d7057e8",
+    "tools/build_studio_pack.py": "a52375aafc2348214b65b8e35a3ee71021f3fe6998176ae53155c726fca1c1db",
+    "tools/pack_desktop.py": "ad2e047b496da45eacd87a92da18031a52836462292251d9d006c87f99536c7e",
+    "tools/check_project.py": "e9948821d6c1bf095c13b9b663e68aedc77bd753f211004f7ce6f4c874c48ef5",
+    "tools/media_inventory.py": "0c3bbd40a2b075c4a7de3fd73d588c28205ade087bb28ce5f7f3fd00e5cb049a",
+    "tests/author_catalogue_browser.py": "a2a9961d2082db1d885742f05af98dffdf824a96feb4316185669d4b3b0d0506",
+    "tests/author_models.py": "8c01fa7bf147ef19d399d4669c5eab61bc026c292c585233d6068a3e0a993bc7",
+    "tests/stage_worlds.py": "6ee05b3aed29c463099176611457ab918d18f9b637f3004e24823f5cd785c72a",
+    "tests/world_audio.py": "aef01d6b2e96a51c651c5f7bbaafa7e0d46ed34cb4d8e6aba88a1cc4a0ee334c"
+  },
+  "logs": {
+    "logic-final.log": "62225e13124f6d60220c9e3ccb777fdf6a5e304689a7db4431cc981cebc8f52f",
+    "project-materials.log": "bf2546ae7fead55ecb230fb122e31fa483e2be1127d38ad2257f2dd30c1557a2",
+    "code-materials.log": "dee9ff776daf9dbe8a23cc234178a6d0191facaa52e071e830708f89d2f58f57",
+    "release-materials.log": "a5a4a83f583f5228d7aac777649e54b2ac6d7965f527f46186109b764ae44af0",
+    "launcher.log": "e2da90430e210782a2e4364d9661cb893c97895dd7cb914aee37e6a1fadd8791",
+    "pack-final.log": "a23a05a8c8f122b7d885e082d0521c321e8f6eac6d738a98b907693e6e98ac6a",
+    "distributions-final.log": "1189b4c38bbe60d2880bfc43b5176357985d07de2deebf78d1e79f1bc6908398",
+    "audio.log": "251b8a4ec91145e694ba6b858afb150dd58a1523ddef27aec342b4d2269f38df",
+    "author-catalogue-browser-guards.log": "2f12cd90047a7981c3259eb7d8a5f2a2bdd28961d159d71ebfe3de659d5cc5cf",
+    "matrix-materials.log": "ecd9ecfe00eef5a3f75c95dc8d68c800412dbe1816de72b2315f6ec08013a91a",
+    "gumi-worlds-final.log": "f545d41b6040b8d6a27bd9630a4be2cca7b67e8ef1d708737720025b99b33e72",
+    "gallery-check.log": "997c49c31b3dee068a21533720a1167eccfabec97a11a669c6c2befa25c3a5b4"
+  },
+  "candidates": [
+    {
+      "technology": "GPU instancing WebGL2",
+      "status": "benchmarked",
+      "evidence": [
+        "12 comparaisons off/on, 4 décors × 3 LOD",
+        "Compteurs de draw calls et écart d’image, cache stable, GL0"
+      ],
+      "source": "src/stage.js; src/stage-worlds.js",
+      "fallback": "Dessin individuel des mêmes surfaces",
+      "next_action": "Mesurer les temps GPU sur un appareil physique."
+    },
+    {
+      "technology": "LOD des géométries courbes",
+      "status": "runtime_verified",
+      "evidence": [
+        "Trois maillages par forme, normales/UV/winding contrôlés",
+        "Diminution de triangles et matériaux conservés"
+      ],
+      "source": "src/stage-worlds.js",
+      "fallback": "Niveau bas",
+      "next_action": "Qualifier les transitions sur les cibles matérielles."
+    },
+    {
+      "technology": "Matériaux métalliques et diélectriques rugueux",
+      "status": "runtime_verified",
+      "evidence": [
+        "Uniformes9/10 actifs en dessin individuel et instancié",
+        "4 contre-épreuves au matériau0 montrent un changement visible"
+      ],
+      "source": "src/stage.js",
+      "fallback": "Éclairage classique",
+      "next_action": "Revue artistique et textures de production selon les droits."
+    },
+    {
+      "technology": "Acoustique des scènes",
+      "status": "runtime_verified",
+      "evidence": [
+        "5 contrôles Web Audio hors ligne sur les quatre nouvelles salles",
+        "Attaque directe, première réflexion et queues stéréo distinctes"
+      ],
+      "source": "src/room-audio.js",
+      "fallback": "Trajet direct classique V37",
+      "next_action": "Écoute sur périphériques physiques et calibration."
+    },
+    {
+      "technology": "Catalogue de variantes et archives",
+      "status": "runtime_verified",
+      "evidence": [
+        "15 contrôles navigateur avec fixtures Lumi CC0",
+        "Choix, reload, vrai export/import, absence de catalogue et priorité des imports manuels"
+      ],
+      "source": "src/studio-models.js; tests/author_catalogue_browser.py",
+      "fallback": "Référence conservée et modèle absent signalé",
+      "next_action": "Obtenir les modèles Calne/Hagane et leurs conditions."
+    },
+    {
+      "technology": "Physique rigide MMD de référence",
+      "status": "deferred",
+      "evidence": [
+        "Tables physiques invalides retirées des seules copies d’affichage de Miku/Luka/GUMI",
+        "Parseur strict inchangé, originaux conservés"
+      ],
+      "source": "tools/remove_mmd_physics.cjs",
+      "fallback": "Rendu articulé sans simulation originale",
+      "next_action": "Valider des sources physiques et un solveur de référence."
+    },
+    {
+      "technology": "Calne Ca et Hagane Miku",
+      "status": "deferred",
+      "evidence": [
+        "Audit public de provenance conservé",
+        "Aucun fichier MMD complet et notice correspondante obtenu"
+      ],
+      "source": "docs/validation/extension_roster_sources.json",
+      "fallback": "Aucun personnage substitutif ajouté",
+      "next_action": "Accéder aux sources autorisées des artistes."
+    }
+  ],
+  "worlds": {
+    "build": "f24cf8dc06dad6ba5af84c230ced5721f957100750a4e117b8f365aea74f052d",
+    "codeSha": "f4510d893a8841ec58eacf6d66b803c047f915c0",
+    "dirty": false,
+    "module": "ce2e89596c08fd7ba43556e31187bacd82479639481798319cd67b24ebd037d0",
+    "renderer": "Chromium WebGL2 ANGLE SwiftShader",
+    "timing": "CPU wall time of command submission; no physical GPU timing",
+    "samples": 3,
+    "time": 2.75,
+    "bpm": 120,
+    "camera": "wide",
+    "seed": 37,
+    "worlds": [
+      {
+        "id": "foundry",
+        "rows": [
+          {
+            "tier": 0,
+            "off": {
+              "draws": 50,
+              "batches": 0,
+              "instances": 0,
+              "triangles": 21420,
+              "shadowDraws": 0,
+              "instanceDraws": 0,
+              "drawCalls": 50,
+              "materials": {
+                "0": 9,
+                "9": 2,
+                "10": 39
+              },
+              "sceneryLOD": 0,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 640,
+              "height": 360,
+              "lod": 0,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.6999999992549419,
+                  0.900000000372529,
+                  0.40000000037252903
+                ],
+                "p50": 0.6999999992549419,
+                "p95": 0.900000000372529
+              }
+            },
+            "on": {
+              "draws": 6,
+              "batches": 6,
+              "instances": 50,
+              "triangles": 21420,
+              "shadowDraws": 0,
+              "instanceDraws": 6,
+              "drawCalls": 6,
+              "materials": {
+                "0": 1,
+                "9": 1,
+                "10": 4
+              },
+              "sceneryLOD": 0,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 640,
+              "height": 360,
+              "lod": 0,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.2999999988824129,
+                  0.09999999962747097,
+                  0.09999999962747097
+                ],
+                "p50": 0.09999999962747097,
+                "p95": 0.2999999988824129
+              }
+            },
+            "bright": 235596,
+            "pixelMAE": 0.00045283564814814817
+          },
+          {
+            "tier": 1,
+            "off": {
+              "draws": 50,
+              "batches": 0,
+              "instances": 0,
+              "triangles": 9372,
+              "shadowDraws": 0,
+              "instanceDraws": 0,
+              "drawCalls": 50,
+              "materials": {
+                "0": 9,
+                "9": 2,
+                "10": 39
+              },
+              "sceneryLOD": 1,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 512,
+              "height": 288,
+              "lod": 1,
+              "cpuSubmissionMs": {
+                "samples": [
+                  1,
+                  0.5,
+                  0.599999999627471
+                ],
+                "p50": 0.599999999627471,
+                "p95": 1
+              }
+            },
+            "on": {
+              "draws": 6,
+              "batches": 6,
+              "instances": 50,
+              "triangles": 9372,
+              "shadowDraws": 0,
+              "instanceDraws": 6,
+              "drawCalls": 6,
+              "materials": {
+                "0": 1,
+                "9": 1,
+                "10": 4
+              },
+              "sceneryLOD": 1,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 512,
+              "height": 288,
+              "lod": 1,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.5,
+                  0.10000000149011612,
+                  0.19999999925494194
+                ],
+                "p50": 0.19999999925494194,
+                "p95": 0.5
+              }
+            },
+            "bright": 152044,
+            "pixelMAE": 0.0003684714988425926
+          },
+          {
+            "tier": 2,
+            "off": {
+              "draws": 50,
+              "batches": 0,
+              "instances": 0,
+              "triangles": 3048,
+              "shadowDraws": 0,
+              "instanceDraws": 0,
+              "drawCalls": 50,
+              "materials": {
+                "0": 9,
+                "9": 2,
+                "10": 39
+              },
+              "sceneryLOD": 2,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 384,
+              "height": 216,
+              "lod": 2,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.40000000037252903,
+                  0.5,
+                  0.40000000037252903
+                ],
+                "p50": 0.40000000037252903,
+                "p95": 0.5
+              }
+            },
+            "on": {
+              "draws": 6,
+              "batches": 6,
+              "instances": 50,
+              "triangles": 3048,
+              "shadowDraws": 0,
+              "instanceDraws": 6,
+              "drawCalls": 6,
+              "materials": {
+                "0": 1,
+                "9": 1,
+                "10": 4
+              },
+              "sceneryLOD": 2,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 384,
+              "height": 216,
+              "lod": 2,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.09999999962747097,
+                  0,
+                  0.09999999962747097
+                ],
+                "p50": 0.09999999962747097,
+                "p95": 0.09999999962747097
+              }
+            },
+            "bright": 82715,
+            "pixelMAE": 0.00024916409465020577
+          }
+        ],
+        "presentation": {
+          "shadowDraws": 110,
+          "instanceDraws": 6,
+          "trianglesSubmitted": 146932,
+          "drawCalls": 226,
+          "sceneryLOD": 0,
+          "cinematicLighting": true,
+          "quality": 1.5
+        },
+        "materialControl": {
+          "flatMaterials": {
+            "0": 6
+          },
+          "changedPixels": 146988,
+          "pixelMAE": 8.73427662037037
+        },
+        "geos": 68,
+        "newBuffers": 0,
+        "newVaos": 0,
+        "glError": 0
+      },
+      {
+        "id": "cathedral",
+        "rows": [
+          {
+            "tier": 0,
+            "off": {
+              "draws": 67,
+              "batches": 0,
+              "instances": 0,
+              "triangles": 43696,
+              "shadowDraws": 0,
+              "instanceDraws": 0,
+              "drawCalls": 67,
+              "materials": {
+                "9": 48,
+                "10": 19
+              },
+              "sceneryLOD": 0,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 640,
+              "height": 360,
+              "lod": 0,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.30000000074505806,
+                  0.5,
+                  0.599999999627471
+                ],
+                "p50": 0.5,
+                "p95": 0.599999999627471
+              }
+            },
+            "on": {
+              "draws": 6,
+              "batches": 6,
+              "instances": 67,
+              "triangles": 43696,
+              "shadowDraws": 0,
+              "instanceDraws": 6,
+              "drawCalls": 6,
+              "materials": {
+                "9": 4,
+                "10": 2
+              },
+              "sceneryLOD": 0,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 640,
+              "height": 360,
+              "lod": 0,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.40000000037252903,
+                  0.7000000011175871,
+                  0.40000000037252903
+                ],
+                "p50": 0.40000000037252903,
+                "p95": 0.7000000011175871
+              }
+            },
+            "bright": 479374,
+            "pixelMAE": 0.007430555555555556
+          },
+          {
+            "tier": 1,
+            "off": {
+              "draws": 67,
+              "batches": 0,
+              "instances": 0,
+              "triangles": 19864,
+              "shadowDraws": 0,
+              "instanceDraws": 0,
+              "drawCalls": 67,
+              "materials": {
+                "9": 48,
+                "10": 19
+              },
+              "sceneryLOD": 1,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 512,
+              "height": 288,
+              "lod": 1,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.599999999627471,
+                  0.2999999988824129,
+                  0.30000000074505806
+                ],
+                "p50": 0.30000000074505806,
+                "p95": 0.599999999627471
+              }
+            },
+            "on": {
+              "draws": 6,
+              "batches": 6,
+              "instances": 67,
+              "triangles": 19864,
+              "shadowDraws": 0,
+              "instanceDraws": 6,
+              "drawCalls": 6,
+              "materials": {
+                "9": 4,
+                "10": 2
+              },
+              "sceneryLOD": 1,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 512,
+              "height": 288,
+              "lod": 1,
+              "cpuSubmissionMs": {
+                "samples": [
+                  4.299999998882413,
+                  0.5,
+                  2.299999998882413
+                ],
+                "p50": 2.299999998882413,
+                "p95": 4.299999998882413
+              }
+            },
+            "bright": 306832,
+            "pixelMAE": 0.003976327401620371
+          },
+          {
+            "tier": 2,
+            "off": {
+              "draws": 67,
+              "batches": 0,
+              "instances": 0,
+              "triangles": 6488,
+              "shadowDraws": 0,
+              "instanceDraws": 0,
+              "drawCalls": 67,
+              "materials": {
+                "9": 48,
+                "10": 19
+              },
+              "sceneryLOD": 2,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 384,
+              "height": 216,
+              "lod": 2,
+              "cpuSubmissionMs": {
+                "samples": [
+                  3.300000000745058,
+                  1.199999999254942,
+                  17.09999999962747
+                ],
+                "p50": 3.300000000745058,
+                "p95": 17.09999999962747
+              }
+            },
+            "on": {
+              "draws": 6,
+              "batches": 6,
+              "instances": 67,
+              "triangles": 6488,
+              "shadowDraws": 0,
+              "instanceDraws": 6,
+              "drawCalls": 6,
+              "materials": {
+                "9": 4,
+                "10": 2
+              },
+              "sceneryLOD": 2,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 384,
+              "height": 216,
+              "lod": 2,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.09999999962747097,
+                  0.19999999925494194,
+                  0.2000000011175871
+                ],
+                "p50": 0.19999999925494194,
+                "p95": 0.2000000011175871
+              }
+            },
+            "bright": 171128,
+            "pixelMAE": 0.005606192129629629
+          }
+        ],
+        "presentation": {
+          "shadowDraws": 110,
+          "instanceDraws": 6,
+          "trianglesSubmitted": 169208,
+          "drawCalls": 226,
+          "sceneryLOD": 0,
+          "cinematicLighting": true,
+          "quality": 1.5
+        },
+        "materialControl": {
+          "flatMaterials": {
+            "0": 6
+          },
+          "changedPixels": 161050,
+          "pixelMAE": 13.241163194444445
+        },
+        "geos": 68,
+        "newBuffers": 0,
+        "newVaos": 0,
+        "glError": 0
+      },
+      {
+        "id": "abyss",
+        "rows": [
+          {
+            "tier": 0,
+            "off": {
+              "draws": 110,
+              "batches": 0,
+              "instances": 0,
+              "triangles": 101160,
+              "shadowDraws": 0,
+              "instanceDraws": 0,
+              "drawCalls": 110,
+              "materials": {
+                "9": 110
+              },
+              "sceneryLOD": 0,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 640,
+              "height": 360,
+              "lod": 0,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.8999999985098839,
+                  17.59999999962747,
+                  1
+                ],
+                "p50": 1,
+                "p95": 17.59999999962747
+              }
+            },
+            "on": {
+              "draws": 5,
+              "batches": 4,
+              "instances": 109,
+              "triangles": 101160,
+              "shadowDraws": 0,
+              "instanceDraws": 4,
+              "drawCalls": 5,
+              "materials": {
+                "9": 5
+              },
+              "sceneryLOD": 0,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 640,
+              "height": 360,
+              "lod": 0,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.6999999992549419,
+                  2.800000000745058,
+                  23.90000000037253
+                ],
+                "p50": 2.800000000745058,
+                "p95": 23.90000000037253
+              }
+            },
+            "bright": 274553,
+            "pixelMAE": 0.0005656828703703704
+          },
+          {
+            "tier": 1,
+            "off": {
+              "draws": 110,
+              "batches": 0,
+              "instances": 0,
+              "triangles": 45008,
+              "shadowDraws": 0,
+              "instanceDraws": 0,
+              "drawCalls": 110,
+              "materials": {
+                "9": 110
+              },
+              "sceneryLOD": 1,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 512,
+              "height": 288,
+              "lod": 1,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.8999999985098839,
+                  1.400000000372529,
+                  0.7000000011175871
+                ],
+                "p50": 0.8999999985098839,
+                "p95": 1.400000000372529
+              }
+            },
+            "on": {
+              "draws": 5,
+              "batches": 4,
+              "instances": 109,
+              "triangles": 45008,
+              "shadowDraws": 0,
+              "instanceDraws": 4,
+              "drawCalls": 5,
+              "materials": {
+                "9": 5
+              },
+              "sceneryLOD": 1,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 512,
+              "height": 288,
+              "lod": 1,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.599999999627471,
+                  0.09999999962747097,
+                  0
+                ],
+                "p50": 0.09999999962747097,
+                "p95": 0.599999999627471
+              }
+            },
+            "bright": 173681,
+            "pixelMAE": 0.0006985134548611111
+          },
+          {
+            "tier": 2,
+            "off": {
+              "draws": 110,
+              "batches": 0,
+              "instances": 0,
+              "triangles": 14306,
+              "shadowDraws": 0,
+              "instanceDraws": 0,
+              "drawCalls": 110,
+              "materials": {
+                "9": 110
+              },
+              "sceneryLOD": 2,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 384,
+              "height": 216,
+              "lod": 2,
+              "cpuSubmissionMs": {
+                "samples": [
+                  15,
+                  1.400000000372529,
+                  0.7000000011175871
+                ],
+                "p50": 1.400000000372529,
+                "p95": 15
+              }
+            },
+            "on": {
+              "draws": 5,
+              "batches": 4,
+              "instances": 109,
+              "triangles": 14306,
+              "shadowDraws": 0,
+              "instanceDraws": 4,
+              "drawCalls": 5,
+              "materials": {
+                "9": 5
+              },
+              "sceneryLOD": 2,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 384,
+              "height": 216,
+              "lod": 2,
+              "cpuSubmissionMs": {
+                "samples": [
+                  2.800000000745058,
+                  1.400000000372529,
+                  0.2999999988824129
+                ],
+                "p50": 1.400000000372529,
+                "p95": 2.800000000745058
+              }
+            },
+            "bright": 92874,
+            "pixelMAE": 0.00041795267489711934
+          }
+        ],
+        "presentation": {
+          "shadowDraws": 110,
+          "instanceDraws": 4,
+          "trianglesSubmitted": 226672,
+          "drawCalls": 225,
+          "sceneryLOD": 0,
+          "cinematicLighting": true,
+          "quality": 1.5
+        },
+        "materialControl": {
+          "flatMaterials": {
+            "0": 5
+          },
+          "changedPixels": 135235,
+          "pixelMAE": 6.90693431712963
+        },
+        "geos": 68,
+        "newBuffers": 0,
+        "newVaos": 0,
+        "glError": 0
+      },
+      {
+        "id": "greenhouse",
+        "rows": [
+          {
+            "tier": 0,
+            "off": {
+              "draws": 84,
+              "batches": 0,
+              "instances": 0,
+              "triangles": 42376,
+              "shadowDraws": 0,
+              "instanceDraws": 0,
+              "drawCalls": 84,
+              "materials": {
+                "9": 69,
+                "10": 15
+              },
+              "sceneryLOD": 0,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 640,
+              "height": 360,
+              "lod": 0,
+              "cpuSubmissionMs": {
+                "samples": [
+                  19.100000001490116,
+                  14.199999999254942,
+                  7.800000000745058
+                ],
+                "p50": 14.199999999254942,
+                "p95": 19.100000001490116
+              }
+            },
+            "on": {
+              "draws": 7,
+              "batches": 6,
+              "instances": 83,
+              "triangles": 42376,
+              "shadowDraws": 0,
+              "instanceDraws": 6,
+              "drawCalls": 7,
+              "materials": {
+                "9": 6,
+                "10": 1
+              },
+              "sceneryLOD": 0,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 640,
+              "height": 360,
+              "lod": 0,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.2000000011175871,
+                  1.699999999254942,
+                  4.200000001117587
+                ],
+                "p50": 1.699999999254942,
+                "p95": 4.200000001117587
+              }
+            },
+            "bright": 431370,
+            "pixelMAE": 0.00032407407407407406
+          },
+          {
+            "tier": 1,
+            "off": {
+              "draws": 84,
+              "batches": 0,
+              "instances": 0,
+              "triangles": 19656,
+              "shadowDraws": 0,
+              "instanceDraws": 0,
+              "drawCalls": 84,
+              "materials": {
+                "9": 69,
+                "10": 15
+              },
+              "sceneryLOD": 1,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 512,
+              "height": 288,
+              "lod": 1,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.599999999627471,
+                  6.900000000372529,
+                  2.099999999627471
+                ],
+                "p50": 2.099999999627471,
+                "p95": 6.900000000372529
+              }
+            },
+            "on": {
+              "draws": 7,
+              "batches": 6,
+              "instances": 83,
+              "triangles": 19656,
+              "shadowDraws": 0,
+              "instanceDraws": 6,
+              "drawCalls": 7,
+              "materials": {
+                "9": 6,
+                "10": 1
+              },
+              "sceneryLOD": 1,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 512,
+              "height": 288,
+              "lod": 1,
+              "cpuSubmissionMs": {
+                "samples": [
+                  1.699999999254942,
+                  19.600000001490116,
+                  1.5
+                ],
+                "p50": 1.699999999254942,
+                "p95": 19.600000001490116
+              }
+            },
+            "bright": 276200,
+            "pixelMAE": 0.0008341471354166666
+          },
+          {
+            "tier": 2,
+            "off": {
+              "draws": 84,
+              "batches": 0,
+              "instances": 0,
+              "triangles": 6826,
+              "shadowDraws": 0,
+              "instanceDraws": 0,
+              "drawCalls": 84,
+              "materials": {
+                "9": 69,
+                "10": 15
+              },
+              "sceneryLOD": 2,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 384,
+              "height": 216,
+              "lod": 2,
+              "cpuSubmissionMs": {
+                "samples": [
+                  1.5,
+                  2.800000000745058,
+                  0.8000000007450581
+                ],
+                "p50": 1.5,
+                "p95": 2.800000000745058
+              }
+            },
+            "on": {
+              "draws": 7,
+              "batches": 6,
+              "instances": 83,
+              "triangles": 6826,
+              "shadowDraws": 0,
+              "instanceDraws": 6,
+              "drawCalls": 7,
+              "materials": {
+                "9": 6,
+                "10": 1
+              },
+              "sceneryLOD": 2,
+              "cinematicLighting": true,
+              "quality": 1.5,
+              "width": 384,
+              "height": 216,
+              "lod": 2,
+              "cpuSubmissionMs": {
+                "samples": [
+                  0.7999999988824129,
+                  0.2000000011175871,
+                  0.19999999925494194
+                ],
+                "p50": 0.2000000011175871,
+                "p95": 0.7999999988824129
+              }
+            },
+            "bright": 153689,
+            "pixelMAE": 0.00041795267489711934
+          }
+        ],
+        "presentation": {
+          "shadowDraws": 110,
+          "instanceDraws": 6,
+          "trianglesSubmitted": 167888,
+          "drawCalls": 227,
+          "sceneryLOD": 0,
+          "cinematicLighting": true,
+          "quality": 1.5
+        },
+        "materialControl": {
+          "flatMaterials": {
+            "0": 7
+          },
+          "changedPixels": 154948,
+          "pixelMAE": 13.172987557870371
+        },
+        "geos": 68,
+        "newBuffers": 0,
+        "newVaos": 0,
+        "glError": 0
+      }
+    ]
+  },
+  "authorCatalogueEarlierRun": {
+    "build": "55eb14e2a634f01e90d3e3779fadefc4d2fef4647ea44d328625c9bbfc928335",
+    "models": [
+      {
+        "id": "miku",
+        "name": "miku/Appearance Miku_BDEF_mod-v04.pmx",
+        "vertices": 22509,
+        "bones": 138,
+        "morphs": 45,
+        "warnings": [
+          "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Sphère sans texture associée, réflexion ignorée.",
+          "Dynamique secondaire expérimentale, sans Bullet."
+        ],
+        "triangles": 162688,
+        "draws": 60,
+        "preserved": true,
+        "animated": true
+      },
+      {
+        "id": "gumi",
+        "name": "gumi/GUMI_V3.pmx",
+        "vertices": 23385,
+        "bones": 111,
+        "morphs": 23,
+        "warnings": [
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Dynamique secondaire expérimentale, sans Bullet."
+        ],
+        "triangles": 151792,
+        "draws": 61,
+        "preserved": true,
+        "animated": true
+      },
+      {
+        "id": "kaito",
+        "name": "kaito/kaito.pmd",
+        "vertices": 7133,
+        "bones": 106,
+        "morphs": 24,
+        "warnings": [
+          "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Dynamique secondaire expérimentale, sans Bullet."
+        ],
+        "triangles": 52518,
+        "draws": 51,
+        "preserved": true,
+        "animated": true
+      },
+      {
+        "id": "len",
+        "name": "len/YYB式鏡音レンv1.00.pmx",
+        "vertices": 37619,
+        "bones": 167,
+        "morphs": 131,
+        "warnings": [
+          "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Sphère sans texture associée, réflexion ignorée.",
+          "Dynamique secondaire expérimentale, sans Bullet."
+        ],
+        "triangles": 230614,
+        "draws": 79,
+        "preserved": true,
+        "animated": true
+      },
+      {
+        "id": "luka",
+        "name": "luka/TDA Pop idol Luka.pmx",
+        "vertices": 56374,
+        "bones": 428,
+        "morphs": 68,
+        "warnings": [
+          "Axes locaux dégénérés, repère standard · アホ毛２",
+          "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+          "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Dynamique secondaire expérimentale, sans Bullet.",
+          "Texture manquante : sp/spa1.png"
+        ],
+        "triangles": 146543,
+        "draws": 111,
+        "preserved": true,
+        "animated": true
+      },
+      {
+        "id": "meiko",
+        "name": "meiko/MEIKO.pmd",
+        "vertices": 6908,
+        "bones": 99,
+        "morphs": 42,
+        "warnings": [
+          "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Dynamique secondaire expérimentale, sans Bullet."
+        ],
+        "triangles": 52500,
+        "draws": 54,
+        "preserved": true,
+        "animated": true
+      },
+      {
+        "id": "rin",
+        "name": "rin/White.pmx",
+        "vertices": 40876,
+        "bones": 373,
+        "morphs": 133,
+        "warnings": [
+          "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Dynamique secondaire expérimentale, sans Bullet."
+        ],
+        "triangles": 246649,
+        "draws": 96,
+        "preserved": true,
+        "animated": true
+      }
+    ]
+  },
+  "currentGumi": {
+    "build": "f5ccd8a4dc3ff172e34843cf3964f2e4da004465bb81b17f41675e2f69193734",
+    "models": [
+      {
+        "id": "gumi",
+        "name": "gumi/GUMI_V3.pmx",
+        "vertices": 23385,
+        "bones": 111,
+        "morphs": 23,
+        "warnings": [
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Dynamique secondaire expérimentale, sans Bullet."
+        ],
+        "triangles": 151792,
+        "draws": 61,
+        "preserved": true,
+        "animated": true
+      }
+    ]
+  },
+  "currentGumiWorlds": [
+    {
+      "id": "foundry",
+      "draws": 57,
+      "instances": 8,
+      "shadows": 11,
+      "triangles": 163024,
+      "materials": [
+        0,
+        0,
+        0,
+        9,
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "id": "cathedral",
+      "draws": 58,
+      "instances": 9,
+      "shadows": 11,
+      "triangles": 185300,
+      "materials": [
+        0,
+        0,
+        0,
+        9,
+        9,
+        9,
+        10,
+        9,
+        10
+      ]
+    },
+    {
+      "id": "abyss",
+      "draws": 57,
+      "instances": 7,
+      "shadows": 11,
+      "triangles": 242764,
+      "materials": [
+        0,
+        0,
+        0,
+        9,
+        9,
+        9,
+        9
+      ]
+    },
+    {
+      "id": "greenhouse",
+      "draws": 59,
+      "instances": 9,
+      "shadows": 11,
+      "triangles": 183980,
+      "materials": [
+        0,
+        0,
+        0,
+        9,
+        9,
+        10,
+        9,
+        9,
+        9
+      ]
+    }
+  ],
+  "archiveChecks": 15,
+  "audioChecks": 5,
+  "logicChecks": 1398,
+  "projectChecks": 278,
+  "launcherChecks": 10,
+  "classicFrames": 20,
+  "hudFrames": 30,
+  "codeChecksPassed": true,
+  "completion": {
+    "requestedNewCharacters": {
+      "done": 1,
+      "total": 3,
+      "percent": 33.333333333333336
+    },
+    "newWorlds": {
+      "done": 4,
+      "total": 4,
+      "percent": 100
+    },
+    "worldLodComparisons": {
+      "done": 12,
+      "total": 12,
+      "percent": 100
+    },
+    "bible": {
+      "counts": {
+        "Fait": 50,
+        "Partiel": 27,
+        "À faire": 36,
+        "À valider": 23
+      },
+      "done": 50,
+      "total": 136,
+      "percent": 36.76470588235294,
+      "open": 86,
+      "modified": false
+    },
+    "allCalneVariants": {
+      "percent": null,
+      "status": "Liste 3D exhaustive et fichiers non obtenus"
+    },
+    "aaaAndOfficialOneToOne": {
+      "percent": null,
+      "status": "Non certifiés"
+    }
+  },
+  "delivery": {
+    "edition": "studio",
+    "version": "37.0.0",
+    "build": "f24cf8dc06dad6ba5af84c230ced5721f957100750a4e117b8f365aea74f052d",
+    "distribution": "c1cf818954822f2e4b4a25a57c8d7ba24ac16ca4d4edd8093358681ea5c46f82",
+    "zip": "2927b975057015d3aad7e49f50a86917ea9feb78aa67841f5ae59abea8c8456e",
+    "bytes": 3704277,
+    "files": 77,
+    "code": "f4510d893a8841ec58eacf6d66b803c047f915c0",
+    "releaseVerified": true
+  },
+  "personalEdition": {
+    "models": 7,
+    "redistributable": false,
+    "modelRestriction": "GUMI Mamama interdit la redistribution des données, même modifiées."
+  },
+  "limitations": [
+    "Chromium/SwiftShader, aucun GPU physique mesuré.",
+    "Les temps collectés sont des durées CPU de soumission, pas des temps GPU.",
+    "Les modèles externes ne sont pas inclus dans le ZIP public ni dans le dépôt.",
+    "Certaines licences des six autres modèles restent à clarifier avant diffusion.",
+    "Aucune clôture des 86 points ouverts de la bible ni certification AAA déduite des essais."
+  ]
+}

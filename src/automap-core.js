@@ -373,7 +373,7 @@ function beatAtTime(map,time,phase=0){const m=(map?.length?map:[{time:0,bpm:120}
 function timeAtBeat(map,target,phase=0){const m=(map?.length?map:[{time:0,bpm:120}]).slice().sort((a,b)=>a.time-b.time);let beats=-phase*(m[0].bpm/60);for(let i=0;i<m.length;i++){const a=m[i],end=m[i+1]?.time??Infinity,span=end===Infinity?Infinity:(end-a.time)*a.bpm/60;if(target<=beats+span)return a.time+(target-beats)*60/a.bpm;beats+=span;}return 0;}
 function nearestTempoGrid(time,map,phase=0,division=4){const beat=beatAtTime(map,time,phase),q=Math.round(beat*division)/division;return timeAtBeat(map,q,phase);}
 function estimateStars(chart,duration){const s=C.chartStats(chart),nps=s.notes/Math.max(1,duration),v=1+.68*s.peakNps+.32*nps+.3*s.chords/Math.max(1,s.notes)*10+.15*s.slides/Math.max(1,s.notes)*10;return Math.round(clamp(v,1,10)*2)/2;}
-function measureFamily(charts,analysis,options={}) {
+function measureFamily(charts,analysis) {
  const errors=[],warnings=[...(analysis.warnings||[])],rows=[];
  for(const c of charts){const p=PROFILES[C.DIFFICULTIES.indexOf(c.difficulty)];if(!p){errors.push('Difficulté inconnue.');continue;}
   let chart;try{chart=C.validateChart(c,{allowEmpty:false});}catch(e){errors.push(`${c.difficulty} : ${e.message}`);continue;}
@@ -427,7 +427,7 @@ function generateChartFamily(analysis,raw={}) {
  if(events.length<2)throw Error('Pas assez d’attaques musicales fiables : audio conservé, utiliser le studio manuel ou une partition existante.');
  // A family is grown, not re-randomized. Every anchor from an easier level is
  // inherited by the next one with the same timestamp, symbol and mechanism.
- const phraseLength=beat*8,phrases=new Map();
+ const phrases=new Map();
  for(const e of events){const p=Math.floor(Math.max(0,e.beat)/8);if(!phrases.has(p))phrases.set(p,[]);phrases.get(p).push(e);}
  let selected=[];
  function insertAllowed(e,list,p){let idx=C.lowerBound(list,e.time);if(idx&&e.time-list[idx-1].time<p.gap-1e-6)return false;if(idx<list.length&&list[idx].time-e.time<p.gap-1e-6)return false;
@@ -448,7 +448,7 @@ function generateChartFamily(analysis,raw={}) {
   }
  }
  const base=events.filter(e=>e.birth<5),motifs=new Map();
- for(const [phrase,group] of phrases){const rhythm=Array(32).fill(0);for(const e of group){const slot=((Math.round(e.beat*4)%32)+32)%32;rhythm[slot]=Math.max(rhythm[slot],Math.round(e.strength*2)+1);}const key=rhythm.join('');if(!motifs.has(key))motifs.set(key,C.hashText(key+':'+opts.seed));for(const e of group)e.motif=motifs.get(key);}
+ for(const group of phrases.values()){const rhythm=Array(32).fill(0);for(const e of group){const slot=((Math.round(e.beat*4)%32)+32)%32;rhythm[slot]=Math.max(rhythm[slot],Math.round(e.strength*2)+1);}const key=rhythm.join('');if(!motifs.has(key))motifs.set(key,C.hashText(key+':'+opts.seed));for(const e of group)e.motif=motifs.get(key);}
  let lastLane=-1,run=0;
  for(let i=0;i<base.length;i++){
   const e=base[i],slot=((Math.round(e.beat*4)%32)+32)%32,hash=C.hashText(`${e.motif}:${slot}`),pool=e.birth===0?(opts.device==='thumbs'?[0,3]:[0,2]):[0,1,2,3];

@@ -76,6 +76,18 @@ function validateLibrary(raw){
     if(f.role==='accessory')check(()=>root.PulseMMDProject.attachment(f.info?.attachment),path+'.files.accessory');
    }
    for(const [j,f] of files.entries()){
+    if(f.info?.materialStyle!==undefined){
+     const materialPath=path+'.files['+j+'].info.materialStyle';
+     if(f.role!=='model')archiveError(materialPath,'matériaux PBR sans modèle.');
+     const validator=root.PulseMMDProject||(typeof require==='function'&&require('./mmd-project.js'));
+     check(()=>validator.materialStyle(f.info.materialStyle,files),materialPath);
+    }
+    if(f.info?.outlineStyle!==undefined){
+     const outlinePath=path+'.files['+j+'].info.outlineStyle';
+     if(f.role!=='model')archiveError(outlinePath,'contours sans modèle.');
+     const validator=root.PulseMMDProject||(typeof require==='function'&&require('./mmd-project.js'));
+     check(()=>validator.outlineStyle(f.info.outlineStyle),outlinePath);
+    }
     if(f.info?.stance===undefined)continue;
     const markPath=path+'.files['+j+'].info.stance';
     if(f.role!=='motion')archiveError(markPath,'repères sans motion.');

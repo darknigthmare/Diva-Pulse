@@ -7,12 +7,16 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
-from project_http import project,check,OUT
+import subprocess
+from project_http import project,check,OUT,ROOT
 
 FORMATS=[(390,844),(800,520),(320,568),(844,390),(1280,800)]
 axe=os.getenv('PULSE_AXE_SCRIPT')
 if axe:
     assert sha256(Path(axe).read_bytes()).hexdigest()=='e9e5863c33a874f09bc01acd9234b7e3c871479f5eef8802fa582544465e6d01'
+    license_path=Path(axe).with_name('LICENSE')
+    assert license_path.is_file() and 'Mozilla Public License, version 2.0' in license_path.read_text()
+build=sha256((ROOT/'index.html').read_bytes()).hexdigest()
 scan="""()=>{
     const modal=document.querySelector('dialog[open]');
     const root=modal||document.querySelector('.view.active');
@@ -36,10 +40,15 @@ scan="""()=>{
     return {issues,controls};
 }"""
 access="""async()=>{
-    const {violations}=await axe.run(document.querySelector('dialog[open]')||document,{
+    const {violations,incomplete,passes,inapplicable}=await axe.run(document.querySelector('dialog[open]')||document,{
         runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']},
-        resultTypes:['violations']});
-    return violations.map(v=>[v.id,v.nodes.map(n=>n.target.join(','))]);
+        resultTypes:['violations','incomplete','passes','inapplicable']});
+    const rows=list=>list.map(v=>[v.id,v.nodes.map(n=>n.target.join(','))]);
+    const incompleteDetails=incomplete.map(v=>({id:v.id,help:v.help,helpUrl:v.helpUrl,
+        nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary,
+            checks:[...n.any,...n.all,...n.none].map(c=>({id:c.id,message:c.message}))}))}));
+    return {violations:rows(violations),incomplete:rows(incomplete),incompleteDetails,
+        passes:passes.length,inapplicable:inapplicable.length};
 }"""
 results={}
 with project(390,844,is_mobile=True,has_touch=True,reduced_motion='reduce') as p:
@@ -58,7 +67,11 @@ with project(390,844,is_mobile=True,has_touch=True,reduced_motion='reduce') as p
             p.evaluate("""()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve())))""")
             key=f'{name}-{w}'
             r=results[key]=p.evaluate(scan)
-            if axe and w in [390,800]:r['axe']=p.evaluate(access)
+            if axe and w in [390,800]:
+                audit=p.evaluate(access)
+                r.update(axe=audit['violations'],axeIncomplete=audit['incomplete'],
+                         axeIncompleteDetails=audit['incompleteDetails'],
+                         axePassCount=audit['passes'],axeInapplicableCount=audit['inapplicable'])
             if r['issues'] or r.get('axe'):p.screenshot(path=OUT/(key+'-issue.png'))
             (OUT/'mobile-views.json').write_text(json.dumps(results,ensure_ascii=False,indent=2))
         failures={k:v for k,v in results.items() if k.startswith(name+'-') and
@@ -72,6 +85,9 @@ with project(390,844,is_mobile=True,has_touch=True,reduced_motion='reduce') as p
                         ('catalogDialog','catalog'),('setlistDialog','setlist')]:
         p.evaluate("async method=>{await a[method]()}",dialog)
         assert p.locator('#modal').evaluate('el=>el.open')
+        if name=='academy':
+            check('Academy exposes a named accessible group of all six configured keys',
+                  p.get_by_role('group',name='Touches actuelles',exact=True).locator('kbd').count()==6)
         inspect(name,FORMATS if name in ['academy','setlist'] else FORMATS[:2])
         if name=='setlist':
             p.evaluate("""()=>{
@@ -93,6 +109,20 @@ with project(390,844,is_mobile=True,has_touch=True,reduced_motion='reduce') as p
         await a.openMMDDirector();
     }""")
     inspect('director')
+    (OUT/'accessibility.json').write_text(json.dumps(dict(buildSha256=build,
+        codeSha=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),
+        browser=p.context.browser.version,engine='Chromium',physicalDevice=False,screenReaderTested=False,keyboardTested=False,
+        testedViewports=FORMATS,views=len(results),targets=sum(r['controls'] for r in results.values()),
+        axe=dict(tested=bool(axe),version='4.11.0' if axe else None,
+            source='https://registry.npmjs.org/axe-core/-/axe-core-4.11.0.tgz' if axe else None,
+            scriptSha256=sha256(Path(axe).read_bytes()).hexdigest() if axe else None,
+            license='MPL-2.0' if axe else None,licenseSha256=sha256(license_path.read_bytes()).hexdigest() if axe else None,
+            scans=sum('axe' in r for r in results.values()),
+            violations=sum(len(r.get('axe',[])) for r in results.values()),
+            incomplete=sum(len(r.get('axeIncomplete',[])) for r in results.values())),
+        scope='Automated DOM/hit-target and axe checks with emulated touch/viewports. Incomplete axe rules require human review; no screen-reader or physical-device certification.',
+        observations=results),ensure_ascii=False,indent=2)+'\n')
+    assert sha256((ROOT/'index.html').read_bytes()).hexdigest()==build,'Build changed during accessibility qualification'
     check('All buttons, fields and open summaries are visible and reachable',
           all(r['controls'] and not r['issues'] for r in results.values()))
     if axe:check('Optional axe-core 4.11.0 scans',not any(r.get('axe') for r in results.values()))

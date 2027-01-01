@@ -41,7 +41,23 @@ function mergeAcademyProgress(current={},incoming={}) {
  }
  return out;
 }
-Object.assign(C,{LESSONS,academyChart,academyAudio,lessonPassed,mergeAcademyProgress});
+function academyPath(progress={}) {
+ const completed=LESSONS.filter(l=>progress[l.id]?.completed===true).length;
+ return {completed,total:LESSONS.length,next:LESSONS.find(l=>progress[l.id]?.completed!==true)||null};
+}
+function academySkills(chart) {
+ const notes=chart?.notes||[];
+ if(!notes.length)return [];
+ const times=new Map();
+ for(const n of notes){if(!times.has(n.time))times.set(n.time,new Set());times.get(n.time).add(n.lane);}
+ const present=new Set(['pulse']);
+ if(new Set(notes.filter(n=>n.lane<4).map(n=>n.lane)).size>1)present.add('alternation');
+ if([...times.values()].some(lanes=>lanes.size>1))present.add('chords');
+ if(notes.some(n=>n.type==='hold'))present.add('holds');
+ if(notes.some(n=>n.lane>=4||n.type==='slide'||n.type==='chain'))present.add('slides');
+ return LESSONS.filter(l=>present.has(l.id));
+}
+Object.assign(C,{LESSONS,academyChart,academyAudio,lessonPassed,mergeAcademyProgress,academyPath,academySkills});
 
 // A V37 record only changes when its score increases, including HOLD points.
 // Score thresholds keep an earned medal even if the new accuracy is lower.
@@ -419,6 +435,7 @@ function install(app){
  };
  const playLesson=(lesson,drill=false)=>app.run(async()=>{
   const song=await app.installAcademy();
+  if(app.view==='game')await app.showView('library');
   await app.selectSong(song.id);
   app.selectedChartId='academy-v5-'+lesson.id;
   app.difficulty=lesson.difficulty;
@@ -428,6 +445,42 @@ function install(app){
   await app.startGame('practice',{from:2,to:drill?8:30,rate:drill ? .75 : 1,loop:false,
    academy:lesson.id,academyDrill:drill,countClicks:true,preservePitch:false});
  },'Préparation de la leçon…');
+ const chooseLive=()=>app.run(async()=>{
+  app.closeModal();await app.showView('library');$('playButton').focus();
+ },'Retour aux morceaux…');
+ wrap('pause',function(pause){
+  const result=pause();
+  if(this.view!=='game'||!this.paused||!this.engine||!$('resumeGame')||$('academyPauseGuide'))return result;
+  const skills=academySkills(this.gameChart),guide=document.createElement('details');
+  guide.id='academyPauseGuide';guide.className='academy-help';
+  guide.innerHTML='<summary>Réviser les techniques de cette partition</summary><p id="academyPauseTiming"></p>'+
+   '<div id="academyPauseKeys" aria-label="Touches actuelles"></div><div id="academyPauseSkills"></div>'+
+   '<p>La prise reste en pause pendant la lecture. Un essai guidé quitte cette prise sans enregistrer de record.</p>';
+  $('resumeGame').parentElement.before(guide);
+  const windows=this.engine.windows;
+  $('academyPauseTiming').textContent=`Appuie quand les symboles se superposent. COOL à ±${Math.round(windows[0]*1000)} ms, FINE jusqu’à ±${Math.round(windows[1]*1000)} ms pour cette prise.`;
+  const lanes=[...new Set(this.gameChart.notes.map(n=>n.lane))].sort((a,b)=>a-b);
+  for(const lane of lanes){
+   const key=document.createElement('kbd');
+   key.textContent=C.LANES[lane]+' · '+String(this.settings.keys[lane]).replace(/^Key/,'');
+   $('academyPauseKeys').append(key);
+  }
+  const hints={pulse:'Attends que la note rejoigne sa cible. Une frappe en avance a un écart négatif ; en retard, un écart positif.',
+   alternation:'Lis le symbole de chaque cible et alterne les touches indiquées ci-dessus.',
+   chords:'Appuie sur les symboles reliés au même instant. Sur écran tactile, utilise plusieurs doigts.',
+   holds:'Un COOL ou FINE lance le bonus HOLD. Tiens la touche et continue les autres frappes. Relâcher arrête le bonus, limité par la note et à cinq secondes.',
+   slides:'Appuie sur ‹ ou › au contact. Un COOL ou FINE arme la chaîne ; garde la direction enfoncée pour ses maillons, sans retaper.'};
+  for(const lesson of skills){
+   const row=document.createElement('section');row.dataset.skill=lesson.id;
+   const title=document.createElement('h3'),hint=document.createElement('p'),button=document.createElement('button');
+   title.textContent=lesson.title;hint.textContent=hints[lesson.id];
+   button.dataset.pauseLesson=lesson.id;button.textContent='Quitter la prise et essayer · 75 %';
+   button.setAttribute('aria-label','Quitter la prise et essayer · '+lesson.title+' · 75 %');
+   button.onclick=()=>playLesson(lesson,true);
+   row.append(title,hint,button);$('academyPauseSkills').append(row);
+  }
+  return result;
+ });
  // A download request alone is not proof that the learner has a readable copy.
  function archiveLesson(stage='choose',message=''){
   const title=stage==='passed'?'COPIE VÉRIFIÉE.':stage==='failed'?'VÉRIFICATION À REPRENDRE.':'RETROUVE TON FICHIER.';
@@ -479,12 +532,17 @@ function install(app){
   if(result&&!$('modal').open&&app.view==='library')archiveLesson(...result);
  }
  app.academyDialog=function(){
-  const medals=LESSONS.filter(l=>this.v5State.academy[l.id]?.completed).length;
+  const path=academyPath(this.v5State.academy),medals=path.completed;
   const windows=C.JUDGMENT_PROFILES[this.settings.judgmentProfile]||C.JUDGMENT_PROFILES.standard;
   this.openModal(`<div class="eyebrow">ACADÉMIE / <span id="academyMedals">${medals} / 6 MÉDAILLES</span></div>
    <h2>TES PREMIERS CONCERTS.</h2>
    <p>Essaie 8 secondes à 75 % après le décompte. Seule la leçon complète à vitesse normale compte pour la médaille.</p>
-   <div id="academyKeys" aria-label="Touches actuelles"></div>
+   <section id="academyPath" aria-labelledby="academyPathTitle">
+    <h3 id="academyPathTitle">${path.next?'PROCHAINE ÉTAPE':'LES SIX LEÇONS SONT TERMINÉES.'}</h3>
+    <p>${path.next?'Les leçons restent libres. Reprends la première technique sans médaille, puis tente-la à vitesse normale.':'Tu as validé chaque technique. Choisis un morceau, vise une médaille dans Parcours ou débloque une tournée dans Carrière.'}</p>
+    <button id="academyNext" class="primary">${path.next?'Essai suivant · '+path.next.title+' · 75 %':'Choisir un morceau'}</button>
+   </section>
+   <div id="academyKeys" role="group" aria-label="Touches actuelles"></div>
    <details class="academy-help"><summary>Timing, calibration et sauvegarde</summary>
     <p>Appuie quand les symboles se superposent. Vise COOL à ±${Math.round(windows[0]*1000)} ms ou FINE jusqu’à ±${Math.round(windows[1]*1000)} ms. Sur écran tactile, appuie sur les boutons du bas.</p>
     <p>Un écart négatif indique une frappe en avance, un écart positif une frappe en retard. Si le décalage se répète, calibre ta sortie audio. Laisse passer deux clics, puis frappe au moins huit fois. Seul « Appliquer » modifie la compensation de saisie.</p>
@@ -522,6 +580,7 @@ function install(app){
    const lesson=LESSONS.find(l=>l.id===(b.dataset.lesson||b.dataset.drill));
    b.onclick=()=>playLesson(lesson,!!b.dataset.drill);
   });
+  $('academyNext').onclick=()=>path.next?playLesson(path.next,true):chooseLive();
   $('academyCalibrate').onclick=()=>this.run(()=>this.startCalibration(),'Préparation de la calibration…');
   const responses={
    early:'Ce réglage ajouterait 40 ms au retard. Essaie une valeur positive.',
@@ -582,28 +641,60 @@ function install(app){
    const next={...this.v5State,academy:{...this.v5State.academy,[lesson.id]:{accuracy:Math.max(old.accuracy,result.accuracy),completed:old.completed||passed,attempts:Math.min(1000000,old.attempts+1)}}};
    await this.store.put('settings',next);this.v5State={...this.v5State,academy:next.academy};
   };
-  let saved=false;
-  if(!drill){
-   const pending=(this.academyWrite||Promise.resolve()).catch(()=>{}).then(write);this.academyWrite=pending;
-   try{await pending;saved=true;}catch(e){this.toast('Progression non sauvegardée : '+e.message,true);}
-  }
+  let saved=false,saveError;
+  const persist=async()=>{
+   const pending=(this.academyWrite||Promise.resolve()).catch(()=>{}).then(async()=>{
+    if(saved)return;
+    await write();saved=true;
+   });this.academyWrite=pending;
+   try{await pending;}catch(e){saveError=e;this.toast('Progression non sauvegardée : '+e.message,true);}
+  };
+  if(!drill)await persist();
   if(!completion.current())return completion;
   const box=document.createElement('div');box.className='academy-result';
-  const next=passed&&saved&&LESSONS.find(l=>!this.v5State.academy[l.id]?.completed);
-  const title=drill?'ESSAI GUIDÉ':passed?'◆ LEÇON VALIDÉE':'◇ CONTINUE À T’ENTRAÎNER';
-  const status=drill?'Cet essai ne change ni tes médailles ni ta meilleure précision.':!saved?'Progression non sauvegardée.':
+  let next=passed&&saved&&C.academyPath(this.v5State.academy).next;
+  const complete=()=>passed&&saved&&!C.academyPath(this.v5State.academy).next;
+  const title=drill?'ESSAI GUIDÉ':passed?(saved?'◆ LEÇON VALIDÉE':'OBJECTIF ATTEINT · À ENREGISTRER'):'◇ CONTINUE À T’ENTRAÎNER';
+  const stored=()=>
    this.store.persistent?'Progression enregistrée localement.':'Progression temporaire. Exporte ta bibliothèque avant de fermer.';
-  box.innerHTML=`<h3>${title}</h3><p>${lesson.title} · ${drill?'Essai à 75 %':passed?'Objectif atteint.':lesson.goal}</p>
-   <p id="academyAdvice">${advice(lesson,chart,result,drill)}</p><small>${status}</small>
+  const status=drill?'Cet essai ne change ni tes médailles ni ta meilleure précision.':saved?stored():'Progression non sauvegardée. Réessaie sans rejouer la leçon.';
+  box.innerHTML=`<h3 id="academyResultTitle">${title}</h3><p>${lesson.title} · ${drill?'Essai à 75 %':passed?'Objectif atteint.':lesson.goal}</p>
+   <p id="academyAdvice">${advice(lesson,chart,result,drill)}</p><small id="academySaveStatus" role="status">${status}</small>
+   ${!drill&&!saved?'<div id="academySaveRecovery"><button id="academySaveRetry">Réessayer l’enregistrement</button><details><summary>Détail technique</summary><textarea id="academySaveDetail" readonly aria-label="Détail de l’enregistrement refusé"></textarea><button id="academySaveCopy">Copier le détail</button><p id="academyCopyStatus" role="status"></p></details></div>':''}
    <div class="academy-actions">
     <button id="academyRetry">Essai guidé · 75 %</button>
-    <button id="academyContinue" class="secondary">${next?'Suite · '+next.title:'Jouer la leçon · 100 %'}</button>
+    <button id="academyContinue" class="secondary">${next?'Suite · '+next.title:complete()?'Six leçons terminées · choisir un morceau':'Jouer la leçon · 100 %'}</button>
     <button id="backAcademy">Retour à l’académie</button>
    </div>`;
   $('performanceStats').append(box);
   $('academyRetry').onclick=()=>playLesson(lesson,true);
-  $('academyContinue').onclick=()=>playLesson(next||lesson);
+  $('academyContinue').onclick=()=>complete()?chooseLive():playLesson(next||lesson);
   $('backAcademy').onclick=async()=>{await this.showView('library');this.academyDialog();};
+  if(!drill&&!saved){
+   const detail=$('academySaveDetail'),retry=$('academySaveRetry');
+   const describe=()=>{detail.value=JSON.stringify({action:'academy-progress',lesson:lesson.id,
+    accuracy:result.accuracy,completed:passed,error:{name:saveError?.name||'Error',message:saveError?.message||String(saveError)}},null,2);};
+   describe();
+   retry.onclick=()=>{
+    if(this.busy||saved||!completion.current())return;
+    retry.disabled=true;
+    return this.run(async()=>{
+     await persist();
+     if(!completion.current())return;
+     retry.disabled=false;
+     if(!saved){describe();$('academySaveStatus').textContent='Progression toujours non sauvegardée. Tu peux réessayer.';return;}
+     next=passed&&C.academyPath(this.v5State.academy).next;
+     $('academySaveRecovery').hidden=true;$('academySaveStatus').textContent=stored();
+     if(passed)$('academyResultTitle').textContent='◆ LEÇON VALIDÉE';
+     $('academyContinue').textContent=next?'Suite · '+next.title:complete()?'Six leçons terminées · choisir un morceau':'Jouer la leçon · 100 %';
+     $('academyContinue').focus();
+    },'Enregistrement de la tentative…');
+   };
+   $('academySaveCopy').onclick=async()=>{
+    try{await navigator.clipboard.writeText(detail.value);if(completion.current())$('academyCopyStatus').textContent='Détail copié.';}
+    catch{if(completion.current()){detail.focus();detail.select();$('academyCopyStatus').textContent='Texte sélectionné. Copie-le avec le menu de ton appareil ou Ctrl+C.';}}
+   };
+  }
   return completion;
  });
 }

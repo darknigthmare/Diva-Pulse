@@ -1,0 +1,1336 @@
+{
+  "schema": 1,
+  "observedAt": "2027-01-01T11:08:31.969024+00:00",
+  "baseCommit": "5953cd8f0824034965538f51763fef8dfbe801e4",
+  "workingTreeAtTests": true,
+  "build": {
+    "bytes": 3571553,
+    "sha256": "cab383fcbab50e4f324788ae2f0a074390d3beab276b2a25afc4a2d204fdc603",
+    "standaloneIdentical": true
+  },
+  "completion": {
+    "schema": 1,
+    "proposal": "docs/AMELIORATIONS_20_V37.md",
+    "baseCommit": "5953cd8f0824034965538f51763fef8dfbe801e4",
+    "complete": 15,
+    "partial": 4,
+    "blocked": 1,
+    "completePercent": 75,
+    "method": "Count only entirely accepted proposals. No arbitrary fractional credit. This is not a commercial/AAA fidelity percentage.",
+    "items": [
+      {
+        "number": 1,
+        "title": "Bible et preuves",
+        "status": "complete"
+      },
+      {
+        "number": 2,
+        "title": "Régression visuelle CI",
+        "status": "partial"
+      },
+      {
+        "number": 3,
+        "title": "Contours par matériau",
+        "status": "complete"
+      },
+      {
+        "number": 4,
+        "title": "Diagnostic MME",
+        "status": "complete"
+      },
+      {
+        "number": 5,
+        "title": "Mapping entre rigs",
+        "status": "complete"
+      },
+      {
+        "number": 6,
+        "title": "Courbes caméra",
+        "status": "complete"
+      },
+      {
+        "number": 7,
+        "title": "Accessoires attachés",
+        "status": "complete"
+      },
+      {
+        "number": 8,
+        "title": "Rappels de sauvegarde",
+        "status": "complete"
+      },
+      {
+        "number": 9,
+        "title": "Rollback GLB",
+        "status": "complete"
+      },
+      {
+        "number": 10,
+        "title": "Objectifs et progression",
+        "status": "complete"
+      },
+      {
+        "number": 11,
+        "title": "Leçons depuis Pause",
+        "status": "complete"
+      },
+      {
+        "number": 12,
+        "title": "Réessai des récompenses",
+        "status": "complete"
+      },
+      {
+        "number": 13,
+        "title": "Textures multilingues",
+        "status": "complete"
+      },
+      {
+        "number": 14,
+        "title": "Filtres après remplacement",
+        "status": "complete"
+      },
+      {
+        "number": 15,
+        "title": "Quatre acteurs cadrés",
+        "status": "complete"
+      },
+      {
+        "number": 16,
+        "title": "Pistes manuelles protégées",
+        "status": "complete"
+      },
+      {
+        "number": 17,
+        "title": "Matériaux de production",
+        "status": "partial"
+      },
+      {
+        "number": 18,
+        "title": "Calne Ca et Hagane Miku authentiques",
+        "status": "blocked"
+      },
+      {
+        "number": 19,
+        "title": "Appareils physiques",
+        "status": "partial"
+      },
+      {
+        "number": 20,
+        "title": "Navigateurs et accessibilité",
+        "status": "partial"
+      }
+    ],
+    "backlogStatusCounts": {
+      "Fait": 69,
+      "Partiel": 38,
+      "À valider": 12,
+      "À faire": 17
+    },
+    "backlogDonePercent": 50.7,
+    "criteriaAndDependenciesUnchanged": true,
+    "evidence": "docs/validation/execution20.json"
+  },
+  "logic": {
+    "historical": 1398,
+    "project": 335,
+    "total": 1733,
+    "interfaces": 7,
+    "trackerTests": 3,
+    "launcher": 10
+  },
+  "camera": {
+    "build": "cab383fcbab50e4f324788ae2f0a074390d3beab276b2a25afc4a2d204fdc603",
+    "checks": 19,
+    "actualAnimatedVertexRows": 36,
+    "worldEnvelopePolicyTests": 4,
+    "modes": [
+      "auto",
+      "all",
+      "off"
+    ],
+    "roll": true,
+    "orthographic": true,
+    "reducedMotionFixed": true,
+    "sourceKeysUnchanged": true,
+    "preferencePersisted": true
+  },
+  "session": {
+    "build": "cab383fcbab50e4f324788ae2f0a074390d3beab276b2a25afc4a2d204fdc603",
+    "checks": 10,
+    "report": {
+      "format": "diva-pulse.session",
+      "version": 1,
+      "classification": "emulated",
+      "viewport": [
+        800,
+        520
+      ],
+      "dpr": 1.5,
+      "touch": true,
+      "mode": "practice",
+      "reason": "finish",
+      "hardware": {
+        "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)",
+        "vendor": "Google Inc. (Google)",
+        "webgl": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+        "softwareRenderer": true,
+        "hardwareVerified": false
+      },
+      "backends": [
+        "webgl2"
+      ],
+      "gpu": {
+        "supported": true,
+        "reason": null,
+        "scope": "GPU scene submission commands",
+        "disjointEvents": 0,
+        "discarded": 0,
+        "pending": 3,
+        "skipped": 0,
+        "milliseconds": {
+          "total": 12,
+          "window": 12,
+          "p50": 472.22,
+          "p95": 540.46,
+          "p99": 540.46,
+          "max": 540.46,
+          "over50": 12
+        }
+      },
+      "inputs": [
+        "touch"
+      ],
+      "disconnects": 0,
+      "pauses": 1,
+      "contextInterruptions": 0,
+      "sampleRate": 44100,
+      "audio": {
+        "underrunDuration": 0,
+        "underrunEvents": 0,
+        "totalDuration": 5.5399
+      },
+      "buffering": {
+        "requested": false,
+        "active": false,
+        "baseMs": 10,
+        "fallback": false,
+        "pending": false
+      },
+      "outputClock": false,
+      "displayMs": {
+        "total": 13,
+        "window": 13,
+        "p50": 483.3,
+        "p95": 616.7,
+        "p99": 616.7,
+        "max": 616.7,
+        "over50": 12
+      },
+      "sceneMs": {
+        "total": 13,
+        "window": 13,
+        "p50": 483.3,
+        "p95": 616.7,
+        "p99": 616.7,
+        "max": 616.7,
+        "over50": 12
+      },
+      "animationMs": {
+        "total": 15,
+        "window": 15,
+        "p50": 3.5,
+        "p95": 18.6,
+        "p99": 18.6,
+        "max": 18.6,
+        "over50": 0
+      },
+      "submissionMs": {
+        "total": 15,
+        "window": 15,
+        "p50": 0.7,
+        "p95": 6.2,
+        "p99": 6.2,
+        "max": 6.2,
+        "over50": 0
+      },
+      "skippedSceneFrames": 0,
+      "sceneHold": null,
+      "opening": [],
+      "levels": [
+        15,
+        0,
+        0
+      ],
+      "peakModelAndEffectBytes": 0,
+      "maxDrawCalls": 120,
+      "trianglesSaved": 0,
+      "models": 0,
+      "peakThreeGeometryAndTextureBytes": 0,
+      "memoryScope": "Estimates; Three environment, shadows and driver overhead excluded. Native and Three allocations can coexist."
+    },
+    "contextLossRestorationPassed": true,
+    "queryCleanupPassed": true,
+    "physicalDevice": false
+  },
+  "quartet": {
+    "build": "7043d22c0d6f9a03fc0a2a25888092b7ab30ea580364a57ce280260b0427afb7",
+    "laterRuntimeChanges": [
+      "Immediate optional GPU-meter invalidation on context loss",
+      "Automatic framing diagnostic",
+      "Academy ARIA group; no quartet render change"
+    ],
+    "report": {
+      "browser": "156.0.8078.79",
+      "renderer": "Chromium / ANGLE SwiftShader",
+      "modelSource": "tools/couture.py + tools/orbit_pack.py, 48 segments",
+      "framesPerProfile": 12,
+      "preflight": "682 384 triangles · jusqu’à 62.3 Mio de géométrie GPU hors textures. Profil bureau. Budget bureau proche ou dépassé pour triangles. Palier adaptatif minimal 1/2.",
+      "heapMiB": {
+        "start": {
+          "usedSize": 5.9,
+          "totalSize": 6.79,
+          "embedderHeapUsedSize": 3.97,
+          "backingStorageSize": 3.49
+        },
+        "loaded": {
+          "usedSize": 12.44,
+          "totalSize": 13.8,
+          "embedderHeapUsedSize": 4.38,
+          "backingStorageSize": 68.46
+        },
+        "end": {
+          "usedSize": 15.58,
+          "totalSize": 17.05,
+          "embedderHeapUsedSize": 4.09,
+          "backingStorageSize": 72.95
+        }
+      },
+      "profiles": {
+        "full": {
+          "p50_p95_p99_ms": {
+            "frame": [
+              1010.3,
+              1069.7,
+              1069.7
+            ],
+            "animate": [
+              14.3,
+              62.6,
+              62.6
+            ],
+            "submit": [
+              0.9,
+              1.9,
+              1.9
+            ]
+          },
+          "sampleFrame": {
+            "frame": 988.7000000001863,
+            "animate": 14.300000000279397,
+            "submit": 0.6000000000931323,
+            "level": 0,
+            "width": 448,
+            "height": 252,
+            "draws": 123,
+            "physics": [
+              9,
+              9,
+              9,
+              9
+            ],
+            "active": [
+              170596,
+              170596,
+              170596,
+              170596
+            ],
+            "report": {
+              "models": 4,
+              "loads": [
+                {
+                  "decodeMs": 83.79999999981374,
+                  "lodMs": 107.1999999997206,
+                  "loadMs": 537.6999999997206,
+                  "lodTriangles": [
+                    170596,
+                    134060,
+                    85870
+                  ]
+                },
+                {
+                  "decodeMs": 133.8000000002794,
+                  "lodMs": 83.10000000009313,
+                  "loadMs": 338.90000000037253,
+                  "lodTriangles": [
+                    170596,
+                    134060,
+                    85870
+                  ]
+                },
+                {
+                  "decodeMs": 104.29999999981374,
+                  "lodMs": 134.39999999990687,
+                  "loadMs": 418.39999999990687,
+                  "lodTriangles": [
+                    170596,
+                    134060,
+                    85870
+                  ]
+                },
+                {
+                  "decodeMs": 105.3000000002794,
+                  "lodMs": 117.60000000009313,
+                  "loadMs": 430.8000000002794,
+                  "lodTriangles": [
+                    170596,
+                    134060,
+                    85870
+                  ]
+                }
+              ],
+              "textureBytes": 21840,
+              "textureReductions": 0,
+              "geometryBytes": 59516640,
+              "instanceBytes": 0,
+              "vertices": 377712,
+              "triangles": 682384,
+              "dynamics": 36,
+              "bones": 116,
+              "cpuArrays": 68082960,
+              "limits": {
+                "name": "bureau",
+                "textureLimit": 402653184,
+                "geometryLimit": 167772160,
+                "triangles": 620000,
+                "dynamics": 96,
+                "size": 8192
+              },
+              "builtins": {
+                "geometryBytes": 748384,
+                "instanceBytes": 68560
+              },
+              "warning": "Budget bureau proche ou dépassé pour triangles. Palier adaptatif minimal 1/2.",
+              "forcedTier": 0,
+              "lod": 0,
+              "trianglesSubmitted": 1969324,
+              "trianglesSaved": 0
+            },
+            "effects": 5690624,
+            "shadows": 1024
+          }
+        },
+        "desktop": {
+          "p50_p95_p99_ms": {
+            "frame": [
+              1489.9,
+              1611,
+              1611
+            ],
+            "animate": [
+              20,
+              57.5,
+              57.5
+            ],
+            "submit": [
+              0.8,
+              2,
+              2
+            ]
+          },
+          "sampleFrame": {
+            "frame": 1514.5,
+            "animate": 21.5,
+            "submit": 2,
+            "level": 1,
+            "width": 358,
+            "height": 202,
+            "draws": 116,
+            "physics": [
+              9,
+              9,
+              9,
+              9
+            ],
+            "active": [
+              134060,
+              134060,
+              134060,
+              134060
+            ],
+            "report": {
+              "models": 4,
+              "loads": [
+                {
+                  "decodeMs": 83.79999999981374,
+                  "lodMs": 107.1999999997206,
+                  "loadMs": 537.6999999997206,
+                  "lodTriangles": [
+                    170596,
+                    134060,
+                    85870
+                  ]
+                },
+                {
+                  "decodeMs": 133.8000000002794,
+                  "lodMs": 83.10000000009313,
+                  "loadMs": 338.90000000037253,
+                  "lodTriangles": [
+                    170596,
+                    134060,
+                    85870
+                  ]
+                },
+                {
+                  "decodeMs": 104.29999999981374,
+                  "lodMs": 134.39999999990687,
+                  "loadMs": 418.39999999990687,
+                  "lodTriangles": [
+                    170596,
+                    134060,
+                    85870
+                  ]
+                },
+                {
+                  "decodeMs": 105.3000000002794,
+                  "lodMs": 117.60000000009313,
+                  "loadMs": 430.8000000002794,
+                  "lodTriangles": [
+                    170596,
+                    134060,
+                    85870
+                  ]
+                }
+              ],
+              "textureBytes": 21840,
+              "textureReductions": 0,
+              "geometryBytes": 59516640,
+              "instanceBytes": 0,
+              "vertices": 377712,
+              "triangles": 682384,
+              "dynamics": 36,
+              "bones": 116,
+              "cpuArrays": 68082960,
+              "limits": {
+                "name": "bureau",
+                "textureLimit": 402653184,
+                "geometryLimit": 167772160,
+                "triangles": 620000,
+                "dynamics": 96,
+                "size": 8192
+              },
+              "builtins": {
+                "geometryBytes": 769216,
+                "instanceBytes": 75360
+              },
+              "warning": "Budget bureau proche ou dépassé pour triangles. Palier adaptatif minimal 1/2.",
+              "forcedTier": 1,
+              "lod": 1,
+              "trianglesSubmitted": 1533296,
+              "trianglesSaved": 298560
+            },
+            "effects": 1048576,
+            "shadows": 512
+          }
+        },
+        "compact": {
+          "p50_p95_p99_ms": {
+            "frame": [
+              762,
+              828.5,
+              828.5
+            ],
+            "animate": [
+              11.4,
+              18.6,
+              18.6
+            ],
+            "submit": [
+              0.6,
+              2.6,
+              2.6
+            ]
+          },
+          "sampleFrame": {
+            "frame": 744.8000000002794,
+            "animate": 10.899999999906868,
+            "submit": 0.6000000000931323,
+            "level": 2,
+            "width": 269,
+            "height": 151,
+            "draws": 78,
+            "physics": [
+              9,
+              9,
+              9,
+              9
+            ],
+            "active": [
+              85870,
+              85870,
+              85870,
+              85870
+            ],
+            "report": {
+              "models": 4,
+              "loads": [
+                {
+                  "decodeMs": 83.79999999981374,
+                  "lodMs": 107.1999999997206,
+                  "loadMs": 537.6999999997206,
+                  "lodTriangles": [
+                    170596,
+                    134060,
+                    85870
+                  ]
+                },
+                {
+                  "decodeMs": 133.8000000002794,
+                  "lodMs": 83.10000000009313,
+                  "loadMs": 338.90000000037253,
+                  "lodTriangles": [
+                    170596,
+                    134060,
+                    85870
+                  ]
+                },
+                {
+                  "decodeMs": 104.29999999981374,
+                  "lodMs": 134.39999999990687,
+                  "loadMs": 418.39999999990687,
+                  "lodTriangles": [
+                    170596,
+                    134060,
+                    85870
+                  ]
+                },
+                {
+                  "decodeMs": 105.3000000002794,
+                  "lodMs": 117.60000000009313,
+                  "loadMs": 430.8000000002794,
+                  "lodTriangles": [
+                    170596,
+                    134060,
+                    85870
+                  ]
+                }
+              ],
+              "textureBytes": 21840,
+              "textureReductions": 0,
+              "geometryBytes": 59516640,
+              "instanceBytes": 0,
+              "vertices": 377712,
+              "triangles": 682384,
+              "dynamics": 36,
+              "bones": 116,
+              "cpuArrays": 68082960,
+              "limits": {
+                "name": "compact",
+                "textureLimit": 134217728,
+                "geometryLimit": 67108864,
+                "triangles": 220000,
+                "dynamics": 42,
+                "size": 2048
+              },
+              "builtins": {
+                "geometryBytes": 778592,
+                "instanceBytes": 82160
+              },
+              "warning": "Budget compact proche ou dépassé pour géométrie, triangles, corps physiques. Palier adaptatif minimal 2/2.",
+              "forcedTier": 2,
+              "lod": 2,
+              "trianglesSubmitted": 631328,
+              "trianglesSaved": 377020
+            },
+            "effects": 0,
+            "shadows": 0
+          }
+        }
+      }
+    },
+    "scope": "Four original dense fixtures, 682384 triangles, software GPU; no hardware speed claim."
+  },
+  "visual": {
+    "build": "cab383fcbab50e4f324788ae2f0a074390d3beab276b2a25afc4a2d204fdc603",
+    "classicScenes": 20,
+    "classicHud": 30,
+    "classicPngVerified": 100,
+    "classicMutationsRejected": 9,
+    "additionalStudioViews": 16,
+    "studioMutationsRejected": 8,
+    "studioRestorations": 8,
+    "scope": "Technical compatibility of the pinned procedural cast and eight worlds in native WebGL2/Three under Chromium SwiftShader. This is not artistic AAA approval, Project DIVA fidelity, real MMD asset approval or a physical GPU benchmark."
+  },
+  "subReports": {
+    "docs/validation/courbes_verrous.json": {
+      "bytes": 8704,
+      "sha256": "67bf2d3d61bb2092e764b3baaea5e3cad2309663d34ffbf3d5fad00767a6c99a"
+    },
+    "docs/validation/materiaux_pbr.json": {
+      "bytes": 5409,
+      "sha256": "e29e3cc749f0c90dc3b4149772bc30563fbabcd60b9c4c7f29b0a6a4a507e29d"
+    },
+    "docs/validation/browser_accessibility.json": {
+      "bytes": 261928,
+      "sha256": "c23a54e04e647d003d4624aca215d9d408cdf58b00dc3a187903873fc9a92535"
+    },
+    "docs/validation/studio_visual.json": {
+      "bytes": 13795,
+      "sha256": "1ec358303969a6f6545646eb735d5ebe754c33187c0e91de071d1367154e2640"
+    },
+    "docs/validation/model_sources20.json": {
+      "bytes": 1464,
+      "sha256": "05f504259a1f4df5f7bb67d2c091452cd0d2f01660fe630b329bdbfedf771ad1"
+    },
+    "docs/validation/academy_transport_ci.json": {
+      "bytes": 7680,
+      "sha256": "45f5fdb95adcc2fe3028b4708788c08f44ddedf164ad048e3fa6bf5a10808b10"
+    }
+  },
+  "sourceFingerprints": {
+    "src/academy.js": {
+      "bytes": 45981,
+      "sha256": "183926d7bafba92a99d0e24d0a5e0bdc22b773276e15e4d4b799d8ca0c11b7e5"
+    },
+    "src/album-app.js": {
+      "bytes": 10954,
+      "sha256": "cdfd182c5aa043b19707af3e507a54c33f2e11d31f596da083aa5aff4dfbcdcd"
+    },
+    "src/album-charts.js": {
+      "bytes": 7267,
+      "sha256": "ad917e5f854d699584b1bb2164b23661e097fb45e75db8511910d43671422c1e"
+    },
+    "src/album-live.js": {
+      "bytes": 4816,
+      "sha256": "a6e280819c768543ad4ae717eb0a98725526322183657be5940c4da82b5d603b"
+    },
+    "src/album-synth.js": {
+      "bytes": 10580,
+      "sha256": "5c08120d69a3f7daf426ac83949c6ca2c7ce67dfc617c7d0ec01642cf34a0b1c"
+    },
+    "src/app-extensions.js": {
+      "bytes": 1223,
+      "sha256": "b9da50534addbadc998e41cf1f7245fa283af9680c9e36c87f546b104378daaa"
+    },
+    "src/app.js": {
+      "bytes": 103967,
+      "sha256": "ed55c68171661dba337ecf6d18cac43c3dd958cdfd9963113daa722884d23bb9"
+    },
+    "src/audio-match.js": {
+      "bytes": 16303,
+      "sha256": "4db846c0cf0921f5c682339dfa01c2ac34b707a62480c5d28047865bcd6afbf0"
+    },
+    "src/audio-transport.js": {
+      "bytes": 11825,
+      "sha256": "679d172bc01e28508f1e7e826eba2e8d36a77debcceba5a5d54d34452708f954"
+    },
+    "src/automap-app.js": {
+      "bytes": 39587,
+      "sha256": "609802a7436e25b914d1653e379d580f2598ca7d6fb27a835d6752431e477f4f"
+    },
+    "src/automap-core.js": {
+      "bytes": 44237,
+      "sha256": "7d855916884b49ec1c9da5f96ae0547f3be390c374fb3bdee9c0d4068246e9fe"
+    },
+    "src/autoshow-app.js": {
+      "bytes": 13301,
+      "sha256": "36d6a8404546923340a69298bf1f11d09c65a359dcf7d07918c8b3d46c64fcfe"
+    },
+    "src/autoshow-core.js": {
+      "bytes": 27471,
+      "sha256": "ac41e69fe9126d973bf3809503091b152a958ea0965cd6a9f24d9169474bd733"
+    },
+    "src/backup-reminder.js": {
+      "bytes": 7471,
+      "sha256": "c4081a6671e0c7b6e51307680a4c9472c170c546fbaf97d6dc9383fab15a4947"
+    },
+    "src/bundle-core.js": {
+      "bytes": 17233,
+      "sha256": "d3cadc963184837eae785b64c9ae18f556f63fc7553ec428e20f3c397c0aa0b5"
+    },
+    "src/calibration.js": {
+      "bytes": 14309,
+      "sha256": "7702d6d677f7e0effed198b6ee5e484c07f0d37b9fe37b128c3dc22f4962ea23"
+    },
+    "src/camera-bounds.js": {
+      "bytes": 14932,
+      "sha256": "f5134dbdc58e26bbc588611b51a6ea9acb9c89b118a5add2805e3ea67c2da95d"
+    },
+    "src/chart-source.js": {
+      "bytes": 7372,
+      "sha256": "078a52ac57b08e3b6a8d478a203f32c032657c0703f39689cd0abed799d5f1d4"
+    },
+    "src/concert-house.js": {
+      "bytes": 13943,
+      "sha256": "0bb12eca2a767e9d3fcd121ddac41e2641b359f68d22fecaf2529145a4491e5b"
+    },
+    "src/core.js": {
+      "bytes": 36777,
+      "sha256": "41dec9acd5f6aa8990f7ccd69d4d34dde7cbc248ac896ef61a5e3d5d530dc50e"
+    },
+    "src/creator.js": {
+      "bytes": 26143,
+      "sha256": "403828347a3cffd12a9da0740314ffc29f184ba35d20a40d759150e5667f84a3"
+    },
+    "src/dance-routine.js": {
+      "bytes": 13914,
+      "sha256": "d79691d916b533626bb26d386dca42c53a10e9a4dddb5978ef86fb074c209c2f"
+    },
+    "src/director-app.js": {
+      "bytes": 60488,
+      "sha256": "a4d56e5b0319338786181216147a9b0edda5f95136920d46e89ee911955f059b"
+    },
+    "src/director-audio.js": {
+      "bytes": 3366,
+      "sha256": "0da09b68ca38bb5647d35b5c4a279cbaae48a9c2483d2a439b116047e59da81e"
+    },
+    "src/director-core.js": {
+      "bytes": 11303,
+      "sha256": "b5c8ba56010454124b957f7e64e448e4d16df36cf8ea1adacdaf4b4cb40300a3"
+    },
+    "src/director-edit.js": {
+      "bytes": 8715,
+      "sha256": "791402b03df65a31e1c3f9d2dbf0f47ed64633473f5ac808fccd3a0f705b380f"
+    },
+    "src/director-workflow.js": {
+      "bytes": 11311,
+      "sha256": "95bb4badf00097dbb2bcd67fec5cb56864f875796d75d9616cf9f9673a23483a"
+    },
+    "src/directx-mesh.js": {
+      "bytes": 14110,
+      "sha256": "b9be51ccabe042dd8c4e48a88159256ddd73f129e64233729267c1ef8f2bcc32"
+    },
+    "src/editor-v3.js": {
+      "bytes": 24210,
+      "sha256": "69ede897aff909ae35b9e5547130f1bb09bf19f5a6c90f2e3d252afc93ee9e7b"
+    },
+    "src/editor.js": {
+      "bytes": 22351,
+      "sha256": "a679ceefebeefe691727a47356e31d4fe1eef5282e5a7d9d2c38cfc42adea3d0"
+    },
+    "src/enhancements.js": {
+      "bytes": 38998,
+      "sha256": "b8c2df1e10c110b37659cfbabd60d670073d9a10fe19be9964c429d899212d17"
+    },
+    "src/ensemble.js": {
+      "bytes": 11399,
+      "sha256": "3923c177dc5348071952426a5ec179bae60ee3f87347c45af72b17840d9e8a42"
+    },
+    "src/face-core.js": {
+      "bytes": 29680,
+      "sha256": "43304ba60f8d4dffcf6fc3e9a45c893f5f198b2d82e6353de1c3e053c3f96b13"
+    },
+    "src/face-drafts.js": {
+      "bytes": 1898,
+      "sha256": "7bf41434eb08fa0207d61db31cd39f4b205ad92c01dc553f0f8093c5bcae46df"
+    },
+    "src/face-motion.js": {
+      "bytes": 3357,
+      "sha256": "5462f95e8fc7e7c2ada7e08dfb10610ee9a6fe52f8117fe3f54df75afd1f47ed"
+    },
+    "src/face-workbench.js": {
+      "bytes": 23786,
+      "sha256": "3fc0adab553f3664d01d5496cb7fd2ee896668e83c3940d48bdf767ac8e9ceff"
+    },
+    "src/feedback33.js": {
+      "bytes": 24167,
+      "sha256": "4781a9699dcf40e0f69aac42a61b36c930e544304600d8bbf3e3558d6f6197b5"
+    },
+    "src/foot-plant.js": {
+      "bytes": 15944,
+      "sha256": "c12f2d5fb4e62e5ff02c6905f3504b5f593c2f9ed18e3cf5076c9c6b86253cfb"
+    },
+    "src/gamepad-input.js": {
+      "bytes": 6511,
+      "sha256": "d84871dbd7a0e4ad91a234c710203816661fab4509a039a4793f63aa303ffd9f"
+    },
+    "src/gesture-preview.js": {
+      "bytes": 8527,
+      "sha256": "cf38714912e383c67f6935e351883c8b48431fe70d57ab341057a9cd7c78c566"
+    },
+    "src/hash-core.js": {
+      "bytes": 2206,
+      "sha256": "5b0c1c2451593f7664fdab15721dafa6c5a8aa1bde0e8b3306e5e2da77de6625"
+    },
+    "src/hud-layout.js": {
+      "bytes": 10283,
+      "sha256": "cee1b07eeb342e9471b50f134f6271150cb4f82df45d127e6cb55aa7eae61f23"
+    },
+    "src/hud-v37.js": {
+      "bytes": 3562,
+      "sha256": "94eddf53b6bb08cb4f4d147d603e8b228a66ae5ccbd372581ba73e9f3b2ea5e6"
+    },
+    "src/import-audio.js": {
+      "bytes": 5145,
+      "sha256": "b7eb868b56215e11025132dbf09a3f3df27beceb5c0c1b3bb985629736bb0131"
+    },
+    "src/live-app.js": {
+      "bytes": 40659,
+      "sha256": "39b09f0eca8c6f93237cc82f4e39e0bb10abfcc9e1618a4823a2f38ec01372eb"
+    },
+    "src/live-core.js": {
+      "bytes": 13753,
+      "sha256": "0ff8b8fa7ea0c40d6c0e52dcfa695d5fedd16716cf2501ce0e5a9483d9874513"
+    },
+    "src/live-feedback34.js": {
+      "bytes": 14218,
+      "sha256": "5942216532d251f498cbc479ec937414053967f65231577be5d98e3778833287"
+    },
+    "src/media-vault.js": {
+      "bytes": 11816,
+      "sha256": "112e2fc2a64584f5daeee05bd9bdc913405ea59c7a08ada8b40e559fa50efbfd"
+    },
+    "src/mesh-lod.js": {
+      "bytes": 7483,
+      "sha256": "0353e0e19cb1edf81b98a3b0844dc0cca6761275996fb97c0e3d37c858789f7c"
+    },
+    "src/mmd-audit.js": {
+      "bytes": 5597,
+      "sha256": "d436e967fb1c162993caf01dd0cf32af00ed0cc2d4e511ee5d355b9e7f360381"
+    },
+    "src/mmd-compat.js": {
+      "bytes": 7059,
+      "sha256": "0017e5e336909479ad465358001b997db17ab66223101d710ae31e69fb556f1e"
+    },
+    "src/mmd-core.js": {
+      "bytes": 25023,
+      "sha256": "d69980c32055d857a40d37c6c0cfb2db8f762eb8e01b621b46edf7671f2170e3"
+    },
+    "src/mmd-import-app.js": {
+      "bytes": 35147,
+      "sha256": "cd9ea1d9d9fd81f8c83b5a285a4854d7efed39046cf0803ac03fa81a436c9fab"
+    },
+    "src/mmd-inspection.js": {
+      "bytes": 27942,
+      "sha256": "e4809a0e6e6b7ff4b0c84c44e4cd279f00e823c91c1b6bdd6eb2b2f91bac0d35"
+    },
+    "src/mmd-package.js": {
+      "bytes": 7608,
+      "sha256": "b1657ad6651d3f484fc01fa951dc82c2bb8343d22f4d09e1518f732896721063"
+    },
+    "src/mmd-project.js": {
+      "bytes": 13410,
+      "sha256": "b91c23316aec452aedc485b12b9624c37fe8f0988936ee68dff41dc2b52c9f05"
+    },
+    "src/mmd-surface.js": {
+      "bytes": 11590,
+      "sha256": "cd841530da8775c8ab67d3f8fc0148acede7e90e6aba006f86b67b0d2c18367a"
+    },
+    "src/motion-analysis.js": {
+      "bytes": 4435,
+      "sha256": "f27c6b52f03e4b07d505048a0ae14ee7ae6b885543286851d4a0801b25edfeb3"
+    },
+    "src/motion-codec.js": {
+      "bytes": 7624,
+      "sha256": "2bcb0b315ff3a7128f7256bbe64887d9ac41b4b62d2a671230ba3aae609e4853"
+    },
+    "src/motion-desk.js": {
+      "bytes": 52108,
+      "sha256": "10e17793317504774c952f91b7f77a1bf8b0e782076c63dea89aa810777736df"
+    },
+    "src/motion-edit.js": {
+      "bytes": 12028,
+      "sha256": "38449b38f37e0d59fb42d0dc888cb732e78bff51ceb12b7a4b8defdc2f02161f"
+    },
+    "src/motion-route.js": {
+      "bytes": 10015,
+      "sha256": "371043db79b6290a64336c45cfd1500a316f1a31915610d1561243f5a0b3c4fa"
+    },
+    "src/motion-sync-app.js": {
+      "bytes": 4234,
+      "sha256": "1c8a555b1ee2b269b4046d98c5a7ca14b4ff61da581e566c8e1e461607c9b043"
+    },
+    "src/motion-sync.js": {
+      "bytes": 2809,
+      "sha256": "a269bdcb6bb28cdcad2c87a13cc203e592f5710156cb443efd2bcaa9e9138ecb"
+    },
+    "src/note-tiles.js": {
+      "bytes": 1980,
+      "sha256": "816cdc46ae9a8404031e9093986ba99f27566e81e72da1d28b2ef3d53407daa6"
+    },
+    "src/offline-worker.js": {
+      "bytes": 4692,
+      "sha256": "51c0b8f23d169be4f7a20404c0ff3036a34ad7097b77f81337adce352be44ddf"
+    },
+    "src/offline.js": {
+      "bytes": 8454,
+      "sha256": "602e5fb079b7d5d54b4548433e5582d3b21a2c1e0330aad3d97a3d29be8f978b"
+    },
+    "src/original-score.js": {
+      "bytes": 11428,
+      "sha256": "d1d12ac4ff3dc52af703c4570287292fd1d4d94aa96d8c6dbf629d6c26c51f4b"
+    },
+    "src/pattern-controls.js": {
+      "bytes": 15200,
+      "sha256": "21af56e5085cf7a52203a7c1eb08a5cba16bdc76e22f89bd38e417b1f825c9cb"
+    },
+    "src/performer-art.js": {
+      "bytes": 15922,
+      "sha256": "c1b6ba1667433d070dc0684542f343ba39ae1646fcfd94c3f1e6b3519a57c807"
+    },
+    "src/performer-geometry.js": {
+      "bytes": 6546,
+      "sha256": "a650cfaaa0f4236f136f97e1321a6143e229f0f8d4247c276e9eb12235c06df6"
+    },
+    "src/performers.js": {
+      "bytes": 14678,
+      "sha256": "e0106a6d51190d2037fb9bd4ef4e1faa03bd6dceb96c513fb9300c7e0923c562"
+    },
+    "src/phonetic-cues.js": {
+      "bytes": 7567,
+      "sha256": "3e57d6ebb521e4e79f893eb999e3e82a844b1f880f171aa8576a8213700bf502"
+    },
+    "src/physics-data.js": {
+      "bytes": 10879,
+      "sha256": "7feb23cd1153a6327c45776e4d651b660440292b87027831565ee76ad6d0f417"
+    },
+    "src/physics-drafts.js": {
+      "bytes": 3431,
+      "sha256": "4c6ba25fd585666934fc9d45830e75daa0ee40b4b20836eb23e2c7605ad2513b"
+    },
+    "src/pmm.js": {
+      "bytes": 9146,
+      "sha256": "c9f60437176d1e8886d8e85e35230ae7930d8209cdd983a8747074e399f54bba"
+    },
+    "src/precision-app.js": {
+      "bytes": 27023,
+      "sha256": "b1e6f34ae7085213cef35c35fadf22c2af1ced2f80e3db7df90ff72dc4f327bd"
+    },
+    "src/precision-core.js": {
+      "bytes": 11972,
+      "sha256": "ecd6102262174c9be9de008b28f9287325a0853b1d59ee37e89752ec1331c034"
+    },
+    "src/quality.js": {
+      "bytes": 15406,
+      "sha256": "11e0bfcd37fc8e6cb76bd52d4c8b3e01a85a859e6b2dafee34137169b20ac568"
+    },
+    "src/recovery-actions.js": {
+      "bytes": 8938,
+      "sha256": "9e83ee8762106b65bce715adab3a22a71b4fcd7e9e06077794f5ff42552c088d"
+    },
+    "src/rehearsal.js": {
+      "bytes": 13018,
+      "sha256": "43c9d89f2ba823241f26a7dd52b12c44a8b23a4a74fc273178c11206be248d3c"
+    },
+    "src/reliability.js": {
+      "bytes": 6217,
+      "sha256": "6472168c83d7e29f5c47889004943f9279b9545d9e354996f8f7d66d3c8136f3"
+    },
+    "src/rig-map.js": {
+      "bytes": 10970,
+      "sha256": "6b730608e6ef234d7d67f69285d24fc58ec2b89ba7aa04325702f824d137031e"
+    },
+    "src/room-audio.js": {
+      "bytes": 14060,
+      "sha256": "5816b4aacaaeead5abe036b84d6e7a48f7025be0edb755c3a9302b8cbafb6a87"
+    },
+    "src/route-panel.js": {
+      "bytes": 11544,
+      "sha256": "de58fa15c5d85796c32bec2da7419f43b995b33e137eb59b64967f921b7510e8"
+    },
+    "src/scene-resources.js": {
+      "bytes": 13136,
+      "sha256": "5b26f6f1208cfbca43a3529fa1a2d1e8ee8d0a289430ab38959f1ff46a0d8bc9"
+    },
+    "src/secondary-physics.js": {
+      "bytes": 40682,
+      "sha256": "3b5b97306920e2a1ac9c41b49e7a853c147451f7c9a19c2d42ac5b957e0f72b6"
+    },
+    "src/segment-contact.js": {
+      "bytes": 9771,
+      "sha256": "955c960b49bad8d7c464232de7b5998dbffb6cb781522f7fb16e25596835ebfb"
+    },
+    "src/services.js": {
+      "bytes": 23573,
+      "sha256": "67ef878f2d57d18025fec4f37025f792de125142e962e7749c2d820c7ae9f24c"
+    },
+    "src/session-meter.js": {
+      "bytes": 13710,
+      "sha256": "0af3572a192e50fa52bb243720a47c9f8ac3bb2838a0b7e85bbf551e6d570944"
+    },
+    "src/shared-motion.js": {
+      "bytes": 7518,
+      "sha256": "8a4d30d9ffa94871eab0172311af24014b21c3e320c42c0d4a4eeee5f94eb1da"
+    },
+    "src/skeleton.js": {
+      "bytes": 20550,
+      "sha256": "64193c05ab3c7fa09422ddee5b5ad909895f41df9b7307c6de33218b22e37cd0"
+    },
+    "src/skinning.js": {
+      "bytes": 7385,
+      "sha256": "59038a75fafa212bc2e460eeccdd950fbc01ce346b86b56a232debd85eb77314"
+    },
+    "src/song-transactions.js": {
+      "bytes": 3761,
+      "sha256": "8156cb5f9abdc595c90c4223f214c2bfe037901473e763cf165204cb0206b431"
+    },
+    "src/spoken-shapes.js": {
+      "bytes": 12613,
+      "sha256": "90c16cbd18d3a6604cd2bdf65ed14d6521aa5f0090da3c848f8eaf1427c4fb1b"
+    },
+    "src/stage-direction.js": {
+      "bytes": 3800,
+      "sha256": "462bd88becf0ea6965753f0837a6068ae001573f25bede689ec9b8aec010a6e8"
+    },
+    "src/stage-flat.js": {
+      "bytes": 20587,
+      "sha256": "b7a54783b175f65f9f0a27e28b39333a0f7c6731f150fe6d2f3e2c5b26537ff8"
+    },
+    "src/stage-framing.js": {
+      "bytes": 5450,
+      "sha256": "59240e6b4f103de3de873e811eb2aaf6b22ba5383123273ad544619b665fb47c"
+    },
+    "src/stage-handles.js": {
+      "bytes": 17894,
+      "sha256": "78583710af5e57cf3dc2e90ff7569bd93b679f1fc898ac451f26b7d9d59cb869"
+    },
+    "src/stage-horizon.js": {
+      "bytes": 7139,
+      "sha256": "c7f6879a967ff3641957d927066096bafb2cb85ef0b3c8ec8ed2b50e819b74ea"
+    },
+    "src/stage-layout.js": {
+      "bytes": 8176,
+      "sha256": "77c1956f4c08c08a4293e38c06602891a2c5fca73195a9eb43ffe01c56b3a056"
+    },
+    "src/stage-path.js": {
+      "bytes": 6800,
+      "sha256": "b0e9f6e616a9d36504a31dc50004b5392092a1cd5bfef412ea0505dafa72811d"
+    },
+    "src/stage-post.js": {
+      "bytes": 16522,
+      "sha256": "c0778dff3ec57faf7852eac9c7281babfa751bb062266e447efb3cbf2b7dfda8"
+    },
+    "src/stage-worlds.js": {
+      "bytes": 15882,
+      "sha256": "ce2e89596c08fd7ba43556e31187bacd82479639481798319cd67b24ebd037d0"
+    },
+    "src/stage.js": {
+      "bytes": 153253,
+      "sha256": "ee48474666f504a4a6491afd4b1bc228c3f899d524c1c3e5d96077bd2051c922"
+    },
+    "src/studio-geometry.js": {
+      "bytes": 10074,
+      "sha256": "91bef6e526b9753b7912ecbf914eb99d5b511e4c15671dbc295849cc1fd0d215"
+    },
+    "src/studio-models.js": {
+      "bytes": 5892,
+      "sha256": "fd1f88e11980159215ff7a9150a1e5c32d9b2e3e41d910a82fdf65a061e68d46"
+    },
+    "src/studio-roster.js": {
+      "bytes": 23153,
+      "sha256": "2ffec6d95d854664e6903d2f2d8509b2024806d8f50e72a51c667d83eefd742a"
+    },
+    "src/take-report.js": {
+      "bytes": 8979,
+      "sha256": "d42407c5e198951e09154cd226f809da2ef8f69063385c07d9cdf11fa5bf54c2"
+    },
+    "src/texture-quality.js": {
+      "bytes": 3898,
+      "sha256": "7bbcc5129e60e2426600ad9f38e09dedf0b5fcb899db7f015da1c45d0f3f9ac1"
+    },
+    "src/three-stage.js": {
+      "bytes": 36347,
+      "sha256": "b8145f1924642b6540207eb2c0c26fc32a3319c5e4e761fcb1c6aeda4be6f156"
+    },
+    "src/v10-app.js": {
+      "bytes": 6679,
+      "sha256": "de2cabf7f648af3cfde0c43ebebbccfcd4b225f53233a8a5f4df673a9ccfaee1"
+    },
+    "src/v10-core.js": {
+      "bytes": 6319,
+      "sha256": "e930e7bb8223fc0be0d3ebed37ec4a189ae2bd37311ac6dbe60023a5fae11384"
+    },
+    "src/v25-app.js": {
+      "bytes": 32198,
+      "sha256": "f84d7615bdb9f4ccec8720ad8b2eb6dca8d7520e96f9daad3ecdd565b8af6eee"
+    },
+    "src/v26-app.js": {
+      "bytes": 16179,
+      "sha256": "0efff9c8b69e2960059a008586093ff6951d403cd47ffb30005e2dfa9f49b7cf"
+    },
+    "src/v27-app.js": {
+      "bytes": 19008,
+      "sha256": "4f9906cf273e8ff40e3b9756324a135414632c46146d062891ce963c865e2ec5"
+    },
+    "src/v7-app.js": {
+      "bytes": 3487,
+      "sha256": "aac24be82e6a596bff122b83e20b373c07d121ad5b076b083e989a5deb14a370"
+    },
+    "src/v9-app.js": {
+      "bytes": 4946,
+      "sha256": "addf4be6150b42d59791b1861d81af4fa0427111c12a4dd82f10c71216b633e4"
+    },
+    "src/v9-core.js": {
+      "bytes": 1655,
+      "sha256": "039dae27a6c3ebb50aa4283b499a1b1a18d4ccfa2f0f12407212e0fc14c6e9a9"
+    },
+    "src/venue-desk.js": {
+      "bytes": 8793,
+      "sha256": "c9fce1f9dc56329b9cb449a3ad9a4b3559ae78f7a7395fbeae735c9990a8a485"
+    },
+    "src/voice-weights.js": {
+      "bytes": 62796,
+      "sha256": "c3df49aab1be14518e80ac5fb43e5947f71f314574a30ad8ac7a7226657f1aad"
+    },
+    "src/mmd-materials.js": {
+      "bytes": 16725,
+      "sha256": "924d30ec06debf2d635cff8036ef84de1f52d7db0cf2866fd8a6639f192b374d"
+    },
+    "src/template.html": {
+      "bytes": 37557,
+      "sha256": "b01d0f98fc954560d87204efea3bcd770020f7e150008a73186192086669d72a"
+    },
+    "build.py": {
+      "bytes": 10743,
+      "sha256": "a78005706b38d5f499629661700cc9308fddd2df973f439a3d13f6a5dfa8d2f5"
+    },
+    "tools/check_project.py": {
+      "bytes": 4723,
+      "sha256": "fe14608a7d3b666f933581ba99662f316db4df97477b3c48bc8350bb206ce5f6"
+    },
+    "tools/verify_pr37.py": {
+      "bytes": 7576,
+      "sha256": "fcf4c389dc8046b07892173bd195c958b1c29220d14d3f2fc579d2e91b04c417"
+    },
+    ".github/workflows/quality.yml": {
+      "bytes": 10451,
+      "sha256": "30bd0243e85ed02f9e7264aa809b8d721df927584f3071eed9acb7a5a47b7fb8"
+    }
+  },
+  "artifacts": {
+    "camera-final/camera-stage.json": {
+      "bytes": 45563,
+      "sha256": "f79564d51508c86d11120b01d551330cc5bbcc94d4a12d8580603c2febedc00a"
+    },
+    "camera-final/group-framing.json": {
+      "bytes": 15752,
+      "sha256": "33a524e4d2b61e1d2d36f8782ce1bebf37e63156e7cf69df6b57aaf513af9547"
+    },
+    "session-final/session.json": {
+      "bytes": 2179,
+      "sha256": "7f4ac250c44b9322a16349b5784ad95ee734c3b9744b1bd93f1f90da9304a5ee"
+    },
+    "quartet/quartet.json": {
+      "bytes": 9199,
+      "sha256": "1caed6a6aabfe204eb0a64e3cba628f3f21169bdede39d8de5c331124c9ee44d"
+    },
+    "studio-visual-proof/studio-visual/comparison.json": {
+      "bytes": 84243,
+      "sha256": "0ff7c2093dd05b089dc9e1a08e60a0e0228d0779b121265df1693b4e79b78031"
+    }
+  },
+  "logs": {
+    "logic-final.tap": {
+      "bytes": 250510,
+      "sha256": "a92d028df24f56fa77985da0d27f216539776268292374decaae54c616198a72"
+    },
+    "project-final.tap": {
+      "bytes": 80894,
+      "sha256": "1338737dd656eebd13188ce03d5493c61f2d758ebafe8bbf4232d628bfabefb9"
+    },
+    "code-final.log": {
+      "bytes": 1025,
+      "sha256": "20956d2401868d7c6492b721ff9cc2fb42977720145aa9a2a4531f5b2db04d28"
+    },
+    "launcher-final.log": {
+      "bytes": 594,
+      "sha256": "e2da90430e210782a2e4364d9661cb893c97895dd7cb914aee37e6a1fadd8791"
+    },
+    "camera_stage-final.log": {
+      "bytes": 1832,
+      "sha256": "0e7d8e3bc91b49fc7a3e0bf6d5c680448dd8f7a967b6371fa44e046d502ac23a"
+    },
+    "session_report-final.log": {
+      "bytes": 649,
+      "sha256": "375824f4adabb139ea2819158c8d7de0cf864f57738e18b79e144ce5a0faf842"
+    },
+    "scene_matrix-final.log": {
+      "bytes": 14778,
+      "sha256": "f0b58703dc228289f26cdbfbbeffa2670542c9cef39b7df7a921ad11340ae14a"
+    },
+    "hud-matrix.log": {
+      "bytes": 4587,
+      "sha256": "98943cb391bc78a188e71d770a59d25c46901c1c866b8004e1838f89519c4cef"
+    },
+    "visual-check.log": {
+      "bytes": 101,
+      "sha256": "cd0618274ea578c4ed397551dac39434212f210ea2e1339e28f505e7e608fdf9"
+    },
+    "quartet.log": {
+      "bytes": 1494,
+      "sha256": "b0abc6dfef7d51f21fc4bd4d65f71d6c201dc9376fe0ec862b6bb3a384721e42"
+    },
+    "choreography.log": {
+      "bytes": 1641,
+      "sha256": "0f405c676671168652657c91f90e742b0d999264682cd5008dec3f2a6d77a77a"
+    },
+    "backlog-sync.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "release-final.json": {
+      "bytes": 331,
+      "sha256": "65b5ca991a29ebf189ff4ff92dda81f8602aefd88d0e31cd852f30dadd58970b"
+    },
+    "distributions.log": {
+      "bytes": 2063,
+      "sha256": "1189b4c38bbe60d2880bfc43b5176357985d07de2deebf78d1e79f1bc6908398"
+    },
+    "cadence.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "tracker": {
+    "rows": 136,
+    "counts": {
+      "Fait": 69,
+      "Partiel": 38,
+      "À valider": 12,
+      "À faire": 17
+    },
+    "donePercent": 50.7,
+    "open": 67,
+    "workbook": {
+      "bytes": 134173,
+      "sha256": "71ed9dc2d23dc8abe2ee78c0c256935a098c8a1054d298dad173b69e34fd897f"
+    },
+    "sheets": 17,
+    "tables": 16,
+    "criteriaAndDependenciesUnchanged": true
+  },
+  "gate": {
+    "requiredFreshBrowserSuites": 13,
+    "requiredHistoricalAssertions": 1398,
+    "localTrackerPortionPassed": true,
+    "fullFreshGate": "Executed by CI on the pushed commit; not asserted from old local browser reports.",
+    "observedParentRun": {
+      "id": 53130286159,
+      "head": "f39ac0e05f33c92912a2f58d0f81076fe02eeeff",
+      "reference": "success",
+      "creation": "success",
+      "storage": "success",
+      "play": "failure: uncontrolled Academy test transport; deterministic fixture correction and stricter preconditions verified locally",
+      "verify": "failure from play predecessor",
+      "freshBrowserSuites": 13,
+      "historicalAssertions": 1398,
+      "sourceBuildWorkbookGatePassed": true
+    },
+    "academyFixtureFollowup": {
+      "runtimeChanged": false,
+      "normalChecks": 16,
+      "stressChecks": 16,
+      "stressCpuMultiplier": 4,
+      "stressDelaySeconds": 2.6,
+      "test": "tests/academy_path.py",
+      "sha256": "d137c2bd2653b7acf6deec3ca1c3641f7b6cffdb8cdc6856754633b3a3527947",
+      "proof": "docs/validation/academy_transport_ci.json",
+      "newHeadCi": "Triggered after push; not represented as a successful run here."
+    }
+  },
+  "limits": [
+    "No authentic Calne/Hagane source mesh and original notice obtained; probes returned 403/502, not proof of absence.",
+    "No invented production maps; PBR pipeline validated with authorized original fixture and 2x2 calibration maps.",
+    "No physical GPU/mobile/controller, acoustic latency, Safari or human screen-reader qualification.",
+    "QA-08 technical references do not constitute artistic AAA approval or official Project DIVA 1:1 fidelity.",
+    "Detailed feature trials keep their observed build hashes: curves7043, materials/textures67d4, final camera/session/visual/accessibilitycab383; no old trial relabelled as a newer build."
+  ]
+}

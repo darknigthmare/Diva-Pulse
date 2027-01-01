@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "proposal": "docs/AMELIORATIONS_20_V37.md",
+  "baseCommit": "5953cd8f0824034965538f51763fef8dfbe801e4",
+  "complete": 15,
+  "partial": 4,
+  "blocked": 1,
+  "completePercent": 75,
+  "method": "Count only entirely accepted proposals. No arbitrary fractional credit. This is not a commercial/AAA fidelity percentage.",
+  "items": [
+    {
+      "number": 1,
+      "title": "Bible et preuves",
+      "status": "complete"
+    },
+    {
+      "number": 2,
+      "title": "Régression visuelle CI",
+      "status": "partial"
+    },
+    {
+      "number": 3,
+      "title": "Contours par matériau",
+      "status": "complete"
+    },
+    {
+      "number": 4,
+      "title": "Diagnostic MME",
+      "status": "complete"
+    },
+    {
+      "number": 5,
+      "title": "Mapping entre rigs",
+      "status": "complete"
+    },
+    {
+      "number": 6,
+      "title": "Courbes caméra",
+      "status": "complete"
+    },
+    {
+      "number": 7,
+      "title": "Accessoires attachés",
+      "status": "complete"
+    },
+    {
+      "number": 8,
+      "title": "Rappels de sauvegarde",
+      "status": "complete"
+    },
+    {
+      "number": 9,
+      "title": "Rollback GLB",
+      "status": "complete"
+    },
+    {
+      "number": 10,
+      "title": "Objectifs et progression",
+      "status": "complete"
+    },
+    {
+      "number": 11,
+      "title": "Leçons depuis Pause",
+      "status": "complete"
+    },
+    {
+      "number": 12,
+      "title": "Réessai des récompenses",
+      "status": "complete"
+    },
+    {
+      "number": 13,
+      "title": "Textures multilingues",
+      "status": "complete"
+    },
+    {
+      "number": 14,
+      "title": "Filtres après remplacement",
+      "status": "complete"
+    },
+    {
+      "number": 15,
+      "title": "Quatre acteurs cadrés",
+      "status": "complete"
+    },
+    {
+      "number": 16,
+      "title": "Pistes manuelles protégées",
+      "status": "complete"
+    },
+    {
+      "number": 17,
+      "title": "Matériaux de production",
+      "status": "partial"
+    },
+    {
+      "number": 18,
+      "title": "Calne Ca et Hagane Miku authentiques",
+      "status": "blocked"
+    },
+    {
+      "number": 19,
+      "title": "Appareils physiques",
+      "status": "partial"
+    },
+    {
+      "number": 20,
+      "title": "Navigateurs et accessibilité",
+      "status": "partial"
+    }
+  ],
+  "backlogStatusCounts": {
+    "Fait": 69,
+    "Partiel": 38,
+    "À valider": 12,
+    "À faire": 17
+  },
+  "backlogDonePercent": 50.7,
+  "criteriaAndDependenciesUnchanged": true,
+  "evidence": "docs/validation/execution20.json"
+}

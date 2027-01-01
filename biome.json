@@ -1,0 +1,67 @@
+{
+    "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+    "files": {
+        "includes": [
+            "src/**/*.js",
+            "sw.js",
+            "tools/check_interfaces.cjs",
+            "tests/interfaces.cjs",
+            "tests/project/song_transactions.cjs",
+            "tests/project/extensions.cjs",
+            "tests/project/audio_clock.cjs",
+            "tests/project/versions.cjs",
+            "!!src/offline-worker.js"
+        ]
+    },
+    "formatter": {
+        "enabled": true,
+        "indentStyle": "space",
+        "indentWidth": 4,
+        "lineWidth": 110,
+        "lineEnding": "lf",
+        "includes": [
+            "src/services.js",
+            "src/song-transactions.js",
+            "src/app-extensions.js",
+            "src/audio-transport.js",
+            "tests/project/song_transactions.cjs",
+            "tests/project/extensions.cjs",
+            "tests/project/audio_clock.cjs",
+            "tests/project/versions.cjs",
+            "tools/check_interfaces.cjs",
+            "tests/interfaces.cjs"
+        ]
+    },
+    "javascript": {
+        "formatter": {
+            "quoteStyle": "single",
+            "trailingCommas": "es5",
+            "semicolons": "always"
+        },
+        "globals": ["PulseCore", "PulseEditor", "PulseMMD", "PulseServices", "PulseStage"]
+    },
+    "linter": {
+        "enabled": true,
+        "rules": {
+            "preset": "recommended",
+            "style": {
+                "preset": "none"
+            },
+            "correctness": {
+                "noUnusedVariables": "error",
+                "noUnusedFunctionParameters": "error",
+                "noUndeclaredVariables": "error"
+            },
+            "complexity": {
+                "useArrowFunction": "off",
+                "useOptionalChain": "off"
+            },
+            "suspicious": {
+                "noRedundantUseStrict": "off",
+                "noAssignInExpressions": "off",
+                "useIterableCallbackReturn": "off",
+                "noControlCharactersInRegex": "off"
+            }
+        }
+    }
+}

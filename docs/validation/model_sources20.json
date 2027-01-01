@@ -1,0 +1,43 @@
+{
+  "observedAt": "2027-01-01T10:44:46.169654+00:00",
+  "scope": "Public model metadata only; no music, audio or video fetched.",
+  "queries": [
+    {
+      "query": "Calne MMD",
+      "error": "gh: Server Error (HTTP 502)"
+    },
+    {
+      "query": "Karune Shiie",
+      "error": "gh: Server Error (HTTP 502)"
+    },
+    {
+      "query": "Hagane Miku",
+      "error": "gh: Server Error (HTTP 502)"
+    },
+    {
+      "query": "骸音シーエ PMX",
+      "error": "gh: Server Error (HTTP 502)"
+    },
+    {
+      "query": "鋼音ミク PMX",
+      "error": "gh: Server Error (HTTP 502)"
+    }
+  ],
+  "primaryLeads": [
+    {
+      "url": "https://piapro.jp/t/R5Oc/20090707133651",
+      "error": "<urlopen error Tunnel connection failed: 403 Forbidden>"
+    },
+    {
+      "url": "https://bowlroll.net/",
+      "error": "<urlopen error Tunnel connection failed: 403 Forbidden>"
+    }
+  ],
+  "baseCommit": "5953cd8f0824034965538f51763fef8dfbe801e4",
+  "authenticModelsIntegrated": {
+    "calne-ca": false,
+    "hagane-miku": false
+  },
+  "conclusion": "The probes were blocked by HTTP 502/403, not evidence that these models do not exist. No authentic mesh with original notice was found in the accessible local corpus. Integration remains open.",
+  "nextInput": "Authorized PMX/PMD source folder, original notice, author and variant identifiers. The existing catalogue/pack loader accepts both character IDs; no procedural substitute is counted as authentic."
+}

@@ -213,7 +213,9 @@
         return {...a,opacity:mix(a.opacity,b.opacity),scale:mix(a.scale,b.scale),
             pos:a.pos.map((v,i)=>mix(v,b.pos[i])),rot:a.rot.map((v,i)=>mix(v,b.rot[i]))};
     }
-    const api={available,effects,prepare,restoreNames,setup,describe,attachment,pose,nativeMotion};
+    const outlineStyle=value=>(root.PulseMMDSurface||(typeof require==='function'&&require('./mmd-surface.js'))).outlineStyle(value);
+    const materialStyle=(value,files)=>(root.PulseMMDMaterials||(typeof require==='function'&&require('./mmd-materials.js'))).normalize(value,files);
+    const api={available,effects,prepare,restoreNames,setup,describe,attachment,pose,nativeMotion,outlineStyle,materialStyle};
     root.PulseMMDProject=api;
     if(typeof module!=='undefined')module.exports=api;
 })(globalThis);

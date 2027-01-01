@@ -1,0 +1,338 @@
+{
+  "schema": 1,
+  "reviewedAt": "2027-01-01T10:06:51.494681+00:00",
+  "baseCommit": "f00216149f03c5c66432ae308b805a4e203c438f",
+  "previousWorkbookSha256": "a1177f899a208a88fd18e70946b4f7ed97fdca4acb9f2c30f225e85fc73766ea",
+  "changes": [
+    {
+      "id": "SAV-05",
+      "before": "Partiel",
+      "after": "Fait",
+      "criterion": "Aucune écriture ni suppression partielle après abort explicite. Le crash système est un critère distinct non validé.",
+      "evidence": [
+        "tests/archive-integrity.test.cjs",
+        "tests/library_integrity.py",
+        "tests/v36_archive_browser.py",
+        "tests/v32_transactions_test.py"
+      ],
+      "scope": "Périmètre : abort IndexedDB explicite. Crash système et éviction restent SAV-06/QA-03."
+    },
+    {
+      "id": "SAV-09",
+      "before": "À valider",
+      "after": "Fait",
+      "criterion": "Ancien modèle et scène rendus à nouveau ; nouveau blob non publié comme valide.",
+      "evidence": [
+        "tests/library_integrity.py",
+        "tests/stage_files.py"
+      ],
+      "scope": "Chromium logiciel. Le test rend à nouveau l’ancien modèle et contrôle les références persistées."
+    },
+    {
+      "id": "SAV-11",
+      "before": "À faire",
+      "after": "Fait",
+      "criterion": "Rappel désactivable, pas d'export silencieux de médias ni fausse promesse cloud.",
+      "evidence": [
+        "src/backup-reminder.js",
+        "tests/project/safety.cjs",
+        "tests/library_integrity.py",
+        "tests/academy_workshop.py"
+      ],
+      "scope": "Aucun export automatique ni stockage cloud. Date d’export demandé distincte de la copie relue et vérifiée."
+    },
+    {
+      "id": "MMD-02",
+      "before": "À faire",
+      "after": "Partiel",
+      "criterion": "Tissu de diagnostic stable sous gravité, collision et changement de cadence.",
+      "evidence": [
+        "src/secondary-physics.js",
+        "tests/model_corpus.py",
+        "tests/cloth_layers.py"
+      ],
+      "scope": "Corpus de contrôle original ; aucun solveur Bullet ni compatibilité universelle des corps souples."
+    },
+    {
+      "id": "MMD-05",
+      "before": "À valider",
+      "after": "Partiel",
+      "criterion": "Écarts numériques bornés et captures de la même pose sur chaque modèle.",
+      "evidence": [
+        "src/skinning.js",
+        "src/three-stage.js",
+        "tests/three_stage.py",
+        "docs/validation/three_webgl2.json"
+      ],
+      "scope": "Erreur de la fixture inférieure à 2,4e-7 ; matrice de squelettes complexes et de transformations de production à poursuivre."
+    },
+    {
+      "id": "MMD-06",
+      "before": "À valider",
+      "after": "Partiel",
+      "criterion": "Normales et positions valides ; cas non supportés explicitement détectés.",
+      "evidence": [
+        "src/skinning.js",
+        "src/three-stage.js",
+        "tests/three_stage.py",
+        "tests/project/three_stage.cjs"
+      ],
+      "scope": "Erreur de position fixture inférieure à 4,8e-7 ; couverture exhaustive des rigs non rigides non certifiée."
+    },
+    {
+      "id": "MMD-09",
+      "before": "À faire",
+      "after": "Fait",
+      "criterion": "Silhouette cohérente proche/loin et sur plusieurs morphs de matériau.",
+      "evidence": [
+        "src/mmd-surface.js",
+        "src/mmd-inspection.js",
+        "src/mmd-import-app.js",
+        "tests/mmd_outlines_browser.py",
+        "tests/mmd_contours.py"
+      ],
+      "scope": "Contours natifs testés sur Lumi CC0 et fixtures PMX/PMD. Three.js signale leur indisponibilité ; pas de certification esthétique de tous les modèles."
+    },
+    {
+      "id": "MMD-10",
+      "before": "À faire",
+      "after": "Fait",
+      "criterion": "Aucun effet arbitraire exécuté ; liste honnête des rendus pris en charge.",
+      "evidence": [
+        "src/mmd-project.js",
+        "src/mmd-inspection.js",
+        "tests/orbit_stage.py",
+        "tests/project/mmd_outlines.cjs"
+      ],
+      "scope": "Équivalents natifs limités aux six noms documentés. Quatre effets contrôlés collectivement dans Orbite ; aucune compatibilité MME générale ou équivalence pixel à pixel annoncée."
+    },
+    {
+      "id": "MMD-12",
+      "before": "À valider",
+      "after": "Partiel",
+      "criterion": "Refus borné en temps/mémoire ; aucun crash du rendu ni écriture partielle.",
+      "evidence": [
+        "src/mmd-package.js",
+        "src/mmd-import-app.js",
+        "tests/texture_paths.py",
+        "tests/model_corpus.py"
+      ],
+      "scope": "Les corpus extrêmes/corrompus et les plateformes matérielles restent à élargir ; pas de garantie contre tout fichier possible."
+    },
+    {
+      "id": "MMD-13",
+      "before": "Partiel",
+      "after": "Fait",
+      "criterion": "Un fichier accepté ne s'affiche jamais comme entièrement compatible par défaut.",
+      "evidence": [
+        "src/mmd-inspection.js",
+        "tests/model_corpus.py",
+        "tests/mmd_outlines_browser.py",
+        "tests/project/mmd_outlines.cjs"
+      ],
+      "scope": "Un import accepté ne vaut pas compatibilité complète. États non observés et effets ignorés restent signalés."
+    },
+    {
+      "id": "MMD-14",
+      "before": "À faire",
+      "after": "Partiel",
+      "criterion": "Fiche par modèle, licence, empreinte, résultat de rendu/animation/physique et limitations.",
+      "evidence": [
+        "tests/model_corpus.py",
+        "docs/MODELES_AUTEURS.md",
+        "docs/validation/three_webgl2.json"
+      ],
+      "scope": "Fixtures techniques distinctes du roster final. Droits non établis de certains modèles personnels, GUMI non redistribuable, Calne Ca/Hagane absents ; corpus de production à compléter."
+    },
+    {
+      "id": "ANI-01",
+      "before": "À faire",
+      "after": "Fait",
+      "criterion": "Le même geste fonctionne sur deux rigs autorisés sans inverser les axes.",
+      "evidence": [
+        "src/rig-map.js",
+        "src/motion-desk.js",
+        "tests/project/rig.cjs",
+        "tests/project/relay.cjs",
+        "tests/relay_stage.py"
+      ],
+      "scope": "Périmètre : deux rigs originaux autorisés et leur mapping contrôlé ; pas de retargeting universel."
+    },
+    {
+      "id": "GAME-01",
+      "before": "Partiel",
+      "after": "Fait",
+      "criterion": "Document de règles versionné et jeux d'entrées avec résultats attendus.",
+      "evidence": [
+        "docs/REGLES_DIVA_PULSE_V1.md",
+        "tests/fixtures/rules-contract-v1.json",
+        "tests/rules-contract.test.cjs",
+        "tests/rhythm-events.test.cjs"
+      ],
+      "scope": "Référence interne V1 ; ne certifie pas une reproduction des règles officielles Project DIVA. Aucun barème historique recalculé."
+    },
+    {
+      "id": "GAME-02",
+      "before": "À valider",
+      "after": "Fait",
+      "criterion": "Comptes, score, combo et jauge égaux à chaque scénario attendu.",
+      "evidence": [
+        "tests/rules-contract.test.cjs",
+        "tests/rhythm-events.test.cjs",
+        "tests/fixtures/rules-contract-v1.json"
+      ],
+      "scope": "Périmètre logiciel et horodatages contrôlés. Livraison matérielle tardive et latence acoustique restent GAME-04/07 et QA-03."
+    },
+    {
+      "id": "GAME-03",
+      "before": "À valider",
+      "after": "Fait",
+      "criterion": "Pas de double comptage ni de note perdue ; comportement conforme aux règles choisies.",
+      "evidence": [
+        "tests/rules-contract.test.cjs",
+        "tests/rhythm-events.test.cjs",
+        "docs/REGLES_DIVA_PULSE_V1.md"
+      ],
+      "scope": "Règles maison conservées ; contrôleurs physiques et replays non chronologiques restent hors certification."
+    },
+    {
+      "id": "GAME-06",
+      "before": "À faire",
+      "after": "Fait",
+      "criterion": "Boucle jouer/résultat/progresser claire ; données persistées et exportables.",
+      "evidence": [
+        "src/academy.js",
+        "tests/progression.py",
+        "tests/career.py",
+        "tests/career_xp.py"
+      ],
+      "scope": "Sans compte ; récompenses locales. Cela ne constitue pas une validation commerciale ou une étude du plaisir de jeu."
+    },
+    {
+      "id": "GAME-08",
+      "before": "À faire",
+      "after": "Partiel",
+      "criterion": "Un nouveau joueur comprend timing, maintien, slides, compensation et sauvegarde.",
+      "evidence": [
+        "src/academy.js",
+        "tests/academy_feedback.py",
+        "tests/academy_workshop.py",
+        "tests/academy_path.py"
+      ],
+      "scope": "Parcours technique validé et sauvegarde des médailles reprise après refus. Compréhension de nouveaux joueurs à observer dans QA-07."
+    },
+    {
+      "id": "ART-03",
+      "before": "À faire",
+      "after": "Fait",
+      "criterion": "Micro/accessoire suit la main sans dérive et se restaure avec le morceau.",
+      "evidence": [
+        "src/mmd-project.js",
+        "src/stage.js",
+        "tests/orbit_stage.py",
+        "examples/orbite/Orbite.zip"
+      ],
+      "scope": "Micro et deux rigs originaux du corpus Orbite, erreur de suivi bornée à 1e-5 ; pas de garantie pour toute géométrie externe."
+    },
+    {
+      "id": "PER-02",
+      "before": "À faire",
+      "after": "Partiel",
+      "criterion": "Avertissement avant dépassement et repli contrôlé vers un rendu moins coûteux.",
+      "evidence": [
+        "src/scene-resources.js",
+        "src/texture-quality.js",
+        "src/stage.js",
+        "tests/texture_quality.py",
+        "tests/resource_probe.py",
+        "tests/scene_budget.cjs"
+      ],
+      "scope": "Estimations et profils logiciels ; double stockage natif/Three expliqué. Plafonds RAM/GPU par appareil et quatre modèles de production restent à mesurer."
+    },
+    {
+      "id": "PER-06",
+      "before": "À faire",
+      "after": "Partiel",
+      "criterion": "Interface réactive pendant analyse ; résultats déterministes et messages d'erreur fiables.",
+      "evidence": [
+        "src/automap-app.js",
+        "tests/mapping_worker.py"
+      ],
+      "scope": "Présence et réactivité du chemin Worker couvertes ; pas de certification de toutes les tâches d’analyse ou de tous les appareils."
+    },
+    {
+      "id": "UX-06",
+      "before": "À faire",
+      "after": "Partiel",
+      "criterion": "Chaque échec laisse une action claire et ne prétend pas qu'une sauvegarde a réussi.",
+      "evidence": [
+        "src/recovery-actions.js",
+        "src/academy.js",
+        "tests/recovery_actions.py",
+        "tests/academy_path.py"
+      ],
+      "scope": "19 contrôles de reprise généraux plus parcours Académie ; audit exhaustif de toutes les extensions encore ouvert."
+    },
+    {
+      "id": "QA-08",
+      "before": "À faire",
+      "after": "Partiel",
+      "criterion": "Un changement de shader ou CSS révèle les régressions pertinentes, pas le bruit GPU.",
+      "evidence": [
+        "tools/check_visual_evidence.py",
+        "tools/visual_metrics.js",
+        "tests/scene_matrix.py",
+        "tests/hud_matrix.py",
+        ".github/workflows/quality.yml"
+      ],
+      "scope": "Classique achevé sur Chromium/SwiftShader ; références approuvées des nouveaux mondes et du PBR Three encore à établir."
+    },
+    {
+      "id": "PUB-05",
+      "before": "À faire",
+      "after": "Fait",
+      "criterion": "Aucun asset final sans fiche de provenance ; fixtures techniques identifiées.",
+      "evidence": [
+        "tools/media_inventory.py",
+        "docs/validation/medias.json",
+        "tests/distributions.py",
+        "vendor/three-source.json"
+      ],
+      "scope": "Périmètre des distributions publiques contrôlées. Aucune autorisation universelle des modèles privés ; notices et restrictions personnelles conservées."
+    },
+    {
+      "id": "PUB-09",
+      "before": "À faire",
+      "after": "Fait",
+      "criterion": "Installation, mise à jour et retrait sans perte des bibliothèques exportées.",
+      "evidence": [
+        "installer.py",
+        "tools/pack_desktop.py",
+        "tests/desktop_package.py",
+        "tests/distributions.py"
+      ],
+      "scope": "Portable avec Python 3, non signé. Signature et emballage natif OS ne sont pas annoncés comme acquis."
+    },
+    {
+      "id": "ARC-03",
+      "before": "À faire",
+      "after": "Partiel",
+      "criterion": "Diffs lisibles, erreurs détectées et aucune régression fonctionnelle.",
+      "evidence": [
+        "biome.json",
+        "tools/check_interfaces.cjs",
+        "tests/interfaces.cjs",
+        "docs/CONTRATS_DES_SERVICES.md"
+      ],
+      "scope": "Formatage volontairement progressif sur onze fichiers ; uniformisation des autres sources denses encore à poursuivre."
+    }
+  ],
+  "changedColumns": [
+    3,
+    6,
+    8,
+    10
+  ],
+  "acceptanceCriteriaUnchanged": true,
+  "proof": "docs/validation/bible_parallel.json"
+}

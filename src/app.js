@@ -1,7 +1,7 @@
 (function (root) {
     'use strict';
     const C = PulseCore, S = PulseServices, P = PulseStage, $ = id => document.getElementById(id), esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])), colors = ['#83f4b9', '#dda7ff', '#86c3ff', '#ff9abc', '#ffdf80', '#ffdf80'];
-    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, steadyAudio: false, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, plainBackdrop: false, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
+    const DEFAULTS = { id: 'preferences', musicVolume: .65, sfxVolume: .18, steadyAudio: false, inputOffset: 0, visualOffset: 0, approachSpeed: 1, graphicsQuality: 1.5, cinematicLighting: true, renderEngine: 'webgl2', groupFraming: 'auto', concertDetails: true, hdrLighting:true, haloIntensity:1, ambientOcclusion:true, contactShadows:true, deckReflections:true, adaptiveRendering: true, plainBackdrop: false, reduceMotion: false, showTouch: matchMedia('(pointer:coarse)').matches, useVideo: true, noFail: false, keys: ['KeyD', 'KeyF', 'KeyJ', 'KeyK', 'KeyS', 'KeyL'] };
     const sceneDefault = stage => ({ cast: [P.defaultAvatar], costumes: ['classic', 'classic', 'classic'], stage: stage || 'arena', camera: 'auto', dance: 'idol', events: [], modelAsset: null, blend:.5,lights:true,spacing:1,modelRotation:0,modelScale:1 });
     function cleanScene(raw, fallback = 'arena') { if(raw?.secondaryPhysics27)raw={...raw,secondaryPhysics27:root.PulseSecondaryPhysics.normalize(raw.secondaryPhysics27)}; if(raw?.faceTrack)raw={...raw,faceTrack:root.PulseFace.validate(raw.faceTrack)}; const s = { ...sceneDefault(fallback), ...(raw || {}) }, stages = P.STAGES.map(x => x.id), cameras = ['auto', 'front', 'close', 'wide', 'orbit', 'high', 'tour'], dances = ['idol', 'step', 'wave', 'clap', 'reach', 'spin', 'pose']; s.cast = Array.isArray(s.cast) ? s.cast.filter(x => !!P.avatar(x)).slice(0, 3) : [P.defaultAvatar]; if (!s.cast.length)
         s.cast = [P.defaultAvatar]; s.costumes = [0, 1, 2].map(i => ['classic', 'neon', 'snow', 'noir'].includes(s.costumes?.[i]) ? s.costumes[i] : 'classic'); if (!stages.includes(s.stage))
@@ -43,6 +43,7 @@
             this.song = this.songs[0];
             this.selectedChartId = this.song.charts.find(c => c.difficulty === this.difficulty)?.id || null;
             this.fillStatic();
+            root.PulseStudioModels?.mountCredits(document);
             this.applySettings();
             await this.applyScene();
             this.renderLibrary();
@@ -98,7 +99,7 @@
                 else
                     this.toast('Plein écran non disponible dans ce navigateur.');
             }
-            catch (e) {
+            catch {
                 this.toast('Le navigateur a refusé le plein écran.');
             } });
             on('searchSongs', 'input', () => this.renderLibrary());
@@ -155,10 +156,10 @@
             on('importLyrics', 'click', () => $('lyricsInput').click());
             on('lyricsInput', 'change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f)
                 await this.importLyrics(f); });
-            for (const id of ['musicVolume', 'sfxVolume', 'steadyAudio', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'plainBackdrop', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
+            for (const id of ['musicVolume', 'sfxVolume', 'steadyAudio', 'inputOffset', 'visualOffset', 'approachSpeed', 'graphicsQuality', 'renderEngine', 'groupFraming', 'cinematicLighting', 'concertDetails', 'hdrLighting', 'haloIntensity', 'ambientOcclusion', 'contactShadows', 'deckReflections', 'adaptiveRendering', 'plainBackdrop', 'reduceMotion', 'showTouch', 'useVideo', 'noFail'])
                 on(id, id.includes('Volume') ? 'input' : 'change', async () => { const el = $(id);
                     if (!id.includes('Volume')) {
-                        const value = el.type==='checkbox'?el.checked:Number(el.value), disabled = el.disabled;
+                        const value = el.type==='checkbox'?el.checked:['renderEngine','groupFraming'].includes(id)?el.value:Number(el.value), disabled = el.disabled;
                         if (['inputOffset','visualOffset'].includes(id) && (!el.value || !el.validity.valid)) {
                             el.value = this.settings[id];
                             this.toast('Utilise un nombre entier de −500 à +500 ms.', true);
@@ -178,6 +179,7 @@
                             el.disabled = disabled;
                         }
                         this.applySettings();
+                        if(['renderEngine','groupFraming','graphicsQuality','cinematicLighting'].includes(id))this.renderSettings();
                         if (id === 'steadyAudio') root.PulseCalibration.renderProfiles(this);
                         return;
                     }
@@ -324,7 +326,16 @@
             stage.cameraMode=scene.camera;
             stage.dance=scene.dance;
             stage.events=scene.events;
-            if (root.PulseV10 && await root.PulseV10.applyDirector(this,scene)) return;
+            const missing=root.PulseStudioModels?.missing(scene)||[];
+            if(missing.length&&this.missingAuthorModels!==missing.join(','))
+                this.toast('Catalogue de modèles absent : '+missing.map(id=>id.slice(7)).join(', ')+'. Les références sont conservées.',true,12000);
+            this.missingAuthorModels=missing.join(',');
+            const catalogueIssue=root.PulseStudioModels?.issue(scene)||'';
+            if(catalogueIssue&&this.catalogueIssue!==catalogueIssue)this.toast(catalogueIssue,true,12000);
+            this.catalogueIssue=catalogueIssue;
+            const supplied=root.PulseStudioModels?.selection(scene,this.song.duration);
+            if (root.PulseV10 && await root.PulseV10.applyDirector(this,supplied||scene,
+                supplied?root.PulseStudioModels.asset:undefined)) return;
             if (!current()) return;
 
             const pack=scene.mmd?.assetIds?.length?scene.mmd:null;
@@ -405,8 +416,10 @@
         const activeActor=P.avatar(s.cast[slot]);
         const adapted=!!activeActor&&activeActor.id!==s.cast[slot];
         const info=$('castSubstitution');
-        info.hidden=!adapted;
-        info.textContent=adapted ? activeActor.name+' interprète cet emplacement de l’ancienne distribution. La référence enregistrée sera conservée jusqu’au choix d’un personnage.' : '';
+        info.hidden=!adapted&&!activeActor?.authorModel;
+        info.textContent=activeActor?.authorModel ? (activeActor.unavailable ? 'Catalogue absent. La référence '+activeActor.name+' est conservée. Ouvrir cette bibliothèque dans son édition de modèles pour retrouver le personnage.' : activeActor.full+' · Modèle et textures du catalogue local. Conditions et crédits dans les réglages.') : adapted ? activeActor.name+' interprète cet emplacement de l’ancienne distribution. La référence enregistrée sera conservée jusqu’au choix d’un personnage.' : '';
+        const manualModel=!!(s.mmd||s.modelAsset),compositionIssue=root.PulseStudioModels?.issue(s)||'';
+        if(manualModel||compositionIssue){info.hidden=false;info.textContent=manualModel?'Le modèle importé a priorité. Retirer le modèle ou le pack importé pour choisir un modèle du catalogue.':compositionIssue;}
         const focused = document.activeElement;
         const previous = groups.find(group => group.contains(focused));
         const index = previous ? [...previous.children].indexOf(focused) : -1;
@@ -414,13 +427,29 @@
         for (const a of P.AVATARS) {
             let b = document.createElement('button');
             b.className = 'avatar-choice' + (activeActor===a ? ' active' : '');
-            b.innerHTML = `<strong style="color:${a.accent}">${a.name}</strong><small>${esc(a.full)}</small>`;
+            b.innerHTML = `<strong style="color:${a.accent}">${esc(a.name)}</strong><small>${esc(a.full)}</small>`;
+            const candidate=[...s.cast];while(candidate.length<slot)candidate.push(P.defaultAvatar);candidate[slot]=a.id;
+            const blocked=manualModel&&(a.authorModel||root.PulseStudioModels?.modelFor(a.id))?'Le modèle importé a priorité.':root.PulseStudioModels?.issue({...s,cast:candidate});
+            if(blocked){b.disabled=true;b.title=blocked;b.setAttribute('aria-description',blocked);}
             b.onclick = () => this.run(async () => { while (s.cast.length < slot)
                 s.cast.push(P.defaultAvatar); s.cast[slot] = a.id; s.modelAsset = null; await this.saveSong(); await this.applyScene(); this.renderWardrobe(); }, 'Changement de module…');
             const portrait=root.PulseFlatCast?.icon(a);
             if(portrait)b.append(portrait);
             grid.append(b);
-        } $('removeCast').hidden = slot === 0 || !s.cast[slot]; const costumes = $('costumeGrid'); costumes.replaceChildren(); for (const [id, name, sub] of [['classic', 'CLASSIQUE', 'Couleurs de scène'], ['neon', 'NEON CIRCUIT', 'Accents lumineux'], ['snow', 'SNOW SIGNAL', 'Blanc et bleu glacier'], ['noir', 'NOCTURNE', 'Nuit et or']]) {
+        } $('removeCast').hidden = slot === 0 || !s.cast[slot]; const costumes = $('costumeGrid'); costumes.replaceChildren();
+        const variants=root.PulseStudioModels?.variants(s.cast[slot])||[];
+        if(variants.length){
+            for(const variant of variants){
+                const b=document.createElement('button'),sub=document.createElement('small');
+                b.textContent=variant.name;sub.textContent=variant.variant;b.append(sub);
+                b.className=s.cast[slot]===variant.id?'active':'';
+                if(manualModel){b.disabled=true;b.title='Le modèle importé a priorité.';}
+                b.onclick=()=>this.run(async()=>{s.cast[slot]=variant.id;await this.saveSong();await this.applyScene();this.renderWardrobe();},'Changement de variante…');
+                costumes.append(b);
+            }
+        }else if(activeActor?.authorModel){
+            const b=document.createElement('button');b.textContent='Catalogue requis';b.disabled=true;costumes.append(b);
+        }else for (const [id, name, sub] of [['classic', 'CLASSIQUE', 'Couleurs de scène'], ['neon', 'NEON CIRCUIT', 'Accents lumineux'], ['snow', 'SNOW SIGNAL', 'Blanc et bleu glacier'], ['noir', 'NOCTURNE', 'Nuit et or']]) {
             let b = document.createElement('button');
             b.className = s.costumes[slot] === id ? 'active' : '';
             b.innerHTML = `${name}<small>${sub}</small>`;
@@ -452,6 +481,10 @@
             if (this.stage.adaptiveRendering !== adapt) this.stage.budget.reset();
             this.stage.adaptiveRendering = adapt;
             this.stage.cinematicLighting = s.cinematicLighting !== false;
+            this.stage.setRenderEngine(s.renderEngine==='three'?'three':'webgl2');
+            $('renderEngine').value=this.stage.renderEngine;
+            this.stage.groupFraming=['auto','all','off'].includes(s.groupFraming)?s.groupFraming:'auto';
+            $('groupFraming').value=this.stage.groupFraming;
             this.stage.concertDetails = s.concertDetails !== false;
             this.stage.haloIntensity=C.clamp(C.finite(s.haloIntensity,1),0,2);
             for(const name of ['hdrLighting','ambientOcclusion','contactShadows','deckReflections'])
@@ -459,13 +492,23 @@
             $('haloAmount').textContent=Math.round(100*this.stage.haloIntensity)+' %';
             this.stage.touchDisplay = matchMedia('(pointer:coarse)').matches;
             this.stage.reducedEffects = !!s.reducedEffects;
-            this.stage.reduceMotion = s.reduceMotion; $('musicVolumeOut').textContent = Math.round(s.musicVolume * 100) + ' %'; $('touchControls').hidden = !s.showTouch || this.mode === 'pv'; }
+            this.stage.reduceMotion = s.reduceMotion;this.stage.applyTextureQuality(); $('musicVolumeOut').textContent = Math.round(s.musicVolume * 100) + ' %'; $('touchControls').hidden = !s.showTouch || this.mode === 'pv'; }
         renderSettings() {
             root.PulseCalibration.renderProfiles(this);
             const report = this.stage.diagnostics();
             $('renderReport').textContent = !report ? 'WebGL 2 indisponible. Affichage de secours actif.' :
                 report.percentiles ? `Dernière scène 3D · ${report.width} × ${report.height} · ${report.draws} appels de dessin. Sur ${report.frames} intervalles, médiane ${report.percentiles[0]} ms, p95 ${report.percentiles[1]} ms, p99 ${report.percentiles[2]} ms.` :
                 'Les mesures apparaîtront après quelques images en 3D.';
+            if(report){
+                const eligible=this.stage.cinematicLighting&&!this.stage.reducedEffects&&this.stage.quality>1;
+                const engine=report.requestedEngine==='three'&&!eligible?
+                    'Three.js en attente : activer le rendu cinéma, la qualité Équilibrée ou Haute et les effets. Rendu classique actif.':
+                    report.renderEngine==='three'?'Three.js · matériaux physiques et éclairage d’environnement.':
+                    report.requestedEngine==='three'&&!report.threeError?'Three.js sélectionné. Préparation au retour sur la scène.':'Rendu WebGL 2 classique.';
+                $('renderReport').textContent+=' '+engine+(eligible&&report.threeError?' Secours : '+report.threeError:'');
+                if(report.three&&report.renderEngine==='three')$('renderReport').textContent+=' Ressources Three.js supplémentaires · '+
+                    ((report.three.geometryBytes+report.three.textureBytes)/1048576).toFixed(1)+' Mio estimés hors environnement et ombres.';
+            }
             if (report) $('renderReport').textContent += ' Cibles d’effets 3D · ' +
                 (report.effectBytes / 1048576).toFixed(1) + ' Mio.' +
                 (report.textureBytes ? ' Textures des modèles · ' + (report.textureBytes / 1048576).toFixed(1) + ' Mio estimés.' : '') +
@@ -473,6 +516,7 @@
                 (report.details ? (report.hdr?' Calcul HDR 16 bits.':' Calcul 8 bits.') +
                   (report.hdrFallback?' Repli · '+report.hdrFallback+'.':'') +
                   ' Post-traitement · '+report.postPasses+' passe(s).':'');
+            if(report?.framing?.actors)$('renderReport').textContent+=' Groupe MMD · '+report.framing.actors+' acteur(s), cadrage '+(report.framing.policy==='still'?'fixe':report.framing.policy==='all'?'protégé':report.framing.policy==='generated'?'automatique':'auteur')+'.';
             if(report?.resources){
                 const m=report.resources;
                 $('renderReport').textContent+=' Profil '+m.limits.name+' · palier '+report.level+'/2. '+
@@ -547,7 +591,7 @@
             try {
                 raw = JSON.parse(await file.text());
             }
-            catch (e) {
+            catch {
                 throw Error('Fichier JSON invalide.');
             }
             C.chartVersion(raw);
@@ -1169,7 +1213,7 @@
                 const pending = (this.recordWrite || Promise.resolve()).catch(() => {}).then(write);
                 this.recordWrite = pending;
                 try { newRecord = await pending; }
-                catch (e) { this.toast('La partie est terminée, mais le record n’a pas pu être sauvegardé.', true); }
+                catch { this.toast('La partie est terminée, mais le record n’a pas pu être sauvegardé.', true); }
             }
             completion.eligible = eligible; completion.newRecord = newRecord;
             if (!current()) return completion;
@@ -1260,7 +1304,7 @@
             throw Error('Sauvegarde trop volumineuse (250 Mo maximum).'); let data; try {
             data = JSON.parse(await file.text());
         }
-        catch (e) {
+        catch {
             throw Error('Sauvegarde JSON illisible.');
         } if (data.format !== 'DIVA-PULSE-LIBRARY' || data.version !== 2 || !Array.isArray(data.songs) || !Array.isArray(data.assets))
             throw Error('Sauvegarde DIVA PULSE V2 attendue.'); if (data.songs.length > 200 || data.assets.length > 1000)

@@ -2,6 +2,25 @@
  * and lips are drawn in the head's own UV space, then lit on the 3D surface. */
 (function(root){
     'use strict';
+    const studioIds=new Set(['miku','rin','len','luka','kaito','meiko']);
+    const studioActors=new WeakMap();
+    function studioActor(actor){
+        let result=studioActors.get(actor);
+        if(result)return result;
+        const mature=['luka','meiko','kaito'].includes(actor.id);
+        const profiles={
+            miku:{iris:'#29c8c0',blush:'#d89294',lip:'#aa6675',eyeWidth:1,eyeHeight:.92},
+            rin:{iris:'#5f9ec4',blush:'#df9691',lip:'#b77273',eyeWidth:1.04,eyeHeight:.94},
+            len:{iris:'#4b9ebd',blush:'#d59a8a',lip:'#ab7474',eyeWidth:.94,eyeHeight:.82},
+            luka:{iris:'#5e9fbb',blush:'#d793a6',lip:'#b86483',eyeWidth:1,eyeHeight:.8},
+            kaito:{iris:'#4b8ace',blush:'#d49e93',lip:'#a7747b',eyeWidth:.96,eyeHeight:.72},
+            meiko:{iris:'#995844',blush:'#da8e83',lip:'#ac5c66',eyeWidth:1,eyeHeight:.82}
+        };
+        result={...actor,...profiles[actor.id],studio:true,mature,
+            brow:actor.hair,ink:'#272538',coat:actor.accent,light:'#f5fcff'};
+        studioActors.set(actor,result);
+        return result;
+    }
     function canvas(w,h){
         const surface=document.createElement('canvas');
         surface.width=w;
@@ -32,6 +51,10 @@
                 card.initialized=true;
             }else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,card.ctx.canvas);
             gl.generateMipmap(gl.TEXTURE_2D);
+            if(gl.pulseTextureSources){
+                const old=gl.pulseTextureSources.get(card.texture);
+                gl.pulseTextureSources.set(card.texture,{image:card.ctx.canvas,width:card.ctx.canvas.width,height:card.ctx.canvas.height,version:(old?.version||0)+1});
+            }
         }finally{gl.bindTexture(gl.TEXTURE_2D,previous);}
     }
     function oval(g,x,y,w,h,fill,angle=0){
@@ -44,6 +67,104 @@
         const line=new Path2D(data);
         if(fill){g.fillStyle=fill;g.fill(line);}
         if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.stroke(line);}
+    }
+    function studioEye(g,a,side,p){
+        const lid=Math.max(.012,(1-.98*p.blink)*(1-p.soften));
+        g.save();
+        g.translate(side*66,166);
+        g.scale(side*a.eyeWidth,a.eyeHeight);
+        g.rotate(side*p.slope*.8+(a.mature?-.09:-.035));
+        g.translate(0,8*(1-lid));
+        // Iris, tear film and lashes share one moving aperture.
+        const hood='M-39 3 C-26 -27 9 -34 39 -19 C36 10 20 25 -3 25 C-22 25 -34 16 -39 3 Z';
+        g.save();
+        g.scale(1,lid);
+        path(g,hood,'#fff9f5','#9d7379',.8);
+        g.clip(new Path2D(hood));
+        const sclera=g.createLinearGradient(0,-29,0,25);
+        sclera.addColorStop(0,'#a4a4b9');
+        sclera.addColorStop(.4,'#eeeaf1');
+        sclera.addColorStop(.75,'#fffaf5');
+        sclera.addColorStop(1,'#eee5e9');
+        g.fillStyle=sclera;g.fillRect(-45,-35,92,68);
+        const cx=side*p.gaze*11-2,cy=-p.vertical*7-1;
+        oval(g,cx,cy,24.5,28,'#242b39');
+        const color=g.createRadialGradient(cx,cy+6,3,cx,cy,27);
+        color.addColorStop(0,a.iris);
+        color.addColorStop(.7,a.iris);
+        color.addColorStop(1,'#253044');
+        oval(g,cx,cy,22.5,26,color);
+        g.save();
+        g.beginPath();g.ellipse(cx,cy,22,25.5,0,0,Math.PI*2);g.clip();
+        for(let i=0;i<42;i++){
+            const angle=i*Math.PI*2/42;
+            const inner=9+(i%3)*1.3,outer=23+(i%4)*.7;
+            g.strokeStyle=i%3?'#e7f7ef55':'#27324488';g.lineWidth=i%3?.55:1;
+            g.beginPath();
+            g.moveTo(cx+Math.cos(angle)*inner,cy+Math.sin(angle)*inner*1.14);
+            g.lineTo(cx+Math.cos(angle+.025)*outer,cy+Math.sin(angle+.025)*outer*1.14);
+            g.stroke();
+        }
+        const shade=g.createLinearGradient(0,-30,0,27);
+        shade.addColorStop(0,'#172234d9');shade.addColorStop(.57,'#17223400');
+        g.fillStyle=shade;g.fillRect(-45,-35,92,70);
+        oval(g,cx,cy-2,9,17,'#162234');
+        oval(g,cx,cy+18,11,3.8,'#d7f8e988');
+        oval(g,cx-side*8,cy-11,6,6.8,'#fffdf9');
+        oval(g,cx+side*11,cy+7,2.4,2.7,'#fffdf3');
+        g.restore();
+        // A soft lid shadow remains attached to the socket when looking aside.
+        path(g,'M-41 2 C-28 -31 10 -37 41 -21',null,'#3b273a55',5);
+        path(g,'M-34 16 Q1 35 33 12',null,'#e1acaf',1.2);
+        g.restore();
+        g.save();g.scale(1,Math.max(.09,lid));
+        path(g,'M-40 5 C-28 -28 7 -39 39 -22 L49 -27 L42 -16 L49 -18 L39 -8 C32 -27 4 -29 -16 -18 Q-31 -8 -40 5Z','#2a2535');
+        if(a.id!=='len'&&a.id!=='kaito')path(g,'M33 -23 L41 -33 L38 -19 M39 -18 L48 -24 L42 -12',null,'#2a2535',1.8);
+        g.restore();
+        if(lid<.18)path(g,'M-37 0 Q0 8 41 -3',null,'#2a2535',3);
+        else path(g,'M-32 19 Q1 31 30 18',null,'#946d7a',.9);
+        g.translate(0,-8*(1-lid)-p.lift*7);
+        g.rotate(side*p.slope);
+        path(g,a.mature?'M-33 -49 Q4 -61 37 -48 Q6 -57 -31 -44Z':
+            'M-32 -47 Q4 -62 36 -46 Q3 -55 -31 -43Z',a.brow);
+        g.restore();
+    }
+    function studioPortrait(g,a,p){
+        g.save();
+        g.scale(g.canvas.width/768,g.canvas.height/320);
+        g.translate(384,0);
+        g.fillStyle=a.skin;g.fillRect(-384,0,768,320);
+        // Gentle painted form supports the actual nose and cheek geometry.
+        const skin=g.createLinearGradient(0,28,0,319);
+        skin.addColorStop(0,a.blush+'55');skin.addColorStop(.35,a.blush+'00');
+        skin.addColorStop(.73,a.blush+'00');skin.addColorStop(1,a.blush+'60');
+        g.fillStyle=skin;g.fillRect(-384,0,768,320);
+        for(const side of [-1,1]){
+            const x=side*98,y=202-5*p.smile;
+            const cheek=g.createRadialGradient(x,y,0,x,y,40);
+            cheek.addColorStop(0,a.blush+'48');cheek.addColorStop(1,a.blush+'00');
+            oval(g,x,y,44,22,cheek,-side*.1);
+            studioEye(g,a,side,p);
+        }
+        const nose=g.createRadialGradient(2,197,1,2,197,17);
+        nose.addColorStop(0,a.blush+'48');nose.addColorStop(1,a.blush+'00');
+        oval(g,3,199,17,9,nose);
+        path(g,'M-4 201 Q-1 204 4 200',null,a.blush+'a0',1.2);
+        oval(g,-2,194,3,1.3,'#fffaf0a0');
+        g.translate(0,233-p.smile*5);
+        const width=24+9*p.smile+Math.max(-10,Math.min(14,p.width*490));
+        g.scale(Math.max(.45,width/30),1);
+        const lift=2+p.smile*7;
+        const lip='M-30 '+(-lift)+' Q-15 '+(1-p.open*20)+' 0 '+(-p.open*18)+
+            ' Q16 '+(1-p.open*20)+' 30 '+(-lift)+' Q15 '+(3+p.open*28)+
+            ' 0 '+(3+p.open*28)+' Q-16 '+(3+p.open*28)+' -30 '+(-lift)+'Z';
+        path(g,lip,p.open>.12?'#643e4d':a.lip,a.lip,1.5);
+        if(p.open>.25){
+            g.save();g.clip(new Path2D(lip));
+            oval(g,0,18*p.open,19,6,'#d88b92');
+            oval(g,0,-12*p.open-3,24,7,'#fff8ec');g.restore();
+        }else path(g,'M-15 4 Q0 8 15 3',null,'#fff5ed80',1.2);
+        g.restore();
     }
     function eye(g,a,side,p){
         const iris=a.iris;
@@ -89,6 +210,7 @@
         g.restore();
     }
     function portrait(g,a,p){
+        if(a.studio)return studioPortrait(g,a,p);
         g.save();
         g.scale(g.canvas.width/768,g.canvas.height/320);
         g.translate(384,0);
@@ -172,7 +294,26 @@
         let entry=store.get(id);
         if(entry?.generation===stage.contextGeneration)return entry.texture;
         const g=canvas(384,192);
-        g.fillStyle='#eeeef8';g.fillRect(0,0,384,192);
+        g.fillStyle=studioIds.has(id)?'#f2f2f5':'#eeeef8';g.fillRect(0,0,384,192);
+        if(studioIds.has(id)){
+            // Neutral woven albedo multiplies the authored colour in the stage.
+            // Fine seams disappear naturally in the generated mip levels.
+            for(let y=0;y<192;y+=3){
+                g.fillStyle=y%2?'#ffffff20':'#7777860d';g.fillRect(0,y,384,1);
+            }
+            for(let x=0;x<384;x+=3){
+                g.fillStyle=x%2?'#ffffff18':'#77778609';g.fillRect(x,0,1,192);
+            }
+            const seam=id==='luka'?'#d8c49b':id==='meiko'?'#cab7b3':'#bdc9d3';
+            for(const x of [18,366]){
+                g.strokeStyle=seam;g.lineWidth=.8;g.beginPath();g.moveTo(x,0);g.lineTo(x,192);g.stroke();
+                g.strokeStyle='#ffffffa0';g.setLineDash([2,3]);
+                g.beginPath();g.moveTo(x+2,0);g.lineTo(x+2,192);g.stroke();g.setLineDash([]);
+            }
+            if(id==='miku'||id==='kaito')for(let y=8;y<192;y+=10)for(let x=28;x<357;x+=10){
+                oval(g,x+(y%20?5:0),y,.65,.65,'#8a9eaf20');
+            }
+        }else{
         for(let j=0;j<6;j++)for(let i=0;i<16;i++){
             g.save();
             g.translate(i*24+(j%2?0:12),j*27+16);
@@ -191,10 +332,11 @@
             g.fillStyle='#b295ac';g.fillRect(0,y,384,3);
             g.fillStyle='#fff9cb';g.fillRect(0,y-3,384,2);
         }
+        }
         entry={texture:create(gl),ctx:g,generation:stage.contextGeneration};
         update(gl,entry);
         store.set(id,entry);
         return entry.texture;
     }
-    root.PulsePerformerArt={face,expression,fabric,portrait2D};
+    root.PulsePerformerArt={face,expression,fabric,portrait2D,studioActor};
 })(globalThis);

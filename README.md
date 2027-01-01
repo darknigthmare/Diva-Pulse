@@ -12,9 +12,17 @@ Deux parcours guidés complètent les six leçons de l’Académie. [Préparer u
 
 ## Scène et retours en jeu
 
+L’édition locale [Modèles d’auteurs](docs/MODELES_AUTEURS.md) charge des personnages PMX/PMD depuis un catalogue vérifié. Les variantes et conditions d’auteur accompagnent le pack personnel.
+
+L’[extension des scènes et personnages](docs/EXTENSION_SCENES_PERSONNAGES.md) ajoute une fonderie, une cathédrale, un abysse et une serre, avec trois niveaux de détail et leur acoustique. Le catalogue accepte des variantes de personnages. GUMI β V3 Whisper est vérifiée en usage local personnel. Les modèles Calne Ca et Hagane Miku restent à obtenir avec leur provenance et leurs conditions.
+
+Les six [modèles du studio](docs/MODELES_STUDIO.md) ont des visages sculptés, des mains à cinq doigts, des coiffures courbes et des matériaux distincts. Activer **Rendu cinéma** pour les afficher.
+
+Le [rendu Three.js WebGL 2](docs/RENDU_THREE_WEBGL2.md) s’active dans **Réglages → Affichage & accessibilité → Rendu 3D → Cinéma détaillé · Three.js**, avec **Rendu cinéma** et la qualité **Équilibrée** ou **Haute**. Il ajoute des matériaux physiques et un éclairage d’environnement aux modèles existants. Le guide précise les effets MMD conservés et les cas de secours classique.
+
 Dans **Modules → Public et décor de concert**, ouvrir **Comparer les ambiances**. Choisir Lagune, Braise ou Aurore, tourner la caméra et exporter une image sans modifier le morceau. Le [guide de concert](docs/CONCERT_V37.md) détaille les angles, les paliers de qualité et le contrôle de lisibilité.
 
-Dans **Réglages → HUD**, déplacer les repères au doigt, à la souris ou au clavier, puis enregistrer les dispositions portrait et paysage. Le [guide du HUD](docs/HUD_ET_MESURES.md) détaille les comparaisons avec V37, les passages à répéter et l’export CSV. Le [guide du son 3D](docs/ACOUSTIQUE.md) explique comment essayer les quatre salles au casque ou sur enceintes.
+Dans **Réglages → HUD**, déplacer les repères au doigt, à la souris ou au clavier, puis enregistrer les dispositions portrait et paysage. Le [guide du HUD](docs/HUD_ET_MESURES.md) détaille les comparaisons avec V37, les passages à répéter et l’export CSV. Le [guide du son 3D](docs/ACOUSTIQUE.md) explique comment essayer les huit salles au casque ou sur enceintes.
 
 [Faire parler Lumi](docs/VISAGE_ET_VOIX.md) · Importer [Lumi.zip](examples/lumi/Lumi.zip), puis charger une voix isolée. Choisir le mode chant ou parole, écouter chaque forme de bouche et corriger les repères avant de les enregistrer. L’analyse se fait sur l’appareil.
 
@@ -24,7 +32,7 @@ Dans **Réglages → HUD**, déplacer les repères au doigt, à la souris ou au 
 
 [Guide des concerts V37](docs/CONCERT_V37.md) · Débloquer quatre tournées, éditer les voyelles, essayer les tissus multicouches et régler les reflets en qualité Haute.
 
-Dans **Réglages → Affichage & accessibilité**, le **Rendu cinéma** ajoute les ombres et la brume dès la qualité Équilibrée. Choisir Haute pour les rayons volumétriques ou décocher l’option pour retrouver l’éclairage classique. Les sons de frappe se testent séparément dans les réglages. L’Académie propose un essai guidé à 75 % avant chaque leçon.
+Avec **Rendu 3D → Classique V37**, le **Rendu cinéma** ajoute les ombres et la brume dès la qualité Équilibrée. Choisir Haute pour les rayons volumétriques ou décocher l’option pour retrouver l’éclairage classique. Les sons de frappe se testent séparément dans les réglages. L’Académie propose un essai guidé à 75 % avant chaque leçon.
 
 **Parcours** affiche les objectifs et médailles par partition et profil. Dans le Studio, **Édition au clavier** permet d’ajouter et de modifier des notes sans souris.
 
@@ -44,7 +52,7 @@ La [PR #2](https://github.com/darknigthmare/Diva-Pulse/pull/2) a intégré les a
 
 [Excel courant : 136 points](planning/DIVA_PULSE_MANQUANTS_V37.xlsx) · [JSON](planning/BACKLOG_V37.json) · [CSV](planning/MANQUANTS_V37.csv) · [Guide V37 et preuves](docs/V37_PRISES_RECUPERATION.md)
 
-Le suivi compte **50 points faits, 27 partiels, 36 à faire et 23 à valider**, soit **86 ouverts**. `SAV-08` et `GAME-05` passent de À valider à Partiel ; `ARC-04` reste Partiel. Les validations sur appareils réels, la latence acoustique, les autres formats, le corpus MMD et la matrice réelle complète des anciennes bibliothèques conservent leurs travaux restants. Les compteurs du classeur ne représentent pas un pourcentage de finition commerciale du jeu.
+Le suivi compte **69 points faits (50,7 %), 38 partiels, 17 à faire et 12 à valider**, soit **67 ouverts**. La [révision parallèle de la bible](docs/BIBLE_V37_REVISION_PARALLELE.md) réconcilie 25 critères : 14 terminés dans leur périmètre et 11 étayés mais encore partiels. Le [lot des 20 améliorations](docs/EXECUTION_20_V37.md) ajoute les courbes robustes, les verrous Auto Show, les matériaux MMD PBR, le cadrage de groupe et les mesures GPU. Il distingue 15 propositions terminées, quatre partielles et une bloquée par les modèles authentiques manquants. Dans le lot V37 initial, `SAV-08` et `GAME-05` sont passés de À valider à Partiel ; `ARC-04` est resté Partiel. Les validations sur appareils réels, la latence acoustique, les autres formats, le corpus MMD et la matrice réelle complète des anciennes bibliothèques conservent leurs travaux restants. Les compteurs du classeur ne représentent pas un pourcentage de finition commerciale du jeu.
 
 Les fonctionnalités précédentes restent documentées dans les guides [V36](docs/V36_ARCHIVES_SCENE_CALME.md), [V35](docs/V35_RYTHME_FIABLE.md), [V34](docs/V34_BIBLIOTHEQUE_LIVE.md), [V33](docs/V33_RESSENTI_GAMEPLAY.md) et [V32](docs/V32_BOUCLES_SAUVEGARDES.md). Le [contrat des règles maison](docs/REGLES_DIVA_PULSE_V1.md) reste la référence pour les fenêtres, barèmes, HOLD, chaînes, accords et replays.
 
@@ -57,6 +65,8 @@ Les critères propres au jeu musical préservent le timing, les pistes manuelles
 ## Développement
 
 [Contrat de sauvegarde, préparation des morceaux et tests de reprise](docs/CONTRATS_DES_SERVICES.md)
+
+Le [contrôle statique](docs/CONTRATS_DES_SERVICES.md#contrôle-des-interfaces-et-du-formatage) utilise deux outils de développement. Après `npm ci --include=dev --ignore-scripts` et la génération du jeu, `npm run check:code` vérifie les scripts et le contrat des extensions. Les commandes de base ci-dessous restent disponibles hors ligne.
 
 ```sh
 python3 build.py

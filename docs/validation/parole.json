@@ -1023,7 +1023,7 @@
   ],
   "revision": "b567d132f43304e70a2b2eca6077f22255311812",
   "sources": {
-    "face-core.js": "bc6cfa969f5f22182f1cdf0941c57b4e6d576bc91b181e44ab5ef21a9ac4cf7c",
+    "face-core.js": "43304ba60f8d4dffcf6fc3e9a45c893f5f198b2d82e6353de1c3e053c3f96b13",
     "spoken-shapes.js": "90c16cbd18d3a6604cd2bdf65ed14d6521aa5f0090da3c848f8eaf1427c4fb1b",
     "voice-weights.js": "c3df49aab1be14518e80ac5fb43e5947f71f314574a30ad8ac7a7226657f1aad"
   },

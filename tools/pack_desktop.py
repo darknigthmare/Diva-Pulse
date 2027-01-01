@@ -77,10 +77,18 @@ def distribution_index(data, source, edition):
     return encoded(inventory)
 
 
-def pack(output, source=ROOT, *, creations=False, revision=BRANCH):
+def pack(output, source=ROOT, *, creations=False, revision=BRANCH, studio_models=None):
     if revision != BRANCH and not re.fullmatch('[a-f0-9]{40}', revision):
         raise ValueError('Identifiant de révision invalide.')
-    data = assemble(source, creations=True) if creations else {}
+    if creations and studio_models is not None:
+        raise ValueError('Les modèles d’auteurs sont réservés au Studio.')
+    author_models=None
+    if studio_models is not None:
+        from tools.build_studio_pack import catalogue
+        author_models=catalogue(studio_models)
+        if any(m['redistributionProhibited'] for m in author_models['models']):
+            raise ValueError('Ce catalogue contient un modèle dont la redistribution est interdite. Utiliser uniquement une édition locale, sans paquet de distribution.')
+    data = assemble(source, creations=creations, studio_models=studio_models) if creations or studio_models is not None else {}
     for name in FILES:
         if name in data:
             continue
@@ -89,8 +97,25 @@ def pack(output, source=ROOT, *, creations=False, revision=BRANCH):
         data[name] = guide(payload, name, revision) if name.endswith('.md') else payload
     if data['index.html'] != data['DIVA_PULSE_JOUER.html']:
         raise ValueError('Les deux fichiers autonomes diffèrent. Relancer build.py.')
+    supplements = {}
+    if studio_models is not None:
+        public=[]
+        for model in author_models['models']:
+            record = {k:v for k,v in model.items() if k!='files'}
+            record['files'] = [{k:v for k,v in f.items() if k!='data'} for f in model['files']]
+            public.append(record)
+            for f in model['files']:
+                if f['name']==model['notice'] or Path(f['name']).suffix.lower() in {'.txt','.md'}:
+                    import base64
+                    supplements['Notices-modeles/'+model['id']+'/'+f['name']]=base64.b64decode(f['data'])
+        supplements['Notices-modeles/SOURCES.json']=encode({'revision':author_models['revision'],'models':public})
     edition = 'creations' if creations else 'studio'
     data[REPORT] = distribution_index(data, source, edition)
+    if studio_models is not None:
+        inventory=json.loads(data[REPORT])
+        inventory['authorModels']={'revision':author_models['revision'],'models':public}
+        inventory['charactersRole']='Repli procédural. Le catalogue authorModels assure la présentation des personnages du Studio.'
+        data[REPORT]=encoded(inventory)
     hashes = {name: checksum(value) for name, value in data.items()}
     for name in ('index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'):
         if hashes[name].encode() not in data['sw.js']:
@@ -103,11 +128,15 @@ def pack(output, source=ROOT, *, creations=False, revision=BRANCH):
     output = Path(output)
     output.parent.mkdir(exist_ok=True, parents=True)
     with zipfile.ZipFile(output, 'x') as archive:
-        for name in sorted(data):
-            info = zipfile.ZipInfo('Diva-Pulse/'+name, (2020, 1, 1, 0, 0, 0))
+        # Author notices accompany the portable ZIP. The installed HTML also
+        # carries them, while the managed file manifest keeps its closed schema.
+        members = {'Diva-Pulse/'+name:value for name,value in data.items()}
+        members.update(supplements)
+        for name in sorted(members):
+            info = zipfile.ZipInfo(name, (2020, 1, 1, 0, 0, 0))
             info.create_system = 3
             info.external_attr = (0o100755 if name.endswith('.command') else 0o100644) << 16
-            archive.writestr(info, data[name], compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+            archive.writestr(info, members[name], compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
     with zipfile.ZipFile(output) as archive:
         if archive.testzip() is not None:
             raise ValueError('Échec de la relecture ZIP.')
@@ -121,5 +150,6 @@ if __name__ == '__main__':
     parser.add_argument('destination', type=Path, help='Nouveau fichier ZIP de sortie')
     parser.add_argument('--creations', action='store_true', help='Inclure seulement les six interprètes originaux.')
     parser.add_argument('--revision', default=BRANCH, help='SHA complet pour les liens vers le code source.')
+    parser.add_argument('--studio-models', type=Path, help='Catalogue local de modèles et notices pour le Studio.')
     args = parser.parse_args()
-    print(encode(pack(args.destination, creations=args.creations, revision=args.revision)).decode(), end='')
+    print(encode(pack(args.destination, creations=args.creations, revision=args.revision, studio_models=args.studio_models)).decode(), end='')

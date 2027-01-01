@@ -39,8 +39,8 @@ SOURCES = [
     ('Automates · armature, textures et affichage', ['Ambra', 'Prisme', 'Silex'],
      ['ensemble.js', 'stage-flat.js']),
     ('Scènes, accessoires, public, projecteurs et traitements de lumière',
-     ['Neon Arena', 'Midnight City', 'Sakura Garden', 'Glass Orbit', 'Lagune', 'Braise', 'Aurore'],
-     ['stage.js', 'stage-layout.js', 'stage-direction.js', 'stage-horizon.js', 'stage-flat.js', 'concert-house.js', 'stage-post.js']),
+     ['Neon Arena', 'Midnight City', 'Sakura Garden', 'Glass Orbit', 'Foundry', 'Cathedral', 'Abyss', 'Greenhouse', 'Lagune', 'Braise', 'Aurore'],
+     ['stage.js', 'stage-layout.js', 'stage-worlds.js', 'stage-direction.js', 'stage-horizon.js', 'stage-flat.js', 'concert-house.js', 'stage-post.js', 'three-stage.js', 'texture-quality.js']),
     ('Mouvements, formations et expressions', ['Auto Show', 'Gestes de scène', 'Visèmes'],
      ['dance-routine.js', 'autoshow-core.js', 'face-core.js', 'face-motion.js']),
     ('Effets sonores de jeu et acoustique',
@@ -156,6 +156,49 @@ def original_cast(root, generators):
     return roles
 
 
+def runtime_libraries(root):
+    """Keep third-party code provenance separate from media and original generators."""
+    manifest_path = 'vendor/three-source.json'
+    manifest = (root/manifest_path).read_bytes()
+    record = json.loads(manifest)
+    package = json.loads((root/'package.json').read_bytes())
+    lock = json.loads((root/'package-lock.json').read_bytes())
+    dependency = lock.get('packages', {}).get('node_modules/three', {})
+    require(record.get('name') == 'Three.js' and record.get('license') == 'MIT',
+            'Bibliothèque de rendu non identifiée.')
+    version, commit = record.get('version'), record.get('commit')
+    require(isinstance(version, str) and re.fullmatch(r'\d+\.\d+\.\d+', version)
+            and package.get('dependencies', {}).get('three') == version
+            and dependency.get('version') == version and dependency.get('license') == 'MIT',
+            'Version Three.js différente entre le manifeste et les dépendances figées.')
+    require(isinstance(commit, str) and re.fullmatch(r'[0-9a-f]{40}', commit)
+            and record.get('source') == 'https://github.com/mrdoob/three.js/tree/'+commit,
+            'Révision source Three.js non figée.')
+    require(record.get('npmIntegrity') and record['npmIntegrity'] == dependency.get('integrity'),
+            'Intégrité npm Three.js différente du verrou.')
+    require(record.get('runtime') == 'vendor/three-runtime.js'
+            and record.get('licenseFile') == 'vendor/THREE-LICENSE.txt'
+            and record.get('builder') == 'tools/build_three.mjs' and record.get('use'),
+            'Fichiers de bibliothèque Three.js à revoir.')
+    runtime = (root/record['runtime']).read_bytes()
+    license_bytes = (root/record['licenseFile']).read_bytes()
+    require(fingerprint(runtime)['sha256'] == record.get('runtimeSha256'),
+            'Empreinte du bundle Three.js différente du manifeste.')
+    require(b'Copyright' in license_bytes and b'three.js authors' in license_bytes
+            and b'Permission is hereby granted, free of charge' in license_bytes
+            and b'THE SOFTWARE IS PROVIDED "AS IS"' in license_bytes
+            and license_bytes.strip() in runtime,
+            'Notice MIT Three.js absente ou incomplète dans le bundle autonome.')
+    files = dict(metadata=manifest_path, runtime=record['runtime'],
+                 licenseFile=record['licenseFile'], builder=record['builder'],
+                 entry='vendor/three-entry.mjs')
+    return {'three': dict(name=record['name'], version=version, author='Three.js authors',
+                         license=record['license'], source=record['source'], commit=commit,
+                         npmIntegrity=record['npmIntegrity'], editions=BOTH, use=record['use'],
+                         **{key:dict(path=name, **fingerprint((root/name).read_bytes()))
+                            for key, name in files.items()})}
+
+
 def catalog(root=ROOT):
     from build import SHELL, shell_source
     records = historical(root)
@@ -252,7 +295,8 @@ def catalog(root=ROOT):
                  license='Droits sur les personnages, noms et signes distinctifs non établis ici.',
                  use='Étude de compatibilité dans le studio. Exclu de l’édition Créations.')))
     return dict(schema=1, reference=REFERENCE, files=external, members=dict(sorted(members.items())),
-                characters=original_cast(root, generators), generators=generators)
+                characters=original_cast(root, generators), generators=generators,
+                runtimeLibraries=runtime_libraries(root))
 
 
 def encoded(data):
