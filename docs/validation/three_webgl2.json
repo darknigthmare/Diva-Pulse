@@ -1,0 +1,3022 @@
+{
+  "project": "darknigthmare/Diva-Pulse",
+  "observedAt": "2027-01-01T09:23:24.535032+00:00",
+  "codeCommit": "fe5de63d22e6dfe20f7aa43a716807a48b7bf6a0",
+  "standardBuild": {
+    "bytes": 3516736,
+    "sha256": "16502147e49d9d4788c13350e492c29215f8243fd98ee6a43c036f15afcac481"
+  },
+  "sourceFiles": {
+    "src/stage.js": {
+      "bytes": 151745,
+      "sha256": "56c68ac2282fd3693a38042b5d1de217fd773a22bffca370ea5e746500ea4361"
+    },
+    "src/three-stage.js": {
+      "bytes": 35776,
+      "sha256": "1e44b62bd5ea8f5ca9fe7a600d08d13795f0b044d97bbce8d79952d64cc79c54"
+    },
+    "src/texture-quality.js": {
+      "bytes": 3898,
+      "sha256": "7bbcc5129e60e2426600ad9f38e09dedf0b5fcb899db7f015da1c45d0f3f9ac1"
+    },
+    "src/stage-flat.js": {
+      "bytes": 20587,
+      "sha256": "b7a54783b175f65f9f0a27e28b39333a0f7c6731f150fe6d2f3e2c5b26537ff8"
+    },
+    "src/app.js": {
+      "bytes": 103443,
+      "sha256": "927bb42bfcb8c56204554f6935bea30f94b523420088fb31844f2386cad01c34"
+    },
+    "src/quality.js": {
+      "bytes": 15303,
+      "sha256": "2fa98e94a68298da092c511ed0fb9743f0026f6d3c80351068cf09a14eadd7bd"
+    },
+    "src/template.html": {
+      "bytes": 37010,
+      "sha256": "749d4cadc25a33b975691029d8a248d2e671f884404cd0c4e638ef50c7e4a976"
+    },
+    "src/ensemble.js": {
+      "bytes": 11399,
+      "sha256": "3923c177dc5348071952426a5ec179bae60ee3f87347c45af72b17840d9e8a42"
+    },
+    "src/performer-art.js": {
+      "bytes": 15922,
+      "sha256": "c1b6ba1667433d070dc0684542f343ba39ae1646fcfd94c3f1e6b3519a57c807"
+    },
+    "build.py": {
+      "bytes": 10699,
+      "sha256": "c24cff8b8e30f33f9034d6a3cf5bfe4d2eaee1f0e148b2a06e1725f392918fa6"
+    },
+    "tools/build_three.mjs": {
+      "bytes": 1178,
+      "sha256": "0559a740cbc54805532c40ddda3cc679e76df8ea491ec9851cff7aadb8d69f5b"
+    },
+    "tools/check_interfaces.cjs": {
+      "bytes": 13752,
+      "sha256": "76b973951be016f2e616737117c2647b7ded0d0204d08d0fbdb28b8fdee2a563"
+    },
+    "tools/media_inventory.py": {
+      "bytes": 18252,
+      "sha256": "339d7a73c8ab1b0ad46e164027b269956f1597b2907fe17f0c65c07d0dbde46b"
+    },
+    "tools/check_project.py": {
+      "bytes": 4617,
+      "sha256": "23084f88a12b687165c52882b2d41d697b1de6cd3edd047c9bf4be7891d12777"
+    },
+    "tests/three_stage.py": {
+      "bytes": 19461,
+      "sha256": "cc37fb9e6e622d705650945224fa1f3f17fb92a28656e7476de048e9ad99115e"
+    },
+    "tests/three_glb.py": {
+      "bytes": 12706,
+      "sha256": "2e5738f026b7a11190ebd0d58fdd8dab6b3b1485140204ecddff41798e2d46fc"
+    },
+    "tests/texture_quality.py": {
+      "bytes": 16211,
+      "sha256": "164744add45102da22e12a17fd6263cb5b52086544e8aefb66a88b301f945dee"
+    },
+    "tests/flat_cast.py": {
+      "bytes": 6909,
+      "sha256": "d3a551f358ecbaa8b8cf3eef6f1d28f57d58f91c65783b0d654b5972047c1dca"
+    },
+    "vendor/three-source.json": {
+      "bytes": 621,
+      "sha256": "f4563cd3c08fec01bb125e40bb7f32461dadf3503c3a61f819c8018997935b92"
+    },
+    "vendor/three-runtime.js": {
+      "bytes": 769698,
+      "sha256": "b90cb2937e82f484955edf599995c915294fefbe14dd33bd63c8857fc1412e94"
+    }
+  },
+  "logs": {
+    "logic-final.log": {
+      "bytes": 251070,
+      "sha256": "19d39c47a732f982d3de86d85a4031fad1cc6218344ce7565afc343a1dbaca22"
+    },
+    "project-final.log": {
+      "bytes": 72515,
+      "sha256": "3d69280df656a859ec99afacc213979193f70fdfd3b88a4b4fde6987419d2008"
+    },
+    "code-final.log": {
+      "bytes": 1326,
+      "sha256": "7d7ea9b15ab642335fa794f91881aa11329094f03984eb1626e92cff64ea79c5"
+    },
+    "renderer-unit-final.log": {
+      "bytes": 4914,
+      "sha256": "7e48c30b484f0e7cecaf287aec41a23b9923a0c5d9b04d3b3a65599b9be3dc41"
+    },
+    "release-final.log": {
+      "bytes": 331,
+      "sha256": "2bf5f2617b5375fe45a12e02b78b1208dbe6b646c5aa7e8b7d7db6101c43d6c4"
+    },
+    "launcher-final.log": {
+      "bytes": 594,
+      "sha256": "e2da90430e210782a2e4364d9661cb893c97895dd7cb914aee37e6a1fadd8791"
+    },
+    "studio-pack-final.log": {
+      "bytes": 104,
+      "sha256": "8513079d742f9f2f6b7a4fe8c659727e5e758bcc9125de46da796ef9f14f1bf6"
+    },
+    "distributions-final.log": {
+      "bytes": 2063,
+      "sha256": "1189b4c38bbe60d2880bfc43b5176357985d07de2deebf78d1e79f1bc6908398"
+    },
+    "final-native-three.log": {
+      "bytes": 45242,
+      "sha256": "dfa61fdcce436e4b8eed5320c31f0295d45b2dae7dcf377cc5972f550c242997"
+    },
+    "final-flat.log": {
+      "bytes": 884,
+      "sha256": "de0cb86b3cf461052e81397f60bef6510ee677cc0f198865294f4cf97030da14"
+    },
+    "scene-matrix-final.log": {
+      "bytes": 2597,
+      "sha256": "7085f7d77af1a82085da787ef8fcdf0eb60da3a022d541f67b454f34147f4ea9"
+    },
+    "hud-matrix-final.log": {
+      "bytes": 1570,
+      "sha256": "7d63d7323d5c4178da8894b8d31ced3ed318ebe199fc7cb518425d21427f6417"
+    },
+    "playback-final.log": {
+      "bytes": 1505,
+      "sha256": "77807efe1862e3b4baf781387f90c43c0cc76571b4d67df82046c54b60f6840d"
+    },
+    "texture-final.log": {
+      "bytes": 4455,
+      "sha256": "52e7791111a9abc69a79b309b66c7eb245c353391b071d0c01bd41207dcc7bfe"
+    },
+    "real-catalogue.log": {
+      "bytes": 20712,
+      "sha256": "cda8cc485ea5fdf98e8bc401a7d02292882354799cebc5750d19752cf6671ed9"
+    },
+    "gallery-final.log": {
+      "bytes": 112,
+      "sha256": "060843154ec1f68fed8e362039aff9ff2e8eef050b2eebd9eccee1e2aac829a3"
+    },
+    "pack-final.log": {
+      "bytes": 326,
+      "sha256": "50153bf85ab0c1ea88ccc429d7c9e194e6efcd0d2285ab191197a1592922cfe2"
+    },
+    "atelier-build-final.log": {
+      "bytes": 68,
+      "sha256": "f1fb60f95c2866280a307197adaf2984fbd52d4512c2b08d10e9f18ed0ce2995"
+    }
+  },
+  "referenceResearch": {
+    "release": {
+      "tag": "r188",
+      "url": "https://github.com/mrdoob/three.js/releases/tag/r188",
+      "published_at": "2026-12-21T04:44:54Z",
+      "tag_object_sha": "8fdbde6ae66652f1fe0f5017cb3bf19cf41b1c33",
+      "commit": "ef8cc6431ec0caea30aa9326dcf5d55d83f77391",
+      "github_tag_verification": "unsigned"
+    },
+    "officialSourceFilesReviewed": 19,
+    "capabilities": [
+      {
+        "topic": "WebGL2",
+        "fact": "WebGLRenderer requires WebGL2; WebGL1 unsupported since r163. No current engine WebGL1 fallback.",
+        "source": "https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/src/renderers/WebGLRenderer.js#L60"
+      },
+      {
+        "topic": "Materials",
+        "fact": "MeshPhysicalMaterial extends MeshStandardMaterial with anisotropy, clearcoat, diffuse roughness, iridescence, transmission, IOR, dispersion, thickness/attenuation, sheen, specular controls and retroreflection. Most costly features disabled by default.",
+        "source": "https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/src/materials/MeshPhysicalMaterial.js"
+      },
+      {
+        "topic": "IBL",
+        "fact": "PMREMGenerator uses GGX-prefiltered radiance, accepts a scene, equirectangular map or cubemap. r188 returns WebGLCubeRenderTarget.",
+        "source": "https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/src/extras/PMREMGenerator.js"
+      },
+      {
+        "topic": "HDR",
+        "fact": "HDRLoader loads RGBE HDR. RGBELoader is a deprecated wrapper since r180. Procedural RoomEnvironment is an addon IBL source without an external HDR file.",
+        "sources": [
+          "https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/examples/jsm/loaders/HDRLoader.js",
+          "https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/examples/jsm/loaders/RGBELoader.js",
+          "https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/examples/jsm/environments/RoomEnvironment.js"
+        ]
+      },
+      {
+        "topic": "Shadows",
+        "fact": "Native Basic/PCF/VSM shadow maps. Default PCF. PCFSoft alias deprecated since r186 and redirected to PCF. VSM not supported for point lights.",
+        "sources": [
+          "https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/src/renderers/webgl/WebGLShadowMap.js",
+          "https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/src/constants.js"
+        ]
+      },
+      {
+        "topic": "Tone mapping",
+        "fact": "ACESFilmicToneMapping and Khronos NeutralToneMapping available. Default renderer tone mapping is NoToneMapping. OutputPass handles tone mapping and output color conversion after linear post-processing.",
+        "sources": [
+          "https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/src/constants.js",
+          "https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/src/renderers/shaders/ShaderChunk/tonemapping_pars_fragment.glsl.js",
+          "https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/examples/jsm/postprocessing/OutputPass.js"
+        ]
+      },
+      {
+        "topic": "MMD",
+        "fact": "MMDLoader absent in r188, confirmed official removal commit 7d1859d6c21a9046013c54373fbe140a163f76c3 from 2024-12-01. Native skinning shader linearly blends up to four bone matrices. PMX SDEF/QDEF, MMD morphs, IK and dynamics require an explicit compatibility layer.",
+        "sources": [
+          "https://github.com/mrdoob/three.js/commit/7d1859d6c21a9046013c54373fbe140a163f76c3",
+          "https://github.com/mrdoob/three.js/blob/ef8cc6431ec0caea30aa9326dcf5d55d83f77391/src/renderers/shaders/ShaderChunk/skinning_vertex.glsl.js"
+        ]
+      }
+    ]
+  },
+  "runtimeLibrary": {
+    "name": "Three.js",
+    "version": "0.188.0",
+    "license": "MIT",
+    "source": "https://github.com/mrdoob/three.js/tree/ef8cc6431ec0caea30aa9326dcf5d55d83f77391",
+    "commit": "ef8cc6431ec0caea30aa9326dcf5d55d83f77391",
+    "npmIntegrity": "sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==",
+    "builder": "tools/build_three.mjs",
+    "runtime": "vendor/three-runtime.js",
+    "runtimeSha256": "b90cb2937e82f484955edf599995c915294fefbe14dd33bd63c8857fc1412e94",
+    "licenseFile": "vendor/THREE-LICENSE.txt",
+    "use": "Offline optional WebGL2 renderer. No remote runtime request."
+  },
+  "tests": {
+    "logic": 1398,
+    "project": 298,
+    "interfaces": 7,
+    "rendererUnits": 20,
+    "three": 44,
+    "glb": 8,
+    "textureQuality": 65,
+    "flat": 15,
+    "distributions": 33,
+    "studioPack": 6,
+    "launcher": 10,
+    "playback": 22,
+    "gallery": 2
+  },
+  "native": {
+    "executionCodeSha": "1b268bb4146086e177b1a546d97c5e4d862327f5",
+    "executionDirty": true,
+    "build": "16502147e49d9d4788c13350e492c29215f8243fd98ee6a43c036f15afcac481",
+    "committedEquivalentBuild": "fe5de63d22e6dfe20f7aa43a716807a48b7bf6a0",
+    "renderer": "Chromium WebGL2 ANGLE SwiftShader",
+    "gpu": [
+      {
+        "vertices": 888,
+        "positionError": 2.384185791015625e-07,
+        "normalError": 0,
+        "sdefVertices": 888,
+        "qdefVertices": 0,
+        "glError": 0,
+        "kind": "SDEF"
+      },
+      {
+        "vertices": 888,
+        "positionError": 4.76837158203125e-07,
+        "normalError": 0,
+        "sdefVertices": 0,
+        "qdefVertices": 888,
+        "glError": 0,
+        "kind": "QDEF"
+      }
+    ],
+    "captures": [
+      {
+        "name": "procedural-webgl2",
+        "image": "8e799a7a9bf1a64becc01d15c550972fffdf724353e818aa93f0bc7dbd680b4b",
+        "pose": "fe6a167ed76f220d202bfa32de1f040c85202047b493f090028970b8118346de",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "webgl2",
+        "requested": "webgl2",
+        "three": null
+      },
+      {
+        "name": "procedural-three",
+        "image": "4bfb027a2ed84123f1f7b15f1c5a600e7b0d348c0a6a0bec35612290c050c5ef",
+        "pose": "fe6a167ed76f220d202bfa32de1f040c85202047b493f090028970b8118346de",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "three",
+        "requested": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 2,
+          "meshes": 209,
+          "instanceBatches": 6,
+          "instances": 50,
+          "geometries": 24,
+          "geometryBytes": 795888,
+          "textureBytes": 3407872,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 18,
+          "gpuSkinnedMeshes": 0,
+          "sdefVertices": 0,
+          "qdefVertices": 0,
+          "palettes": 0,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 430,
+          "triangles": 284032,
+          "instanceDraws": 6,
+          "shadowDraws": 215,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        }
+      },
+      {
+        "name": "procedural-three-economy",
+        "image": "815287c6e50abbf09b698493a0abb3fd6e1137c814c3238bdb08afe017c646b4",
+        "pose": "fe6a167ed76f220d202bfa32de1f040c85202047b493f090028970b8118346de",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "webgl2",
+        "requested": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 2,
+          "meshes": 209,
+          "instanceBatches": 6,
+          "instances": 50,
+          "geometries": 24,
+          "geometryBytes": 795888,
+          "textureBytes": 3407872,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 18,
+          "gpuSkinnedMeshes": 0,
+          "sdefVertices": 0,
+          "qdefVertices": 0,
+          "palettes": 0,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 430,
+          "triangles": 284032,
+          "instanceDraws": 6,
+          "shadowDraws": 215,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        }
+      },
+      {
+        "name": "procedural-three-balanced",
+        "image": "4bfb027a2ed84123f1f7b15f1c5a600e7b0d348c0a6a0bec35612290c050c5ef",
+        "pose": "fe6a167ed76f220d202bfa32de1f040c85202047b493f090028970b8118346de",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "three",
+        "requested": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 4,
+          "meshes": 209,
+          "instanceBatches": 6,
+          "instances": 50,
+          "geometries": 24,
+          "geometryBytes": 795888,
+          "textureBytes": 3407872,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 18,
+          "gpuSkinnedMeshes": 0,
+          "sdefVertices": 0,
+          "qdefVertices": 0,
+          "palettes": 0,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 430,
+          "triangles": 284032,
+          "instanceDraws": 6,
+          "shadowDraws": 215,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        }
+      },
+      {
+        "name": "procedural-restored",
+        "image": "8e799a7a9bf1a64becc01d15c550972fffdf724353e818aa93f0bc7dbd680b4b",
+        "pose": "fe6a167ed76f220d202bfa32de1f040c85202047b493f090028970b8118346de",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "webgl2",
+        "requested": "webgl2",
+        "three": null
+      },
+      {
+        "name": "lumi-webgl2",
+        "image": "0c27b3cc7c38ee44b6cee9765dce943996ed25f561c0a3c78166f55550270bf9",
+        "pose": "5c199716410e9df62fe181a6c7e074725f5234974d9c768fb7d78a28be773bfe",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "webgl2",
+        "requested": "webgl2",
+        "three": null
+      },
+      {
+        "name": "lumi-three-neutral",
+        "image": "79b6b0195a248f2cb2884d3da06128a3c7b1f287f277c8fdbb891e9001ce865a",
+        "pose": "5c199716410e9df62fe181a6c7e074725f5234974d9c768fb7d78a28be773bfe",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "three",
+        "requested": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 2,
+          "meshes": 13,
+          "instanceBatches": 4,
+          "instances": 134,
+          "geometries": 12,
+          "geometryBytes": 1741680,
+          "textureBytes": 5462,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 1,
+          "gpuSkinnedMeshes": 7,
+          "sdefVertices": 380,
+          "qdefVertices": 380,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 28,
+          "triangles": 130400,
+          "instanceDraws": 4,
+          "shadowDraws": 11,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        }
+      },
+      {
+        "name": "lumi-three-open",
+        "image": "866a58a8a872dc6c73c048d659b97e9c02398bdee54539b76844453d2a13ab51",
+        "pose": "5c199716410e9df62fe181a6c7e074725f5234974d9c768fb7d78a28be773bfe",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "three",
+        "requested": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 3,
+          "meshes": 13,
+          "instanceBatches": 4,
+          "instances": 134,
+          "geometries": 12,
+          "geometryBytes": 1741680,
+          "textureBytes": 5462,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 1,
+          "gpuSkinnedMeshes": 7,
+          "sdefVertices": 380,
+          "qdefVertices": 380,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 28,
+          "triangles": 130400,
+          "instanceDraws": 4,
+          "shadowDraws": 11,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        }
+      },
+      {
+        "name": "lumi-three-later",
+        "image": "f0fef2b10c0195e8944137be82a40f7170071c9829e27781b694317f8eb8233b",
+        "pose": "06298a0b65f39269bb0a4c431228aa9c9222dd2e37bc776875c29358b4899874",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "three",
+        "requested": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 4,
+          "meshes": 13,
+          "instanceBatches": 4,
+          "instances": 134,
+          "geometries": 12,
+          "geometryBytes": 1741680,
+          "textureBytes": 5462,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 1,
+          "gpuSkinnedMeshes": 7,
+          "sdefVertices": 380,
+          "qdefVertices": 380,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 28,
+          "triangles": 130400,
+          "instanceDraws": 4,
+          "shadowDraws": 11,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        }
+      },
+      {
+        "name": "lumi-three-rewind",
+        "image": "866a58a8a872dc6c73c048d659b97e9c02398bdee54539b76844453d2a13ab51",
+        "pose": "5c199716410e9df62fe181a6c7e074725f5234974d9c768fb7d78a28be773bfe",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "three",
+        "requested": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 5,
+          "meshes": 13,
+          "instanceBatches": 4,
+          "instances": 134,
+          "geometries": 12,
+          "geometryBytes": 1741680,
+          "textureBytes": 5462,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 1,
+          "gpuSkinnedMeshes": 7,
+          "sdefVertices": 380,
+          "qdefVertices": 380,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 28,
+          "triangles": 130400,
+          "instanceDraws": 4,
+          "shadowDraws": 11,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        }
+      },
+      {
+        "name": "lumi-before-backend-error",
+        "image": "0c27b3cc7c38ee44b6cee9765dce943996ed25f561c0a3c78166f55550270bf9",
+        "pose": "5c199716410e9df62fe181a6c7e074725f5234974d9c768fb7d78a28be773bfe",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "webgl2",
+        "requested": "webgl2",
+        "three": null
+      },
+      {
+        "name": "lumi-error-fallback",
+        "image": "0c27b3cc7c38ee44b6cee9765dce943996ed25f561c0a3c78166f55550270bf9",
+        "pose": "5c199716410e9df62fe181a6c7e074725f5234974d9c768fb7d78a28be773bfe",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "webgl2",
+        "requested": "three",
+        "three": null
+      },
+      {
+        "name": "sdef-webgl2",
+        "image": "0894a35a4a4722f0a0a9414eff329464015234caa95f2bf59dab634d29449240",
+        "pose": "fbfb312b381c64a8a02b4cf59306d62cc0fcd00f37d1e1fddb3ca9d774831b37",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "webgl2",
+        "requested": "webgl2",
+        "three": null
+      },
+      {
+        "name": "sdef-three",
+        "image": "2e56d7784ebfc848b979693b855c422d9f0d374f8f4bdd013b4010adc1cad025",
+        "pose": "fbfb312b381c64a8a02b4cf59306d62cc0fcd00f37d1e1fddb3ca9d774831b37",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "three",
+        "requested": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 2,
+          "meshes": 9,
+          "instanceBatches": 4,
+          "instances": 134,
+          "geometries": 8,
+          "geometryBytes": 187088,
+          "textureBytes": 0,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 0,
+          "gpuSkinnedMeshes": 3,
+          "sdefVertices": 888,
+          "qdefVertices": 0,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 20,
+          "triangles": 92440,
+          "instanceDraws": 4,
+          "shadowDraws": 7,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        }
+      },
+      {
+        "name": "qdef-webgl2",
+        "image": "ed454859901983e1295f2e7ea78f696c788efb2777c1c0f3b4d7ffbe3abb7e21",
+        "pose": "fbfb312b381c64a8a02b4cf59306d62cc0fcd00f37d1e1fddb3ca9d774831b37",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "webgl2",
+        "requested": "webgl2",
+        "three": null
+      },
+      {
+        "name": "qdef-three",
+        "image": "d64699fac0847d0e78cc12d4aaad1e3f29e9317c1c2c27ee1ac845e07d76db72",
+        "pose": "fbfb312b381c64a8a02b4cf59306d62cc0fcd00f37d1e1fddb3ca9d774831b37",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "three",
+        "requested": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 2,
+          "meshes": 9,
+          "instanceBatches": 4,
+          "instances": 134,
+          "geometries": 8,
+          "geometryBytes": 187088,
+          "textureBytes": 0,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 0,
+          "gpuSkinnedMeshes": 3,
+          "sdefVertices": 0,
+          "qdefVertices": 888,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 20,
+          "triangles": 92440,
+          "instanceDraws": 4,
+          "shadowDraws": 7,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        }
+      },
+      {
+        "name": "before-context-loss",
+        "image": "d64699fac0847d0e78cc12d4aaad1e3f29e9317c1c2c27ee1ac845e07d76db72",
+        "pose": "fbfb312b381c64a8a02b4cf59306d62cc0fcd00f37d1e1fddb3ca9d774831b37",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "three",
+        "requested": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 3,
+          "meshes": 9,
+          "instanceBatches": 4,
+          "instances": 134,
+          "geometries": 8,
+          "geometryBytes": 187088,
+          "textureBytes": 0,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 0,
+          "gpuSkinnedMeshes": 3,
+          "sdefVertices": 0,
+          "qdefVertices": 888,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 20,
+          "triangles": 92440,
+          "instanceDraws": 4,
+          "shadowDraws": 7,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        }
+      },
+      {
+        "name": "after-context-loss",
+        "image": "d64699fac0847d0e78cc12d4aaad1e3f29e9317c1c2c27ee1ac845e07d76db72",
+        "pose": "fbfb312b381c64a8a02b4cf59306d62cc0fcd00f37d1e1fddb3ca9d774831b37",
+        "sameContext": true,
+        "programNative": true,
+        "framebufferDefault": true,
+        "glError": 0,
+        "engine": "three",
+        "requested": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 2,
+          "meshes": 9,
+          "instanceBatches": 4,
+          "instances": 134,
+          "geometries": 8,
+          "geometryBytes": 187088,
+          "textureBytes": 0,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 0,
+          "gpuSkinnedMeshes": 3,
+          "sdefVertices": 0,
+          "qdefVertices": 888,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 20,
+          "triangles": 92440,
+          "instanceDraws": 4,
+          "shadowDraws": 7,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        }
+      }
+    ]
+  },
+  "textureQuality": {
+    "test": "tests/texture_quality.py",
+    "fixture": {
+      "model": "CC0 Lumi",
+      "modelSHA256": "a2fbde91a503faf350cf85c00c07d58e3a743b56554feedc3537113a079f30e2",
+      "textureSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57"
+    },
+    "states": {
+      "MMD": {
+        "imported": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2"
+        },
+        "pressure": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "restored": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "mobile": {
+          "textures": [
+            {
+              "anisotropy": 4,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "classic": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "high": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        }
+      },
+      "GLB": {
+        "imported": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2"
+        },
+        "pressure": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "restored": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "mobile": {
+          "textures": [
+            {
+              "anisotropy": 4,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "classic": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        },
+        "high": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "preserved": true
+        }
+      }
+    },
+    "build": "16502147e49d9d4788c13350e492c29215f8243fd98ee6a43c036f15afcac481",
+    "helper": "7bbcc5129e60e2426600ad9f38e09dedf0b5fcb899db7f015da1c45d0f3f9ac1",
+    "native": {
+      "capability": {
+        "supported": true,
+        "maximum": 16,
+        "extension": "EXT_texture_filter_anisotropic"
+      },
+      "pngSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+      "glbSHA256": "805073e46b8108d313d5ecd312d069ef4f784c6ca8bfb45d96d43afe359b611d",
+      "renderer": "WebKit WebGL",
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)"
+    },
+    "browser": "156.0.8078.79",
+    "renderProfiles": {
+      "MMD": {
+        "pressure": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            2
+          ],
+          "cachedBudget": 1,
+          "budgetLevel": 2,
+          "forcedTier": 0
+        },
+        "pressure_unchanged": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 0,
+          "tiers": [],
+          "cachedBudget": 1,
+          "budgetLevel": 2,
+          "forcedTier": 0
+        },
+        "recovery": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "mobile": {
+          "textures": [
+            {
+              "anisotropy": 4,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 4,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "reduced": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 1,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "high": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "classic": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 1,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "high_again": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 32,
+              "height": 32,
+              "blobBytes": 3090,
+              "blobSHA256": "cefa1859367a3e705a2ffae9c93e9e381042132e3284c4b978671c3eaaed3d57",
+              "decodedSHA256": "087e988c6a6b54e8d2c380498004834ea6f325844e8dc6c8d845af6a8456c34a"
+            }
+          ],
+          "bytes": 5460,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        }
+      },
+      "GLB": {
+        "pressure": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            2
+          ],
+          "cachedBudget": 1,
+          "budgetLevel": 2,
+          "forcedTier": 0
+        },
+        "pressure_unchanged": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 0,
+          "tiers": [],
+          "cachedBudget": 1,
+          "budgetLevel": 2,
+          "forcedTier": 0
+        },
+        "recovery": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "mobile": {
+          "textures": [
+            {
+              "anisotropy": 4,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 4,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "reduced": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 1,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "high": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "classic": {
+          "textures": [
+            {
+              "anisotropy": 1,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 1,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        },
+        "high_again": {
+          "textures": [
+            {
+              "anisotropy": 8,
+              "minFilter": 9987,
+              "width": 128,
+              "height": 64,
+              "blobBytes": 638,
+              "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+              "decodedSHA256": null
+            }
+          ],
+          "bytes": 43692,
+          "reductions": 0,
+          "maximum": 16,
+          "supported": true,
+          "engine": "webgl2",
+          "rendered": true,
+          "applied": 1,
+          "tiers": [
+            0
+          ],
+          "cachedBudget": 8,
+          "budgetLevel": 0,
+          "forcedTier": 0
+        }
+      }
+    },
+    "contextRestoration": {
+      "textures": [
+        {
+          "anisotropy": 8,
+          "minFilter": 9987,
+          "width": 128,
+          "height": 64,
+          "blobBytes": 638,
+          "blobSHA256": "907923fd136439f7354998f9985e52b7d8a10d2b0520d3845423b8daf8bf347c",
+          "decodedSHA256": null
+        }
+      ],
+      "bytes": 43692,
+      "reductions": 0,
+      "maximum": 16,
+      "supported": true,
+      "engine": "webgl2"
+    }
+  },
+  "glb": {
+    "test": "tests/three_glb.py",
+    "fixture": "locally generated PNG quad",
+    "states": {
+      "opaque": {
+        "pixelSHA256": "d612a8ba31ddb688e6437c53378292d33ad87e147be22da0f7c4facb05b27329",
+        "fixtureSHA256": "0f42bce52fc34db0184c5adb40a6b6679bf71bdc9a4ed9939758575bf1363fd5",
+        "native": {
+          "alphaMode": "OPAQUE",
+          "alphaCutoff": 0.43,
+          "color": [
+            0.7,
+            0.45,
+            0.2,
+            0.75
+          ],
+          "pbr": [
+            0.37,
+            0.23
+          ],
+          "normal": true,
+          "normalScale": 0.6
+        },
+        "material": {
+          "color": [
+            0.7,
+            0.45,
+            0.2
+          ],
+          "opacity": 1,
+          "alphaTest": 0,
+          "transparent": false,
+          "depthWrite": true,
+          "roughness": 0.37,
+          "metalness": 0.23,
+          "normal": true,
+          "normalScale": [
+            0.6,
+            0.6
+          ],
+          "mapSpace": "srgb",
+          "normalSpace": "",
+          "compiledNormal": true
+        },
+        "engine": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 4,
+          "meshes": 1,
+          "instanceBatches": 4,
+          "instances": 60,
+          "geometries": 5,
+          "geometryBytes": 69736,
+          "textureBytes": 65536,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 1,
+          "gpuSkinnedMeshes": 0,
+          "sdefVertices": 0,
+          "qdefVertices": 0,
+          "palettes": 0,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 0,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 5,
+          "triangles": 11494,
+          "instanceDraws": 4,
+          "shadowDraws": 0,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        },
+        "programs": 2,
+        "sameContext": true,
+        "framebufferDefault": true,
+        "glError": 0
+      },
+      "mask": {
+        "pixelSHA256": "a6ab368d7190cfa5c9ab32bbdc60eecc08cb891c69b16a68f3597ad2d9702606",
+        "fixtureSHA256": "5d543145fa4cc3cd8794c7f9dfb1ddbddb2b69d677c9afb0e5da0efb23c98aaf",
+        "native": {
+          "alphaMode": "MASK",
+          "alphaCutoff": 0.43,
+          "color": [
+            0.7,
+            0.45,
+            0.2,
+            0.75
+          ],
+          "pbr": [
+            0.37,
+            0.23
+          ],
+          "normal": true,
+          "normalScale": 0.6
+        },
+        "material": {
+          "color": [
+            0.7,
+            0.45,
+            0.2
+          ],
+          "opacity": 0.75,
+          "alphaTest": 0.43,
+          "transparent": false,
+          "depthWrite": true,
+          "roughness": 0.37,
+          "metalness": 0.23,
+          "normal": true,
+          "normalScale": [
+            0.6,
+            0.6
+          ],
+          "mapSpace": "srgb",
+          "normalSpace": "",
+          "compiledNormal": true
+        },
+        "engine": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 7,
+          "meshes": 1,
+          "instanceBatches": 4,
+          "instances": 60,
+          "geometries": 5,
+          "geometryBytes": 69736,
+          "textureBytes": 65536,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 1,
+          "gpuSkinnedMeshes": 0,
+          "sdefVertices": 0,
+          "qdefVertices": 0,
+          "palettes": 0,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 0,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 5,
+          "triangles": 11494,
+          "instanceDraws": 4,
+          "shadowDraws": 0,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        },
+        "programs": 2,
+        "sameContext": true,
+        "framebufferDefault": true,
+        "glError": 0
+      },
+      "blend": {
+        "pixelSHA256": "f2acd283154def0392aa1170f61d9a24aab614a5fc3c76509795dff94cf1507a",
+        "fixtureSHA256": "d08e6912f4c5ba7d3714c7ff46ad455498ee2dcc244efa8388e7e8abe1b0bc62",
+        "native": {
+          "alphaMode": "BLEND",
+          "alphaCutoff": 0.43,
+          "color": [
+            0.7,
+            0.45,
+            0.2,
+            0.75
+          ],
+          "pbr": [
+            0.37,
+            0.23
+          ],
+          "normal": true,
+          "normalScale": 0.6
+        },
+        "material": {
+          "color": [
+            0.7,
+            0.45,
+            0.2
+          ],
+          "opacity": 0.75,
+          "alphaTest": 0,
+          "transparent": true,
+          "depthWrite": false,
+          "roughness": 0.37,
+          "metalness": 0.23,
+          "normal": true,
+          "normalScale": [
+            0.6,
+            0.6
+          ],
+          "mapSpace": "srgb",
+          "normalSpace": "",
+          "compiledNormal": true
+        },
+        "engine": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 10,
+          "meshes": 1,
+          "instanceBatches": 4,
+          "instances": 60,
+          "geometries": 5,
+          "geometryBytes": 69736,
+          "textureBytes": 65536,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 1,
+          "gpuSkinnedMeshes": 0,
+          "sdefVertices": 0,
+          "qdefVertices": 0,
+          "palettes": 0,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 0,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 5,
+          "triangles": 11494,
+          "instanceDraws": 4,
+          "shadowDraws": 0,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        },
+        "programs": 2,
+        "sameContext": true,
+        "framebufferDefault": true,
+        "glError": 0
+      },
+      "mask-high": {
+        "pixelSHA256": "56748dd405f34d91c78127c8c3bad0721f9547808a3a86fcc1817e929e8f87c0",
+        "fixtureSHA256": "0531957e2486ee0f09cd6dc73c8c9071d04144ccafe83a058b37b925d47a12b4",
+        "native": {
+          "alphaMode": "MASK",
+          "alphaCutoff": 0.7,
+          "color": [
+            0.7,
+            0.45,
+            0.2,
+            0.75
+          ],
+          "pbr": [
+            0.37,
+            0.23
+          ],
+          "normal": true,
+          "normalScale": 0.6
+        },
+        "material": {
+          "color": [
+            0.7,
+            0.45,
+            0.2
+          ],
+          "opacity": 0.75,
+          "alphaTest": 0.7,
+          "transparent": false,
+          "depthWrite": true,
+          "roughness": 0.37,
+          "metalness": 0.23,
+          "normal": true,
+          "normalScale": [
+            0.6,
+            0.6
+          ],
+          "mapSpace": "srgb",
+          "normalSpace": "",
+          "compiledNormal": true
+        },
+        "engine": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 13,
+          "meshes": 1,
+          "instanceBatches": 4,
+          "instances": 60,
+          "geometries": 5,
+          "geometryBytes": 69736,
+          "textureBytes": 65536,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 1,
+          "gpuSkinnedMeshes": 0,
+          "sdefVertices": 0,
+          "qdefVertices": 0,
+          "palettes": 0,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 0,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 5,
+          "triangles": 11494,
+          "instanceDraws": 4,
+          "shadowDraws": 0,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        },
+        "programs": 2,
+        "sameContext": true,
+        "framebufferDefault": true,
+        "glError": 0
+      },
+      "normal-uv1": {
+        "pixelSHA256": "4ce394c3fa83e4a93fcf1d838b1c2a32ca10050a213ee716b8f43ec417285511",
+        "fixtureSHA256": "aa387935d557f09af529793a3d7bd77d14489b9f29a238370282e05aa711f6a9",
+        "native": {
+          "alphaMode": "OPAQUE",
+          "alphaCutoff": 0.43,
+          "color": [
+            0.7,
+            0.45,
+            0.2,
+            0.75
+          ],
+          "pbr": [
+            0.37,
+            0.23
+          ],
+          "normal": false,
+          "normalScale": 0.6
+        },
+        "material": {
+          "color": [
+            0.7,
+            0.45,
+            0.2
+          ],
+          "opacity": 1,
+          "alphaTest": 0,
+          "transparent": false,
+          "depthWrite": true,
+          "roughness": 0.37,
+          "metalness": 0.23,
+          "normal": false,
+          "normalScale": [
+            0.6,
+            0.6
+          ],
+          "mapSpace": "srgb",
+          "normalSpace": null,
+          "compiledNormal": false
+        },
+        "engine": "three",
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 16,
+          "meshes": 1,
+          "instanceBatches": 4,
+          "instances": 60,
+          "geometries": 5,
+          "geometryBytes": 69736,
+          "textureBytes": 32768,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 1,
+          "gpuSkinnedMeshes": 0,
+          "sdefVertices": 0,
+          "qdefVertices": 0,
+          "palettes": 0,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 0,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 5,
+          "triangles": 11494,
+          "instanceDraws": 4,
+          "shadowDraws": 0,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        },
+        "programs": 2,
+        "sameContext": true,
+        "framebufferDefault": true,
+        "glError": 0
+      }
+    },
+    "build": "16502147e49d9d4788c13350e492c29215f8243fd98ee6a43c036f15afcac481",
+    "bridge": "1e44b62bd5ea8f5ca9fe7a600d08d13795f0b044d97bbce8d79952d64cc79c54",
+    "vendor": {
+      "name": "Three.js",
+      "version": "0.188.0",
+      "license": "MIT",
+      "source": "https://github.com/mrdoob/three.js/tree/ef8cc6431ec0caea30aa9326dcf5d55d83f77391",
+      "commit": "ef8cc6431ec0caea30aa9326dcf5d55d83f77391",
+      "npmIntegrity": "sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==",
+      "builder": "tools/build_three.mjs",
+      "runtime": "vendor/three-runtime.js",
+      "runtimeSha256": "b90cb2937e82f484955edf599995c915294fefbe14dd33bd63c8857fc1412e94",
+      "licenseFile": "vendor/THREE-LICENSE.txt",
+      "use": "Offline optional WebGL2 renderer. No remote runtime request."
+    },
+    "browser": "156.0.8078.79",
+    "fixtureMetadata": {
+      "basePNG": "27e2a7672907cd8b4935c7e89672a7eb8e097b419ec085ba7eb6cca398ea211b",
+      "normalPNG": "12effde31ec3d95a2e4860fdcf43ca8f6b7508d5cfae2c4962d75109bc2c1fee",
+      "width": 480,
+      "height": 360
+    },
+    "differences": {
+      "opaque / mask": {
+        "changed": 15034,
+        "peak": 225,
+        "total": 3764228
+      },
+      "opaque / blend": {
+        "changed": 44383,
+        "peak": 212,
+        "total": 5798528
+      },
+      "mask / blend": {
+        "changed": 44037,
+        "peak": 113,
+        "total": 2522584
+      },
+      "mask / mask-high": {
+        "changed": 14957,
+        "peak": 216,
+        "total": 2713946
+      },
+      "opaque / normal-uv1": {
+        "changed": 44382,
+        "peak": 79,
+        "total": 4077117
+      }
+    }
+  },
+  "flat": {
+    "checks": 15,
+    "unique": 32,
+    "expected": 32,
+    "preserved": 16,
+    "preservedExpected": 16,
+    "referenceSha256": "f8c7b739ce911b784e6421d34133ad0be87f6d4fd22a00d94700b3f52f8cf220"
+  },
+  "classic": {
+    "build": "16502147e49d9d4788c13350e492c29215f8243fd98ee6a43c036f15afcac481",
+    "referenceCommit": "ea1c815",
+    "referenceBuild": "61d87a5929a91331b699005c4a5582e312a84abf821460fa915091f5b4bfd8ba",
+    "scene": [
+      {
+        "stage": "arena",
+        "camera": "front",
+        "dance": "pose",
+        "t": 2.2,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 208,
+        "classic": 208,
+        "enhanced": 230
+      },
+      {
+        "stage": "arena",
+        "camera": "high",
+        "dance": "step",
+        "t": 3.3,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 208,
+        "classic": 208
+      },
+      {
+        "stage": "arena",
+        "camera": "close",
+        "dance": "clap",
+        "t": 4.5,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 208,
+        "classic": 208
+      },
+      {
+        "stage": "arena",
+        "camera": "wide",
+        "dance": "wave",
+        "t": 6.6,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 208,
+        "classic": 208
+      },
+      {
+        "stage": "arena",
+        "camera": "orbit",
+        "dance": "idol",
+        "t": 8.4,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 208,
+        "classic": 208
+      },
+      {
+        "stage": "rooftop",
+        "camera": "front",
+        "dance": "pose",
+        "t": 2.2,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 288,
+        "classic": 288,
+        "enhanced": 230
+      },
+      {
+        "stage": "rooftop",
+        "camera": "high",
+        "dance": "step",
+        "t": 3.3,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 288,
+        "classic": 288
+      },
+      {
+        "stage": "rooftop",
+        "camera": "close",
+        "dance": "clap",
+        "t": 4.5,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 288,
+        "classic": 288
+      },
+      {
+        "stage": "rooftop",
+        "camera": "wide",
+        "dance": "wave",
+        "t": 6.6,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 288,
+        "classic": 288
+      },
+      {
+        "stage": "rooftop",
+        "camera": "orbit",
+        "dance": "idol",
+        "t": 8.4,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 288,
+        "classic": 288
+      },
+      {
+        "stage": "sakura",
+        "camera": "front",
+        "dance": "pose",
+        "t": 2.2,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 138,
+        "classic": 138,
+        "enhanced": 224
+      },
+      {
+        "stage": "sakura",
+        "camera": "high",
+        "dance": "step",
+        "t": 3.3,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 138,
+        "classic": 138
+      },
+      {
+        "stage": "sakura",
+        "camera": "close",
+        "dance": "clap",
+        "t": 4.5,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 138,
+        "classic": 138
+      },
+      {
+        "stage": "sakura",
+        "camera": "wide",
+        "dance": "wave",
+        "t": 6.6,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 138,
+        "classic": 138
+      },
+      {
+        "stage": "sakura",
+        "camera": "orbit",
+        "dance": "idol",
+        "t": 8.4,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 138,
+        "classic": 138
+      },
+      {
+        "stage": "orbital",
+        "camera": "front",
+        "dance": "pose",
+        "t": 2.2,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 240,
+        "classic": 240,
+        "enhanced": 224
+      },
+      {
+        "stage": "orbital",
+        "camera": "high",
+        "dance": "step",
+        "t": 3.3,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 240,
+        "classic": 240
+      },
+      {
+        "stage": "orbital",
+        "camera": "close",
+        "dance": "clap",
+        "t": 4.5,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 240,
+        "classic": 240
+      },
+      {
+        "stage": "orbital",
+        "camera": "wide",
+        "dance": "wave",
+        "t": 6.6,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 240,
+        "classic": 240
+      },
+      {
+        "stage": "orbital",
+        "camera": "orbit",
+        "dance": "idol",
+        "t": 8.4,
+        "changed": 0,
+        "peak": 0,
+        "baseline": 240,
+        "classic": 240
+      }
+    ],
+    "hud": [
+      {
+        "width": 320,
+        "height": 568,
+        "take": "lead",
+        "judgment": "",
+        "reference": "124f6aab660637fc61329a15b904ba7349ecc8d377244b148be29fa367937241",
+        "build": "124f6aab660637fc61329a15b904ba7349ecc8d377244b148be29fa367937241",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "take": "hold",
+        "judgment": "FINE · AVANCE",
+        "reference": "94be723c6bf4a010aa4a4d8fc0c018426941a5898838b7030a8d78c18e33f64f",
+        "build": "94be723c6bf4a010aa4a4d8fc0c018426941a5898838b7030a8d78c18e33f64f",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "take": "late",
+        "judgment": "COOL · RETARD",
+        "reference": "c30833de44a842155f4327cb5f513f04c6d978db14c968a71c3c50c74a625c6e",
+        "build": "c30833de44a842155f4327cb5f513f04c6d978db14c968a71c3c50c74a625c6e",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "take": "slide",
+        "judgment": "COOL · RETARD",
+        "reference": "3fa5d7c19075b5c77638dc573206a5f0dd6e38e54d1b8fe41e7cc0fb48100d42",
+        "build": "3fa5d7c19075b5c77638dc573206a5f0dd6e38e54d1b8fe41e7cc0fb48100d42",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "take": "miss",
+        "judgment": "MISS",
+        "reference": "f1f1ed038bb0d27e94ce6b3ee1271dc0bd593ca19bb78adef4fe81671f369ddc",
+        "build": "f1f1ed038bb0d27e94ce6b3ee1271dc0bd593ca19bb78adef4fe81671f369ddc",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 320,
+        "height": 568,
+        "take": "concert",
+        "judgment": "COOL",
+        "reference": "927eacd831dd4990fb0ae73532fb0040b49347b02158c96d02ab81e9de9e3efd",
+        "build": "927eacd831dd4990fb0ae73532fb0040b49347b02158c96d02ab81e9de9e3efd",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "take": "lead",
+        "judgment": "",
+        "reference": "5fd7f513a9d9ea5b53db32d8a13707b38d180c3fe7b21910ccee415f8f6cb287",
+        "build": "5fd7f513a9d9ea5b53db32d8a13707b38d180c3fe7b21910ccee415f8f6cb287",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "take": "hold",
+        "judgment": "FINE · AVANCE",
+        "reference": "a2021a613edfab0b7adfa92f53060514f79f3a0b955b485ba3c5d519dd15807c",
+        "build": "a2021a613edfab0b7adfa92f53060514f79f3a0b955b485ba3c5d519dd15807c",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "take": "late",
+        "judgment": "COOL · RETARD",
+        "reference": "e47357abc23a16076c8a6c04325548e4853382fa30b6175d55330d726ac03bd9",
+        "build": "e47357abc23a16076c8a6c04325548e4853382fa30b6175d55330d726ac03bd9",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "take": "slide",
+        "judgment": "COOL · RETARD",
+        "reference": "8292d38341489209681754345cfb696e3e6e6fdb651206c1ee22b8140c5cd110",
+        "build": "8292d38341489209681754345cfb696e3e6e6fdb651206c1ee22b8140c5cd110",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "take": "miss",
+        "judgment": "MISS",
+        "reference": "f6221ee599f05e7995fbb768dd1ea13c774d2ea5af0ceb52321e4dd14a6df3ac",
+        "build": "f6221ee599f05e7995fbb768dd1ea13c774d2ea5af0ceb52321e4dd14a6df3ac",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 390,
+        "height": 844,
+        "take": "concert",
+        "judgment": "COOL",
+        "reference": "7df9a757fb111263afe065124b368f64a28f23a5543109148f94354775b2e6da",
+        "build": "7df9a757fb111263afe065124b368f64a28f23a5543109148f94354775b2e6da",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "take": "lead",
+        "judgment": "",
+        "reference": "b6db1234b2a57cf7d81956adff2dbf3dda6351e9f26f9e237829ea3aa53ba100",
+        "build": "b6db1234b2a57cf7d81956adff2dbf3dda6351e9f26f9e237829ea3aa53ba100",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "take": "hold",
+        "judgment": "FINE · AVANCE",
+        "reference": "68b16c70c3e7dda5cf7877bd4ce2c028ea67fee24375a2b4ef674461ccb08d6a",
+        "build": "68b16c70c3e7dda5cf7877bd4ce2c028ea67fee24375a2b4ef674461ccb08d6a",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "take": "late",
+        "judgment": "COOL · RETARD",
+        "reference": "b15b2c0cbfa9fba7cbece7991affa082c3ee650e515a8e0bb561cde812ac69a6",
+        "build": "b15b2c0cbfa9fba7cbece7991affa082c3ee650e515a8e0bb561cde812ac69a6",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "take": "slide",
+        "judgment": "COOL · RETARD",
+        "reference": "d9a21a879f36ab9b2c3c67e35ab39dce87743daeb1904bb3605b78839a1d1d49",
+        "build": "d9a21a879f36ab9b2c3c67e35ab39dce87743daeb1904bb3605b78839a1d1d49",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "take": "miss",
+        "judgment": "MISS",
+        "reference": "678d175728e004e1f4061f1894e7bb0d3627842a52f7d8ce5abd0e7726ca00b3",
+        "build": "678d175728e004e1f4061f1894e7bb0d3627842a52f7d8ce5abd0e7726ca00b3",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 568,
+        "height": 320,
+        "take": "concert",
+        "judgment": "COOL",
+        "reference": "c9e5f9bb9407745d8c57bf6f659ad8819d4e7b1e8b7647a345a7b5a093547ae0",
+        "build": "c9e5f9bb9407745d8c57bf6f659ad8819d4e7b1e8b7647a345a7b5a093547ae0",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 800,
+        "height": 520,
+        "take": "lead",
+        "judgment": "",
+        "reference": "c795a8743239f8d3769db5d38423d4618adb4d85c5b31852c20c34af0ae5dd45",
+        "build": "c795a8743239f8d3769db5d38423d4618adb4d85c5b31852c20c34af0ae5dd45",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 800,
+        "height": 520,
+        "take": "hold",
+        "judgment": "FINE · AVANCE",
+        "reference": "032369492356c8745cd0bb66f107fae5643e12efc452ba572e10887d727e1826",
+        "build": "032369492356c8745cd0bb66f107fae5643e12efc452ba572e10887d727e1826",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 800,
+        "height": 520,
+        "take": "late",
+        "judgment": "COOL · RETARD",
+        "reference": "fcde31626460f8b4692a142e4f9b81eff53233c1b10944f748c2d89bc7e75436",
+        "build": "fcde31626460f8b4692a142e4f9b81eff53233c1b10944f748c2d89bc7e75436",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 800,
+        "height": 520,
+        "take": "slide",
+        "judgment": "COOL · RETARD",
+        "reference": "ffaa76f1e962c0b093802b18c1422d3e23be177a918cbc9ecc332a2ed4cead11",
+        "build": "ffaa76f1e962c0b093802b18c1422d3e23be177a918cbc9ecc332a2ed4cead11",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 800,
+        "height": 520,
+        "take": "miss",
+        "judgment": "MISS",
+        "reference": "a03de07bb1d45b6c8c73fb0fe6aff1e6beff6f4b173e13ea23da15dacd793eaa",
+        "build": "a03de07bb1d45b6c8c73fb0fe6aff1e6beff6f4b173e13ea23da15dacd793eaa",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 800,
+        "height": 520,
+        "take": "concert",
+        "judgment": "COOL",
+        "reference": "7c6fca6874d23e7145d9a63bb9f0e629990bc23f616dfefbd16d5553bebb9b00",
+        "build": "7c6fca6874d23e7145d9a63bb9f0e629990bc23f616dfefbd16d5553bebb9b00",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "take": "lead",
+        "judgment": "",
+        "reference": "66bac6398defd3b5ca69133456eced4b0942601fd76991519d7f69dace0f15b2",
+        "build": "66bac6398defd3b5ca69133456eced4b0942601fd76991519d7f69dace0f15b2",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "take": "hold",
+        "judgment": "FINE · AVANCE",
+        "reference": "2ef933e3acd20d53eb51d472a9b7e8b2b977f1c1292843581744e21cf1a161e2",
+        "build": "2ef933e3acd20d53eb51d472a9b7e8b2b977f1c1292843581744e21cf1a161e2",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "take": "late",
+        "judgment": "COOL · RETARD",
+        "reference": "edd16af148e99608d937deabf314d940446355ced5107a337d2317c2da2f92e1",
+        "build": "edd16af148e99608d937deabf314d940446355ced5107a337d2317c2da2f92e1",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "take": "slide",
+        "judgment": "COOL · RETARD",
+        "reference": "4532e13e47a2e972957d2f0d2f2cf6b2c1cc964e2c048341c6edf89a72bc544c",
+        "build": "4532e13e47a2e972957d2f0d2f2cf6b2c1cc964e2c048341c6edf89a72bc544c",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "take": "miss",
+        "judgment": "MISS",
+        "reference": "9020f7706db5dd935ce971eee8c7cdac979657f3867b38b4d702ddbc062f7e36",
+        "build": "9020f7706db5dd935ce971eee8c7cdac979657f3867b38b4d702ddbc062f7e36",
+        "changed": 0,
+        "peak": 0
+      },
+      {
+        "width": 1280,
+        "height": 720,
+        "take": "concert",
+        "judgment": "COOL",
+        "reference": "0866cf78dbb7103c0311dffa3ac7c52ed97e6b4ad4a628bb37a66869f9b47ef7",
+        "build": "0866cf78dbb7103c0311dffa3ac7c52ed97e6b4ad4a628bb37a66869f9b47ef7",
+        "changed": 0,
+        "peak": 0
+      }
+    ]
+  },
+  "authorModels": {
+    "build": "faa2b8a5add003acbae826b240cc59f255b7d5d4d088bbcb971ac376055d8f22",
+    "models": [
+      {
+        "id": "miku",
+        "name": "miku/Appearance Miku_BDEF_mod-v04.pmx",
+        "vertices": 22509,
+        "bones": 138,
+        "morphs": 45,
+        "warnings": [
+          "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Sphère sans texture associée, réflexion ignorée.",
+          "Dynamique secondaire expérimentale, sans Bullet."
+        ],
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 4,
+          "meshes": 19,
+          "instanceBatches": 6,
+          "instances": 129,
+          "geometries": 20,
+          "geometryBytes": 2868556,
+          "textureBytes": 19573422,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 13,
+          "gpuSkinnedMeshes": 13,
+          "sdefVertices": 4211,
+          "qdefVertices": 0,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 57,
+          "triangles": 141369,
+          "instanceDraws": 6,
+          "shadowDraws": 19,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        },
+        "triangles": 141369,
+        "draws": 57,
+        "preserved": true,
+        "animated": true
+      },
+      {
+        "id": "gumi",
+        "name": "gumi/GUMI_V3.pmx",
+        "vertices": 23385,
+        "bones": 111,
+        "morphs": 23,
+        "warnings": [
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Dynamique secondaire expérimentale, sans Bullet."
+        ],
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 5,
+          "meshes": 22,
+          "instanceBatches": 6,
+          "instances": 129,
+          "geometries": 23,
+          "geometryBytes": 2977624,
+          "textureBytes": 12582918,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 16,
+          "gpuSkinnedMeshes": 16,
+          "sdefVertices": 0,
+          "qdefVertices": 0,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 66,
+          "triangles": 145860,
+          "instanceDraws": 6,
+          "shadowDraws": 22,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        },
+        "triangles": 145860,
+        "draws": 66,
+        "preserved": true,
+        "animated": true
+      },
+      {
+        "id": "kaito",
+        "name": "kaito/kaito.pmd",
+        "vertices": 7133,
+        "bones": 106,
+        "morphs": 24,
+        "warnings": [
+          "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Dynamique secondaire expérimentale, sans Bullet."
+        ],
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 4,
+          "meshes": 21,
+          "instanceBatches": 6,
+          "instances": 129,
+          "geometries": 22,
+          "geometryBytes": 4572704,
+          "textureBytes": 5462,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 1,
+          "gpuSkinnedMeshes": 15,
+          "sdefVertices": 0,
+          "qdefVertices": 0,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 49,
+          "triangles": 55440,
+          "instanceDraws": 6,
+          "shadowDraws": 21,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        },
+        "triangles": 55440,
+        "draws": 49,
+        "preserved": true,
+        "animated": true
+      },
+      {
+        "id": "len",
+        "name": "len/YYB式鏡音レンv1.00.pmx",
+        "vertices": 37619,
+        "bones": 167,
+        "morphs": 131,
+        "warnings": [
+          "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Sphère sans texture associée, réflexion ignorée.",
+          "Dynamique secondaire expérimentale, sans Bullet."
+        ],
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 5,
+          "meshes": 26,
+          "instanceBatches": 6,
+          "instances": 129,
+          "geometries": 27,
+          "geometryBytes": 4654388,
+          "textureBytes": 85506479,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 20,
+          "gpuSkinnedMeshes": 20,
+          "sdefVertices": 1348,
+          "qdefVertices": 0,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 75,
+          "triangles": 194443,
+          "instanceDraws": 6,
+          "shadowDraws": 23,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        },
+        "triangles": 194443,
+        "draws": 75,
+        "preserved": true,
+        "animated": true
+      },
+      {
+        "id": "luka",
+        "name": "luka/TDA Pop idol Luka.pmx",
+        "vertices": 56374,
+        "bones": 428,
+        "morphs": 68,
+        "warnings": [
+          "Axes locaux dégénérés, repère standard · アホ毛２",
+          "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+          "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Dynamique secondaire expérimentale, sans Bullet.",
+          "Texture manquante : sp/spa1.png"
+        ],
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 5,
+          "meshes": 37,
+          "instanceBatches": 6,
+          "instances": 129,
+          "geometries": 38,
+          "geometryBytes": 6397560,
+          "textureBytes": 92449457,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 31,
+          "gpuSkinnedMeshes": 31,
+          "sdefVertices": 242,
+          "qdefVertices": 0,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 110,
+          "triangles": 143018,
+          "instanceDraws": 6,
+          "shadowDraws": 36,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        },
+        "triangles": 143018,
+        "draws": 110,
+        "preserved": true,
+        "animated": true
+      },
+      {
+        "id": "meiko",
+        "name": "meiko/MEIKO.pmd",
+        "vertices": 6908,
+        "bones": 99,
+        "morphs": 42,
+        "warnings": [
+          "Dégradés toon partagés adaptés à la scène. Les rampes locales remplacent ces dégradés.",
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Dynamique secondaire expérimentale, sans Bullet."
+        ],
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 4,
+          "meshes": 23,
+          "instanceBatches": 6,
+          "instances": 129,
+          "geometries": 24,
+          "geometryBytes": 4930340,
+          "textureBytes": 87382,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 1,
+          "gpuSkinnedMeshes": 17,
+          "sdefVertices": 0,
+          "qdefVertices": 0,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 53,
+          "triangles": 54886,
+          "instanceDraws": 6,
+          "shadowDraws": 23,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        },
+        "triangles": 54886,
+        "draws": 53,
+        "preserved": true,
+        "animated": true
+      },
+      {
+        "id": "rin",
+        "name": "rin/White.pmx",
+        "vertices": 40876,
+        "bones": 373,
+        "morphs": 133,
+        "warnings": [
+          "SDEF/QDEF pour les os rigides. Les sommets liés à une échelle ou à une déformation non rigide utilisent une matrice pondérée.",
+          "Transparence triée par centre de matériau animé. Des triangles entrecroisés peuvent encore se masquer.",
+          "Contours de silhouette en éclairage cinéma sur les triangles opaques uniquement. Épaisseur limitée à 5 pixels CSS.",
+          "Reflets, lumière ambiante et dégradés toon du modèle actifs en éclairage cinéma.",
+          "Dynamique secondaire expérimentale, sans Bullet."
+        ],
+        "three": {
+          "backend": "three",
+          "revision": "188",
+          "rendered": true,
+          "fallback": null,
+          "error": null,
+          "frames": 5,
+          "meshes": 32,
+          "instanceBatches": 6,
+          "instances": 129,
+          "geometries": 33,
+          "geometryBytes": 5067492,
+          "textureBytes": 116042415,
+          "pendingTextures": 0,
+          "textureErrors": 0,
+          "texturedMeshes": 26,
+          "gpuSkinnedMeshes": 26,
+          "sdefVertices": 2511,
+          "qdefVertices": 0,
+          "palettes": 1,
+          "nonRigidPalettes": 0,
+          "gpuSkinning": true,
+          "cpuSkinning": false,
+          "environment": true,
+          "environmentError": null,
+          "shadowSize": 1024,
+          "toneMapping": "ACESFilmic",
+          "drawCalls": 96,
+          "triangles": 213561,
+          "instanceDraws": 6,
+          "shadowDraws": 32,
+          "limitations": [
+            "PBR replaces MMD toon and sphere shading",
+            "FogExp2 approximates atmospheric haze"
+          ]
+        },
+        "triangles": 213561,
+        "draws": 96,
+        "preserved": true,
+        "animated": true
+      }
+    ],
+    "attribution": "Integration build with the same source model data. This earlier optional build is distinct from the final standard build.",
+    "geometryRemodelled": false,
+    "publicCatalogueEmpty": true,
+    "sourceFilesInRepository": false
+  },
+  "artifacts": {
+    "publicZip": {
+      "build": "16502147e49d9d4788c13350e492c29215f8243fd98ee6a43c036f15afcac481",
+      "bytes": 4124883,
+      "distribution": "200e9c684b7762453850f733a53aa31c9353991312a23718ffc711f3a303bed3",
+      "edition": "studio",
+      "files": 77,
+      "version": "37.0.0",
+      "zip": "aefdce3f9b3b415d78ae0ce0226dd16f169e811c25a49c6fcea238bee9fea9a5",
+      "name": "Diva-Pulse-Three-WebGL2-fe5de63.zip",
+      "codeCommit": "fe5de63d22e6dfe20f7aa43a716807a48b7bf6a0"
+    },
+    "localAtelier": {
+      "name": "Diva-Pulse-Three-Atelier-fe5de63",
+      "models": 7,
+      "redistributable": false,
+      "index": {
+        "bytes": 62012452,
+        "sha256": "cfacaa960cc1ec8dbdf2c9f0fb2b72698ec5cbb012ddf4eb80506449c55e88b4"
+      },
+      "launcher": {
+        "passed": true,
+        "health": {
+          "app": "DIVA-PULSE-MMD-DIRECTOR",
+          "version": "37.0.0",
+          "build": "cfacaa960cc1ec8dbdf2c9f0fb2b72698ec5cbb012ddf4eb80506449c55e88b4"
+        },
+        "servedBytes": 62012452,
+        "servedSHA256": "cfacaa960cc1ec8dbdf2c9f0fb2b72698ec5cbb012ddf4eb80506449c55e88b4",
+        "temporaryServerStopped": true
+      }
+    },
+    "comparisonGallery": {
+      "name": "Diva-Pulse-Three-WebGL2.html",
+      "sourceBuild": "faa2b8a5add003acbae826b240cc59f255b7d5d4d088bbcb971ac376055d8f22",
+      "bytes": 8241056,
+      "sha256": "64ccc2c4e774fbc19b732214017ffebf6e11eb09f23fc099377691728879c209"
+    }
+  },
+  "backlog": {
+    "total": 136,
+    "statusCounts": {
+      "Fait": 50,
+      "Partiel": 27,
+      "À faire": 36,
+      "À valider": 23
+    },
+    "completedPercent": 36.8,
+    "unchanged": true,
+    "contributions": [
+      "MMD-05",
+      "MMD-06",
+      "MMD-08",
+      "MMD-13",
+      "MMD-15",
+      "PER-01",
+      "PER-02",
+      "ART-01",
+      "QA-08"
+    ]
+  },
+  "limitations": [
+    "Chromium/SwiftShader; physical GPU performance and Safari/Firefox are not certified.",
+    "No new character geometry or production detail maps were created. AAA and official Project DIVA 1:1 fidelity are not certified.",
+    "PBR replaces MMD toon/sphere lighting; outlines and native post-processing passes are absent in Three mode.",
+    "FogExp2 approximates haze; no new atmospheric or subsurface scattering implementation.",
+    "Active deformed cloth explicitly falls back to native; original MMD physics is not a Bullet reference.",
+    "Native and Three resources can coexist; estimates omit driver overhead, PMREM and shadow storage.",
+    "GUMI is restricted to the local catalogue by its notice. Calne Ca and Hagane Miku are not integrated."
+  ]
+}

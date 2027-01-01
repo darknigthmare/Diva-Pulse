@@ -64,3 +64,5 @@ python3 build.py
 ```
 
 L’installation npm nécessite les paquets disponibles localement ou un accès au registre. Le script de bundle vérifie la version et actualise son empreinte. Les tests de contrat du backend se lancent avec `node --test tests/project/three_stage.cjs`. Ils complètent la validation réelle des shaders et des interactions dans un navigateur. Les essais de performance et de compatibilité matérielle restent à qualifier sur les appareils visés.
+
+Les [preuves de cette intégration](validation/three_webgl2.json) relient les sources, les builds et les essais : 44 contrôles du backend, 8 contrôles GLB, 65 contrôles de filtrage, 20 vues classiques et 30 états du HUD identiques à la référence V37. Les sept modèles d’auteurs ont aussi été rendus sur le build personnel d’intégration indiqué dans le rapport. Cette dernière mesure est distincte du build standard final et ne constitue pas un contrôle de fidélité artistique.
