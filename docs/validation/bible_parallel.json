@@ -2050,5 +2050,25 @@
     "errors": [],
     "nativeHTTP": true,
     "scope": "Real HTTP, IndexedDB, IDBTransaction.abort after a successful IDBRequest, mixed deletion rollback, Studio retry and page reload. Does not simulate OS crash, disk corruption or browser eviction."
+  },
+  "committedEquivalentBuild": "e4cd1f183a6b449f0f9ffd3cc299b088bc1759cb",
+  "artifacts": {
+    "publicZip": {
+      "name": "Diva-Pulse-Bible-e4cd1f1.zip",
+      "edition": "studio",
+      "version": "37.0.0",
+      "build": "fb9ebde01c004ec79d4e1174146ec20b8566278fd1fba51d1c701177a4621d5e",
+      "distribution": "7bdaee98fdaf5fabe1eabb04a703f6493174926a476be280e772ba23f431faf5",
+      "zip": "34fa5f64a450c553784a0e6ad49f8600783dcf0329950c503dd4c388038e13e6",
+      "bytes": 4137438,
+      "files": 77
+    },
+    "localAtelier": {
+      "name": "Diva-Pulse-Atelier-Bible-e4cd1f1",
+      "models": 7,
+      "redistributable": false,
+      "bytes": 62034987,
+      "sha256": "a4b829e7ec2c80b77f75959710693210870efbd5db502bb0c1e0252eb63d0c29"
+    }
   }
 }
